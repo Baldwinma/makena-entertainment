@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Page Not Found | Makena Entertainment</title>
+    <meta name="robots" content="noindex">
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+    <link rel="stylesheet" href="styles.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;900&display=swap" rel="stylesheet">
+    <script src="theme-init.js"></script>
+    <style>
+        .error-page {
+            min-height: 100svh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 2rem 1.5rem;
+            padding-top: calc(2rem + env(safe-area-inset-top));
+            padding-bottom: calc(2rem + env(safe-area-inset-bottom));
+        }
+        .error-code {
+            font-size: clamp(5rem, 20vw, 10rem);
+            font-weight: 900;
+            background: var(--gradient-primary);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            line-height: 1;
+            margin-bottom: 1rem;
+        }
+        .error-title {
+            font-size: clamp(1.4rem, 4vw, 2rem);
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 0.75rem;
+        }
+        .error-subtitle {
+            font-size: 1rem;
+            color: var(--text-secondary);
+            margin-bottom: 2.5rem;
+            max-width: 420px;
+        }
+        .error-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            justify-content: center;
+        }
+        .error-links {
+            margin-top: 3rem;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1.5rem;
+            justify-content: center;
+        }
+        .error-links a {
+            color: var(--text-muted);
+            text-decoration: none;
+            font-size: 0.9rem;
+            transition: color 0.2s;
+        }
+        .error-links a:hover { color: var(--text-primary); }
+        .error-logo {
+            margin-bottom: 2.5rem;
+        }
+        .error-logo img {
+            height: 60px;
+            width: auto;
+        }
+    </style>
+    <script defer data-domain="makenaevents.com" src="https://plausible.io/js/script.js"></script>
+</head>
+<body>
+    <div class="error-page">
+        <div class="error-logo">
+            <a href="/"><img src="images/logo-transparent.png" alt="Makena Entertainment"></a>
+        </div>
+
+        <div class="error-code">404</div>
+        <h1 class="error-title">Page not found</h1>
+        <p class="error-subtitle">The page you're looking for doesn't exist or may have moved. Try one of the links below.</p>
+
+        <div class="error-actions">
+            <a href="/" class="btn btn-primary">Go Home</a>
+            <a href="afriskii.html" class="btn btn-secondary">Afriskii Ski Trip</a>
+            <a href="jamaica.html" class="btn btn-secondary">Jamaica 2027</a>
+        </div>
+
+        <div class="error-links">
+            <a href="trips.html">Group Trips</a>
+            <a href="ticket.html">My Ticket</a>
+            <a href="mailto:admin@makenaevents.com">Contact Support</a>
+            <a href="https://www.instagram.com/makena_entertainment" target="_blank" rel="noopener">Instagram</a>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>

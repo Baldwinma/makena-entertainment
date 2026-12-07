@@ -1,0 +1,697 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+    <title>Makena Jamaica Group Trip — April 2027</title>
+    <meta name="description" content="Join Makena's Jamaica group trip in April 2027. All-inclusive resort, boat party, beach vibes, group dinner and unforgettable nights. Express your interest now.">
+    <link rel="canonical" href="https://makenaevents.com/jamaica">
+    <link rel="stylesheet" href="styles.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700;900&display=swap" rel="stylesheet">
+    <style>
+        html[data-theme="light"],
+        html:not([data-theme="dark"]) {
+            --dark-bg: #0a0a0a;
+            --dark-bg-alt: #111111;
+            --dark-bg-card: #141414;
+            --text-primary: #ffffff;
+            --text-secondary: rgba(255,255,255,0.75);
+            --text-muted: rgba(255,255,255,0.45);
+            --navbar-bg: rgba(10,10,10,0.95);
+            --navbar-bg-scrolled: rgba(10,10,10,0.98);
+            --mobile-nav-bg: rgba(10,10,10,0.98);
+        }
+        @media (prefers-color-scheme: light) {
+            html:not([data-theme]) {
+                --dark-bg: #0a0a0a;
+                --dark-bg-alt: #111111;
+                --dark-bg-card: #141414;
+                --text-primary: #ffffff;
+                --text-secondary: rgba(255,255,255,0.75);
+                --text-muted: rgba(255,255,255,0.45);
+                --navbar-bg: rgba(10,10,10,0.95);
+                --navbar-bg-scrolled: rgba(10,10,10,0.98);
+                --mobile-nav-bg: rgba(10,10,10,0.98);
+            }
+        }
+        body { background-color: #0a0a0a !important; color: #ffffff !important; }
+        .nav-links a { color: rgba(255,255,255,0.85) !important; }
+        .nav-links a:hover, .nav-links a.active { color: #F5C842 !important; }
+
+        :root {
+            --gold: #F5C842;
+            --gold-light: rgba(245,200,66,0.15);
+            --gold-border: rgba(245,200,66,0.3);
+        }
+
+        /* ── Hero ─────────────────────────────────────────────────────────────── */
+        .trip-hero {
+            position: relative;
+            min-height: 580px;
+            display: flex;
+            align-items: center;
+            background: linear-gradient(rgba(0,0,0,0.5), rgba(0,0,0,0.75)),
+                        url('images/boat-party.jpeg') center 40% / cover no-repeat;
+            text-align: center;
+            padding: 7rem 1rem 4.5rem;
+        }
+
+        .trip-hero::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(160deg, rgba(10,30,10,0.45) 0%, transparent 60%);
+            pointer-events: none;
+        }
+
+        .trip-hero .container { position: relative; z-index: 2; }
+
+        .trip-hero__eyebrow {
+            display: inline-block;
+            background: var(--gold-light);
+            border: 1px solid var(--gold-border);
+            border-radius: 20px;
+            padding: 0.3rem 1rem;
+            font-size: 0.72rem;
+            font-weight: 700;
+            letter-spacing: 0.18em;
+            text-transform: uppercase;
+            color: var(--gold);
+            margin-bottom: 1rem;
+        }
+
+        .trip-hero h1 {
+            font-size: clamp(2.4rem, 7vw, 4.2rem);
+            font-weight: 900;
+            color: #fff;
+            line-height: 1.0;
+            margin-bottom: 0.6rem;
+        }
+
+        .trip-hero h1 span { color: var(--gold); }
+
+        .trip-hero__dates {
+            display: inline-block;
+            background: rgba(245,200,66,0.12);
+            border: 1px solid var(--gold-border);
+            border-radius: 20px;
+            padding: 0.35rem 1.1rem;
+            font-size: 0.82rem;
+            font-weight: 700;
+            color: var(--gold);
+            margin-bottom: 1.2rem;
+            letter-spacing: 0.05em;
+        }
+
+        .trip-hero p {
+            font-size: 1.05rem;
+            color: rgba(255,255,255,0.75);
+            max-width: 520px;
+            margin: 0 auto 2rem;
+            line-height: 1.65;
+        }
+
+        /* ── Sections ──────────────────────────────────────────────────────────── */
+        .trip-section { padding: 4rem 0; }
+        .trip-section--alt { background: var(--dark-bg-alt); }
+
+        .trip-section__header { text-align: center; margin-bottom: 2.5rem; }
+        .trip-section__header h2 { font-size: clamp(1.6rem, 4vw, 2.2rem); font-weight: 800; color: var(--text-primary); margin-bottom: 0.5rem; }
+        .trip-section__header p { color: var(--text-secondary); font-size: 0.95rem; max-width: 480px; margin: 0 auto; }
+
+        /* ── Why Late April callout ────────────────────────────────────────────── */
+        .insight-band {
+            background: linear-gradient(135deg, #0d1a08 0%, #0a140a 100%);
+            border-top: 1px solid rgba(245,200,66,0.12);
+            border-bottom: 1px solid rgba(245,200,66,0.12);
+            padding: 2.5rem 1rem;
+        }
+
+        .insight-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.2rem;
+            max-width: 860px;
+            margin: 0 auto;
+        }
+
+        .insight-card {
+            background: rgba(245,200,66,0.04);
+            border: 1px solid rgba(245,200,66,0.14);
+            border-radius: 14px;
+            padding: 1.3rem 1.2rem;
+            text-align: center;
+        }
+
+        .insight-card__icon { font-size: 1.8rem; margin-bottom: 0.6rem; display: block; }
+        .insight-card h4 { font-size: 0.88rem; font-weight: 700; color: var(--gold); margin-bottom: 0.3rem; }
+        .insight-card p { font-size: 0.75rem; color: rgba(255,255,255,0.55); line-height: 1.5; }
+
+        /* ── Activities grid ───────────────────────────────────────────────────── */
+        .activities-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+        }
+
+        .activity-card {
+            background: var(--dark-bg-card);
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 12px;
+            padding: 1.4rem 1.2rem;
+            text-align: center;
+            transition: border-color 0.2s, transform 0.2s;
+        }
+
+        .activity-card:hover { border-color: rgba(245,200,66,0.3); transform: translateY(-3px); }
+        .activity-card__icon { font-size: 2rem; margin-bottom: 0.75rem; display: block; }
+        .activity-card h4 { font-size: 0.92rem; font-weight: 700; color: var(--text-primary); margin-bottom: 0.4rem; }
+        .activity-card p { font-size: 0.78rem; color: var(--text-secondary); line-height: 1.5; }
+
+        /* ── Pricing preview ───────────────────────────────────────────────────── */
+        .pricing-preview {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 1rem;
+            max-width: 760px;
+            margin: 0 auto 1.5rem;
+        }
+
+        .ppreview-card {
+            background: var(--dark-bg-card);
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 14px;
+            padding: 1.5rem 1.2rem;
+            text-align: center;
+            transition: border-color 0.2s;
+        }
+
+        .ppreview-card:hover { border-color: var(--gold-border); }
+        .ppreview-card--featured { border-color: var(--gold-border); background: rgba(245,200,66,0.04); }
+
+        .ppreview-card__tier { font-size: 0.6rem; font-weight: 700; letter-spacing: 0.15em; text-transform: uppercase; color: rgba(255,255,255,0.4); margin-bottom: 0.4rem; }
+        .ppreview-card--featured .ppreview-card__tier { color: var(--gold); }
+        .ppreview-card__price { font-size: 1.6rem; font-weight: 900; color: #fff; line-height: 1; }
+        .ppreview-card__price span { font-size: 0.75rem; color: rgba(255,255,255,0.4); font-weight: 400; }
+        .ppreview-card__sub { font-size: 0.65rem; color: rgba(255,255,255,0.35); margin-top: 0.3rem; line-height: 1.4; }
+
+        /* ── Interest Form ─────────────────────────────────────────────────────── */
+        .interest-wrap {
+            background: linear-gradient(135deg, #0d1a08 0%, #0a1612 100%);
+            border-top: 1px solid rgba(245,200,66,0.15);
+            border-bottom: 1px solid rgba(245,200,66,0.15);
+            padding: 4rem 1rem;
+        }
+
+        .interest-card {
+            background: #121212;
+            border: 1px solid rgba(245,200,66,0.18);
+            border-radius: 20px;
+            padding: 2.2rem 2rem;
+            max-width: 540px;
+            margin: 0 auto;
+        }
+
+        .interest-card h2 { font-size: 1.4rem; font-weight: 800; color: #fff; margin-bottom: 0.4rem; }
+        .interest-card p { font-size: 0.84rem; color: rgba(255,255,255,0.5); margin-bottom: 1.5rem; line-height: 1.6; }
+
+        .ifield { margin-bottom: 0.9rem; }
+        .ifield label { font-size: 0.74rem; font-weight: 600; color: rgba(255,255,255,0.5); display: block; margin-bottom: 0.3rem; }
+        .ifield input,
+        .ifield select {
+            width: 100%;
+            padding: 0.78rem 0.9rem;
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 8px;
+            color: #fff;
+            font-size: 0.88rem;
+            font-family: inherit;
+            transition: border-color 0.2s;
+            -webkit-appearance: none;
+            appearance: none;
+        }
+        .ifield input::placeholder { color: rgba(255,255,255,0.22); }
+        .ifield input:focus,
+        .ifield select:focus { outline: none; border-color: var(--gold); }
+        .ifield select option { background: #1a1a1a; }
+        .ifield--row { display: grid; grid-template-columns: 1fr 1fr; gap: 0.7rem; }
+
+        .room-toggle {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 0.5rem;
+            margin-top: 0.3rem;
+        }
+
+        .room-toggle__opt {
+            border: 1.5px solid rgba(255,255,255,0.1);
+            border-radius: 8px;
+            padding: 0.65rem 0.5rem;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.15s;
+            background: rgba(255,255,255,0.03);
+        }
+
+        .room-toggle__opt:hover { border-color: var(--gold-border); }
+        .room-toggle__opt.active { border-color: var(--gold); background: rgba(245,200,66,0.08); }
+        .room-toggle__label { font-size: 0.6rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: rgba(255,255,255,0.4); display: block; margin-bottom: 0.15rem; }
+        .room-toggle__opt.active .room-toggle__label { color: var(--gold); }
+        .room-toggle__price { font-size: 0.88rem; font-weight: 800; color: #fff; }
+
+        .interest-submit {
+            width: 100%;
+            background: var(--gold);
+            color: #0a0a0a;
+            font-weight: 800;
+            font-size: 0.92rem;
+            padding: 0.9rem;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-family: inherit;
+            margin-top: 1.2rem;
+            transition: opacity 0.2s;
+        }
+        .interest-submit:hover { opacity: 0.88; }
+        .interest-submit:disabled { opacity: 0.45; cursor: not-allowed; }
+
+        .interest-note {
+            font-size: 0.7rem;
+            color: rgba(255,255,255,0.3);
+            text-align: center;
+            margin-top: 0.75rem;
+            line-height: 1.5;
+        }
+
+        .interest-error {
+            font-size: 0.78rem;
+            color: #f87171;
+            margin-top: 0.5rem;
+            display: none;
+        }
+
+        .interest-success {
+            display: none;
+            text-align: center;
+            padding: 1rem 0;
+        }
+        .interest-success .tick { font-size: 2.8rem; margin-bottom: 0.6rem; }
+        .interest-success h3 { font-size: 1.2rem; font-weight: 800; color: var(--gold); margin-bottom: 0.4rem; }
+        .interest-success p { font-size: 0.84rem; color: rgba(255,255,255,0.55); line-height: 1.65; }
+
+        /* ── Itinerary ───────────────────────────────────────────────────────── */
+        .itinerary-list { max-width: 640px; margin: 0 auto; list-style: none; }
+        .itinerary-list li { display: flex; gap: 1.2rem; padding: 1.2rem 0; border-bottom: 1px solid rgba(255,255,255,0.07); align-items: flex-start; }
+        .itinerary-list li:last-child { border-bottom: none; }
+        .itin-day { flex-shrink: 0; width: 52px; height: 52px; background: rgba(245,200,66,0.1); border: 1px solid rgba(245,200,66,0.25); border-radius: 50%; display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1.1; }
+        .itin-day span:first-child { font-size: 0.55rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--gold); }
+        .itin-day span:last-child { font-size: 1.1rem; font-weight: 800; color: #fff; }
+        .itin-info h4 { font-size: 0.95rem; font-weight: 700; color: var(--text-primary); margin-bottom: 0.25rem; }
+        .itin-info p { font-size: 0.8rem; color: var(--text-secondary); line-height: 1.55; }
+
+        /* ── Includes ────────────────────────────────────────────────────────── */
+        .includes-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 0.65rem; max-width: 560px; margin: 0 auto; }
+        .includes-cols .check-item { display: flex; align-items: center; gap: 0.5rem; font-size: 0.85rem; color: var(--text-secondary); }
+        .includes-cols .check-item::before { content: '✓'; color: var(--gold); font-weight: 700; flex-shrink: 0; }
+
+        @media (max-width: 480px) {
+            .ifield--row { grid-template-columns: 1fr; }
+            .includes-cols { grid-template-columns: 1fr; }
+            .interest-card { padding: 1.5rem 1.2rem; }
+            .room-toggle { grid-template-columns: 1fr; }
+        }
+    </style>
+    <script src="theme-init.js"></script>
+    <script>document.documentElement.setAttribute('data-theme','dark');</script>
+    <script defer data-domain="makenaevents.com" src="https://plausible.io/js/script.js"></script>
+</head>
+<body>
+    <nav class="navbar" id="navbar">
+        <div class="container">
+            <div class="nav-content">
+                <div class="logo">
+                    <a href="index.html">
+                        <img src="images/logo-transparent.png" alt="Makena Logo">
+                    </a>
+                </div>
+                <button class="mobile-menu-toggle" id="mobileMenuToggle">
+                    <span></span><span></span><span></span>
+                </button>
+                <ul class="nav-links" id="navLinks">
+                    <li><a href="afro-plus-dc.html">AfroPlusFest DC</a></li>
+                    <li><a href="trips.html">Group Trips</a></li>
+                    <li><a href="jamaica.html" class="active">Jamaica 2027</a></li>
+                    <li><a href="index.html#links">Connect</a></li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero -->
+    <section class="trip-hero">
+        <div class="container">
+            <div class="trip-hero__eyebrow">🇯🇲 Makena Group Travel · Next Trip</div>
+            <h1>Jamaica<br><span>April 2027</span></h1>
+            <div class="trip-hero__dates">April 21 – 25, 2027 · 7 Days, 6 Nights</div>
+            <p>All-inclusive resort on the north coast, boat party, beach vibes, group dinners, and nights you won't forget. We locked in the cheapest window — now we need to know you're in.</p>
+            <a href="#interest-form" class="btn btn-primary" style="text-decoration:none;display:inline-block">Join the Interest List →</a>
+        </div>
+    </section>
+
+    <!-- Pricing Preview -->
+    <section class="trip-section">
+        <div class="container">
+            <div class="trip-section__header">
+                <h2>Estimated Pricing</h2>
+                <p>All-inclusive 6-night resort + activities. Final pricing confirmed when we hit the booking threshold — sign up to lock in your room preference.</p>
+            </div>
+            <div class="pricing-preview">
+                <div class="ppreview-card">
+                    <div class="ppreview-card__tier">Triple Share</div>
+                    <div class="ppreview-card__price">~$850 <span>/ person</span></div>
+                    <div class="ppreview-card__sub">3 people · 1 room · 6 nights<br>All activities included</div>
+                </div>
+                <div class="ppreview-card ppreview-card--featured">
+                    <div class="ppreview-card__tier">Double Share</div>
+                    <div class="ppreview-card__price">~$1,050 <span>/ person</span></div>
+                    <div class="ppreview-card__sub">2 people · 1 room · 6 nights<br>All activities included</div>
+                </div>
+                <div class="ppreview-card">
+                    <div class="ppreview-card__tier">Single Room</div>
+                    <div class="ppreview-card__price">~$1,750 <span>/ person</span></div>
+                    <div class="ppreview-card__sub">Private room · 6 nights<br>All activities included</div>
+                </div>
+            </div>
+            <p style="text-align:center;font-size:0.72rem;color:rgba(255,255,255,0.3);max-width:480px;margin:0 auto">Estimates based on current resort + group rate research. Flights not included (~$280–$380/person from US East Coast in this window). Final pricing announced when we confirm the resort block.</p>
+        </div>
+    </section>
+
+    <!-- Activities -->
+    <section class="trip-section trip-section--alt">
+        <div class="container">
+            <div class="trip-section__header">
+                <h2>What's Included</h2>
+                <p>Activities TBD — finalizing the lineup now.</p>
+            </div>
+            <div class="activities-grid">
+                <div class="activity-card">
+                    <span class="activity-card__icon">⛵</span>
+                    <h4>Activity TBD</h4>
+                    <p>Coming soon.</p>
+                </div>
+                <div class="activity-card">
+                    <span class="activity-card__icon">🌴</span>
+                    <h4>Activity TBD</h4>
+                    <p>Coming soon.</p>
+                </div>
+                <div class="activity-card">
+                    <span class="activity-card__icon">🌊</span>
+                    <h4>Activity TBD</h4>
+                    <p>Coming soon.</p>
+                </div>
+                <div class="activity-card">
+                    <span class="activity-card__icon">🍽️</span>
+                    <h4>Activity TBD</h4>
+                    <p>Coming soon.</p>
+                </div>
+                <div class="activity-card">
+                    <span class="activity-card__icon">🎶</span>
+                    <h4>Activity TBD</h4>
+                    <p>Coming soon.</p>
+                </div>
+                <div class="activity-card">
+                    <span class="activity-card__icon">🏖️</span>
+                    <h4>Activity TBD</h4>
+                    <p>Coming soon.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Itinerary Sketch -->
+    <section class="trip-section">
+        <div class="container">
+            <div class="trip-section__header">
+                <h2>How the Week Looks</h2>
+                <p>7 days. Zero planning required on your end.</p>
+            </div>
+            <ul class="itinerary-list">
+                <li>
+                    <div class="itin-day"><span>Day</span><span>1</span></div>
+                    <div class="itin-info">
+                        <h4>Arrival + Welcome Mixer + All White Pool Party</h4>
+                        <p>Apr 21 · Airport pickup, hotel check-in, welcome gift bag, welcome drinks — kick it off with an all white pool party night.</p>
+                    </div>
+                </li>
+                <li>
+                    <div class="itin-day"><span>Day</span><span>2</span></div>
+                    <div class="itin-info">
+                        <h4>Boat Party</h4>
+                        <p>Apr 22 · Full day on the water — open bar, DJ, Jamaican sun. This is the day.</p>
+                    </div>
+                </li>
+                <li>
+                    <div class="itin-day"><span>Day</span><span>3</span></div>
+                    <div class="itin-info">
+                        <h4>Beach Day + Group Dinner</h4>
+                        <p>Apr 23 · Dedicated Makena beach day at Jamaica's best stretch of sand. Evening: private group dinner with Jamaican food and activities.</p>
+                    </div>
+                </li>
+                <li>
+                    <div class="itin-day"><span>Day</span><span>4</span></div>
+                    <div class="itin-info">
+                        <h4>Dunn's River Falls + Pool Party</h4>
+                        <p>Apr 24 · Morning adventure — climb the falls as a group. Afternoon pool party at the resort to close it out.</p>
+                    </div>
+                </li>
+                <li>
+                    <div class="itin-day"><span>Day</span><span>5</span></div>
+                    <div class="itin-info">
+                        <h4>Free Day + Neon Night</h4>
+                        <p>Apr 25 · Your day — explore, relax, spa, local eats. Night: Neon pool party to cap the trip.</p>
+                    </div>
+                </li>
+                <li>
+                    <div class="itin-day"><span>Day</span><span>6</span></div>
+                    <div class="itin-info">
+                        <h4>Last Morning + Goodbye Drinks</h4>
+                        <p>Apr 26–27 · Group breakfast, goodbye drinks, group photo, and private transfers back to the airport. Best trip, done right.</p>
+                    </div>
+                </li>
+            </ul>
+        </div>
+    </section>
+
+    <!-- Includes -->
+    <section class="trip-section trip-section--alt">
+        <div class="container">
+            <div class="trip-section__header">
+                <h2>Everything's Covered</h2>
+                <p>One price, no surprises. Just show up.</p>
+            </div>
+            <div class="includes-cols">
+                <div class="check-item">6-Night All-Inclusive Resort</div>
+                <div class="check-item">Round-Trip Airport Transfers</div>
+                <div class="check-item">Boat Party (Open Bar + DJ)</div>
+                <div class="check-item">All White Pool Party</div>
+                <div class="check-item">Beach Day</div>
+                <div class="check-item">Dunn's River Falls Excursion</div>
+                <div class="check-item">Neon Pool Party</div>
+                <div class="check-item">Makena Group Dinner</div>
+                <div class="check-item">All Meals & Drinks at Resort</div>
+                <div class="check-item">Welcome Gift Bag</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Interest Form -->
+    <div class="interest-wrap" id="interest-form">
+        <div class="container">
+            <div class="interest-card">
+                <div id="interestFormWrap">
+                    <h2>Join the Interest List</h2>
+                    <p>No payment now — just let us know you're interested. We'll confirm the resort, finalize pricing, and reach out to everyone on this list first when bookings open.</p>
+
+                    <div class="ifield ifield--row">
+                        <div>
+                            <label>First Name *</label>
+                            <input type="text" id="jmFn" placeholder="First name">
+                        </div>
+                        <div>
+                            <label>Last Name</label>
+                            <input type="text" id="jmLn" placeholder="Last name">
+                        </div>
+                    </div>
+
+                    <div class="ifield">
+                        <label>Email *</label>
+                        <input type="email" id="jmEm" placeholder="email@example.com">
+                    </div>
+
+                    <div class="ifield">
+                        <label>Phone *</label>
+                        <input type="tel" id="jmPh" placeholder="+1 555 000 0000">
+                    </div>
+
+                    <div class="ifield">
+                        <label>Country *</label>
+                        <select id="jmCo">
+                            <option value="" disabled selected>Select country</option>
+                            <option>United States</option>
+                            <option>United Kingdom</option>
+                            <option>Canada</option>
+                            <option>France</option>
+                            <option>Germany</option>
+                            <option>Nigeria</option>
+                            <option>Ghana</option>
+                            <option>Cameroon</option>
+                            <option>Ivory Coast</option>
+                            <option>Senegal</option>
+                            <option>South Africa</option>
+                            <option>Kenya</option>
+                            <option>Jamaica</option>
+                            <option>Trinidad and Tobago</option>
+                            <option>Barbados</option>
+                            <option>Dominican Republic</option>
+                            <option>Brazil</option>
+                            <option>Colombia</option>
+                            <option>Spain</option>
+                            <option>Portugal</option>
+                            <option>Netherlands</option>
+                            <option>Belgium</option>
+                            <option>Switzerland</option>
+                            <option>Italy</option>
+                            <option>Other</option>
+                        </select>
+                    </div>
+
+                    <div class="ifield">
+                        <label>How many people (including yourself)?</label>
+                        <select id="jmGuests">
+                            <option value="1">Just me</option>
+                            <option value="2">2 people</option>
+                            <option value="3">3 people</option>
+                            <option value="4">4+ people</option>
+                        </select>
+                    </div>
+
+                    <div class="ifield">
+                        <label>Room preference</label>
+                        <div class="room-toggle">
+                            <div class="room-toggle__opt" data-room="triple" onclick="selectRoom('triple')">
+                                <span class="room-toggle__label">Triple</span>
+                                <span class="room-toggle__price">~$850</span>
+                            </div>
+                            <div class="room-toggle__opt active" data-room="double" onclick="selectRoom('double')">
+                                <span class="room-toggle__label">Double</span>
+                                <span class="room-toggle__price">~$1,050</span>
+                            </div>
+                            <div class="room-toggle__opt" data-room="single" onclick="selectRoom('single')">
+                                <span class="room-toggle__label">Single</span>
+                                <span class="room-toggle__price">~$1,750</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="interest-error" id="jmErr"></div>
+
+                    <button class="interest-submit" id="jmSubmit" onclick="submitJamaicaInterest()">I'm Interested — Put Me on the List →</button>
+
+                    <p class="interest-note">No payment required. We'll contact you when bookings open. Spots are limited — first come, first served when deposits go live.</p>
+                </div>
+
+                <div class="interest-success" id="interestSuccess">
+                    <div class="tick">🇯🇲</div>
+                    <h3>You're on the list!</h3>
+                    <p>We'll reach out as soon as bookings open for Jamaica April 2027. Keep an eye on your inbox — and join the WhatsApp group to stay in the loop.</p>
+                    <a href="https://chat.whatsapp.com/JNc6URa4lsh5qwROm2Inxn?mode=gi_t" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;gap:0.6rem;background:#25D366;color:#fff;font-weight:800;font-size:0.88rem;padding:0.8rem 1.6rem;border-radius:50px;text-decoration:none;margin-top:1rem">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+                        Join the WhatsApp Group
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-bottom">
+                <p>&copy; 2027 Makena Entertainment. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="script.js"></script>
+    <script>
+    var selectedRoomPref = 'double';
+
+    window.selectRoom = function (type) {
+        selectedRoomPref = type;
+        document.querySelectorAll('.room-toggle__opt').forEach(function (el) {
+            el.classList.toggle('active', el.dataset.room === type);
+        });
+    };
+
+    window.submitJamaicaInterest = function () {
+        var fn = (document.getElementById('jmFn').value || '').trim();
+        var ln = (document.getElementById('jmLn').value || '').trim();
+        var em = (document.getElementById('jmEm').value || '').trim();
+        var ph = (document.getElementById('jmPh').value || '').trim();
+        var co = (document.getElementById('jmCo').value || '').trim();
+        var guests = (document.getElementById('jmGuests').value || '1').trim();
+        var errEl = document.getElementById('jmErr');
+        var btn = document.getElementById('jmSubmit');
+
+        errEl.style.display = 'none';
+
+        if (!fn || !em || !ph || !co) {
+            errEl.textContent = 'Please fill in all required fields.';
+            errEl.style.display = 'block';
+            return;
+        }
+
+        if (!em.includes('@')) {
+            errEl.textContent = 'Enter a valid email address.';
+            errEl.style.display = 'block';
+            return;
+        }
+
+        btn.disabled = true;
+        btn.textContent = 'Sending…';
+
+        fetch('/.netlify/functions/trip-interest', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                firstName: fn,
+                lastName: ln,
+                email: em,
+                phone: ph,
+                country: co,
+                guests: guests,
+                trip: 'jamaica-april-2027',
+                roomPreference: selectedRoomPref
+            })
+        })
+        .then(function (r) { return r.json(); })
+        .then(function (data) {
+            if (data.error) throw new Error(data.error);
+            document.getElementById('interestFormWrap').style.display = 'none';
+            document.getElementById('interestSuccess').style.display = 'block';
+        })
+        .catch(function (err) {
+            errEl.textContent = err.message || 'Something went wrong. Please try again.';
+            errEl.style.display = 'block';
+            btn.disabled = false;
+            btn.textContent = "I'm Interested — Put Me on the List →";
+        });
+    };
+    </script>
+</body>
+</html>

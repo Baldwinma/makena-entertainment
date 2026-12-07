@@ -61,8 +61,9 @@ const navLinks = document.getElementById('navLinks');
 
 if (mobileMenuToggle) {
     mobileMenuToggle.addEventListener('click', () => {
-        navLinks.classList.toggle('active');
+        const isOpen = navLinks.classList.toggle('active');
         mobileMenuToggle.classList.toggle('active');
+        mobileMenuToggle.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
     });
 
     // Close mobile menu when clicking on a link
@@ -71,6 +72,7 @@ if (mobileMenuToggle) {
         link.addEventListener('click', () => {
             navLinks.classList.remove('active');
             mobileMenuToggle.classList.remove('active');
+            mobileMenuToggle.setAttribute('aria-expanded', 'false');
         });
     });
 }
@@ -155,58 +157,6 @@ if (footerYear && !footerYear.textContent.includes(currentYear)) {
     footerYear.textContent = `© ${currentYear} Makena Entertainment. All rights reserved.`;
 }
 
-// Particle Effect on Hero (Optional - Lightweight)
-function createParticles() {
-    const hero = document.querySelector('.hero');
-    const particleCount = 50;
-
-    for (let i = 0; i < particleCount; i++) {
-        const particle = document.createElement('div');
-        particle.className = 'particle';
-        particle.style.cssText = `
-            position: absolute;
-            width: ${Math.random() * 3 + 1}px;
-            height: ${Math.random() * 3 + 1}px;
-            background: rgba(147, 51, 234, ${Math.random() * 0.5 + 0.3});
-            border-radius: 50%;
-            left: ${Math.random() * 100}%;
-            top: ${Math.random() * 100}%;
-            animation: float ${Math.random() * 10 + 10}s linear infinite;
-            animation-delay: ${Math.random() * 5}s;
-        `;
-
-        if (hero) {
-            hero.appendChild(particle);
-        }
-    }
-
-    // Add float animation
-    const style = document.createElement('style');
-    style.textContent = `
-        @keyframes float {
-            0% {
-                transform: translateY(0) translateX(0);
-                opacity: 0;
-            }
-            10% {
-                opacity: 1;
-            }
-            90% {
-                opacity: 1;
-            }
-            100% {
-                transform: translateY(-100vh) translateX(${Math.random() * 100 - 50}px);
-                opacity: 0;
-            }
-        }
-    `;
-    document.head.appendChild(style);
-}
-
-// Initialize particles on load
-window.addEventListener('load', () => {
-    createParticles();
-});
 
 // Add event listeners for social media links
 // You can update these with your actual social media URLs
@@ -1065,13 +1015,23 @@ log('Discount elements found:', {
 // Google Apps Script Web App URL - You need to replace this with your actual URL
 const GOOGLE_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbx_OtILjzBuiIfS9UXeMK03KIgNYgyjyy2LxJSx5xjJapjGZyNzqZiPKHvYqv0bF8FH/exec';
 
-// Show discount popup after 15 seconds (optional)
-setTimeout(() => {
-    if (discountPopup && !sessionStorage.getItem('discountPopupShown')) {
-        discountPopup.classList.add('active');
-        sessionStorage.setItem('discountPopupShown', 'true');
+// Show discount popup after user scrolls 60% of the page (intent-based)
+(function () {
+    if (!discountPopup || sessionStorage.getItem('discountPopupShown')) return;
+    var triggered = false;
+    function onScroll() {
+        if (triggered) return;
+        var scrolled = window.scrollY + window.innerHeight;
+        var total = document.documentElement.scrollHeight;
+        if (scrolled / total >= 0.6) {
+            triggered = true;
+            window.removeEventListener('scroll', onScroll, { passive: true });
+            discountPopup.classList.add('active');
+            sessionStorage.setItem('discountPopupShown', 'true');
+        }
     }
-}, 15000);
+    window.addEventListener('scroll', onScroll, { passive: true });
+}());
 
 // Close discount popup
 if (closeDiscountPopup) {

@@ -31,6 +31,8 @@ exports.handler = async function (event) {
     const phone = String(payload.phone || '').trim();
     const country = String(payload.country || '').trim();
     const guests = String(payload.guests || '1').trim();
+    const trip = String(payload.trip || 'punta-cana').trim();
+    const roomPreference = String(payload.roomPreference || '').trim();
 
     if (!firstName || !email || !phone || !country) {
         return json(400, { error: 'First name, email, phone, and country are required.' });
@@ -49,6 +51,8 @@ exports.handler = async function (event) {
             phone,
             country,
             guests,
+            trip,
+            room_preference: roomPreference || null,
             submitted_at: new Date().toISOString()
         });
 

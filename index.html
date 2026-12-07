@@ -2,11 +2,11 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon.png">
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
-    <title>Makena Events | Afrobeats After Parties, Pool Parties & Tickets</title>
-    <meta name="description" content="Makena Events hosts upcoming Afro Plus DC events and archives past Afronation Portimao and Paris festival events.">
+    <title>Makena Entertainment | Afrobeats Events, Group Trips & Festival Experiences</title>
+    <meta name="description" content="Makena Entertainment creates Afrobeats &amp; Caribbean events, group travel experiences, and festival weekends. Book the Afriskii Ski Trip or join the Jamaica 2027 interest list.">
     <meta name="keywords" content="Makena Events, Makena Entertainment, Afro Plus DC, Afronation archive, Portimao events, Paris after parties, Afrobeats parties, Amapiano events">
     <link rel="canonical" href="https://makenaevents.com/">
     <meta property="og:title" content="Makena Events | Afrobeats After Parties, Pool Parties & Tickets">
@@ -38,6 +38,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700;900&display=swap" rel="stylesheet">
     <script src="theme-init.js"></script>
+    <script defer data-domain="makenaevents.com" src="https://plausible.io/js/script.js"></script>
 </head>
 <body>
     <!-- Discount Form Popup Modal -->
@@ -106,7 +107,7 @@
                 <div class="logo">
                     <img src="images/logo-transparent.png" alt="Makena Logo">
                 </div>
-                <button class="mobile-menu-toggle" id="mobileMenuToggle">
+                <button class="mobile-menu-toggle" id="mobileMenuToggle" aria-label="Open navigation menu" aria-expanded="false" aria-controls="navLinks">
                     <span></span>
                     <span></span>
                     <span></span>
@@ -114,13 +115,9 @@
                 <ul class="nav-links" id="navLinks">
                     <li><a href="#home">Home</a></li>
                     <li><a href="#events">Events</a></li>
-                    <li><a href="#announcements">News</a></li>
-                    <li><a href="#instagram-feed">Instagram</a></li>
-                    <!-- <li><a href="#team">Team</a></li> -->
                     <li><a href="trips.html">Group Trips</a></li>
-                    <li><a href="afriskii.html">Afriskii x Makena</a></li>
+                    <li><a href="afriskii.html">Afriskii</a></li>
                     <li><a href="#links">Connect</a></li>
-                    <li><a href="#about">About</a></li>
                 </ul>
             </div>
         </div>
@@ -135,8 +132,9 @@
                     <span class="word">MAKENA</span>
                 </h1>
                 <p class="hero-subtitle">One Life, Good Vibe, Party Hard</p>
+                <p class="hero-descriptor">Afrobeats &amp; Caribbean Events &nbsp;&middot;&nbsp; Group Travel &nbsp;&middot;&nbsp; Festival Experiences</p>
                 <div class="hero-buttons">
-                    <a href="#events" class="btn btn-primary">Explore Events</a>
+                    <a href="#events" class="btn btn-primary">See What's On →</a>
                     <a href="#links" class="btn btn-secondary">Connect With Us</a>
                 </div>
             </div>
@@ -163,31 +161,77 @@
         </div>
     </section>
 
+    <!-- What's On Band -->
+    <div class="whats-on-band">
+        <div class="container">
+            <div class="whats-on-inner">
+                <span class="whats-on-label">What's On</span>
+                <a href="afriskii.html" class="whats-on-pill wop-live">
+                    <span class="wop-dot"></span>
+                    <span class="wop-name">Afriskii Ski Trip</span>
+                    <span class="wop-date">Feb 4–7, 2027</span>
+                    <span class="wop-action">Book Now →</span>
+                </a>
+                <a href="jamaica.html" class="whats-on-pill wop-soon">
+                    <span class="wop-dot"></span>
+                    <span class="wop-name">Jamaica Group Trip</span>
+                    <span class="wop-date">Apr 14–19, 2027</span>
+                    <span class="wop-action">Join List →</span>
+                </a>
+            </div>
+        </div>
+    </div>
+
     <!-- Events Section -->
     <section class="events" id="events">
         <div class="container">
 
-            <!-- Upcoming: Punta Cana -->
             <div class="section-header">
                 <h2 class="section-title">Upcoming Events</h2>
                 <div class="title-underline"></div>
-                <p class="section-description">Explore the next Makena event series.</p>
+                <p class="section-description">What's on next with Makena.</p>
             </div>
+
+            <!-- Social Proof -->
+            <div class="stats-row">
+                <div class="stat-item"><span class="stat-num">10K+</span><span class="stat-label">Guests</span></div>
+                <div class="stat-item"><span class="stat-num">20+</span><span class="stat-label">Events</span></div>
+                <div class="stat-item"><span class="stat-num">5+</span><span class="stat-label">Destinations</span></div>
+                <div class="stat-item"><span class="stat-num">3+</span><span class="stat-label">Group Trips</span></div>
+            </div>
+
             <div class="events-grid" id="eventsGrid">
+                <!-- Afriskii — On Sale -->
                 <div class="event-card event-card--feature">
                     <div class="event-image">
-                        <img src="images/boat-party.jpeg" alt="Makena Punta Cana Group Trip">
-                        <div class="event-badge">Coming Soon</div>
+                        <img src="images/afriskii-hero.jpg" alt="Afriskii Ski Trip">
+                        <div class="event-badge" style="background:#86EFA9;color:#060d07;">On Sale</div>
                     </div>
                     <div class="event-content">
-                        <h3 class="event-title">Makena Group Trip — Punta Cana</h3>
-                        <p class="event-date">📅 November 2026 | 📍 Punta Cana, Dominican Republic</p>
+                        <h3 class="event-title">Afriskii Ski Trip — Pennsylvania</h3>
+                        <p class="event-date">📅 Feb 4–7, 2027 | 📍 Camelback Resort, PA</p>
                         <p class="event-description">
-                            All-inclusive group travel experience. Private catamaran, island day trip, adventure day, Makena night party, and 4 nights at a fully covered resort — no stress, just vibes.
+                            Afriskii x Makena is back. A full weekend of skiing, snowboarding, group dinners, and nights out — all in one mountain resort. Ages 21+.
                         </p>
                         <div class="ticket-actions">
-                            <a href="punta-cana-deck.html" class="btn btn-primary btn-small">▶ View Pitch Deck</a>
-                            <a href="trips.html" class="btn btn-secondary btn-small">I'm Interested</a>
+                            <a href="afriskii.html" class="btn btn-primary btn-small">Book Now →</a>
+                        </div>
+                    </div>
+                </div>
+                <!-- Jamaica — Coming Soon -->
+                <div class="event-card">
+                    <div class="event-image">
+                        <img src="images/jamaica-flag.svg" alt="Jamaica Flag" style="object-fit:cover;">
+                        <div class="event-badge" style="background:rgba(251,191,36,0.9);color:#0a0a0a;">Coming Soon</div>
+                    </div>
+                    <div class="event-content">
+                        <h3 class="event-title">Group Trip — Jamaica</h3>
+                        <p class="event-date">📅 Apr 14–19, 2027 | 📍 Jamaica 🇯🇲</p>
+                        <p class="event-description">
+                            Our next group travel experience heads to Jamaica. All-inclusive vibes, sun, and community. Join the interest list to be first in line.
+                        </p>
+                        <div class="ticket-actions">
+                            <a href="jamaica.html" class="btn btn-secondary btn-small">Join the List →</a>
                         </div>
                     </div>
                 </div>
@@ -204,7 +248,7 @@
                     <p class="section-description">Every destination. Every experience. One year.</p>
                 </div>
 
-                <div style="display:flex;flex-direction:column;gap:0.6rem;max-width:860px;margin:0 auto;">
+                <div class="cal-items-container" style="display:flex;flex-direction:column;gap:0.6rem;max-width:860px;margin:0 auto;">
 
                     <!-- Afriskii — live -->
                     <a href="afriskii.html" style="display:flex;align-items:center;gap:1.25rem;background:rgba(134,239,172,0.07);border:1px solid rgba(134,239,172,0.25);border-radius:14px;padding:1rem 1.5rem;text-decoration:none;transition:background 0.2s;" onmouseover="this.style.background='rgba(134,239,172,0.12)'" onmouseout="this.style.background='rgba(134,239,172,0.07)'">
@@ -220,7 +264,7 @@
                     </a>
 
                     <!-- Jamaica -->
-                    <div style="display:flex;align-items:center;gap:1.25rem;background:rgba(255,255,255,0.025);border:1px solid rgba(255,255,255,0.07);border-radius:14px;padding:1rem 1.5rem;">
+                    <a href="jamaica.html" style="display:flex;align-items:center;gap:1.25rem;background:rgba(255,255,255,0.025);border:1px solid rgba(255,255,255,0.07);border-radius:14px;padding:1rem 1.5rem;text-decoration:none;transition:background 0.2s;" onmouseover="this.style.background='rgba(251,191,36,0.05)'" onmouseout="this.style.background='rgba(255,255,255,0.025)'">
                         <div style="min-width:100px;flex-shrink:0;">
                             <div style="background:rgba(251,191,36,0.18);color:rgba(251,191,36,0.9);font-size:0.58rem;font-weight:800;letter-spacing:0.1em;text-transform:uppercase;padding:0.18rem 0.55rem;border-radius:100px;display:inline-block;margin-bottom:0.3rem;">APR 14–19</div>
                             <div style="font-size:0.72rem;color:rgba(255,255,255,0.45);">Jamaica 🇯🇲</div>
@@ -229,11 +273,11 @@
                             <div style="font-size:1.05rem;font-weight:800;color:#fff;line-height:1.2;">Group Trip</div>
                             <div style="font-size:0.72rem;color:rgba(255,255,255,0.4);margin-top:0.15rem;">Makena Group Travel</div>
                         </div>
-                        <div class="cal-cta-label" style="font-size:0.72rem;color:rgba(255,255,255,0.28);white-space:nowrap;flex-shrink:0;font-style:italic;">More info coming soon</div>
-                    </div>
+                        <div class="cal-cta-label" style="font-size:0.8rem;font-weight:700;color:rgba(251,191,36,0.9);white-space:nowrap;flex-shrink:0;">Join Interest List →</div>
+                    </a>
 
                     <!-- KDK Berlin -->
-                    <div style="display:flex;align-items:center;gap:1.25rem;background:rgba(255,255,255,0.025);border:1px solid rgba(255,255,255,0.07);border-radius:14px;padding:1rem 1.5rem;">
+                    <a href="#" onclick="document.getElementById('discountPopup').classList.add('active');return false;" style="display:flex;align-items:center;gap:1.25rem;background:rgba(255,255,255,0.025);border:1px solid rgba(255,255,255,0.07);border-radius:14px;padding:1rem 1.5rem;text-decoration:none;transition:background 0.2s;" onmouseover="this.style.background='rgba(96,165,250,0.04)'" onmouseout="this.style.background='rgba(255,255,255,0.025)'">
                         <div style="min-width:100px;flex-shrink:0;">
                             <div style="background:rgba(96,165,250,0.18);color:rgba(96,165,250,0.9);font-size:0.58rem;font-weight:800;letter-spacing:0.1em;text-transform:uppercase;padding:0.18rem 0.55rem;border-radius:100px;display:inline-block;margin-bottom:0.3rem;">MAY 14–17</div>
                             <div style="font-size:0.72rem;color:rgba(255,255,255,0.45);">Berlin 🇩🇪</div>
@@ -242,11 +286,11 @@
                             <div style="font-size:1.05rem;font-weight:800;color:#fff;line-height:1.2;">KDK</div>
                             <div style="font-size:0.72rem;color:rgba(255,255,255,0.4);margin-top:0.15rem;">Makena x KDK · Berlin</div>
                         </div>
-                        <div class="cal-cta-label" style="font-size:0.72rem;color:rgba(255,255,255,0.28);white-space:nowrap;flex-shrink:0;font-style:italic;">More info coming soon</div>
-                    </div>
+                        <div class="cal-cta-label" style="font-size:0.78rem;font-weight:600;color:rgba(255,255,255,0.35);white-space:nowrap;flex-shrink:0;">Get Notified →</div>
+                    </a>
 
                     <!-- Afronation Portugal -->
-                    <div style="display:flex;align-items:center;gap:1.25rem;background:rgba(255,255,255,0.025);border:1px solid rgba(255,255,255,0.07);border-radius:14px;padding:1rem 1.5rem;">
+                    <a href="#" onclick="document.getElementById('discountPopup').classList.add('active');return false;" style="display:flex;align-items:center;gap:1.25rem;background:rgba(255,255,255,0.025);border:1px solid rgba(255,255,255,0.07);border-radius:14px;padding:1rem 1.5rem;text-decoration:none;transition:background 0.2s;" onmouseover="this.style.background='rgba(251,146,60,0.04)'" onmouseout="this.style.background='rgba(255,255,255,0.025)'">
                         <div style="min-width:100px;flex-shrink:0;">
                             <div style="background:rgba(251,146,60,0.18);color:rgba(251,146,60,0.9);font-size:0.58rem;font-weight:800;letter-spacing:0.1em;text-transform:uppercase;padding:0.18rem 0.55rem;border-radius:100px;display:inline-block;margin-bottom:0.3rem;">JUN 5–13</div>
                             <div style="font-size:0.72rem;color:rgba(255,255,255,0.45);">Portugal 🇵🇹</div>
@@ -255,11 +299,11 @@
                             <div style="font-size:1.05rem;font-weight:800;color:#fff;line-height:1.2;">Afronation</div>
                             <div style="font-size:0.72rem;color:rgba(255,255,255,0.4);margin-top:0.15rem;">Makena x Afronation Portugal</div>
                         </div>
-                        <div class="cal-cta-label" style="font-size:0.72rem;color:rgba(255,255,255,0.28);white-space:nowrap;flex-shrink:0;font-style:italic;">More info coming soon</div>
-                    </div>
+                        <div class="cal-cta-label" style="font-size:0.78rem;font-weight:600;color:rgba(255,255,255,0.35);white-space:nowrap;flex-shrink:0;">Get Notified →</div>
+                    </a>
 
                     <!-- Fête de la Musique Paris -->
-                    <div style="display:flex;align-items:center;gap:1.25rem;background:rgba(255,255,255,0.025);border:1px solid rgba(255,255,255,0.07);border-radius:14px;padding:1rem 1.5rem;">
+                    <a href="#" onclick="document.getElementById('discountPopup').classList.add('active');return false;" style="display:flex;align-items:center;gap:1.25rem;background:rgba(255,255,255,0.025);border:1px solid rgba(255,255,255,0.07);border-radius:14px;padding:1rem 1.5rem;text-decoration:none;transition:background 0.2s;" onmouseover="this.style.background='rgba(244,114,182,0.04)'" onmouseout="this.style.background='rgba(255,255,255,0.025)'">
                         <div style="min-width:100px;flex-shrink:0;">
                             <div style="background:rgba(244,114,182,0.18);color:rgba(244,114,182,0.9);font-size:0.58rem;font-weight:800;letter-spacing:0.1em;text-transform:uppercase;padding:0.18rem 0.55rem;border-radius:100px;display:inline-block;margin-bottom:0.3rem;">JUN 18–22</div>
                             <div style="font-size:0.72rem;color:rgba(255,255,255,0.45);">Paris 🇫🇷</div>
@@ -268,11 +312,11 @@
                             <div style="font-size:1.05rem;font-weight:800;color:#fff;line-height:1.2;">Fête de la Musique</div>
                             <div style="font-size:0.72rem;color:rgba(255,255,255,0.4);margin-top:0.15rem;">Makena Paris · Annual Music Festival Weekend</div>
                         </div>
-                        <div class="cal-cta-label" style="font-size:0.72rem;color:rgba(255,255,255,0.28);white-space:nowrap;flex-shrink:0;font-style:italic;">More info coming soon</div>
-                    </div>
+                        <div class="cal-cta-label" style="font-size:0.78rem;font-weight:600;color:rgba(255,255,255,0.35);white-space:nowrap;flex-shrink:0;">Get Notified →</div>
+                    </a>
 
                     <!-- Makena Summer Celebration Albania -->
-                    <div style="display:flex;align-items:center;gap:1.25rem;background:rgba(255,255,255,0.025);border:1px solid rgba(255,255,255,0.07);border-radius:14px;padding:1rem 1.5rem;">
+                    <a href="#" onclick="document.getElementById('discountPopup').classList.add('active');return false;" style="display:flex;align-items:center;gap:1.25rem;background:rgba(255,255,255,0.025);border:1px solid rgba(255,255,255,0.07);border-radius:14px;padding:1rem 1.5rem;text-decoration:none;transition:background 0.2s;" onmouseover="this.style.background='rgba(34,211,238,0.04)'" onmouseout="this.style.background='rgba(255,255,255,0.025)'">
                         <div style="min-width:100px;flex-shrink:0;">
                             <div style="background:rgba(34,211,238,0.18);color:rgba(34,211,238,0.9);font-size:0.58rem;font-weight:800;letter-spacing:0.1em;text-transform:uppercase;padding:0.18rem 0.55rem;border-radius:100px;display:inline-block;margin-bottom:0.3rem;">JUL 29–AUG 2</div>
                             <div style="font-size:0.72rem;color:rgba(255,255,255,0.45);">Albania 🇦🇱</div>
@@ -281,11 +325,11 @@
                             <div style="font-size:1.05rem;font-weight:800;color:#fff;line-height:1.2;">Makena Summer Celebration</div>
                             <div style="font-size:0.72rem;color:rgba(255,255,255,0.4);margin-top:0.15rem;">Makena x Albania · Mediterranean Summer</div>
                         </div>
-                        <div class="cal-cta-label" style="font-size:0.72rem;color:rgba(255,255,255,0.28);white-space:nowrap;flex-shrink:0;font-style:italic;">More info coming soon</div>
-                    </div>
+                        <div class="cal-cta-label" style="font-size:0.78rem;font-weight:600;color:rgba(255,255,255,0.35);white-space:nowrap;flex-shrink:0;">Get Notified →</div>
+                    </a>
 
                     <!-- Notting Hill Carnival London -->
-                    <div style="display:flex;align-items:center;gap:1.25rem;background:rgba(255,255,255,0.025);border:1px solid rgba(255,255,255,0.07);border-radius:14px;padding:1rem 1.5rem;">
+                    <a href="#" onclick="document.getElementById('discountPopup').classList.add('active');return false;" style="display:flex;align-items:center;gap:1.25rem;background:rgba(255,255,255,0.025);border:1px solid rgba(255,255,255,0.07);border-radius:14px;padding:1rem 1.5rem;text-decoration:none;transition:background 0.2s;" onmouseover="this.style.background='rgba(192,132,252,0.04)'" onmouseout="this.style.background='rgba(255,255,255,0.025)'">
                         <div style="min-width:100px;flex-shrink:0;">
                             <div style="background:rgba(192,132,252,0.18);color:rgba(192,132,252,0.9);font-size:0.58rem;font-weight:800;letter-spacing:0.1em;text-transform:uppercase;padding:0.18rem 0.55rem;border-radius:100px;display:inline-block;margin-bottom:0.3rem;">AUG 26–30</div>
                             <div style="font-size:0.72rem;color:rgba(255,255,255,0.45);">London 🇬🇧</div>
@@ -294,11 +338,11 @@
                             <div style="font-size:1.05rem;font-weight:800;color:#fff;line-height:1.2;">Notting Hill Carnival</div>
                             <div style="font-size:0.72rem;color:rgba(255,255,255,0.4);margin-top:0.15rem;">Makena x Notting Hill Carnival · London</div>
                         </div>
-                        <div class="cal-cta-label" style="font-size:0.72rem;color:rgba(255,255,255,0.28);white-space:nowrap;flex-shrink:0;font-style:italic;">More info coming soon</div>
-                    </div>
+                        <div class="cal-cta-label" style="font-size:0.78rem;font-weight:600;color:rgba(255,255,255,0.35);white-space:nowrap;flex-shrink:0;">Get Notified →</div>
+                    </a>
 
                     <!-- AfroFest DC -->
-                    <div style="display:flex;align-items:center;gap:1.25rem;background:rgba(255,255,255,0.025);border:1px solid rgba(255,255,255,0.07);border-radius:14px;padding:1rem 1.5rem;">
+                    <a href="#" onclick="document.getElementById('discountPopup').classList.add('active');return false;" style="display:flex;align-items:center;gap:1.25rem;background:rgba(255,255,255,0.025);border:1px solid rgba(255,255,255,0.07);border-radius:14px;padding:1rem 1.5rem;text-decoration:none;transition:background 0.2s;" onmouseover="this.style.background='rgba(248,113,113,0.04)'" onmouseout="this.style.background='rgba(255,255,255,0.025)'">
                         <div style="min-width:100px;flex-shrink:0;">
                             <div style="background:rgba(248,113,113,0.18);color:rgba(248,113,113,0.9);font-size:0.58rem;font-weight:800;letter-spacing:0.1em;text-transform:uppercase;padding:0.18rem 0.55rem;border-radius:100px;display:inline-block;margin-bottom:0.3rem;">SEP 2–6</div>
                             <div style="font-size:0.72rem;color:rgba(255,255,255,0.45);">Washington D.C. 🇺🇸</div>
@@ -307,8 +351,8 @@
                             <div style="font-size:1.05rem;font-weight:800;color:#fff;line-height:1.2;">AfroFest</div>
                             <div style="font-size:0.72rem;color:rgba(255,255,255,0.4);margin-top:0.15rem;">Makena x AfroFest · Washington D.C.</div>
                         </div>
-                        <div class="cal-cta-label" style="font-size:0.72rem;color:rgba(255,255,255,0.28);white-space:nowrap;flex-shrink:0;font-style:italic;">More info coming soon</div>
-                    </div>
+                        <div class="cal-cta-label" style="font-size:0.78rem;font-weight:600;color:rgba(255,255,255,0.35);white-space:nowrap;flex-shrink:0;">Get Notified →</div>
+                    </a>
 
                 </div>
             </div>
@@ -318,6 +362,7 @@
                 <div class="section-header">
                     <h2 class="section-title" style="font-size:1.4rem;">Past Events</h2>
                     <div class="title-underline"></div>
+                    <p class="section-description" style="font-size:0.85rem;">Browse archives and memories from previous Makena experiences.</p>
                 </div>
                 <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:0.75rem;margin-top:1rem;">
                     <a href="afro-plus-dc.html" style="display:flex;align-items:center;gap:0.75rem;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.07);border-radius:10px;padding:0.85rem 1rem;text-decoration:none;transition:border-color 0.2s;" onmouseover="this.style.borderColor='rgba(255,255,255,0.18)'" onmouseout="this.style.borderColor='rgba(255,255,255,0.07)'">
@@ -358,71 +403,6 @@
         </div>
     </section>
 
-    <!-- Discount Section -->
-    <section class="discount-section" id="discount">
-        <div class="container">
-            <div class="discount-content">
-                <div class="discount-info">
-                    <h2>Stay in the Loop!</h2>
-                    <p>Join our VIP list and be the first to know about new events, early access, and exclusive offers.</p>
-                    <ul class="discount-benefits">
-                        <li>✓ Early access to new events</li>
-                        <li>✓ Exclusive first-buyer offers</li>
-                        <li>✓ VIP announcements</li>
-                    </ul>
-                </div>
-                <div class="discount-form-wrapper">
-                    <div id="discountFormContainer2">
-                        <form id="discountForm2" class="discount-form">
-                            <div class="form-row">
-                                <div class="form-group">
-                                    <label for="firstName2">First Name *</label>
-                                    <input type="text" id="firstName2" name="firstName" required>
-                                </div>
-                                <div class="form-group">
-                                    <label for="lastName2">Last Name *</label>
-                                    <input type="text" id="lastName2" name="lastName" required>
-                                </div>
-                            </div>
-                            <div class="form-group">
-                                <label for="email2">Email *</label>
-                                <input type="email" id="email2" name="email" required pattern="[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}$" title="Please enter a valid email address">
-                            </div>
-                            <div class="form-group">
-                                <label for="phone2">Phone Number *</label>
-                                <div class="phone-input-group">
-                                    <select id="countryCode2" name="countryCode" required class="country-code-select">
-                                        <option value="+33">🇫🇷 +33</option>
-                                        <option value="+351">🇵🇹 +351</option>
-                                        <option value="+1">🇺🇸 +1</option>
-                                        <option value="+44">🇬🇧 +44</option>
-                                        <option value="+49">🇩🇪 +49</option>
-                                        <option value="+34">🇪🇸 +34</option>
-                                        <option value="+39">🇮🇹 +39</option>
-                                        <option value="+32">🇧🇪 +32</option>
-                                        <option value="+41">🇨🇭 +41</option>
-                                        <option value="+31">🇳🇱 +31</option>
-                                        <option value="other">🌍 Other</option>
-                                    </select>
-                                    <input type="text" id="customCountryCode2" name="customCountryCode" class="custom-country-code" style="display: none;" pattern="\+[0-9]{1,4}" placeholder="+XXX" title="Enter country code (e.g., +212)">
-                                    <input type="tel" id="phone2" name="phone" required pattern="[0-9]{6,15}" title="Please enter 6-15 digits only" placeholder="612345678">
-                                </div>
-                            </div>
-                            <button type="submit" class="btn btn-primary">Sign Me Up</button>
-                        </form>
-                    </div>
-                    <div id="discountCodeContainer2" style="display: none;">
-                        <div class="discount-success">
-                            <h3>🎉 You're on the list!</h3>
-                            <p>We'll notify you about upcoming events and early-access opportunities.</p>
-                            <p class="discount-note">First-time buyers may receive exclusive offers — stay tuned!</p>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </section>
-
     <!-- Announcements Section -->
     <section class="announcements" id="announcements">
         <div class="container">
@@ -432,29 +412,29 @@
             </div>
             <div class="announcements-grid">
                 <div class="announcement-card">
-                    <div class="announcement-icon">🎉</div>
-                    <h3 class="announcement-title">Grand Launch</h3>
-                    <p class="announcement-date">December 2025</p>
+                    <div class="announcement-icon">🇺🇸</div>
+                    <h3 class="announcement-title">Afriskii Ski Trip — On Sale</h3>
+                    <p class="announcement-date">Feb 4–7, 2027 · Pennsylvania</p>
                     <p class="announcement-text">
-                        Makena is officially here! Get ready for a new era of entertainment and unforgettable experiences.
+                        Makena x Afriskii returns to Camelback Resort for a full weekend of skiing, parties, and community. <a href="afriskii.html">Book your spot →</a>
                     </p>
                 </div>
 
                 <div class="announcement-card">
-                    <div class="announcement-icon">🎵</div>
-                    <h3 class="announcement-title">Events Coming Soon</h3>
-                    <p class="announcement-date">Early 2026</p>
+                    <div class="announcement-icon">🇯🇲</div>
+                    <h3 class="announcement-title">Jamaica Group Trip — Coming Soon</h3>
+                    <p class="announcement-date">Apr 14–19, 2027</p>
                     <p class="announcement-text">
-                        We're planning something special. Follow us on social media for exclusive updates and early bird tickets.
+                        Our next group travel experience heads to Jamaica. Join the interest list to be first in line. <a href="jamaica.html">Learn more →</a>
                     </p>
                 </div>
 
                 <div class="announcement-card">
                     <div class="announcement-icon">👥</div>
                     <h3 class="announcement-title">Join the Community</h3>
-                    <p class="announcement-date">Now</p>
+                    <p class="announcement-date">Always open</p>
                     <p class="announcement-text">
-                        Connect with us on Instagram, TikTok, and YouTube for behind-the-scenes content and announcements.
+                        Follow us on Instagram for behind-the-scenes content, event drops, and early-access opportunities.
                     </p>
                 </div>
             </div>
@@ -593,6 +573,22 @@
                 </details>
 
                 <details class="faq-item">
+                    <summary class="faq-question">What is the booking process for a Makena group trip?</summary>
+                    <div class="faq-answer">
+                        <p>Booking a Makena group trip takes about 5 minutes:</p>
+                        <ol>
+                            <li><strong>Browse</strong> — Visit the trip page and review packages, dates, and what's included.</li>
+                            <li><strong>Select your package</strong> — Choose your room type (triple share, double share, or private room).</li>
+                            <li><strong>Enter guest details</strong> — Fill in names, emails, and phone numbers for everyone in your room.</li>
+                            <li><strong>Pay deposit or in full</strong> — Secure your spot with a $250 non-refundable deposit per person, or pay the full amount now. Payment is processed securely through Stripe.</li>
+                            <li><strong>Get your confirmation</strong> — Email confirmation with booking reference arrives immediately.</li>
+                            <li><strong>Join the group chat</strong> — You'll be added to the WhatsApp group where all trip coordination, payment reminders, and updates happen.</li>
+                        </ol>
+                        <p>Bookings are non-refundable. If something changes, email <a href="mailto:admin@makenaevents.com">admin@makenaevents.com</a> and we'll do our best to help.</p>
+                    </div>
+                </details>
+
+                <details class="faq-item">
                     <summary class="faq-question">How do I buy tickets to a Makena event?</summary>
                     <div class="faq-answer">
                         <p>Tickets are available directly on this website for the lowest prices and instant delivery. Simply find the event you want, select your ticket tier, and complete checkout with your card. You'll receive your ticket with a QR code by email immediately after purchase. Tickets are also available on <a href="https://www.eventbrite.com/o/makena-entertainment-110594774951" target="_blank">our Eventbrite page</a>.</p>
@@ -651,11 +647,28 @@
                     <ul>
                         <li><a href="#home">Home</a></li>
                         <li><a href="#events">Events</a></li>
-                        <li><a href="#announcements">News</a></li>
-                        <li><a href="#instagram-feed">Instagram</a></li>
-                        <!-- <li><a href="#team">Team</a></li> -->
+                        <li><a href="trips.html">Group Trips</a></li>
+                        <li><a href="afriskii.html">Afriskii x Makena</a></li>
+                        <li><a href="jamaica.html">Jamaica 2027</a></li>
                         <li><a href="#links">Connect</a></li>
                         <li><a href="#about">About</a></li>
+                    </ul>
+                </div>
+                <div class="footer-links">
+                    <h3>Support</h3>
+                    <ul>
+                        <li><a href="mailto:admin@makenaevents.com">Contact Us</a></li>
+                        <li><a href="#faq">FAQ</a></li>
+                        <li><a href="ticket.html">My Ticket</a></li>
+                        <li><a href="https://www.eventbrite.com/o/makena-entertainment-110594774951" target="_blank" rel="noopener">Eventbrite</a></li>
+                    </ul>
+                </div>
+                <div class="footer-links">
+                    <h3>Legal</h3>
+                    <ul>
+                        <li><a href="privacy.html">Privacy Policy</a></li>
+                        <li><a href="terms.html">Terms &amp; Conditions</a></li>
+                        <li><a href="refunds.html">Refund Policy</a></li>
                     </ul>
                 </div>
                 <div class="footer-social">
@@ -679,6 +692,91 @@
     <style>
         @media (max-width: 500px) {
             .cal-cta-label { display: none; }
+        }
+
+        /* Hero descriptor */
+        .hero-descriptor {
+            font-size: clamp(0.7rem, 2vw, 0.85rem);
+            font-weight: 500;
+            letter-spacing: 0.08em;
+            color: rgba(255,255,255,0.45);
+            margin: -0.5rem 0 1.75rem;
+            text-transform: uppercase;
+        }
+
+        /* What's On band */
+        .whats-on-band {
+            background: rgba(255,255,255,0.025);
+            border-top: 1px solid rgba(255,255,255,0.07);
+            border-bottom: 1px solid rgba(255,255,255,0.07);
+            padding: 0.75rem 0;
+            overflow-x: auto;
+            scrollbar-width: none;
+        }
+        .whats-on-band::-webkit-scrollbar { display: none; }
+        .whats-on-inner {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            white-space: nowrap;
+        }
+        .whats-on-label {
+            font-size: 0.58rem;
+            font-weight: 800;
+            letter-spacing: 0.2em;
+            text-transform: uppercase;
+            color: rgba(255,255,255,0.28);
+            padding-right: 0.75rem;
+            border-right: 1px solid rgba(255,255,255,0.1);
+            flex-shrink: 0;
+        }
+        .whats-on-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.38rem 0.9rem;
+            border-radius: 100px;
+            text-decoration: none;
+            font-size: 0.78rem;
+            font-weight: 600;
+            transition: opacity 0.2s;
+            flex-shrink: 0;
+        }
+        .whats-on-pill:hover { opacity: 0.75; }
+        .wop-live { background: rgba(134,239,172,0.1); border: 1px solid rgba(134,239,172,0.28); color: #86EFA9; }
+        .wop-soon { background: rgba(251,191,36,0.08); border: 1px solid rgba(251,191,36,0.22); color: rgba(251,191,36,0.9); }
+        .wop-dot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }
+        .wop-live .wop-dot { background: #86EFA9; box-shadow: 0 0 5px rgba(134,239,172,0.7); }
+        .wop-soon .wop-dot { background: rgba(251,191,36,0.9); }
+        .wop-date { font-size: 0.65rem; font-weight: 400; opacity: 0.6; }
+        .wop-action { font-weight: 700; font-size: 0.72rem; }
+
+        /* Social proof stats */
+        .stats-row {
+            display: flex;
+            justify-content: center;
+            gap: clamp(1.5rem, 5vw, 3rem);
+            margin: 2rem 0 2.5rem;
+            flex-wrap: wrap;
+        }
+        .stat-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.1rem;
+        }
+        .stat-num {
+            font-size: clamp(1.6rem, 4vw, 2rem);
+            font-weight: 900;
+            color: #fff;
+            line-height: 1;
+        }
+        .stat-label {
+            font-size: 0.6rem;
+            font-weight: 700;
+            letter-spacing: 0.18em;
+            text-transform: uppercase;
+            color: rgba(255,255,255,0.3);
         }
     </style>
     <script src="script.js"></script>

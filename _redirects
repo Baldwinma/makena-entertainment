@@ -28,6 +28,8 @@
 /pool-parties-portimao.html /pool-parties-portimao 301
 /boat-parties-portimao.html /boat-parties-portimao 301
 /afronation-portimao-faq.html /afronation-portimao-faq 301
+/jamaica.html /jamaica 301
+/trips.html /trips 301
 
 # Clean URL rewrites to static HTML files
 /afronation /afronation.html 200
@@ -58,3 +60,12 @@
 /pool-parties-portimao /pool-parties-portimao.html 200
 /boat-parties-portimao /boat-parties-portimao.html 200
 /afronation-portimao-faq /afronation-portimao-faq.html 200
+/jamaica /jamaica.html 200
+/trips /trips.html 200
+
+/privacy /privacy.html 200
+/terms /terms.html 200
+/refunds /refunds.html 200
+
+# Custom 404
+/* /404.html 404

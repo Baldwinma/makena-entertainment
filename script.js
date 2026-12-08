@@ -55,6 +55,204 @@
     }
 }());
 
+// ── Currency Detection & Display ──────────────────────────────────────────────
+(function () {
+    var SUPPORTED = ['USD', 'EUR', 'GBP', 'CAD', 'CHF'];
+    var LABELS = {
+        USD: 'USD — US Dollar',
+        EUR: 'EUR — Euro',
+        GBP: 'GBP — British Pound',
+        CAD: 'CAD — Canadian Dollar',
+        CHF: 'CHF — Swiss Franc'
+    };
+    var COUNTRY_MAP = {
+        US:'USD', CA:'CAD', GB:'GBP', CH:'CHF',
+        FR:'EUR', DE:'EUR', NL:'EUR', BE:'EUR', PT:'EUR',
+        ES:'EUR', IT:'EUR', AT:'EUR', IE:'EUR', FI:'EUR',
+        GR:'EUR', LU:'EUR', SK:'EUR', SI:'EUR', EE:'EUR',
+        LV:'EUR', LT:'EUR', MT:'EUR', CY:'EUR'
+    };
+
+    var LS_CURRENCY = 'makena_currency';
+    var LS_RATES    = 'makena_fx_rates';
+    var RATES_TTL   = 86400000; // 24 hours
+
+    var _currency = 'USD';
+    var _rate     = 1;
+
+    function sanitize(c) {
+        var u = (c || 'USD').toUpperCase();
+        return SUPPORTED.indexOf(u) !== -1 ? u : 'USD';
+    }
+
+    function formatPrice(usdAmount, currency, rate) {
+        var converted = Math.round(usdAmount * rate);
+        try {
+            return new Intl.NumberFormat('en', {
+                style: 'currency',
+                currency: currency,
+                maximumFractionDigits: 0
+            }).format(converted);
+        } catch (e) {
+            return currency + ' ' + converted;
+        }
+    }
+
+    function updatePriceElements() {
+        document.querySelectorAll('[data-usd-price]').forEach(function (el) {
+            var usd = parseFloat(el.getAttribute('data-usd-price'));
+            if (!isNaN(usd)) el.textContent = formatPrice(usd, _currency, _rate);
+        });
+        // Update active option highlight
+        document.querySelectorAll('.currency-option').forEach(function (opt) {
+            opt.classList.toggle('is-active', opt.getAttribute('data-currency') === _currency);
+        });
+    }
+
+    function getCachedRates() {
+        try {
+            var raw = localStorage.getItem(LS_RATES);
+            if (!raw) return null;
+            var obj = JSON.parse(raw);
+            if (Date.now() - obj.ts < RATES_TTL && obj.rates) return obj.rates;
+        } catch (e) {}
+        return null;
+    }
+
+    function fetchAndApplyRates() {
+        var cached = getCachedRates();
+        if (cached) {
+            _rate = cached[_currency] || 1;
+            updatePriceElements();
+            return;
+        }
+        fetch('https://open.er-api.com/v6/latest/USD')
+            .then(function (r) { return r.json(); })
+            .then(function (data) {
+                if (data && data.rates) {
+                    try { localStorage.setItem(LS_RATES, JSON.stringify({ rates: data.rates, ts: Date.now() })); } catch (e) {}
+                    _rate = data.rates[_currency] || 1;
+                } else {
+                    _rate = 1;
+                }
+                updatePriceElements();
+            })
+            .catch(function () {
+                _rate = 1;
+                updatePriceElements();
+            });
+    }
+
+    function setCurrency(currency) {
+        _currency = sanitize(currency);
+        try { localStorage.setItem(LS_CURRENCY, _currency); } catch (e) {}
+        var cached = getCachedRates();
+        if (cached) {
+            _rate = cached[_currency] || 1;
+            updatePriceElements();
+        } else {
+            fetchAndApplyRates();
+        }
+        // Update all selector buttons on the page
+        document.querySelectorAll('.mcurr-code').forEach(function (el) {
+            el.textContent = _currency;
+        });
+        document.querySelectorAll('.currency-option').forEach(function (opt) {
+            opt.classList.toggle('is-active', opt.getAttribute('data-currency') === _currency);
+        });
+    }
+
+    function buildDropdown() {
+        var div = document.createElement('div');
+        div.className = 'currency-dropdown';
+        div.setAttribute('role', 'listbox');
+        SUPPORTED.forEach(function (c) {
+            var btn = document.createElement('button');
+            btn.className = 'currency-option' + (c === _currency ? ' is-active' : '');
+            btn.setAttribute('role', 'option');
+            btn.setAttribute('data-currency', c);
+            btn.textContent = LABELS[c];
+            btn.addEventListener('click', function (e) {
+                e.stopPropagation();
+                setCurrency(c);
+                div.classList.remove('is-open');
+                div.previousElementSibling && div.previousElementSibling.setAttribute('aria-expanded', 'false');
+            });
+            div.appendChild(btn);
+        });
+        return div;
+    }
+
+    function injectSelector() {
+        document.querySelectorAll('.nav-links').forEach(function (ul) {
+            if (ul.querySelector('.currency-selector-item')) return;
+            var li      = document.createElement('li');
+            li.className = 'currency-selector-item';
+            var wrapper = document.createElement('div');
+            wrapper.className = 'currency-selector-wrapper';
+            var btn = document.createElement('button');
+            btn.className = 'currency-btn';
+            btn.setAttribute('aria-label', 'Change currency');
+            btn.setAttribute('aria-expanded', 'false');
+            btn.innerHTML = '<span class="mcurr-code">' + _currency + '</span>'
+                + '<svg class="mcurr-chevron" width="10" height="6" viewBox="0 0 10 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="1 1 5 5 9 1"/></svg>';
+            var dropdown = buildDropdown();
+            btn.addEventListener('click', function (e) {
+                e.stopPropagation();
+                var open = dropdown.classList.toggle('is-open');
+                btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+            });
+            wrapper.appendChild(btn);
+            wrapper.appendChild(dropdown);
+            li.appendChild(wrapper);
+            ul.appendChild(li);
+        });
+    }
+
+    document.addEventListener('click', function () {
+        document.querySelectorAll('.currency-dropdown.is-open').forEach(function (d) {
+            d.classList.remove('is-open');
+            var btn = d.previousElementSibling;
+            if (btn) btn.setAttribute('aria-expanded', 'false');
+        });
+    });
+
+    function init() {
+        var stored = localStorage.getItem(LS_CURRENCY);
+        if (stored && SUPPORTED.indexOf(stored) !== -1) {
+            _currency = stored;
+            fetchAndApplyRates();
+            injectSelector();
+        } else {
+            // Auto-detect from IP, then apply
+            fetch('https://ipapi.co/json/')
+                .then(function (r) { return r.json(); })
+                .then(function (data) {
+                    _currency = sanitize(COUNTRY_MAP[data.country_code] || 'USD');
+                    try { localStorage.setItem(LS_CURRENCY, _currency); } catch (e) {}
+                })
+                .catch(function () {})
+                .finally(function () {
+                    fetchAndApplyRates();
+                    injectSelector();
+                });
+        }
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', init);
+    } else {
+        init();
+    }
+
+    window.MakenaCurrency = {
+        get:    function () { return _currency; },
+        rate:   function () { return _rate; },
+        format: function (usdAmount) { return formatPrice(usdAmount, _currency, _rate); },
+        set:    setCurrency
+    };
+}());
+
 // Mobile Menu Toggle
 const mobileMenuToggle = document.getElementById('mobileMenuToggle');
 const navLinks = document.getElementById('navLinks');

@@ -1289,7 +1289,7 @@
             fetch('/.netlify/functions/trip-booking-checkout', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ roomType: selectedRoom, guests: guests, needsRoommate: needsRoommate, paymentType: paymentType })
+                body: JSON.stringify({ roomType: selectedRoom, guests: guests, needsRoommate: needsRoommate, paymentType: paymentType, currency: (window.MakenaCurrency ? window.MakenaCurrency.get() : 'USD'), tripId: 'PC2026' })
             })
             .then(function (r) { return r.json(); })
             .then(function (data) {

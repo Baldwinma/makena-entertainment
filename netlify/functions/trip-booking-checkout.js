@@ -1,5 +1,6 @@
 const Stripe = require('stripe');
 const { getSupabase } = require('./lib/supabase');
+const { fetchRates, sanitize: sanitizeCurrency, convertCents, processingFee } = require('./lib/currency');
 
 function json(statusCode, body) {
     return {
@@ -66,8 +67,10 @@ exports.handler = async function (event) {
 
 async function handleBooking(event, supabase, payload) {
 
-    const { tripId, roomType, guestCount: explicitGuestCount, guests, needsRoommate, paymentType } = payload;
+    const { tripId, roomType, guestCount: explicitGuestCount, guests, needsRoommate, paymentType, currency: rawCurrency } = payload;
     const isFullPayment = paymentType === 'full';
+    const currency = sanitizeCurrency(rawCurrency);
+    const fxRates = await fetchRates();
 
     // Select the right trip config — default to PC2026 for backwards compat
     const tripKey = tripId === 'AS2027' ? 'AS2027' : 'PC2026';
@@ -99,12 +102,6 @@ async function handleBooking(event, supabase, payload) {
 
     const depositAmountPerPerson = tripConfig.depositPerPerson;
     const depositTotal = depositAmountPerPerson * effectiveGuestCount;
-
-    const processingFeePerPerson = Math.ceil((depositAmountPerPerson + 30) / (1 - 0.029)) - depositAmountPerPerson;
-
-    const fullProcessingFeePerPerson = isFullPayment
-        ? Math.ceil((roomConfig.pricePerPerson + 30) / (1 - 0.029)) - roomConfig.pricePerPerson
-        : 0;
 
     const bookingRef = tripConfig.refPrefix + '-' + Date.now().toString(36).toUpperCase().slice(-6);
 
@@ -160,27 +157,34 @@ async function handleBooking(event, supabase, payload) {
     const baseUrl = getBaseUrl(event);
 
     try {
+        const currencyLower = currency.toLowerCase();
+
+        const fullPriceCents   = convertCents(roomConfig.pricePerPerson,     currency, fxRates);
+        const depositCents     = convertCents(tripConfig.depositPerPerson,   currency, fxRates);
+        const fullFeeCents     = processingFee(fullPriceCents,               currency);
+        const depositFeeCents  = processingFee(depositCents,                 currency);
+
         const lineItems = isFullPayment
             ? [
                 {
                     price_data: {
-                        currency: 'usd',
+                        currency: currencyLower,
                         product_data: {
                             name: `${tripConfig.productName} — ${roomConfig.label}`,
                             description: `Full cost per person. No balance due after this payment.`
                         },
-                        unit_amount: roomConfig.pricePerPerson
+                        unit_amount: fullPriceCents
                     },
                     quantity: effectiveGuestCount
                 },
                 {
                     price_data: {
-                        currency: 'usd',
+                        currency: currencyLower,
                         product_data: {
                             name: 'Processing fee',
-                            description: 'Card processing fee (2.9% + $0.30 per person)'
+                            description: `Card processing fee (2.9% + flat fee)`
                         },
-                        unit_amount: fullProcessingFeePerPerson
+                        unit_amount: fullFeeCents
                     },
                     quantity: effectiveGuestCount
                 }
@@ -188,23 +192,23 @@ async function handleBooking(event, supabase, payload) {
             : [
                 {
                     price_data: {
-                        currency: 'usd',
+                        currency: currencyLower,
                         product_data: {
                             name: `${tripConfig.productName} — ${roomConfig.label}`,
                             description: `Non-refundable deposit per person. Balance due as communicated by Makena Entertainment.`
                         },
-                        unit_amount: depositAmountPerPerson
+                        unit_amount: depositCents
                     },
                     quantity: effectiveGuestCount
                 },
                 {
                     price_data: {
-                        currency: 'usd',
+                        currency: currencyLower,
                         product_data: {
                             name: 'Processing fee',
-                            description: 'Card processing fee (2.9% + $0.30 per person)'
+                            description: `Card processing fee (2.9% + flat fee)`
                         },
-                        unit_amount: processingFeePerPerson
+                        unit_amount: depositFeeCents
                     },
                     quantity: effectiveGuestCount
                 }
@@ -222,7 +226,8 @@ async function handleBooking(event, supabase, payload) {
                 room_type: roomType,
                 guest_count: String(effectiveGuestCount),
                 needs_roommate: needsRoommate ? 'true' : 'false',
-                payment_type: isFullPayment ? 'full' : 'deposit'
+                payment_type: isFullPayment ? 'full' : 'deposit',
+                currency
             }
         });
 

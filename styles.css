@@ -3886,3 +3886,89 @@ html[data-theme="light"] .announcement-date {
 .footer {
     padding-bottom: calc(2rem + env(safe-area-inset-bottom, 0px));
 }
+
+/* ── Currency Selector ────────────────────────────────────────────────────── */
+.currency-selector-wrapper { position: relative; }
+
+.currency-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.14);
+    border-radius: 20px;
+    padding: 0.28rem 0.65rem;
+    cursor: pointer;
+    color: rgba(255,255,255,0.72);
+    font-size: 0.7rem;
+    font-weight: 700;
+    font-family: inherit;
+    letter-spacing: 0.06em;
+    transition: border-color 0.2s, color 0.2s, background 0.2s;
+    touch-action: manipulation;
+    white-space: nowrap;
+}
+.currency-btn:hover {
+    border-color: rgba(255,255,255,0.3);
+    color: #fff;
+    background: rgba(255,255,255,0.1);
+}
+.mcurr-chevron { opacity: 0.5; transition: transform 0.2s; flex-shrink: 0; }
+.currency-btn[aria-expanded="true"] .mcurr-chevron { transform: rotate(180deg); }
+
+.currency-dropdown {
+    display: none;
+    position: absolute;
+    top: calc(100% + 8px);
+    right: 0;
+    background: #1c1c1c;
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 12px;
+    padding: 0.4rem;
+    min-width: 200px;
+    z-index: 10000;
+    box-shadow: 0 10px 32px rgba(0,0,0,0.6);
+}
+.currency-dropdown.is-open { display: block; }
+
+.currency-option {
+    display: block;
+    width: 100%;
+    text-align: left;
+    background: none;
+    border: none;
+    color: rgba(255,255,255,0.6);
+    font-size: 0.8rem;
+    font-family: inherit;
+    padding: 0.5rem 0.8rem;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: background 0.15s, color 0.15s;
+    white-space: nowrap;
+}
+.currency-option:hover { background: rgba(255,255,255,0.08); color: #fff; }
+.currency-option.is-active { color: #86EFA9; background: rgba(134,239,172,0.08); }
+
+@media (max-width: 768px) {
+    .currency-dropdown { position: fixed; bottom: 1.5rem; right: 1rem; top: auto; left: auto; }
+}
+
+html[data-theme="light"] .currency-btn {
+    color: var(--text-secondary);
+    border-color: rgba(0,0,0,0.12);
+    background: rgba(0,0,0,0.04);
+}
+html[data-theme="light"] .currency-btn:hover {
+    border-color: rgba(0,0,0,0.25);
+    color: var(--text-primary);
+}
+html[data-theme="light"] .currency-dropdown {
+    background: #fff;
+    border-color: rgba(0,0,0,0.1);
+    box-shadow: 0 8px 24px rgba(0,0,0,0.12);
+}
+html[data-theme="light"] .currency-option { color: var(--text-secondary); }
+html[data-theme="light"] .currency-option:hover {
+    background: rgba(0,0,0,0.05);
+    color: var(--text-primary);
+}

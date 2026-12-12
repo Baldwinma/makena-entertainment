@@ -5,14 +5,6 @@
 [build.environment]
   SECRETS_SCAN_OMIT_KEYS = "SITE_URL,TICKET_FROM_EMAIL"
 
-# Only production builds (a merge into main) cost credits: deploy previews and
-# branch deploys are skipped. See .claude/rules/no-preview-deploys.md.
-[context.deploy-preview]
-  ignore = "exit 0"
-
-[context.branch-deploy]
-  ignore = "exit 0"
-
 [dev]
   publish = "."
   functions = "netlify/functions"

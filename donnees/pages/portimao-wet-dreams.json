@@ -1,0 +1,33 @@
+{
+ "slug": "portimao-wet-dreams",
+ "nom": "Wet Dreams Pool Party",
+ "accroche": "Dive in. The MAKENA Pool Party at the Villa is calling on July 1 from 12 PM to 6 PM with sun, beats, and refreshing vibes.",
+ "statut": "passe",
+ "type": "jour",
+ "date": "2026-07-01",
+ "debut": "12:00",
+ "fin": "18:00",
+ "ville": "Portimão",
+ "pays": "Portugal",
+ "code_pays": "PT",
+ "age_min": 18,
+ "photo": "images/evenements/portimao-wet-dreams.webp",
+ "photo_alt": "Makena Wet Dreams Pool Party",
+ "festival": {
+  "nom": "Afronation week",
+  "lien": "/afronation"
+ },
+ "titre_section": "The day party.",
+ "texte": "Dive in! The MAKENA Pool Party at the Villa is calling. July 1st, 12 PM - 6 PM. Sun, beats, and refreshing vibes. Do not miss the splash! Escape the ordinary and dive into pure luxury. On July 1st, from 12 PM to 6 PM, our stunning private villa transforms into Portimão&apos;s most sought-after aquatic playground.",
+ "points": [],
+ "affiche": [],
+ "billet_id": "wet_dreams_pool_party",
+ "inscription": "/sign-up",
+ "suite": {
+  "titre": "Afronation week 2027",
+  "debut": "2027-06-05",
+  "fin": "2027-06-13",
+  "lien": "/afronation"
+ },
+ "seo_titre": "Wet Dreams Pool Party Portimão · Afronation week | Makena"
+}

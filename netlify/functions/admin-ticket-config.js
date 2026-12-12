@@ -1,4 +1,5 @@
-const { requireAdmin } = require('./lib/admin-auth');
+const { chargerBilletsSite } = require('./lib/site-tickets'); // billets ajoutés dans l'admin du site
+const { requireRole } = require('./lib/admin-auth');
 const { getSupabase } = require('./lib/supabase');
 const { listTicketDefinitions, getTicketDefinition, getTicketTiers } = require('./lib/ticket-catalog');
 
@@ -11,7 +12,8 @@ function json(statusCode, body) {
 }
 
 exports.handler = async function(event) {
-    const admin = requireAdmin(event);
+    await chargerBilletsSite();
+    const admin = await requireRole(event, 'billets');
     if (!admin) {
         return json(401, { error: 'Unauthorized' });
     }

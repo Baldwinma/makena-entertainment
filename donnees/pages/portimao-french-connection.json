@@ -1,0 +1,51 @@
+{
+ "slug": "portimao-french-connection",
+ "nom": "French Connection",
+ "accroche": "Keep the energy going at the MAKENA After Party at the Villa on July 1st at 10 PM with elite vibes and private luxury.",
+ "statut": "passe",
+ "type": "nuit",
+ "date": "2026-07-01",
+ "debut": "22:00",
+ "ville": "Portimão",
+ "pays": "Portugal",
+ "code_pays": "PT",
+ "age_min": 18,
+ "photo": "images/evenements/portimao-french-connection.webp",
+ "photo_alt": "Makena French Connection",
+ "festival": {
+  "nom": "Afronation week",
+  "lien": "/afronation"
+ },
+ "titre_section": "The night.",
+ "texte": "The night is young. Keep the energy going at MAKENA After Party at the Villa, July 1st, 10 PM. Elite vibes, private luxury. Do not stop now. Après plusieurs éditions sold out, Makena Entertainment présente une expérience unique réunissant les communautés francophones d’Europe et d’Afrique dans un cadre exceptionnel.",
+ "points": [
+  {
+   "texte": "Villa de luxe"
+  },
+  {
+   "texte": "Pool Party by Night"
+  },
+  {
+   "texte": "Les meilleurs sons francophones"
+  },
+  {
+   "texte": "Une ambiance que tu ne trouveras nulle part ailleurs"
+  },
+  {
+   "texte": "Coupé-Décalé"
+  },
+  {
+   "texte": "Bikutsi"
+  }
+ ],
+ "affiche": [],
+ "billet_id": "french_connection",
+ "inscription": "/sign-up",
+ "suite": {
+  "titre": "Afronation week 2027",
+  "debut": "2027-06-05",
+  "fin": "2027-06-13",
+  "lien": "/afronation"
+ },
+ "seo_titre": "French Connection Portimão · Afronation week | Makena"
+}

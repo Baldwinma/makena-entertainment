@@ -1,0 +1,48 @@
+{
+ "slug": "dc-all-white-boat-party",
+ "nom": "All White Boat Party",
+ "accroche": "The D.C. skyline from the water. All white, all day.",
+ "statut": "passe",
+ "type": "bateau",
+ "date": "2026-09-07",
+ "debut": "12:00",
+ "fin": "18:00",
+ "ville": "Washington D.C.",
+ "pays": "United States",
+ "code_pays": "US",
+ "tenue": "All white",
+ "age_min": 18,
+ "photo": "images/evenements/dc-all-white-boat-party.webp",
+ "photo_alt": "All White Boat Party flyer",
+ "festival": {
+  "nom": "AfroPlusFest DC",
+  "lien": "/afro-plus-dc"
+ },
+ "titre_section": "On the water.",
+ "texte": "The boat, the views, the all white crowd and the DJs on deck: the experience that separates the people who were really there from everyone else. The boarding point is sent to ticket holders before the day.",
+ "points": [
+  {
+   "texte": "All white dress code, no exceptions"
+  },
+  {
+   "texte": "A full boat experience in Washington D.C."
+  },
+  {
+   "texte": "Fixed capacity, no overflow"
+  },
+  {
+   "texte": "DJs on deck all afternoon"
+  }
+ ],
+ "affiche": [],
+ "prix_des": "$65",
+ "billet_id": "dc_all_white_boat_party",
+ "inscription": "/sign-up",
+ "suite": {
+  "titre": "AfroPlusFest DC 2027",
+  "debut": "2027-09-02",
+  "fin": "2027-09-06",
+  "lien": "/afro-plus-dc"
+ },
+ "seo_titre": "All White Boat Party · AfroPlusFest DC | Makena Events"
+}

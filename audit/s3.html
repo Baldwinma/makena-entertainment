@@ -1,0 +1,84 @@
+<section class="sec" id="s7"><h2><span class="n">07</span>Trois directions artistiques</h2>
+<p class="intro">Trois univers réellement différents, chacun défendable. Les moodboards utilisent les vraies photos de MAKENA avec un traitement propre à chaque direction. Les couleurs viennent du logo : rose, orange et cyan, jamais utilisés ensemble.</p>
+<div data-render="dirs"></div>
+<div class="callout warn"><b>Ce qu'on évite dans les trois.</b> Verre dépoli partout, dégradés sur chaque bouton, cartes arrondies empilées, néon excessif, titres en dégradé multicolore, émojis comme icônes. Chaque effet doit servir la lecture, l'émotion ou l'action.</div>
+</section>
+
+<section class="sec" id="s8"><h2><span class="n">08</span>Direction recommandée : Golden Hour</h2>
+<p class="intro">La direction A comme socle, la B comme thème de nuit, un clin d'œil de la C pour le Passport. Un seul système, trois ambiances selon le contexte de l'événement.</p>
+<div data-render="dirscore"></div>
+<h3>Le système de contexte</h3>
+<div class="grid g3">
+<div class="card"><h4>Sun <span class="tag con">CON</span></h4><p>Day parties, pool, plage, brunch. Fond sable, texte encre, accent orange brûlé. Lisible en plein soleil.</p></div>
+<div class="card"><h4>Night <span class="tag con">CON</span></h4><p>Clubs, after-parties, rooftop. Fond encre, accent rose, texte clair. Le bouton rose porte du texte sombre pour garder le contraste.</p></div>
+<div class="card"><h4>Tide <span class="tag con">CON</span></h4><p>Boat parties, îles, mer. Fond bleu très clair, accent cyan profond, touche orange pour la chaleur.</p></div>
+</div>
+<p style="margin-top:14px">Le thème est choisi par le <b>type d'événement</b>, pas par l'utilisateur, et le sélecteur clair/sombre du site reste indépendant. La navigation, les formulaires et le checkout ne changent jamais de thème : seule la « salle » change.</p>
+<h3>Vérification des contrastes (calcul réel)</h3>
+<div data-render="contrast"></div>
+<h3>Moodboard de la direction retenue</h3>
+<div data-render="mood-rec"></div>
+</section>
+
+<section class="sec" id="s9"><h2><span class="n">09</span>Design system</h2>
+<p class="intro">Assez petit pour être appliqué à la main, assez strict pour accueillir une nouvelle ville ou un nouvel événement sans dégrader la cohérence.</p>
+<div class="grid g2">
+<div><h3 style="margin-top:0">Jetons de design</h3>
+<div class="tw"><table><thead><tr><th>Famille</th><th>Valeurs</th></tr></thead><tbody>
+<tr><td>Couleurs de base</td><td>Sable <code>#F4EDE2</code> · Encre <code>#1A1410</code> · Surface <code>#FBF7F0</code> · Trait <code>#DDD2C2</code></td></tr>
+<tr><td>Accents de contexte</td><td>Sun <code>#C93F0A</code> · Night <code>#FF2E93</code> · Tide <code>#07788A</code></td></tr>
+<tr><td>États</td><td>Succès <code>#17704E</code> · Alerte <code>#9A6A12</code> · Erreur <code>#B3321F</code>, jamais confondus avec l'accent</td></tr>
+<tr><td>Espacement</td><td>4 · 8 · 12 · 16 · 24 · 32 · 48 · 64</td></tr>
+<tr><td>Rayons</td><td>8 (champs) · 12 (cartes) · 20 (feuilles) · pilule (boutons)</td></tr>
+<tr><td>Élévation</td><td>L0 fond · L1 trait fin 1 px · L2 ombre douce (opacité &lt; 0,08) · L3 feuille avec voile</td></tr>
+<tr><td>Mouvement</td><td>120 / 200 / 320 ms · courbe <code>cubic-bezier(.2,.8,.2,1)</code> · transform et opacity seulement</td></tr>
+<tr><td>Points de rupture</td><td>375 · 768 · 1280 (trois, pas un de plus)</td></tr>
+<tr><td>Cibles tactiles</td><td>44 × 44 px minimum, 48 pour les actions d'achat</td></tr>
+</tbody></table></div></div>
+<div><h3 style="margin-top:0">Échelle typographique</h3><div data-render="typescale"></div>
+<p style="font-size:13.5px;color:var(--ink2)">Rapport 1,2 (tierce mineure) à partir de 16 px. Trois graisses seulement : 400, 500, 700. Corps 16 px, secondaire 14 px, méta 12 px, jamais en dessous. Titres à interligne 1,1 à 1,2, corps à 1,5.</p></div>
+</div>
+<h3>Composants vivants, dans les trois thèmes</h3>
+<div class="gal" data-render="comps"></div>
+<h3>Règles transversales</h3>
+<div class="grid g3">
+<div class="card"><h4>Formulaires</h4><ul><li>Libellé visible sur chaque champ ; le texte d'exemple ne sert qu'au format.</li><li>Validation à la sortie du champ, effacée dès la modification.</li><li>E-mail seul pour acheter ; téléphone facultatif.</li></ul></div>
+<div class="card"><h4>États</h4><ul><li>Chargement : squelette au-delà d'une seconde, rien en dessous de 100 ms.</li><li>Vide : une phrase, une action (« Browse events »).</li><li>Erreur : ce qui s'est passé, comment réparer, sans reproche.</li></ul></div>
+<div class="card"><h4>Accessibilité</h4><ul><li>Contraste AA minimum, vérifié par calcul.</li><li>Focus visible, navigation clavier complète.</li><li>Mouvement réduit respecté : fondu ou instantané.</li><li>Texte réel, jamais dans une image, pour les informations d'achat.</li></ul></div>
+</div>
+<div class="card" style="margin-top:14px"><h4>Comportement responsive</h4><p>Mobile d'abord : la barre d'achat est collée en bas, avec le prix total. À 768 px, deux colonnes (récit à gauche, billetterie collée à droite). À 1280 px, la colonne de lecture reste étroite et les photos prennent la largeur. Aucune largeur fixe au-dessus de 768 px sur les conteneurs de page ; les tableaux défilent à l'intérieur de leur zone.</p></div>
+</section>
+
+<section class="sec" id="s10"><h2><span class="n">10</span>Arborescence et navigation</h2>
+<p class="intro">Vingt et une pages demandées deviennent onze gabarits. Les pages qui ne portent pas de valeur propre sont fusionnées ou deviennent des filtres.</p>
+<div class="grid g2">
+<div class="card tree"><b>MAKENA</b>
+<ul><li><b>Home</b></li>
+<li><b>Explore</b> <span class="pm">(filtres : ville, date, ambiance, type)</span><ul><li>Upcoming events</li><li>Destinations → page ville</li><li>Festival experiences <span class="pm">(filtre + pages semaine)</span></li><li>VIP experiences <span class="pm">(filtre + tables)</span></li></ul></li>
+<li><b>Event</b> <span class="pm">(5 variantes)</span><ul><li>Tickets → Checkout → Confirmation</li></ul></li>
+<li><b>Trips</b><ul><li>Trip detail → Reserve</li></ul></li>
+<li><b>Passes</b> <span class="pm">(Smart Pass, forfaits)</span></li>
+<li><b>Community</b><ul><li>Memories / aftermovies</li><li>Ambassadors</li></ul></li>
+<li><b>My MAKENA</b> <span class="pm">(compte facultatif)</span><ul><li>Tickets · Trips · Crew · Passport · Timeline</li></ul></li>
+<li><b>Help</b> <span class="pm">(About, FAQ, Contact, Partners)</span></li></ul></div>
+<div class="card"><h4>Navigation mobile : cinq onglets, pouce en bas</h4>
+<ol style="padding-left:1.2em"><li><b>Explore</b> : découvrir.</li><li><b>Trips</b> : voyages de groupe.</li><li><b>Tickets</b> au centre : accès immédiat, même sans compte (« Find my ticket » par e-mail).</li><li><b>Crew</b> : mes groupes et invitations.</li><li><b>Me</b> : profil, Passport, aide, langue et devise.</li></ol>
+<h4>Fusions décidées</h4>
+<ul><li>« Upcoming Events », « Explore » : une seule page avec filtres.</li><li>« Event Passes », « Packages » : Smart Pass.</li><li>« About », « FAQ », « Contact », « Partnerships » : Help.</li><li>« My Tickets », « My Trips », « Timeline » : My MAKENA.</li><li>« Order Confirmation » : état du checkout, pas une page à part.</li></ul>
+<p class="pm" style="font-size:13px">Les URL actuelles gardent leur redirection 301 vers leur équivalent, pour ne perdre aucun référencement <span class="tag hyp">HYP</span>.</p></div>
+</div>
+</section>
+
+<section class="sec" id="s11"><h2><span class="n">11</span>Accueil, landing pages et pages événement</h2>
+<h3>Accueil : cinq questions, une réponse chacune, avant le premier défilement</h3>
+<div class="grid g2">
+<div class="card"><ol style="padding-left:1.2em;margin:0"><li><b>Quoi</b> : une phrase (« Afro, Caribbean and global nights, days and trips »).</li><li><b>Où</b> : sélecteur de destination visible, avec la ville proche préremplie par défaut seulement si le visiteur l'accepte.</li><li><b>Quand</b> : prochaine date, en gros chiffres.</li><li><b>Pourquoi différent</b> : une vidéo courte de la vraie communauté, sans son.</li><li><b>Comment</b> : un seul bouton principal, « See what's on ».</li></ol></div>
+<div class="card"><h4>Ordre des blocs</h4><p>Hero (photo ou boucle 5 s, poids &lt; 200 Ko) → prochains événements (carrousel) → voyages → semaine multi-événements → mémoires et aftermovies → avis vérifiés → calendrier international → aide courte. Moins de six écrans de hauteur au total (aujourd'hui : 14).</p></div>
+</div>
+<h3>Landing pages par contexte d'acquisition</h3>
+<div data-render="landings"></div>
+<p>Technique : un seul gabarit à blocs, administrable (hero, preuve, tarifs, FAQ, CTA collé), avec variantes lues dans l'URL (<code>utm_campaign</code>, <code>ref</code> de l'ambassadeur, <code>city</code>). Le contenu change, la structure reste prévisible et rapide. <span class="tag hyp">HYP</span> Les variantes sont à tester en A/B avant d'être généralisées.</p>
+<h3>Pages événement : le noyau commun et les variantes</h3>
+<p><b>Noyau :</b> visuel, nom, date et heures dans le fuseau du lieu, lieu avec carte, concept, line-up, ambiance (écoute autorisée), dress code, conditions d'accès, FAQ contextuelle, billetterie avec disponibilité réelle, offres groupe, souvenirs des éditions passées, événements associés, partage, ajout au calendrier, barre d'achat collée en bas sur mobile.</p>
+<div data-render="evvariants"></div>
+</section>

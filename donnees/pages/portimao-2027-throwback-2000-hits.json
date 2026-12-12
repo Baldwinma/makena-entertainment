@@ -1,0 +1,39 @@
+{
+ "slug": "portimao-2027-throwback-2000-hits",
+ "nom": "Throwback 2000 Hits",
+ "accroche": "The hits of the 2000s, all night long. June 12th, 10 PM till 4 AM.",
+ "statut": "en_vente",
+ "type": "nuit",
+ "date": "2027-06-12",
+ "debut": "22:00",
+ "fin": "04:00",
+ "ville": "Portimão",
+ "pays": "Portugal",
+ "code_pays": "PT",
+ "region": "Faro",
+ "age_min": 18,
+ "photo": "images/festival/portimao-2027/throwback-2000-hits.webp",
+ "photo_alt": "Throwback 2000 Hits, Makena Portimão 2027",
+ "festival": {
+  "nom": "Afronation week",
+  "lien": "/afronation"
+ },
+ "titre_section": "The night.",
+ "texte": "After the RnB Day Party, the night goes back in time. June 12th, from 10 PM till 4 AM: the 2000s hits everybody knows by heart, played loud for the crowd that grew up on them.",
+ "points": [
+  {
+   "texte": "2000s hits only"
+  },
+  {
+   "texte": "Every song, every word"
+  },
+  {
+   "texte": "10 PM till 4 AM"
+  }
+ ],
+ "affiche": [],
+ "prix_des": "€15",
+ "billet_id": "pt27_throwback_2000_hits",
+ "inscription": "/sign-up",
+ "seo_titre": "Throwback 2000 Hits · Portimão 2027 | Makena"
+}

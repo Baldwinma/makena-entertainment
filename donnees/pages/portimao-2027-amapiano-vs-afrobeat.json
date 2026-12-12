@@ -1,0 +1,39 @@
+{
+ "slug": "portimao-2027-amapiano-vs-afrobeat",
+ "nom": "Amapiano vs Afrobeat Night",
+ "accroche": "Amapiano vs Afrobeats. The ultimate sound clash, June 9th from 10 PM till 4 AM.",
+ "statut": "en_vente",
+ "type": "nuit",
+ "date": "2027-06-09",
+ "debut": "22:00",
+ "fin": "04:00",
+ "ville": "Portimão",
+ "pays": "Portugal",
+ "code_pays": "PT",
+ "region": "Faro",
+ "age_min": 18,
+ "photo": "images/festival/portimao-2027/amapiano-vs-afrobeat.webp",
+ "photo_alt": "Amapiano vs Afrobeat Night, Makena Portimão 2027",
+ "festival": {
+  "nom": "Afronation week",
+  "lien": "/afronation"
+ },
+ "titre_section": "The night.",
+ "texte": "Get ready for the ultimate sound clash. Makena takes over June 9th, 10 PM till 4 AM. Which side are you on? This night is about Africa in motion: its history, its evolution, its energy on the dancefloor.",
+ "points": [
+  {
+   "texte": "Amapiano and Afrobeats, back to back"
+  },
+  {
+   "texte": "The sound clash of the week"
+  },
+  {
+   "texte": "10 PM till 4 AM"
+  }
+ ],
+ "affiche": [],
+ "prix_des": "€15",
+ "billet_id": "pt27_amapiano_vs_afrobeat",
+ "inscription": "/sign-up",
+ "seo_titre": "Amapiano vs Afrobeat Night · Portimão 2027 | Makena"
+}

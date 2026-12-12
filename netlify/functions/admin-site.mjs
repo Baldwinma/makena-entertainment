@@ -1,0 +1,61 @@
+// Fonction de l'admin du site (/.netlify/functions/admin-site). Lit et écrit uniquement les clés « site: » de app_settings
+// par l'API REST de Supabase (clé de service côté serveur), puis purge le cache CDN des pages publiées.
+import { traiter } from './lib/site/admin.mjs';
+
+const DELAI_MS = 5000;
+
+/** Accès à app_settings. Écriture conditionnelle : la ligne n'est remplacée que si sa date n'a pas changé (pas de conflit silencieux). */
+export function baseSupabase(env = process.env, f = fetch) {
+  const url = env.SUPABASE_URL, k = env.SUPABASE_SERVICE_ROLE_KEY;
+  const t = `${url}/rest/v1/app_settings`;
+  const h = extra => ({ apikey: k, Authorization: `Bearer ${k}`, 'content-type': 'application/json', ...extra });
+  const appel = async (adresse, o = {}) => {
+    if (!url || !k) throw new Error('Supabase non configuré');
+    const r = await f(adresse, { ...o, headers: h(o.headers), signal: AbortSignal.timeout(DELAI_MS) });
+    return r;
+  };
+  const egal = v => 'eq.' + encodeURIComponent(v);
+  const lire = async cle => {
+    const r = await appel(`${t}?select=key,value,updated_at,updated_by&key=${egal(cle)}`);
+    if (!r.ok) throw new Error('lecture ' + r.status);
+    return (await r.json())[0] || null;
+  };
+  return {
+    lire,
+    async lister(prefixe) {
+      const r = await appel(`${t}?select=key,updated_at,updated_by&key=like.${encodeURIComponent(prefixe)}*`);
+      if (!r.ok) throw new Error('liste ' + r.status);
+      return r.json();
+    },
+    async ecrire(cle, valeur, { version, qui }) {
+      const ligne = { value: valeur, updated_at: new Date().toISOString(), updated_by: qui };
+      const r = version
+        ? await appel(`${t}?key=${egal(cle)}&updated_at=${egal(version)}`, { method: 'PATCH', headers: { Prefer: 'return=representation' }, body: JSON.stringify(ligne) })
+        : await appel(t, { method: 'POST', headers: { Prefer: 'return=representation' }, body: JSON.stringify({ key: cle, ...ligne }) });
+      if (r.status === 409) return { conflit: await lire(cle) };
+      if (!r.ok) throw new Error('écriture ' + r.status);
+      const lignes = await r.json();
+      if (!lignes.length) return { conflit: await lire(cle) };
+      return { version: lignes[0].updated_at };
+    },
+    async supprimer(cle) {
+      const r = await appel(`${t}?key=${egal(cle)}`, { method: 'DELETE' });
+      if (!r.ok) throw new Error('suppression ' + r.status);
+    },
+  };
+}
+
+/** Purge par étiquettes (API Netlify). Jeton et site fournis par Netlify à l'exécution ; faux si absents. */
+export function purgeurNetlify(env = process.env, f = fetch) {
+  return async tags => {
+    const jeton = env.NETLIFY_PURGE_API_TOKEN, site = env.SITE_ID;
+    if (!jeton || !site) return false;
+    const r = await f('https://api.netlify.com/api/v1/purge', {
+      method: 'POST', headers: { 'content-type': 'application/json; charset=utf8', Authorization: `Bearer ${jeton}` },
+      body: JSON.stringify({ site_id: site, cache_tags: tags }), signal: AbortSignal.timeout(DELAI_MS),
+    });
+    return r.ok;
+  };
+}
+
+export default req => traiter(req, { base: baseSupabase(), purger: purgeurNetlify() });

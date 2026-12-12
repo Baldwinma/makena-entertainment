@@ -1,0 +1,39 @@
+{
+ "slug": "portimao-2027-festival-kick-off",
+ "nom": "Official Festival Kick-Off",
+ "accroche": "The official Makena kick-off of the festival, June 7th from 10 PM till 4 AM.",
+ "statut": "en_vente",
+ "type": "nuit",
+ "date": "2027-06-07",
+ "debut": "22:00",
+ "fin": "04:00",
+ "ville": "Portimão",
+ "pays": "Portugal",
+ "code_pays": "PT",
+ "region": "Faro",
+ "age_min": 18,
+ "photo": "images/festival/portimao-2027/festival-kick-off.webp",
+ "photo_alt": "Official Festival Kick-Off, Makena Portimão 2027",
+ "festival": {
+  "nom": "Afronation week",
+  "lien": "/afronation"
+ },
+ "titre_section": "The night.",
+ "texte": "This is where Portimão’s energy reaches its peak. On June 7th, Makena launches the festival with the official kick-off night: the crowd is in town, the sound is loud and the week truly begins.",
+ "points": [
+  {
+   "texte": "The official festival launch"
+  },
+  {
+   "texte": "The whole Makena crowd in one place"
+  },
+  {
+   "texte": "10 PM till 4 AM"
+  }
+ ],
+ "affiche": [],
+ "prix_des": "€15",
+ "billet_id": "pt27_festival_kick_off",
+ "inscription": "/sign-up",
+ "seo_titre": "Official Festival Kick-Off · Portimão 2027 | Makena"
+}

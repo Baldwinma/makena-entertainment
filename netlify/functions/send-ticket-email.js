@@ -1,5 +1,9 @@
+const { delai } = require('./lib/delais');
 const QRCode = require('qrcode');
 const { getSupabase } = require('./lib/supabase');
+const mails = require('./lib/emails-site');
+
+const G = 'color:inherit';
 
 function json(statusCode, body) {
     return {
@@ -15,25 +19,9 @@ function cleanCode(code) {
     return String(code || '').trim().toUpperCase();
 }
 
-function getBaseUrl(event) {
-    if (process.env.SITE_URL) {
-        return process.env.SITE_URL.replace(/\/$/, '');
-    }
+const { getBaseUrl } = require('./lib/url-site');
 
-    const proto = event.headers['x-forwarded-proto'] || 'https';
-    const host = event.headers.host;
-    return host ? `${proto}://${host}` : '';
-}
-
-function escapeHtml(value) {
-    return String(value || '').replace(/[&<>"']/g, char => ({
-        '&': '&amp;',
-        '<': '&lt;',
-        '>': '&gt;',
-        '"': '&quot;',
-        "'": '&#39;'
-    }[char]));
-}
+const { echapper: escapeHtml } = require('./lib/html');
 
 function buildEmailHtml({ ticket, ticketPageUrl, qrImageUrl }) {
     const details = [
@@ -45,8 +33,8 @@ function buildEmailHtml({ ticket, ticketPageUrl, qrImageUrl }) {
 
     return `
         <div style="font-family: Arial, sans-serif; color: #111827; line-height: 1.5;">
-            <h1 style="margin-bottom: 8px;">Your Makena Ticket</h1>
-            <p style="margin-top: 0;">Thank you for your purchase. Keep this email ready for entry.</p>
+            <h1 style="margin-bottom: 8px;">${mails.html(mails.emails().billet.titre, { event: ticket.event_name, name: ticket.holder_name || 'Guest' }, G)}</h1>
+            <p style="margin-top: 0;">${mails.html(mails.emails().billet.intro, { event: ticket.event_name, name: ticket.holder_name || 'Guest' }, G)}</p>
             <div style="border: 1px solid #e5e7eb; border-radius: 12px; padding: 18px; max-width: 520px;">
                 <p style="margin: 0 0 6px;"><strong>Event:</strong> ${escapeHtml(ticket.event_name)}</p>
                 ${details}
@@ -55,7 +43,7 @@ function buildEmailHtml({ ticket, ticketPageUrl, qrImageUrl }) {
                 <img src="${qrImageUrl}" alt="Ticket QR Code" width="220" height="220" style="display: block; width: 220px; height: 220px; border: 1px solid #e5e7eb; border-radius: 10px;">
                 <p style="font-size: 13px; color: #6b7280;">Open your ticket page here: <a href="${ticketPageUrl}">${ticketPageUrl}</a></p>
                 <p style="font-size: 13px; color: #6b7280;">If the QR code does not display, open the ticket page above or use the attached <strong>${escapeHtml(ticket.ticket_code)}.png</strong>.</p>
-                <p style="font-size: 13px; color: #6b7280;">If you do not receive the QR code in your email, contact <a href="mailto:admin@makenaevents.com">admin@makenaevents.com</a>.</p>
+                <p style="font-size: 13px; color: #6b7280;">${mails.html(mails.emails().billet.aide, {}, G)}</p>
                 <p style="font-size: 13px; color: #6b7280;">You can also use this ticket code at the door: ${escapeHtml(ticket.ticket_code)}</p>
             </div>
         </div>
@@ -77,15 +65,16 @@ function buildBundleEmailHtml({ tickets, ticketData, holderName }) {
 
     return `
         <div style="font-family: Arial, sans-serif; color: #111827; line-height: 1.5;">
-            <h1 style="margin-bottom: 4px;">Your Makena Pass</h1>
-            <p style="margin-top: 0; margin-bottom: 24px;">Hey ${escapeHtml(holderName || 'there')} — you're all set. Below are your individual tickets for each event. Show the QR code at the door for the event you're attending.</p>
+            <h1 style="margin-bottom: 4px;">${mails.html(mails.emails().pass.titre, { name: holderName || 'there', count: ticketData.length }, G)}</h1>
+            <p style="margin-top: 0; margin-bottom: 24px;">${mails.html(mails.emails().pass.intro, { name: holderName || 'there', count: ticketData.length }, G)}</p>
             ${ticketBlocks}
-            <p style="font-size: 13px; color: #6b7280;">Questions? Contact us at <a href="mailto:admin@makenaevents.com">admin@makenaevents.com</a></p>
+            <p style="font-size: 13px; color: #6b7280;">${mails.html(mails.emails().pass.fin, {}, G)}</p>
         </div>
     `;
 }
 
-async function sendTicketEmail({ event, ticket, to }) {
+async function sendTicketEmail({ event, ticket, to, cle = null }) {
+    await mails.chargerEmails();
     const baseUrl = getBaseUrl(event);
     const checkInUrl = `${baseUrl}/admin?ticket=${encodeURIComponent(ticket.ticket_code)}`;
     const ticketPageUrl = `${baseUrl}/ticket?ticket=${encodeURIComponent(ticket.ticket_code)}`;
@@ -96,15 +85,18 @@ async function sendTicketEmail({ event, ticket, to }) {
     });
 
     const response = await fetch('https://api.resend.com/emails', {
+        signal: delai(),
         method: 'POST',
         headers: {
             Authorization: `Bearer ${process.env.RESEND_API_KEY}`,
-            'Content-Type': 'application/json'
+            'Content-Type': 'application/json',
+            /* même billet renvoyé (nouvel essai de Stripe) : le service d'envoi ne l'expédie pas deux fois */
+            ...(cle ? { 'Idempotency-Key': cle } : {})
         },
         body: JSON.stringify({
             from: process.env.TICKET_FROM_EMAIL,
             to,
-            subject: `Your Makena ticket: ${ticket.event_name}`,
+            subject: mails.texte(mails.emails().billet.sujet, { event: ticket.event_name, name: ticket.holder_name || 'Guest' }),
             html: buildEmailHtml({ ticket, ticketPageUrl, qrImageUrl }),
             attachments: [
                 {
@@ -119,6 +111,7 @@ async function sendTicketEmail({ event, ticket, to }) {
     if (!response.ok) {
         const message = data && data.message ? data.message : 'Unable to send ticket email.';
         const error = new Error(message);
+        error.status = response.status;
         error.responseData = data;
         throw error;
     }
@@ -126,7 +119,8 @@ async function sendTicketEmail({ event, ticket, to }) {
     return data;
 }
 
-async function sendBundleTicketEmail({ event, tickets, to }) {
+async function sendBundleTicketEmail({ event, tickets, to, cle = null }) {
+    await mails.chargerEmails();
     const baseUrl = getBaseUrl(event);
 
     const ticketData = await Promise.all(tickets.map(async ticket => {
@@ -144,15 +138,17 @@ async function sendBundleTicketEmail({ event, tickets, to }) {
     }));
 
     const response = await fetch('https://api.resend.com/emails', {
+        signal: delai(),
         method: 'POST',
         headers: {
             Authorization: `Bearer ${process.env.RESEND_API_KEY}`,
-            'Content-Type': 'application/json'
+            'Content-Type': 'application/json',
+            ...(cle ? { 'Idempotency-Key': cle } : {})
         },
         body: JSON.stringify({
             from: process.env.TICKET_FROM_EMAIL,
             to,
-            subject: `Your Makena tickets — ${tickets.length} events`,
+            subject: mails.texte(mails.emails().pass.sujet, { count: tickets.length, name: (tickets[0] && tickets[0].holder_name) || 'there' }),
             html: buildBundleEmailHtml({ ticketData, holderName }),
             attachments
         })
@@ -162,6 +158,7 @@ async function sendBundleTicketEmail({ event, tickets, to }) {
     if (!response.ok) {
         const message = data && data.message ? data.message : 'Unable to send bundle ticket email.';
         const error = new Error(message);
+        error.status = response.status;
         error.responseData = data;
         throw error;
     }
@@ -224,7 +221,8 @@ exports.handler = async function(event) {
         return json(409, { error: 'Ticket is not valid.' });
     }
 
-    if (ticket.holder_email && ticket.holder_email.trim().toLowerCase() !== to.toLowerCase()) {
+    // Sans adresse d'acheteur connue, personne ne peut l'envoyer ici (sinon : envoi vers n'importe quelle adresse).
+    if (!ticket.holder_email || ticket.holder_email.trim().toLowerCase() !== to.toLowerCase()) {
         return json(403, { error: 'Tickets can only be sent to the purchaser email address.' });
     }
 
@@ -247,7 +245,7 @@ exports.handler = async function(event) {
         });
     } catch (error) {
         console.error('Resend email error:', error.responseData || error);
-        return json(500, { error: error.message || 'Unable to send ticket email.' });
+        return json(500, { error: 'Unable to send ticket email. Please try again later.' }); // détail du fournisseur : journal seulement
     }
 };
 

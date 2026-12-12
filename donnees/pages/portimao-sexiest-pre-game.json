@@ -1,0 +1,33 @@
+{
+ "slug": "portimao-sexiest-pre-game",
+ "nom": "SEXIEST PRE GAME",
+ "accroche": "The ultimate warm-up starts now with the MAKENA Pre-Party in Portimão.",
+ "statut": "passe",
+ "type": "jour",
+ "date": "2026-07-05",
+ "debut": "12:00",
+ "fin": "18:00",
+ "ville": "Portimão",
+ "pays": "Portugal",
+ "code_pays": "PT",
+ "age_min": 18,
+ "photo": "images/evenements/portimao-sexiest-pre-game.webp",
+ "photo_alt": "Makena SEXIEST PRE GAME",
+ "festival": {
+  "nom": "Afronation week",
+  "lien": "/afronation"
+ },
+ "titre_section": "The day party.",
+ "texte": "The ultimate warm-up starts now! ☀️ Get ready for the MAKENA Pre-Party, July 5, 12 PM - 6 PM. Elevate your festival experience! Before the night takes over, the vibe begins with us. On July 5th, from 12 PM to 6 PM, join us for the ultimate warm-up session.",
+ "points": [],
+ "affiche": [],
+ "billet_id": "rep_your_flag",
+ "inscription": "/sign-up",
+ "suite": {
+  "titre": "Afronation week 2027",
+  "debut": "2027-06-05",
+  "fin": "2027-06-13",
+  "lien": "/afronation"
+ },
+ "seo_titre": "SEXIEST PRE GAME Portimão · Afronation week | Makena"
+}

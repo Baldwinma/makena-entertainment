@@ -1,25 +1,36 @@
+const crypto = require('crypto');
 const { getSupabase } = require('./lib/supabase');
-const { requireAdmin } = require('./lib/admin-auth');
+const { requireRole } = require('./lib/admin-auth');
+const { limiteEchecs, REPONSE_429 } = require('./lib/limite');
+
+// Codes partenaire faux : 20 essais par adresse et par 10 minutes, puis l'adresse attend.
+const essais = limiteEchecs('partenaire-afriskii', 20);
 
 function json(statusCode, body) {
     return {
         statusCode,
-        headers: { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*' },
+        headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' },
         body: JSON.stringify(body)
     };
 }
 
-function checkAuth(event) {
-    // Accept either the partner token or a valid admin session
-    const partnerToken = (event.queryStringParameters || {}).token
-        || event.headers['x-partner-token'];
+/** Comparaison à temps constant (les empreintes ont toujours la même longueur). */
+function memeJeton(recu, attendu) {
+    const e = v => crypto.createHash('sha256').update(String(v)).digest();
+    return crypto.timingSafeEqual(e(recu), e(attendu));
+}
+
+async function checkAuth(event) {
+    // Code partenaire dans l'en-tête seulement (une adresse finit dans les journaux et l'historique), ou session admin.
+    const h = event.headers || {};
+    const partnerToken = h['x-partner-token'] || h['X-Partner-Token'];
     const expectedToken = process.env.AFRISKII_PARTNER_TOKEN;
 
-    if (expectedToken && partnerToken === expectedToken) {
+    if (expectedToken && partnerToken && memeJeton(partnerToken, expectedToken)) {
         return { role: 'partner' };
     }
 
-    const admin = requireAdmin(event);
+    const admin = await requireRole(event, 'gestion');
     if (admin) {
         return { role: 'admin' };
     }
@@ -28,14 +39,11 @@ function checkAuth(event) {
 }
 
 exports.handler = async function(event) {
-    if (event.httpMethod === 'OPTIONS') {
-        return { statusCode: 204, headers: { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'x-partner-token' }, body: '' };
-    }
-
     if (event.httpMethod !== 'GET') return json(405, { error: 'Method not allowed' });
 
-    const auth = checkAuth(event);
-    if (!auth) return json(401, { error: 'Unauthorized' });
+    if (essais.bloque(event)) return REPONSE_429;
+    const auth = await checkAuth(event);
+    if (!auth) { essais.echec(event); return json(401, { error: 'Unauthorized' }); }
 
     const supabase = getSupabase();
     if (!supabase) return json(500, { error: 'Database not configured.' });

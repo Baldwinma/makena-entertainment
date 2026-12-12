@@ -1,0 +1,39 @@
+{
+ "slug": "portimao-2027-soca-dancehall-kompa-reggaeton",
+ "nom": "Soca · Dancehall · Kompa · Reggaeton Night",
+ "accroche": "Caribbean energy all night: Soca, Dancehall, Kompa and Reggaeton. June 10th, 10 PM till 4 AM.",
+ "statut": "en_vente",
+ "type": "nuit",
+ "date": "2027-06-10",
+ "debut": "22:00",
+ "fin": "04:00",
+ "ville": "Portimão",
+ "pays": "Portugal",
+ "code_pays": "PT",
+ "region": "Faro",
+ "age_min": 18,
+ "photo": "images/festival/portimao-2027/soca-dancehall-kompa-reggaeton.webp",
+ "photo_alt": "Soca · Dancehall · Kompa · Reggaeton Night, Makena Portimão 2027",
+ "festival": {
+  "nom": "Afronation week",
+  "lien": "/afronation"
+ },
+ "titre_section": "The night.",
+ "texte": "June 10th, Caribbean energy takes over. Soca, Dancehall, Kompa and Reggaeton from 10 PM till 4 AM. Limited crowd, real vibes: pull up with your people… or meet them here.",
+ "points": [
+  {
+   "texte": "Soca, Dancehall, Kompa and Reggaeton"
+  },
+  {
+   "texte": "Caribbean energy all night"
+  },
+  {
+   "texte": "10 PM till 4 AM"
+  }
+ ],
+ "affiche": [],
+ "prix_des": "€15",
+ "billet_id": "pt27_soca_dancehall_kompa_reggaeton",
+ "inscription": "/sign-up",
+ "seo_titre": "Soca, Dancehall, Kompa & Reggaeton · Portimão 2027"
+}

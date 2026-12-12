@@ -1,0 +1,97 @@
+// Rend toutes les pages du site depuis leur contenu (admin → app_settings, sinon donnees/pages du dépôt).
+// Un fichier statique existant passe toujours avant (preferStatic). Cache CDN durable, purgé à chaque publication.
+import auth from './lib/admin-auth.js';
+import { chargerPage, chargerCommun, normaliser, ancienneAdresse } from './lib/site/contenu.mjs';
+import { rendrePage } from './lib/site/rendu.mjs';
+import trips from './lib/trips.js';
+import { CLE as CLE_TEXTES } from './lib/site/textes.mjs';
+
+const DELAI_BASE_MS = 2500;
+
+/** Lit une valeur de app_settings par l'API REST de Supabase (lecture seule, clé de service côté serveur). */
+export function lecteurSupabase(env = process.env) {
+  const url = env.SUPABASE_URL, k = env.SUPABASE_SERVICE_ROLE_KEY;
+  if (!url || !k) return async () => null;
+  return async cle => {
+    const r = await fetch(`${url}/rest/v1/app_settings?select=value&key=eq.${encodeURIComponent(cle)}`, {
+      headers: { apikey: k, Authorization: `Bearer ${k}` }, signal: AbortSignal.timeout(DELAI_BASE_MS),
+    });
+    if (!r.ok) throw new Error('app_settings ' + r.status);
+    const lignes = await r.json();
+    return lignes[0]?.value ?? null;
+  };
+}
+
+/* Cache CDN : « durable » (purgé à chaque publication), « court » (404, ou base en panne : la page de secours
+   ne doit pas rester un an), « prive » (aperçu de brouillon). Les paramètres d'URL autres qu'apercu ne créent pas d'entrée. */
+const CDN = {
+  durable: 'public, durable, s-maxage=31536000, stale-while-revalidate=86400',
+  court: 'public, s-maxage=60',
+};
+/** Dates d'ouverture des billets à venir (« ouverture » à toute profondeur du contenu) : le cache durable expire
+ *  à la prochaine, pour qu'une vente s'ouvre à sa date sans nouvelle publication. */
+export function cacheCdn(contenu, maintenant = Date.now()) {
+  const dates = [];
+  /* « ouverture » : la vente s'ouvre ce jour-là ; « debut », « fin », « date » : la page change le lendemain (passé, terminé) */
+  const JOUR = 86400000, SEUIL = { ouverture: 0, debut: JOUR, fin: JOUR, date: JOUR };
+  const voir = x => { if (Array.isArray(x)) x.forEach(voir); else if (x && typeof x === 'object') for (const [k, v] of Object.entries(x)) { if (Object.hasOwn(SEUIL, k) && typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v)) dates.push(Date.parse(v + 'T00:00:00Z') + SEUIL[k]); else voir(v); } };
+  voir(contenu);
+  const prochaine = Math.min(...dates.filter(t => t > maintenant));
+  if (!Number.isFinite(prochaine)) return CDN.durable;
+  return `public, durable, s-maxage=${Math.max(60, Math.ceil((prochaine - maintenant) / 1000))}, stale-while-revalidate=60`;
+}
+
+// Socle CSP des pages rendues (les en-têtes de _headers ne s'appliquent pas aux réponses de fonction).
+export const CSP_SOCLE = "script-src 'self' https://js.stripe.com https://plausible.io; base-uri 'self'; object-src 'none'; frame-ancestors 'none'; upgrade-insecure-requests";
+const enTetes = (tag, mode) => ({
+  'content-type': 'text/html; charset=utf-8',
+  'content-security-policy': CSP_SOCLE,
+  'x-content-type-options': 'nosniff',
+  'referrer-policy': 'strict-origin-when-cross-origin',
+  'cache-control': mode === 'prive' ? 'private, no-store' : 'public, max-age=0, must-revalidate',
+  'netlify-vary': 'query=apercu',
+  ...(mode === 'prive' ? { 'netlify-cdn-cache-control': 'no-store' } : { 'netlify-cdn-cache-control': CDN[mode] || mode, 'netlify-cache-tag': tag }),
+});
+
+/** Enveloppe le lecteur pour savoir si la base a échoué pendant la requête. */
+export function surveiller(lireReglage) {
+  const etat = { echec: false };
+  /* une lecture par clé et par requête : la page, le menu et le pied relisent souvent le même réglage */
+  const deja = new Map();
+  const lireUneFois = async k => { try { return await lireReglage(k); } catch (e) { etat.echec = true; throw e; } };
+  etat.lire = k => { if (!deja.has(k)) deja.set(k, lireUneFois(k)); return deja.get(k); };
+  return etat;
+}
+
+/** Textes d'interface (Réglages › Textes) ; absents ou base en panne : textes d'origine. */
+async function lireTextes(lire) {
+  try { const v = JSON.parse((await lire(CLE_TEXTES)) || 'null'); return v && typeof v === 'object' ? v : null; } catch { return null; }
+}
+
+export default async function page(req, _context, lireReglage = lecteurSupabase()) {
+  const u = new URL(req.url);
+  const apercu = u.searchParams.get('apercu') === '1';
+  if (apercu && !(await auth.requireRole({ headers: Object.fromEntries(req.headers) }, 'pages', lireReglage))) {
+    return new Response('Unauthorized', { status: 401, headers: { 'content-type': 'text/plain', 'cache-control': 'private, no-store', 'netlify-cdn-cache-control': 'no-store' } });
+  }
+  const base = surveiller(lireReglage);
+  const [trouve, commun, textes] = await Promise.all([chargerPage({ chemin: normaliser(u.pathname), apercu, lireReglage: base.lire }), chargerCommun(base.lire, 'en', { apercu }), lireTextes(base.lire)]);
+  const mode = ok => (apercu ? 'prive' : ok && !base.echec ? 'durable' : 'court');
+  if (trouve) {
+    if (trouve.page.modele === 'reservation') {
+      // Prix et chambres du séjour : écran « Séjours » de l'admin (la même source que le paiement).
+      try { trips.appliquerSejours(JSON.parse((await base.lire(trips.CLE)) || 'null')); } catch { /* base en panne : derniers séjours connus */ }
+    }
+    return new Response(rendrePage(trouve.page, trouve.contenu, { apercu, commun, textes }), { status: 200, headers: enTetes(`site,page-${trouve.page.id}`, mode(true) === 'durable' ? cacheCdn([trouve.contenu, commun]) : mode(true)) });
+  }
+  const nouvelle = await ancienneAdresse(u.pathname, base.lire);
+  if (nouvelle) return new Response(null, { status: 301, headers: { location: nouvelle, 'cache-control': 'public, max-age=3600', 'netlify-vary': 'query=apercu', 'netlify-cdn-cache-control': CDN[base.echec ? 'court' : 'durable'], 'netlify-cache-tag': 'site' } });
+  const p404 = await chargerPage({ id: '404', lireReglage: base.lire });
+  return new Response(rendrePage(p404.page, p404.contenu, { commun, textes }), { status: 404, headers: enTetes('site,page-404', apercu ? 'prive' : 'court') });
+}
+
+export const config = {
+  path: '/*',
+  preferStatic: true,
+  excludedPath: ['/.netlify/*', '/sitemap.xml', '/admin', '/admin/*', '/admin.html', '/check-in', '/check-in.html', '/checkout-test', '/checkout-test.html', '/trip-bookings-admin', '/trip-bookings-admin.html', '/assets/*', '/images/*', '/maquettes/*', '/docs/*', '/outils/*', '/tests/*', '/.claude/*', '/.superpowers/*', '/donnees/*'],
+};

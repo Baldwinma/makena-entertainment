@@ -1,0 +1,39 @@
+{
+ "slug": "portimao-2027-brunch-day-party-june-13",
+ "nom": "Brunch & Day Party",
+ "accroche": "The last brunch and day party of the week, June 13th from 12 PM to 8 PM.",
+ "statut": "en_vente",
+ "type": "jour",
+ "date": "2027-06-13",
+ "debut": "12:00",
+ "fin": "20:00",
+ "ville": "Portimão",
+ "pays": "Portugal",
+ "code_pays": "PT",
+ "region": "Faro",
+ "age_min": 18,
+ "photo": "images/festival/portimao-2027/brunch-day-party-june-13.webp",
+ "photo_alt": "Brunch & Day Party, Makena Portimão 2027",
+ "festival": {
+  "nom": "Afronation week",
+  "lien": "/afronation"
+ },
+ "titre_section": "The day party.",
+ "texte": "One last day party before the closing night. Brunch, cocktails and music from noon to 8 PM on June 13th: a bright, stylish celebration in Portimão’s sun.",
+ "points": [
+  {
+   "texte": "Brunch and cocktails"
+  },
+  {
+   "texte": "The last day party of the week"
+  },
+  {
+   "texte": "12 PM till 8 PM"
+  }
+ ],
+ "affiche": [],
+ "prix_des": "€15",
+ "billet_id": "pt27_brunch_day_party_june_13",
+ "inscription": "/sign-up",
+ "seo_titre": "Brunch & Day Party · Portimão 2027 | Makena"
+}

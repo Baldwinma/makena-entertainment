@@ -1,4 +1,5 @@
-const Stripe = require('stripe');
+const { creerStripe } = require('./lib/stripe');
+const { chargerBilletsSite } = require('./lib/site-tickets');
 const QRCode = require('qrcode');
 const { summarizePurchasedItems } = require('./lib/ticket-catalog');
 const {
@@ -24,21 +25,17 @@ function formatAmount(amount, currency) {
     }).format(amount / 100);
 }
 
-function getBaseUrl(event) {
-    if (process.env.SITE_URL) return process.env.SITE_URL.replace(/\/$/, '');
-    const proto = event.headers['x-forwarded-proto'] || 'https';
-    const host = event.headers.host;
-    return host ? `${proto}://${host}` : '';
-}
+const { getBaseUrl } = require('./lib/url-site');
 
 exports.handler = async function(event) {
+    await chargerBilletsSite(); // billets ajoutés dans l'admin (site:billets), sans erreur si la base est en panne
     if (event.httpMethod !== 'GET') return json(405, { error: 'Method not allowed' });
     if (!process.env.STRIPE_SECRET_KEY) return json(500, { error: 'Stripe is not configured.' });
 
     const sessionId = event.queryStringParameters && event.queryStringParameters.session_id;
     if (!sessionId || !sessionId.startsWith('cs_')) return json(400, { error: 'Missing checkout session.' });
 
-    const stripe = new Stripe(process.env.STRIPE_SECRET_KEY);
+    const stripe = creerStripe();
 
     try {
         const session = await stripe.checkout.sessions.retrieve(sessionId, {
@@ -48,6 +45,12 @@ exports.handler = async function(event) {
                 'total_details.breakdown'
             ]
         });
+
+        // Un paiement de séjour n'est pas une commande de billets : jamais de billets créés à partir de lui.
+        const type = session.metadata && session.metadata.booking_type;
+        if (type === 'trip' || type === 'trip_balance') {
+            return json(404, { error: 'This is not a ticket order.' });
+        }
 
         if (session.payment_status !== 'paid') {
             return json(402, { error: 'Payment is not complete yet.' });

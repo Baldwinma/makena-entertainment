@@ -1,0 +1,51 @@
+{
+ "etiquette": "Legal",
+ "titre": "Privacy Policy",
+ "intro": "How we handle your data, honestly and transparently.",
+ "maj": "2026-12-01",
+ "sections": [
+  {
+   "titre": "Who We Are",
+   "texte": "Makena Entertainment operates the website makenaevents.com and organises Afro-Caribbean events, group trips, and parties across France, Portugal, the USA, and beyond.\n\nIf you have any questions about this policy or how we handle your data, you can [write us a message](/contact)."
+  },
+  {
+   "titre": "What Data We Collect",
+   "texte": "We only collect what we genuinely need to run events and keep you in the loop.\n\nForm submissions — when you sign up for event updates, express trip interest, or make a booking, we may collect:\n\n- Full name\n- Email address\n- Phone number\n- Country of residence\n- Event or trip interest\n\nPayment data — all payments are processed securely by [Stripe](https://stripe.com). We never see, store, or handle your card details. Stripe is PCI-DSS compliant and their privacy practices are governed by the [Stripe Privacy Policy](https://stripe.com/privacy).\n\nAnalytics — we use [Plausible Analytics](https://plausible.io), a privacy-friendly, cookie-free analytics tool. Plausible does not collect any personal data, does not use cookies, and all IP addresses are anonymised before processing. No personal data leaves your device via our analytics."
+  },
+  {
+   "titre": "Why We Collect It",
+   "texte": "We use your information for the following purposes:\n\n- To send you information about events, group trips, and updates you've asked to hear about\n- To process bookings and confirm your spot on a trip or at an event\n- To respond to enquiries you send us directly\n- To comply with legal obligations where required\n\nWe do not use your data for automated profiling or any purpose beyond what is listed here."
+  },
+  {
+   "titre": "How Long We Keep It",
+   "texte": "We retain form submission data (name, email, phone, event interest) for up to 2 years from the date it was submitted. After that, it is securely deleted.\n\nIf you would like your data removed sooner, just [write us a message](/contact) and we will delete it promptly."
+  },
+  {
+   "titre": "Who We Share It With",
+   "texte": "We do not sell your data. Full stop. We only share it with third-party services that help us run Makena:\n\n- Stripe — to process payments. Data shared is limited to what is needed to complete your transaction.\n- Netlify — our website is hosted on Netlify, which stores form submissions on our behalf. Netlify operates data processing agreements that meet EU-equivalent standards.\n\nBoth services act as data processors under our instruction. No other third parties receive your personal data."
+  },
+  {
+   "titre": "Your Rights (GDPR)",
+   "texte": "If you are based in the EU or UK, you have the following rights regarding your personal data:\n\n- Access — you can ask us what data we hold about you\n- Rectification — you can ask us to correct inaccurate data\n- Erasure — you can ask us to delete your data (\"right to be forgotten\")\n- Restriction — you can ask us to limit how we use your data\n- Portability — you can ask for a copy of your data in a machine-readable format\n- Objection — you can object to us processing your data for direct marketing purposes\n\nTo exercise any of these rights, [write us a message](/contact). We will respond within 30 days.\n\nIf you are unhappy with how we handle your data, you also have the right to lodge a complaint with your national data protection supervisory authority (for example, the CNIL in France, the CNPD in Portugal, or the ICO in the UK)."
+  },
+  {
+   "titre": "Cookies",
+   "texte": "We do not use tracking cookies. Our analytics tool, Plausible, is fully cookie-free and collects no personal data.\n\nNo consent banner is needed because we genuinely do not set any cookies that require consent. If this ever changes, we will update this policy and add a proper notice."
+  },
+  {
+   "titre": "Contact",
+   "texte": "Questions about this policy? Want to exercise your rights? Drop us a line:\n\nMakena Entertainment\n\n[Write us a message](/contact)"
+  }
+ ],
+ "encart": {
+  "titre": "Your data, your call.",
+  "texte": "Want a copy of your data, or want it deleted? Write us a message and we answer within 30 days.",
+  "bouton": "Write us a message",
+  "href": "/contact",
+  "lien_texte": "See upcoming events",
+  "lien": "/#events"
+ },
+ "indexer": true,
+ "seo_titre": "Privacy Policy | Makena Events",
+ "seo_description": "What data Makena Entertainment collects, why, how long we keep it and your GDPR rights."
+}

@@ -1,0 +1,105 @@
+{
+ "slug": "punta-cana",
+ "titre": "Punta Cana",
+ "etiquette": "Group trip 2026",
+ "accroche": "Five days at an adults-only all-inclusive resort: boat party, three themed pool parties, adventure day and group dinners.",
+ "lieu": "Punta Cana",
+ "pays": "Dominican Republic",
+ "code_pays": "DO",
+ "debut": "2026-11-11",
+ "fin": "2026-11-15",
+ "duree": "5 days, 4 nights",
+ "statut": "passe",
+ "age_min": 18,
+ "photo": "images/accueil/wet.webp",
+ "photo_alt": "Makena guests at a pool party",
+ "tarifs": {
+  "titre": "What it cost.",
+  "intro": "The trip sold out at these prices.",
+  "liste": [
+   {
+    "valeur": "triple",
+    "nom": "Triple share",
+    "prix": "$650",
+    "details": "3 people · 1 room · 5 days"
+   },
+   {
+    "valeur": "double",
+    "nom": "Double share",
+    "prix": "$799",
+    "details": "2 people · 1 room · 5 days",
+    "vedette": true
+   },
+   {
+    "valeur": "single",
+    "nom": "Single room",
+    "prix": "$1,399",
+    "details": "Private room · 5 days"
+   }
+  ],
+  "note": "Adults-only 5-star all-inclusive. Flights not included."
+ },
+ "programme": [
+  {
+   "quand": "Nov 11",
+   "titre": "Arrival, welcome mixer and all white pool party",
+   "texte": "Private transfers, check-in, welcome drinks, all white pool party."
+  },
+  {
+   "quand": "Nov 12",
+   "titre": "Boat party and group dinner",
+   "texte": "Open bar, DJ and music on the water, then a group dinner."
+  },
+  {
+   "quand": "Nov 13",
+   "titre": "Pink pool party and games",
+   "texte": "A daytime pink pool party, then interactive group games."
+  },
+  {
+   "quand": "Nov 14",
+   "titre": "Adventure day and neon pool party",
+   "texte": "Dune buggies and zip-lines, then a neon pool party."
+  },
+  {
+   "quand": "Nov 15",
+   "titre": "Group breakfast and goodbye drinks",
+   "texte": "Breakfast, goodbye drinks, group photo and airport transfers."
+  }
+ ],
+ "inclus": [
+  {
+   "texte": "4-night all-inclusive resort"
+  },
+  {
+   "texte": "Round-trip airport transfers"
+  },
+  {
+   "texte": "Boat party (open bar and DJ)"
+  },
+  {
+   "texte": "All white, pink and neon pool parties"
+  },
+  {
+   "texte": "Adventure day (buggies and zip-line)"
+  },
+  {
+   "texte": "Makena group dinner"
+  },
+  {
+   "texte": "All meals and drinks at the resort"
+  },
+  {
+   "texte": "Welcome gift bag"
+  }
+ ],
+ "non_inclus": [],
+ "faq": [],
+ "suite": {
+  "titre": "Jamaica 2027",
+  "debut": "2027-04-21",
+  "fin": "2027-04-27",
+  "lien": "/jamaica"
+ },
+ "seo_titre": "Punta Cana Group Trip 2026 | Makena",
+ "seo_description": "Makena's Punta Cana group trip, November 11–15, 2026, sold out. The next trip: Jamaica, April 2027."
+}

@@ -1,0 +1,65 @@
+{
+ "slug": "guide-best-after-party",
+ "etiquette": "Portimão guide",
+ "titre": "The best Afronation after party in Portimão",
+ "intro": "Only one free night during Afronation week 2027? These are the Makena nights we would pick, based on what sold out first in 2026. Every night party is on sale below, 10 PM to 4 AM, June 5 to 13 in Portimão.",
+ "sections": [
+  {
+   "titre": "Our picks for 2027",
+   "texte": "All White Night, June 8. In 2026 the All White Party was the most photographed night of the week and one of the first to sell out. The dress code is simple: all white, head to toe.\n\nThe Caribbean night, June 10. Soca, Dancehall, Kompa and Reggaeton in one room. Its 2026 version ran with a limited crowd and went quickly.\n\nThe Welcome Party, June 5. If you land at the start of the week, this is the first Makena night of Portimão 2027.",
+   "cartes": []
+  },
+  {
+   "titre": "Before you choose",
+   "texte": "Every night starts at 10 PM and ends at 4 AM, and every party is 18+ with a photo ID checked at the door. If two or three nights tempt you, the passes on the Afronation page group several nights under one ticket.",
+   "cartes": []
+  }
+ ],
+ "faq": [
+  {
+   "q": "When is Afronation week 2027?",
+   "r": "Makena's Afronation week runs June 5 to 13, 2027, in Portimão on the Algarve coast. Tickets are on sale now, party by party or as a pass."
+  },
+  {
+   "q": "How old do I need to be?",
+   "r": "18 or older. Bring a photo ID: it is checked at the door of every party."
+  },
+  {
+   "q": "Which night sold out first in 2026?",
+   "r": "The All White Party and the Caribbean night (Soca, Reggaeton, Kompa) were among the first to sell out."
+  },
+  {
+   "q": "Which airport is closest to Portimão?",
+   "r": "Faro Airport is the closest airport to Portimão."
+  }
+ ],
+ "liens": [
+  {
+   "titre": "After parties",
+   "texte": "Every night party of the week, night by night.",
+   "lien": "/afronation-after-parties-portimao"
+  },
+  {
+   "titre": "Pool and day parties",
+   "texte": "Daytime events: pool, R&B, all orange.",
+   "lien": "/pool-parties-portimao"
+  },
+  {
+   "titre": "Portimão FAQ",
+   "texte": "Tickets, timing, age, refunds.",
+   "lien": "/afronation-portimao-faq"
+  }
+ ],
+ "seo_titre": "Best Afronation After Party Portimão 2027 | Makena",
+ "seo_description": "The best Afronation after party in Portimão: Makena's picks for June 5 to 13, 2027. All White Night, Caribbean night, Welcome Party. 18+.",
+ "cible": {
+  "titre": "Afronation week 2027",
+  "debut": "2027-06-05",
+  "fin": "2027-06-13",
+  "lien": "/afronation",
+  "bouton": "See the week",
+  "inscription": "/sign-up"
+ },
+ "filtre": "nuit",
+ "passees": 4
+}

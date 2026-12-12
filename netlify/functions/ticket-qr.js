@@ -5,15 +5,7 @@ function cleanCode(code) {
     return String(code || '').trim().toUpperCase();
 }
 
-function getBaseUrl(event) {
-    if (process.env.SITE_URL) {
-        return process.env.SITE_URL.replace(/\/$/, '');
-    }
-
-    const proto = event.headers['x-forwarded-proto'] || 'https';
-    const host = event.headers.host;
-    return host ? `${proto}://${host}` : '';
-}
+const { getBaseUrl } = require('./lib/url-site');
 
 exports.handler = async function(event) {
     if (event.httpMethod !== 'GET') {

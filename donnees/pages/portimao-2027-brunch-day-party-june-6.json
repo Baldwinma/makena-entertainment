@@ -1,0 +1,42 @@
+{
+ "slug": "portimao-2027-brunch-day-party-june-6",
+ "nom": "Brunch & Day Party",
+ "accroche": "Brunch, cocktails and a day party under the Algarve sun, June 6th from 12 PM to 8 PM.",
+ "statut": "en_vente",
+ "type": "jour",
+ "date": "2027-06-06",
+ "debut": "12:00",
+ "fin": "20:00",
+ "ville": "Portimão",
+ "pays": "Portugal",
+ "code_pays": "PT",
+ "region": "Faro",
+ "age_min": 18,
+ "photo": "images/festival/portimao-2027/brunch-day-party-june-6.webp",
+ "photo_alt": "Brunch & Day Party, Makena Portimão 2027",
+ "festival": {
+  "nom": "Afronation week",
+  "lien": "/afronation"
+ },
+ "titre_section": "The day party.",
+ "texte": "Sunday starts slow and ends loud. Good food, refreshing cocktails and great music from noon, then the energy keeps rising until 8 PM. Portimão sun, your people, no rush.",
+ "points": [
+  {
+   "texte": "Brunch and cocktails"
+  },
+  {
+   "texte": "Day party energy from noon"
+  },
+  {
+   "texte": "Sun, music and good people"
+  },
+  {
+   "texte": "12 PM till 8 PM"
+  }
+ ],
+ "affiche": [],
+ "prix_des": "€15",
+ "billet_id": "pt27_brunch_day_party_june_6",
+ "inscription": "/sign-up",
+ "seo_titre": "Brunch & Day Party · Portimão 2027 | Makena"
+}

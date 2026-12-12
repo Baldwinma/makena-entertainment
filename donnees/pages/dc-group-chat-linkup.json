@@ -1,0 +1,49 @@
+{
+ "slug": "dc-group-chat-linkup",
+ "nom": "Group Chat Link Up",
+ "accroche": "The group chat said be there. Bring the squad.",
+ "statut": "passe",
+ "type": "jour",
+ "date": "2026-09-06",
+ "debut": "11:00",
+ "fin": "18:00",
+ "lieu": "Spectrum Lounge",
+ "adresse": "10601 Baltimore Ave, Beltsville, MD 20705",
+ "ville": "Washington D.C.",
+ "pays": "United States",
+ "code_pays": "US",
+ "age_min": 18,
+ "photo": "images/evenements/dc-group-chat-linkup.webp",
+ "photo_alt": "Group Chat Link Up flyer",
+ "festival": {
+  "nom": "AfroPlusFest DC",
+  "lien": "/afro-plus-dc"
+ },
+ "titre_section": "The Sunday squad gathering.",
+ "texte": "No agenda. Good music, the right people and seven hours to let the weekend wind down properly.",
+ "points": [
+  {
+   "texte": "Relaxed Sunday energy"
+  },
+  {
+   "texte": "Day party from open to close"
+  },
+  {
+   "texte": "Afrobeats and good music all afternoon"
+  },
+  {
+   "texte": "Bring the whole crew"
+  }
+ ],
+ "affiche": [],
+ "prix_des": "$15",
+ "billet_id": "dc_group_chat_linkup",
+ "inscription": "/sign-up",
+ "suite": {
+  "titre": "AfroPlusFest DC 2027",
+  "debut": "2027-09-02",
+  "fin": "2027-09-06",
+  "lien": "/afro-plus-dc"
+ },
+ "seo_titre": "Group Chat Link Up · AfroPlusFest DC | Makena Events"
+}

@@ -1,0 +1,250 @@
+{
+ "slug": "dc",
+ "ville": "Washington D.C.",
+ "pays": "United States",
+ "code_pays": "US",
+ "region": "District of Columbia",
+ "titre": "AfroPlusFest DC is back",
+ "accroche": "Five days of day parties, night parties and an all white boat party in Washington D.C.",
+ "debut": "2027-09-02",
+ "fin": "2027-09-06",
+ "statut": "annonce",
+ "etiquette": "AfroPlusFest",
+ "age_min": 18,
+ "photo_haut": "images/accueil/white.webp",
+ "image_partage": "images/accueil/white.webp",
+ "inscription": "/sign-up",
+ "edition_passee": {
+  "annee": 2026,
+  "debut": "2026-09-03",
+  "fin": "2026-09-07",
+  "evenements": [
+   {
+    "id": "welcome-party",
+    "nom": "Welcome Party",
+    "date": "2026-09-03",
+    "debut": "23:00",
+    "fin": "03:30",
+    "type": "nuit",
+    "lieu": "Spectrum Lounge",
+    "adresse": null,
+    "description": "Kick off your AfroPlusFest DC experience with the official welcome celebration.",
+    "tenue": null,
+    "photo": "images/festival/dc/welcome-party.webp",
+    "page": "/events/dc-welcome-party",
+    "billets": null
+   },
+   {
+    "id": "rnb-day-party",
+    "nom": "R&B Day Party",
+    "date": "2026-09-04",
+    "debut": "12:00",
+    "fin": "18:00",
+    "type": "jour",
+    "lieu": "Spectrum Lounge",
+    "adresse": null,
+    "description": "Old school R&B, 2000s classics and smooth day-party energy all Friday afternoon.",
+    "tenue": null,
+    "photo": "images/festival/dc/rnb-day-party.webp",
+    "page": "/events/dc-rnb-day-party",
+    "billets": null
+   },
+   {
+    "id": "amapiano-vs-afrobeat",
+    "nom": "Amapiano vs Afrobeat Party",
+    "date": "2026-09-04",
+    "debut": "23:00",
+    "fin": "03:30",
+    "type": "nuit",
+    "lieu": "Spectrum Lounge",
+    "adresse": null,
+    "description": "The ultimate sound clash: two of Africa's biggest genres go head-to-head.",
+    "tenue": null,
+    "photo": "images/festival/dc/amapiano-vs-afrobeat.webp",
+    "page": "/events/dc-amapiano-vs-afrobeat",
+    "billets": null
+   },
+   {
+    "id": "brunch-day-party",
+    "nom": "Brunch Day Party",
+    "date": "2026-09-05",
+    "debut": "12:00",
+    "fin": "18:00",
+    "type": "jour",
+    "lieu": "Spectrum Lounge",
+    "adresse": null,
+    "description": "Saturday brunch vibes with great music and an even better crowd.",
+    "tenue": null,
+    "photo": "images/festival/dc/brunch-day-party.webp",
+    "page": "/events/dc-brunch-day-party",
+    "billets": null
+   },
+   {
+    "id": "dancehall-soca-reggaeton-kompa",
+    "nom": "Dancehall Soca Reggaeton Kompa",
+    "date": "2026-09-05",
+    "debut": "23:00",
+    "fin": "03:30",
+    "type": "nuit",
+    "lieu": "Spectrum Lounge",
+    "adresse": null,
+    "description": "Caribbean and Latin sounds collide: Dancehall, Soca, Reggaeton and Kompa on one floor.",
+    "tenue": null,
+    "photo": "images/festival/dc/dancehall-soca-reggaeton-kompa.webp",
+    "page": "/events/dc-dancehall-soca-kompa",
+    "billets": null
+   },
+   {
+    "id": "group-chat-link-up",
+    "nom": "Group Chat Link Up",
+    "date": "2026-09-06",
+    "debut": "11:00",
+    "fin": "18:00",
+    "type": "jour",
+    "lieu": "Spectrum Lounge",
+    "adresse": null,
+    "description": "Bring the whole squad and meet the people you only know online.",
+    "tenue": null,
+    "photo": "images/festival/dc/group-chat-link-up.webp",
+    "page": "/events/dc-group-chat-linkup",
+    "billets": null
+   },
+   {
+    "id": "last-last-after-party",
+    "nom": "Last Last After Party",
+    "date": "2026-09-06",
+    "debut": "23:00",
+    "fin": "03:30",
+    "type": "nuit",
+    "lieu": "Spectrum Lounge",
+    "adresse": null,
+    "description": "One more for the road: the final Sunday night send-off.",
+    "tenue": null,
+    "photo": "images/festival/dc/last-last-after-party.webp",
+    "page": "/events/dc-last-last-after-party",
+    "billets": null
+   },
+   {
+    "id": "all-white-boat-party",
+    "nom": "All White Boat Party",
+    "date": "2026-09-07",
+    "debut": "12:00",
+    "fin": "18:00",
+    "type": "bateau",
+    "lieu": null,
+    "adresse": null,
+    "description": "Set sail in all white: the most exclusive experience of the weekend.",
+    "tenue": "All white",
+    "photo": "images/festival/dc/all-white-boat-party.webp",
+    "page": "/events/dc-all-white-boat-party",
+    "billets": null
+   },
+   {
+    "id": "all-white-closing-party",
+    "nom": "All White Closing Party",
+    "date": "2026-09-07",
+    "debut": "23:00",
+    "fin": "03:30",
+    "type": "nuit",
+    "lieu": "Spectrum Lounge",
+    "adresse": null,
+    "description": "The grand finale. Dress in all white and close out the weekend in style.",
+    "tenue": "All white",
+    "photo": "images/festival/dc/all-white-closing-party.webp",
+    "page": "/events/dc-all-white-closing-party",
+    "billets": null
+   }
+  ]
+ },
+ "galerie": [
+  {
+   "photo": "images/accueil/white.webp",
+   "alt": "All white party crowd"
+  },
+  {
+   "photo": "images/accueil/boat.webp",
+   "alt": "Boat party on the water"
+  },
+  {
+   "photo": "images/accueil/night.webp",
+   "alt": "Night party dance floor"
+  },
+  {
+   "photo": "images/accueil/orange.webp",
+   "alt": "Day party crowd"
+  },
+  {
+   "photo": "images/accueil/roof.webp",
+   "alt": "Rooftop day party"
+  },
+  {
+   "photo": "images/accueil/tall.webp",
+   "alt": "Day party crowd"
+  }
+ ],
+ "infos": [
+  {
+   "icone": "avion",
+   "titre": "Fly into DCA or IAD",
+   "texte": "Reagan National (DCA) is closest to the city. Dulles (IAD) and BWI also work."
+  },
+  {
+   "icone": "carte",
+   "titre": "18+ with photo ID",
+   "texte": "Checked at the door of every event."
+  },
+  {
+   "icone": "tshirt",
+   "titre": "All white finale",
+   "texte": "The boat party and the closing party are all white."
+  },
+  {
+   "icone": "lune",
+   "titre": "Day and night",
+   "texte": "Day parties run from noon. Night parties start at 11 PM."
+  }
+ ],
+ "faq": [
+  {
+   "q": "When is the next edition?",
+   "r": "September 2–6, 2027, in Washington D.C. Tap Get notified to hear first when tickets open."
+  },
+  {
+   "q": "How old do I need to be?",
+   "r": "18 or older. Bring a photo ID: it is checked at the door."
+  },
+  {
+   "q": "What happened in 2026?",
+   "r": "9 events in 5 days: day parties, night parties and an all white boat party."
+  },
+  {
+   "q": "Can I get a refund?",
+   "r": "Read our refund policy before you buy.",
+   "lien": {
+    "texte": "Refund policy",
+    "href": "/refunds"
+   }
+  }
+ ],
+ "faq_lien": null,
+ "guides": [],
+ "autres": [
+  {
+   "ville": "Berlin",
+   "dates": "May 14–17",
+   "lien": "/#ev-berlin"
+  },
+  {
+   "ville": "Portimão",
+   "dates": "Jun 5–13",
+   "lien": "/afronation"
+  },
+  {
+   "ville": "Paris",
+   "dates": "Jun 18–22",
+   "lien": "/fete-de-la-musique"
+  }
+ ],
+ "seo_titre": "AfroPlusFest DC 2027 | Afrobeats Parties in Washington D.C.",
+ "seo_description": "AfroPlusFest DC returns September 2–6, 2027: day parties, night parties and an all white boat party in Washington D.C. Get notified first."
+}

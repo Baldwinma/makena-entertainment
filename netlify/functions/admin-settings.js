@@ -1,4 +1,4 @@
-const { requireAdmin } = require('./lib/admin-auth');
+const { requireRole } = require('./lib/admin-auth');
 const { getSupabase } = require('./lib/supabase');
 
 function json(statusCode, body) {
@@ -10,7 +10,7 @@ function json(statusCode, body) {
 }
 
 exports.handler = async function(event) {
-    const admin = requireAdmin(event);
+    const admin = await requireRole(event, 'gestion');
     if (!admin) {
         return json(401, { error: 'Unauthorized' });
     }
@@ -23,7 +23,8 @@ exports.handler = async function(event) {
     if (event.httpMethod === 'GET') {
         const { data, error } = await supabase
             .from('app_settings')
-            .select('key, value, updated_at, updated_by');
+            .select('key, value, updated_at, updated_by')
+            .not('key', 'like', 'site:%');
 
         if (error) {
             console.error('admin-settings GET error:', error);
@@ -44,6 +45,10 @@ exports.handler = async function(event) {
         const { key, value } = payload;
         if (!key) {
             return json(400, { error: 'key is required.' });
+        }
+        // Les clés « site: » (pages, comptes) ne s'écrivent que par l'admin du site, qui les valide.
+        if (String(key).startsWith('site:')) {
+            return json(400, { error: 'This setting is managed in the site admin.' });
         }
         if (value === undefined || value === null) {
             return json(400, { error: 'value is required.' });

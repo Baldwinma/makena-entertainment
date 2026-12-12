@@ -1,0 +1,124 @@
+// Écran « Ventes » : commandes d'une soirée, remboursement confirmé (montant et nom), e-mail aux acheteurs confirmé.
+// Fonctions existantes simulées : on vérifie les requêtes envoyées (contrat inchangé).
+import { test, before, after } from 'node:test';
+import assert from 'node:assert/strict';
+import { serveur, chromium } from './aide.mjs';
+import { ouvrirAdmin } from './aide-admin.mjs';
+
+let srv, b;
+before(async () => { srv = await serveur(); b = await chromium.launch(); });
+after(async () => { await b.close(); srv.close(); });
+const json = (status, corps) => ({ status, contentType: 'application/json', body: JSON.stringify(corps) });
+
+const COMMANDES = { eventName: 'DC - Boat Party', fullRefundOrders: [
+  { id: 'o1', stripe_payment_intent_id: 'pi_1', customer_name: '<i>Ama</i>', customer_email: 'ama@x.com', amount_total: 8000, quantity: 2, ticket_tier_summary: 'GA', purchased_at: '2026-08-01T10:00:00Z', refundType: 'full', refundAmount: 8000, amountRefunded: 0 },
+  { id: 'o2', stripe_payment_intent_id: 'pi_2', customer_name: 'Kojo', customer_email: 'k@x.com', amount_total: 4000, quantity: 1, purchased_at: '2026-08-02T10:00:00Z', refundType: 'full', refundAmount: 4000, amountRefunded: 4000 }],
+  partialRefundOrders: [
+    { id: 'o3', stripe_payment_intent_id: 'pi_3', customer_name: 'Efua', customer_email: 'e@x.com', amount_total: 6000, quantity: 1, purchased_at: '2026-08-03T10:00:00Z', refundType: 'partial', refundAmount: 7500, amountRefunded: 0, packageName: 'Full Fest Pass' }] };
+
+test('remboursement : montant prévu, confirmation qui nomme l’acheteur, requête inchangée ; e-mail confirmé', async () => {
+  for (const largeur of [375, 1280]) {
+    const envois = { remb: [], blast: [] };
+    const p = await ouvrirAdmin(b, srv, { largeur, routes: {
+      '**/.netlify/functions/admin-event-content': r => r.fulfill(json(200, { events: [{ id: 'dc_all_white_boat_party', name: 'DC - Boat Party', date: 'September 5, 2026' }] })),
+      '**/.netlify/functions/admin-event-orders*': r => r.fulfill(json(200, COMMANDES)),
+      '**/.netlify/functions/admin-event-blast*': r => {
+        if (r.request().method() === 'GET') return r.fulfill(json(200, { buyers: [{ name: 'Ama', email: 'ama@x.com' }, { name: 'Kojo', email: 'k@x.com' }] }));
+        envois.blast.push({ url: r.request().url(), corps: JSON.parse(r.request().postData()) });
+        return r.fulfill(json(200, { sent: 2, failed: [], total: 2 }));
+      },
+      '**/.netlify/functions/admin-issue-refund': r => { envois.remb.push(JSON.parse(r.request().postData())); r.fulfill(json(200, { ok: true, refundId: 're_1', status: 'succeeded', amount: JSON.parse(r.request().postData()).amount })); },
+    } });
+    await p.goto(srv.url + '/admin#/ventes');
+    await p.waitForSelector('#ve-soiree option[value="dc_all_white_boat_party"]', { state: 'attached' });
+    await p.selectOption('#ve-soiree', 'dc_all_white_boat_party');
+    await p.waitForSelector('[data-commande="o1"]');
+    assert.match(await p.textContent('[data-commande="o1"]'), /<i>Ama<\/i>/);
+    assert.doesNotMatch(await p.textContent('main'), /\bnull\b|undefined/, 'aucun « null » affiché');
+    assert.match(await p.textContent('main'), /\{name\}/, 'l’aide garde {name}');
+    assert.match(await p.textContent('[data-commande="o2"]'), /Remboursé|Refunded/);
+    assert.equal(await p.inputValue('[data-commande="o1"] input'), '80.00');
+    assert.equal(await p.inputValue('[data-commande="o3"] input'), '60.00', 'part fixée (75) plafonnée au montant payé (60)');
+    await p.fill('[data-commande="o1"] input', '200');
+    await p.click('[data-ve-rembourser="o1"]');
+    assert.match(await p.textContent('[data-commande="o1"] .ad-err'), /80/);
+    await p.fill('[data-commande="o1"] input', '30');
+    let message = '';
+    p.once('dialog', d => { message = d.message(); d.accept(); });
+    await p.click('[data-ve-rembourser="o1"]');
+    await p.waitForFunction(() => /\$30\.00/.test(document.querySelector('[data-commande="o1"]').textContent));
+    assert.match(message, /\$30\.00/); assert.match(message, /Ama/);
+    assert.deepEqual(envois.remb, [{ paymentIntentId: 'pi_1', amount: 3000 }]);
+    // Montant prévu remboursé en entier : la soirée est indiquée (ses billets seront annulés) et la confirmation le dit.
+    p.once('dialog', d => { message = d.message(); d.accept(); });
+    await p.click('[data-ve-rembourser="o3"]');
+    await p.waitForFunction(() => /Remboursé|Refunded/.test(document.querySelector('[data-commande="o3"]').textContent));
+    assert.match(message, /billets|tickets/i);
+    assert.deepEqual(envois.remb[1], { paymentIntentId: 'pi_3', amount: 6000, ticketId: 'dc_all_white_boat_party' });
+    assert.match(await p.textContent('[data-ve-dest]'), /2/);
+    await p.click('[data-ve-envoyer]');
+    assert.match(await p.textContent('#ve-email-err'), /objet|subject/i);
+    await p.fill('#ve-objet', 'Change of venue');
+    await p.fill('#ve-message', 'Hi {name},\nNew venue.');
+    p.once('dialog', d => { assert.match(d.message(), /2/); d.accept(); });
+    await p.click('[data-ve-envoyer]');
+    await p.waitForSelector('[data-ve-resultat] .ad-note');
+    const { envoi, ...reste } = envois.blast[0].corps;
+    assert.deepEqual(reste, { eventId: 'dc_all_white_boat_party', subject: 'Change of venue', body: 'Hi {name},\nNew venue.' });
+    assert.match(envoi, /^[\w-]{8,64}$/, 'un identifiant par clic : renvoyer le même jour repart');
+    assert.match(envois.blast[0].url, /eventId=dc_all_white_boat_party/);
+    assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'pas de débordement à ' + largeur);
+    assert.deepEqual(p.errs, []);
+    await p.context().close();
+  }
+});
+
+test('refus de confirmation : aucun remboursement envoyé', async () => {
+  const remb = [];
+  const p = await ouvrirAdmin(b, srv, { routes: {
+    '**/.netlify/functions/admin-event-content': r => r.fulfill(json(200, { events: [{ id: 'e1', name: 'E1' }] })),
+    '**/.netlify/functions/admin-event-orders*': r => r.fulfill(json(200, COMMANDES)),
+    '**/.netlify/functions/admin-event-blast*': r => r.fulfill(json(200, { buyers: [] })),
+    '**/.netlify/functions/admin-issue-refund': r => { remb.push(1); r.fulfill(json(200, {})); },
+  } });
+  await p.goto(srv.url + '/admin#/ventes');
+  await p.waitForSelector('#ve-soiree option[value="e1"]', { state: 'attached' });
+  await p.selectOption('#ve-soiree', 'e1');
+  await p.waitForSelector('[data-ve-rembourser="o1"]');
+  p.once('dialog', d => d.dismiss());
+  await p.click('[data-ve-rembourser="o1"]');
+  await p.waitForTimeout(200);
+  assert.equal(remb.length, 0);
+  assert.ok(await p.$eval('[data-ve-envoyer]', x => x.disabled), 'pas d’acheteur : envoi impossible');
+  await p.context().close();
+});
+
+test('e-mail aux acheteurs : « Envoyer un essai » écrit seulement à l’adresse donnée, sans confirmation', async () => {
+  const blast = [];
+  const p = await ouvrirAdmin(b, srv, { routes: {
+    '**/.netlify/functions/admin-event-content': r => r.fulfill(json(200, { events: [{ id: 'dc_all_white_boat_party', name: 'DC - Boat Party', date: 'September 5, 2026' }] })),
+    '**/.netlify/functions/admin-event-orders*': r => r.fulfill(json(200, { fullRefundOrders: [], partialRefundOrders: [] })),
+    '**/.netlify/functions/admin-event-blast*': r => {
+      if (r.request().method() === 'GET') return r.fulfill(json(200, { buyers: [{ name: 'Ama', email: 'ama@x.com' }] }));
+      blast.push(JSON.parse(r.request().postData()));
+      return r.fulfill(json(200, { sent: 1, failed: [], total: 1, test: true }));
+    },
+  } });
+  let dialogues = 0; p.on('dialog', d => { dialogues++; d.accept(); });
+  await p.goto(srv.url + '/admin#/ventes');
+  await p.waitForSelector('#ve-soiree option[value="dc_all_white_boat_party"]', { state: 'attached' });
+  await p.selectOption('#ve-soiree', 'dc_all_white_boat_party');
+  await p.waitForSelector('#ve-essai');
+  await p.fill('#ve-objet', 'Change of venue');
+  await p.fill('#ve-message', 'Hi {name}');
+  await p.click('[data-ve-essai]');
+  assert.match(await p.textContent('#ve-email-err'), /adresse|address/i, 'adresse d’essai demandée');
+  await p.fill('#ve-essai', 'moi@makenaevents.com');
+  await p.click('[data-ve-essai]');
+  await p.waitForSelector('[data-ve-resultat] .ad-note');
+  assert.deepEqual(blast, [{ eventId: 'dc_all_white_boat_party', subject: 'Change of venue', body: 'Hi {name}', test: 'moi@makenaevents.com' }]);
+  assert.equal(dialogues, 0);
+  assert.match(await p.textContent('[data-ve-resultat]'), /moi@makenaevents\.com/);
+  assert.deepEqual(p.errs, []);
+  await p.context().close();
+});

@@ -1,4 +1,4 @@
-const { requireAdmin } = require('./lib/admin-auth');
+const { requireRole } = require('./lib/admin-auth');
 const { getSupabase } = require('./lib/supabase');
 const { sendTripConfirmationEmail } = require('./lib/trip-emails');
 
@@ -13,7 +13,7 @@ function json(statusCode, body) {
 exports.handler = async function(event) {
     if (event.httpMethod !== 'POST') return json(405, { error: 'Method not allowed' });
 
-    const admin = requireAdmin(event);
+    const admin = await requireRole(event, 'gestion');
     if (!admin) return json(401, { error: 'Unauthorized' });
 
     const supabase = getSupabase();

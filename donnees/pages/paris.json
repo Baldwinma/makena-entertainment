@@ -1,0 +1,152 @@
+{
+ "slug": "paris",
+ "ville": "Paris",
+ "pays": "France",
+ "code_pays": "FR",
+ "region": "Île-de-France",
+ "titre": "Fête de la Musique, the Makena way",
+ "accroche": "Afrobeats and Amapiano nights and a boat party on the Seine for the summer solstice.",
+ "debut": "2027-06-18",
+ "fin": "2027-06-22",
+ "statut": "annonce",
+ "etiquette": "Fête de la Musique",
+ "age_min": 18,
+ "photo_haut": "images/accueil/roof.webp",
+ "image_partage": "images/accueil/roof.webp",
+ "inscription": "/sign-up",
+ "edition_passee": {
+  "annee": 2026,
+  "debut": "2026-06-19",
+  "fin": "2026-06-21",
+  "evenements": [
+   {
+    "id": "afrobeats-vs-amapiano",
+    "nom": "Afrobeats vs Amapiano Paris",
+    "date": "2026-06-19",
+    "debut": "23:00",
+    "fin": null,
+    "type": "nuit",
+    "lieu": "Paris",
+    "adresse": null,
+    "description": "Diverse sounds and cultures together on one dance floor.",
+    "tenue": null,
+    "photo": "images/festival/paris/afrobeats-vs-amapiano.webp",
+    "page": null,
+    "billets": null
+   },
+   {
+    "id": "night-in-paris",
+    "nom": "Afrobeats vs Amapiano Paris II: Night In Paris",
+    "date": "2026-06-20",
+    "debut": "23:00",
+    "fin": null,
+    "type": "nuit",
+    "lieu": "Paris",
+    "adresse": null,
+    "description": "The second night: Afrobeats and Amapiano until late.",
+    "tenue": null,
+    "photo": "images/festival/paris/night-in-paris.webp",
+    "page": null,
+    "billets": null
+   },
+   {
+    "id": "makena-boat-party",
+    "nom": "Makena Boat Party",
+    "date": "2026-06-21",
+    "debut": "18:00",
+    "fin": null,
+    "type": "bateau",
+    "lieu": "Paris Seine",
+    "adresse": null,
+    "description": "The best DJs on the Seine, under the summer sky.",
+    "tenue": null,
+    "photo": "images/festival/paris/makena-boat-party.webp",
+    "page": null,
+    "billets": null
+   }
+  ]
+ },
+ "galerie": [
+  {
+   "photo": "images/accueil/roof.webp",
+   "alt": "Rooftop party"
+  },
+  {
+   "photo": "images/accueil/boat.webp",
+   "alt": "Boat party"
+  },
+  {
+   "photo": "images/accueil/night.webp",
+   "alt": "Night party dance floor"
+  },
+  {
+   "photo": "images/accueil/white.webp",
+   "alt": "All white party crowd"
+  }
+ ],
+ "infos": [
+  {
+   "icone": "avion",
+   "titre": "Fly into CDG or Orly",
+   "texte": "Both airports link to central Paris by train."
+  },
+  {
+   "icone": "carte",
+   "titre": "18+ with photo ID",
+   "texte": "Checked at the door of every event."
+  },
+  {
+   "icone": "tshirt",
+   "titre": "Dress to impress",
+   "texte": "Smart and stylish. No sportswear at night parties."
+  },
+  {
+   "icone": "lune",
+   "titre": "Late nights",
+   "texte": "Night parties start at 11 PM. The boat leaves in the evening."
+  }
+ ],
+ "faq": [
+  {
+   "q": "When is the next edition?",
+   "r": "June 18–22, 2027, in Paris, for Fête de la Musique. Tap Get notified to hear first when tickets open."
+  },
+  {
+   "q": "How old do I need to be?",
+   "r": "18 or older. Bring a photo ID: it is checked at the door."
+  },
+  {
+   "q": "What happened in 2026?",
+   "r": "3 events in 3 days: two Afrobeats vs Amapiano nights and a boat party on the Seine."
+  },
+  {
+   "q": "Can I get a refund?",
+   "r": "Read our refund policy before you buy.",
+   "lien": {
+    "texte": "Refund policy",
+    "href": "/refunds"
+   }
+  }
+ ],
+ "faq_lien": null,
+ "guides": [],
+ "autres": [
+  {
+   "ville": "Berlin",
+   "dates": "May 14–17",
+   "lien": "/#ev-berlin"
+  },
+  {
+   "ville": "Portimão",
+   "dates": "Jun 5–13",
+   "lien": "/afronation"
+  },
+  {
+   "ville": "Washington D.C.",
+   "dates": "Sep 2–6",
+   "lien": "/afro-plus-dc"
+  }
+ ],
+ "seo_titre": "Fête de la Musique Paris 2027 | Afrobeats Parties by Makena",
+ "seo_description": "Makena returns to Paris June 18–22, 2027 for Fête de la Musique: Afrobeats vs Amapiano nights and a boat party on the Seine. Get notified first."
+}

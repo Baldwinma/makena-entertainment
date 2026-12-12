@@ -1,0 +1,49 @@
+{
+ "slug": "dc-brunch-day-party",
+ "nom": "Brunch Day Party",
+ "accroche": "Eat. Drink. Dance. Repeat. The Saturday afternoon you have been waiting for.",
+ "statut": "passe",
+ "type": "jour",
+ "date": "2026-09-05",
+ "debut": "12:00",
+ "fin": "18:00",
+ "lieu": "Spectrum Lounge",
+ "adresse": "10601 Baltimore Ave, Beltsville, MD 20705",
+ "ville": "Washington D.C.",
+ "pays": "United States",
+ "code_pays": "US",
+ "age_min": 18,
+ "photo": "images/evenements/dc-brunch-day-party.webp",
+ "photo_alt": "Brunch Day Party flyer",
+ "festival": {
+  "nom": "AfroPlusFest DC",
+  "lien": "/afro-plus-dc"
+ },
+ "titre_section": "Eat, drink and move.",
+ "texte": "Six hours of the best Saturday afternoon in D.C. Brunch hits different when the Afrobeats are right and the crowd is locked in.",
+ "points": [
+  {
+   "texte": "Brunch vibes, good food"
+  },
+  {
+   "texte": "Afrobeats and Amapiano all afternoon"
+  },
+  {
+   "texte": "Limited crowd, no overcrowding"
+  },
+  {
+   "texte": "Great people"
+  }
+ ],
+ "affiche": [],
+ "prix_des": "$15",
+ "billet_id": "dc_brunch_day_party",
+ "inscription": "/sign-up",
+ "suite": {
+  "titre": "AfroPlusFest DC 2027",
+  "debut": "2027-09-02",
+  "fin": "2027-09-06",
+  "lien": "/afro-plus-dc"
+ },
+ "seo_titre": "Brunch Day Party · AfroPlusFest DC | Makena Events"
+}

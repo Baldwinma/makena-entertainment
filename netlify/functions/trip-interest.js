@@ -1,4 +1,6 @@
 const { getSupabase } = require('./lib/supabase');
+const { champTropLong } = require('./lib/champs');
+const { tropDEnvois, REPONSE_429 } = require('./lib/limite');
 
 function json(statusCode, body) {
     return {
@@ -12,6 +14,7 @@ exports.handler = async function (event) {
     if (event.httpMethod !== 'POST') {
         return json(405, { error: 'Method not allowed' });
     }
+    if (tropDEnvois(event, 'interet', 10)) return REPONSE_429;
 
     const supabase = getSupabase();
     if (!supabase) {
@@ -33,6 +36,10 @@ exports.handler = async function (event) {
     const guests = String(payload.guests || '1').trim();
     const trip = String(payload.trip || 'punta-cana').trim();
     const roomPreference = String(payload.roomPreference || '').trim();
+
+    const tropLong = champTropLong({ firstName, lastName, email, phone, country, guests, trip, roomPreference },
+        { firstName: 100, lastName: 100, email: 254, phone: 40, country: 100, guests: 10, trip: 100, roomPreference: 200 });
+    if (tropLong) return json(400, { error: `The ${tropLong} field is too long.` });
 
     if (!firstName || !email || !phone || !country) {
         return json(400, { error: 'First name, email, phone, and country are required.' });

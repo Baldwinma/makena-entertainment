@@ -1,0 +1,526 @@
+{
+ "seo_titre": "Makena Entertainment | Afrobeats Events & Group Trips",
+ "seo_description": "Afrobeats & Caribbean events, group trips and festival weekends. Book the Afriskii ski trip, Feb 4–8, 2027, or join the list for Jamaica and Afronation Portugal.",
+ "image_partage": "images/partage-accueil.jpg",
+ "image_partage_alt": "Makena Entertainment logo next to a group photo from a Makena beach trip",
+ "hero": {
+  "lignes": [
+   {
+    "debut": "Golden",
+    "accent": "hours."
+   },
+   {
+    "debut": "White",
+    "accent": "nights."
+   },
+   {
+    "debut": "First",
+    "accent": "class."
+   }
+  ],
+  "photo": "images/accueil/hero.webp",
+  "photo_mobile": "images/accueil/hero-800.webp",
+  "photos": [
+   {
+    "photo": "images/accueil/fete.webp"
+   },
+   {
+    "photo": "images/accueil/boat.webp"
+   }
+  ],
+  "bouton": {
+   "texte": "See upcoming events →",
+   "href": "#events"
+  },
+  "bouton2": {
+   "texte": "Group trips",
+   "href": "#trips"
+  }
+ },
+ "prochain": {
+  "evenement": "portimao",
+  "libelle": "Next",
+  "photo": "images/accueil/boat.webp"
+ },
+ "evenements_titre": {
+  "debut": "Coming",
+  "accent": "up."
+ },
+ "evenements": [
+  {
+   "id": "berlin",
+   "ville": "Berlin",
+   "debut": "2027-05-14",
+   "fin": "2027-05-17",
+   "sous_titre": "Makena × KDK",
+   "photo": "images/accueil/kamer.webp",
+   "couleur": "rose",
+   "vedette": false,
+   "bouton": {
+    "texte": "Get notified →",
+    "href": "/sign-up"
+   }
+  },
+  {
+   "id": "portimao",
+   "ville": "Portimão",
+   "debut": "2027-06-05",
+   "fin": "2027-06-13",
+   "sous_titre": "Afronation week",
+   "photo": "images/accueil/boat.webp",
+   "couleur": "orange",
+   "vedette": true,
+   "bouton": {
+    "texte": "See the events →",
+    "href": "/afronation"
+   },
+   "seo": {
+    "nom": "Afronation Portugal with Makena",
+    "description": "Makena pool, boat and night events around Afronation Portugal.",
+    "lieu": "Portimão",
+    "ville": "Portimão",
+    "region": "Faro",
+    "pays": "PT"
+   }
+  },
+  {
+   "id": "paris",
+   "ville": "Paris",
+   "debut": "2027-06-18",
+   "fin": "2027-06-22",
+   "sous_titre": "Fête de la Musique",
+   "photo": "images/accueil/roof.webp",
+   "couleur": "orange",
+   "vedette": true,
+   "bouton": {
+    "texte": "See the week →",
+    "href": "/fete-de-la-musique"
+   }
+  },
+  {
+   "id": "albania",
+   "ville": "Albania",
+   "debut": "2027-07-29",
+   "fin": "2027-08-02",
+   "sous_titre": "Summer Celebration",
+   "photo": "images/accueil/villa.webp",
+   "couleur": "turquoise",
+   "vedette": false,
+   "bouton": {
+    "texte": "Get notified →",
+    "href": "/sign-up"
+   }
+  },
+  {
+   "id": "london",
+   "ville": "London",
+   "debut": "2027-08-26",
+   "fin": "2027-08-30",
+   "sous_titre": "Notting Hill Carnival",
+   "photo": "images/accueil/red.webp",
+   "couleur": "rose",
+   "vedette": false,
+   "bouton": {
+    "texte": "Get notified →",
+    "href": "/sign-up"
+   }
+  },
+  {
+   "id": "dc",
+   "ville": "Washington D.C.",
+   "court": "D.C.",
+   "debut": "2027-09-02",
+   "fin": "2027-09-06",
+   "sous_titre": "AfroPlusFest DC",
+   "photo": "images/accueil/white.webp",
+   "couleur": "turquoise",
+   "vedette": true,
+   "bouton": {
+    "texte": "See the week →",
+    "href": "/afro-plus-dc"
+   }
+  }
+ ],
+ "voyages_titre": {
+  "debut": "Group",
+  "accent": "trips."
+ },
+ "voyages": [
+  {
+   "titre": "Afriskii ski trip",
+   "lieu": "Camelback Resort, Pennsylvania",
+   "debut": "2027-02-04",
+   "fin": "2027-02-08",
+   "accroche": "Pool party · bonfire · après parties",
+   "badge": "ON SALE · 21+",
+   "photo": "images/accueil/ski.webp",
+   "bouton": {
+    "texte": "Book now →",
+    "href": "/afriskii"
+   },
+   "reserver": true,
+   "seo": {
+    "nom": "Afriskii Ski Trip",
+    "description": "A Makena ski weekend: skiing, group dinners and nights out.",
+    "lieu": "Camelback Resort",
+    "ville": "Tannersville",
+    "region": "PA",
+    "pays": "US",
+    "age": "21-"
+   }
+  },
+  {
+   "titre": "Jamaica group trip",
+   "lieu": "Jamaica",
+   "debut": "2027-04-21",
+   "fin": "2027-04-27",
+   "accroche": "Sun, sea, community",
+   "badge": "COMING SOON",
+   "photo": "images/accueil/orange.webp",
+   "bouton": {
+    "texte": "Join the list",
+    "href": "/jamaica"
+   },
+   "reserver": false,
+   "seo": {
+    "nom": "Jamaica Group Trip",
+    "description": "A Makena group trip to Jamaica: sun, sea and community.",
+    "lieu": "Jamaica",
+    "ville": "",
+    "region": "",
+    "pays": "JM",
+    "age": ""
+   }
+  }
+ ],
+ "genres": [
+  {
+   "texte": "Afrobeats"
+  },
+  {
+   "texte": "Amapiano"
+  },
+  {
+   "texte": "Dancehall"
+  },
+  {
+   "texte": "Soca"
+  },
+  {
+   "texte": "R&B"
+  }
+ ],
+ "records": {
+  "titre": "Good times,",
+  "accent": "on record.",
+  "invites": {
+   "libelle": "Guests",
+   "nombre": 20,
+   "suffixe": "K+"
+  },
+  "evenements": {
+   "libelle": "Events",
+   "nombre": 20,
+   "suffixe": "+"
+  },
+  "destinations": {
+   "libelle": "Destinations",
+   "nombre": 5,
+   "suffixe": "+",
+   "lieux": [
+    {
+     "texte": "D.C."
+    },
+    {
+     "texte": "Portimão"
+    },
+    {
+     "texte": "Paris"
+    },
+    {
+     "texte": "London"
+    },
+    {
+     "texte": "Berlin"
+    }
+   ]
+  },
+  "voyages": {
+   "libelle": "Group trips",
+   "nombre": 3,
+   "suffixe": "+",
+   "lieux": [
+    {
+     "texte": "Pennsylvania"
+    },
+    {
+     "texte": "Jamaica"
+    },
+    {
+     "texte": "Dominican Republic"
+    }
+   ]
+  }
+ },
+ "passes_titre": {
+  "debut": "Past",
+  "accent": "events."
+ },
+ "passes": [
+  {
+   "nom": "AfroPlusFest DC",
+   "edition": "Edition 2026",
+   "lieu": "Washington D.C. · United States",
+   "debut": "2026-09-03",
+   "fin": "2026-09-07",
+   "couleur": "rose",
+   "jours": [
+    {
+     "jour": "3",
+     "n": 1
+    },
+    {
+     "jour": "4",
+     "n": 2
+    },
+    {
+     "jour": "5",
+     "n": 2
+    },
+    {
+     "jour": "6",
+     "n": 2
+    },
+    {
+     "jour": "7",
+     "n": 2
+    }
+   ]
+  },
+  {
+   "nom": "Afronation Portimão",
+   "edition": "Edition 2026",
+   "lieu": "Algarve · Portugal",
+   "debut": "2026-06-30",
+   "fin": "2026-07-06",
+   "couleur": "orange",
+   "jours": [
+    {
+     "jour": "30",
+     "n": 1
+    },
+    {
+     "jour": "1",
+     "n": 2
+    },
+    {
+     "jour": "2",
+     "n": 3
+    },
+    {
+     "jour": "3",
+     "n": 2
+    },
+    {
+     "jour": "4",
+     "n": 2
+    },
+    {
+     "jour": "5",
+     "n": 2
+    },
+    {
+     "jour": "6",
+     "n": 2
+    }
+   ]
+  },
+  {
+   "nom": "Fête de la Musique",
+   "edition": "Edition 2026",
+   "lieu": "Paris · France",
+   "debut": "2026-06-19",
+   "fin": "2026-06-21",
+   "couleur": "turquoise",
+   "jours": [
+    {
+     "jour": "19",
+     "n": 1
+    },
+    {
+     "jour": "20",
+     "n": 2
+    },
+    {
+     "jour": "21",
+     "n": 2
+    }
+   ]
+  }
+ ],
+ "galerie_titre": {
+  "debut": "Content from",
+  "accent": "past events."
+ },
+ "galerie": [
+  {
+   "photo": "images/accueil/white.webp",
+   "alt": "Photo from AfroPlusFest DC"
+  },
+  {
+   "photo": "images/accueil/orange.webp",
+   "alt": "Photo from AfroPlusFest DC"
+  },
+  {
+   "photo": "images/accueil/red.webp",
+   "alt": "Photo from AfroPlusFest DC"
+  },
+  {
+   "photo": "images/accueil/tall.webp",
+   "alt": "Photo from AfroPlusFest DC"
+  },
+  {
+   "photo": "images/accueil/roof.webp",
+   "alt": "Photo from Afronation Portimão"
+  },
+  {
+   "photo": "images/accueil/boat.webp",
+   "alt": "Photo from Afronation Portimão"
+  },
+  {
+   "photo": "images/accueil/wet.webp",
+   "alt": "Photo from Afronation Portimão"
+  },
+  {
+   "photo": "images/accueil/villa.webp",
+   "alt": "Photo from Afronation Portimão"
+  },
+  {
+   "photo": "images/accueil/allacc.webp",
+   "alt": "Photo from Fête de la Musique"
+  },
+  {
+   "photo": "images/accueil/night.webp",
+   "alt": "Photo from Fête de la Musique"
+  },
+  {
+   "photo": "images/accueil/hero.webp",
+   "alt": "Photo from Fête de la Musique"
+  },
+  {
+   "photo": "images/accueil/kamer.webp",
+   "alt": "Photo from Fête de la Musique"
+  }
+ ],
+ "manifeste": {
+  "texte": "More than entertainment.",
+  "accent": "A community."
+ },
+ "histoire": {
+  "titre": "Some nights you remember.",
+  "accent": "Others change you.",
+  "texte": "You arrive as a guest. You leave with a crew, a playlist and a story you'll tell for years.",
+  "ambiances": [
+   {
+    "texte": "Afrobeats",
+    "accent": "at sunrise.",
+    "photo": "images/accueil/boat.webp",
+    "couleur": "orange",
+    "icone": "soleil"
+   },
+   {
+    "texte": "Amapiano",
+    "accent": "under the stars.",
+    "photo": "images/accueil/night.webp",
+    "couleur": "rose",
+    "icone": "etoiles"
+   },
+   {
+    "texte": "Snow, sea,",
+    "accent": "city lights.",
+    "photo": "images/accueil/ski.webp",
+    "couleur": "turquoise",
+    "icone": "flocon"
+   }
+  ],
+  "compteur": {
+   "nombre": 20,
+   "suffixe": "K+",
+   "fort": "guests have already said yes.",
+   "texte": "The next one is yours."
+  },
+  "visages": [
+   {
+    "photo": "images/accueil/white.webp"
+   },
+   {
+    "photo": "images/accueil/orange.webp"
+   },
+   {
+    "photo": "images/accueil/red.webp"
+   },
+   {
+    "photo": "images/accueil/tall.webp"
+   },
+   {
+    "photo": "images/accueil/kamer.webp"
+   }
+  ],
+  "bouton": {
+   "texte": "Get your spot · Portimão",
+   "href": "/afronation"
+  },
+  "rebours": "starts in"
+ },
+ "faq": {
+  "titre": "Questions.",
+  "accueil": "Hey! What would you like to know?",
+  "questions": [
+   {
+    "q": "What is Makena?",
+    "r": "A premier event company for Afrobeats, Amapiano, Dancehall, Soca and R&B events across the United States and Europe. One Life, Good Vibe, Party Hard."
+   },
+   {
+    "q": "Where are the events?",
+    "r": "Washington D.C. with the AfroPlusFest DC series, and Portimão, Portugal, during Afro Nation week: pool parties, boat parties and night events along the Algarve coast."
+   },
+   {
+    "q": "How do I book a trip?",
+    "r": "Open the trip's page, choose your room and guests, then pay a deposit or in full. You get an email confirmation and join the WhatsApp group."
+   },
+   {
+    "q": "Can I get a refund or resell?",
+    "r": "Tickets are refunded only if we cancel or postpone the event. Trip deposits are non-refundable. Resale isn't possible on Makena. If you want to pass a ticket on, you arrange it yourself, outside the site."
+   },
+   {
+    "q": "How can I reach you?",
+    "r": "Write us a message from our Contact page, message @makena_entertainment on Instagram, or write to us on WhatsApp."
+   }
+  ]
+ },
+ "liste": {
+  "titre": "Get on the list.",
+  "texte": "New events and early-access offers, first.",
+  "question": "I want news about",
+  "choix": [
+   {
+    "texte": "Events"
+   },
+   {
+    "texte": "Group trips"
+   },
+   {
+    "texte": "Destinations"
+   }
+  ],
+  "bouton": "Get my wristband →"
+ },
+ "barre": {
+  "etiquette": "Portimão · Paris · D.C.",
+  "titre": "Upcoming events",
+  "bouton": {
+   "texte": "See events",
+   "href": "#events"
+  }
+ }
+}

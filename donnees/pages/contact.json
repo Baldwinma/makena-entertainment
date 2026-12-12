@@ -1,0 +1,77 @@
+{
+ "type": "contact",
+ "slug": "contact",
+ "etiquette": "Contact",
+ "titre": "Write us a message.",
+ "intro": "A question about tickets, a group trip, a refund or a partnership? Send us a message here: we answer by email.",
+ "points": [
+  {
+   "texte": "Add your ticket or booking code: it helps us find your order"
+  },
+  {
+   "texte": "Prefer chatting? We are on Instagram and WhatsApp too"
+  }
+ ],
+ "photos": [
+  {
+   "photo": "images/accueil/tall.webp",
+   "alt": "Photo from AfroPlusFest DC"
+  },
+  {
+   "photo": "images/accueil/villa.webp",
+   "alt": "Photo from Afronation Portimão"
+  },
+  {
+   "photo": "images/accueil/allacc.webp",
+   "alt": "Photo from Fête de la Musique"
+  },
+  {
+   "photo": "images/accueil/orange.webp",
+   "alt": "Photo from AfroPlusFest DC"
+  },
+  {
+   "photo": "images/accueil/roof.webp",
+   "alt": "Photo from Afronation Portimão"
+  },
+  {
+   "photo": "images/accueil/kamer.webp",
+   "alt": "Photo from Fête de la Musique"
+  },
+  {
+   "photo": "images/accueil/red.webp",
+   "alt": "Photo from AfroPlusFest DC"
+  },
+  {
+   "photo": "images/accueil/wet.webp",
+   "alt": "Photo from Afronation Portimão"
+  },
+  {
+   "photo": "images/accueil/night.webp",
+   "alt": "Photo from Fête de la Musique"
+  }
+ ],
+ "niveaux": [],
+ "etapes": [],
+ "cible": {
+  "titre": "Makena returns to Portimão",
+  "debut": "2027-06-05",
+  "fin": "2027-06-13",
+  "lieu": "Portimão, Portugal",
+  "texte": "The most iconic parties of Afronation week: 13 day and night parties in Portimão, Algarve.",
+  "photo": "images/accueil/boat.webp",
+  "photo_alt": "Makena boat party in Portimão",
+  "lien": "/afronation",
+  "bouton": "See the week"
+ },
+ "form": {
+  "titre": "Your message",
+  "texte": "All fields are needed so we can answer you.",
+  "bouton": "Send message",
+  "note": "We only use your email to answer this message.",
+  "succes_titre": "Message sent!",
+  "succes_texte": "Thanks for writing to us. We'll answer by email."
+ },
+ "faq": [],
+ "seo_titre": "Contact Makena Entertainment | Write us a message",
+ "seo_description": "Questions about Makena tickets, group trips, refunds or partnerships? Write us a message and we answer by email."
+}

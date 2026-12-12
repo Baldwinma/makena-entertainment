@@ -1,4 +1,7 @@
-const Stripe = require('stripe');
+const crypto = require('crypto');
+const { champTropLong } = require('./lib/champs');
+const { tropDEnvois, REPONSE_429 } = require('./lib/limite');
+const { creerStripe } = require('./lib/stripe');
 const { getSupabase } = require('./lib/supabase');
 const { fetchRates, sanitize: sanitizeCurrency, convertCents, processingFee } = require('./lib/currency');
 
@@ -10,40 +13,14 @@ function json(statusCode, body) {
     };
 }
 
-function getBaseUrl(event) {
-    if (process.env.SITE_URL) return process.env.SITE_URL.replace(/\/$/, '');
-    const proto = event.headers['x-forwarded-proto'] || 'https';
-    const host = event.headers.host;
-    return host ? `${proto}://${host}` : '';
-}
+const { getBaseUrl } = require('./lib/url-site');
 
-const TRIP_CONFIGS = {
-    PC2026: {
-        refPrefix: 'PC2026',
-        depositPerPerson: 25000,
-        returnPage: 'trips.html',
-        productName: 'Punta Cana 2026',
-        rooms: {
-            triple: { label: 'Triple Share Room (3 guests)', guestCount: 3, pricePerPerson: 65000 },
-            double: { label: 'Double Share Room (2 guests)', guestCount: 2, pricePerPerson: 79900 },
-            single: { label: 'Single Private Room', guestCount: 1, pricePerPerson: 139900 }
-        }
-    },
-    AS2027: {
-        refPrefix: 'AS2027',
-        depositPerPerson: 20000,
-        returnPage: 'afriskii-snow-escape.html',
-        productName: 'Makena Snow Escape 2027',
-        rooms: {
-            shared:  { label: 'Stay Slay — Shared King Room',        guestCount: null, pricePerPerson: 85000 },
-            private: { label: 'Makena Snow Escape — Private Room', guestCount: 1,    pricePerPerson: 120000 }
-        }
-    }
-};
-
+const { TRIP_CONFIGS, chargerSejours, sejourTermine } = require('./lib/trips');
+const { getTicketDefinition } = require('./lib/ticket-catalog');
 
 exports.handler = async function (event) {
     if (event.httpMethod !== 'POST') return json(405, { error: 'Method not allowed' });
+    if (tropDEnvois(event, 'sejour', 10)) return REPONSE_429;
     if (!process.env.STRIPE_SECRET_KEY) return json(500, { error: 'Stripe not configured.' });
     if (!process.env.STRIPE_PUBLISHABLE_KEY) return json(500, { error: 'Stripe publishable key not configured.' });
 
@@ -67,25 +44,30 @@ exports.handler = async function (event) {
 
 async function handleBooking(event, supabase, payload) {
 
-    const { tripId, roomType, guestCount: explicitGuestCount, guests, needsRoommate, paymentType, currency: rawCurrency } = payload;
+    const { tripId, roomType, guestCount: explicitGuestCount, guests, needsRoommate, paymentType, currency: rawCurrency, skiPasses: rawAddOn } = payload;
     const isFullPayment = paymentType === 'full';
     const currency = sanitizeCurrency(rawCurrency);
     const fxRates = await fetchRates();
 
-    // Select the right trip config — default to PC2026 for backwards compat
-    const tripKey = tripId === 'AS2027' ? 'AS2027' : 'PC2026';
-    const tripConfig = TRIP_CONFIGS[tripKey];
+    // Séjours : valeurs du code + écran « Séjours » de l'admin. Sans tripId : Punta Cana (anciennes pages).
+    // Séjours illisibles et jamais lus : on ne facture pas un prix qui pourrait différer de la page.
+    if (!(await chargerSejours())) return json(503, { error: 'Booking is briefly unavailable. Try again in a minute.' });
+    const tripKey = tripId ? String(tripId) : 'PC2026';
+    const tripConfig = Object.prototype.hasOwnProperty.call(TRIP_CONFIGS, tripKey) ? TRIP_CONFIGS[tripKey] : null;
+    if (!tripConfig) return json(400, { error: 'Unknown trip.' });
+    if (sejourTermine(tripConfig)) return json(410, { error: 'This trip has ended and can no longer be booked.' });
 
-    const roomConfig = tripConfig.rooms[roomType];
+    const roomConfig = Object.prototype.hasOwnProperty.call(tripConfig.rooms, roomType) ? tripConfig.rooms[roomType] : null;
     if (!roomConfig) {
         const valid = Object.keys(tripConfig.rooms).join(', ');
         return json(400, { error: `Invalid room type for ${tripKey}. Must be: ${valid}.` });
     }
 
-    // AS2027 Snow Escape: guest count is sent explicitly (1-4 people)
-    const effectiveGuestCount = tripKey === 'AS2027'
-        ? Math.max(1, Math.min(4, parseInt(explicitGuestCount) || 1))
-        : (needsRoommate ? 1 : roomConfig.guestCount);
+    // Nombre choisi par le client (ex. Snow Escape, 1 à N) ; sinon celui de la chambre, ou 1 en colocation.
+    const wantsRoommate = tripConfig.roommate && !!needsRoommate;
+    const effectiveGuestCount = tripConfig.guestChoice
+        ? Math.max(1, Math.min(tripConfig.maxGuests, parseInt(explicitGuestCount) || 1))
+        : (wantsRoommate ? 1 : (roomConfig.guestCount || 1));
 
     if (!Array.isArray(guests) || guests.length !== effectiveGuestCount) {
         return json(400, { error: `${effectiveGuestCount} guest(s) required for this booking.` });
@@ -96,14 +78,32 @@ async function handleBooking(event, supabase, payload) {
         if (!String(g.email || '').trim().includes('@')) return json(400, { error: `Guest ${i + 1}: valid email is required.` });
     }
 
+    for (const [i, g] of guests.entries()) {
+        const tropLong = champTropLong(g, { firstName: 100, lastName: 100, email: 254, phone: 40, country: 100 });
+        if (tropLong) return json(400, { error: `Guest ${i + 1}: the ${tropLong} field is too long.` });
+    }
+
     const primaryGuest = guests[0];
     if (!String(primaryGuest.phone || '').trim()) return json(400, { error: 'Primary guest phone is required.' });
     if (!String(primaryGuest.country || '').trim()) return json(400, { error: 'Primary guest country is required.' });
 
+    // Option (forfait ski) : un entier de 0 au nombre de voyageurs, et seulement pour un séjour qui la propose.
+    const addOnCount = rawAddOn == null || rawAddOn === '' ? 0 : Number(rawAddOn);
+    if (!Number.isInteger(addOnCount) || addOnCount < 0 || addOnCount > effectiveGuestCount) {
+        return json(400, { error: 'Ski passes: choose a number between 0 and the number of guests.' });
+    }
+    const addOn = addOnCount > 0 && tripConfig.addOnTicket ? getTicketDefinition(tripConfig.addOnTicket) : null;
+    const addOnTier = addOn && Array.isArray(addOn.tiers) && addOn.tiers[0] ? addOn.tiers[0] : null;
+    if (addOnCount > 0 && !(addOn && Number.isInteger(addOn.amount) && addOn.amount > 0)) {
+        return json(400, { error: 'Ski passes are not available with this trip.' });
+    }
+
     const depositAmountPerPerson = tripConfig.depositPerPerson;
     const depositTotal = depositAmountPerPerson * effectiveGuestCount;
 
-    const bookingRef = tripConfig.refPrefix + '-' + Date.now().toString(36).toUpperCase().slice(-6);
+    // Aléatoire (pas l'heure) : deux réservations simultanées n'ont jamais la même référence, et elle ne se devine pas.
+    const ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+    const bookingRef = tripConfig.refPrefix + '-' + Array.from(crypto.randomBytes(8), o => ALPHABET[o % 32]).join('');
 
     const balanceTotal = roomConfig.pricePerPerson * effectiveGuestCount - depositTotal;
 
@@ -118,7 +118,7 @@ async function handleBooking(event, supabase, payload) {
             deposit_per_person: depositAmountPerPerson,
             deposit_total: depositTotal,
             balance_total: isFullPayment ? 0 : balanceTotal,
-            needs_roommate: tripKey === 'PC2026' && needsRoommate ? true : false,
+            needs_roommate: wantsRoommate,
             payment_type: isFullPayment ? 'full' : 'deposit',
             payment_status: 'pending',
             primary_first_name: String(primaryGuest.firstName).trim(),
@@ -150,10 +150,14 @@ async function handleBooking(event, supabase, payload) {
         .insert(guestRows);
 
     if (guestError) {
+        // Sans invités, pas d'e-mails ni de liste : on retire la réservation plutôt que d'encaisser une réservation incomplète.
         console.error('Trip guests insert error:', guestError);
+        const { error: retrait } = await supabase.from('trip_bookings').delete().eq('id', booking.id);
+        if (retrait) console.error('Trip booking cleanup error (booking left pending):', booking.id, retrait);
+        return json(500, { error: 'Unable to create booking. Please try again.' });
     }
 
-    const stripe = new Stripe(process.env.STRIPE_SECRET_KEY);
+    const stripe = creerStripe();
     const baseUrl = getBaseUrl(event);
 
     try {
@@ -214,6 +218,35 @@ async function handleBooking(event, supabase, payload) {
                 }
             ];
 
+        if (addOn) {
+            // Prix du catalogue, payé en entier ; les métadonnées du produit servent au webhook pour émettre les billets.
+            const addOnCents = convertCents(addOn.amount, currency, fxRates);
+            lineItems.push({
+                price_data: {
+                    currency: currencyLower,
+                    product_data: {
+                        name: addOn.name,
+                        description: 'Paid in full with your booking.',
+                        metadata: {
+                            ticket_id: tripConfig.addOnTicket,
+                            tier_id: addOnTier ? addOnTier.id : '',
+                            tier_name: addOnTier ? addOnTier.name : '',
+                            tier_amount: String(addOn.amount)
+                        }
+                    },
+                    unit_amount: addOnCents
+                },
+                quantity: addOnCount
+            }, {
+                price_data: {
+                    currency: currencyLower,
+                    product_data: { name: 'Processing fee', description: `Card processing fee (2.9% + flat fee)` },
+                    unit_amount: processingFee(addOnCents, currency)
+                },
+                quantity: addOnCount
+            });
+        }
+
         const session = await stripe.checkout.sessions.create({
             mode: 'payment',
             ui_mode: 'embedded',
@@ -225,16 +258,19 @@ async function handleBooking(event, supabase, payload) {
                 booking_ref: bookingRef,
                 room_type: roomType,
                 guest_count: String(effectiveGuestCount),
-                needs_roommate: needsRoommate ? 'true' : 'false',
+                needs_roommate: wantsRoommate ? 'true' : 'false',
                 payment_type: isFullPayment ? 'full' : 'deposit',
-                currency
+                currency,
+                ...(addOn ? { ski_passes: String(addOnCount) } : {})
             }
         });
 
-        await supabase
+        const { error: lienSession } = await supabase
             .from('trip_bookings')
             .update({ stripe_session_id: session.id, updated_at: new Date().toISOString() })
             .eq('id', booking.id);
+        // Le paiement reste rattaché par booking_id dans les métadonnées Stripe : on continue, mais on le note.
+        if (lienSession) console.error('Trip booking: session id not saved for', bookingRef, session.id, lienSession);
 
         return json(200, {
             clientSecret: session.client_secret,
@@ -244,6 +280,10 @@ async function handleBooking(event, supabase, payload) {
         });
     } catch (err) {
         console.error('Stripe session error:', err);
+        /* Aucune session de paiement : la réservation en attente ne pourra jamais être payée, on la retire avec ses invités. */
+        const { error: retraitInvites } = await supabase.from('trip_booking_guests').delete().eq('booking_id', booking.id);
+        const { error: retrait } = retraitInvites ? { error: retraitInvites } : await supabase.from('trip_bookings').delete().eq('id', booking.id).eq('payment_status', 'pending');
+        if (retrait) console.error('Trip booking cleanup error (booking left pending):', booking.id, retrait);
         if (err.type === 'StripeAuthenticationError') {
             return json(500, { error: 'Stripe API key is invalid.' });
         }

@@ -1,0 +1,74 @@
+{
+ "slug": "guide-pool",
+ "etiquette": "Portimão guide",
+ "titre": "Best pool parties in Portimão",
+ "intro": "Four Makena day parties during Afronation week 2027 in Portimão, from noon to 8 PM. Brunch, R&B and an all white afternoon under the Algarve sun, with tickets on sale below.",
+ "sections": [
+  {
+   "titre": "The 2027 day parties",
+   "texte": "The week has two Brunch & Day Parties, one on Sunday, June 6 and one on Sunday, June 13 to close it out. All White Day on June 8 is the daytime half of the all white date, before the All White Night. The RnB Day Party on June 12 is slow jams and classics in the sun.\n\nAll four run from 12 PM to 8 PM, so you can do a day party and still make the night party at 10 PM.",
+   "cartes": []
+  },
+  {
+   "titre": "What 2026 looked like",
+   "texte": "Last year Makena's day parties ran from noon to 6 PM, with pool parties like Wet Dreams, an R&B and old school afternoon and an all orange brunch. They were among the first events to sell out. A few of them are below.",
+   "cartes": []
+  },
+  {
+   "titre": "Good to know",
+   "texte": "Day parties are 18+, with a photo ID checked at the door, like every Makena party. All White Day has a dress code: all white. Faro Airport is the closest airport if you are flying in.",
+   "cartes": []
+  }
+ ],
+ "faq": [
+  {
+   "q": "When is Afronation week 2027?",
+   "r": "Makena's Afronation week runs June 5 to 13, 2027, in Portimão on the Algarve coast. Tickets are on sale now, party by party or as a pass."
+  },
+  {
+   "q": "How old do I need to be?",
+   "r": "18 or older. Bring a photo ID: it is checked at the door of every party."
+  },
+  {
+   "q": "What time do day parties run?",
+   "r": "From 12 PM to 8 PM in 2027. In 2026 they ran from noon to 6 PM."
+  },
+  {
+   "q": "Can I do a day party and a night party on the same day?",
+   "r": "Yes. Day parties end at 8 PM and night parties start at 10 PM."
+  },
+  {
+   "q": "Which airport is closest to Portimão?",
+   "r": "Faro Airport is the closest airport to Portimão."
+  }
+ ],
+ "liens": [
+  {
+   "titre": "Boat party",
+   "texte": "The day on the water.",
+   "lien": "/boat-parties-portimao"
+  },
+  {
+   "titre": "After parties",
+   "texte": "Every night party of the week, night by night.",
+   "lien": "/afronation-after-parties-portimao"
+  },
+  {
+   "titre": "Portimão FAQ",
+   "texte": "Tickets, timing, age, refunds.",
+   "lien": "/afronation-portimao-faq"
+  }
+ ],
+ "seo_titre": "Best Pool Parties in Portimão 2027 | Makena",
+ "seo_description": "Pool and day parties in Portimão during Afronation week, June 5 to 13, 2027. Brunch, R&B, All White Day, 12 PM to 8 PM. Tickets on sale.",
+ "cible": {
+  "titre": "Afronation week 2027",
+  "debut": "2027-06-05",
+  "fin": "2027-06-13",
+  "lien": "/afronation",
+  "bouton": "See the week",
+  "inscription": "/sign-up"
+ },
+ "filtre": "jour",
+ "passees": 4
+}

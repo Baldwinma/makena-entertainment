@@ -1,4 +1,5 @@
 const crypto = require('crypto');
+const comptes = require('./comptes');
 
 function base64url(input) {
     return Buffer.from(input).toString('base64url');
@@ -11,10 +12,15 @@ function sign(value) {
         .digest('base64url');
 }
 
-function createAdminToken(username) {
+/** Jeton signé de 12 h. Sans rôle précisé : propriétaire d'un compte de l'environnement (comme avant les comptes nommés). */
+function createAdminToken(username, { role = 'proprietaire', src = 'env' } = {}) {
+    const iat = Math.floor(Date.now() / 1000);
     const payload = {
         username,
-        exp: Math.floor(Date.now() / 1000) + 60 * 60 * 12
+        role,
+        src,
+        iat,
+        exp: iat + 60 * 60 * 12
     };
     const encodedPayload = base64url(JSON.stringify(payload));
     return `${encodedPayload}.${sign(encodedPayload)}`;
@@ -39,6 +45,8 @@ function verifyAdminToken(token) {
         if (!payload.exp || payload.exp < Math.floor(Date.now() / 1000)) {
             return null;
         }
+        if (!payload.role) payload.role = 'proprietaire';
+        if (!comptes.ROLES.includes(payload.role)) return null;
         return payload;
     } catch (error) {
         return null;
@@ -51,7 +59,20 @@ function requireAdmin(event) {
     return verifyAdminToken(token);
 }
 
+/** Droit d'un jeton déjà vérifié : rôle qui le permet et compte toujours valable (lire : réglage app_settings). */
+async function aLeDroit(admin, permission, lire) {
+    return !!admin && comptes.autorise(admin.role, permission) && await comptes.jetonToujoursValable(admin, lire);
+}
+
+/** Jeton valable et rôle qui permet `permission` (pages, images, scan, billets, gestion, comptes) ; sinon null. */
+async function requireRole(event, permission, lire) {
+    const admin = requireAdmin(event);
+    return (await aLeDroit(admin, permission, lire)) ? admin : null;
+}
+
 module.exports = {
     createAdminToken,
-    requireAdmin
+    requireAdmin,
+    requireRole,
+    aLeDroit
 };

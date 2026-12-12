@@ -1,0 +1,49 @@
+{
+ "slug": "dc-dancehall-soca-kompa",
+ "nom": "Dancehall Soca Reggaeton Kompa",
+ "accroche": "Four sounds, one roof, zero excuses.",
+ "statut": "passe",
+ "type": "nuit",
+ "date": "2026-09-05",
+ "debut": "23:00",
+ "fin": "03:30",
+ "lieu": "Spectrum Lounge",
+ "adresse": "10601 Baltimore Ave, Beltsville, MD 20705",
+ "ville": "Washington D.C.",
+ "pays": "United States",
+ "code_pays": "US",
+ "age_min": 18,
+ "photo": "images/evenements/dc-dancehall-soca-kompa.webp",
+ "photo_alt": "Dancehall Soca Reggaeton Kompa flyer",
+ "festival": {
+  "nom": "AfroPlusFest DC",
+  "lien": "/afro-plus-dc"
+ },
+ "titre_section": "A full Caribbean takeover.",
+ "texte": "From Kingston to Port-au-Prince, San Juan and Trinidad: every corner of the Caribbean and Latin diaspora on one dance floor.",
+ "points": [
+  {
+   "texte": "Four genres, one floor"
+  },
+  {
+   "texte": "Non-stop energy from open to close"
+  },
+  {
+   "texte": "Specialist DJs for each genre"
+  },
+  {
+   "texte": "Limited crowd: this one fills fast"
+  }
+ ],
+ "affiche": [],
+ "prix_des": "$20",
+ "billet_id": "dc_dancehall_soca_party",
+ "inscription": "/sign-up",
+ "suite": {
+  "titre": "AfroPlusFest DC 2027",
+  "debut": "2027-09-02",
+  "fin": "2027-09-06",
+  "lien": "/afro-plus-dc"
+ },
+ "seo_titre": "Dancehall, Soca, Reggaeton & Kompa · DC | Makena"
+}

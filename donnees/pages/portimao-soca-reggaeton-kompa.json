@@ -1,0 +1,32 @@
+{
+ "slug": "portimao-soca-reggaeton-kompa",
+ "nom": "Soca X Reggaeton X Kompa Caribbean Energy",
+ "accroche": "Soca x Reggaeton x Kompa. Limited crowd, real vibes, from $25.",
+ "statut": "passe",
+ "type": "nuit",
+ "date": "2026-07-04",
+ "debut": "22:00",
+ "ville": "Portimão",
+ "pays": "Portugal",
+ "code_pays": "PT",
+ "age_min": 18,
+ "photo": "images/evenements/portimao-soca-reggaeton-kompa.webp",
+ "photo_alt": "Makena Caribbean Energy",
+ "festival": {
+  "nom": "Afronation week",
+  "lien": "/afronation"
+ },
+ "titre_section": "The night.",
+ "texte": "July 4th — limited crowd, real vibes. If you are not inside, you are missing the moment everyone talks about after. No pressure. Just good people, real connections, and music that hits different in the sun. Pull up with your people… or meet them here.",
+ "points": [],
+ "affiche": [],
+ "billet_id": "caribbean_energy",
+ "inscription": "/sign-up",
+ "suite": {
+  "titre": "Afronation week 2027",
+  "debut": "2027-06-05",
+  "fin": "2027-06-13",
+  "lien": "/afronation"
+ },
+ "seo_titre": "Soca × Reggaeton × Kompa Party · Portimão | Makena"
+}

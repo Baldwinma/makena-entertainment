@@ -1,0 +1,40 @@
+{
+ "slug": "portimao-2027-all-white-night",
+ "nom": "All White Night",
+ "accroche": "The all white night: elegant, elite and unforgettable. June 8th, 10 PM till 4 AM.",
+ "statut": "en_vente",
+ "type": "nuit",
+ "date": "2027-06-08",
+ "debut": "22:00",
+ "fin": "04:00",
+ "ville": "Portimão",
+ "pays": "Portugal",
+ "code_pays": "PT",
+ "region": "Faro",
+ "age_min": 18,
+ "photo": "images/festival/portimao-2027/all-white-night.webp",
+ "photo_alt": "All White Night, Makena Portimão 2027",
+ "festival": {
+  "nom": "Afronation week",
+  "lien": "/afronation"
+ },
+ "titre_section": "The night.",
+ "texte": "Pure white. Pure elegance. No second chances. After the All White Day, the night takes over on June 8th from 10 PM till 4 AM. Dress to impress for one of the most iconic nights of the week.",
+ "points": [
+  {
+   "texte": "Dress code: all white"
+  },
+  {
+   "texte": "One of the most iconic nights of the week"
+  },
+  {
+   "texte": "10 PM till 4 AM"
+  }
+ ],
+ "affiche": [],
+ "prix_des": "€15",
+ "billet_id": "pt27_all_white_night",
+ "inscription": "/sign-up",
+ "seo_titre": "All White Night · Portimão 2027 | Makena",
+ "tenue": "All white"
+}

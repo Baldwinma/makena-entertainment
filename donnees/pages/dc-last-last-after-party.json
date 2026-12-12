@@ -1,0 +1,49 @@
+{
+ "slug": "dc-last-last-after-party",
+ "nom": "Last Last After Party",
+ "accroche": "One last time. Make it count.",
+ "statut": "passe",
+ "type": "nuit",
+ "date": "2026-09-06",
+ "debut": "23:00",
+ "fin": "03:30",
+ "lieu": "Spectrum Lounge",
+ "adresse": "10601 Baltimore Ave, Beltsville, MD 20705",
+ "ville": "Washington D.C.",
+ "pays": "United States",
+ "code_pays": "US",
+ "age_min": 18,
+ "photo": "images/evenements/dc-last-last-after-party.webp",
+ "photo_alt": "Last Last After Party flyer",
+ "festival": {
+  "nom": "AfroPlusFest DC",
+  "lien": "/afro-plus-dc"
+ },
+ "titre_section": "The final night send-off.",
+ "texte": "The week is almost over. This is the room where the real ones stay until the end: everything you have left, on the dance floor, for one final night.",
+ "points": [
+  {
+   "texte": "The grand Sunday send-off"
+  },
+  {
+   "texte": "Afrobeats and Amapiano all night"
+  },
+  {
+   "texte": "Limited crowd"
+  },
+  {
+   "texte": "No tomorrow, just tonight"
+  }
+ ],
+ "affiche": [],
+ "prix_des": "$20",
+ "billet_id": "dc_last_last_after_party",
+ "inscription": "/sign-up",
+ "suite": {
+  "titre": "AfroPlusFest DC 2027",
+  "debut": "2027-09-02",
+  "fin": "2027-09-06",
+  "lien": "/afro-plus-dc"
+ },
+ "seo_titre": "Last Last After Party · AfroPlusFest DC | Makena Events"
+}

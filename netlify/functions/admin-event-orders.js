@@ -1,7 +1,8 @@
-const Stripe = require('stripe');
-const { requireAdmin } = require('./lib/admin-auth');
+const { creerStripe } = require('./lib/stripe');
+const { chargerBilletsSite } = require('./lib/site-tickets');
+const { requireRole } = require('./lib/admin-auth');
 const { getSupabase } = require('./lib/supabase');
-const { listTicketDefinitions } = require('./lib/ticket-catalog');
+const { listTicketDefinitions, memeSoiree } = require('./lib/ticket-catalog');
 
 function json(statusCode, body) {
     return {
@@ -11,27 +12,48 @@ function json(statusCode, body) {
     };
 }
 
-// Packages that include dc_all_white_boat_party and how many events they cover
+// Montants fixés pour une soirée précise d'un pass ; sinon la part = prix du pass / nombre de soirées incluses.
 const PACKAGE_REFUND_RULES = {
-    'AfroPlusFest DC - Full Fest Pass': { refundAmount: 7500 }
+    dc_all_white_boat_party: { 'AfroPlusFest DC - Full Fest Pass': 7500 }
 };
 
+function partDuPass(ticketId, pass, montant) {
+    const fixe = PACKAGE_REFUND_RULES[ticketId]?.[pass.name];
+    if (fixe != null) return fixe;
+    return Math.round((montant || 0) / pass.includedEventIds.length);
+}
+
+const APPELS_STRIPE_SIMULTANES = 5;
+
+/** Applique f à chaque élément, au plus n à la fois ; garde l'ordre. */
+async function parLots(liste, n, f) {
+    const res = new Array(liste.length);
+    let i = 0;
+    const ouvrier = async () => { while (i < liste.length) { const k = i++; res[k] = await f(liste[k]); } };
+    await Promise.all(Array.from({ length: Math.min(n, liste.length) }, ouvrier));
+    return res;
+}
+
+/* Remboursé réel lu chez Stripe. Stripe muet pour une commande : remboursé inconnu (null), jamais 0,
+   pour ne pas proposer de rembourser une commande peut-être déjà remboursée. */
 async function enrichWithRefundStatus(orders, stripe) {
-    return Promise.all(orders.map(async o => {
+    return parLots(orders, APPELS_STRIPE_SIMULTANES, async o => {
         if (!o.stripe_payment_intent_id) return { ...o, amountRefunded: 0 };
         try {
             const pi = await stripe.paymentIntents.retrieve(o.stripe_payment_intent_id);
             return { ...o, amountRefunded: pi.amount_received > 0 ? (pi.amount - pi.amount_received + (pi.amount_refunded || 0)) : (pi.amount_refunded || 0) };
-        } catch {
-            return { ...o, amountRefunded: 0 };
+        } catch (err) {
+            console.error('admin-event-orders: remboursé illisible chez Stripe', o.id, err.message);
+            return { ...o, amountRefunded: null, refundStatusUnknown: true };
         }
-    }));
+    });
 }
 
 exports.handler = async function(event) {
+    await chargerBilletsSite(); // billets ajoutés dans l'admin (site:billets), sans erreur si la base est en panne
     if (event.httpMethod !== 'GET') return json(405, { error: 'Method not allowed' });
 
-    const admin = requireAdmin(event);
+    const admin = await requireRole(event, 'gestion');
     if (!admin) return json(401, { error: 'Unauthorized' });
 
     if (!process.env.STRIPE_SECRET_KEY) return json(500, { error: 'Stripe is not configured.' });
@@ -46,7 +68,7 @@ exports.handler = async function(event) {
     const ticketDef = listTicketDefinitions().find(t => t.id === ticketId);
     if (!ticketDef) return json(400, { error: 'Unknown event.' });
 
-    const stripe = new Stripe(process.env.STRIPE_SECRET_KEY);
+    const stripe = creerStripe();
 
     // Full refund orders — bought the cancelled event directly
     const { data: directOrders, error: directError } = await supabase
@@ -61,38 +83,53 @@ exports.handler = async function(event) {
         return json(500, { error: 'Failed to load orders.' });
     }
 
+    /* même nom ≠ même soirée (2026/2027, deux brunchs) : on ne garde que les commandes dont un billet est bien de cette soirée */
+    let commandesDirectes = directOrders || [];
+    const nom = String(ticketDef.name || '').trim().toLowerCase();
+    if (commandesDirectes.length && listTicketDefinitions().some(t => t.id !== ticketId && String(t.name || '').trim().toLowerCase() === nom)) {
+        const { data: billets, error: errBillets } = await supabase
+            .from('event_tickets')
+            .select('order_id, ticket_id, event_date')
+            .in('order_id', commandesDirectes.map(o => o.id));
+        if (errBillets) {
+            console.error('admin-event-orders tickets error:', errBillets);
+            return json(500, { error: 'Failed to load orders.' });
+        }
+        const bonnes = new Set((billets || []).filter(b => memeSoiree(b, ticketId)).map(b => b.order_id));
+        commandesDirectes = commandesDirectes.filter(o => bonnes.has(o.id));
+    }
+
     // Partial refund orders — bought a package that includes this event
-    const packageNames = Object.keys(PACKAGE_REFUND_RULES);
-    const { data: packageOrders, error: packageError } = await supabase
+    const passes = listTicketDefinitions().filter(t => Array.isArray(t.includedEventIds) && t.includedEventIds.includes(ticketId));
+    const packageNames = passes.map(p => p.name);
+    const { data: packageOrders, error: packageError } = packageNames.length ? await supabase
         .from('event_orders')
         .select('id, stripe_payment_intent_id, customer_name, customer_email, amount_total, currency, quantity, ticket_tier_summary, event_name, payment_status, purchased_at')
         .in('event_name', packageNames)
         .eq('payment_status', 'paid')
-        .order('purchased_at', { ascending: false });
+        .order('purchased_at', { ascending: false }) : { data: [], error: null };
 
     if (packageError) {
         console.error('admin-event-orders package error:', packageError);
         return json(500, { error: 'Failed to load package orders.' });
     }
 
-    const rawFull = (directOrders || []).map(o => ({
+    const rawFull = commandesDirectes.map(o => ({
         ...o, refundType: 'full', refundAmount: o.amount_total, packageName: null
     }));
 
     const rawPartial = (packageOrders || []).map(o => {
-        const rule = PACKAGE_REFUND_RULES[o.event_name];
+        const pass = passes.find(p => p.name === o.event_name);
         return {
             ...o, refundType: 'partial',
-            refundAmount: rule ? rule.refundAmount : null,
+            refundAmount: partDuPass(ticketId, pass, o.amount_total),
             packageName: o.event_name
         };
     });
 
-    // Fetch real-time refund status from Stripe for all orders in parallel
-    const [fullRefundOrders, partialRefundOrders] = await Promise.all([
-        enrichWithRefundStatus(rawFull, stripe),
-        enrichWithRefundStatus(rawPartial, stripe)
-    ]);
+    // Remboursé réel chez Stripe, 5 commandes à la fois (limite de débit Stripe)
+    const tout = await enrichWithRefundStatus([...rawFull, ...rawPartial], stripe);
+    const fullRefundOrders = tout.slice(0, rawFull.length), partialRefundOrders = tout.slice(rawFull.length);
 
     return json(200, {
         eventName: ticketDef.name,

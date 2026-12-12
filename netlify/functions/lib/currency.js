@@ -1,3 +1,4 @@
+const { delai, DELAI_TAUX_MS } = require('./delais');
 // Supported currencies (add more here when ready)
 const SUPPORTED = ['USD', 'EUR', 'GBP', 'CAD', 'CHF'];
 
@@ -7,16 +8,31 @@ const FALLBACK = { USD: 1, EUR: 0.92, GBP: 0.79, CAD: 1.36, CHF: 0.89 };
 // Module-level cache — survives across warm Lambda invocations (~1 hr TTL)
 let _cache = { rates: null, ts: 0 };
 
+/** Un taux en ligne n'est gardé que s'il reste entre la moitié et le double du taux de secours : sinon un prix serait faux. */
+function tauxSurs(rates) {
+    const surs = {};
+    for (const devise of SUPPORTED) {
+        const t = Number(rates[devise]), repli = FALLBACK[devise];
+        const bon = Number.isFinite(t) && t >= repli / 2 && t <= repli * 2;
+        if (!bon) console.error('currency: live rate ignored for', devise, rates[devise]);
+        surs[devise] = bon ? t : repli;
+    }
+    return surs;
+}
+
 async function fetchRates() {
     if (_cache.rates && Date.now() - _cache.ts < 3_600_000) return _cache.rates;
     try {
-        const res = await fetch('https://open.er-api.com/v6/latest/USD');
+        const res = await fetch('https://open.er-api.com/v6/latest/USD', { signal: delai(DELAI_TAUX_MS) });
         const data = await res.json();
         if (data?.result === 'success' && data.rates) {
-            _cache = { rates: data.rates, ts: Date.now() };
-            return data.rates;
+            const rates = tauxSurs(data.rates);
+            _cache = { rates, ts: Date.now() };
+            return rates;
         }
-    } catch {}
+    } catch (e) {
+        console.error('currency: live rates unavailable, fallback rates used:', e && e.message);
+    }
     return FALLBACK;
 }
 

@@ -1,0 +1,799 @@
+/* MAKENA panier — panier et paiement Stripe intégré des pages voyage (extrait de l'ancien script.js, sans thème, devise ni préchargements tiers). */
+(() => {
+if (window.MakenaCart) return; /* déjà chargé (page voyage + chargement à la demande par l'en-tête) */
+// Sold-out/completed ticket notice
+const ticketModal = document.getElementById('ticketModal');
+const ticketModalTitle = document.getElementById('ticketModalTitle');
+const ticketModalMessage = document.getElementById('ticketModalMessage');
+const unavailableTicketLinks = document.querySelectorAll('.unavailable-ticket');
+
+function openTicketModal(title, message) {
+    if (!ticketModal) {
+        return;
+    }
+
+    if (ticketModalTitle && title) {
+        ticketModalTitle.textContent = title;
+    }
+
+    if (ticketModalMessage && message) {
+        ticketModalMessage.textContent = message;
+    }
+
+    ticketModal.classList.add('is-open');
+    ticketModal.setAttribute('aria-hidden', 'false');
+    document.body.style.overflow = 'hidden';
+}
+
+function closeTicketModal() {
+    if (!ticketModal) {
+        return;
+    }
+
+    ticketModal.classList.remove('is-open');
+    ticketModal.setAttribute('aria-hidden', 'true');
+    document.body.style.overflow = '';
+}
+
+unavailableTicketLinks.forEach(link => {
+    link.addEventListener('click', (e) => {
+        e.preventDefault();
+        openTicketModal(link.dataset.modalTitle, link.dataset.modalMessage);
+    });
+});
+
+document.querySelectorAll('[data-close-ticket-modal]').forEach(closeControl => {
+    closeControl.addEventListener('click', closeTicketModal);
+});
+
+document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && ticketModal && ticketModal.classList.contains('is-open')) {
+        closeTicketModal();
+    }
+});
+
+// Makena cart and embedded Stripe checkout
+(function () {
+
+    // ── Ticket catalog (mirrors backend) ─────────────────────────────────────
+    var TICKETS = {
+        flex_trio_pass:           { name: '3X ACCESS PASS | The Flex Trio', price: 8000, currency: 'eur' },
+        five_elite_pass:          { name: 'FIVE ELITE PASS',                price: 12000, currency: 'eur' },
+        weekend_pulse_pass:       { name: 'WEEK-END PULSE',                 price: 14000, currency: 'eur' },
+        vip_infinite_pass:        { name: 'VIP INFINITE PASS',              price: 30000, currency: 'eur' },
+        welcome_party:            { name: 'Welcome Party',                  price: 3000, currency: 'usd' },
+        wet_dreams_pool_party:    { name: 'Wet Dreams Pool Party',          price: 2500, currency: 'usd' },
+        french_connection:        { name: 'French Connection',              price: 2500, currency: 'usd' },
+        festival_kick_off:        { name: 'Festival Kick Off',              price: 2500, currency: 'usd' },
+        makena_boat_party:        { name: 'Makena Boat Party',              price: 7000, currency: 'usd' },
+        all_white_party:          { name: 'All White Party',                price: 5000, currency: 'usd' },
+        rep_your_flag:            { name: 'SEXIEST PRE GAME',                  price: 2500, currency: 'usd' },
+        afro_beats_vs_amapiano:   { name: 'Afro Beats vs Amapiano',        price: 2500, currency: 'usd' },
+        rnb_old_school_day_party: { name: 'RnB & Old School Day Party',    price: 2500, currency: 'usd' },
+        caribbean_energy:         { name: 'Soca × Reggaeton × Kompa',      price: 2500, currency: 'usd' },
+        where_tall_people_meet:   { name: 'Where Tall People Meet',        price: 2500, currency: 'usd' },
+        red_flag_party:           { name: 'Red Flag Party',                 price: 2500, currency: 'usd' },
+        all_orange_day_party:     { name: 'All Orange Day Party',           price: 2500, currency: 'usd' },
+        closing_party_in_style:         { name: 'Closing Party in Style',                    price: 2500, currency: 'usd' },
+        dc_trio_pass:                   { name: 'AfroPlusFest DC - Trio Pass',                price: 5000,  currency: 'usd' },
+        dc_five_event_pass:             { name: 'AfroPlusFest DC - 5-Event Pass',             price: 7500,  currency: 'usd' },
+        dc_full_fest_pass:              { name: 'AfroPlusFest DC - Full Fest Pass',          price: 17900, currency: 'usd' },
+        dc_party_pass:                  { name: 'AfroPlusFest DC - Party Pass',               price: 11900, currency: 'usd' },
+        dc_welcome_party:               { name: 'AfroPlusFest DC - Welcome Party',            price: 2000, currency: 'usd' },
+        dc_rnb_day_party:               { name: 'AfroPlusFest DC - R&B Day Party',            price: 1500, currency: 'usd' },
+        dc_amapiano_vs_afrobeat:        { name: 'AfroPlusFest DC - Amapiano vs Afrobeat',     price: 2000, currency: 'usd' },
+        dc_brunch_day_party:            { name: 'AfroPlusFest DC - Brunch Day Party',         price: 1500, currency: 'usd' },
+        dc_dancehall_soca_party:        { name: 'AfroPlusFest DC - Dancehall Soca Kompa',     price: 2000, currency: 'usd' },
+        dc_group_chat_linkup:           { name: 'AfroPlusFest DC - Group Chat Link Up',       price: 1500, currency: 'usd' },
+        dc_last_last_after_party:       { name: 'AfroPlusFest DC - Last Last After Party',    price: 2000, currency: 'usd' },
+        dc_all_white_boat_party:        { name: 'AfroPlusFest DC - All White Boat Party',     price: 6500, currency: 'usd' },
+        dc_all_white_closing_party:     { name: 'AfroPlusFest DC - All White Closing Party',  price: 2000, currency: 'usd' }
+    };
+    var ticketAvailability = {};
+    var TX = {};
+    try { TX = JSON.parse(document.getElementById('mk-textes').textContent) || {}; } catch (e) { /* textes par défaut */ }
+    function T(k, d, v) { return String(TX['panier.' + k] || d).replace(/\{([a-z]+)\}/g, function (m, x) { return v && Object.prototype.hasOwnProperty.call(v, x) ? v[x] : m; }); }
+
+    function fmt(cents, currency) {
+        return new Intl.NumberFormat('en-US', {
+            style: 'currency',
+            currency: (currency || 'usd').toUpperCase()
+        }).format(cents / 100);
+    }
+
+    function escapeHtml(value) {
+        return String(value || '').replace(/[&<>"']/g, function (char) {
+            return {
+                '&': '&amp;',
+                '<': '&lt;',
+                '>': '&gt;',
+                '"': '&quot;',
+                "'": '&#39;'
+            }[char];
+        });
+    }
+
+    // ── Package ticket IDs (mirrors backend isPackageTicket logic) ───────────
+    var PACKAGE_IDS = new Set([
+        'flex_trio_pass', 'five_elite_pass', 'weekend_pulse_pass', 'vip_infinite_pass',
+        'dc_trio_pass', 'dc_five_event_pass', 'dc_party_pass', 'dc_full_fest_pass',
+        'pt27_pass_3', 'pt27_pass_5', 'pt27_pass_all'
+    ]);
+
+    // ── Cart state (localStorage) ─────────────────────────────────────────────
+    var CART_KEY = 'makena_cart';
+
+    function getCart() {
+        if (memoire) return memoire;
+        try { return JSON.parse(localStorage.getItem(CART_KEY)) || []; } catch (e) { return []; }
+    }
+
+    var memoire = null; /* stockage refusé (navigation privée stricte) : panier gardé en mémoire */
+    /* billets ajoutés sur une autre page : nom, prix et devise gardés dans le panier (le serveur recalcule le prix au paiement) */
+    getCart().forEach(function (i) {
+        if (i && !TICKETS[i.ticketId] && typeof i.name === 'string' && Number(i.price) > 0) {
+            TICKETS[i.ticketId] = { name: i.name.slice(0, 120), price: Number(i.price), currency: typeof i.currency === 'string' ? i.currency : 'usd' };
+        }
+    });
+    function saveCart(cart) {
+        try { localStorage.setItem(CART_KEY, JSON.stringify(cart)); memoire = null; } catch (e) { memoire = cart; }
+        syncCartUI();
+        document.dispatchEvent(new CustomEvent('makena:cart'));
+    }
+
+    var dernierAjout = null;
+    function addToCart(ticketId, n) {
+        n = Math.max(1, Math.min(Number(n) || 1, 10));
+        if (ticketAvailability[ticketId] && ticketAvailability[ticketId].soldOut) {
+            alert('This event is sold out.');
+            return;
+        }
+
+        var cart = getCart();
+        var ticket = TICKETS[ticketId];
+        var cartCurrency = getCartCurrency(cart);
+        if (ticket && cartCurrency && ticket.currency !== cartCurrency) {
+            alert('Please checkout tickets in one currency at a time.');
+            return;
+        }
+
+        var existing = cart.find(function (i) { return i.ticketId === ticketId; });
+        dernierAjout = ticketId;
+        if (existing) { existing.quantity = Math.min(existing.quantity + n, 10); }
+        else { cart.push(ticket ? { ticketId: ticketId, quantity: n, name: ticket.name, price: ticket.price, currency: ticket.currency } : { ticketId: ticketId, quantity: n }); }
+        saveCart(cart);
+        openCartPanel();
+    }
+
+    /* billet d'une soirée posé par la page (catalogue du serveur) : nom, prix et devise connus avant l'ajout */
+    function addTicket(p) {
+        if (!p || !p.id) return;
+        if (!TICKETS[p.id]) TICKETS[p.id] = { name: String(p.name || p.id).slice(0, 120), price: Number(p.price) || 0, currency: p.currency || 'eur' };
+        addToCart(p.id, p.quantity);
+    }
+
+    /* paiement direct depuis la page d'une soirée, avec la quantité choisie */
+    function buyTicket(id, n, p) {
+        if (!id) return;
+        if (p && !TICKETS[id]) TICKETS[id] = { name: String(p.name || id).slice(0, 120), price: Number(p.price) || 0, currency: p.currency || 'eur' };
+        if (ticketAvailability[id] && ticketAvailability[id].soldOut) return;
+        openCheckout(id, Math.max(1, Math.min(Number(n) || 1, 10)), null);
+    }
+
+    /* pass d'une page destination : nom, prix de la release en cours, et pour un pass au choix les soirées choisies
+       (gardées dans la ligne du panier ; le serveur ne garde que les soirées du pass, dans sa limite) */
+    function addPass(p) {
+        if (!p || !p.id) return false;
+        if (ticketAvailability[p.id] && ticketAvailability[p.id].soldOut) return false;
+        var cart = getCart();
+        var cartCurrency = getCartCurrency(cart.filter(function (i) { return i.ticketId !== p.id; }));
+        if (cartCurrency && p.currency !== cartCurrency) { alert(p.erreurDevise || 'Please checkout tickets in one currency at a time.'); return false; }
+        TICKETS[p.id] = { name: String(p.name).slice(0, 120), price: Number(p.price) || 0, currency: p.currency || 'eur' };
+        PACKAGE_IDS.add(p.id);
+        var existing = cart.find(function (i) { return i.ticketId === p.id; });
+        var line = existing || { ticketId: p.id, quantity: 0 };
+        line.name = TICKETS[p.id].name; line.price = TICKETS[p.id].price; line.currency = TICKETS[p.id].currency;
+        if (Array.isArray(p.events)) {
+            line.events = p.events.filter(function (x) { return typeof x === 'string'; }).slice(0, 20);
+            line.detail = String(p.detail || '').slice(0, 200);
+            line.quantity = Math.max(line.quantity, 1);
+        } else {
+            line.quantity = Math.min(line.quantity + 1, 10);
+        }
+        if (!existing) cart.push(line);
+        saveCart(cart);
+        openCartPanel();
+        return true;
+    }
+
+    function setQty(ticketId, delta) {
+        var cart = getCart();
+        var item = cart.find(function (i) { return i.ticketId === ticketId; });
+        if (!item) return;
+        item.quantity = Math.max(1, Math.min(item.quantity + delta, 10));
+        saveCart(cart);
+    }
+
+    function removeItem(ticketId) {
+        saveCart(getCart().filter(function (i) { return i.ticketId !== ticketId; }));
+    }
+
+    function cartCount() {
+        return getCart().reduce(function (s, i) { return s + i.quantity; }, 0);
+    }
+
+    function cartTotal() {
+        return getCart().reduce(function (s, i) {
+            var t = TICKETS[i.ticketId];
+            return s + (t ? t.price * i.quantity : 0);
+        }, 0);
+    }
+
+    function calcProcessingFee(subtotalCents) {
+        if (!subtotalCents) return 0;
+        return Math.ceil((subtotalCents + 30) / (1 - 0.029)) - subtotalCents;
+    }
+
+    function getCartCurrency(cart) {
+        cart = cart || getCart();
+        var firstTicket = cart.map(function (item) { return TICKETS[item.ticketId]; }).find(Boolean);
+        return firstTicket ? firstTicket.currency : null;
+    }
+
+    function updateTicketPrice(ticketId, amount, currency) {
+        if (TICKETS[ticketId] && Number.isFinite(amount)) {
+            TICKETS[ticketId].price = amount;
+            if (currency) TICKETS[ticketId].currency = currency;
+        }
+    }
+
+    // ── Cart UI ───────────────────────────────────────────────────────────────
+    function syncCartUI() {
+        var badge = document.getElementById('makena-cart-badge');
+        if (badge) { var n = cartCount(); badge.textContent = n; badge.hidden = n === 0; }
+        renderCartItems();
+        renderMenuCart();
+    }
+
+    /* section panier en tête du menu (socle) : lignes, total ; masquée quand le panier est vide */
+    function renderMenuCart() {
+        var sec = document.getElementById('mk-mcart');
+        if (!sec) return;
+        var cart = getCart().filter(function (item) { return TICKETS[item.ticketId]; });
+        sec.hidden = cart.length === 0;
+        if (!cart.length) return;
+        sec.querySelector('.mk-mcart-l').innerHTML = cart.map(function (item) {
+            var t = TICKETS[item.ticketId];
+            return '<li><span class="mk-mcart-nm" title="' + escapeHtml(t.name) + '">' + escapeHtml(t.name) + '</span><span class="mk-mcart-mt"><small>' + item.quantity + ' × ' + fmt(t.price, t.currency) + '</small><b>' + fmt(t.price * item.quantity, t.currency) + '</b></span></li>';
+        }).join('');
+        var n = cart.reduce(function (s, item) { return s + item.quantity; }, 0), nb = sec.querySelector('.mk-mcart-nb');
+        if (nb) nb.textContent = T(n > 1 ? 'n_billets' : 'n_billet', n > 1 ? '{n} tickets' : '{n} ticket').replace('{n}', n);
+        var sub = cartTotal();
+        sec.querySelector('.mk-mcart-tot b').textContent = fmt(sub + calcProcessingFee(sub), getCartCurrency(cart));
+    }
+
+    /* propositions du panier : soirées en vente et pass des destinations (lus une fois, à la première ouverture) */
+    var offres = null, offresP = null;
+    function chargerOffres() {
+        if (!offresP) offresP = fetch('/.netlify/functions/offres').then(function (r) { return r.ok ? r.json() : null; })
+            .then(function (o) { offres = o && Array.isArray(o.soirees) ? o : { soirees: [], passes: [] }; })
+            .catch(function () { offres = { soirees: [], passes: [] }; });
+        return offresP;
+    }
+    /* prix de la release en cours quand il est connu, sinon celui du catalogue */
+    function prixVivant(o) {
+        var a = ticketAvailability[o.id];
+        return a && a.activeTier && Number.isFinite(a.activeTier.amount) ? a.activeTier.amount : o.prix;
+    }
+    function complet(id) { return !!(ticketAvailability[id] && ticketAvailability[id].soldOut); }
+
+    /* Ce qui va avec le panier : soirées de la même destination et de la même devise, jamais déjà dans le panier
+       ni couvertes par un pass du panier ; panier vide : les prochaines soirées en vente. À partir de 2 soirées
+       d'une destination sans pass, le pass de cette destination qui les couvre. */
+    function propositions(cart) {
+        if (!offres) return { soirees: [], pass: null, vide: !cart.length };
+        var ids = {}, couvertes = {}, groupes = {}, nb = {}, avecPass = {};
+        var devise = getCartCurrency(cart);
+        var soireeDe = {}; offres.soirees.forEach(function (o) { soireeDe[o.id] = o; });
+        var passDe = {}; offres.passes.forEach(function (o) { passDe[o.id] = o; });
+        cart.forEach(function (i) {
+            ids[i.ticketId] = 1;
+            var pa = passDe[i.ticketId];
+            if (pa) {
+                groupes[pa.groupe] = 1; avecPass[pa.groupe] = 1;
+                (pa.choix ? (Array.isArray(i.events) ? i.events : []) : pa.soirees).forEach(function (x) { couvertes[x] = 1; });
+            }
+            var so = soireeDe[i.ticketId];
+            if (so && so.groupe) { groupes[so.groupe] = 1; nb[so.groupe] = (nb[so.groupe] || 0) + 1; }
+        });
+        var vide = !cart.length;
+        var liste = offres.soirees.filter(function (o) {
+            return !ids[o.id] && !couvertes[o.id] && !complet(o.id) && (vide || (groupes[o.groupe] && (!devise || o.devise === devise)));
+        }).slice(0, vide ? 4 : 3);
+        var pass = null;
+        Object.keys(nb).forEach(function (g) {
+            if (pass || avecPass[g] || nb[g] < 2) return;
+            pass = offres.passes.filter(function (o) { return o.groupe === g && o.nombre >= nb[g] && !complet(o.id) && (!devise || o.devise === devise); })
+                .sort(function (a, b) { return a.nombre - b.nombre; })[0] || null;
+        });
+        return { soirees: liste, pass: pass, vide: vide };
+    }
+
+    function ajoutRapide(id) {
+        var o = offres && offres.soirees.find(function (x) { return x.id === id; });
+        if (!o) return;
+        addTicket({ id: o.id, name: o.nom, price: prixVivant(o), currency: o.devise });
+    }
+
+    function htmlPropositions(cart) {
+        var r = propositions(cart);
+        var out = '';
+        if (r.pass) {
+            var p = r.pass;
+            out += '<a class="cart-pass" href="' + escapeHtml(p.href) + '" data-mk-ev="cart_pass"><span class="cart-pass__k">' + escapeHtml(T('pass_titre', 'Make it a pass')) + '</span>' +
+                '<b>' + escapeHtml(p.nom) + '</b><small>' + escapeHtml(T(p.choix ? 'pass_choix' : 'pass_tout', p.choix ? '{n} parties of your choice · from {price}' : 'Every party · from {price}', { n: p.nombre, price: fmt(prixVivant(p), p.devise) })) + '</small><i aria-hidden="true">→</i></a>';
+        }
+        if (r.soirees.length) {
+            out += '<section class="cart-sugg" aria-labelledby="cart-sugg-t"><h3 id="cart-sugg-t">' + escapeHtml(r.vide ? T('sugg_vide', 'Lock in today’s price') : T('sugg', 'Complete your week')) + '</h3><ul>' +
+                r.soirees.map(function (o) {
+                    return '<li class="cart-s"><a class="cart-s__l" href="' + escapeHtml(o.href) + '">' +
+                        (o.image ? '<img src="' + escapeHtml(o.image) + '" alt="" width="400" height="200" loading="lazy" decoding="async">' : '<span class="cart-s__ph" aria-hidden="true"></span>') +
+                        '<span class="cart-s__t"><b>' + escapeHtml(o.nom) + '</b><small>' + escapeHtml(o.quand) + ' · ' + escapeHtml(fmt(prixVivant(o), o.devise)) + '</small></span></a>' +
+                        '<button type="button" class="cart-s__add" data-add="' + escapeHtml(o.id) + '" aria-label="' + escapeHtml(T('ajouter', 'Add {name} to cart', { name: o.nom })) + '"><span aria-hidden="true">+</span></button></li>';
+                }).join('') + '</ul></section>';
+        }
+        return out;
+    }
+
+    function renderCartItems() {
+        var list = document.getElementById('makena-cart-items');
+        var footer = document.getElementById('makena-cart-footer');
+        if (!list) return;
+        var cart = getCart();
+        var compte = document.getElementById('makena-cart-count');
+        var nombre = cart.reduce(function (n, i) { return n + (Number(i.quantity) || 0); }, 0);
+        if (compte) compte.textContent = nombre ? T(nombre > 1 ? 'n_articles' : 'un_article', nombre > 1 ? '{n} items' : '1 item', { n: nombre }) : '';
+
+        if (cart.length === 0) {
+            list.innerHTML = '<p class="cart-panel__empty">' + escapeHtml(T('vide', 'Your night starts here.')) + '<br>' + escapeHtml(T('vide_texte', 'Each release sells out, and the next one costs more.')) + '</p>' +
+                htmlPropositions(cart) +
+                '<a class="btn btn-primary cart-panel__checkout-btn cart-panel__voir" href="/#events">' + escapeHtml(T('voir', 'See events on sale')) + '</a>';
+            if (footer) footer.hidden = true;
+            return;
+        }
+        if (footer) footer.hidden = false;
+
+        list.innerHTML = cart.map(function (item) {
+            var t = TICKETS[item.ticketId];
+            var id = escapeHtml(item.ticketId);
+            /* billet retiré de la vente ou inconnu : la ligne reste visible pour pouvoir l'enlever, elle ne compte pas dans le total */
+            if (!t) return '<div class="cart-item cart-item--absent" data-id="' + id + '">' +
+                '<div class="cart-item__info"><span class="cart-item__name">' + escapeHtml(T('absent', 'This ticket is no longer available')) + '</span>' +
+                '<span class="cart-item__price">' + escapeHtml(T('absent_texte', 'Remove it to continue.')) + '</span></div>' +
+                '<button class="cart-item__remove" data-id="' + id + '" aria-label="' + escapeHtml(T('retirer_absent', 'Remove unavailable ticket')) + '">×</button></div>';
+            return '<div class="cart-item' + (item.ticketId === dernierAjout ? ' cart-item--new' : '') + '" data-id="' + id + '">' +
+                '<div class="cart-item__info">' +
+                    '<span class="cart-item__name" title="' + escapeHtml(t.name) + '">' + escapeHtml(t.name) + '</span>' +
+                    (item.detail ? '<span class="cart-item__detail">' + escapeHtml(item.detail) + '</span>' : '') +
+                    '<span class="cart-item__price">' + escapeHtml(T('chacun', '{price} each', { price: fmt(t.price, t.currency) })) + '</span>' +
+                '</div>' +
+                '<button class="cart-item__remove" data-id="' + id + '" aria-label="' + escapeHtml(T('retirer', 'Remove {name}', { name: t.name })) + '">×</button>' +
+                '<div class="cart-item__controls">' +
+                    '<button class="cart-item__qty-btn" data-action="dec" data-id="' + id + '" aria-label="' + escapeHtml(T('moins', 'Decrease')) + '">−</button>' +
+                    '<span class="cart-item__qty">' + item.quantity + '</span>' +
+                    '<button class="cart-item__qty-btn" data-action="inc" data-id="' + id + '" aria-label="' + escapeHtml(T('plus', 'Increase')) + '">+</button>' +
+                '</div>' +
+                '<span class="cart-item__total">' + fmt(t.price * item.quantity, t.currency) + '</span>' +
+            '</div>';
+        }).join('') + htmlPropositions(cart);
+        dernierAjout = null;
+
+        var subtotal = cartTotal();
+        var fee = calcProcessingFee(subtotal);
+        var currency = getCartCurrency(cart);
+        var totalEl = document.getElementById('makena-cart-total');
+        if (totalEl) totalEl.textContent = fmt(subtotal + fee, currency);
+        var feeEl = document.getElementById('makena-cart-fee');
+        if (feeEl) feeEl.textContent = fmt(fee, currency);
+
+        /* panier « satisfaisant » (deux billets ou plus, ou un pass) : le bouton de paiement s'anime et se glisse */
+        var pret = nombre >= 2 || cart.some(function (item) { return PACKAGE_IDS.has(item.ticketId); });
+        var go = document.getElementById('makena-cart-checkout');
+        if (go) {
+            go.classList.toggle('cart-go--ready', pret);
+            var l = go.querySelector('.cart-go__l');
+            if (l) l.textContent = T('payer_total', 'Checkout · {total}', { total: fmt(subtotal + fee, currency) });
+        }
+        var aide = document.getElementById('makena-cart-aide');
+        if (aide) aide.hidden = !pret;
+
+        var referralSection = document.getElementById('makena-referral-section');
+        if (referralSection) {
+            var hasPackageInCart = cart.some(function (item) { return PACKAGE_IDS.has(item.ticketId); });
+            referralSection.hidden = !hasPackageInCart;
+        }
+    }
+
+    function renderTicketTierSummary(button, availability) {
+        var actions = button.closest('.ticket-actions');
+        if (!actions || actions.querySelector('.ticket-tier-summary')) return;
+
+        var summary = document.createElement('div');
+        summary.className = 'ticket-tier-summary';
+        actions.parentNode.insertBefore(summary, actions);
+
+        summary.innerHTML = availability.tiers.map(function (tier) {
+            var status = '';
+            if (tier.soldOut) status = '<span class="ticket-tier-summary__status">Sold out</span>';
+            else if (tier.lowInventory) status = '<span class="ticket-tier-summary__status ticket-tier-summary__status--low">Almost sold out</span>';
+            else if (tier.active) status = '<span class="ticket-tier-summary__status ticket-tier-summary__status--active">Available now</span>';
+
+            return '<div class="ticket-tier-summary__row' + (tier.soldOut ? ' is-sold-out' : '') + (tier.active ? ' is-active' : '') + '">' +
+                '<span>' + escapeHtml(tier.name) + '</span>' +
+                '<strong>' + fmt(tier.amount, tier.currency) + '</strong>' +
+                status +
+            '</div>';
+        }).join('');
+    }
+
+    function applyAvailabilityToButtons() {
+        document.querySelectorAll('.stripe-ticket-button').forEach(function (button) {
+            var ticketId = button.dataset.ticketId;
+            var availability = ticketAvailability[ticketId];
+            if (!availability) return;
+
+            if (availability.activeTier) {
+                updateTicketPrice(ticketId, availability.activeTier.amount, availability.activeTier.currency);
+                button.textContent = (button.dataset.libelle || 'Buy Now') + ' · ' + fmt(availability.activeTier.amount, availability.activeTier.currency);
+            }
+
+            if (availability.soldOut) {
+                button.disabled = true;
+                button.textContent = 'Sold Out';
+                var addBtn = button.parentNode.querySelector('.btn-cart');
+                if (addBtn) addBtn.disabled = true;
+            }
+
+            renderTicketTierSummary(button, availability);
+        });
+        syncCartUI();
+    }
+
+    async function loadTicketAvailability() {
+        try {
+            var response = await fetch('/.netlify/functions/ticket-availability');
+            var data = await response.json();
+            if (!response.ok) throw new Error(data.error || 'Unable to load ticket availability.');
+
+            ticketAvailability = {};
+            (data.events || []).forEach(function (eventAvailability) {
+                ticketAvailability[eventAvailability.ticketId] = eventAvailability;
+            });
+            applyAvailabilityToButtons();
+        } catch (error) {
+            console.warn('Ticket availability unavailable:', error.message || error);
+        }
+    }
+
+    function buildCartPanel() {
+        var panel = document.createElement('div');
+        panel.id = 'makena-cart-panel';
+        panel.className = 'cart-panel';
+        panel.innerHTML =
+            '<div class="cart-panel__header">' +
+                '<h2 class="cart-panel__title">' + escapeHtml(T('titre', 'Your cart')) + '</h2>' +
+                '<span class="cart-panel__count" id="makena-cart-count"></span>' +
+                '<button class="cart-panel__close" id="makena-cart-close" aria-label="' + escapeHtml(T('fermer', 'Close cart')) + '">×</button>' +
+            '</div>' +
+            '<div class="cart-panel__items" id="makena-cart-items"></div>' +
+            '<div class="cart-panel__footer" id="makena-cart-footer" hidden>' +
+                '<div class="cart-panel__total-row cart-panel__total-row--frais"><span>' + escapeHtml(T('frais', 'Processing fee')) + '</span><span id="makena-cart-fee">—</span></div>' +
+                '<div class="cart-panel__total-row"><span>' + escapeHtml(T('total', 'Total')) + '</span><span id="makena-cart-total">$0.00</span></div>' +
+                '<div class="cart-panel__referral" id="makena-referral-section" hidden>' +
+                    '<p class="cart-panel__referral-notice">Package passes are not eligible for price discounts. Enter a referral code to credit your ambassador.</p>' +
+                    '<input type="text" id="makena-referral-code" class="cart-panel__referral-input" placeholder="Referral code (optional)" maxlength="50">' +
+                '</div>' +
+                '<button type="button" class="btn btn-primary cart-panel__checkout-btn" id="makena-cart-checkout"><span class="cart-go__l">' + escapeHtml(T('payer', 'Checkout')) + '</span><span class="cart-go__f" aria-hidden="true">→</span></button>' +
+                '<p class="cart-go__aide" id="makena-cart-aide" hidden>' + escapeHtml(T('glisser', 'Slide right or tap to pay')) + '</p>' +
+            '</div>';
+        document.body.appendChild(panel);
+
+        var overlay = document.createElement('div');
+        overlay.id = 'makena-cart-overlay';
+        overlay.className = 'cart-overlay';
+        document.body.appendChild(overlay);
+
+        document.getElementById('makena-cart-close').addEventListener('click', closeCartPanel);
+        overlay.addEventListener('click', closeCartPanel);
+
+        panel.addEventListener('click', function (e) {
+            var btn = e.target.closest('[data-action]');
+            if (btn) {
+                if (btn.dataset.action === 'inc') setQty(btn.dataset.id, 1);
+                if (btn.dataset.action === 'dec') setQty(btn.dataset.id, -1);
+            }
+            var rem = e.target.closest('.cart-item__remove');
+            if (rem) removeItem(rem.dataset.id);
+            var plus = e.target.closest('[data-add]');
+            if (plus) ajoutRapide(plus.dataset.add);
+        });
+
+        var go = document.getElementById('makena-cart-checkout'), gx = null, glisse = 0;
+        function payer() { var items = getCart(); if (!items.length) return; closeCartPanel(); openCheckout(null, null, items); }
+        go.addEventListener('click', function () { if (Date.now() - glisse < 500) return; payer(); });
+        /* glisser le bouton de gauche à droite valide, comme un clic ; relâché trop tôt, il revient */
+        go.addEventListener('pointerdown', function (e) { gx = e.clientX; go.style.transition = 'none'; });
+        go.addEventListener('pointermove', function (e) { if (gx === null) return; var dx = Math.max(0, e.clientX - gx); go.style.setProperty('--gx', Math.min(dx, go.offsetWidth * .45) + 'px'); });
+        function lacher(e) { if (gx === null) return; var dx = e.clientX - gx; gx = null; go.style.transition = ''; go.style.setProperty('--gx', '0px');
+            if (dx > 60) { glisse = Date.now(); payer(); } }
+        go.addEventListener('pointerup', lacher);
+        go.addEventListener('pointercancel', function () { gx = null; go.style.transition = ''; go.style.setProperty('--gx', '0px'); });
+        go.addEventListener('dragstart', function (e) { e.preventDefault(); });
+    }
+
+    /* panneau et fenêtre de paiement : dialogue modal (page inerte, focus dedans, rendu au bouton d'origine) */
+    var retourFocus = null, couches = 0;
+    function ouvrirCouche(el, etiquette, boutonFermer) {
+        el.setAttribute('role', 'dialog');
+        el.setAttribute('aria-modal', 'true');
+        el.setAttribute('aria-label', etiquette);
+        if (!couches && !retourFocus) retourFocus = document.activeElement;
+        couches++;
+        var page = document.getElementById('mk-page');
+        if (page) page.inert = true;
+        if (boutonFermer) boutonFermer.focus({ preventScroll: true });
+    }
+    function fermerCouche() {
+        couches = Math.max(0, couches - 1);
+        if (couches) return;
+        var page = document.getElementById('mk-page');
+        if (page) page.inert = false;
+        if (retourFocus && document.contains(retourFocus)) retourFocus.focus({ preventScroll: true });
+        retourFocus = null;
+    }
+
+    function openCartPanel() {
+        if (!document.getElementById('makena-cart-panel')) buildCartPanel();
+        renderCartItems();
+        var panel = document.getElementById('makena-cart-panel');
+        if (panel.classList.contains('cart-panel--open')) return;
+        if (window.MK && window.MK.pousser) window.MK.pousser(true);
+        panel.classList.add('cart-panel--open');
+        document.getElementById('makena-cart-overlay').classList.add('cart-overlay--open');
+        chargerOffres().then(function () { if (panel.classList.contains('cart-panel--open')) renderCartItems(); });
+        document.body.classList.add('checkout-modal-open');
+        ouvrirCouche(panel, 'Your cart', document.getElementById('makena-cart-close'));
+    }
+
+    function closeCartPanel() {
+        var p = document.getElementById('makena-cart-panel');
+        var o = document.getElementById('makena-cart-overlay');
+        if (!p || !p.classList.contains('cart-panel--open')) return;
+        p.classList.remove('cart-panel--open');
+        if (o) o.classList.remove('cart-overlay--open');
+        if (window.MK && window.MK.pousser) window.MK.pousser(false);
+        document.body.classList.remove('checkout-modal-open');
+        fermerCouche();
+    }
+
+    // ── Navbar cart icon ──────────────────────────────────────────────────────
+    var navLinks = document.querySelector('.nav-links');
+    if (navLinks) {
+        var li = document.createElement('li');
+        li.innerHTML =
+            '<button class="cart-nav-btn" id="makena-cart-nav-btn" aria-label="View cart">' +
+                '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+                    '<path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/>' +
+                    '<line x1="3" y1="6" x2="21" y2="6"/>' +
+                    '<path d="M16 10a4 4 0 01-8 0"/>' +
+                '</svg>' +
+                '<span class="cart-badge" id="makena-cart-badge" hidden>0</span>' +
+            '</button>';
+        navLinks.appendChild(li);
+        li.querySelector('#makena-cart-nav-btn').addEventListener('click', openCartPanel);
+    }
+
+    // ── Embedded Stripe checkout modal ────────────────────────────────────────
+    var stripeInstance = null;
+    var embeddedCheckout = null;
+
+    function buildCheckoutModal() {
+        var modal = document.createElement('div');
+        modal.id = 'makena-checkout-modal';
+        modal.className = 'checkout-modal';
+        modal.innerHTML =
+            '<div class="checkout-modal__backdrop"></div>' +
+            '<div class="checkout-modal__dialog">' +
+                '<button class="checkout-modal__close" aria-label="Close checkout">×</button>' +
+                '<div id="makena-checkout-container" class="checkout-modal__container"></div>' +
+            '</div>';
+        document.body.appendChild(modal);
+        /* le second clic d'un double-clic sur « Buy Now » tombe sur le fond : on l'ignore juste après l'ouverture */
+        modal.querySelector('.checkout-modal__backdrop').addEventListener('click', function () {
+            if (Date.now() - checkoutOpenedAt < 600) return;
+            closeCheckoutModal();
+        });
+        modal.querySelector('.checkout-modal__close').addEventListener('click', closeCheckoutModal);
+    }
+
+    var sortie = 0;
+    function closeCheckoutModal() {
+        var modal = document.getElementById('makena-checkout-modal');
+        if (!modal || !modal.classList.contains('checkout-modal--open') || modal.classList.contains('checkout-modal--sort')) return;
+        /* la fenêtre redescend avant de disparaître (tout de suite en mouvement réduit) */
+        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) modal.classList.remove('checkout-modal--open');
+        else {
+            modal.classList.add('checkout-modal--sort');
+            sortie = setTimeout(function () { modal.classList.remove('checkout-modal--open', 'checkout-modal--sort'); sortie = 0; }, 340);
+        }
+        fermerCouche();
+        document.body.classList.remove('checkout-modal-open');
+        if (embeddedCheckout) { embeddedCheckout.destroy(); embeddedCheckout = null; }
+        var c = document.getElementById('makena-checkout-container');
+        if (c) c.innerHTML = '';
+    }
+
+    function loadStripeJs() {
+        return new Promise(function (resolve, reject) {
+            if (window.Stripe) { resolve(); return; }
+            var s = document.createElement('script');
+            s.src = 'https://js.stripe.com/v3/';
+            s.onload = resolve;
+            s.onerror = function () { reject(new Error('Could not load Stripe.')); };
+            document.head.appendChild(s);
+        });
+    }
+
+    // ticketId+quantity for Buy Now, items[] for cart checkout
+    var checkoutOpenedAt = 0;
+    async function openCheckout(ticketId, quantity, items) {
+        if (!document.getElementById('makena-checkout-modal')) buildCheckoutModal();
+        checkoutOpenedAt = Date.now();
+        var modalEl = document.getElementById('makena-checkout-modal');
+        if (sortie) { clearTimeout(sortie); sortie = 0; modalEl.classList.remove('checkout-modal--open', 'checkout-modal--sort'); }
+        if (!modalEl.classList.contains('checkout-modal--open')) {
+            modalEl.classList.add('checkout-modal--open');
+            ouvrirCouche(modalEl.querySelector('.checkout-modal__dialog'), 'Secure checkout', modalEl.querySelector('.checkout-modal__close'));
+        }
+        document.body.classList.add('checkout-modal-open');
+        var container = document.getElementById('makena-checkout-container');
+        container.innerHTML = '<p class="checkout-modal__loading">Loading secure checkout…</p>';
+
+        try {
+            var body = items ? { items: items } : { ticketId: ticketId, quantity: quantity };
+
+            // Include referral code from cart panel input (package purchases only)
+            var referralInput = document.getElementById('makena-referral-code');
+            if (referralInput && referralInput.value.trim()) {
+                body.referralCode = referralInput.value.trim().toUpperCase();
+            }
+
+            // Include group mode metadata from sessionStorage
+            if (items) {
+                var packageMeta = {};
+                var packageEvents = {};
+                items.forEach(function (item) {
+                    try {
+                        var groupData = JSON.parse(sessionStorage.getItem('makena_pkg_group_' + item.ticketId) || 'null');
+                        if (groupData && groupData.group_mode) packageMeta[item.ticketId] = groupData;
+                    } catch (e) {}
+                    try {
+                        var eventsData = Array.isArray(item.events) && item.events.length ? item.events : JSON.parse(sessionStorage.getItem('makena_pkg_events_' + item.ticketId) || 'null');
+                        if (Array.isArray(eventsData) && eventsData.length > 0) packageEvents[item.ticketId] = eventsData;
+                    } catch (e) {}
+                });
+                if (Object.keys(packageMeta).length) body.packageMeta = packageMeta;
+                if (Object.keys(packageEvents).length) body.packageEvents = packageEvents;
+            }
+
+            var response = await fetch('/.netlify/functions/create-checkout-session', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(body)
+            });
+            /* une panne (page HTML 502/504) ne doit pas montrer une erreur d'analyse JSON */
+            var data = await response.json().catch(function () { return {}; });
+            if (!response.ok || !data.clientSecret) throw new Error(data.error || 'Unable to start checkout. Please try again in a moment.');
+
+            await loadStripeJs();
+            if (!stripeInstance) stripeInstance = window.Stripe(data.publishableKey);
+            if (embeddedCheckout) { embeddedCheckout.destroy(); embeddedCheckout = null; }
+            /* fenêtre refermée pendant le chargement : ne rien monter dans une fenêtre cachée */
+            if (!document.getElementById('makena-checkout-modal').classList.contains('checkout-modal--open')) return;
+            container.innerHTML = '';
+            embeddedCheckout = await stripeInstance.initEmbeddedCheckout({ clientSecret: data.clientSecret });
+            embeddedCheckout.mount('#makena-checkout-container');
+        } catch (error) {
+            container.innerHTML = '<p class="checkout-modal__error">' + escapeHtml(error.message) + '</p>';
+        }
+    }
+
+    // ── Global Escape handler ─────────────────────────────────────────────────
+    document.addEventListener('keydown', function (e) {
+        if (e.key !== 'Escape') return;
+        var checkoutModal = document.getElementById('makena-checkout-modal');
+        if (checkoutModal && checkoutModal.classList.contains('checkout-modal--open')) {
+            closeCheckoutModal();
+        } else {
+            closeCartPanel();
+        }
+    });
+
+    // ── Wire up event card buttons ────────────────────────────────────────────
+    document.querySelectorAll('.stripe-ticket-button').forEach(function (button) {
+        var ticketId = button.dataset.ticketId;
+        if (!ticketId) return;
+        /* billet absent du catalogue du script : nom, prix et devise posés par la page (catalogue du serveur) */
+        if (!TICKETS[ticketId]) {
+            var carte = button.closest('.vo-carte, .vo-px, article, li');
+            var titre = carte && carte.querySelector('h3');
+            TICKETS[ticketId] = {
+                name: button.dataset.nom || (titre && titre.textContent.trim()) || ticketId,
+                price: Number(button.dataset.prix) || 0,
+                currency: button.dataset.devise || 'usd'
+            };
+        }
+
+        /* libellé posé par la page (choisi dans l'admin) ; le prix du palier s'y ajoute ensuite */
+        button.dataset.libelle = button.textContent.trim() || 'Buy Now';
+
+        var addBtn = document.createElement('button');
+        addBtn.type = 'button';
+        addBtn.className = 'btn btn-cart btn-small';
+        addBtn.textContent = 'Add to Cart';
+        button.parentNode.insertBefore(addBtn, button);
+
+        addBtn.addEventListener('click', function () { addToCart(ticketId); });
+        button.addEventListener('click', function () { openCheckout(ticketId, 1, null); });
+    });
+
+    // ── Init badge ────────────────────────────────────────────────────────────
+    syncCartUI();
+    loadTicketAvailability();
+
+    /* utilisé par l'en-tête et le menu du socle (bouton panier, « Checkout » du menu, intention de sortie) */
+    window.MakenaCart = {
+        open: openCartPanel,
+        addPass: addPass,
+        add: addTicket,
+        buy: buyTicket,
+        sync: syncCartUI,
+        count: cartCount,
+        checkout: function () { var items = getCart(); if (items.length) openCheckout(null, null, items); else openCartPanel(); }
+    };
+
+    // ── Bundle nudge (individual DC event pages only) ─────────────────────────
+    var DC_INDIVIDUAL_IDS = new Set([
+        'dc_welcome_party', 'dc_rnb_day_party', 'dc_amapiano_vs_afrobeat',
+        'dc_brunch_day_party', 'dc_dancehall_soca_party', 'dc_group_chat_linkup',
+        'dc_last_last_after_party', 'dc_all_white_boat_party', 'dc_all_white_closing_party'
+    ]);
+
+    var pageBillet = document.querySelector('.stripe-ticket-button, .ev-tt[data-ticket-id]');
+    var pageTicketId = pageBillet && pageBillet.dataset.ticketId;
+
+    if (pageTicketId && DC_INDIVIDUAL_IDS.has(pageTicketId) && !sessionStorage.getItem('bundleNudgeDismissed')) {
+        var nudge = document.createElement('div');
+        nudge.id = 'bundle-nudge';
+        nudge.innerHTML =
+            '<div class="bundle-nudge__inner">' +
+            '<span class="bundle-nudge__icon">🎉</span>' +
+            '<div class="bundle-nudge__text">' +
+            '<strong>Save up to $20 — bundle your events!</strong>' +
+            '<span>Trio Pass saves $10 · 5-Event Pass saves $20 · Full Week Pass saves even more</span>' +
+            '</div>' +
+            '<a href="/afro-plus-dc" class="bundle-nudge__cta">See Packages</a>' +
+            '<button class="bundle-nudge__close" aria-label="Dismiss">✕</button>' +
+            '</div>';
+        document.body.appendChild(nudge);
+
+        setTimeout(function () { nudge.classList.add('bundle-nudge--visible'); }, 1200);
+
+        nudge.querySelector('.bundle-nudge__close').addEventListener('click', function () {
+            nudge.classList.remove('bundle-nudge--visible');
+            sessionStorage.setItem('bundleNudgeDismissed', '1');
+        });
+    }
+
+}());
+})();

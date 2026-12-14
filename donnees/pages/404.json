@@ -4,6 +4,7 @@
  "intro": "The link may be old or mistyped. The next events are on the home page.",
  "bouton": { "texte": "Back to the home page", "href": "/" },
  "cible": {
+  "destination": "portimao",
   "titre": "Makena returns to Portimão",
   "debut": "2027-06-05",
   "fin": "2027-06-13",

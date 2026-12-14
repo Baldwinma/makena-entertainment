@@ -9,6 +9,8 @@ import { tableau, periode } from './ventes-calc.js';
 
 etendre({
   vt_filtres: ['Filtrer les ventes', 'Filter sales'],
+  vt_devise: ['Devise', 'Currency'], vt_dev_eur: ['Euro (€)', 'Euro (€)'], vt_dev_usd: ['Dollar ($)', 'Dollar ($)'],
+  vt_devise_aide: ['Converti au taux du jour : 1 € = {x} $.', 'Converted at today’s rate: €1 = ${x}.'],
   vt_periode: ['Période', 'Period'], vt_p_tout: ['Depuis le début', 'All time'], vt_p_semaine: ['Cette semaine', 'This week'],
   vt_p_mois: ['Ce mois', 'This month'], vt_p_trimestre: ['Ce trimestre', 'This quarter'], vt_p_annee: ['Cette année', 'This year'],
   vt_p_perso: ['Dates choisies', 'Custom dates'], vt_du: ['Du', 'From'], vt_au: ['Au', 'To'],
@@ -60,6 +62,7 @@ const ELEMENTS = {
   cols_soirees: [['soiree', 'vt_c_soiree'], ['date', 'vt_c_date'], ['prix', 'vt_c_prix'], ['capacite', 'vt_c_capacite'], ['commandes', 'vt_c_commandes'], ['billets', 'vt_c_billets'], ['reelle', 'vt_c_reelle'], ['encaisse', 'vt_c_encaisse']].map(([k, l]) => ['col.soirees.' + k, l]),
   cols_codes: [['code', 'vt_c_code'], ['amb', 'vt_c_amb'], ['commandes', 'vt_c_commandes'], ['billets', 'vt_c_billets'], ['reelle', 'vt_c_reelle'], ['encaisse', 'vt_c_encaisse'], ['remise', 'vt_c_remise']].map(([k, l]) => ['col.codes.' + k, l]),
 };
+const CLE_DEVISE = 'mk-ventes-devise';
 const PERIODES = ['tout', 'semaine', 'mois', 'trimestre', 'annee', 'perso'];
 
 /** Section du tableau de bord ; ouvrir(idSoiree) ouvre le détail d'une soirée, voirVoyages() descend aux réservations. */
@@ -78,6 +81,16 @@ export function tableauVentes(donnees, { ouvrir, voirVoyages } = {}) {
   const fDest = el('select', { id: 'vt-destination' }, option('', t('vt_toutes')),
     ...(donnees.destinations || []).map(d => option(d.id, d.nom)), (donnees.voyages || []).length ? option('voyages', t('vt_ty_voyage')) : null);
   const fSoiree = el('select', { id: 'vt-soiree' });
+  const devises = ['eur', 'usd'];
+  let deviseLue = ''; try { deviseLue = localStorage.getItem(CLE_DEVISE) || ''; } catch { /* stockage indisponible */ }
+  if (!devises.includes(deviseLue)) {
+    const n = d => (donnees.commandes || []).filter(c => String(c.devise || 'eur').toLowerCase() === d).length;
+    deviseLue = n('usd') > n('eur') ? 'usd' : 'eur';
+  }
+  const fDevise = el('select', { id: 'vt-devise', ...(Number(donnees.taux?.eur) > 0 ? { 'aria-describedby': 'vt-devise-aide' } : {}) }, ...devises.map(d => option(d, t('vt_dev_' + d))));
+  fDevise.value = deviseLue;
+  const tauxEur = Number(donnees.taux?.eur) || 0;
+  fDevise.addEventListener('change', () => { try { localStorage.setItem(CLE_DEVISE, fDevise.value); } catch { /* idem */ } maj(); });
   const fQ = el('input', { id: 'vt-q', type: 'search', autocomplete: 'off', enterkeyhint: 'search', placeholder: t('vt_chercher_aide') });
   const effacer = el('button', { type: 'button', class: 'ad-bt ad-bt--petit', 'data-vt-effacer': true, texte: t('vt_effacer'), onclick: () => {
     Object.assign(f, { periode: 'tout', du: '', au: '', type: '', destination: '', evenement: '', q: '' });
@@ -112,7 +125,9 @@ export function tableauVentes(donnees, { ouvrir, voirVoyages } = {}) {
     el('div', { class: 'ad-filtres ad-vt-filtres', role: 'group', 'aria-label': t('vt_filtres') },
       champ('vt-periode', t('vt_periode'), fPeriode), dates,
       champ('vt-type', t('vt_type'), fType), champ('vt-destination', t('vt_destination'), fDest), champ('vt-soiree', t('vt_soiree'), fSoiree),
-      champ('vt-q', t('vt_chercher'), fQ), effacer),
+      champ('vt-q', t('vt_chercher'), fQ),
+      champ('vt-devise', t('vt_devise'), fDevise), effacer,
+      tauxEur ? el('p', { class: 'ad-aide ad-vt-taux', id: 'vt-devise-aide', texte: t('vt_devise_aide', { x: (1 / tauxEur).toLocaleString(enAnglais() ? 'en-US' : 'fr-FR', { maximumFractionDigits: 4 }) }) }) : null),
     panneauPerso(),
     contenu);
 
@@ -145,7 +160,7 @@ export function tableauVentes(donnees, { ouvrir, voirVoyages } = {}) {
   function filtres() {
     const p = f.periode === 'perso' ? { du: fDu.value, au: fAu.value } : periode(f.periode, aujourdhui());
     const [du, au] = p.du && p.au && p.du > p.au ? [p.au, p.du] : [p.du, p.au];
-    return { du, au, type: f.type, destination: f.destination, evenement: f.evenement, q: f.q };
+    return { du, au, type: f.type, destination: f.destination, evenement: f.evenement, q: f.q, devise: fDevise.value };
   }
 
   function maj() {
@@ -186,7 +201,7 @@ export function tableauVentes(donnees, { ouvrir, voirVoyages } = {}) {
       const voyage = n.id === 'voyages';
       const enfants = n.enfants.map(e => {
         const corps = [el('span', { class: 'ad-recentes-n' }, el('span', { class: 'ad-recentes-nom', texte: e.nom }),
-          el('span', { class: 'ad-recentes-d', texte: voyage ? [resumeVoyage(e), e.reste ? t('vt_reste', { m: argent(e.reste, 'usd') }) : ''].filter(Boolean).join(' · ')
+          el('span', { class: 'ad-recentes-d', texte: voyage ? [resumeVoyage(e), e.reste ? t('vt_reste', { m: argent(e.reste, r.devise) }) : ''].filter(Boolean).join(' · ')
             : [e.date ? jourCourt(e.date) : '', resumeVentes(e)].filter(Boolean).join(' · ') })),
           el('span', { class: 'ad-recentes-v', texte: sommes(e.encaisse) })];
         const agir = voyage ? voirVoyages : (ouvrir && e.id ? () => ouvrir(e.id) : null);

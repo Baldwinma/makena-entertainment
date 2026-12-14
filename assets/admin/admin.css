@@ -611,9 +611,11 @@ button.ad-classement-bt,button.ad-recentes-bt{cursor:pointer}
 @media (max-width:520px){.ad-centre-apercus{grid-template-columns:1fr 1fr}.ad-centre-apercu:first-child{grid-column:1/-1}}
 /* Ventes : tableau de bord (filtres, blocs qui défilent, tableaux) */
 .ad-vt-filtres{padding:12px;background:var(--papier);border:1px solid var(--ligne);border-radius:16px;margin-bottom:16px}
-.ad-vt-filtres .ad-champ{flex:1 1 160px}
+.ad-vt-filtres .ad-champ{flex:1 1 130px}
 .ad-vt-filtres .ad-champ:first-child{flex:1 1 160px}
-.ad-vt-filtres .ad-champ:has(#vt-q){flex:2 1 240px}
+.ad-vt-taux{flex:1 0 100%;margin:0}
+.ad-vt-filtres .ad-champ:has(#vt-q){flex:2 1 190px}
+.ad-vt-filtres .ad-champ:has(#vt-devise){flex:0 1 150px}
 .ad-vt-dates{display:contents}
 .ad-vt-dates[hidden]{display:none}
 .ad-vt-histo{margin:12px 0}

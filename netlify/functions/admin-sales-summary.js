@@ -8,6 +8,7 @@ const { toutesLignes } = require('./lib/lignes');
 const { listTicketDefinitions } = require('./lib/ticket-catalog');
 const { normaliser } = require('./lib/ventes-tableau');
 const { TRIP_CONFIGS, chargerSejours } = require('./lib/trips');
+const { fetchRates } = require('./lib/currency');
 
 const JOURS = 30;
 const RECENTES = 8;
@@ -76,7 +77,10 @@ async function tableau(supabase, commandes) {
             toutesLignes(() => supabase.from('trip_bookings').select('id, booking_ref, trip_id, price_per_person, guest_count, deposit_total, payment_status, payment_type, balance_paid_total, balance_total, balance_payment_status, primary_first_name, primary_last_name, primary_email, created_at, paid_at').order('created_at', { ascending: false }).order('id', { ascending: true })),
         ]);
         const sejours = Object.fromEntries(Object.entries(TRIP_CONFIGS).map(([k, c]) => [k, (c && c.nom) || k]));
-        return normaliser({ definitions: listTicketDefinitions(), pages, commandes, billets, ventesAmb, ambassadeurs, reservations, sejours });
+        /* taux du jour (repli fixe si le service ne répond pas) : l'écran affiche tout dans une seule devise */
+        const r = await fetchRates();
+        const taux = { usd: 1, eur: Number(r.EUR) || 0.92 };
+        return { ...normaliser({ definitions: listTicketDefinitions(), pages, commandes, billets, ventesAmb, ambassadeurs, reservations, sejours }), taux };
     } catch (err) {
         console.error('admin-sales-summary: tableau de bord incomplet', err.message);
         return null;

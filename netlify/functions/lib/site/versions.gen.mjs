@@ -33,7 +33,7 @@ export const VERSIONS = {
  "/assets/socle/polices/dm-sans-400-700-latin.woff2": "25e93d710b",
  "/assets/socle/polices/unbounded-500-700-latin-ext.woff2": "ce0c64e241",
  "/assets/socle/polices/unbounded-500-700-latin.woff2": "923b2633a1",
- "/assets/socle/socle.css": "e4dec62a8c",
+ "/assets/socle/socle.css": "fecaa7dd21",
  "/assets/socle/socle.js": "34e942a497",
  "/assets/socle/theme-init.js": "71a52dc8e7"
 };

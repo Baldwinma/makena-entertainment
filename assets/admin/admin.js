@@ -10,6 +10,7 @@ import { blocHistorique } from './historique.js';
 import { afficherScan, quitterScan, extraireCode } from './scan.js';
 import { afficherVentes } from './ventes.js';
 import { afficherVoyages } from './voyages.js';
+import { afficherImages } from './images-ecran.js';
 import { afficherAmbassadeurs } from './ambassadeurs.js';
 import { afficherReglages } from './reglages.js';
 import { apercuPages } from './pages-apercu.js';
@@ -49,7 +50,7 @@ const jeton = () => { try { return localStorage.getItem(JETON); } catch { return
 function moi() {
   try { const p = JSON.parse(atob(jeton().split('.')[0].replace(/-/g, '+').replace(/_/g, '/'))); return { nom: p.username, role: p.role || 'proprietaire' }; } catch { return { nom: '', role: '' }; }
 }
-const PEUT = { proprietaire: ['pages', 'billets', 'scan', 'ventes', 'voyages', 'ambassadeurs', 'reglages', 'comptes'], editeur: ['pages'], accueil: ['scan'] };
+const PEUT = { proprietaire: ['pages', 'images', 'billets', 'scan', 'ventes', 'voyages', 'ambassadeurs', 'reglages', 'comptes'], editeur: ['pages', 'images'], accueil: ['scan'] };
 const ACCUEIL = { proprietaire: '#/', editeur: '#/', accueil: '#/scan' };
 const peut = ecran => (PEUT[moi().role] || []).includes(ecran);
 function el(tag, attrs = {}, ...enfants) {
@@ -126,9 +127,9 @@ function boutonsLangue() {
   })));
 }
 /* ───────── Coque : tiroir à gauche (ordinateur, se replie en rail) ; onglets en bas + « Plus » (mobile) ───────── */
-const ECRANS = ['pages', 'billets', 'ventes', 'scan', 'voyages', 'ambassadeurs', 'reglages', 'comptes'];
-const LIEN = { pages: '#/', billets: '#/billets', ventes: '#/ventes', scan: '#/scan', voyages: '#/voyages', ambassadeurs: '#/ambassadeurs', reglages: '#/reglages', comptes: '#/comptes' };
-const NOM = { pages: 'pages', billets: 'bi_nav', ventes: 'ventes', scan: 'scan', voyages: 'voyages', ambassadeurs: 'ambassadeurs', reglages: 'reglages', comptes: 'comptes' };
+const ECRANS = ['pages', 'billets', 'ventes', 'scan', 'images', 'voyages', 'ambassadeurs', 'reglages', 'comptes'];
+const LIEN = { pages: '#/', images: '#/images', billets: '#/billets', ventes: '#/ventes', scan: '#/scan', voyages: '#/voyages', ambassadeurs: '#/ambassadeurs', reglages: '#/reglages', comptes: '#/comptes' };
+const NOM = { pages: 'pages', images: 'images', billets: 'bi_nav', ventes: 'ventes', scan: 'scan', voyages: 'voyages', ambassadeurs: 'ambassadeurs', reglages: 'reglages', comptes: 'comptes' };
 const RAIL = 'mk-admin-rail';
 const enRail = () => { try { return localStorage.getItem(RAIL) === '1'; } catch { return false; } };
 function deconnecter() { if (!peutQuitter()) return; try { localStorage.removeItem(JETON); } catch { /* rien */ } sale = false; fermerFeuille(); afficherConnexion(); }
@@ -401,6 +402,7 @@ function fermerApercu() {
 let hashPrecedent = location.hash;
 function ecranCourant() {
   if (location.hash.startsWith('#/billets')) return 'billets';
+  if (location.hash.startsWith('#/images')) return 'images';
   if (location.hash.startsWith('#/comptes')) return 'comptes';
   if (location.hash.startsWith('#/scan')) return 'scan';
   if (location.hash.startsWith('#/ventes')) return 'ventes';
@@ -433,6 +435,7 @@ function route() {
   if (ecran === 'billets') { coque(); return afficherBillets(main, { api, fonction, actif: gardien(), annoncer, signaler, reprises, surChangement: v => { sale = v !== false; } }); }
   if (ecran === 'scan') return afficherScanAvec('');
   if (ecran === 'ventes') { coque(); annoncer(''); return afficherVentes(main, { fonction, annoncer, signaler }); }
+  if (ecran === 'images') { coque(); annoncer(''); return afficherImages(main, { annoncer }); }
   if (ecran === 'voyages') { coque(); annoncer(''); return afficherVoyages(main, { fonction, annoncer, signaler }); }
   if (ecran === 'ambassadeurs') { coque(); annoncer(''); return afficherAmbassadeurs(main, { fonction, annoncer, signaler, actif: gardien() }); }
   if (ecran === 'reglages') { coque(); annoncer(''); return afficherReglages(main, { api, heure, actif: gardien(), annoncer, signaler, reprises, surChangement: v => { sale = v !== false; } }, location.hash.split('/')[2] || 'sejours'); }

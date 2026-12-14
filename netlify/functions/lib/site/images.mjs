@@ -1,6 +1,6 @@
 // Images envoyées depuis l'admin : déposées dans l'espace Supabase Storage « site » (public en lecture),
 // sous envois/. Seuls WebP, JPEG, PNG et les petites vidéos MP4/WebM (4 Mo au plus) passent, vérifiés par leurs premiers octets.
-// Rien d'autre n'est écrit. Le nom porte l'empreinte du contenu : un fichier déjà envoyé est réutilisé, jamais stocké deux fois.
+// Une image envoyée peut être supprimée si plus aucune page ne l'utilise. Rien d'autre n'est écrit. Le nom porte l'empreinte du contenu : un fichier déjà envoyé est réutilisé, jamais stocké deux fois.
 import { randomBytes, createHash } from 'node:crypto';
 import auth from '../admin-auth.js';
 import comptes from '../comptes.js';
@@ -45,6 +45,29 @@ async function dejaEnvoye(empreinte, ext, { url, entetes, f }) {
   } catch { return null; }
 }
 
+/** Nom d'un fichier de site/envois : lettres, chiffres, points et tirets, jamais de dossier ni de fichier caché. */
+const NOM_ENVOI = /^[a-z0-9][a-z0-9._-]{0,120}\.(webp|jpe?g|png|mp4|webm)$/i;
+
+/** Supprime une image envoyée, sauf si une page, un brouillon ou un réglage du site l'utilise encore (l'historique ne compte pas). */
+async function supprimer(nom, { url, cle, entetes, f }) {
+  if (!NOM_ENVOI.test(nom) || nom.includes('..')) return json(400, { erreur: 'nom' });
+  if (!url || !cle) return json(503, { erreur: 'base' });
+  const r = await f(`${url}/rest/v1/app_settings?select=key,value&key=like.${encodeURIComponent('site:*')}&key=not.like.${encodeURIComponent('site:historique:*')}`, {
+    headers: entetes(), signal: AbortSignal.timeout(DELAI_MS),
+  });
+  if (!r.ok) return json(503, { erreur: 'base' });
+  const lignes = await r.json();
+  const pages = [...new Set(lignes.filter(l => (typeof l.value === 'string' ? l.value : JSON.stringify(l.value ?? '')).includes(nom))
+    .map(l => String(l.key).replace(/^site:(page|brouillon):[a-z]{2}:/, '').replace(/^site:/, '')))];
+  if (pages.length) return json(409, { erreur: 'utilisee', pages });
+  const d = await f(`${url}/storage/v1/object/site`, {
+    method: 'DELETE', headers: entetes({ 'content-type': 'application/json' }), signal: AbortSignal.timeout(DELAI_MS),
+    body: JSON.stringify({ prefixes: [`${DOSSIER}/${nom}`] }),
+  });
+  if (!d.ok) { console.error('admin-images : suppression refusée', d.status); return json(503, { erreur: 'base' }); }
+  return json(200, { ok: true });
+}
+
 export async function traiterImages(req, { env = process.env, f = fetch } = {}) {
   const admin = auth.requireAdmin({ headers: Object.fromEntries(req.headers) });
   if (!admin) return json(401, { erreur: 'connexion' });
@@ -68,6 +91,7 @@ export async function traiterImages(req, { env = process.env, f = fetch } = {}) 
         .map(o => ({ url: `${url}/storage/v1/object/public/site/${DOSSIER}/${o.name}`, nom: o.name, date: o.created_at || null, video: /\.(mp4|webm)$/i.test(o.name) }));
       return json(200, { espace: true, images });
     }
+    if (req.method === 'DELETE') return await supprimer(new URL(req.url).searchParams.get('nom') || '', { url, cle, entetes, f });
     if (req.method !== 'POST') return json(405, { erreur: 'methode' });
     const type = (req.headers.get('content-type') || '').split(';')[0].trim().toLowerCase();
     if (!TYPES[type]) return json(415, { erreur: 'type' });

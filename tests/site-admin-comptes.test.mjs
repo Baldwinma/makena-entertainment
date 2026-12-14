@@ -47,13 +47,13 @@ test('propriétaire : ajoute un compte éditeur, change son rôle, le supprime a
   assert.deepEqual(p.errs, []);
 });
 
-test('éditeur : seul le menu Pages ; l’écran Comptes lui est refusé', async () => {
+test('éditeur : menus Pages et Images ; l’écran Comptes lui est refusé', async () => {
   comptes.viderCache();
   const base = baseMemoire();
   base.m.set(comptes.CLE, { value: JSON.stringify([{ nom: 'ama', role: 'editeur', hash: 'scrypt$a$b' }]), updated_at: 'v1', updated_by: 'x' });
   const p = await ouvrirAdmin(b, srv, { base, jeton: createAdminToken('ama', { role: 'editeur', src: 'compte' }) });
   await p.waitForSelector('[data-ad-ligne="accueil"]');
-  assert.deepEqual(await p.$$eval('.ad-nav a', l => l.map(a => a.getAttribute('href'))), ['#/']);
+  assert.deepEqual(await p.$$eval('.ad-nav a', l => l.map(a => a.getAttribute('href'))), ['#/', '#/images']);
   await p.goto(srv.url + '/admin#/comptes');
   await p.waitForSelector('[data-ad-refus]');
   assert.deepEqual(p.errs, []);

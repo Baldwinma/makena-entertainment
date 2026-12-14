@@ -547,6 +547,9 @@ html.ac-js .ac .rv:focus-within{opacity:1;transform:none;transition:none}
 /* haut de page : fondu entre 3 photos d'événements */
 .ac .hb .hs{position:absolute;inset:0;opacity:0;transition:opacity 1.2s ease}
 .ac .hb .hs.on{opacity:1}
+/* photo du diaporama réservée à un format : absente de l'autre (jamais chargée, jamais montrée) */
+@media (max-width:767.98px){.ac .hb .hs[data-f=ordinateur]{display:none}}
+@media (min-width:768px){.ac .hb .hs[data-f=mobile]{display:none}}
 .ac .hb .hs i{background-image:var(--img,var(--p-hero))}
 @media (prefers-reduced-motion:reduce){.ac .hb .hs{transition:none}}
 /* premier écran : sur grand écran, le titre se limite à la hauteur pour laisser voir boutons et villes */

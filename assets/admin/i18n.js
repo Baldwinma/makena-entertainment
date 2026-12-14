@@ -43,7 +43,7 @@ const T = {
   facultatif: ['(facultatif)', '(optional)'],
   ajouter: ['Ajouter', 'Add'],
   element: ['Élément', 'Item'],
-  monter: ['Monter', 'Move up'], descendre: ['Descendre', 'Move down'], supprimer: ['Supprimer', 'Delete'], dupliquer: ['Dupliquer', 'Duplicate'],
+  monter: ['Monter', 'Move up'], descendre: ['Descendre', 'Move down'], supprimer: ['Supprimer', 'Delete'], dupliquer: ['Dupliquer', 'Duplicate'], masquer: ['Masquer', 'Hide'], afficher: ['Afficher', 'Show'], masque_etat: ['Masqué', 'Hidden'],
   confirmer_suppr: ['Supprimer « {n} » ? Cette action retire l’élément du formulaire.', 'Delete “{n}”? This removes the item from the form.'],
   oui: ['Oui', 'Yes'], non: ['Non', 'No'],
   enregistrer: ['Enregistrer le brouillon', 'Save draft'],

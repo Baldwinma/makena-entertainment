@@ -1,0 +1,64 @@
+// Vue d'ensemble en tête des écrans de l'admin : tuiles de chiffres clés, histogramme par jour, classement en barres.
+// Une seule couleur de données (turquoise) ; l'orange marque aujourd'hui. Chaque graphique a sa table lisible au clavier.
+import { el } from './dom.js';
+
+const SVG = 'http://www.w3.org/2000/svg';
+const svg = (tag, attrs = {}, ...enfants) => { const e = document.createElementNS(SVG, tag); for (const [k, v] of Object.entries(attrs)) if (v != null) e.setAttribute(k, v); e.append(...enfants.filter(Boolean)); return e; };
+
+/** Tuiles : [{ libelle, valeur, sous?, ton? ('hausse'|'baisse') }]. */
+export function tuiles(liste, attrs = {}) {
+  return el('div', { class: 'ad-stats ad-stats--apercu', ...attrs }, ...liste.map(x => el('div', { class: 'ad-stat', 'data-tuile': x.cle || null },
+    el('p', { class: 'ad-stat-l', texte: x.libelle }),
+    el('p', { class: 'ad-stat-v', texte: x.valeur }),
+    x.sous ? el('p', { class: 'ad-stat-s' + (x.ton ? ' ad-stat-s--' + x.ton : ''), texte: x.sous }) : null)));
+}
+
+/** Histogramme : jours [{ jour: 'AAAA-MM-JJ', valeur }], format(valeur) → texte, titre, resume (phrase pour les lecteurs d'écran). */
+export function histogramme(jours, { format, titre, resume, colonne, aujourdhui }) {
+  const L = 600, H = 160, bas = H - 22, max = Math.max(1, ...jours.map(j => j.valeur)), pas = L / jours.length, larg = Math.max(2, pas - 2);
+  const info = el('p', { class: 'ad-histo-info', 'aria-hidden': 'true' });
+  const montrer = j => { info.textContent = `${jourLong(j.jour)} · ${format(j.valeur)}`; };
+  const barres = jours.map((j, i) => {
+    const h = j.valeur ? Math.max(3, Math.round((j.valeur / max) * (bas - 8))) : 0;
+    const g = svg('g', { class: 'ad-histo-b' + (j.jour === aujourdhui ? ' ad-histo-b--auj' : ''), tabindex: '-1' },
+      svg('rect', { x: (i * pas).toFixed(1), y: 0, width: pas.toFixed(1), height: bas, class: 'ad-histo-zone' }),
+      h ? svg('path', { d: barre(i * pas + (pas - larg) / 2, bas, larg, h), class: 'ad-histo-v' }) : null,
+      svg('title', {}, document.createTextNode(`${jourLong(j.jour)} : ${format(j.valeur)}`)));
+    g.addEventListener('pointerenter', () => montrer(j));
+    return g;
+  });
+  const dessin = svg('svg', { viewBox: `0 0 ${L} ${H}`, class: 'ad-histo-svg', role: 'img', 'aria-label': resume, preserveAspectRatio: 'none' },
+    svg('line', { x1: 0, x2: L, y1: bas + .5, y2: bas + .5, class: 'ad-histo-axe' }), ...barres);
+  const fin = jours.length ? jours.at(-1) : null;
+  if (fin) montrer(fin);
+  dessin.addEventListener('pointerleave', () => fin && montrer(fin));
+  const table = el('details', { class: 'ad-details ad-histo-table' }, el('summary', { texte: colonne.voir }),
+    el('div', { class: 'ad-cadre' }, el('table', { class: 'ad-table ad-table--donnees' },
+      el('thead', {}, el('tr', {}, el('th', { scope: 'col', texte: colonne.jour }), el('th', { scope: 'col', texte: colonne.valeur }))),
+      el('tbody', {}, ...jours.filter(j => j.valeur).reverse().map(j => el('tr', {}, el('td', { texte: jourLong(j.jour) }), el('td', { texte: format(j.valeur) })))))));
+  return el('section', { class: 'ad-carte ad-histo', 'data-histo': true }, el('div', { class: 'ad-histo-tete' }, el('h2', { texte: titre }), info),
+    el('div', { class: 'ad-histo-cadre' }, dessin),
+    el('div', { class: 'ad-histo-axes', 'aria-hidden': 'true' }, el('span', { texte: jours.length ? jourCourt(jours[0].jour) : '' }), el('span', { texte: fin ? jourCourt(fin.jour) : '' })),
+    table);
+}
+
+/* barre arrondie en haut (4 px), posée sur la ligne de base */
+function barre(x, bas, l, h) {
+  const r = Math.min(4, l / 2, h);
+  return `M${x.toFixed(1)} ${bas}V${bas - h + r}Q${x.toFixed(1)} ${bas - h} ${(x + r).toFixed(1)} ${bas - h}H${(x + l - r).toFixed(1)}Q${(x + l).toFixed(1)} ${bas - h} ${(x + l).toFixed(1)} ${bas - h + r}V${bas}Z`;
+}
+
+/** Classement : lignes [{ cle, nom, valeur, detail? }], format(valeur), action(ligne) facultative (bouton par ligne). */
+export function classement(lignes, { titre, format, vide, action, libelleAction }) {
+  const max = Math.max(1, ...lignes.map(l => l.valeur));
+  return el('section', { class: 'ad-carte ad-classement', 'data-classement': true }, el('h2', { texte: titre }),
+    lignes.length ? el('ol', { class: 'ad-classement-l' }, ...lignes.map(l => {
+      const corps = [el('span', { class: 'ad-classement-n' }, el('span', { class: 'ad-classement-nom', texte: l.nom }), l.detail ? el('span', { class: 'ad-classement-d', texte: l.detail }) : null),
+        el('span', { class: 'ad-classement-v', texte: format(l.valeur) }),
+        el('span', { class: 'ad-classement-barre', 'aria-hidden': 'true' }, el('i', { style: `width:${Math.max(2, Math.round((l.valeur / max) * 100))}%` }))];
+      return el('li', {}, action && l.cle ? el('button', { type: 'button', class: 'ad-classement-bt', 'data-classement-voir': l.cle, 'aria-label': `${libelleAction} : ${l.nom}`, onclick: () => action(l) }, ...corps) : el('div', { class: 'ad-classement-bt ad-classement-bt--fixe' }, ...corps));
+    })) : el('p', { class: 'ad-sous', texte: vide }));
+}
+
+const jourLong = j => new Date(j + 'T12:00:00Z').toLocaleDateString(document.documentElement.lang === 'en' ? 'en-US' : 'fr-FR', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' });
+const jourCourt = j => new Date(j + 'T12:00:00Z').toLocaleDateString(document.documentElement.lang === 'en' ? 'en-US' : 'fr-FR', { day: 'numeric', month: 'short', timeZone: 'UTC' });

@@ -3,6 +3,7 @@
 import auth from './lib/admin-auth.js';
 import { chargerPage, chargerCommun, normaliser, ancienneAdresse } from './lib/site/contenu.mjs';
 import { rendrePage } from './lib/site/rendu.mjs';
+import { lienSur } from './lib/site/echappe.mjs';
 import trips from './lib/trips.js';
 import { CLE as CLE_TEXTES } from './lib/site/textes.mjs';
 
@@ -78,6 +79,13 @@ export default async function page(req, _context, lireReglage = lecteurSupabase(
   const [trouve, commun, textes] = await Promise.all([chargerPage({ chemin: normaliser(u.pathname), apercu, lireReglage: base.lire }), chargerCommun(base.lire, 'en', { apercu }), lireTextes(base.lire)]);
   const mode = ok => (apercu ? 'prive' : ok && !base.echec ? 'durable' : 'court');
   if (trouve) {
+    /* Pages des soirées archivées (2026-12-13) : les billets se prennent dans le programme de la destination.
+       302 (temporaire) : le modèle et les contenus restent, pour les rouvrir plus tard. Aperçu admin toujours possible.
+       Variable d'environnement MK_SOIREES_OUVERTES=1 : les pages reviennent sans changer le code. */
+    if (trouve.page.modele === 'evenement' && !apercu && process.env.MK_SOIREES_OUVERTES !== '1') {
+      const vers = `${lienSur(trouve.contenu?.festival?.lien) || '/'}#programme`;
+      return new Response(null, { status: 302, headers: { location: vers, 'cache-control': 'public, max-age=0, must-revalidate', 'netlify-vary': 'query=apercu', 'netlify-cdn-cache-control': CDN.court, 'netlify-cache-tag': `site,page-${trouve.page.id}` } });
+    }
     if (trouve.page.modele === 'reservation') {
       // Prix et chambres du séjour : écran « Séjours » de l'admin (la même source que le paiement).
       try { trips.appliquerSejours(JSON.parse((await base.lire(trips.CLE)) || 'null')); } catch { /* base en panne : derniers séjours connus */ }

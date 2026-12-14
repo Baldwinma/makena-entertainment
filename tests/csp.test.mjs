@@ -7,6 +7,8 @@ import page from '../netlify/functions/page.mjs';
 import { INDEX } from '../netlify/functions/lib/site/defauts.gen.mjs';
 import { serveur, chromium, RACINE } from './aide.mjs';
 import { ouvrirAdmin } from './aide-admin.mjs';
+/* Pages des soirées archivées (302) : ces tests gardent leur rendu, rouvrable par MK_SOIREES_OUVERTES=1. */
+process.env.MK_SOIREES_OUVERTES = '1';
 
 /** En-têtes de `_headers` pour un chemin donné (blocs dont le motif correspond, dans l'ordre). */
 function entetes(chemin) {

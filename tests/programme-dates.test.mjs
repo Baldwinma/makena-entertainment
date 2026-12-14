@@ -20,8 +20,8 @@ test('barre de jours : petites cases « jour + numéro », le mois n\'est plus r
     const p = await page(w);
     const r = await p.evaluate(() => {
       const seg = document.querySelector('#programme .fs-seg'), bs = [...seg.querySelectorAll('button')], bx = seg.getBoundingClientRect();
-      return { tous: bs[0].textContent.trim(), premier: [...bs[1].children].map(c => c.textContent.trim()),
-        tailles: bs.slice(1).map(x => ({ h: x.getBoundingClientRect().height, w: x.getBoundingClientRect().width, n: parseFloat(getComputedStyle(x.querySelector('b')).fontSize), s: parseFloat(getComputedStyle(x.querySelector('small')).fontSize) })),
+      return { tous: bs.at(-1).textContent.trim(), premier: [...bs[0].children].map(c => c.textContent.trim()),
+        tailles: bs.slice(0, -1).map(x => ({ h: x.getBoundingClientRect().height, w: x.getBoundingClientRect().width, n: parseFloat(getComputedStyle(x.querySelector('b')).fontSize), s: parseFloat(getComputedStyle(x.querySelector('small')).fontSize) })),
         visibles: bs.filter(x => { const q = x.getBoundingClientRect(); return q.left >= bx.left - 1 && q.right <= bx.right + 1; }).length,
         deborde: document.documentElement.scrollWidth > innerWidth };
     });

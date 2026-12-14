@@ -3,13 +3,16 @@
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { chromium, serveur, horsLigne } from './aide.mjs';
+/* Pages des soirées archivées (302) : ces tests gardent leur rendu, rouvrable par MK_SOIREES_OUVERTES=1. */
+process.env.MK_SOIREES_OUVERTES = '1';
 let srv, b;
 before(async () => { srv = await serveur(); b = await chromium.launch(); });
 after(async () => { await b.close(); srv.close(); });
 
 const PAGE = '/events/portimao-2027-all-white-night';
-const T = (id, nom, montant, cap, rest, extra = {}) => ({ id, name: nom, amount: montant, currency: 'eur', capacity: cap, remaining: rest, soldOut: rest === 0, lowInventory: false, active: false, ...extra });
-/* réponse de ticket-availability simulée : Community et Early Bird épuisées, First Release en cours à 88 % vendue */
+/* forme publique : jamais de stock, seulement la part restante arrondie à 5 % */
+const T = (id, nom, montant, cap, rest, extra = {}) => ({ id, name: nom, amount: montant, currency: 'eur', reste: Math.min(100, Math.max(5, Math.round(rest / cap * 20) * 5)), soldOut: rest === 0, lowInventory: false, active: false, ...extra });
+/* réponse de ticket-availability simulée : Community et Early Bird épuisées, First Release en cours à 88 % vendue (85 % une fois la part restante arrondie à 5 %) */
 const DISPO = { events: [{ ticketId: 'pt27_all_white_night', soldOut: false,
   tiers: [T('tier_1', 'Community Release', 1500, 20, 0), T('tier_2', 'Early Bird', 2000, 30, 0), T('tier_3', 'First Release', 2500, 80, 10, { active: true }),
     T('tier_4', 'Second Release', 3000, 170, 170), T('tier_5', 'Third Release', 4000, 200, 200), T('tier_6', 'Final Release', 5000, 100, 100)],
@@ -75,7 +78,7 @@ for (const w of [375, 1280]) test(`${w} px : billets visibles sous le haut, rele
   assert.ok(r.uneLigne && r.dedans, 'releases sur une seule ligne, dans la carte');
   assert.ok(r.nom > 80, `nom du billet visible (${r.nom}px)`);
   assert.match(r.prix, /€25/);
-  assert.match(r.vendu, /88% sold/); assert.match(r.vendu, /Second/);
+  assert.match(r.vendu, /85% sold/); assert.match(r.vendu, /Second/);
   assert.doesNotMatch(r.texte, /\b(10|170|200|80) (left|tickets|remaining)\b|remaining/i, 'aucune quantité');
   assert.ok(r.mini >= 12, `texte ≥ 12 px (${r.mini})`);
   assert.ok(r.plus >= 44 && r.moins >= 44, 'boutons + et − de 44 px');
@@ -84,7 +87,7 @@ for (const w of [375, 1280]) test(`${w} px : billets visibles sous le haut, rele
 });
 
 test('% vendu masqué sous 80 %', async () => {
-  const d = structuredClone(DISPO); d.events[0].tiers[2].remaining = 60; d.events[0].activeTier.remaining = 60;
+  const d = structuredClone(DISPO); d.events[0].tiers[2].reste = 75; d.events[0].activeTier.reste = 75;
   const { ctx, p } = await page(375, d);
   await p.waitForSelector('#tickets .ev-rl li.now');
   await p.waitForTimeout(300);
@@ -138,7 +141,7 @@ test('le haut renvoie vers les billets (plus de « Add to Cart » isolé)', asyn
 });
 
 test('soirée complète : releases toutes épuisées, achat impossible', async () => {
-  const d = structuredClone(DISPO); d.events[0].soldOut = true; d.events[0].activeTier = null; d.events[0].tiers.forEach(t => { t.remaining = 0; t.soldOut = true; t.active = false; });
+  const d = structuredClone(DISPO); d.events[0].soldOut = true; d.events[0].activeTier = null; d.events[0].tiers.forEach(t => { t.reste = 5; t.soldOut = true; t.active = false; });
   const { ctx, p } = await page(375, d);
   await p.waitForSelector('#tickets .ev-tt.is-out');
   const r = await p.evaluate(() => ({ plus: document.querySelector('#tickets .ev-pl').disabled, t: document.querySelector('#tickets .ev-tt').textContent }));

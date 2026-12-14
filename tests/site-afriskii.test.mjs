@@ -32,7 +32,7 @@ after(async () => { await b.close(); srv.close(); });
 test('achat Afriskii : prix du palier en direct, vraie rareté, ouverture du paiement, aucune erreur', async () => {
   const ctx = await b.newContext({ viewport: { width: 375, height: 800 } }); await horsLigne(ctx);
   const p = await ctx.newPage(); const errs = []; p.on('pageerror', e => errs.push(e.message));
-  await p.route('**/.netlify/functions/ticket-availability', r => r.fulfill({ contentType: 'application/json', body: JSON.stringify({ events: [{ ticketId: 'afriskii_all_access_pass', soldOut: false, activeTier: { name: 'Tier 2', amount: 28500, currency: 'usd' }, tiers: [{ name: 'Tier 1', amount: 25500, currency: 'usd', soldOut: true, active: false, remaining: 0 }, { name: 'Tier 2', amount: 28500, currency: 'usd', soldOut: false, lowInventory: true, remaining: 7, active: true }] }] }) }));
+  await p.route('**/.netlify/functions/ticket-availability', r => r.fulfill({ contentType: 'application/json', body: JSON.stringify({ events: [{ ticketId: 'afriskii_all_access_pass', soldOut: false, activeTier: { name: 'Tier 2', amount: 28500, currency: 'usd' }, tiers: [{ name: 'Tier 1', amount: 25500, currency: 'usd', soldOut: true, active: false }, { name: 'Tier 2', amount: 28500, currency: 'usd', soldOut: false, lowInventory: true, active: true }] }] }) }));
   const corps = [];
   await p.route('**/.netlify/functions/create-checkout-session', r => { corps.push(r.request().postData()); r.fulfill({ status: 500, contentType: 'application/json', body: JSON.stringify({ error: 'Test: checkout stopped.' }) }); });
   await p.goto(srv.url + '/afriskii');

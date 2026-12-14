@@ -441,3 +441,11 @@ html.mk-js .mk-menu .mk-theme{margin-top:auto}
 .mk-menu nav>a:focus-visible .mk-menu-l,.mk-menu summary:focus-visible .mk-menu-l,.mk-menu-sub a:focus-visible{transform:translateX(8px);color:var(--mk-macc)}
 /* Petits titres (moins de 17 px) : Unbounded, affichée à 68 %, y devient illisible. Ils gardent la police du texte, en gras. */
 html.mk :is(.mk-menu-c,.ac .cl2,.ac .tl2,.ac .mood .ml,.vy-sb2 a,.fs-bp-d b,.vs-j b,.vo-cmp thead th,.vy-gl3 h2,.fs-t-p,.fs-eb h4 a,.fo-ml-p i){font-family:var(--body);letter-spacing:-.01em}
+
+/* appui : tout bouton s'enfonce un peu (transform seul, 0,1 s) ; rien en mouvement réduit.
+   Spécificité nulle pour les boutons ordinaires : un bouton qui a déjà son propre transform le garde. */
+@media(prefers-reduced-motion:no-preference){
+ :where(button:not(:disabled),[role=button],.mk-btn):active{transform:scale(.97);transition-duration:.1s}
+ .mk-btn:hover:active{transform:scale(.97)}
+}
+@media(prefers-reduced-motion:reduce){.mk-btn:active,.mk-btn:hover:active{transform:none}}

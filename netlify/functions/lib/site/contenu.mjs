@@ -173,8 +173,8 @@ export async function chargerOffres(lireReglage, { maintenant = new Date() } = {
         groupe: (d.festival && d.festival.lien) || '', prix: b.amount, devise: b.currency || 'eur' });
     } else if (d.statut === 'en_vente' && jour.test(d.debut || '') && (d.fin || d.debut) >= auj) {
       for (const p of (d.packages && d.packages.liste) || []) {
-        const b = catalogue.getTicketDefinition(p.billet_id), choix = catalogue.choixDuPass(p.billet_id);
-        const couvertes = choix ? choix.soirees || [] : b && b.includedEventIds || [];
+        const b = catalogue.getTicketDefinition(p.billet_id), choix = catalogue.choixDuPass(p.billet_id, d.evenements);
+        const couvertes = choix ? choix.soirees || [] : b && catalogue.soireesIncluses(p.billet_id, d.evenements) || [];
         if (!b || !couvertes.length) continue;
         passes.push({ id: p.billet_id, nom: String(p.nom || b.name), href: page.chemin + '#passes', groupe: page.chemin, prix: b.amount, devise: b.currency || 'eur',
           nombre: choix ? choix.nombre : couvertes.length, choix: !!choix, soirees: couvertes });

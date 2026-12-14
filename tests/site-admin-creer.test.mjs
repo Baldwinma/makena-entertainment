@@ -92,7 +92,7 @@ test('événements d’un festival : ajout, modification, suppression visibles a
   const base = baseMemoire();
   const p = await lire(await appel(base, null, '?action=page&id=portimao'));
   const c = structuredClone(p.corps.contenu);
-  const evs = c.edition_passee.evenements;
+  const evs = c.evenements; /* le programme (les éditions passées ne sont plus affichées) */
   evs[0] = { ...evs[0], nom: 'Welcome Party Deluxe' };
   const supprime = evs.splice(1, 1)[0];
   evs.push({ ...evs[0], id: 'sunrise-yoga', nom: 'Sunrise Yoga Session', page: null });

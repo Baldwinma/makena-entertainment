@@ -223,13 +223,27 @@ exports.handler = async function(event) {
         quantity: 1
     });
 
+    /* Billets seuls + code d'ambassadeur (lien partagé) : le code promo Stripe actif est appliqué d'office.
+       Code inconnu, mal formé ou Stripe indisponible : le client garde la saisie libre, le paiement continue. */
+    const code = typeof payload.referralCode === 'string' ? payload.referralCode.trim().toUpperCase() : '';
+    let remise = null;
+    if (!hasPackage && /^[A-Z0-9_-]{2,30}$/.test(code)) {
+        try {
+            const r = await stripe.promotionCodes.list({ code, active: true, limit: 1 });
+            const promo = r && r.data && r.data[0];
+            if (promo && promo.id) { remise = [{ promotion_code: promo.id }]; sessionMetadata.referral_code = code; }
+        } catch (error) {
+            console.error('Promotion code lookup failed:', error.message);
+        }
+    }
+
     const expiration = (Math.floor(Date.now() / 1000) + 31 * 60) * 1000;
     try {
         const session = await stripe.checkout.sessions.create({
             mode: 'payment',
             ui_mode: 'embedded',
             line_items: lineItems,
-            allow_promotion_codes: !hasPackage,
+            ...(remise ? { discounts: remise } : { allow_promotion_codes: !hasPackage }),
             billing_address_collection: 'auto',
             return_url: `${baseUrl}/checkout-success?session_id={CHECKOUT_SESSION_ID}`,
             // Expire avec la réservation des places (31 min : Stripe exige au moins 30) : jamais de paiement après leur libération.

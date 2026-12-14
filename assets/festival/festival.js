@@ -36,31 +36,13 @@
    placer(b);
   };
   seg.addEventListener('click', e => { const b = e.target.closest('button'); if (b) choisir(b); });
+  /* programme : premier jour choisi d'office (All reste au bout de la rangée) */
+  if (zone.id === 'programme' && boutons.length > 2 && boutons[0].dataset.j) choisir(boutons[0]);
   addEventListener('resize', () => placer(actif()));
   const repli = seg.closest('details'); if (repli) repli.addEventListener('toggle', () => placer(actif()));
   requestAnimationFrame(() => placer(actif()));
   if (d.fonts) d.fonts.ready.then(() => placer(actif()));
  });
-
- /* « Last time » : un aperçu (data-apercu soirées), puis « See all » déplie le reste en douceur.
-    Choisir un jour montre toutes les soirées de ce jour. */
- const rc = d.getElementById('recap'), tout = rc && rc.querySelector('.fs-tout');
- if (rc && tout) {
-  const n = +rc.dataset.apercu || 4, evs = [...rc.querySelectorAll('.fs-ev')];
-  if (evs.length > n) {
-   evs.slice(n).forEach(e => e.classList.add('fs-x'));
-   rc.querySelectorAll('.fs-jour').forEach(j => { if (!j.querySelector('.fs-ev:not(.fs-x)')) j.classList.add('fs-x'); });
-   rc.classList.add('fs-court'); tout.hidden = false;
-   const vue = rc.querySelector('.fs-vue');
-   const deplier = anime => {
-    if (!rc.classList.contains('fs-court')) return;
-    const h0 = vue.offsetHeight; rc.classList.remove('fs-court'); tout.setAttribute('aria-expanded', 'true'); tout.hidden = true;
-    if (anime && !RM && vue.animate) { vue.style.overflow = 'hidden'; vue.animate([{ height: h0 + 'px' }, { height: vue.offsetHeight + 'px' }], { duration: 520, easing: 'cubic-bezier(.22,1,.36,1)' }).onfinish = () => { vue.style.overflow = ''; }; }
-   };
-   tout.addEventListener('click', () => { deplier(true); const s = rc.querySelector('.fs-ev.fs-x a, .fs-ev.fs-x'); if (s && s.focus) s.focus({ preventScroll: true }); });
-   const seg = rc.querySelector('.fs-seg'); if (seg) seg.addEventListener('click', e => { if (e.target.closest('button[data-j]')) deplier(false); }, true);
-  }
- }
 
  /* « The vibe » : la bande défile seule (une photo toutes les 3,2 s, retour au début à la fin) ; pause au survol,
     au toucher et au clavier, seulement à l'écran, jamais en mouvement réduit ; se fait glisser au doigt ou à la souris */
@@ -86,17 +68,6 @@
   }, 3200);
  }
 
- /* « Good to know » : bande de cartes à glisser à la souris (le doigt et le clavier défilent nativement) et barre de progression */
- const gl = d.querySelector('#know .fs-gl'), gb = d.querySelector('#know .fs-gb i');
- if (gl) {
-  const barre = () => { if (gb) gb.style.width = Math.min(100, (gl.scrollLeft + gl.clientWidth) / gl.scrollWidth * 100) + '%'; };
-  gl.addEventListener('scroll', barre, { passive: true }); addEventListener('resize', barre); barre();
-  let gx = null, g0 = 0;
-  gl.addEventListener('pointerdown', e => { if (e.pointerType !== 'mouse' || e.button) return; gx = e.clientX; g0 = gl.scrollLeft; gl.classList.add('is-glisse'); e.preventDefault(); });
-  addEventListener('pointermove', e => { if (gx != null) gl.scrollLeft = g0 - (e.clientX - gx); });
-  addEventListener('pointerup', () => { if (gx == null) return; gx = null; gl.classList.remove('is-glisse'); barre(); });
- }
-
  /* apparitions au défilement (aucune avec reduced-motion) */
  const blocs = [...d.querySelectorAll('.fs-rv')];
  if (RM || !('IntersectionObserver' in window)) blocs.forEach(b => b.classList.add('in'));
@@ -105,12 +76,4 @@
   blocs.forEach(b => io.observe(b));
  }
 
- /* « Get tickets » d'une soirée sans page : la soirée va au panier (script du panier chargé au besoin), qui s'ouvre */
- d.querySelectorAll('button.fs-cmd').forEach(bt => bt.addEventListener('click', () => {
-  const mk = window.MK && window.MK.chargerPanier;
-  if (!mk) return;
-  bt.disabled = true;
-  mk().then(c => { if (c.add) c.add({ id: bt.dataset.ticketId, name: bt.dataset.nom, price: +bt.dataset.prix, currency: bt.dataset.devise }); })
-   .catch(() => {}).finally(() => { bt.disabled = false; });
- }));
 })();

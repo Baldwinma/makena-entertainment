@@ -38,3 +38,6 @@ export async function rendu(chemin) {
   const { default: page } = await import('../netlify/functions/page.mjs');
   return (await page(new Request('https://makenaevents.com' + chemin), {}, async () => null)).text();
 }
+
+/** Programme : montre tous les jours (le premier jour est choisi par défaut) ; sans effet sur un lien vers une soirée. */
+export const toutVoir = p => p.evaluate(() => { const b = document.querySelector('#programme .fs-seg button[data-j=""]'); if (b && !location.hash && b.getAttribute('aria-pressed') !== 'true') b.click(); });

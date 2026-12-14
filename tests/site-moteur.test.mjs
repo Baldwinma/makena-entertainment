@@ -7,6 +7,8 @@ import { rendrePage } from '../netlify/functions/lib/site/rendu.mjs';
 import { MODELES } from '../netlify/functions/lib/site/modeles/index.mjs';
 import { DEFAUTS, INDEX } from '../netlify/functions/lib/site/defauts.gen.mjs';
 import page from '../netlify/functions/page.mjs';
+/* Pages des soirées archivées (302) : ces tests gardent leur rendu, rouvrable par MK_SOIREES_OUVERTES=1. */
+process.env.MK_SOIREES_OUVERTES = '1';
 
 const sans = async () => null;
 const avec = obj => async cle => (cle in obj ? JSON.stringify(obj[cle]) : null);
@@ -105,11 +107,11 @@ test('contenu : chemin inconnu ou page archivée → null', async () => {
   assert.equal(await chargerPage({ chemin: '/afronation', lireReglage: avec({ 'site:index': index }) }), null);
 });
 
-test('rendu : Portimão par défaut — titre, 13 soirées 2027 + 14 de 2026, socle posé, textes échappés', async () => {
+test('rendu : Portimão par défaut — titre, 13 soirées 2027 (sans 2026), socle posé, textes échappés', async () => {
   const { page: p, contenu } = await chargerPage({ chemin: '/afronation', lireReglage: sans });
   const html = rendrePage(p, contenu);
   assert.match(html, /<h1>Makena <span class="fs-t-p">returns to<\/span> <span class="fs-t-c">Portimão<\/span><\/h1>/);
-  assert.equal(html.match(/<article class="fs-ev"/g).length, 27);
+  assert.equal(html.match(/<article class="fs-ev"/g).length, 13);
   assert.match(html, /<header class="mk-top"/);
   assert.match(html, /<link rel="canonical" href="https:\/\/makenaevents\.com\/afronation">/);
   const xss = rendrePage(p, { ...contenu, titre: '<img src=x onerror=alert(1)>', accroche: '</script><b>' });

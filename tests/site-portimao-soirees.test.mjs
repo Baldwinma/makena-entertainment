@@ -5,6 +5,8 @@ import { join } from 'node:path';
 import { rendu, RACINE } from './aide.mjs';
 import page from '../netlify/functions/page.mjs';
 import { DEFAUTS } from '../netlify/functions/lib/site/defauts.gen.mjs';
+/* Pages des soirées archivées (302) : ces tests gardent leur rendu, rouvrable par MK_SOIREES_OUVERTES=1. */
+process.env.MK_SOIREES_OUVERTES = '1';
 
 const sans = async () => null;
 const ANCIENNES = {

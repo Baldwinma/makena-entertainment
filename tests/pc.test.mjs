@@ -46,8 +46,9 @@ for (const chemin of PAGES_PC) {
       await ctx.close();
       /* Sections : au moins 75 % de la largeur utile couverte par du contenu. Pied de page (listes à colonnes) : il s'étend sur 90 % au moins. */
       /* « ab » : manifeste de deux lignes courtes, volontairement sobre depuis la réduction des titres (demande du 2026-12-11). */
+      /* « programme » : premier jour affiché d'office (demande du 2026-12-13), une seule soirée certains jours. */
       /* « about » (page événement) : billet de concert vertical, étroit par choix (maquette 2 validée le 2026-12-12). */
-      const etroites = m.filter(s => s.id !== 'ab' && s.id !== 'about').filter(s => (s.id === 'vyrc' ? (s.d - s.g) / s.utile < 0.9 : s.part < 75)).map(s => `${s.id}: ${s.part} % couverts, ${s.d - s.g}px de large`);
+      const etroites = m.filter(s => s.id !== 'ab' && s.id !== 'about' && s.id !== 'programme').filter(s => (s.id === 'vyrc' ? (s.d - s.g) / s.utile < 0.9 : s.part < 75)).map(s => `${s.id}: ${s.part} % couverts, ${s.d - s.g}px de large`);
       assert.deepEqual(etroites, [], `sections qui laissent du vide à ${w}px`);
       const bords = m.filter(s => s.id !== 'about').map(s => s.g);
       const ref = Math.min(...bords.filter(x => x > 0));

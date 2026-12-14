@@ -1,8 +1,8 @@
 // Billets ajoutés depuis l'admin du site (app_settings « site:billets »).
 // Ils complètent le catalogue du code (ticket-catalog.js) sans jamais en remplacer un : identifiants « site_… » seulement.
-// Format enregistré par l'admin : { id, nom, description, date AAAA-MM-JJ, heure, lieu, actif, paliers: [{ id tier_N, nom, prix, capacite, seuil }] }.
+// Format enregistré par l'admin : { id, nom, description, devise usd|eur (usd par défaut), date AAAA-MM-JJ, heure, lieu, actif, paliers: [{ id tier_N, nom, prix, capacite, seuil }] }.
 // L'identifiant de palier est stable (attribué par l'admin, jamais réutilisé) : prix modifiés et ventes y sont rattachés.
-const { setSiteTickets } = require('./ticket-catalog');
+const { setSiteTickets, setGroupesPass } = require('./ticket-catalog');
 
 const CACHE_MS = 60 * 1000;
 const ECHEC_MS = 10 * 1000; // base en panne : pas de nouvel essai avant 10 s (pas d'attente à chaque requête)
@@ -53,7 +53,7 @@ function versCatalogue(b) {
         name: texte(b.nom, 200),
         description: texte(b.description, 1000),
         amount: tiers[0].amount,
-        currency: 'usd',
+        currency: b.devise === 'eur' ? 'eur' : 'usd',
         date: `${MOIS[m - 1]} ${j}, ${a}`,
         time: texte(b.heure, 80),
         location: texte(b.lieu, 200),
@@ -70,6 +70,31 @@ function appliquer(liste) {
     return retenus;
 }
 
+/** Pages destination publiées → { passId: programme } (les soirées de la page entrent dans ses pass). */
+function groupesDesPages(pages) {
+    const map = {};
+    for (const d of Array.isArray(pages) ? pages : []) {
+        const prog = d && Array.isArray(d.evenements) ? d.evenements.filter(ev => ev && typeof ev.billet_id === 'string').map(ev => ({ billet_id: ev.billet_id, type: ev.type })) : [];
+        for (const p of (d && d.packages && Array.isArray(d.packages.liste) ? d.packages.liste : [])) {
+            if (p && typeof p.billet_id === 'string' && prog.length) map[p.billet_id] = prog;
+        }
+    }
+    return map;
+}
+
+/** Programme des destinations publiées (pass du groupe) ; en cas d'échec, les groupes connus restent. */
+async function chargerGroupes(lire) {
+    try {
+        const index = JSON.parse((await lire(['site:index']))[0]?.value || 'null');
+        const ids = (Array.isArray(index) ? index : []).filter(p => p && p.modele === 'festival' && p.statut === 'publie' && /^[a-z0-9_-]{1,80}$/.test(p.id)).map(p => p.id);
+        if (!ids.length) return setGroupesPass({});
+        const lignes = await lire(ids.map(id => `site:page:en:${id}`));
+        setGroupesPass(groupesDesPages(lignes.map(l => { try { return JSON.parse(l.value); } catch { return null; } })));
+    } catch (error) {
+        console.error('programme des destinations non chargé :', error.message);
+    }
+}
+
 /** Lit site:billets (cache 60 s). Ne lève jamais : en cas d'échec, la dernière liste connue reste. */
 async function chargerBilletsSite({ env = process.env, f = fetch, maintenant = Date.now() } = {}) {
     if (maintenant - chargeA < CACHE_MS) return true;
@@ -83,6 +108,12 @@ async function chargerBilletsSite({ env = process.env, f = fetch, maintenant = D
         if (!r.ok) throw new Error('app_settings ' + r.status);
         const lignes = await r.json();
         appliquer(lignes[0] ? JSON.parse(lignes[0].value) : []);
+        await chargerGroupes(async cles => {
+            const q = cles.length === 1 ? `key=eq.${encodeURIComponent(cles[0])}` : `key=in.(${encodeURIComponent(cles.map(k => `"${k}"`).join(','))})`;
+            const rr = await f(`${url}/rest/v1/app_settings?select=key,value&${q}`, { headers: { apikey: cle, Authorization: `Bearer ${cle}` }, signal: AbortSignal.timeout(DELAI_MS) });
+            if (!rr.ok) throw new Error('app_settings ' + rr.status);
+            return rr.json();
+        });
         chargeA = maintenant;
         return true;
     } catch (error) {
@@ -94,4 +125,4 @@ async function chargerBilletsSite({ env = process.env, f = fetch, maintenant = D
 
 function oublierCache() { chargeA = -Infinity; echecA = -Infinity; }
 
-module.exports = { appliquer, chargerBilletsSite, oublierCache, versCatalogue };
+module.exports = { appliquer, chargerBilletsSite, groupesDesPages, oublierCache, versCatalogue };

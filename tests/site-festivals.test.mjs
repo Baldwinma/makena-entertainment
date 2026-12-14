@@ -14,11 +14,11 @@ const chemins = new Set(INDEX.map(p => p.chemin));
 const lienVivant = h => { const c = h.split(/[?#]/)[0]; if (!c || c === '/') return true; return chemins.has(c) || existsSync(join(RACINE, c.replace(/^\//, ''))) || existsSync(join(RACINE, c.replace(/^\//, '') + '.html')); };
 
 for (const f of FESTIVALS) {
-  test(`festival ${f.chemin} : prochaine édition, événements 2026 repris, aucun lien mort`, async () => {
+  test(`festival ${f.chemin} : prochaine édition, anciens événements retirés (2026-12-13), aucun lien mort`, async () => {
     const h = await rendu(f.chemin);
     assert.ok(h, 'page rendue');
     assert.match(h, f.prochaine);
-    for (const n of f.noms) assert.ok(h.includes(n), 'événement ' + n);
+    for (const n of f.noms) assert.ok(!h.includes(`<h4>${n}</h4>`) && !h.includes('id="recap"'), 'ancien événement ' + n);
     assert.match(h, /<link rel="canonical" href="https:\/\/makenaevents\.com\/[a-z-]+">/);
     assert.match(h, /"@type":\s*"(Festival|Event)"/);
     const morts = [...h.matchAll(/href="(\/[^"]*)"/g)].map(m => m[1]).filter(l => !/^\/(assets|images)\//.test(l) && !lienVivant(l));

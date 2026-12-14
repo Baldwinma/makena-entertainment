@@ -6,6 +6,8 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import page from '../netlify/functions/page.mjs';
 import { chromium, serveur, RACINE, rendu, horsLigne } from './aide.mjs';
+/* Pages des soirées archivées (302) : ces tests gardent leur rendu, rouvrable par MK_SOIREES_OUVERTES=1. */
+process.env.MK_SOIREES_OUVERTES = '1';
 
 let srv, b;
 before(async () => { srv = await serveur(); b = await chromium.launch(); });

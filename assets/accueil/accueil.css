@@ -889,3 +889,7 @@ html.mk[data-theme=dark] .ac .abx .mood li{color:#F3EBDD;background:rgba(243,235
 html.mk[data-theme=dark] .ac .band[data-c="1"]{background:var(--teal)}html.mk[data-theme=dark] .ac .band[data-c="3"]{background:var(--org)}
 @media(prefers-color-scheme:dark){html.mk:not([data-theme=light]) .ac .band[data-c="1"]{background:var(--teal)}html.mk:not([data-theme=light]) .ac .band[data-c="3"]{background:var(--org)}}
 @media(prefers-reduced-motion:reduce){.ac .band,.ac .band .bw,.ac .band .bi{transition:none}}
+
+/* Thème sombre : chiffres des comptes à rebours en couleur principale (cyan) */
+html.mk[data-theme=dark] .ac .hero .nx .cd b,html.mk[data-theme=dark] .ac .hero .nx .cd>span:last-child b,html.mk[data-theme=dark] .ac .ab-cd b{color:var(--teal)}
+@media(prefers-color-scheme:dark){html.mk:not([data-theme=light]) .ac .hero .nx .cd b,html.mk:not([data-theme=light]) .ac .hero .nx .cd>span:last-child b,html.mk:not([data-theme=light]) .ac .ab-cd b{color:var(--teal)}}

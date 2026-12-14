@@ -53,7 +53,7 @@ const T = {
   /* valeurs des listes de choix des modèles (la valeur enregistrée ne change pas) */
   choix: {
     annonce: ['Annoncé', 'Announced'], en_vente: ['En vente', 'On sale'], passe: ['Passé', 'Past'], interet: ['Liste d’intérêt', 'Interest list'], complet: ['Complet', 'Sold out'],
-    jour: ['Jour', 'Day'], nuit: ['Nuit', 'Night'], bateau: ['Bateau', 'Boat'],
+    jour: ['Jour', 'Day'], nuit: ['Nuit', 'Night'], bateau: ['Bateau', 'Boat'], usd: ['Dollars US (usd)', 'US dollars (usd)'], eur: ['Euros (eur)', 'Euros (eur)'],
     rose: ['Rose', 'Pink'], orange: ['Orange', 'Orange'], turquoise: ['Turquoise', 'Teal'],
     standard: ['Standard (crème)', 'Standard (cream)'], or: ['Or', 'Gold'],
     soleil: ['Soleil', 'Sun'], etoiles: ['Étoiles', 'Stars'], flocon: ['Flocon', 'Snowflake'], avion: ['Avion', 'Plane'], carte: ['Carte', 'Map'], tshirt: ['T-shirt', 'T-shirt'], lune: ['Lune', 'Moon'], calendrier: ['Calendrier', 'Calendar'], horloge: ['Horloge', 'Clock'], billet: ['Billet', 'Ticket'],

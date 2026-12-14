@@ -6,6 +6,8 @@ import { rendu } from './aide.mjs';
 import { DEFAUTS, INDEX } from '../netlify/functions/lib/site/defauts.gen.mjs';
 import { MODELES } from '../netlify/functions/lib/site/modeles/index.mjs';
 import { valider } from '../netlify/functions/lib/site/champs.mjs';
+/* Pages des soirées archivées (302) : ces tests gardent leur rendu, rouvrable par MK_SOIREES_OUVERTES=1. */
+process.env.MK_SOIREES_OUVERTES = '1';
 
 const require = createRequire(import.meta.url);
 const catalogue = require('../netlify/functions/lib/ticket-catalog.js');
@@ -60,16 +62,17 @@ test('pages des soirées 2027 : en vente, valides, à la bonne date, sans releas
   }
 });
 
-test('page Portimão : programme 2027 complet, prix « dès 15 € », édition 2026 repliée', async () => {
+test('page Portimão : programme 2027 complet, prix « dès 15 € », sans l’édition 2026', async () => {
   const r = valider(MODELES.festival.schema, DEFAUTS.portimao);
   assert.ok(r.ok, JSON.stringify(r.erreurs));
   const html = await rendu('/afronation');
   const pg = html.split('<section class="fs-rc fs-pg" id="programme">')[1]?.split('</section>')[0] || '';
   assert.equal((pg.match(/<article class="fs-ev"/g) || []).length, 13);
-  for (const [s] of PROGRAMME) assert.ok(pg.includes(`href="/events/portimao-2027-${s}"`), s);
-  assert.equal((pg.match(/From €15/g) || []).length, 13);
+  assert.doesNotMatch(pg, /href="\/events\//, 'pages des soirées archivées : on achète dans le programme');
+  assert.equal((pg.match(/<div class="fs-dr" data-ticket-id="pt27_/g) || []).length, 13);
+  assert.equal((pg.match(/class="now"><small>On sale<\/small><span>Community<\/span><b>€15<\/b>/g) || []).length, 13);
   assert.match(html, /href="#programme"/);
-  assert.match(html, /class="mk-btn mk-btn--line fs-tout"/);
+  assert.doesNotMatch(html, /id="recap"|fs-tout/);
 });
 
 test('aucune quantité de billets affichée côté site (seulement dans l’admin)', async () => {

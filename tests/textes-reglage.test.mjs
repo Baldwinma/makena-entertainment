@@ -6,6 +6,8 @@ import page from '../netlify/functions/page.mjs';
 import { fusionner, DEFAUTS_TEXTES, definirTextes, th, tt } from '../netlify/functions/lib/site/textes.mjs';
 import { traiter } from '../netlify/functions/lib/site/admin.mjs';
 import { baseMemoire, createAdminToken } from './aide-admin.mjs';
+/* Pages des soirées archivées (302) : ces tests gardent leur rendu, rouvrable par MK_SOIREES_OUVERTES=1. */
+process.env.MK_SOIREES_OUVERTES = '1';
 
 const lecteur = textes => async cle => (cle === 'site:textes' && textes ? JSON.stringify(textes) : null);
 const rendu = async (chemin, textes) => (await page(new Request('https://makenaevents.com' + chemin), {}, lecteur(textes))).text();
@@ -20,9 +22,9 @@ test('fusion : clé inconnue ignorée, vide ou non-texte = texte d’origine', (
 });
 
 test('th échappe le texte et les valeurs, *mot* devient <em> ; tt reste brut', () => {
-  definirTextes({ festival: { derniere: '<b>Last</b> in *{city}.*' } });
-  assert.equal(th('festival.derniere', { city: 'D&C' }), '&lt;b&gt;Last&lt;/b&gt; in <em>D&amp;C.</em>');
-  assert.equal(tt('festival.derniere', { city: 'D&C' }), '<b>Last</b> in D&C.');
+  definirTextes({ festival: { presente: '<b>Last</b> in *{city}.*' } });
+  assert.equal(th('festival.presente', { city: 'D&C' }), '&lt;b&gt;Last&lt;/b&gt; in <em>D&amp;C.</em>');
+  assert.equal(tt('festival.presente', { city: 'D&C' }), '<b>Last</b> in D&C.');
   definirTextes(null);
 });
 

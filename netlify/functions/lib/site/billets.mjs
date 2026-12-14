@@ -1,4 +1,4 @@
-// Prix en dollars US seulement (les frais de paiement Stripe sont en USD).
+// Prix en dollars US par défaut ; euro possible (billets d'une soirée en Europe). Un panier reste dans une seule devise.
 // Schéma des billets ajoutés dans l'admin (clé app_settings « site:billets ») : sert au formulaire et à la validation.
 const L = (fr, en) => ({ fr, en });
 export const SCHEMA_BILLETS = [{
@@ -8,6 +8,7 @@ export const SCHEMA_BILLETS = [{
     { cle: 'id', type: 'texte', requis: true, max: 65, motif: '^site_[a-z0-9_]{1,60}$', libelle: L('Identifiant (site_…)', 'Id (site_…)'), aide: L('Ex. site_dc_sunset_brunch : minuscules, chiffres, « _ ». Ne plus le changer après la première vente.', 'E.g. site_dc_sunset_brunch: lowercase, digits, “_”. Never change it after the first sale.') },
     { cle: 'nom', type: 'texte', requis: true, max: 200, libelle: L('Nom sur le billet et chez Stripe', 'Name on the ticket and in Stripe'), aide: L('Différent des billets existants. Ne plus le changer après la première vente : les places vendues sont comptées par nom.', 'Different from existing tickets. Never change it after the first sale: sold seats are counted by name.') },
     { cle: 'description', type: 'texte_long', max: 1000, libelle: L('Description', 'Description') },
+    { cle: 'devise', type: 'choix', valeurs: ['usd', 'eur'], defaut: 'usd', libelle: L('Devise des prix', 'Price currency'), aide: L('usd : dollars, eur : euros. Prenez la devise des autres billets de la page (Portimão : eur).', 'usd: dollars, eur: euros. Use the currency of the page’s other tickets (Portimão: eur).') },
     { cle: 'date', type: 'date', requis: true, libelle: L('Date', 'Date') },
     { cle: 'heure', type: 'texte', max: 80, libelle: L('Horaires affichés', 'Times shown'), aide: L('Ex. 10:00 PM - 3:00 AM', 'E.g. 10:00 PM - 3:00 AM') },
     { cle: 'lieu', type: 'texte', max: 200, libelle: L('Lieu', 'Venue') },

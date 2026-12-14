@@ -8,6 +8,8 @@ import { rendrePage } from '../netlify/functions/lib/site/rendu.mjs';
 import { MODELES } from '../netlify/functions/lib/site/modeles/index.mjs';
 import { DEFAUTS, INDEX } from '../netlify/functions/lib/site/defauts.gen.mjs';
 import { completer, valider } from '../netlify/functions/lib/site/champs.mjs';
+/* Pages des soirées archivées (302) : ces tests gardent leur rendu, rouvrable par MK_SOIREES_OUVERTES=1. */
+process.env.MK_SOIREES_OUVERTES = '1';
 
 const sans = async () => null;
 const ANCIENNES = {
@@ -62,9 +64,9 @@ test('anciennes adresses : 301 vers /events/…', async () => {
   }
 });
 
-test('festival D.C. : chaque soirée 2026 mène à sa page', async () => {
+test('festival D.C. : les soirées 2026 ne sont plus listées (2026-12-13)', async () => {
   const h = await rendu('/afro-plus-dc');
-  for (const neuf of Object.values(ANCIENNES).filter(c => c.includes('/dc-'))) assert.ok(h.includes(`href="${neuf}"`), neuf);
+  for (const neuf of Object.values(ANCIENNES).filter(c => c.includes('/dc-'))) assert.ok(!h.includes(`href="${neuf}"`), neuf);
 });
 
 let srv, b;

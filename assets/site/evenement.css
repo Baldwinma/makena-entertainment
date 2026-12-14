@@ -134,3 +134,11 @@ html.mk[data-theme=dark] .ev .ev-tt.on{border-color:var(--teal);box-shadow:0 0 0
 .ev .ev-bil-cta .ev-ic{color:inherit;width:18px;height:18px}
 @media (max-width:520px){.ev .ev-bil-top,.ev .ev-bil-body,.ev .ev-bil-tear{padding-left:18px;padding-right:18px}.ev .ev-bil-cta{margin-left:0;width:100%;justify-content:center}}
 .ev .ev-tx~.ev-rg{max-width:640px;margin-left:auto;margin-right:auto;text-align:center}
+
+/* Release épuisée : ruban rouge SOLD OUT en biais (maquette 1, demande du 2026-12-13) ; le contenu pâlit, le ruban reste vif */
+.fs-rl li.done,.ev .ev-rl li.done,.pk-ph li.done{position:relative;overflow:hidden;opacity:1}
+.fs-rl li.done>:not(small),.ev .ev-rl li.done>:not(small),.pk-ph li.done>*{opacity:.45}
+.fs-rl li.done b,.ev .ev-rl li.done b,.pk-ph li.done b{text-decoration:line-through}
+.fs-rl li.done::before,.ev .ev-rl li.done::before{content:"";display:block;height:14px}
+.fs-rl li.done small,.ev .ev-rl li.done small,.pk-ph li.done::after{position:absolute;left:-25%;right:-25%;top:50%;z-index:1;transform:translateY(-50%) rotate(-14deg);background:#D7263D;color:#fff;font:700 12px/1.2 var(--mono,monospace);letter-spacing:.1em;text-transform:uppercase;text-align:center;padding:3px 0;white-space:nowrap;box-shadow:0 2px 6px rgba(0,0,0,.18)}
+.pk-ph li.done::after{content:attr(data-so)}

@@ -2,7 +2,7 @@ const { creerStripe } = require('./lib/stripe');
 const { chargerBilletsSite } = require('./lib/site-tickets');
 const { requireRole } = require('./lib/admin-auth');
 const { getSupabase } = require('./lib/supabase');
-const { listTicketDefinitions, memeSoiree } = require('./lib/ticket-catalog');
+const { listTicketDefinitions, memeSoiree, soireesIncluses } = require('./lib/ticket-catalog');
 
 function json(statusCode, body) {
     return {
@@ -20,7 +20,7 @@ const PACKAGE_REFUND_RULES = {
 function partDuPass(ticketId, pass, montant) {
     const fixe = PACKAGE_REFUND_RULES[ticketId]?.[pass.name];
     if (fixe != null) return fixe;
-    return Math.round((montant || 0) / pass.includedEventIds.length);
+    return Math.round((montant || 0) / (soireesIncluses(pass.id) || pass.includedEventIds).length);
 }
 
 const APPELS_STRIPE_SIMULTANES = 5;
@@ -100,7 +100,7 @@ exports.handler = async function(event) {
     }
 
     // Partial refund orders — bought a package that includes this event
-    const passes = listTicketDefinitions().filter(t => Array.isArray(t.includedEventIds) && t.includedEventIds.includes(ticketId));
+    const passes = listTicketDefinitions().filter(t => (soireesIncluses(t.id) || []).includes(ticketId));
     const packageNames = passes.map(p => p.name);
     const { data: packageOrders, error: packageError } = packageNames.length ? await supabase
         .from('event_orders')

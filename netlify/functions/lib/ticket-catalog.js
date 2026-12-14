@@ -1088,6 +1088,7 @@ function getTicketDefinition(ticketId) {
     ticketCatalog.pt27_pass_3.choix = { nombre: 3, soirees: sansBateau };
     ticketCatalog.pt27_pass_5.choix = { nombre: 5, soirees: sansBateau };
     ticketCatalog.pt27_pass_all.includedEventIds = soirees;
+    ticketCatalog.pt27_pass_all.toutes = true; // « toutes les soirées » : suit le programme de sa destination
     ['pt27_pass_3', 'pt27_pass_5', 'pt27_pass_all'].forEach(id => { ticketCatalog[id].compteParReservations = true; });
 })();
 
@@ -1161,12 +1162,31 @@ function summarizePurchasedItems(items) {
     }).join(', ');
 }
 
-function getPackageEventDefinitions(ticketId) {
+/* Programme de la destination de chaque pass (rempli par site-tickets.js depuis les pages publiées) :
+   une soirée ajoutée au programme entre dans les pass au choix et le pass « toutes les soirées » de ce groupe. */
+let groupesPass = {};
+function setGroupesPass(map) { groupesPass = map && typeof map === 'object' ? map : {}; }
+
+/** Soirées du programme qu'un pass peut couvrir : billet connu, même devise, pas un pass, pas le bateau pour un pass au choix. */
+function soireesDuProgramme(pass, programme, auChoix) {
+    if (!Array.isArray(programme)) return [];
+    return programme.filter(ev => ev && typeof ev.billet_id === 'string').filter(ev => {
+        const d = getTicketDefinition(ev.billet_id);
+        return d && !d.choix && !(Array.isArray(d.includedEventIds) && d.includedEventIds.length) && (d.currency || 'usd') === (pass.currency || 'usd')
+            && !(auChoix && (ev.type === 'bateau' || /boat/.test(ev.billet_id)));
+    }).map(ev => ev.billet_id);
+}
+const unir = (a, b) => [...new Set([...a, ...b])];
+
+function soireesIncluses(ticketId, programme = Object.hasOwn(groupesPass, ticketId) ? groupesPass[ticketId] : null) {
     const ticket = getTicketDefinition(ticketId);
-    if (!ticket || !Array.isArray(ticket.includedEventIds)) {
-        return null;
-    }
-    return ticket.includedEventIds.map(id => ({ id, ...getTicketDefinition(id) })).filter(Boolean);
+    if (!ticket || !Array.isArray(ticket.includedEventIds)) return null;
+    return ticket.toutes ? unir(ticket.includedEventIds, soireesDuProgramme(ticket, programme, false)) : ticket.includedEventIds;
+}
+
+function getPackageEventDefinitions(ticketId) {
+    const ids = soireesIncluses(ticketId);
+    return ids ? ids.map(id => ({ id, ...getTicketDefinition(id) })).filter(Boolean) : null;
 }
 
 function isPackageTicket(ticketId) {
@@ -1176,13 +1196,16 @@ function isPackageTicket(ticketId) {
 
 /** Pass « au choix » déclaré dans le catalogue : { nombre, soirees } ; sinon null.
  *  Seul le catalogue peut autoriser un choix de soirées ou un groupe : le navigateur n'en décide jamais. */
-function choixDuPass(ticketId) {
-    const c = getTicketDefinition(ticketId)?.choix;
-    return c && Number.isInteger(c.nombre) && c.nombre > 0 && Array.isArray(c.soirees) && c.soirees.length ? c : null;
+function choixDuPass(ticketId, programme = Object.hasOwn(groupesPass, ticketId) ? groupesPass[ticketId] : null) {
+    const t = getTicketDefinition(ticketId), c = t?.choix;
+    if (!(c && Number.isInteger(c.nombre) && c.nombre > 0 && Array.isArray(c.soirees) && c.soirees.length)) return null;
+    return { ...c, soirees: unir(c.soirees, soireesDuProgramme(t, programme, true)) };
 }
 
 module.exports = {
     choixDuPass,
+    setGroupesPass,
+    soireesIncluses,
     getTicketDefinition,
     getTicketDefinitionByName,
     memeSoiree,

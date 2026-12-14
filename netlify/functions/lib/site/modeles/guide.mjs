@@ -78,7 +78,7 @@ export function rendre(d, ctx) {
     image: premiere ? imageSure(premiere.photo) : (imageSure(d._festival?.image_partage) || imageSure(d._festival?.photo_haut) || null),
     ld,
     classe: 'fs ev vo gd',
-    tete: '<link rel="stylesheet" href="/assets/festival/festival.css">\n<link rel="stylesheet" href="/assets/site/voyage.css">\n<link rel="stylesheet" href="/assets/site/guide.css">\n<link rel="stylesheet" href="/assets/site/formulaire.css">\n<script src="/assets/festival/festival.js" defer></script>',
+    tete: '<link rel="stylesheet" href="/assets/festival/festival.css">\n<link rel="stylesheet" href="/assets/site/voyage.css">\n<link rel="stylesheet" href="/assets/site/guide.css">\n<link rel="stylesheet" href="/assets/site/formulaire.css">\n<script src="/assets/festival/festival.js" defer></script>\n<script src="/assets/festival/programme.js" defer></script>',
     corps: (() => { const v = d.filtre ? soireesGuide(d._festival, { type: d.filtre, passees: Number.isFinite(d.passees) ? d.passees : 4, repertoire: ctx.repertoire }) : { avenir: '', passe: '' };
       return [haut(d), v.avenir, sections(d), v.passe, faq(d), liens(d)].filter(Boolean).join('\n'); })(),
     barre: `<div class="mk-sb"><span class="mk-sb-l"><span class="mk-mono">${e(periode(c.debut, c.fin))}</span><b>${e(c.titre)}</b></span><a class="mk-btn mk-btn--org" href="${href(c.inscription || '/sign-up')}" data-mk-ev="guide_notify" data-s="${e(d.slug)}">${th('partage.inscrire')}</a></div>`,

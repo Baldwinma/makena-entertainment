@@ -8,12 +8,12 @@ let srv, b;
 before(async () => { srv = await serveur(); b = await chromium.launch(); });
 after(async () => { await b.close(); srv.close(); });
 
-const palier = (id, name, amount, o = {}) => ({ id, name, amount, currency: 'eur', soldOut: false, lowInventory: false, active: false, capacity: 100, remaining: 100, ...o });
+const palier = (id, name, amount, o = {}) => ({ id, name, amount, currency: 'eur', soldOut: false, lowInventory: false, active: false, reste: 100, ...o });
 /* Golden Hour : Community épuisée, Early Bird en cours (78 % restants), encore 4 releases après */
 const DISPO = { events: [
-  { ticketId: 'pt27_pass_3', soldOut: false, tiers: [palier('pass_r1', 'Community Release', 3900, { soldOut: true, remaining: 0 }), palier('pass_r2', 'Early Bird', 4900, { active: true, remaining: 78 })] },
-  { ticketId: 'pt27_pass_5', soldOut: false, tiers: [palier('pass_r1', 'Community Release', 5900, { active: true, lowInventory: true, remaining: 4 })] },
-  { ticketId: 'pt27_pass_all', soldOut: false, tiers: [palier('pass_r1', 'Community Release', 14900, { active: true, remaining: 97 })] },
+  { ticketId: 'pt27_pass_3', soldOut: false, tiers: [palier('pass_r1', 'Community Release', 3900, { soldOut: true, reste: 5 }), palier('pass_r2', 'Early Bird', 4900, { active: true, reste: 80 })] },
+  { ticketId: 'pt27_pass_5', soldOut: false, tiers: [palier('pass_r1', 'Community Release', 5900, { active: true, lowInventory: true, reste: 5 })] },
+  { ticketId: 'pt27_pass_all', soldOut: false, tiers: [palier('pass_r1', 'Community Release', 14900, { active: true, reste: 95 })] },
   ...['welcome_party', 'red_flag_party', 'closing_night', 'sunday_funday'].map(s => ({ ticketId: 'pt27_' + s, soldOut: false, tiers: [palier('tier_1', 'Community Release', 2500, { active: true })] })),
 ].map(v => ({ ...v, activeTier: v.tiers.find(t => t.active) || null })) };
 
@@ -41,7 +41,7 @@ test('texte d’urgence : plus de « Passes go on sale », deux lignes au plus',
 test('release en cours : part restante en %, ou « a few tickets left », jamais de quantités', async () => {
   const p = await page();
   const t = id => p.locator(`[data-pass="${id}"] .pk-rel`).textContent();
-  assert.match(await t('pt27_pass_3'), /^80% left at this price$/i, '78 % arrondi à 80 %');
+  assert.match(await t('pt27_pass_3'), /^80% left at this price$/i, '78 % arrondi à 80 % par le serveur');
   assert.match(await t('pt27_pass_5'), /few tickets left at this price/i);
   assert.equal((await t('pt27_pass_all')).trim(), '', '97 % restants : rien à dire');
   const txt = await p.locator('#passes').textContent();

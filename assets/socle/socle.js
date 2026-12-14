@@ -24,6 +24,8 @@
  /* titres ajoutés plus tard par les scripts des pages (listes, onglets) */
  if ('MutationObserver' in window) new MutationObserver(l => l.forEach(m => m.addedNodes.forEach(n => { if (n.nodeType === 1) { if (n.matches(UNE_LIGNE) && ro) ro.observe(n); suivre(n); } }))).observe(d.body, { childList: true, subtree: true });
 
+ /* code ambassadeur d'un lien partagé (?ref=CODE) : gardé 30 jours, repris au paiement et dans les liens partagés */
+ try { const r = new URLSearchParams(location.search).get('ref'); if (r && /^[A-Za-z0-9_-]{2,30}$/.test(r)) localStorage.setItem('makena_ref', JSON.stringify({ code: r.toUpperCase(), t: Date.now() })); } catch (e) { /* stockage indisponible */ }
  d.addEventListener('click', e => { const a = e.target.closest('[data-mk-ev]'); if (a) track(a.dataset.mkEv, a.dataset.s ? { s: a.dataset.s } : undefined); });
 
  /* en-tête : fond après 30 px, caché en descendant après 300 px, revient en remontant */

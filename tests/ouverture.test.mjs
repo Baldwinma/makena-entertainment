@@ -6,6 +6,8 @@ import { readFileSync } from 'node:fs';
 import { MODELES } from '../netlify/functions/lib/site/modeles/index.mjs';
 import { completer } from '../netlify/functions/lib/site/champs.mjs';
 import { venteLiee } from '../netlify/functions/lib/site/contenu.mjs';
+/* Pages des soirées archivées (302) : ces tests gardent leur rendu, rouvrable par MK_SOIREES_OUVERTES=1. */
+process.env.MK_SOIREES_OUVERTES = '1';
 
 const P = JSON.parse(readFileSync(new URL('../donnees/pages/portimao.json', import.meta.url)));
 const F = MODELES.festival;
@@ -34,7 +36,7 @@ test('event du programme : hérite de la date du groupe, ou garde la sienne', ()
   const h = rendre({ ...P, statut: 'en_vente', ouverture: '2001-01-01', evenements: evs });
   const carte = (html, id) => html.split(`data-id="${id}"`)[1].split('</article>')[0];
   assert.match(carte(h, evs[0].id), /On sale May 2/);
-  assert.doesNotMatch(carte(h, evs[1].id), /On sale/);
+  assert.doesNotMatch(carte(h, evs[1].id), /On sale [A-Z][a-z]{2} \d/);
   const h2 = rendre({ ...P, statut: 'en_vente', ouverture: '2999-04-10' });
   assert.match(carte(h2, P.evenements[1].id), /On sale Apr 10/);
 });

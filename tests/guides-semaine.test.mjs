@@ -15,7 +15,7 @@ const ouvrir = async (chemin, w = 375) => {
   return { p, ctx };
 };
 const lire = p => p.evaluate(() => {
-  const s = id => [...document.querySelectorAll(`#${id} .fs-ev`)].map(c => ({ type: c.dataset.type, nom: c.querySelector('h4').textContent.trim(), cmd: !!c.querySelector('.fs-cmd'), bientot: !!c.querySelector('.fs-bientot'), lien: c.querySelector('h4 a')?.getAttribute('href') || '' }));
+  const s = id => [...document.querySelectorAll(`#${id} .fs-ev`)].map(c => ({ type: c.dataset.type, nom: c.querySelector('h4').textContent.trim(), cmd: !!c.querySelector('.fs-dr .fs-add'), bientot: !!c.querySelector('.fs-bientot'), lien: c.querySelector('a[href^="/events/"]')?.getAttribute('href') || '', id: c.querySelector('.fs-dr')?.dataset.ticketId || '' }));
   return { avenir: s('a-venir'), passe: s('l-an-dernier'), voirPasse: document.querySelector('#l-an-dernier a[href*="#recap"]')?.getAttribute('href') || '', mots: document.querySelector('main').innerText.split(/\s+/).length };
 });
 
@@ -30,11 +30,11 @@ for (const [chemin, type, n] of CAS) test(`${chemin} : soirées ${type} de 2027 
   assert.equal(r.avenir.length, n, 'toutes les soirées du type');
   assert.ok(r.avenir.every(c => c.type === type), 'filtrées par type');
   assert.ok(r.avenir.every(c => c.cmd || c.bientot), 'billetterie sur chaque soirée');
-  assert.ok(r.avenir.every(c => c.lien.startsWith('/events/')), 'lien vers la soirée');
-  assert.equal(new Set(r.avenir.map(c => c.nom + c.lien)).size, r.avenir.length, 'aucun doublon');
+  assert.ok(r.avenir.every(c => c.lien === ''), 'pages des soirées archivées : plus de lien vers elles');
+  assert.equal(new Set(r.avenir.map(c => c.nom + c.id)).size, r.avenir.length, 'aucun doublon');
   assert.ok(r.passe.length >= 1 && r.passe.length <= 4, `l'an dernier : ${r.passe.length}`);
   assert.ok(r.passe.every(c => c.type === type && !c.cmd));
-  assert.equal(r.voirPasse, '/afronation#recap');
+  assert.equal(r.voirPasse, '', 'plus de lien vers le bloc retiré de la page destination');
   assert.ok(r.mots > 350, `texte assez riche (${r.mots} mots)`);
   assert.deepEqual(p.errs, []);
   await ctx.close();
@@ -49,12 +49,14 @@ test('bateau : aucune croisière au programme 2027, la page montre la semaine en
   await ctx.close();
 });
 
-test('Get tickets d\'un guide ouvre la page de la soirée', async () => {
+test('Add to cart d\'un guide met la soirée dans le panier, sans quitter la page, et montre la barre', async () => {
   const { p, ctx } = await ouvrir('/pool-parties-portimao', 1280);
-  const bt = p.locator('#a-venir .fs-cmd').first();
-  const cible = await bt.getAttribute('href');
-  assert.match(cible, /^\/events\//);
-  await Promise.all([p.waitForURL(u => new URL(u).pathname === cible), bt.click()]);
+  const dr = p.locator('#a-venir .fs-dr').first();
+  const id = await dr.getAttribute('data-ticket-id');
+  await dr.locator('.fs-add').click();
+  await p.waitForFunction(i => JSON.parse(localStorage.getItem('makena_cart') || '[]').some(l => l.ticketId === i), id);
+  assert.equal(new URL(p.url()).pathname, '/pool-parties-portimao');
+  await p.locator('.fs-cb').waitFor();
   assert.deepEqual(p.errs, []);
   await ctx.close();
 });

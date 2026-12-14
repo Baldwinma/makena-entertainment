@@ -41,24 +41,6 @@ test('après la date : preuve sociale (FOMO) réglable dans l’admin, absente s
   assert.ok(r.fs >= 12);
 });
 
-test('« Last time » : quelques soirées seulement, puis « See all »', async () => {
-  for (const w of [375, 1280]) {
-    const p = await page('/afronation', { w });
-    const vis = () => p.$$eval('#recap .fs-ev', l => l.filter(e => e.getClientRects().length).length);
-    assert.ok(await vis() >= 2 && await vis() <= 4, `${w} : ${await vis()} soirées visibles`);
-    const bt = p.locator('#recap .fs-tout');
-    assert.match(await bt.textContent(), /See all 14/);
-    assert.equal(await bt.getAttribute('aria-expanded'), 'false');
-    assert.ok((await bt.boundingBox()).height >= 44);
-    await bt.click(); await p.waitForTimeout(700);
-    assert.equal(await vis(), 14);
-    assert.equal(await bt.getAttribute('aria-expanded'), 'true');
-    assert.deepEqual(p.errs, []);
-  }
-  const q = await page('/afronation', { javaScriptEnabled: false });
-  assert.equal(await q.$$eval('#recap .fs-ev', l => l.filter(e => e.getClientRects().length).length), 14, 'sans JS : tout est lisible');
-});
-
 test('The vibe : les photos défilent seules, sans contour multicolore', async () => {
   for (const w of [375, 1280]) {
     const p = await page('/afronation', { w });
@@ -75,18 +57,6 @@ test('The vibe : les photos défilent seules, sans contour multicolore', async (
   const q = await page('/afronation', { reducedMotion: 'reduce' });
   await q.locator('#gal').scrollIntoViewIfNeeded(); await q.waitForTimeout(4600);
   assert.equal(await q.$eval('#gal .fs-strip', x => x.scrollLeft), 0, 'mouvement réduit : pas de défilement');
-});
-
-test('Good to know en cartes, Plan your week clairement cliquable', async () => {
-  for (const w of [375, 1280]) {
-    const p = await page('/afronation', { w });
-    const gi = await p.$$eval('#know .fs-gi', l => l.map(x => getComputedStyle(x).backgroundColor));
-    assert.ok(gi.length && gi.every(c => c !== 'rgba(0, 0, 0, 0)'), 'chaque info est une carte');
-    const gd = await p.$$eval('#guides a.fs-gd', l => l.map(a => ({ fl: !!a.querySelector('.fs-go'), lu: (a.querySelector('.fs-go')?.textContent || '').trim(), h: a.getBoundingClientRect().height })));
-    assert.ok(gd.length);
-    for (const g of gd) { assert.ok(g.fl, 'flèche/indication de lien'); assert.match(g.lu, /Read|→/); assert.ok(g.h >= 64); }
-    assert.deepEqual(p.errs, []);
-  }
 });
 
 test('The vibe sur PC : la bande se fait glisser à la souris', async () => {

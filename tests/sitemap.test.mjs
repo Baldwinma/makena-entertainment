@@ -13,8 +13,9 @@ test('sitemap : pages publiées du dépôt, adresses absolues, XML valide', asyn
   const xml = await r.text();
   assert.match(xml, /^<\?xml version="1.0" encoding="UTF-8"\?>\n<urlset xmlns="http:\/\/www.sitemaps.org\/schemas\/sitemap\/0.9">/);
   const l = locs(xml);
-  for (const u of ['https://makenaevents.com/', 'https://makenaevents.com/afronation', 'https://makenaevents.com/events/dc-welcome-party', 'https://makenaevents.com/punta-cana', 'https://makenaevents.com/refunds']) assert.ok(l.includes(u), u);
+  for (const u of ['https://makenaevents.com/', 'https://makenaevents.com/afronation', 'https://makenaevents.com/punta-cana', 'https://makenaevents.com/refunds']) assert.ok(l.includes(u), u);
   for (const u of ['/404', '/ticket', '/checkout-success']) assert.ok(!l.includes('https://makenaevents.com' + u), 'technique exclue : ' + u);
+  assert.ok(!l.some(u => u.includes('/events/')), 'pages des soirées archivées : hors du plan');
   assert.equal(new Set(l).size, l.length, 'sans doublon');
 });
 
@@ -37,7 +38,7 @@ test('sitemap : une page créée dans l’admin apparaît une fois publiée, pas
 test('sitemap : base en panne → plan du dépôt, jamais d’erreur ; mis en cache et purgé avec le site', async () => {
   const r = await appel(async () => { throw new Error('panne'); });
   assert.equal(r.status, 200);
-  assert.ok(locs(await r.text()).length > 20);
+  assert.ok(locs(await r.text()).length > 10);
   assert.match(r.headers.get('netlify-cache-tag'), /\bsite\b/);
   assert.equal(config.path, '/sitemap.xml');
 });

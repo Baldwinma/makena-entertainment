@@ -34,15 +34,14 @@ test('accueil, section rose : le compte à rebours affiche les secondes, qui dé
   await ctx.close();
 });
 
-for (const chemin of ['/afronation', '/pool-parties-portimao']) test(`${chemin} : Get tickets ouvre la page de la soirée, panier intact`, async () => {
+for (const chemin of ['/afronation', '/pool-parties-portimao']) test(`${chemin} : Add to cart reste sur la page et n'ajoute que cette soirée`, async () => {
   const { p, ctx } = await ouvrir(chemin, 1280);
-  const r = await p.evaluate(() => [...document.querySelectorAll('.fs-ev')].filter(c => c.querySelector('.fs-cmd')).map(c => ({
-    tag: c.querySelector('.fs-cmd').tagName, href: c.querySelector('.fs-cmd').getAttribute('href'), page: c.querySelector('h4 a')?.getAttribute('href') || null })));
-  assert.ok(r.length > 0, 'boutons présents');
-  for (const x of r.filter(x => x.page)) { assert.equal(x.tag, 'A'); assert.equal(x.href, x.page); }
-  const bt = p.locator('.fs-ev a.fs-cmd').first();
-  const cible = await bt.getAttribute('href');
-  await Promise.all([p.waitForURL(u => new URL(u).pathname === cible), bt.click()]);
-  assert.equal(await p.evaluate(() => JSON.parse(localStorage.getItem('makena_cart') || '[]').length), 0, 'rien au panier');
+  const dr = p.locator('.fs-ev .fs-dr').first();
+  const id = await dr.getAttribute('data-ticket-id');
+  assert.ok(id, 'tiroir présent');
+  await dr.locator('.fs-add').click();
+  await p.waitForFunction(() => JSON.parse(localStorage.getItem('makena_cart') || '[]').length === 1);
+  assert.deepEqual(await p.evaluate(() => JSON.parse(localStorage.getItem('makena_cart')).map(l => [l.ticketId, l.quantity])), [[id, 1]]);
+  assert.equal(new URL(p.url()).pathname, chemin);
   await ctx.close();
 });

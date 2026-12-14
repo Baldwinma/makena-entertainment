@@ -2,6 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { rendu } from './aide.mjs';
+process.env.MK_SOIREES_OUVERTES = '1'; /* page d'une soirée archivée : rendue pour vérifier ses textes */
 
 const groupes = html => new Set(Object.keys(JSON.parse(html.match(/<script type="application\/json" id="mk-textes">([\s\S]*?)<\/script>/)[1])).map(k => k.split('.')[0]));
 

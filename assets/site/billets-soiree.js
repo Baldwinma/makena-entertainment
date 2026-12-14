@@ -144,7 +144,7 @@
       li.querySelector('small').textContent = k === j ? T('r_vente', 'On sale') : k < j ? T('r_fini', 'Sold out') : k === lis.length - 1 ? T('r_der', 'Last') : T('r_suite', 'Next');
     });
     /* % vendu de la release en cours, arrondi, seulement à partir de 80 % */
-    const vendu = a.capacity > 0 && a.remaining != null ? Math.round((1 - a.remaining / a.capacity) * 100) : 0;
+    const vendu = a.reste != null ? 100 - a.reste : 0; /* part restante arrondie à 5 % par le serveur */
     const suivante = lis[j + 1] ? lis[j + 1].querySelector('span').textContent : '';
     if (vendu >= VU || a.lowInventory) {
       lv.querySelector('u').style.setProperty('--w', Math.min(vendu, 99) + '%');

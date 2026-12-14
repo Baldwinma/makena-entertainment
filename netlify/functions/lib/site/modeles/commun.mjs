@@ -33,17 +33,17 @@ export const schema = [
   { cle: 'liste', type: 'groupe', requis: true, libelle: L('Bloc 10% OFF : liste d\'invités (pied de page)', '10% OFF block: guest list (footer)'), champs: [
     { cle: 'actif', type: 'booleen', defaut: true, libelle: L('Afficher le bloc 10% OFF', 'Show the 10% OFF block') },
     T('titre', 'Début du titre', 'Title start', { requis: true }), T('accent', 'Mot en couleur', 'Coloured words'), T('fin', 'Fin du titre', 'Title end'), T('bouton', 'Bouton', 'Button', { requis: true })] },
-  { cle: 'lieux', type: 'liste', unique: 'id', libelle: L('Répertoire : lieux', 'Directory: venues'),
+  { cle: 'lieux', type: 'liste', unique: 'id', masquable: false, libelle: L('Répertoire : lieux', 'Directory: venues'),
     aide: L('Saisis une fois, choisis ensuite dans chaque event (champ « Lieu (répertoire) »). Modifier un lieu ici le met à jour partout.', 'Entered once, then picked in every event (“Venue (directory)” field). Editing a venue here updates it everywhere.'), champs: [
     T('id', 'Identifiant (minuscules, chiffres, tirets)', 'Id (lowercase, digits, dashes)', { requis: true, max: 60, motif: '^[a-z0-9][a-z0-9-]*$' }),
     T('nom', 'Nom', 'Name', { requis: true, max: 80 }), T('adresse', 'Adresse', 'Address', { max: 160 }), T('ville', 'Ville', 'City', { max: 60 }),
     LIEN('carte', 'Lien vers la carte (facultatif)', 'Map link (optional)')] },
-  { cle: 'artistes', type: 'liste', unique: 'id', libelle: L('Répertoire : artistes (line-up)', 'Directory: artists (line-up)'),
+  { cle: 'artistes', type: 'liste', unique: 'id', masquable: false, libelle: L('Répertoire : artistes (line-up)', 'Directory: artists (line-up)'),
     aide: L('DJ, MC, hôtes… choisis ensuite dans le line-up de chaque event.', 'DJs, MCs, hosts… then picked in each event’s line-up.'), champs: [
     T('id', 'Identifiant (minuscules, chiffres, tirets)', 'Id (lowercase, digits, dashes)', { requis: true, max: 60, motif: '^[a-z0-9][a-z0-9-]*$' }),
     T('nom', 'Nom', 'Name', { requis: true, max: 60 }), T('role', 'Rôle (DJ, Host…)', 'Role (DJ, Host…)', { max: 40 }),
     LIEN('instagram', 'Instagram (facultatif)', 'Instagram (optional)'), { cle: 'photo', type: 'image', libelle: L('Photo (facultatif)', 'Photo (optional)') }] },
-  { cle: 'mediatheque', type: 'liste', libelle: L('Médiathèque (photos et vidéos réutilisables)', 'Media library (reusable photos and videos)'),
+  { cle: 'mediatheque', type: 'liste', masquable: false, libelle: L('Médiathèque (photos et vidéos réutilisables)', 'Media library (reusable photos and videos)'),
     aide: L('Chaque photo ou vidéo est envoyée et décrite une fois ici, avec des étiquettes (portimao, punta-cana…). Une galerie qui porte la même étiquette (accueil, festival, trip) l’affiche automatiquement.', 'Each photo or video is uploaded and described once here, with tags (portimao, punta-cana…). Any gallery with the same tag (home, festival, trip) shows it automatically.'), champs: [
     { cle: 'photo', type: 'image', libelle: L('Photo', 'Photo'), requis: true }, T('alt', 'Description de la photo', 'Photo description', { requis: true, max: 140 }),
     { cle: 'video', type: 'video', libelle: L('Vidéo courte et muette (facultative, remplace la photo)', 'Short muted video (optional, replaces the photo)') },

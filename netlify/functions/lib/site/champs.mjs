@@ -7,6 +7,22 @@ const MAX_TEXTE = { texte: 300, texte_long: 5000 };
 
 const vide = v => v === undefined || v === null || v === '';
 
+/** Liste dont chaque élément peut être masqué dans l'admin : les « grands » éléments (2 champs ou plus),
+ *  sauf les répertoires de données (masquable: false), qui servent ailleurs sans s'afficher eux-mêmes. */
+export const masquable = c => c.type === 'liste' && c.masquable !== false && c.champs.length >= 2;
+
+/** Copie du contenu sans les éléments masqués (toutes profondeurs) : ce que le site affiche. */
+export function sansMasques(schema, contenu) {
+  if (!contenu || typeof contenu !== 'object' || Array.isArray(contenu)) return contenu;
+  const r = { ...contenu };
+  for (const c of schema) {
+    const v = contenu[c.cle];
+    if (c.type === 'groupe' && v && typeof v === 'object') r[c.cle] = sansMasques(c.champs, v);
+    else if (c.type === 'liste' && Array.isArray(v)) r[c.cle] = v.filter(x => !(masquable(c) && x && x.masque === true)).map(x => sansMasques(c.champs, x));
+  }
+  return r;
+}
+
 export function dateOk(v) {
   if (typeof v !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(v)) return false;
   const d = new Date(v + 'T00:00:00Z');
@@ -60,6 +76,7 @@ function verifier(c, v, chemin, err) {
         const ici = `${chemin}[${i}]`;
         if (typeof item !== 'object' || item === null || Array.isArray(item)) return err.push({ champ: ici, code: 'type', message: MSG.type });
         for (const s of c.champs) verifier(s, item[s.cle], ici + '.' + s.cle, err);
+        if (item.masque !== undefined && typeof item.masque !== 'boolean') err.push({ champ: ici + '.masque', code: 'type', message: MSG.type });
         if (c.unique && !vide(item[c.unique])) {
           if (vus.has(item[c.unique])) err.push({ champ: ici + '.' + c.unique, code: 'double', message: MSG.double });
           vus.add(item[c.unique]);

@@ -1,7 +1,7 @@
 // Trouve la page d'un chemin et son contenu : brouillon (aperçu) → publié (app_settings) → défaut du dépôt.
 import { INDEX, DEFAUTS } from './defauts.gen.mjs';
 import { MODELES } from './modeles/index.mjs';
-import { completer } from './champs.mjs';
+import { completer, sansMasques } from './champs.mjs';
 import { periodeCourte } from './format.mjs';
 import { imageSure } from './echappe.mjs';
 import catalogue from '../ticket-catalog.js';
@@ -46,11 +46,8 @@ export async function chargerPage({ chemin, id, langue = 'en', apercu = false, l
   }
   contenu = contenu || DEFAUTS[page.id];
   if (!contenu || typeof contenu !== 'object') return null;
-  const complet = completer(MODELES[page.modele].schema, contenu);
-  if (page.modele === 'accueil') {
-    const visibles = { ...complet, evenements: (complet.evenements || []).filter(v => !v.masque) }; /* masqué dans l'admin : absent du site */
-    return { page, contenu: await chiffresAuto(await datesLiees(visibles, index, lireReglage), index, lireReglage) };
-  }
+  const complet = sansMasques(MODELES[page.modele].schema, completer(MODELES[page.modele].schema, contenu)); /* masqué dans l'admin : absent du site */
+  if (page.modele === 'accueil') return { page, contenu: await chiffresAuto(await datesLiees(complet, index, lireReglage), index, lireReglage) };
   if (page.modele === 'guide') return { page, contenu: await festivalLie(complet, lireReglage) };
   return { page, contenu: complet };
 }
@@ -145,7 +142,7 @@ export async function chargerCommun(lireReglage, langue = 'en', { maintenant, ap
     c = c || await lireJson(lireReglage, cle.page(l, 'commun'));
     if (c) break;
   }
-  const commun = completer(MODELES.commun.schema, c && typeof c === 'object' ? c : DEFAUTS.commun);
+  const commun = sansMasques(MODELES.commun.schema, completer(MODELES.commun.schema, c && typeof c === 'object' ? c : DEFAUTS.commun));
   if (!commun.menu.some(m => m.auto || m.voyages_auto)) return commun;
   const [dest, voy] = await Promise.all([
     commun.menu.some(m => m.auto) ? chargerDestinations(lireReglage, { maintenant }) : [],

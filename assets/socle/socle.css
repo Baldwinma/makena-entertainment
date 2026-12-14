@@ -13,9 +13,9 @@ html.mk{--mk-mbg:#10B5B0;--mk-mfg:#1A1410;--mk-macc:#1A1410;--mk-mn1:#1A1410;--m
    --noir et --creme ne changent jamais (texte sur photo ou sur aplat de couleur vive). */
 html.mk{--c1:var(--org);--c2:var(--pink);--c1s:#A83208;--noir:#1A1410;--creme:#F4EDE2;--sunt:#A83208;--inv:#1A1410;--inv-t:#F4EDE2;--champ:#fff;--bord:rgba(26,20,16,.2)}
 html.mk[data-theme=light]{color-scheme:light}
-html.mk[data-theme=dark]{--sand:#14100E;--sand2:#1D1815;--paper:#2A221E;--ink:#F3EBDD;--mut:#B6A798;--line:rgba(243,235,221,.16);--c1:var(--teal);--c1s:var(--teal);--org:#FF7A3D;--pink:#FF4FA3;--sun:#FF8F5E;--teal:#33C3D6;--tide:#33C3D6;--sunt:#FF8F5E;--inv:#2A221E;--inv-t:#F3EBDD;--champ:#1D1815;--bord:rgba(243,235,221,.28);
+html.mk[data-theme=dark]{--sand:#000;--sand2:#1D1815;--paper:#2A221E;--ink:#F3EBDD;--mut:#B6A798;--line:rgba(243,235,221,.16);--c1:var(--teal);--c1s:var(--teal);--org:#FF7A3D;--pink:#FF4FA3;--sun:#FF8F5E;--teal:#33C3D6;--tide:#33C3D6;--sunt:#FF8F5E;--inv:#2A221E;--inv-t:#F3EBDD;--champ:#1D1815;--bord:rgba(243,235,221,.28);
  --mk-mbg:#10B5B0;--mk-mfg:#1A1410;--mk-macc:#1A1410;--mk-mn1:#1A1410;--mk-mn2:#1A1410;--mk-mn3:#1A1410;--mk-mn4:#1A1410;--mk-mgo:#FF2E93;--mk-mfill:#FF8A1F;color-scheme:dark}
-@media(prefers-color-scheme:dark){html.mk:not([data-theme=light]){--sand:#14100E;--sand2:#1D1815;--paper:#2A221E;--ink:#F3EBDD;--mut:#B6A798;--line:rgba(243,235,221,.16);--c1:var(--teal);--c1s:var(--teal);--org:#FF7A3D;--pink:#FF4FA3;--sun:#FF8F5E;--teal:#33C3D6;--tide:#33C3D6;--sunt:#FF8F5E;--inv:#2A221E;--inv-t:#F3EBDD;--champ:#1D1815;--bord:rgba(243,235,221,.28);
+@media(prefers-color-scheme:dark){html.mk:not([data-theme=light]){--sand:#000;--sand2:#1D1815;--paper:#2A221E;--ink:#F3EBDD;--mut:#B6A798;--line:rgba(243,235,221,.16);--c1:var(--teal);--c1s:var(--teal);--org:#FF7A3D;--pink:#FF4FA3;--sun:#FF8F5E;--teal:#33C3D6;--tide:#33C3D6;--sunt:#FF8F5E;--inv:#2A221E;--inv-t:#F3EBDD;--champ:#1D1815;--bord:rgba(243,235,221,.28);
  --mk-mbg:#10B5B0;--mk-mfg:#1A1410;--mk-macc:#1A1410;--mk-mn1:#1A1410;--mk-mn2:#1A1410;--mk-mn3:#1A1410;--mk-mn4:#1A1410;--mk-mgo:#FF2E93;--mk-mfill:#FF8A1F;color-scheme:dark}}
 
 /* ---------- base ---------- */

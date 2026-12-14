@@ -32,9 +32,17 @@ export async function afficherComptes(main, { api, annoncer, signaler, moi }) {
 
   const choixRole = (id, valeur, attrs = {}) => el('select', { id, ...attrs }, ...ROLES.map(r => el('option', { value: r, selected: r === valeur, texte: t('role_' + r) })));
 
+  /** Initiales d'un identifiant : « ama.k » → AK, « lea » → LE. */
+  const initiales = nom => { const m = nom.split(/[._-]+/).filter(Boolean); return (m.length > 1 ? m[0][0] + m[1][0] : nom.slice(0, 2)).toUpperCase(); };
+  const statut = actif => el('span', { class: 'ad-co-statut' + (actif ? '' : ' ad-co-statut--off'), 'data-co-statut': true, texte: actif ? t('co_actif') : t('co_inactif') });
+  const tete = (c, sous, role) => el('div', { class: 'ad-co-tete' },
+    el('span', { class: 'ad-co-init ad-co-init--' + role, 'data-co-init': true, 'aria-hidden': 'true', texte: initiales(c.nom) }),
+    el('div', { class: 'ad-co-qui' }, el('span', { class: 'ad-co-nom', texte: c.nom }), el('span', { class: 'ad-ligne-sous ad-ligne-sous--toujours', texte: sous })));
+
   function ligne(c) {
-    const nom = el('th', { scope: 'row' }, el('span', { texte: c.nom }), el('span', { class: 'ad-ligne-sous ad-ligne-sous--toujours', texte: c.env ? t('co_env') : (c.nom === moi ? t('co_vous') : t('co_cree', { p: c.par || '—' })) }));
-    if (c.env) return el('tr', { 'data-compte': c.nom }, nom, el('td', { 'data-libelle': t('co_col_role'), texte: t('role_proprietaire') }), el('td', { 'data-libelle': t('co_col_statut'), texte: t('co_actif') }), el('td', { class: 'ad-meta', texte: t('co_env_aide') }));
+    if (c.env) return el('li', { class: 'ad-co-carte', 'data-compte': c.nom },
+      el('div', { class: 'ad-co-haut' }, tete(c, t('co_env'), 'proprietaire'), statut(true)),
+      el('div', { class: 'ad-co-bas' }, el('span', { class: 'ad-co-role-fixe', texte: t('role_proprietaire') }), el('span', { class: 'ad-meta', texte: t('co_env_aide') })));
     const id = 'co-' + c.nom.replace(/[^a-z0-9]/gi, '-');
     const err = el('p', { class: 'ad-err', id: id + '-err', role: 'alert' });
     const role = choixRole(id + '-role', c.role, { 'aria-describedby': id + '-err', disabled: c.nom === moi });
@@ -55,15 +63,16 @@ export async function afficherComptes(main, { api, annoncer, signaler, moi }) {
         envoyer({ action: 'compte-supprimer', nom: c.nom }, err, ev.currentTarget, t('co_ok_supprime', { n: c.nom }));
       } }),
     ];
-    return el('tr', { 'data-compte': c.nom, class: c.actif ? null : 'ad-inactif' }, nom,
-      el('td', {}, el('label', { class: 'ad-cache', for: id + '-role', texte: t('co_role_de', { n: c.nom }) }), role),
-      el('td', { 'data-libelle': t('co_col_statut'), texte: c.actif ? t('co_actif') : t('co_inactif') }),
-      el('td', {}, el('div', { class: 'ad-actions' }, ...actions), zoneMdp, err));
+    const sous = c.nom === moi ? t('co_vous') : t('co_cree', { p: c.par || '—' });
+    return el('li', { class: 'ad-co-carte' + (c.actif ? '' : ' ad-inactif'), 'data-compte': c.nom },
+      el('div', { class: 'ad-co-haut' }, tete(c, sous, c.role), statut(c.actif)),
+      el('div', { class: 'ad-co-bas' },
+        el('div', { class: 'ad-co-role' }, el('label', { class: 'ad-cache', for: id + '-role', texte: t('co_role_de', { n: c.nom }) }), role),
+        el('div', { class: 'ad-actions' }, ...actions)),
+      zoneMdp, err);
   }
 
-  const tableau = el('div', { class: 'ad-cadre' }, el('table', { class: 'ad-table ad-table--donnees ad-table--empile' },
-    el('thead', {}, el('tr', {}, ...['co_col_nom', 'co_col_role', 'co_col_statut', 'co_col_actions'].map(k => el('th', { scope: 'col', texte: t(k) })))),
-    el('tbody', {}, ...d.comptes.map(ligne))));
+  const tableau = el('ul', { class: 'ad-co-liste', 'aria-label': t('co_titre') }, ...d.comptes.map(ligne));
 
   /* Ajouter un compte */
   const errAjout = el('p', { class: 'ad-err', id: 'co-ajout-err', role: 'alert' });
@@ -83,6 +92,10 @@ export async function afficherComptes(main, { api, annoncer, signaler, moi }) {
     envoyer({ action: 'compte', nouveau: true, nom, role: form.role.value, mdp: form.mdp.value }, errAjout, form.querySelector('[type=submit]'), t('co_ok_cree', { n: nom }));
   });
 
-  const roles = el('dl', { class: 'ad-roles' }, ...ROLES.flatMap(r => [el('dt', { texte: t('role_' + r) }), el('dd', { texte: t('role_' + r + '_aide') })]));
-  remplir(main, el('h1', { texte: t('co_titre') }), el('p', { class: 'ad-sous', texte: t('co_intro') }), roles, tableau, form);
+  const roles = el('ul', { class: 'ad-co-roles' }, ...ROLES.map(r => el('li', { class: 'ad-co-role-carte', 'data-co-role-carte': r },
+    el('span', { class: 'ad-co-pastille ad-co-init--' + r, 'aria-hidden': 'true' }),
+    el('div', {}, el('strong', { texte: t('role_' + r) }), el('p', { class: 'ad-aide', texte: t('role_' + r + '_aide') })))));
+  main.className = 'ad-main ad-main--comptes';
+  remplir(main, el('h1', { texte: t('co_titre') }), el('p', { class: 'ad-sous', texte: t('co_intro') }),
+    el('div', { class: 'ad-co' }, el('div', { class: 'ad-co-col' }, tableau, roles), form));
 }

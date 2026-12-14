@@ -19,22 +19,80 @@ etendre({
   rg_textes: ['Textes du site', 'Site texts'],
   rg_textes_aide: ['Boutons, titres de section, libellés et messages des formulaires de toutes les pages. Laissez un champ vide pour garder le texte d’origine (en titre du champ).', 'Buttons, section titles, labels and form messages of every page. Leave a field empty to keep the original text (the field title).'],
   rg_enregistrer: ['Enregistrer les réglages', 'Save settings'],
+  rg_sejours_court: ['Prix, acompte, chambres', 'Prices, deposit, rooms'],
+  rg_emails_court: ['Sujets et textes envoyés aux clients', 'Subjects and texts sent to customers'],
+  rg_ambassadeurs_court: ['Remise des codes et commissions', 'Code discount and commissions'],
+  rg_textes_court: ['Boutons, titres et messages des pages', 'Buttons, titles and page messages'],
+  rg_chercher: ['Chercher un réglage', 'Search a setting'],
+  rg_chercher_ph: ['Ex. bouton, sujet, prix…', 'E.g. button, subject, price…'],
+  rg_trouves: ['{n} réglages trouvés', '{n} settings found'],
+  rg_trouve_1: ['1 réglage trouvé', '1 setting found'],
+  rg_rien: ['Aucun réglage ne correspond. Essayez un autre mot.', 'No setting matches. Try another word.'],
+  rg_etat_ok: ['Tout est enregistré', 'Everything is saved'],
+  rg_etat_sale: ['Modifications non enregistrées', 'Unsaved changes'],
   rg_ok: ['Réglages enregistrés. Le site les utilise d’ici une minute.', 'Settings saved. The site uses them within a minute.'],
 });
 
 export const ONGLETS = ['sejours', 'emails', 'ambassadeurs', 'textes'];
 
+/* icônes au trait (24×24), une par réglage */
+const ICONES = {
+  sejours: 'M3 17h18M5 17l-1-4 5 1 4-7 2 1-2 7 5 1 2 2M7 21h10',
+  emails: 'M3 6h18v12H3zM3 6l9 7 9-7',
+  ambassadeurs: 'M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21a7 7 0 0 1 14 0M17 3l1 2 2 .3-1.5 1.5.4 2.2-1.9-1-1.9 1 .4-2.2L14 5.3l2-.3z',
+  textes: 'M4 6V4h16v2M12 4v16M9 20h6',
+};
+const SVG = 'http://www.w3.org/2000/svg';
+function icone(nom) {
+  const svg = document.createElementNS(SVG, 'svg');
+  for (const [k, v] of Object.entries({ viewBox: '0 0 24 24', width: 20, height: 20, fill: 'none', stroke: 'currentColor', 'stroke-width': 1.8, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', 'aria-hidden': 'true' })) svg.setAttribute(k, v);
+  const d = document.createElementNS(SVG, 'path'); d.setAttribute('d', ICONES[nom]); svg.append(d);
+  return svg;
+}
+const normal = x => String(x || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+
+/** Recherche dans le formulaire : garde les champs dont le libellé, l'aide ou la valeur contient le mot ;
+ *  ouvre les groupes repliés qui en contiennent, les referme quand la recherche est vidée. */
+function chercheur(form, { rien, compte }) {
+  const ouverts = new Set();
+  return q => {
+    const mot = normal(q.trim());
+    form.querySelectorAll('.ad-rg-hors').forEach(x => x.classList.remove('ad-rg-hors'));
+    for (const d of ouverts) d.open = false;
+    ouverts.clear();
+    if (!mot) { rien.hidden = true; compte.textContent = ''; return; }
+    let n = 0;
+    for (const c of form.querySelectorAll('.ad-champ')) {
+      const champ = c.querySelector('[data-chemin]');
+      const texte = normal(c.querySelector('label')?.textContent + ' ' + (c.querySelector('.ad-aide')?.textContent || '') + ' ' + (champ?.type === 'checkbox' ? '' : champ?.value || ''));
+      if (texte.includes(mot)) { n++; for (let d = c.closest('details'); d; d = d.parentElement?.closest('details')) if (!d.open) { d.open = true; ouverts.add(d); } }
+      else c.classList.add('ad-rg-hors');
+    }
+    /* groupes, éléments et blocs sans champ gardé : masqués */
+    for (const b of [...form.querySelectorAll('.ad-groupe, .ad-element, .ad-section')].reverse()) if (!b.querySelector('.ad-champ:not(.ad-rg-hors)')) b.classList.add('ad-rg-hors');
+    rien.hidden = n > 0;
+    compte.textContent = n ? (n === 1 ? t('rg_trouve_1') : t('rg_trouves', { n })) : '';
+  };
+}
+
 export async function afficherReglages(main, ctx, nom = 'sejours', { n = null, quand = '', le = null, restaurer = null } = {}) {
   const { api, annoncer, signaler, heure = x => x, actif = () => true } = ctx;
   let sale = false;
   let changements = 0; /* saisie faite pendant un envoi : reste « non enregistrée » */
-  const surChangement = v => { sale = v !== false; if (sale) changements++; ctx.surChangement(v); };
+  const etat = el('p', { class: 'ad-rg-etat', 'data-rg-etat': true, role: 'status', texte: t('rg_etat_ok') });
+  const surChangement = v => {
+    sale = v !== false; if (sale) changements++; ctx.surChangement(v);
+    etat.textContent = t(sale ? 'rg_etat_sale' : 'rg_etat_ok'); etat.classList.toggle('ad-rg-etat--sale', sale);
+  };
   if (!ONGLETS.includes(nom)) nom = 'sejours';
   main.className = 'ad-main ad-main--reglages';
-  const onglets = el('nav', { class: 'ad-onglets', 'aria-label': t('rg_onglets') },
-    ...ONGLETS.map(o => el('a', { href: '#/reglages/' + o, 'aria-current': o === nom ? 'page' : null, 'data-rg-onglet': o, texte: t('rg_' + o) })));
-  const entete = [el('h1', { texte: t('rg_titre') }), el('p', { class: 'ad-sous', texte: t('rg_intro') }), onglets];
-  remplir(main, ...entete, el('p', { class: 'ad-sous', texte: t('chargement') }));
+  const onglets = el('nav', { class: 'ad-rg-nav', 'aria-label': t('rg_onglets') },
+    ...ONGLETS.map(o => el('a', { href: '#/reglages/' + o, class: 'ad-rg-lien', 'aria-current': o === nom ? 'page' : null, 'data-rg-onglet': o },
+      el('span', { class: 'ad-rg-ico' }, icone(o)),
+      el('span', { class: 'ad-rg-txt' }, el('span', { class: 'ad-rg-nom', texte: t('rg_' + o) }), el('span', { class: 'ad-rg-resume', texte: t('rg_' + o + '_court') })))));
+  const entete = [el('h1', { texte: t('rg_titre') }), el('p', { class: 'ad-sous', texte: t('rg_intro') })];
+  const cadre = (...contenu) => el('div', { class: 'ad-rg' }, onglets, el('div', { class: 'ad-rg-panneau' }, ...contenu));
+  remplir(main, ...entete, cadre(el('p', { class: 'ad-sous', texte: t('chargement') })));
   let r;
   try { r = await api('?action=reglage&nom=' + nom + (n === null ? '' : '&n=' + n + '&le=' + encodeURIComponent(String(le)))); } catch (e) {
     if (!actif()) return;
@@ -65,10 +123,23 @@ export async function afficherReglages(main, ctx, nom = 'sejours', { n = null, q
       else signaler(e, () => afficherReglages(main, ctx, nom));
     } finally { bouton.disabled = false; }
   } });
+  const rien = el('p', { class: 'ad-rg-rien', 'data-rg-rien': true, hidden: true, texte: t('rg_rien') });
+  const compte = el('p', { class: 'ad-meta ad-rg-compte', 'data-rg-compte': true, 'aria-live': 'polite' });
+  const filtrer = chercheur(f.element, { rien, compte });
+  const recherche = el('div', { class: 'ad-rg-cherche' },
+    el('label', { for: 'rg-chercher', texte: t('rg_chercher') }),
+    el('input', { id: 'rg-chercher', type: 'search', 'data-rg-chercher': true, placeholder: t('rg_chercher_ph'), autocomplete: 'off', oninput: e => filtrer(e.target.value) }),
+    compte);
   remplir(main, ...entete,
-    el('section', { class: 'ad-section', 'data-rg': nom }, el('h2', { texte: t('rg_' + nom) }), el('p', { class: 'ad-aide', texte: t('rg_' + nom + '_aide') }), f.element),
-    el('div', { class: 'ad-barre' }, bouton),
-    el('div', { class: 'ad-plus' }, historique));
+    cadre(
+      el('section', { class: 'ad-section ad-rg-section', 'data-rg': nom },
+        el('div', { class: 'ad-rg-tete' }, el('span', { class: 'ad-rg-ico ad-rg-ico--grand' }, icone(nom)), el('div', {}, el('h2', { texte: t('rg_' + nom) }), el('p', { class: 'ad-aide', texte: t('rg_' + nom + '_aide') }))),
+        recherche, rien, f.element),
+      el('div', { class: 'ad-plus' }, historique)),
+    el('div', { class: 'ad-barre ad-rg-barre' }, etat, bouton));
+  /* mobile : la puce du réglage ouvert reste visible dans la bande */
+  const actuel = onglets.querySelector('[aria-current=page]');
+  if (actuel && onglets.scrollWidth > onglets.clientWidth) onglets.scrollLeft = actuel.offsetLeft - 16;
   if (n !== null) { surChangement(true); annoncer(t('hi_ok_rg', { d: quand }), { ton: 'ok' }); }
   if (restaurer) surChangement(true);
   if (reprise) annoncer(t('reprise_dispo'), { ton: 'erreur', action: { texte: t('reprise_restaurer'), faire: () => {

@@ -7,11 +7,13 @@ import { t, etendre } from './i18n.js';
 import { champEssai } from './essai.js';
 import { el, dollars, telechargerCsv, remplir } from './dom.js';
 import { tuiles, histogramme, classement } from './apercu.js';
+import { tableauVentes } from './ventes-tableau.js';
+import { afficherVoyages } from './voyages.js';
 
 etendre({
   ventes: ['Ventes', 'Sales'],
   ve_titre: ['Ventes', 'Sales'],
-  ve_intro: ['Toutes les ventes en un coup d’œil, puis le détail d’une soirée : commandes, remboursements et e-mail aux acheteurs.', 'All sales at a glance, then one event in detail: orders, refunds and an email to its buyers.'],
+  ve_intro: ['Toutes les ventes, soirées, pass et group trips, puis le détail d’une soirée et les réservations de voyages.', 'All sales, events, passes and group trips, then one event in detail and the trip bookings.'],
   ve_apercu: ['Vue d’ensemble', 'Overview'],
   ve_apercu_err: ['Vue d’ensemble indisponible pour le moment.', 'Overview unavailable right now.'],
   ve_t_encaisse: ['Encaissé', 'Collected'], ve_t_commandes: ['Commandes', 'Orders'], ve_t_billets: ['Billets vendus', 'Tickets sold'],
@@ -77,8 +79,9 @@ export async function afficherVentes(main, { fonction, annoncer, signaler }) {
   remplir(main, el('h1', { texte: t('ve_titre') }), el('p', { class: 'ad-sous', texte: t('chargement') }));
   const [rSoirees, rResume] = await Promise.allSettled([fonction('admin-event-content'), fonction('admin-sales-summary')]);
   main.removeAttribute('aria-busy');
-  if (rSoirees.status === 'rejected') return signaler(rSoirees.reason, () => afficherVentes(main, { fonction, annoncer, signaler }));
-  const soirees = rSoirees.value.events;
+  // Liste des soirées indisponible : on le signale, le reste de l'écran (ventes, voyages) s'affiche quand même
+  if (rSoirees.status === 'rejected') signaler(rSoirees.reason, () => afficherVentes(main, { fonction, annoncer, signaler }));
+  const soirees = rSoirees.status === 'fulfilled' ? rSoirees.value.events || [] : [];
   const choix = el('select', { id: 've-soiree' }, el('option', { value: '', texte: t('ve_choisir') }), ...soirees.map(s => el('option', { value: s.id, texte: [s.name, s.date].filter(Boolean).join(' · ') })));
   const zone = el('div', { 'data-ve-zone': true });
   const detail = el('section', { class: 'ad-ve-detail', id: 've-detail', 'aria-labelledby': 've-detail-t' },
@@ -91,8 +94,12 @@ export async function afficherVentes(main, { fonction, annoncer, signaler }) {
     detail.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
     choix.focus({ preventScroll: true });
   };
+  const voyages = el('section', { class: 'ad-ve-voyages', id: 've-voyages', 'data-ve-voyages': true });
+  const voirVoyages = () => voyages.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+  const vue = r => (r.tableau ? tableauVentes(r.tableau, { ouvrir, voirVoyages }) : apercu(r, ouvrir));
   remplir(main, el('h1', { texte: t('ve_titre') }), el('p', { class: 'ad-sous', texte: t('ve_intro') }),
-    rResume.status === 'fulfilled' ? apercu(rResume.value, ouvrir) : apercuErreur(), detail);
+    rResume.status === 'fulfilled' ? vue(rResume.value) : apercuErreur(), detail, voyages);
+  afficherVoyages(voyages, { fonction, annoncer, signaler }, { integre: true }).then(() => { if (location.hash.startsWith('#/voyages')) voirVoyages(); });
 
   function apercuErreur() {
     const bloc = el('section', { class: 'ad-ve-apercu', 'data-ve-apercu': true },
@@ -100,7 +107,7 @@ export async function afficherVentes(main, { fonction, annoncer, signaler }) {
       el('div', { class: 'ad-carte ad-ve-apercu-err' }, el('p', { class: 'ad-err', role: 'alert', texte: t('ve_apercu_err') }),
         el('button', { type: 'button', class: 'ad-bt ad-bt--petit', texte: t('recharger'), onclick: async () => {
           bloc.setAttribute('aria-busy', 'true');
-          try { bloc.replaceWith(apercu(await fonction('admin-sales-summary'), ouvrir)); } catch (e) { bloc.removeAttribute('aria-busy'); signaler(e); }
+          try { bloc.replaceWith(vue(await fonction('admin-sales-summary'))); } catch (e) { bloc.removeAttribute('aria-busy'); signaler(e); }
         } })));
     return bloc;
   }

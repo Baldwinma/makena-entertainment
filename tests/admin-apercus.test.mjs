@@ -76,29 +76,16 @@ const RESAS = [
   { id: 'b4', booking_ref: 'MK-AS-0001', trip_id: 'AS2027', room_type: 'shared', guest_count: 1, price_per_person: 100000, payment_status: 'paid', deposit_total: 30000, primary_first_name: 'Yaw', primary_email: 'yaw@x.com', created_at: VIEUX, guests: [] },
 ];
 
-test('Voyages : encaissé et à encaisser par séjour (barre), total en une ligne ; un séjour filtre la liste', async () => {
-  for (const largeur of LARGEURS) {
-    const p = await ouvrirAdmin(b, srv, { largeur, routes: {
-      '**/.netlify/functions/admin-trip-bookings': r => r.fulfill(json(200, { bookings: RESAS })),
-      '**/.netlify/functions/admin-send-reminder': r => r.fulfill(json(200, { bookings: [] })),
-      '**/.netlify/functions/admin-trip-blast': r => r.fulfill(json(200, { contacts: [] })),
-    } });
-    await p.goto(srv.url + '/admin#/voyages');
-    await p.waitForSelector('[data-apercu="voyages"] [data-sejour="PC2026"]');
-    assert.equal(await p.locator('[data-tuile]').count(), 0, 'pas de rangée de compteurs');
-    const total = await p.textContent('[data-apercu] [data-vo-total]');
-    assert.match(total, /\$3,800\.00/); assert.match(total, /\$3,200\.00/); assert.match(total, /1 non payée|1 unpaid/);
-    const pc = await p.textContent('[data-sejour="PC2026"]');
-    assert.match(pc, /\$3,500\.00/); assert.match(pc, /\$2,500\.00/); assert.match(pc, /6 pers|6 ppl/);
-    assert.match(await p.textContent('[data-sejour="AS2027"]'), /\$700\.00/);
-    const part = await p.$eval('[data-sejour="PC2026"] .ad-paie-barre i', i => parseFloat(i.style.width));
-    assert.ok(Math.abs(part - 58) <= 1, 'part encaissée : ' + part);
-    await verifierRendu(p, largeur, '[data-vo-liste]');
-    await p.click('[data-apercu] [data-sejour="AS2027"]');
-    assert.equal(await p.inputValue('#vo-sejour'), 'AS2027');
-    assert.equal(await p.locator('[data-resa]').count(), 1);
-    await p.context().close();
-  }
+test('Voyages dans Ventes : pas de second bloc « paiements par séjour » (Group trips est dans l’arbre des ventes)', async () => {
+  const p = await ouvrirAdmin(b, srv, { routes: {
+    '**/.netlify/functions/admin-trip-bookings': r => r.fulfill(json(200, { bookings: RESAS })),
+    '**/.netlify/functions/admin-send-reminder': r => r.fulfill(json(200, { bookings: [] })),
+    '**/.netlify/functions/admin-trip-blast': r => r.fulfill(json(200, { contacts: [] })),
+  } });
+  await p.goto(srv.url + '/admin#/voyages');
+  await p.waitForSelector('[data-ve-voyages] [data-vo-liste]');
+  assert.equal(await p.locator('[data-apercu="voyages"]').count(), 0);
+  await p.context().close();
 });
 
 const AMB = [

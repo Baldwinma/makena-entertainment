@@ -609,3 +609,39 @@ button.ad-classement-bt,button.ad-recentes-bt{cursor:pointer}
 .ad-centre-actions{display:flex;gap:8px;flex-wrap:wrap}
 .ad-centre-actions .ad-bt{min-height:44px}
 @media (max-width:520px){.ad-centre-apercus{grid-template-columns:1fr 1fr}.ad-centre-apercu:first-child{grid-column:1/-1}}
+/* Ventes : tableau de bord (filtres, blocs qui défilent, tableaux) */
+.ad-vt-filtres{padding:12px;background:var(--papier);border:1px solid var(--ligne);border-radius:16px;margin-bottom:16px}
+.ad-vt-filtres .ad-champ{flex:1 1 160px}
+.ad-vt-filtres .ad-champ:first-child{flex:1 1 160px}
+.ad-vt-filtres .ad-champ:has(#vt-q){flex:2 1 240px}
+.ad-vt-dates{display:contents}
+.ad-vt-dates[hidden]{display:none}
+.ad-vt-histo{margin:12px 0}
+.ad-vt-grille{margin-bottom:12px;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.ad-vt-bloc{padding:16px;margin:0 0 12px}
+.ad-vt-bloc h3{margin:0 0 8px;font-size:1rem}
+.ad-vt-bloc .ad-entete-section{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:8px}
+.ad-vt-bloc .ad-entete-section h3{margin:0}
+.ad-vt-defile{max-height:440px;overflow:auto;overscroll-behavior:contain;border-top:1px solid var(--ligne)}
+.ad-vt-defile:focus-visible,.ad-vt-table:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.ad-vt-noeud{border-bottom:1px solid var(--ligne)}
+.ad-vt-noeud>summary{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;align-items:center;min-height:52px;padding:8px 8px 8px 28px;cursor:pointer;list-style:none;position:relative;border-radius:8px}
+.ad-vt-noeud>summary::-webkit-details-marker{display:none}
+.ad-vt-noeud>summary::before{content:"";position:absolute;left:10px;top:50%;width:7px;height:7px;border-right:2px solid var(--mut);border-bottom:2px solid var(--mut);transform:translateY(-70%) rotate(-45deg);transition:transform .15s ease-out}
+.ad-vt-noeud[open]>summary::before{transform:translateY(-60%) rotate(45deg)}
+.ad-vt-noeud>summary .ad-recentes-nom{font-size:var(--t-corps);font-weight:600}
+.ad-vt-noeud>ul{padding:0 0 8px 20px}
+.ad-vt-noeud>summary:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+@media (hover:hover) and (pointer:fine){.ad-vt-noeud>summary:hover{background:var(--accent-f)}}
+.ad-vt-table{overflow:auto;max-height:560px;border:1px solid var(--ligne);border-radius:12px}
+.ad-vt-t .ad-num{text-align:right;font-variant-numeric:tabular-nums}
+.ad-vt-t tbody th{min-width:180px}
+.ad-vt-t tbody th .ad-statut{margin-left:8px}
+.ad-vt-groupe th{background:var(--papier2);font-weight:600;height:40px;text-transform:none;letter-spacing:0;color:var(--encre)}
+.ad-vt-t tbody tr:last-child>*{border-bottom:1px solid var(--ligne)}
+.ad-ve-voyages{margin-top:24px}
+@media (max-width:899.98px){.ad-vt-grille{grid-template-columns:minmax(0,1fr)}.ad-vt-defile{max-height:360px}}
+@media (prefers-reduced-motion:reduce){.ad-vt-noeud>summary::before{transition:none}}
+.ad-vt .ad-stats{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media (max-width:599.98px){.ad-vt .ad-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.ad-vt [data-tuile="encaisse"] .ad-stat-v{font-size:1.25rem;line-height:1.25}

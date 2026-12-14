@@ -62,12 +62,13 @@ export function comptes(b) {
   return { total, acompte, solde, paye: acompte + solde, reste: Math.max(0, total - acompte - solde) };
 }
 
-export async function afficherVoyages(main, ctx) {
+export async function afficherVoyages(main, ctx, { integre = false } = {}) {
   const { fonction, annoncer, signaler } = ctx;
-  const recharger = () => afficherVoyages(main, ctx);
-  main.className = 'ad-main ad-main--large';
+  const recharger = () => afficherVoyages(main, ctx, { integre });
+  const titre = integre ? 'h2' : 'h1'; // dans l'écran Ventes : une section, pas une page
+  if (!integre) main.className = 'ad-main ad-main--large';
   main.setAttribute('aria-busy', 'true');
-  remplir(main, el('h1', { texte: t('vo_titre') }), el('p', { class: 'ad-sous', texte: t('chargement') }));
+  remplir(main, el(titre, { texte: t('vo_titre') }), el('p', { class: 'ad-sous', texte: t('chargement') }));
   let res, attente, interet;
   try {
     [res, attente, interet] = await Promise.all([fonction('admin-trip-bookings'), fonction('admin-send-reminder'), fonction('admin-trip-blast').catch(() => ({ contacts: [] }))]);
@@ -207,8 +208,8 @@ export async function afficherVoyages(main, ctx) {
       return g.map(x => [b.booking_ref, b.trip_id, b.room_type, b.payment_status, b.balance_payment_status, x.guest_number, x.first_name, x.last_name, x.email, x.phone, x.country, c.total / 100, c.paye / 100, c.reste / 100, b.created_at]); }),
   ]) });
 
-  remplir(main, el('h1', { texte: t('vo_titre') }), el('p', { class: 'ad-sous', texte: t('vo_intro') }),
-    apercu(resas, id => {
+  remplir(main, el(titre, { texte: t('vo_titre') }), el('p', { class: 'ad-sous', texte: t('vo_intro') }),
+    integre ? null : apercu(resas, id => {
       if (![...fSejour.options].some(o => o.value === id)) return;
       fSejour.value = id; filtrer();
       liste.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });

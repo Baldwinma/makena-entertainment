@@ -469,6 +469,12 @@ body.ad-rail .ad-tete-pied .ad-langue{display:none}
 .ad-ve-brut{margin:0 0 16px}
 .ad-apercu-grille{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:12px;align-items:start}
 .ad-ve-apercu{margin-bottom:8px}
+.ad-apercu-bloc{display:grid;gap:12px;margin-bottom:24px}
+.ad-apercu-bloc .ad-stats--apercu{margin:8px 0 0}
+.ad-apercu-bloc .ad-carte{margin:0}
+.ad-apercu-recentes{padding:16px}
+a.ad-recentes-bt{text-decoration:none;cursor:pointer}
+@media (hover:hover) and (pointer:fine){a.ad-recentes-bt:hover{background:var(--accent-f)}}
 .ad-apercu-col{display:grid;gap:12px;min-width:0}
 .ad-apercu-grille .ad-carte{margin:0}
 .ad-histo,.ad-classement,.ad-ve-recentes,.ad-ve-apercu-err{padding:16px}
@@ -539,4 +545,9 @@ button.ad-classement-bt,button.ad-recentes-bt{cursor:pointer}
   .ad-stats--apercu>:first-child{grid-column:1/-1}
   .ad-stats--apercu .ad-stat{padding:12px}
   .ad-recentes-d{white-space:normal}
+  .ad-stats--trois{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .ad-stats--trois>:first-child,.ad-stats--pair>:first-child{grid-column:auto}
+  .ad-stats--trois .ad-stat{padding:10px}
 }
+/* trois chiffres côte à côte, même sur téléphone (scan : le poste reste haut dans l'écran) */
+.ad-stats--trois{grid-template-columns:repeat(3,minmax(0,1fr))}

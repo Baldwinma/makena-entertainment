@@ -12,6 +12,7 @@ import { afficherVentes } from './ventes.js';
 import { afficherVoyages } from './voyages.js';
 import { afficherAmbassadeurs } from './ambassadeurs.js';
 import { afficherReglages } from './reglages.js';
+import { apercuPages } from './pages-apercu.js';
 
 const JETON = 'makena_admin_token';
 const API = '/.netlify/functions/admin-site';
@@ -261,6 +262,7 @@ async function afficherListe() {
         if (id) location.hash = '#/page/' + encodeURIComponent(id);
       } })),
     el('p', { class: 'ad-sous', texte: t('liste_texte') }),
+    apercuPages(pages, heure),
     el('div', { class: 'ad-outils' },
       el('div', { class: 'ad-champ ad-champ--cherche' }, el('label', { for: 'ad-cherche' }, t('chercher'), el('kbd', { texte: '/' })), cherche),
       el('div', { class: 'ad-champ' }, el('label', { for: 'ad-type', texte: t('type') }), type)),

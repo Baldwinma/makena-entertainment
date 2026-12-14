@@ -1,6 +1,18 @@
 // Vue d'ensemble en tête des écrans de l'admin : tuiles de chiffres clés, histogramme par jour, classement en barres.
 // Une seule couleur de données (turquoise) ; l'orange marque aujourd'hui. Chaque graphique a sa table lisible au clavier.
 import { el } from './dom.js';
+import { t, etendre } from './i18n.js';
+
+etendre({ apercu: ['Vue d’ensemble', 'Overview'] });
+
+/** Bloc « vue d'ensemble » d'un écran (titre lu par les lecteurs d'écran seulement), placé avant le détail. */
+export function blocApercu(nom, ...enfants) {
+  return el('section', { class: 'ad-apercu-bloc', 'data-apercu': nom, 'aria-labelledby': 'apercu-' + nom },
+    el('h2', { id: 'apercu-' + nom, class: 'ad-cache', texte: t('apercu') }), ...enfants);
+}
+
+/** Nombre lisible dans la langue de l'admin. */
+export const nombre = n => Number(n || 0).toLocaleString(document.documentElement.lang === 'en' ? 'en-US' : 'fr-FR');
 
 const SVG = 'http://www.w3.org/2000/svg';
 const svg = (tag, attrs = {}, ...enfants) => { const e = document.createElementNS(SVG, tag); for (const [k, v] of Object.entries(attrs)) if (v != null) e.setAttribute(k, v); e.append(...enfants.filter(Boolean)); return e; };

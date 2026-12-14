@@ -154,7 +154,7 @@ test('Comptes et Réglages : pas de vue d’ensemble', async () => {
   const COMPTES = { version: 'v1', comptes: [{ nom: 'patron', role: 'proprietaire', env: true }, { nom: 'ama', role: 'editeur', actif: true, par: 'lea' }] };
   const p = await ouvrirAdmin(b, srv, { api: q => (/action=comptes/.test(q.url()) ? json(200, COMPTES) : null) });
   await p.goto(srv.url + '/admin#/comptes');
-  await p.waitForSelector('.ad-table');
+  await p.waitForSelector('.ad-co-liste');
   assert.equal(await p.locator('[data-apercu]').count(), 0);
   await p.context().close();
 });

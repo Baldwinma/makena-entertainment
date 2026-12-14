@@ -51,13 +51,14 @@ test('session expirée pendant l\'édition : après reconnexion, la saisie peut 
   assert.deepEqual(p.errs, []);
 });
 
-test('375px : l\'onglet courant du menu admin est visible (pas caché hors écran)', async () => {
+test('375px : l\'onglet courant du menu admin est visible (onglet du bas, ou « Plus » marqué pour les autres écrans)', async () => {
   const p = await ouvrirAdmin(b, srv, { largeur: 375 });
-  await p.goto(srv.url + '/admin#/reglages');
-  await p.waitForSelector('.ad-nav [aria-current="page"]');
-  await p.waitForTimeout(400);
-  const r = await p.evaluate(() => { const n = document.querySelector('.ad-nav').getBoundingClientRect(), a = document.querySelector('.ad-nav [aria-current="page"]').getBoundingClientRect(); return a.left >= n.left - 1 && a.right <= n.right + 1; });
+  await p.goto(srv.url + '/admin#/ventes');
+  await p.waitForSelector('.ad-nav a[aria-current="page"]', { state: 'visible' });
+  const r = await p.evaluate(() => { const n = document.querySelector('.ad-nav').getBoundingClientRect(), a = document.querySelector('.ad-nav [aria-current="page"]').getBoundingClientRect(); return a.left >= n.left - 1 && a.right <= n.right + 1 && a.bottom <= innerHeight; });
   assert.equal(r, true);
+  await p.goto(srv.url + '/admin#/reglages');
+  await p.waitForSelector('[data-ad-plus].ad-on', { state: 'visible' });
 });
 
 test('listes de choix : libellés lisibles en FR et en EN (plus de codes internes)', async () => {

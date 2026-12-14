@@ -1,0 +1,23 @@
+// Navigation de l'admin : tiroir à gauche sur ordinateur (se replie en rail d'icônes), onglets en bas sur mobile
+// (4 écrans + « Plus » qui ouvre une feuille avec le reste, la langue et la déconnexion).
+const SVG = 'http://www.w3.org/2000/svg';
+const TRACES = {
+  pages: 'M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h6',
+  billets: 'M3 8a2 2 0 0 0 0 4v0a2 2 0 0 0 0 4v2h18v-2a2 2 0 0 1 0-4 2 2 0 0 1 0-4V6H3zM14 6v12',
+  scan: 'M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M7 12h10',
+  ventes: 'M4 20V10M10 20V4M16 20v-7M22 20H2',
+  voyages: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z',
+  ambassadeurs: 'M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21c0-3.9 3.1-7 7-7s7 3.1 7 7M17 3.5a4 4 0 0 1 0 7M22 21c0-3-1.8-5.5-4.5-6.5',
+  reglages: 'M4 7h10M18 7h2M4 17h4M12 17h8M16 4v6M10 14v6',
+  comptes: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c0-4.4 3.6-8 8-8s8 3.6 8 8',
+  plus: 'M5 12h.01M12 12h.01M19 12h.01',
+  replier: 'M4 4h16v16H4zM9 4v16M15 9l-3 3 3 3',
+  sortir: 'M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10',
+  fermer: 'M6 6l12 12M18 6 6 18',
+};
+export function icone(nom) {
+  const s = document.createElementNS(SVG, 'svg');
+  s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('aria-hidden', 'true'); s.setAttribute('class', 'ad-ico');
+  const p = document.createElementNS(SVG, 'path'); p.setAttribute('d', TRACES[nom] || ''); s.append(p);
+  return s;
+}

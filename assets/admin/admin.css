@@ -596,3 +596,16 @@ button.ad-classement-bt,button.ad-recentes-bt{cursor:pointer}
 .ad-alerte-n{font-size:1.5rem;font-weight:600;line-height:1;color:var(--orange);font-variant-numeric:tabular-nums}
 .ad-alerte-voir{margin-left:auto;font-weight:500;color:var(--orange)}
 .ad-am-total{margin:-4px 0 8px}
+/* Centrer une photo */
+.ad-image-boutons{display:flex;gap:8px;flex-wrap:wrap}
+.ad-centre{display:grid;gap:16px;align-content:start}
+.ad-centre-zone{position:relative;justify-self:center;max-width:100%;line-height:0;cursor:crosshair;touch-action:none;border-radius:8px;outline-offset:3px}
+.ad-centre-zone img{display:block;max-width:100%;max-height:48vh;width:auto;height:auto;border-radius:8px;user-select:none;-webkit-user-select:none}
+.ad-centre-point{position:absolute;width:28px;height:28px;margin:-14px 0 0 -14px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 2px rgba(26,20,16,.7);pointer-events:none}
+.ad-centre-apercus{display:grid;grid-template-columns:2fr 1fr 1fr;gap:12px;align-items:start}
+.ad-centre-apercu{margin:0;display:grid;gap:6px}
+.ad-centre-apercu img{width:100%;height:auto;object-fit:cover;border-radius:8px;border:1px solid var(--ligne);background:var(--papier2)}
+.ad-centre-apercu figcaption{font-size:.75rem;color:var(--gris,inherit)}
+.ad-centre-actions{display:flex;gap:8px;flex-wrap:wrap}
+.ad-centre-actions .ad-bt{min-height:44px}
+@media (max-width:520px){.ad-centre-apercus{grid-template-columns:1fr 1fr}.ad-centre-apercu:first-child{grid-column:1/-1}}

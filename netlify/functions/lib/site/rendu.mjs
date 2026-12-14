@@ -8,6 +8,7 @@ import { entete, menu, pied, organisation, sortie } from './modeles/commun.mjs';
 import { MODELES } from './modeles/index.mjs';
 import { etendreGaleries } from './mediatheque.mjs';
 import { BASE } from './contenu.mjs';
+import { centres, styleCentres } from './centres.mjs';
 import { definirTextes, tt, textesClient, groupesDeLaPage } from './textes.mjs';
 
 const SOCLE_HEAD = `<link rel="preload" as="font" type="font/woff2" href="/assets/socle/polices/unbounded-500-700-latin.woff2" crossorigin>
@@ -85,6 +86,9 @@ ${r.sans_sortie || apercu ? '' : sortie(c)}
 </body>
 </html>
 `;
+  /* centre des photos choisi dans l'admin */
+  const css = styleCentres(centres(contenu, c), html);
+  const avecCentres = css ? html.replace('<!--mk-textes-->', () => `<style id="mk-centres">${css}</style>\n<!--mk-textes-->`) : html;
   /* textes des seuls scripts que la page charge */
-  return versionner(html.replace('<!--mk-textes-->', () => textesClient(groupesDeLaPage(html))));
+  return versionner(avecCentres.replace('<!--mk-textes-->', () => textesClient(groupesDeLaPage(avecCentres))));
 }

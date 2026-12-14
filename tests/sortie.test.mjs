@@ -14,7 +14,7 @@ after(async () => { await b.close(); srv.close(); });
 test('admin : groupe « Sortie » (activable, textes, suggestions)', () => {
   const g = schema.find(c => c.cle === 'sortie');
   assert.ok(g && g.type === 'groupe');
-  assert.deepEqual(g.champs.map(c => c.cle), ['actif', 'titre_panier', 'texte_panier', 'bouton_panier', 'titre_vide', 'texte_vide', 'suggestions']);
+  assert.deepEqual(g.champs.map(c => c.cle), ['actif', 'destination', 'titre_panier', 'texte_panier', 'bouton_panier', 'titre_vide', 'texte_vide', 'suggestions']);
   assert.equal(g.champs[0].defaut, true);
 });
 

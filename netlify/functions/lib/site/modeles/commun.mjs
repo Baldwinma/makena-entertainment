@@ -51,6 +51,7 @@ export const schema = [
   { cle: 'sortie', type: 'groupe', libelle: L('Fenêtre avant de quitter le site', 'Exit window'),
     aide: L('S’ouvre une fois par visite quand le visiteur s’apprête à partir (souris vers le haut sur PC, remontée rapide sur mobile). Panier rempli : rappel du panier. Panier vide : suggestions. Sans suggestion saisie : les destinations du menu.', 'Opens once per visit when the visitor is about to leave (mouse to the top on desktop, fast scroll up on mobile). Cart with tickets: cart reminder. Empty cart: suggestions. With no suggestion entered: the menu destinations.'), champs: [
     { cle: 'actif', type: 'booleen', defaut: true, libelle: L('Activer la fenêtre', 'Turn the window on') },
+    { cle: 'destination', type: 'ref', source: 'pages_festival', libelle: L('Destination proposée en premier', 'Destination suggested first'), aide: L('Panier vide : cette destination passe en tête des suggestions (ville, dates, photo de sa page).', 'Empty cart: this destination comes first in the suggestions (city, dates, photo from its page).') },
     T('titre_panier', 'Titre (panier rempli)', 'Title (cart with tickets)', { max: 60 }),
     T('texte_panier', 'Texte (panier rempli, {n} = nombre de billets)', 'Text (cart with tickets, {n} = number of tickets)', { max: 160 }),
     T('bouton_panier', 'Bouton (panier rempli)', 'Button (cart with tickets)', { max: 40 }),

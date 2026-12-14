@@ -124,7 +124,8 @@ export function creerFormulaire(schema, contenu, { surChangement = () => {}, lie
   /** Résumé d'un élément replié : son nom, puis sa date s'il en a une. */
   function resumeElement(c, item, i) {
     const date = ['date', 'debut', 'quand', 'dates'].map(k => item?.[k]).find(v => typeof v === 'string' && v);
-    return date ? `${nomElement(c, item, i)} · ${date}` : nomElement(c, item, i);
+    const r = date ? `${nomElement(c, item, i)} · ${date}` : nomElement(c, item, i);
+    return c.masquable && item?.masque ? `${r} · ${t('masque_etat')}` : r;
   }
 
   const REPLIER_DES = 4; /* une liste de 4 éléments ou plus s'affiche repliée : on voit les titres, on ouvre celui à modifier */
@@ -147,6 +148,10 @@ export function creerFormulaire(schema, contenu, { surChangement = () => {}, lie
             items.splice(i + 1, 0, copie); ouverts.add(copie); surChangement(); dessiner();
             boite.querySelector(`[data-element]:nth-child(${i + 2}) input, [data-element]:nth-child(${i + 2}) textarea`)?.focus();
           } }),
+          c.masquable ? el('button', { type: 'button', class: 'ad-bt ad-bt--petit', 'data-element-masquer': true, 'aria-pressed': String(!!item.masque), texte: t(item.masque ? 'afficher' : 'masquer'), onclick: () => {
+            item.masque = !item.masque; ouverts.add(item); surChangement(); dessiner();
+            boite.querySelector(`[data-element]:nth-child(${i + 1}) [data-element-masquer]`)?.focus();
+          } }) : null,
           el('button', { type: 'button', class: 'ad-bt ad-bt--petit ad-bt--danger', 'data-element-suppr': true, texte: t('supprimer'), onclick: () => {
             if (!window.confirm(t('confirmer_suppr', { n: nomElement(c, item, i) }))) return;
             items.splice(i, 1); surChangement(); dessiner();
@@ -154,9 +159,11 @@ export function creerFormulaire(schema, contenu, { surChangement = () => {}, lie
             const voisin = boite.querySelector(`[data-element]:nth-child(${Math.min(i + 1, items.length)})`);
             (voisin ? voisin.querySelector(':scope > summary') || voisin.querySelector('input, textarea, select, button') : ajouter)?.focus();
           } }));
-        const champsEl = c.champs.map(s => champ(s, `${chemin}[${i}].${s.cle}`));
-        if (!replier) return el('fieldset', { class: 'ad-element', 'data-element': true }, el('legend', { texte: nomElement(c, item, i) }), outils, ...champsEl);
-        const d = el('details', { class: 'ad-element ad-element--replie', 'data-element': true, open: ouverts.has(item) },
+        /* liste masquable : le bouton « Masquer » porte la valeur, pas de case en double */
+        const champsEl = c.champs.filter(s => !(c.masquable && s.cle === 'masque')).map(s => champ(s, `${chemin}[${i}].${s.cle}`));
+        const cls = 'ad-element' + (c.masquable && item?.masque ? ' ad-element--masque' : '');
+        if (!replier) return el('fieldset', { class: cls, 'data-element': true }, el('legend', { texte: resumeElement(c, item, i) }), outils, ...champsEl);
+        const d = el('details', { class: cls + ' ad-element--replie', 'data-element': true, open: ouverts.has(item) },
           el('summary', { texte: resumeElement(c, item, i) }), outils, ...champsEl);
         d.addEventListener('toggle', () => { if (d.open) ouverts.add(item); else ouverts.delete(item); });
         return d;

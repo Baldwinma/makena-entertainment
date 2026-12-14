@@ -47,7 +47,10 @@ export async function chargerPage({ chemin, id, langue = 'en', apercu = false, l
   contenu = contenu || DEFAUTS[page.id];
   if (!contenu || typeof contenu !== 'object') return null;
   const complet = completer(MODELES[page.modele].schema, contenu);
-  if (page.modele === 'accueil') return { page, contenu: await chiffresAuto(await datesLiees(complet, index, lireReglage), index, lireReglage) };
+  if (page.modele === 'accueil') {
+    const visibles = { ...complet, evenements: (complet.evenements || []).filter(v => !v.masque) }; /* masqué dans l'admin : absent du site */
+    return { page, contenu: await chiffresAuto(await datesLiees(visibles, index, lireReglage), index, lireReglage) };
+  }
   if (page.modele === 'guide') return { page, contenu: await festivalLie(complet, lireReglage) };
   return { page, contenu: complet };
 }

@@ -31,14 +31,15 @@ export const schema = [
   { cle: 'prochain', type: 'groupe', requis: true, libelle: L('Pastille « prochain événement »', '“Next event” pill'), champs: [
     T('evenement', 'Identifiant de l\'événement (liste ci-dessous)', 'Event id (list below)', { requis: true }), T('libelle', 'Étiquette', 'Tag', { requis: true }), IMG('photo', 'Photo', 'Photo')] },
   TITRE('evenements_titre', 'Titre : événements à venir', 'Title: upcoming events'),
-  { cle: 'evenements', type: 'liste', unique: 'id', requis: true, libelle: L('Événements à venir', 'Upcoming events'), champs: [
+  { cle: 'evenements', type: 'liste', unique: 'id', requis: true, masquable: true, libelle: L('Événements à venir', 'Upcoming events'), champs: [
     T('id', 'Identifiant (lettres, tirets)', 'Id (letters, dashes)', { requis: true, max: 40 }), T('ville', 'Ville', 'City', { requis: true }), T('court', 'Nom court de la ville', 'Short city name'),
     DATE('debut', 'Premier jour', 'First day', { requis: true, aide: LIE }), DATE('fin', 'Dernier jour', 'Last day'), T('sous_titre', 'Sous-titre', 'Subtitle', { requis: true }),
     IMG('photo', 'Photo', 'Photo', { requis: true }), COULEUR, { cle: 'vedette', type: 'booleen', libelle: L('À la une', 'Featured') },
     { cle: 'billets', type: 'choix', valeurs: ['auto', 'en_vente', 'programmee', 'non'], libelle: L('Billets', 'Tickets'),
       aide: L('Auto : « en vente » si la page liée est en vente, ou dès la date d’ouverture. Les events en vente ou programmés passent en tête de « Coming up ».', 'Auto: “on sale” when the linked page is on sale, or from the opening date. Events on sale or scheduled come first in “Coming up”.') },
     DATE('ouverture', 'Ouverture de la vente', 'Sale opens', { aide: L('Vide : pas de date annoncée.', 'Empty: no date announced.') }),
-    T('etiquette', 'Étiquette (vide : automatique)', 'Tag (empty: automatic)'), BOUTON('bouton', 'Bouton', 'Button', { requis: true }), SEO_LIEU] },
+    T('etiquette', 'Étiquette (vide : automatique)', 'Tag (empty: automatic)'), BOUTON('bouton', 'Bouton', 'Button', { requis: true }), SEO_LIEU,
+    { cle: 'masque', type: 'booleen', libelle: L('Masqué sur le site', 'Hidden on the site') }] },
   TITRE('voyages_titre', 'Titre : voyages', 'Title: trips'),
   { cle: 'voyages', type: 'liste', libelle: L('Voyages de groupe', 'Group trips'), champs: [
     T('titre', 'Titre', 'Title', { requis: true }), T('lieu', 'Lieu', 'Place', { requis: true }), DATE('debut', 'Premier jour', 'First day', { requis: true, aide: LIE }), DATE('fin', 'Dernier jour', 'Last day'),

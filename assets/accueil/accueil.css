@@ -947,8 +947,8 @@ html.mk[data-theme=dark] .ac .hero .nx .cd b,html.mk[data-theme=dark] .ac .hero 
 .ac .band[data-c] .bw.v{color:var(--c1)}
 .ac .band[data-c] .bi,.ac .band[data-c] .bi svg{color:var(--c1)}
 
-/* join section: cream like the rest of the page on light; pure black on dark */
-.ac .join{background:var(--sand);color:var(--ink)}
+/* join section: remove layered clip-path (no longer needed); cream on light, black on dark */
+.ac .join{margin-top:0;clip-path:none;padding-top:clamp(28px,4vw,56px);background:var(--sand);color:var(--ink)}
 .ac .join p.t{color:var(--mut)}
 html.mk[data-theme=dark] .ac .join{background:#000;color:var(--sand)}
 @media(prefers-color-scheme:dark){html.mk:not([data-theme=light]) .ac .join{background:#000;color:var(--sand)}}

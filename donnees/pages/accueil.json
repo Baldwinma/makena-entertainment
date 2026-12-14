@@ -20,14 +20,7 @@
   ],
   "photo": "images/accueil/hero.webp",
   "photo_mobile": "images/accueil/hero-800.webp",
-  "photos": [
-   {
-    "photo": "images/accueil/fete.webp"
-   },
-   {
-    "photo": "images/accueil/boat.webp"
-   }
-  ],
+  "photos": [],
   "bouton": {
    "texte": "See upcoming events →",
    "href": "#events"

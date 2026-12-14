@@ -3,6 +3,7 @@
 import { remplir } from './dom.js';
 import { t } from './i18n.js';
 import { creerFormulaire } from './formulaire.js';
+import { arbreBillets } from './billets-arbre.js';
 
 function el(tag, attrs = {}, ...enfants) {
   const e = document.createElement(tag);
@@ -74,9 +75,23 @@ export async function afficherBillets(main, ctx) {
     el('div', { class: 'ad-cadre' }, el('table', { class: 'ad-table ad-table--paliers' },
       el('thead', {}, el('tr', {}, ...['bi_palier', 'bi_prix', 'bi_places', 'bi_action'].map(k => el('th', { scope: 'col', texte: t(k) })))),
       el('tbody', {}, ...ticket.tiers.map(tier => lignePalier(ticket, tier, config, annoncer))))), blocLieu(ticket)));
-  cherche.addEventListener('input', () => { const q = cherche.value.trim().toLowerCase(); blocs.forEach(b => { b.hidden = !!q && !b.dataset.nom.includes(q); }); });
+  /* soirées rangées sous leur destination ; chaque soirée garde son propre réglage, plusieurs se changent en une fois */
+  const arbre = cfg ? arbreBillets({
+    tickets: cfg.tickets || [], rangement: site?.rangement || {}, destinations: site?.destinations || [], cherche, annoncer,
+    blocs: new Map((cfg.tickets || []).map((tk, i) => [tk.id, blocs[i]])),
+    envoyerPrix: config, envoyerLieu: corps => ctx.fonction('admin-event-content', { methode: 'POST', corps }),
+    ajouter: dest => {
+      const b = main.querySelector('[data-liste-ajout="billets"]');
+      if (!b) return;
+      b.click();
+      const champ = document.activeElement;
+      if (champ?.matches('input') && !champ.value) { champ.value = `site_${String(dest).replace(/[^a-z0-9_]/g, '_')}_`; champ.dispatchEvent(new Event('input', { bubbles: true })); }
+      champ?.scrollIntoView({ block: 'center' });
+    },
+    fini: () => rouvrir(),
+  }) : null;
   const section1 = el('section', { class: 'ad-section', id: 'sec-1' }, el('h2', { texte: t('bi_prix_titre') }), el('p', { class: 'ad-aide', texte: t('bi_prix_aide') }),
-    cfg ? el('div', {}, el('div', { class: 'ad-champ' }, el('label', { for: 'bi-cherche', texte: t('bi_cherche') }), cherche), ...blocs) : el('p', { class: 'ad-note', texte: t('err_base') }));
+    cfg ? el('div', {}, el('div', { class: 'ad-champ' }, el('label', { for: 'bi-cherche', texte: t('bi_cherche') }), cherche), arbre) : el('p', { class: 'ad-note', texte: t('err_base') }));
 
   /* 2. Billets ajoutés dans l'admin */
   let section2 = null, bouton = null, reprise = null;

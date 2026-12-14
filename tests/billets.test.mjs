@@ -262,3 +262,11 @@ test('Billets : saisie faite pendant l’enregistrement gardée et toujours « n
   await p.waitForTimeout(300);
   assert.match(vu, /pas enregistr/);
 });
+
+test('admin : billets rangés sous leur destination (page festival ou page soirée qui les vend)', async () => {
+  const d = await (await appel(baseMemoire(), null, '?action=billets')).json();
+  assert.ok(Array.isArray(d.destinations) && d.destinations.some(x => x.id === 'dc'), 'destinations');
+  assert.equal(d.rangement.dc_welcome_party, 'dc', 'soirée D.C. via sa page');
+  assert.equal(d.rangement.pt27_pass_3, 'portimao', 'pass via les packages');
+  assert.equal(d.rangement.welcome_party, 'portimao', 'soirée 2026 via la page soirée');
+});

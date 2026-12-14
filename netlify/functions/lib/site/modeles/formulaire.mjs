@@ -13,6 +13,7 @@ const IMG = (cle, fr, en, o = {}) => ({ cle, type: 'image', libelle: L(fr, en), 
 
 /** Champ « prochain événement » (aussi repris par les pages simples, dont la page introuvable). */
 export const CHAMP_CIBLE = { cle: 'cible', type: 'groupe', libelle: L('Prochain événement (compte à rebours)', 'Next event (countdown)'), champs: [
+    { cle: 'destination', type: 'ref', source: 'pages_festival', libelle: L('Destination (remplit la carte)', 'Destination (fills the card)'), aide: L('Nom, dates, texte, photo et lien viennent de la page destination. Les champs ci-dessous ne servent que sans destination.', 'Name, dates, text, photo and link come from the destination page. The fields below are only used without a destination.') },
     T('titre', 'Nom', 'Name', { max: 60 }), { cle: 'debut', type: 'date', libelle: L('Premier jour', 'First day') },
     { cle: 'fin', type: 'date', libelle: L('Dernier jour', 'Last day') }, T('lieu', 'Lieu', 'Place', { max: 60 }), TL('texte', 'Petite description', 'Short description', { max: 200 }),
     IMG('photo', 'Photo', 'Photo'), T('photo_alt', 'Description de la photo', 'Photo description', { max: 140 }), LIEN('lien', 'Page', 'Page'), T('bouton', 'Bouton', 'Button', { max: 40 })] };

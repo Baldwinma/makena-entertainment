@@ -17,6 +17,7 @@ export const schema = [
   T('titre', 'Grand titre', 'Main title', { requis: true, max: 80 }),
   TL('intro', 'Introduction', 'Intro', { requis: true, max: 400 }),
   { cle: 'cible', type: 'groupe', requis: true, libelle: L('Prochaine édition (compte à rebours)', 'Next edition (countdown)'), champs: [
+    { cle: 'destination', type: 'ref', source: 'pages_festival', libelle: L('Destination (remplit la carte)', 'Destination (fills the card)'), aide: L('Nom, dates, texte, photo et lien viennent de la page destination. Les champs ci-dessous ne servent que sans destination.', 'Name, dates, text, photo and link come from the destination page. The fields below are only used without a destination.') },
     T('titre', 'Nom', 'Name', { requis: true, max: 60 }), { cle: 'debut', type: 'date', libelle: L('Premier jour', 'First day'), requis: true },
     { cle: 'fin', type: 'date', libelle: L('Dernier jour', 'Last day') }, LIEN('lien', 'Page', 'Page', { requis: true }),
     T('bouton', 'Bouton', 'Button', { requis: true, max: 40 }), LIEN('inscription', 'Lien « Get notified »', '“Get notified” link', { defaut: '/sign-up' })] },

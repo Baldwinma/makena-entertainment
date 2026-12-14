@@ -8,6 +8,7 @@ import { imageSure } from './echappe.mjs';
 import catalogue from '../ticket-catalog.js';
 import { programmeAuto } from './programme-auto.mjs';
 import { voyagesAuto } from './voyages-auto.mjs';
+import { cibleAuto, suggestionDe } from './cible-auto.mjs';
 
 export const BASE = 'https://makenaevents.com';
 export const cle = { index: 'site:index', page: (l, id) => `site:page:${l}:${id}`, brouillon: (l, id) => `site:brouillon:${l}:${id}`, historique: (l, id) => `site:historique:${l}:${id}` };
@@ -56,6 +57,11 @@ export async function chargerPage({ chemin, id, langue = 'en', apercu = false, l
     const auto = accueilAuto(complet, await pagesLiees(lireReglage, ['festival'], { index })); /* Coming up : une carte par destination publiée */
     return { page, contenu: await chiffresAuto(await datesLiees(auto, index, lireReglage), index, lireReglage) };
   }
+  if (complet.cible && complet.cible.destination && ['guide', 'formulaire', 'simple'].includes(page.modele)) {
+    /* carte « prochain événement » : la destination choisie fait foi (dates, titre, photo, lien) */
+    const d = await destinationLiee(complet.cible.destination, lireReglage, index);
+    if (d) complet.cible = cibleAuto(complet.cible, d);
+  }
   if (page.modele === 'guide') return { page, contenu: await festivalLie(complet, lireReglage) };
   if (page.modele === 'festival') {
     /* programme : les pages soirée publiées qui citent cette destination (une page illisible est ignorée) */
@@ -77,6 +83,13 @@ export async function pagesLiees(lireReglage, modeles, { index } = {}) {
   const pages = ix.filter(p => modeles.includes(p.modele) && p.statut === 'publie');
   const lus = await Promise.all(pages.map(p => chargerPage({ id: p.id, lireReglage, sansLiens: true }).catch(() => null)));
   return Object.fromEntries(lus.filter(Boolean).map(({ page, contenu }) => [page.id, { ...contenu, _id: page.id, _chemin: page.chemin, _modele: page.modele }]));
+}
+
+/** Page destination publiée citée par son identifiant, avec _chemin, ou null (page illisible ou autre modèle). */
+async function destinationLiee(id, lireReglage, index) {
+  const p = typeof id === 'string' && (index || await lireIndex(lireReglage)).find(x => x.id === id && x.modele === 'festival' && x.statut === 'publie');
+  const r = p && await chargerPage({ id: p.id, lireReglage, sansLiens: true }).catch(() => null);
+  return r ? { ...r.contenu, _id: p.id, _chemin: p.chemin } : null;
 }
 
 /** Page citée par un champ « ref » de page, ou null. */
@@ -173,7 +186,21 @@ export async function chargerCommun(lireReglage, langue = 'en', { maintenant, ap
     if (c) break;
   }
   const commun = sansMasques(MODELES.commun.schema, completer(MODELES.commun.schema, c && typeof c === 'object' ? c : DEFAUTS.commun));
-  if (!commun.menu.some(m => m.auto || m.voyages_auto)) return commun;
+  const avecMenu = commun.menu.some(m => m.auto || m.voyages_auto) ? await menuAuto(commun, lireReglage, maintenant) : commun;
+  return sortieLiee(avecMenu, lireReglage);
+}
+
+/** Fenêtre de sortie : la destination choisie passe en tête des suggestions (3 au plus, sans doublon). */
+async function sortieLiee(commun, lireReglage) {
+  const x = commun.sortie;
+  const d = x && x.destination && await destinationLiee(x.destination, lireReglage);
+  if (!d || !/^\d{4}-\d{2}-\d{2}$/.test(d.debut || '')) return commun;
+  const base = (x.suggestions || []).length ? x.suggestions : commun.menu.flatMap(m => m.sous || []);
+  const suggestions = [suggestionDe(d, periodeCourte(d.debut, d.fin)), ...base.filter(s => s && s.href !== d._chemin)].slice(0, 3);
+  return { ...commun, sortie: { ...x, suggestions } };
+}
+
+async function menuAuto(commun, lireReglage, maintenant) {
   const [dest, voy] = await Promise.all([
     commun.menu.some(m => m.auto) ? chargerDestinations(lireReglage, { maintenant }) : [],
     commun.menu.some(m => m.voyages_auto) ? chargerVoyagesMenu(lireReglage, { maintenant }) : []]);

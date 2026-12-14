@@ -16,7 +16,7 @@ const page = async (chemin, w = 375, theme = 'light') => {
 
 test('schéma formulaire : le prochain événement a un lieu, un texte et une photo modifiables', () => {
   const c = MODELES.formulaire.schema.find(x => x.cle === 'cible');
-  assert.deepEqual(c.champs.map(x => x.cle), ['titre', 'debut', 'fin', 'lieu', 'texte', 'photo', 'photo_alt', 'lien', 'bouton']);
+  assert.deepEqual(c.champs.map(x => x.cle), ['destination', 'titre', 'debut', 'fin', 'lieu', 'texte', 'photo', 'photo_alt', 'lien', 'bouton']);
 });
 
 for (const chemin of ['/sign-up', '/contact', '/ambassador']) test(`${chemin} : la carte du prochain événement est complète`, async () => {

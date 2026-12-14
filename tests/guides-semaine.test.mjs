@@ -70,7 +70,7 @@ test('carte du prochain événement : la carte premium de Sign up (photo, lieu, 
   });
   assert.ok(r, 'carte .fo-ev présente');
   assert.equal(r.vieux, false);
-  assert.match(r.nom, /Afronation week 2027/);
+  assert.match(r.nom, /Makena returns to Portimão/); /* titre repris de la page destination choisie */
   assert.match(r.lieu, /Portimão/);
   assert.ok(r.texte);
   assert.match(r.photo, /url\(/);

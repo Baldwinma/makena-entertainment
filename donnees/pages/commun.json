@@ -112,6 +112,7 @@
  },
  "sortie": {
   "actif": true,
+  "destination": "portimao",
   "titre_panier": "Your tickets are waiting.",
   "texte_panier": "You have {n} tickets in your cart. Check out before you go.",
   "bouton_panier": "Finish checkout",

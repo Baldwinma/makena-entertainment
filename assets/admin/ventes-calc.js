@@ -35,8 +35,31 @@ function cherche(q, ...champs) {
   return champs.some(c => String(c || '').toLowerCase().includes(t));
 }
 
+/** Montants d'une devise vers une autre ; taux = unités pour 1 USD (ex. { usd: 1, eur: 0.92 }). Devise inconnue : inchangé. */
+export function convertir(montant, de, vers, taux = {}) {
+  const a = String(de || 'eur').toLowerCase(), b = String(vers || a).toLowerCase();
+  const ta = Number(taux[a]), tb = Number(taux[b]);
+  if (a === b || !(ta > 0) || !(tb > 0)) return Number(montant) || 0;
+  return Math.round((Number(montant) || 0) / ta * tb);
+}
+
+/** Toutes les données ramenées à une seule devise. */
+function enDevise(donnees, vers) {
+  const taux = donnees.taux || {};
+  const c = (m, d) => convertir(m, d, vers, taux);
+  return {
+    ...donnees,
+    evenements: (donnees.evenements || []).map(e => ({ ...e, devise: vers, prix: (e.prix || []).map(p => ({ ...p, montant: c(p.montant, e.devise) })) })),
+    commandes: (donnees.commandes || []).map(x => ({ ...x, devise: vers, montant: c(x.montant, x.devise), remise: c(x.remise, x.devise) })),
+    voyages: (donnees.voyages || []).map(v => ({ ...v, devise: vers, paye: c(v.paye, v.devise), total: c(v.total, v.devise) })),
+  };
+}
+
 export function tableau(donnees, filtres = {}) {
   const f = filtres || {};
+  /* sans taux connus, on ne mélange pas les devises : on garde l'affichage par devise */
+  const sansTaux = !(Number(donnees?.taux?.eur) > 0 && Number(donnees?.taux?.usd) > 0);
+  if (f.devise && !sansTaux) donnees = enDevise(donnees, String(f.devise).toLowerCase());
   const destinations = donnees.destinations || [];
   const evs = new Map((donnees.evenements || []).map(e => [e.id, e]));
   const nomDest = new Map(destinations.map(d => [d.id, d.nom]));
@@ -71,7 +94,7 @@ export function tableau(donnees, filtres = {}) {
   const acheteurs = new Set([...commandes, ...reservationsPayees].map(x => String(x.email || '').toLowerCase()).filter(Boolean));
   const billets = commandes.reduce((a, c) => a + (Number(c.quantite) || 0), 0);
   const reelle = commandes.reduce((a, c) => a + (Number(c.reelle) || Number(c.quantite) || 0), 0);
-  const devise = Object.entries(encaisse).sort((a, b) => b[1] - a[1])[0]?.[0] || 'eur';
+  const devise = f.devise && !sansTaux ? String(f.devise).toLowerCase() : Object.entries(encaisse).sort((a, b) => b[1] - a[1])[0]?.[0] || 'eur';
   const totaux = {
     encaisse, commandes: commandes.length + reservationsPayees.length, billets, reelle,
     acheteurs: acheteurs.size,

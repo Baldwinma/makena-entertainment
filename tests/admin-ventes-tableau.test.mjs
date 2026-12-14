@@ -26,6 +26,7 @@ const TABLEAU = {
   ],
   voyages: [{ id: 'v1', ref: 'AS-1', sejour: 'AS2027', nomSejour: 'Afriskii 2027', nom: 'Dee', email: 'dee@x.io', date: ilYa(1), personnes: 3, total: 90000, paye: 30000, devise: 'usd', statut: 'paye' }],
   codes: [{ code: 'ANA10', ambassadeur: 'Ana Lima' }],
+  taux: { usd: 1, eur: 0.8 },
 };
 const RESUME = { totaux: { revenu: 0, commandes: 0, billets: 0, panier: 0, acheteurs: 0, devise: 'usd' }, tendance: { revenu30: 0, revenuPrec: 0 }, parJour: [], parSoiree: [], recentes: [], tableau: TABLEAU };
 const routes = {
@@ -45,7 +46,13 @@ test('tableau de bord : chiffres, arbre, commandes, tableaux, filtres et dates c
     await p.goto(srv.url + '/admin#/ventes');
     await p.waitForSelector('[data-vt] [data-tuile="reelle"]');
     assert.match(await p.textContent('[data-tuile="reelle"]'), /16/);
-    assert.match(await p.textContent('[data-tuile="encaisse"]'), /330,00\s€|€330\.00/);
+    // une seule devise : 300 € + 30 € + (50 $ + 300 $) × 0,8 = 610 €
+    assert.match(await p.textContent('[data-tuile="encaisse"]'), /^Encaissé610,00\s€$|€610\.00$/);
+    await p.selectOption('#vt-devise', 'usd');
+    assert.match(await p.textContent('[data-tuile="encaisse"]'), /762,50\s\$|\$762\.50/, 'converti en dollars');
+    assert.doesNotMatch(await p.textContent('[data-tuile="encaisse"]'), /€/);
+    assert.equal(await p.evaluate(() => localStorage.getItem('mk-ventes-devise')), 'usd', 'devise gardée');
+    await p.selectOption('#vt-devise', 'eur');
     assert.deepEqual(await ids(p, '[data-vt-noeud]', 'data-vt-noeud'), ['portimao', 'dc', 'voyages'], 'destinations puis Group trips');
     assert.deepEqual(await ids(p, '[data-vt-commande]', 'data-vt-commande'), ['c1', 'v1', 'c2', 'c3']);
     assert.deepEqual(await ids(p, '[data-vt-ligne]', 'data-vt-ligne'), ['pt_welcome', 'pt_vip', 'dc_boat']);

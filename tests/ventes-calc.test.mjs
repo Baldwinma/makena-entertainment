@@ -95,3 +95,20 @@ test('période : semaine, mois, trimestre, année en cours (jusqu’à aujourd�
   assert.deepEqual(periode('annee', '2026-12-14'), { du: '2026-01-01', au: '2026-12-14' });
   assert.deepEqual(periode('tout', '2026-12-14'), { du: '', au: '' });
 });
+
+test('une seule devise choisie : tout est converti (taux pour 1 USD), totaux, arbre, codes, soirées et histogramme', () => {
+  const taux = { usd: 1, eur: 0.8 };
+  const u = tableau({ ...D, taux }, { devise: 'usd' });
+  assert.equal(u.devise, 'usd');
+  assert.deepEqual(u.totaux.encaisse, { usd: 33000 / 0.8 + 35000 });
+  assert.deepEqual(Object.keys(u.arbre[0].encaisse), ['usd']);
+  assert.equal(u.arbre[0].enfants[0].encaisse.usd, 37500);
+  assert.deepEqual(u.codes[0].remise, { usd: 375 + 500 });
+  assert.equal(u.soirees.find(s => s.id === 'pt_welcome').prixMin, 1875);
+  assert.ok(u.soirees.every(s => s.devise === 'usd'));
+  assert.ok(u.commandes.every(c => c.devise === 'usd'));
+  assert.equal(u.parJour.reduce((s, j) => s + j.valeur, 0), 33000 / 0.8 + 35000, 'l’histogramme compte toutes les ventes');
+  const e = tableau({ ...D, taux }, { devise: 'eur' });
+  assert.deepEqual(e.totaux.encaisse, { eur: 33000 + 35000 * 0.8 });
+  assert.equal(e.totaux.panier, Math.round((33000 + 35000 * 0.8) / 4));
+});

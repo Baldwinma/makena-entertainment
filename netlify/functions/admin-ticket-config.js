@@ -1,7 +1,7 @@
-const { chargerBilletsSite } = require('./lib/site-tickets'); // billets ajoutés dans l'admin du site
+const { chargerBilletsSite, oublierCache, CLE_PALIERS, paliersValides, lirePaliers } = require('./lib/site-tickets'); // billets ajoutés dans l'admin du site
 const { requireRole } = require('./lib/admin-auth');
 const { getSupabase } = require('./lib/supabase');
-const { listTicketDefinitions, getTicketDefinition, getTicketTiers } = require('./lib/ticket-catalog');
+const { listTicketDefinitions, getTicketDefinition, getTicketTiers, tiersDuCode, setPaliersSite } = require('./lib/ticket-catalog');
 
 function json(statusCode, body) {
     return {
@@ -9,6 +9,40 @@ function json(statusCode, body) {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(body)
     };
+}
+
+/** Releases d'un billet du code : renommer, retirer, rétablir, ajouter, ordonner. Liste complète dans l'ordre de vente ;
+ *  une release ajoutée reçoit plus_N (jamais réutilisé : ses ventes et son prix y restent rattachés). */
+async function enregistrerReleases(supabase, { ticketId, releases }, auteur) {
+    const code = tiersDuCode(ticketId);
+    if (!code) return json(400, { error: 'Only built-in tickets can change their releases here.' });
+    if (!Array.isArray(releases) || !releases.length) return json(400, { error: 'Keep at least one release.' });
+    const { data, error } = await supabase.from('app_settings').select('value').eq('key', CLE_PALIERS).maybeSingle();
+    if (error) { console.error('releases : lecture impossible', error.message); return json(503, { error: 'Could not read the releases. Try again.' }); }
+    let valeur = {};
+    try { valeur = JSON.parse(data?.value || '{}') || {}; } catch { valeur = {}; }
+    if (typeof valeur !== 'object' || Array.isArray(valeur)) valeur = {};
+    const compteurs = valeur._compteurs && typeof valeur._compteurs === 'object' ? { ...valeur._compteurs } : {};
+    const ajoutsConnus = new Set((Array.isArray(valeur[ticketId]) ? valeur[ticketId] : []).map(p => p && p.id).filter(id => /^plus_/.test(id || '')));
+    let n = Number.isInteger(compteurs[ticketId]) ? compteurs[ticketId] : 0;
+    const liste = [];
+    for (const r of releases) {
+        if (!r || typeof r !== 'object') return json(400, { error: 'Invalid release.' });
+        const nom = typeof r.nom === 'string' ? r.nom.trim() : '';
+        if (r.id && code.some(c => c.id === r.id)) { liste.push({ id: r.id, nom }); continue; }
+        if (r.id && !ajoutsConnus.has(r.id)) return json(400, { error: `Unknown release: ${r.id}` });
+        const capacite = r.capacite === undefined || r.capacite === '' ? null : r.capacite;
+        liste.push({ id: r.id || `plus_${++n}`, nom, montant: r.prix, capacite });
+    }
+    if (!paliersValides(ticketId, liste)) return json(400, { error: 'Check each release: a name, a price of 0 or more, and whole seats (empty: unlimited).' });
+    const pareil = liste.length === code.length && liste.every((p, i) => p.id === code[i].id && p.nom === code[i].name);
+    const suivante = { ...valeur, _compteurs: { ...compteurs, [ticketId]: n } };
+    if (pareil) delete suivante[ticketId]; else suivante[ticketId] = liste;
+    const { error: e2 } = await supabase.from('app_settings').upsert({ key: CLE_PALIERS, value: JSON.stringify(suivante), updated_at: new Date().toISOString(), updated_by: auteur }, { onConflict: 'key' });
+    if (e2) { console.error('releases : enregistrement impossible', e2.message); return json(503, { error: 'Could not save the releases. Try again.' }); }
+    setPaliersSite(lirePaliers(suivante));
+    oublierCache();
+    return json(200, { ok: true });
 }
 
 exports.handler = async function(event) {
@@ -43,6 +77,8 @@ exports.handler = async function(event) {
             name: ticket.name,
             date: ticket.date,
             currency: ticket.currency,
+            catalogue: !!tiersDuCode(ticket.id),
+            retirees: (tiersDuCode(ticket.id) || []).filter(c => !ticket.tiers.some(t => t.id === c.id)).map(c => ({ id: c.id, name: c.name })),
             tiers: getTicketTiers(ticket).map(tier => {
                 const key = `${ticket.id}:${tier.id}`;
                 const override = overrideMap.get(key);
@@ -70,6 +106,8 @@ exports.handler = async function(event) {
         } catch {
             return json(400, { error: 'Invalid request body.' });
         }
+
+        if (payload.action === 'releases') return enregistrerReleases(supabase, payload, admin.username);
 
         const { ticketId, tierId, priceCents, capacity } = payload;
 

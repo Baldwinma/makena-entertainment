@@ -864,7 +864,7 @@ button.ad-classement-bt,button.ad-recentes-bt{cursor:pointer}
 @media (min-width:1100px){.ad-arbre-maj{display:inline}}
 @media (prefers-reduced-motion:reduce){.ad-arbre-enfants--ouvre:not([hidden]){animation:none}}
 /* Billets : arbre destination › soirées, sélection et changements en masse */
-.ad-ba{display:grid;gap:12px;margin-top:12px}
+.ad-ba{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;margin-top:12px}
 .ad-ba-groupe{background:var(--papier);border:1px solid var(--ligne);border-radius:16px}
 .ad-ba-groupe>summary{display:flex;align-items:center;gap:10px;min-height:52px;padding:4px 14px 4px 6px;cursor:pointer;list-style:none;font-size:var(--t-corps);font-weight:600}
 .ad-ba-groupe>summary::-webkit-details-marker{display:none}
@@ -915,3 +915,19 @@ button.ad-classement-bt,button.ad-recentes-bt{cursor:pointer}
 .ad-cp-portee{margin:0;font-size:var(--t-sec)}
 .ad-cp-carte .ad-meta{margin:0}
 .ad-cp-vide{padding:24px;text-align:center;color:var(--mut)}
+
+/* Releases d'un billet du catalogue */
+.ad-rel{margin-top:14px;border:1px solid var(--ad-ligne,rgba(255,255,255,.12));border-radius:12px;padding:0 14px}
+.ad-rel>summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:600}
+.ad-rel-liste{list-style:none;margin:8px 0;padding:0;display:grid;gap:10px}
+.ad-rel-ligne{display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px;padding:10px 0;border-top:1px solid var(--ad-ligne,rgba(255,255,255,.12))}
+.ad-rel-ligne .ad-champ{margin:0}
+.ad-rel-nom{flex:1 1 200px}
+.ad-rel-court{flex:0 1 120px}
+.ad-rel-ligne input{font-size:16px}
+.ad-rel-ligne .ad-bt,.ad-rel .ad-bt{min-height:44px}
+.ad-rel-ret{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:6px 0}
+.ad-rel .ad-actions{display:flex;flex-wrap:wrap;gap:10px;margin:8px 0 14px}
+.ad-rel,.ad-rel-ligne .ad-champ{min-width:0}
+.ad-rel-ligne input{width:100%;min-width:0}
+.ad-rel .ad-bt{white-space:normal;max-width:100%}

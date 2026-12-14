@@ -46,6 +46,9 @@
 .cart-panel__total-row--frais{margin-bottom:6px;font-size:14px;font-weight:500;color:var(--mut,#6B5B4E)}
 #makena-cart-total{font:700 24px/1 var(--num,inherit);letter-spacing:-.02em}
 .cart-panel__referral{margin-bottom:12px}
+.cart-panel__referral-label{display:block;margin:0 0 6px;font-size:14px;font-weight:600;color:var(--ink,#1a1410)}
+.cart-panel__referral-err{margin:6px 0 0;font-size:14px;line-height:1.4;color:#a3271b}
+.cart-panel__referral-input[aria-invalid=true]{border-color:#a3271b}
 .cart-panel__referral-notice{margin:0 0 8px;font-size:14px;line-height:1.45;color:var(--mut,#6B5B4E)}
 .cart-panel__referral-input{width:100%;min-height:48px;padding:10px 14px;border-radius:14px;border:1px solid var(--bord,rgba(0,0,0,.2));background:var(--champ,#fff);color:var(--ink,#1a1410);font:inherit;font-size:16px;text-transform:uppercase;letter-spacing:.05em}
 .cart-panel__referral-input::placeholder{color:var(--mut,#6B5B4E);text-transform:none;letter-spacing:0}

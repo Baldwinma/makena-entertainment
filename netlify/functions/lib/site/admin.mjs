@@ -10,6 +10,7 @@ import { SCHEMA_BILLETS } from './billets.mjs';
 import { REGLAGES } from './reglages.mjs';
 import billetsSite from '../site-tickets.js';
 import catalogue from '../ticket-catalog.js';
+import promo from '../codes-promo.js';
 
 const CLE_BILLETS = 'site:billets';
 
@@ -331,7 +332,9 @@ async function lireReglageAdmin(base, nom, n = null, le = null) {
     return json(200, { schema: r.schema, contenu: completer(r.schema, h.contenu), version: l?.updated_at ?? null });
   }
   const v = valeur(l);
-  return json(200, { schema: r.schema, contenu: completer(r.schema, v && typeof v === 'object' ? v : r.defauts()), version: l?.updated_at ?? null });
+  /* codes promo : nombre de paiements par code (une clé par paiement, écrite par le webhook) */
+  const usages = r.usages ? promo.usagesParCode((await base.lister(r.usages)).map(x => x.key)) : undefined;
+  return json(200, { schema: r.schema, contenu: completer(r.schema, v && typeof v === 'object' ? v : r.defauts()), version: l?.updated_at ?? null, usages });
 }
 
 async function historiqueReglage(base, nom) {

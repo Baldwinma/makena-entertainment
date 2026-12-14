@@ -4,6 +4,7 @@ import trips from '../trips.js';
 import mails from '../emails-site.js';
 import amb from '../ambassadeurs-site.js';
 import * as textes from './textes.mjs';
+import promo from '../codes-promo.js';
 
 const L = (fr, en) => ({ fr, en });
 const T = (cle, fr, en, o = {}) => ({ cle, type: 'texte', libelle: L(fr, en), ...o });
@@ -100,10 +101,38 @@ function erreursSejours(c) {
     message: L('prix par personne supérieur à l’acompte, personnes de 1 à 10', 'price per person above the deposit, 1 to 10 people') }]));
 }
 
+/* Codes promo (écran « Codes promo », propriétaire) : le formulaire est propre à l'écran, ce schéma valide ce qui est enregistré. */
+const ID = { cle: 'id', type: 'texte', requis: true, max: 120, motif: '^[A-Za-z0-9_-]{1,120}$', libelle: L('Identifiant', 'Id') };
+const SCHEMA_CODES_PROMO = [{ cle: 'codes', type: 'liste', unique: 'code', libelle: L('Codes promo', 'Promo codes'), champs: [
+  T('code', 'Code', 'Code', { requis: true, max: 30, motif: promo.FORMAT.source }),
+  B('actif', 'Actif', 'Active'),
+  { cle: 'type', type: 'choix', requis: true, valeurs: ['pourcentage', 'montant'], libelle: L('Type de remise', 'Discount type') },
+  N('valeur', 'Remise', 'Discount', { requis: true }),
+  { cle: 'portee', type: 'choix', requis: true, valeurs: ['tout', 'destinations', 'billets'], libelle: L('Billets concernés', 'Tickets covered') },
+  B('pass', 'Pass compris', 'Passes included'),
+  { cle: 'destinations', type: 'liste', libelle: L('Destinations', 'Destinations'), champs: [ID] },
+  { cle: 'billets', type: 'liste', libelle: L('Billets', 'Tickets'), champs: [ID] },
+  { cle: 'fin', type: 'date', libelle: L('Dernier jour', 'Last day') },
+  N('max', 'Utilisations maximum', 'Maximum uses'),
+  T('note', 'Note interne', 'Internal note', { max: 200 }),
+] }];
+
+function erreursCodes(c) {
+  const e = (i, champ, fr, en) => ({ champ: `codes[${i}].${champ}`, code: 'code_promo', message: L(fr, en) });
+  return (c.codes || []).flatMap((x, i) => [
+    ...(x.type === 'pourcentage' && !(x.valeur >= 1 && x.valeur <= promo.REMISE_MAX) ? [e(i, 'valeur', `entre 1 et ${promo.REMISE_MAX} %`, `between 1 and ${promo.REMISE_MAX}%`)] : []),
+    ...(x.type === 'montant' && !(x.valeur > 0 && x.valeur <= 10000) ? [e(i, 'valeur', 'montant entre 0,01 et 10 000', 'amount between 0.01 and 10,000')] : []),
+    ...(x.portee === 'destinations' && !(x.destinations || []).length ? [e(i, 'destinations', 'choisissez au moins une destination', 'pick at least one destination')] : []),
+    ...(x.portee === 'billets' && !(x.billets || []).length ? [e(i, 'billets', 'choisissez au moins un billet', 'pick at least one ticket')] : []),
+    ...(x.max != null && !(Number.isInteger(x.max) && x.max >= 1) ? [e(i, 'max', 'nombre entier, 1 ou plus', 'whole number, 1 or more')] : []),
+  ]);
+}
+
 export const REGLAGES = {
   sejours: { cle: trips.CLE, schema: SCHEMA_SEJOURS, defauts: () => ({ sejours: structuredClone(trips.DEFAUTS_SEJOURS) }), erreurs: erreursSejours, purge: ['site'] },
   emails: { cle: mails.CLE, schema: SCHEMA_EMAILS, defauts: () => structuredClone(mails.DEFAUTS_EMAILS) },
   ambassadeurs: { cle: amb.CLE, schema: SCHEMA_AMBASSADEURS, defauts: () => ({ ...amb.DEFAUTS_AMBASSADEURS }),
     erreurs: c => bornes(c, [['pourcentage', 1, amb.REMISE_MAX], ['commission_scout', 0, 100], ['commission_elite', 0, 100], ['seuil_elite', 1, 100000]]) },
+  codes_promo: { cle: promo.CLE, schema: SCHEMA_CODES_PROMO, defauts: () => ({ codes: [] }), erreurs: erreursCodes, usages: promo.PREFIXE_USAGE },
   textes: { cle: textes.CLE, schema: textes.SCHEMA_TEXTES, defauts: () => structuredClone(textes.DEFAUTS_TEXTES), purge: ['site'] },
 };

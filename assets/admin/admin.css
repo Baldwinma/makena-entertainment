@@ -890,3 +890,28 @@ button.ad-classement-bt,button.ad-recentes-bt{cursor:pointer}
 @media (max-width:767.98px){.ad-main--billets .ad-ba-barre{bottom:150px}}
 .ad-ba-barre:has(.ad-ba-panneau:not([hidden])){position:static;box-shadow:none}
 @media (prefers-reduced-motion:reduce){.ad-ba-groupe>summary::after{transition:none}}
+/* Codes promo */
+.ad-cp-entete{display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:12px}
+.ad-cp-entete .ad-sous{margin-bottom:16px}
+.ad-cp-form{padding:18px;display:grid;gap:16px;margin-bottom:20px}
+.ad-cp-form h2{margin:0}
+.ad-cp-groupe{border:1px solid var(--ligne);border-radius:var(--r);padding:12px 14px 14px;margin:0;display:grid;gap:12px;min-width:0}
+.ad-cp-groupe>legend{font-weight:600;font-size:var(--t-sec);padding:0 6px}
+.ad-cp-choix-ligne{display:flex;flex-wrap:wrap;gap:8px}
+.ad-cp-choix{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border:1px solid var(--ligne2);border-radius:10px;cursor:pointer;font-weight:500;font-size:var(--t-sec)}
+.ad-cp-choix:has(input:checked){border-color:var(--accent);background:var(--accent-f)}
+.ad-cp-choix input{margin:0;accent-color:var(--accent)}
+.ad-cp-sous{border:0;padding:0;margin:0;display:grid;gap:4px;min-width:0}
+.ad-cp-sous>legend{font-weight:500;font-size:var(--t-sec);margin-bottom:4px}
+.ad-cp-dest{border:1px solid var(--ligne);border-radius:10px;background:var(--papier)}
+.ad-cp-dest>summary{display:flex;align-items:center;gap:10px;min-height:44px;padding:0 12px;cursor:pointer;font-weight:500}
+.ad-cp-dest>summary input{width:20px;height:20px;accent-color:var(--accent)}
+.ad-cp-dest>summary .ad-meta{margin-left:auto}
+.ad-cp-billets{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:0 12px;padding:0 12px 8px;border-top:1px solid var(--ligne);max-height:320px;overflow:auto;overscroll-behavior:contain}
+.ad-cp-options{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.ad-cp-tete{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 12px;min-width:0}
+.ad-cp-code{font-size:1.125rem;font-weight:600;letter-spacing:.04em}
+.ad-cp-remise{font-weight:600;color:var(--accent2)}
+.ad-cp-portee{margin:0;font-size:var(--t-sec)}
+.ad-cp-carte .ad-meta{margin:0}
+.ad-cp-vide{padding:24px;text-align:center;color:var(--mut)}

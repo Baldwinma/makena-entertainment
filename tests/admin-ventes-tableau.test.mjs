@@ -105,3 +105,40 @@ test('#/voyages ouvre Ventes, descendu aux réservations ; plus d’onglet Voyag
   assert.ok(await p.$('[data-vt]'));
   await p.context().close();
 });
+
+test('personnaliser : renommer une colonne, un bloc et une tuile, masquer une tuile et une colonne ; gardé au rechargement', async () => {
+  for (const largeur of [375, 1280]) {
+    const p = await ouvrirAdmin(b, srv, { largeur, routes });
+    await p.goto(srv.url + '/admin#/ventes');
+    await p.waitForSelector('[data-vt] [data-tuile="panier"]');
+    await p.click('[data-vt-perso-bt]');
+    assert.equal(await p.getAttribute('[data-vt-perso-bt]', 'aria-expanded'), 'true');
+    await p.fill('[data-vt-nom="col.soirees.billets"]', 'Tickets');
+    await p.fill('[data-vt-nom="bloc.arbre"]', 'Où ça vend');
+    await p.fill('[data-vt-nom="tuile.reelle"]', 'Entrées');
+    await p.uncheck('[data-vt-voir="tuile.panier"]');
+    await p.uncheck('[data-vt-voir="col.codes.remise"]');
+    assert.match(await p.textContent('[data-vt-t-soirees] thead'), /Tickets/);
+    assert.match(await p.textContent('[data-vt-arbre] h3'), /Où ça vend/);
+    assert.match(await p.textContent('[data-tuile="reelle"]'), /Entrées/);
+    assert.equal(await p.locator('[data-tuile="panier"]').count(), 0);
+    assert.doesNotMatch(await p.textContent('[data-vt-t-codes] thead'), /Remise/);
+    assert.equal(await p.locator('[data-vt-t-codes] tbody tr:first-child > *').count(), 6, 'une cellule de moins');
+    await p.reload();
+    await p.waitForSelector('[data-vt] [data-tuile="reelle"]');
+    assert.match(await p.textContent('[data-vt-t-soirees] thead'), /Tickets/, 'gardé au rechargement');
+    assert.equal(await p.locator('[data-tuile="panier"]').count(), 0);
+    // Rétablir : un nom vidé reprend le nom d'origine ; « Tout rétablir » remet tout
+    await p.click('[data-vt-perso-bt]');
+    await p.fill('[data-vt-nom="col.soirees.billets"]', '');
+    assert.match(await p.textContent('[data-vt-t-soirees] thead'), /Billets/);
+    await p.click('[data-vt-perso-reset]');
+    assert.equal(await p.locator('[data-tuile="panier"]').count(), 1);
+    assert.match(await p.textContent('[data-vt-arbre] h3'), /Par destination/);
+    assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    const cibles = await p.$$eval('[data-vt-perso] input, [data-vt-perso] button', l => l.filter(x => x.getClientRects().length).map(x => x.closest('label')?.getBoundingClientRect().height || x.getBoundingClientRect().height).filter(h => h < 44));
+    assert.deepEqual(cibles, [], 'cibles 44 px');
+    assert.deepEqual(p.errs, []);
+    await p.context().close();
+  }
+});

@@ -111,7 +111,7 @@ test('mouvement réduit : la vidéo reste à l’arrêt sur sa photo', async () 
 
 /* ───────── Dans l'éditeur ───────── */
 import { ouvrirAdmin } from './aide-admin.mjs';
-test('admin : « Choisir une vidéo » ne propose que des vidéos, envoie le fichier tel quel et remplit le champ', async () => {
+test('admin : « Choisir une vidéo » ne propose que des vidéos, envoie la vidéo sans son (WebM) et remplit le champ', async () => {
   let recu = null;
   const p = await ouvrirAdmin(b, srv, { routes: { '**/.netlify/functions/admin-images*': async r => {
     const q = r.request();
@@ -124,14 +124,14 @@ test('admin : « Choisir une vidéo » ne propose que des vidéos, envoie le fic
   await p.evaluate(() => { document.querySelector('[data-chemin="galerie[0].video"]').closest('details').open = true; });
   await p.click('[data-video-choisir="galerie[0].video"]');
   await p.waitForSelector('#ad-images:not([hidden]) [data-image]');
-  assert.equal(await p.getAttribute('#ad-img-fichier', 'accept'), 'video/mp4,video/webm');
+  assert.equal(await p.getAttribute('#ad-img-fichier', 'accept'), 'video/mp4,video/webm,video/quicktime');
   assert.deepEqual(await p.$$eval('#ad-images [data-image]', l => l.map(x => x.dataset.image)), [VIDEO], 'seulement les vidéos');
   await p.setInputFiles('#ad-img-fichier', join(RACINE, 'tests/fixtures/court.webm'));
   await p.fill('#ad-img-desc', 'Danse sur le bateau');
   await p.click('[data-image-envoyer]');
   await p.waitForSelector('#ad-images', { state: 'hidden' });
   assert.equal(recu.type, 'video/webm');
-  assert.equal(recu.octets.length, WEBM.length, 'fichier envoyé tel quel');
+  assert.ok(recu.octets.length > 0 && !recu.octets.includes(Buffer.from('A_OPUS')), 'vidéo réencodée, sans piste son');
   assert.equal(await p.inputValue('[data-chemin="galerie[0].video"]'), VIDEO.replace('abc123', 'def456'));
   assert.equal(await p.getAttribute('.ad-champ:has([data-chemin="galerie[0].video"]) video.ad-vignette', 'src'), VIDEO.replace('abc123', 'def456'));
   await p.click('[data-image-choisir="galerie[0].photo"]');

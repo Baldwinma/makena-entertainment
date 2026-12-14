@@ -8,9 +8,11 @@ const API = '/.netlify/functions/admin-images';
 const MAX_OCTETS = 8 * 1024 * 1024;
 const COTE_MAX = 1600;
 const TYPES = ['image/jpeg', 'image/png', 'image/webp'];
-/* petites vidéos muettes des galeries : envoyées telles quelles (pas de conversion), 4 Mo au plus (limite du serveur) */
-const TYPES_VIDEO = ['video/mp4', 'video/webm'];
-const MAX_VIDEO = 4 * 1024 * 1024;
+/* vidéos des galeries, toujours muettes : avant l'envoi le son est retiré et la vidéo réduite en WebM (video.js),
+   sous les 4 Mo du serveur ; le fichier choisi peut peser bien plus (300 Mo) et venir d'un téléphone (MOV). */
+const TYPES_VIDEO = ['video/mp4', 'video/webm', 'video/quicktime'];
+const MAX_VIDEO = 300 * 1024 * 1024;
+const MAX_ENVOI_VIDEO = 4 * 1024 * 1024;
 const estVideo = u => /\.(mp4|webm)$/i.test(u);
 let imagesSite = null; // liste mise en cache après la première ouverture
 
@@ -45,11 +47,12 @@ export function refusFichier(f, video = false) {
   return !types.includes(f.type) ? 'type' : f.size > max ? 'lourd' : '';
 }
 /** Envoie un fichier (image réduite en WebP, vidéo telle quelle) ; rend { url } ou lève une Error dont le message est le code
- *  du refus : type, lourd, session, espace, base ou conversion. */
-export async function envoyerFichier(fichier, nom = '') {
-  const video = TYPES_VIDEO.includes(fichier.type), max = video ? MAX_VIDEO : MAX_OCTETS;
+ *  du refus : type, lourd, longue, session, espace, base ou conversion. Vidéo : son retiré, réduite en WebM. */
+export async function envoyerFichier(fichier, nom = '', { progres } = {}) {
+  const video = TYPES_VIDEO.includes(fichier.type), max = video ? MAX_ENVOI_VIDEO : MAX_OCTETS;
   let blob;
-  try { blob = video ? fichier : await enWebp(fichier); } catch { throw new Error('conversion'); }
+  try { blob = video ? await (await import('./video.js')).sansSon(fichier, { progres }) : await enWebp(fichier); }
+  catch (e) { throw new Error(e.message === 'longue' ? 'longue' : 'conversion'); }
   if (blob.size > max) throw new Error('lourd');
   let r;
   try { r = await fetch(API, { method: 'POST', body: blob, headers: { Authorization: `Bearer ${jeton()}`, 'Content-Type': blob.type, 'X-Nom': encodeURIComponent(nom || nomDuFichier(fichier)) } }); } catch { throw new Error('base'); }
@@ -123,7 +126,7 @@ export function choisirImage({ video = false } = {}) {
       } catch (e) {
         /* session expirée : la fenêtre se ferme, l'admin garde la saisie de la page et demande de se reconnecter */
         if (e.message === 'session') { fermer(null); window.dispatchEvent(new Event('ad:session-expiree')); return; }
-        note.textContent = e.message === 'espace' ? t('img_espace') : e.message === 'lourd' ? tx('lourd') : e.message === 'type' ? tx('type') : e.message === 'conversion' ? t('img_conversion') : t('err_base');
+        note.textContent = e.message === 'espace' ? t('img_espace') : e.message === 'lourd' ? tx('lourd') : e.message === 'longue' ? t('vid_longue') : e.message === 'type' ? tx('type') : e.message === 'conversion' ? t('img_conversion') : t('err_base');
       } finally { if (!fini) envoyer.disabled = false; }
       if (!urls.length || fini) return;
       /* un seul fichier : il est utilisé tout de suite ; plusieurs : ils rejoignent la liste, on choisit ensuite */

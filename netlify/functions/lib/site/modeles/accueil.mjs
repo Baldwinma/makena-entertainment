@@ -41,6 +41,7 @@ export const schema = [
       aide: L('Auto : « en vente » si la page liée est en vente, ou dès la date d’ouverture. Les events en vente ou programmés passent en tête de « Coming up ».', 'Auto: “on sale” when the linked page is on sale, or from the opening date. Events on sale or scheduled come first in “Coming up”.') },
     DATE('ouverture', 'Ouverture de la vente', 'Sale opens', { aide: L('Vide : pas de date annoncée.', 'Empty: no date announced.') }),
     T('etiquette', 'Étiquette (vide : automatique)', 'Tag (empty: automatic)'), BOUTON('bouton', 'Bouton', 'Button', { requis: true }), SEO_LIEU] },
+  { cle: 'voyages_afficher', type: 'booleen', libelle: L('Afficher le bloc Group trips', 'Show the Group trips block'), aide: L('Allumé : chaque page voyage publiée à venir a sa carte, reprise de sa page. La liste ci-dessous sert seulement à changer une carte.', 'On: each upcoming published trip page has its card, taken from its page. The list below only changes a card.') },
   TITRE('voyages_titre', 'Titre : voyages', 'Title: trips'),
   { cle: 'voyages', type: 'liste', libelle: L('Voyages de groupe', 'Group trips'), champs: [
     T('titre', 'Titre', 'Title', { requis: true }), T('lieu', 'Lieu', 'Place', { requis: true }), DATE('debut', 'Premier jour', 'First day', { requis: true, aide: LIE }), DATE('fin', 'Dernier jour', 'Last day'),
@@ -131,9 +132,13 @@ function evenements(d) {
  <div class="cup rv" id="ac-cup"><div class="cscr" id="ac-cscr" tabindex="0" role="region" aria-label="${e(tt('accueil.a_venir'))}"><div id="ac-board">${tri.map(ligne).join('')}</div></div></div></div>${SEP.events}</section>`;
 }
 
+/* Bouton d'une carte voyage : texte saisi, sinon celui du statut de la page voyage (comme sur /trips). */
+const BOUTON_STATUT = { interet: 'voyage.rejoindre', en_vente: 'partage.reserver', complet: 'voyage.voir', passe: 'voyage.recap' };
+const texteBouton = v => (v.bouton && v.bouton.texte) || tt(BOUTON_STATUT[v.statut] || 'voyage.voir');
+
 function voyages(d) {
-  if (!d.voyages.length) return '';
-  const cartes = d.voyages.map(v => `<div class="pass"><i class="nb"></i><i class="nb r2"></i><div class="pm"><div class="im" ${bg(v.photo)} role="img" aria-label="${e(v.titre)}"></div>${v.badge ? `<span class="adm">${e(v.badge)}</span>` : ''}<div class="bdy"><div class="hd"><h3>${e(v.titre)}</h3><span class="dte">${e(periode(v.debut, v.fin))}</span></div><p class="mono">${e(v.lieu)}</p><p class="rcp">${e(v.accroche || '')}</p></div></div><a class="ps" href="${href(v.bouton.href)}"${v.reserver ? ' data-ac-reserve' : ''} aria-label="${e(`${v.bouton.texte}: ${v.titre}`)}"><div><b>${e(v.bouton.texte)}</b></div><span class="ar" aria-hidden="true">→</span></a></div>`).join('');
+  if (!d.voyages_afficher || !d.voyages.length) return '';
+  const cartes = d.voyages.map(v => `<div class="pass"><i class="nb"></i><i class="nb r2"></i><div class="pm"><div class="im" ${bg(v.photo)} role="img" aria-label="${e(v.titre)}"></div>${v.badge ? `<span class="adm">${e(v.badge)}</span>` : ''}<div class="bdy"><div class="hd"><h3>${e(v.titre)}</h3><span class="dte">${e(periode(v.debut, v.fin))}</span></div><p class="mono">${e(v.lieu)}</p><p class="rcp">${e(v.accroche || '')}</p></div></div><a class="ps" href="${href(v.bouton.href)}"${v.reserver ? ' data-ac-reserve' : ''} aria-label="${e(`${texteBouton(v)}: ${v.titre}`)}"><div><b>${e(texteBouton(v))}</b></div><span class="ar" aria-hidden="true">→</span></a></div>`).join('');
   return `<section class="cal" id="trips"><div class="wrap">
  <h2 class="d h2 rv sh2" style="margin-top:12px">${titre2(d.voyages_titre)}</h2>
  <div class="tks rv" id="ac-tks">${cartes}</div><div class="dts" id="dts" aria-hidden="true">${d.voyages.map((_, i) => `<i${i ? '' : ' class="on"'}></i>`).join('')}</div></div>${SEP.trips}</section>`;
@@ -228,7 +233,7 @@ function ldEvenement(ctx, nom, x, debut, fin, lien, photo) {
 export function rendre(d, ctx) {
   photoHaut = img(d.hero.photo);
   const prochain = d.evenements.find(v => v.id === d.prochain.evenement) || d.evenements[0];
-  const graphe = [...d.voyages.filter(v => v.seo && v.seo.nom).map(v => ldEvenement(ctx, v.titre, v, v.debut, v.fin, v.bouton.href, v.photo)),
+  const graphe = [...(d.voyages_afficher ? d.voyages : []).filter(v => v.seo && v.seo.nom).map(v => ldEvenement(ctx, v.titre, v, v.debut, v.fin, v.bouton.href, v.photo)),
     ...d.evenements.filter(v => v.seo && v.seo.nom).map(v => ldEvenement(ctx, v.ville, v, v.debut, v.fin, v.bouton.href, v.photo))];
   const h = img(d.hero.photo), hm = imageSure(d.hero.photo_mobile);
   const fondu = d.hero.photos.length ? `.ac{${d.hero.photos.map(p => `--p-${cleFondu(p.photo)}:url(${e(img(p.photo))})`).join(';')}}` : '';
@@ -242,7 +247,7 @@ export function rendre(d, ctx) {
       : `<link rel="preload" as="image" href="${e(h)}" fetchpriority="high">`)
       + `\n<link rel="stylesheet" href="/assets/accueil/accueil.css">\n<style>${fondu}${hm ? `@media (min-width:768px){.ac{--p-hero:url(${e(h)})}}@media (max-width:767.98px){.ac{--p-hero:url(${e(hm)})}}` : `.ac{--p-hero:url(${e(h)})}`}</style>\n<script src="/assets/accueil/accueil.js" defer></script>`,
     classe: 'ac', sans_liste: true,
-    corps: [hero(d, prochain), evenements(d), bande(d), records(d), galerie(d), liste(d)].filter(Boolean).join('\n'),
+    corps: [hero(d, prochain), evenements(d), voyages(d), bande(d), records(d), galerie(d), liste(d)].filter(Boolean).join('\n'),
     barre: `<div class="mk-sb" data-mk-manual><span class="mk-sb-l">${d.barre.etiquette ? `<span class="mk-mono">${e(d.barre.etiquette)}</span>` : ''}<b>${e(d.barre.titre)}</b></span><a class="mk-btn mk-btn--org" href="${href(d.barre.bouton.href)}" data-mk-ev="sticky_bar">${e(d.barre.bouton.texte)}</a></div>`,
   };
 }

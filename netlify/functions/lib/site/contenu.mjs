@@ -8,6 +8,7 @@ import { imageSure } from './echappe.mjs';
 import catalogue from '../ticket-catalog.js';
 import { programmeAuto } from './programme-auto.mjs';
 import { voyagesAuto } from './voyages-auto.mjs';
+import { voyagesAccueil } from './voyages-accueil.mjs';
 import { cibleAuto, suggestionDe } from './cible-auto.mjs';
 
 export const BASE = 'https://makenaevents.com';
@@ -55,6 +56,7 @@ export async function chargerPage({ chemin, id, langue = 'en', apercu = false, l
   if (sansLiens) return { page, contenu: complet };
   if (page.modele === 'accueil') {
     const auto = accueilAuto(complet, await pagesLiees(lireReglage, ['festival'], { index })); /* Coming up : une carte par destination publiée */
+    if (auto.voyages_afficher) Object.assign(auto, voyagesAccueil(auto, await pagesLiees(lireReglage, ['voyage'], { index }).catch(() => ({})))); /* Group trips, si allumé */
     return { page, contenu: await chiffresAuto(await datesLiees(auto, index, lireReglage), index, lireReglage) };
   }
   if (complet.cible && complet.cible.destination && ['guide', 'formulaire', 'simple'].includes(page.modele)) {

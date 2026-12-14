@@ -15,7 +15,7 @@ test('socle.css applique les tokens, passe en sombre sur demande, sans débordem
   assert.ok(r.btn >= 44, 'bouton ≥ 44 px');
   assert.equal(r.ov, 0);
   await p.evaluate(() => document.documentElement.setAttribute('data-theme', 'dark'));
-  assert.equal(await p.evaluate(() => getComputedStyle(document.body).backgroundColor), 'rgb(20, 16, 14)');
+  assert.equal(await p.evaluate(() => getComputedStyle(document.body).backgroundColor), 'rgb(0, 0, 0)'); // sombre : fond noir neutre (thème Halo)
   assert.deepEqual(p.errs, []);
 });
 

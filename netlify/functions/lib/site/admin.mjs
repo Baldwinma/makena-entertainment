@@ -59,7 +59,11 @@ async function parents(base, index, enLigne) {
   const parChemin = new Map(index.flatMap(p => [p.chemin, ...(p.anciens || [])].filter(Boolean).map(c => [normaliser(c), p.id])));
   const trips = index.find(p => p.modele === 'voyages')?.id ?? null;
   const paires = await Promise.all(index.map(async p => {
-    if (p.modele === 'voyage') return [p.id, { parent: trips }];
+    if (p.modele === 'voyage' || p.modele === 'festival') { /* fin du séjour ou de la semaine : range ce qui est passé */
+      const c = (enLigne.has(p.id) ? valeur(await base.lire(cle.page('en', p.id))) : null) || DEFAUTS[p.id] || {};
+      const fin = [c.fin, c.debut].find(x => /^\d{4}-\d{2}-\d{2}$/.test(x || '')) || null;
+      return [p.id, { ...(p.modele === 'voyage' ? { parent: trips } : {}), fin }];
+    }
     if (!LIEN_PARENT[p.modele]) return [p.id, {}];
     const c = (enLigne.has(p.id) ? valeur(await base.lire(cle.page('en', p.id))) : null) || DEFAUTS[p.id] || {};
     const lien = LIEN_PARENT[p.modele](c);

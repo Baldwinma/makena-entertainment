@@ -41,6 +41,9 @@ test('écran Pages : arbre, filtres, recherche, clavier, + soirée', async () =>
     assert.match(await p.textContent(`${dc} [data-ad-compte]`), /\d/);
     assert.equal(await p.isVisible('[data-ad-ligne="dc-welcome-party"]'), false);
     await p.click(`${dc} [data-ad-basculer="dc"]`);
+    /* soirées 2026 déjà passées : rangées dans « Événements passés », replié */
+    assert.equal(await p.isVisible('[data-ad-ligne="dc-welcome-party"]'), false);
+    await p.click('[data-ad-basculer="passes-dc"]');
     assert.equal(await p.isVisible('[data-ad-ligne="dc-welcome-party"]'), true);
     /* recherche : ouvre la branche, surligne, cache le reste */
     await p.fill('#ad-cherche', 'boat');

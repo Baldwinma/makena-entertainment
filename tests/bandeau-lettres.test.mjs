@@ -1,5 +1,5 @@
 // Bandeau de l'accueil : un mot change lettre par lettre (les lettres défilent puis se posent), sans changer de largeur ;
-// le fond de la bande change parfois de couleur et le texte suit pour rester lisible.
+// le fond de la bande reste fixe sur chaque thème (bandeau rendu lisible à la demande du propriétaire), texte et icônes lisibles.
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { chromium, serveur, horsLigne } from './aide.mjs';
@@ -29,17 +29,17 @@ const lum = c => { const f = c.startsWith('color(') ? 1 : 255; /* color(srgb 0-1
 const contraste = (a, c) => { const [x, y] = [lum(a), lum(c)].sort((m, n) => n - m); return (x + .05) / (y + .05); };
 
 for (const theme of ['light', 'dark']) {
-  test(`bandeau (${theme}) : le fond change parfois de couleur, le texte et les icônes restent lisibles`, async () => {
+  test(`bandeau (${theme}) : le fond reste le même pendant l’animation, le texte et les icônes restent lisibles`, async () => {
     const p = await page({ colorScheme: theme });
     await p.evaluate(t => document.documentElement.setAttribute('data-theme', t), theme);
     const fonds = new Map();
-    for (let i = 0; i < 32 && fonds.size < 2; i++) {
+    for (let i = 0; i < 12; i++) {
       await p.waitForTimeout(500);
       const s = await p.evaluate(() => { const bd = document.querySelector('#band'); if (bd.getAnimations({ subtree: true }).some(a => a instanceof CSSTransition)) return null; const cs = getComputedStyle(bd); return { bg: cs.backgroundColor, mots: [...bd.querySelectorAll('.bt2 > span:nth-child(-n+6) .bw')].map(e => getComputedStyle(e).color), ico: [...bd.querySelectorAll('.bi svg')].map(e => getComputedStyle(e).color) }; });
       if (!s || s.bg.includes('0, 0, 0, 0')) continue;
       fonds.set(s.bg, s);
     }
-    assert.ok(fonds.size >= 2, 'au moins deux couleurs de fond : ' + [...fonds.keys()]);
+    assert.equal(fonds.size, 1, 'une seule couleur de fond : ' + [...fonds.keys()]);
     for (const [bg, s] of fonds) {
       for (const c of s.mots) assert.ok(contraste(c, bg) >= 4.5, `texte ${c} sur ${bg} : ${contraste(c, bg).toFixed(2)}`);
       for (const c of s.ico) assert.ok(contraste(c, bg) >= 3, `icône ${c} sur ${bg} : ${contraste(c, bg).toFixed(2)}`);

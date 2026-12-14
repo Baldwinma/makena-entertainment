@@ -1,6 +1,7 @@
 // Test helpers: a tiny static server over the repo root and a Playwright browser.
 import http from 'node:http';
 import { readFile } from 'node:fs/promises';
+import { readFileSync } from 'node:fs';
 import { extname, join, normalize } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
@@ -18,6 +19,11 @@ for (const f of (await readdir(DOSSIER)).filter(n => n.endsWith('.json'))) {
   if (d && !Array.isArray(d) && (d.statut === 'annonce' || d.statut === 'annonce_cache')) ANNONCES.set(`site:page:en:${f.slice(0, -5)}`, JSON.stringify({ ...d, statut: 'en_vente', ouverture: '' }));
 }
 export const enVente = async k => ANNONCES.get(k) ?? null;
+/* De même, un voyage peut rester en liste d'intérêt dans le dépôt (statut « interet ») ; les tests de sa vente le servent « en vente ». */
+export function voyagesEnVente(...slugs) {
+  const m = new Map(slugs.map(s => [`site:page:en:${s}`, JSON.stringify({ ...JSON.parse(readFileSync(new URL(`${s}.json`, DOSSIER), 'utf8')), statut: 'en_vente' })]));
+  return async k => m.get(k) ?? enVente(k);
+}
 export function serveur(lire = enVente) {
   const s = http.createServer(async (req, res) => {
     let p = decodeURIComponent(new URL(req.url, 'http://x').pathname);
@@ -44,9 +50,9 @@ export const DEMO = '/maquettes/socle/index.html';
    sinon l'événement load peut attendre le réseau du bac à sable et dépasser les délais des tests. */
 export const horsLigne = ctx => ctx.route(u => u.hostname !== '127.0.0.1', r => r.abort());
 /** HTML d'une page tel que la fonction de rendu le sert (contenu du dépôt, base absente). */
-export async function rendu(chemin) {
+export async function rendu(chemin, lire = enVente) {
   const { default: page } = await import('../netlify/functions/page.mjs');
-  return (await page(new Request('https://makenaevents.com' + chemin), {}, enVente)).text();
+  return (await page(new Request('https://makenaevents.com' + chemin), {}, lire)).text();
 }
 
 /** Programme : montre tous les jours (le premier jour est choisi par défaut) ; sans effet sur un lien vers une soirée. */

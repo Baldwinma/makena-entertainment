@@ -8,7 +8,7 @@ before(async () => { srv = await serveur(); b = await chromium.launch(); });
 after(async () => { await b.close(); srv.close(); });
 
 const CAS = [
-  ['/', '#ev-portimao .ev-im'], ['/', '#ev-dc .ev-im'], ['/', '.pm .im'],
+  ['/', '#ev-portimao .ev-im'], ['/', '#ev-dc .ev-im'], /* les cartes Group trips (.pm) ont quitté l'accueil */
   ['/afronation', '.fs-hg .fs-ph'], ['/afronation', '.fs-ev .fs-th'],
   ['/jamaica', '.fs-hg .fs-ph'], ['/events/portimao-2027-welcome-party', '.fs-ph'],
 ];
@@ -24,10 +24,3 @@ for (const [chemin, sel] of CAS) test(`${chemin} ${sel} : même format à 375 et
   assert.ok(Math.abs(m - d) / Math.min(m, d) <= 0.06, `375 : ${m.toFixed(2)} · 1280 : ${d.toFixed(2)}`);
 });
 
-for (const w of [375, 1280]) test(`/ cartes Group trips : le texte reste sous la photo (${w} px)`, async () => {
-  const ctx = await b.newContext({ viewport: { width: w, height: 900 } }); await horsLigne(ctx);
-  const p = await ctx.newPage(); await p.goto(srv.url + '/');
-  const r = await p.$$eval('.ac .pm', l => l.map(pm => { const im = pm.querySelector('.im').getBoundingClientRect(), t = pm.querySelector('h3').getBoundingClientRect(); return t.top - im.bottom; }));
-  await ctx.close();
-  assert.ok(r.length && r.every(d => d >= 0), `écart titre/photo : ${r}`);
-});

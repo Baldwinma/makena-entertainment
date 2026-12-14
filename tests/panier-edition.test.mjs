@@ -2,11 +2,11 @@
 // (quantités comprises, seulement quand le panier monte) avec Switch en un clic.
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
-import { chromium, serveur, horsLigne, toutVoir } from './aide.mjs';
+import { chromium, serveur, horsLigne, toutVoir, enVente } from './aide.mjs';
 import { chargerOffres } from '../netlify/functions/lib/site/contenu.mjs';
 process.env.MK_SOIREES_OUVERTES = '1';
 let srv, b, OFFRES;
-before(async () => { srv = await serveur(); b = await chromium.launch(); OFFRES = await chargerOffres(async () => null, { maintenant: new Date('2026-12-11T12:00:00Z') }); });
+before(async () => { srv = await serveur(); b = await chromium.launch(); OFFRES = await chargerOffres(enVente, { maintenant: new Date('2026-12-11T12:00:00Z') }); /* Portimão annoncé dans le dépôt : servi en vente, comme par le serveur de test */ });
 /* offres du panier servies comme en production (le serveur de test ne sert pas les fonctions) */
 const contexte = async () => { const ctx = await b.newContext({ viewport: { width: 375, height: 812 } }); await horsLigne(ctx);
   await ctx.route('**/.netlify/functions/offres', r => r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(OFFRES) })); return ctx; };

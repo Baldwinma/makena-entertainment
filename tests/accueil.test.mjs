@@ -19,20 +19,21 @@ test('accueil : socle posé, aucune erreur JS', async () => {
   assert.deepEqual(p.errs, []);
 });
 
-test('accueil : /#events et /#faq visibles', async () => {
+/* la FAQ a quitté l'accueil (le menu mène à /faq) : seuls les blocs encore présents sont visés */
+test('accueil : /#events et /#join visibles', async () => {
   const p = await page();
-  for (const h of ['events', 'faq']) {
+  for (const h of ['events', 'join']) {
     await ouvrir(p, '/#' + h); await p.waitForTimeout(900);
     assert.ok(await dansVue(p, '#' + h), h + ' dans la vue');
   }
 });
 
-test('accueil : liens réels, Reserve vers /afriskii, aucune donnée d\'exemple', async () => {
+/* les cartes voyages (et leur talon « Reserve ») ont quitté l'accueil */
+test('accueil : liens réels, aucune donnée d\'exemple', async () => {
   const p = await page();
   await ouvrir(p);
   assert.equal(await p.locator('a[href="#"]').count(), 0);
   const res = await p.$$eval('[data-ac-reserve]', l => l.map(a => a.getAttribute('href')));
-  assert.ok(res.length >= 1, 'au moins le talon de la carte Afriskii');
   assert.ok(res.every(h => h === '/afriskii'), res.join(','));
   assert.ok(!/SAMPLE/.test(await p.textContent('main')));
 });
@@ -53,7 +54,7 @@ test('accueil : sans JavaScript, tout le texte est visible', async () => {
   assert.equal(caches, 0);
   assert.ok(await p.isVisible('#events h2'));
   assert.ok(await p.isVisible('#ac-board .rowb'));
-  assert.ok(await p.isVisible('#faq .mk-chat-qa details summary'));
+  assert.ok(await p.isVisible('#join h2'));
 });
 
 test('accueil : head conservé', async () => {
@@ -72,8 +73,7 @@ test('compte à rebours : jours avant Portimão', async () => {
   const p = await page();
   await fixeNow(p, '2026-12-09T23:00:00Z');
   await ouvrir(p); await p.waitForTimeout(300);
-  assert.equal((await p.textContent('#ac-cd [data-u="d"]')).trim(), '177');
-  assert.equal((await p.textContent('#ac-cd2 [data-u="d"]')).trim(), '177');
+  assert.equal((await p.textContent('#ac-cd [data-u="d"]')).trim(), '177'); /* le second compte à rebours (#ac-cd2) a quitté l'accueil */
 });
 
 test('compte à rebours : date passée → 0, jamais négatif', async () => {
@@ -105,18 +105,7 @@ test('Coming up sur PC : cartes côte à côte, events en vente en tête', async
   assert.deepEqual(p.errs, []);
 });
 
-test('FAQ : une question affiche sa réponse', async () => {
-  const p = await page();
-  await ouvrir(p); await p.waitForTimeout(300);
-  /* au centre de l'écran : hors de la zone où la barre du bas glisse */
-  await p.evaluate(() => document.querySelector('#faq .mk-chat-q button').scrollIntoView({ block: 'center' }));
-  /* la discussion glisse en apparaissant : cliquer seulement une fois l'animation finie, sinon le clic peut tomber à côté */
-  await p.waitForFunction(() => { const s = getComputedStyle(document.querySelector('#faq .mk-chat')); return s.opacity === '1' && s.transform === 'none'; });
-  await p.locator('#faq .mk-chat-q button').first().click();
-  await p.waitForFunction(() => /A premier event company/.test(document.querySelector('#faq .mk-chat-m').textContent), null, { timeout: 10000 });
-  assert.ok(!(await p.isVisible('#faq .mk-chat-qa')), 'liste sans JS cachée');
-  assert.deepEqual(p.errs, []);
-});
+// FAQ : a quitté l'accueil (page /faq, testée par questions.test.mjs) ; son test est retiré.
 
 test('reduced-motion : rien ne bouge', async () => {
   const p = await page({ reducedMotion: 'reduce' });
@@ -130,16 +119,7 @@ test('reduced-motion : rien ne bouge', async () => {
   assert.deepEqual(p.errs, []);
 });
 
-test('Tear to reserve : glisser le talon mène à /afriskii', async () => {
-  const p = await page();
-  await ouvrir(p); await p.waitForTimeout(300);
-  const ps = p.locator('#ac-tks a.ps').first();
-  await ps.scrollIntoViewIfNeeded(); await p.waitForTimeout(500);
-  const bb = await ps.boundingBox();
-  await p.mouse.move(bb.x + 30, bb.y + bb.height / 2); await p.mouse.down();
-  for (let i = 1; i <= 10; i++) await p.mouse.move(bb.x + 30 + i * 22, bb.y + bb.height / 2);
-  await Promise.all([p.waitForURL(/\/afriskii$/, { waitUntil: 'commit' }), p.mouse.up()]);
-});
+// Tear to reserve : les cartes voyages ont quitté l'accueil ; test retiré.
 
 const auFormulaire = async p => { await p.locator('#ac-jf').scrollIntoViewIfNeeded(); await p.waitForTimeout(700); };
 
@@ -228,15 +208,16 @@ for (const width of [390, 1440]) test(`accueil : boutons du haut alignés sur le
   assert.ok(r.vw - r.bt.right >= 16, 'marge droite ' + (r.vw - r.bt.right));
 });
 
+/* les cartes voyages et les légendes de « Past events » ont quitté l'accueil : petits textes des billets « Coming up » et des chiffres clés */
 test('contraste : petits textes des billets et légendes ≥ 4,5:1', async () => {
   const p = await page();
   await ouvrir(p); await p.waitForTimeout(300);
   const r = await p.evaluate(() => {
     const lum = c => { let m = c.match(/[\d.]+/g).map(Number); if (c.startsWith('color(srgb')) m = m.map(v => v * 255); const f = v => (v /= 255) <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; return .2126 * f(m[0]) + .7152 * f(m[1]) + .0722 * f(m[2]); };
     const fond = e => { while (e) { const c = getComputedStyle(e).backgroundColor; if (!/rgba\(0, 0, 0, 0\)/.test(c)) return c; e = e.parentElement; } };
-    return [...document.querySelectorAll('.ac .pm .bdy .mono, .ac .nmb .cap')].map(e => { const a = lum(getComputedStyle(e).color), b = lum(fond(e)); return [e.textContent.trim().slice(0, 20), +((Math.max(a, b) + .05) / (Math.min(a, b) + .05)).toFixed(2)]; });
+    return [...document.querySelectorAll('#ac-board .ev-dt, #ac-board .ev-sb, .ac .rc .lb')].map(e => { const a = lum(getComputedStyle(e).color), b = lum(fond(e)); return [e.textContent.trim().slice(0, 20), +((Math.max(a, b) + .05) / (Math.min(a, b) + .05)).toFixed(2)]; });
   });
-  assert.ok(r.length >= 5, 'éléments trouvés (2 cartes voyages + 3 légendes)');
+  assert.ok(r.length >= 6, 'éléments trouvés (dates et sous-titres des billets, étiquettes des chiffres)');
   assert.deepEqual(r.filter(([, c]) => c < 4.5), []);
 });
 
@@ -276,16 +257,18 @@ test('téléphone : les photos de fond hors écran ne se téléchargent qu’en 
   const sections = await p.$$eval('section', l => l.map((x, i) => i));
   for (const i of sections) {
     await p.evaluate(i => document.querySelectorAll('section')[i].scrollIntoView({ behavior: 'instant' }), i);
-    await p.waitForFunction(i => !document.querySelectorAll('section')[i].querySelector('[data-bg], [data-bgi]'), i, { timeout: 8000 });
+    /* même sélecteur que accueil.js : fonds (data-bg, data-bgi) et photos de la galerie (img[data-src]) */
+    await p.waitForFunction(i => !document.querySelectorAll('section')[i].querySelector('[data-bg], [data-bgi], img[data-src]'), i, { timeout: 8000 });
   }
-  assert.equal(await p.locator('[data-bg], [data-bgi]').count(), 0, 'toutes les photos de fond posées');
+  assert.equal(await p.locator('[data-bg], [data-bgi], img[data-src]').count(), 0, 'toutes les photos posées');
   await p.waitForLoadState('networkidle');
   assert.ok(vues.size >= auDebut + 4, `après défilement : ${vues.size} images`);
   assert.deepEqual(p.errs, []);
 });
 
-test('menu de l’accueil : « FAQ » et « Events » mènent bien à leur section', async () => {
-  for (const ancre of ['faq', 'events']) {
+/* « FAQ » mène désormais à la page /faq : seul « Events » vise une section de l'accueil */
+test('menu de l’accueil : « Events » mène bien à sa section', async () => {
+  for (const ancre of ['events']) {
     const p = await page({ viewport: { width: 1280, height: 800 }, hasTouch: false });
     await p.goto(srv.url + '/', { waitUntil: 'load' });
     await p.click('#mk-mb');

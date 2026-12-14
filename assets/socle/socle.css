@@ -453,7 +453,7 @@ html.mk :is(.mk-menu-c,.ac .cl2,.ac .tl2,.ac .mood .ml,.vy-sb2 a,.fs-bp-d b,.vs-
 /* ---------- Halo : début (généré) ---------- */
 /* Thème « Halo » : fond du thème uni, cartes avec un léger halo coloré et un trait fin, action principale cyan (sombre) ou orange (clair).
    :not(#_) donne à ces règles le poids d'un id : elles passent devant les règles des pages sans !important. */
-html.mk{--h-k1:#FF8A1F;--h-k2:#FF2E93;--h-k3:#10B5B0;--h-k4:#5B5FE0;--h-c0:#FFFDF9;--h-c1:#FBF7EF;--h-mix:9%;--h-mix2:20%;--h-bm:34%;--h-act:#FF8A1F;--h-act-t:#1A1410;--h-sec:#D81B7A;--h-txt:#1A1410;--h-mut:#6B5B4E;--h-fond:#F4EDE2;--h-em:#E0700F}
+html.mk{--h-k1:#FF8A1F;--h-k2:#FF2E93;--h-k3:#10B5B0;--h-k4:#5B5FE0;--h-c0:#FFFDF9;--h-c1:#FBF7EF;--h-mix:9%;--h-mix2:20%;--h-bm:34%;--h-act:#FF8A1F;--h-act-t:#1A1410;--h-sec:#D81B7A;--h-txt:#1A1410;--h-mut:#6B5B4E;--h-fond:#F4EDE2;--h-em:#C93F0A}
 html.mk[data-theme=dark]{--h-k1:#2FC6C0;--h-k2:#E0458F;--h-k3:#FF8A1F;--h-k4:#6C7BFF;--h-c0:#121212;--h-c1:#080808;--h-mix:11%;--h-mix2:26%;--h-bm:30%;--h-act:#2FC6C0;--h-act-t:#041214;--h-sec:#E0458F;--h-txt:#F3EBDD;--h-mut:#B6A798;--h-fond:#000;--h-em:#FFC285}
 @media(prefers-color-scheme:dark){html.mk:not([data-theme=light]){--h-k1:#2FC6C0;--h-k2:#E0458F;--h-k3:#FF8A1F;--h-k4:#6C7BFF;--h-c0:#121212;--h-c1:#080808;--h-mix:11%;--h-mix2:26%;--h-bm:30%;--h-act:#2FC6C0;--h-act-t:#041214;--h-sec:#E0458F;--h-txt:#F3EBDD;--h-mut:#B6A798;--h-fond:#000;--h-em:#FFC285}}
 /* cartes : léger halo de couleur en haut, trait fin coloré (cyan en sombre, orange en clair) */

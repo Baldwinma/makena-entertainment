@@ -19,8 +19,10 @@ for (const [w, h] of [[320, 640], [375, 812], [1280, 800]]) test(`${w} px : tuil
   assert.ok(r.lab >= 12, `étiquettes ≥ 12 px (${r.lab})`);
   assert.ok(r.dedans, 'tuiles dans la carte');
   assert.equal(r.ov, 0);
-  const cx = await p.evaluate(() => { const a = document.querySelector('.hero .nx').getBoundingClientRect(); return (a.left + a.right) / 2 - document.documentElement.clientWidth / 2; });
-  assert.ok(Math.abs(cx) <= 4, `carte centrée (écart ${cx}px)`);
+  /* hero K2 : la carte est posée sous le bouton — centrée sur téléphone, alignée à gauche (avec le bouton) sur ordinateur */
+  const cx = await p.evaluate(() => { const a = document.querySelector('.hero .nx').getBoundingClientRect(), bt = document.querySelector('.hero .bt a').getBoundingClientRect(); return { centre: (a.left + a.right) / 2 - document.documentElement.clientWidth / 2, gauche: a.left - bt.left }; });
+  if (w < 768) assert.ok(Math.abs(cx.centre) <= 4, `carte centrée (écart ${cx.centre}px)`);
+  else assert.ok(Math.abs(cx.gauche) <= 4, `carte alignée sur le bouton (écart ${cx.gauche}px)`);
   const s0 = await p.textContent('.hero .nx [data-u="s"]');
   await p.waitForFunction(s => document.querySelector('.hero .nx [data-u="s"]').textContent !== s, s0, { timeout: 2500 });
   assert.ok(await p.evaluate(() => !!document.querySelector('.hero .nx .cd .tic')), 'la tuile qui change bascule');

@@ -33,14 +33,15 @@ export async function lireIndex(lireReglage) {
 }
 
 /** { page, contenu } ou null. `id` permet de charger une page sans passer par son chemin (404, admin). */
-export async function chargerPage({ chemin, id, langue = 'en', apercu = false, lireReglage, sansLiens = false }) {
+export async function chargerPage({ chemin, id, langue = 'en', apercu = false, lireReglage, sansLiens = false, contenuForce = null }) {
   const index = await lireIndex(lireReglage);
   const c = chemin && normaliser(chemin);
   const page = index.find(p => (id ? p.id === id : p.chemin === c) && (p.statut === 'publie' || (apercu && p.statut !== 'archive')));
   if (!page || !MODELES[page.modele]) return null;
   const langues = langue === 'en' ? ['en'] : [langue, 'en'];
-  let contenu = null;
-  for (const l of langues) {
+  /* aperçu en direct de l'éditeur : contenu en cours de saisie, jamais enregistré */
+  let contenu = contenuForce && typeof contenuForce === 'object' && !Array.isArray(contenuForce) ? contenuForce : null;
+  for (const l of contenu ? [] : langues) {
     if (apercu) contenu = await lireJson(lireReglage, cle.brouillon(l, page.id));
     contenu = contenu || await lireJson(lireReglage, cle.page(l, page.id));
     if (contenu) break;

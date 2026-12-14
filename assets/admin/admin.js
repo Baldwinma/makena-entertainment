@@ -3,6 +3,7 @@ import { remplir, bloquerFond } from './dom.js';
 import { icone } from './nav.js';
 import { t, lib, langue, changerLangue } from './i18n.js';
 import { creerFormulaire } from './formulaire.js';
+import { apercuDirect } from './apercu-direct.js';
 import { ouvrirCreation } from './creer.js';
 import { afficherBillets } from './billets.js';
 import { afficherComptes } from './comptes.js';
@@ -290,7 +291,8 @@ async function afficherPage(id, { restaurer = null } = {}) {
   let reprise = null;
   if (!restaurer) { try { reprise = JSON.parse(localStorage.getItem(REPRISE + id) || 'null'); } catch { /* copie illisible */ } }
   let changements = 0; /* saisie faite pendant un envoi : reste « non enregistrée » */
-  const f = creerFormulaire(d.schema, restaurer || d.contenu, { surChangement: () => { sale = true; changements++; }, liens: d.liens || [], references: d.references || {} });
+  let direct = null;
+  const f = creerFormulaire(d.schema, restaurer || d.contenu, { surChangement: () => { sale = true; changements++; direct?.maj(); }, liens: d.liens || [], references: d.references || {} });
   if (restaurer) sale = true;
   formCourant = { id, valeurs: () => f.valeurs() };
   const boutons = {};
@@ -321,6 +323,11 @@ async function afficherPage(id, { restaurer = null } = {}) {
   /* commun (en-tête, menu, pied) : aperçu sur l'accueil */
   const cheminApercu = d.page.id === 'commun' ? '/' : d.page.chemin;
   if (cheminApercu) bt('apercu', '', async () => { if (sale || versions.brouillon === null) { if (!(await envoyer('brouillon'))) return; } ouvrirApercu(cheminApercu); });
+  /* en direct : la saisie rendue sans enregistrer (pas pour Commun, rendu sur toutes les pages) */
+  if (d.page.chemin && d.page.id !== 'commun') {
+    direct = apercuDirect({ chemin: d.page.chemin, valeurs: () => f.valeurs(), jeton, refus: afficherConnexion });
+    boutons.direct = direct.bouton;
+  }
   bt('publier', 'ad-bt--principal', async () => { const r = await envoyer('publier'); if (r) annoncer(r.purge ? t('ok_publie') : t('ok_publie_lent'), { ton: 'ok' }); });
 
   const historique = blocHistorique(id, { api, signaler, heure, restaurer: async (n, quand, le) => {
@@ -347,7 +354,9 @@ async function afficherPage(id, { restaurer = null } = {}) {
       d.page.chemin ? el('a', { href: d.page.chemin, target: '_blank', rel: 'noopener', class: 'ad-mono', texte: d.page.chemin + ' ↗' }) : null),
     el('div', { class: 'ad-edit' }, sommaire(f.element), el('div', { class: 'ad-edit-corps' }, f.element, plus)),
     el('div', { class: 'ad-barre' }, ...Object.values(boutons)),
+    direct?.panneau,
   );
+  direct?.demarrer();
   if (reprise) annoncer(t('reprise_dispo'), { ton: 'erreur', action: { texte: t('reprise_restaurer'), faire: () => {
     try { localStorage.removeItem(REPRISE + id); } catch { /* rien */ }
     afficherPage(id, { restaurer: reprise }).then(() => annoncer(t('reprise_ok'), { ton: 'ok' }));

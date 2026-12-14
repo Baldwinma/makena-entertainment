@@ -67,7 +67,8 @@ const ajouter = async (p, i, q = 1) => {
   await (await dr.$('.fs-add')).click();
   await p.waitForFunction(n => document.querySelectorAll('.fs-cb-ls li').length === n || (document.querySelector('.fs-cb') && !document.querySelector('.fs-cb').hidden && document.querySelectorAll('.fs-cb-ls li').length >= n), i + 1);
 };
-const offre = p => p.evaluate(() => { const o = document.querySelector('.fs-cb-of'); return o && !o.hidden ? { texte: o.querySelector('p').textContent, pass: o.querySelector('button').dataset.pass, vip: o.classList.contains('vip'), bouton: o.querySelector('button').textContent } : null; });
+/* la proposition arrive 3 s après le dernier changement du panier */
+const offre = async p => (await p.waitForTimeout(3200), p.evaluate(() => { const o = document.querySelector('.fs-cb-of'); return o && !o.hidden ? { texte: o.querySelector('p').textContent, pass: o.querySelector('button').dataset.pass, vip: o.classList.contains('vip'), bouton: o.querySelector('button').textContent } : null; }));
 const passes = p => p.$$eval('#passes .pk-c', l => l.map(c => ({ id: c.dataset.pass, n: +c.dataset.nombre || c.dataset.soirees.split(' ').length, titre: c.dataset.titre, or: c.classList.contains('pk-or') })).sort((x, y) => x.n - y.n));
 
 test('bandeau pass : rien pour 1 soirée, 3X pour 2, le pass suivant pour 3, le VIP (or) dès 4', async () => {

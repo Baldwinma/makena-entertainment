@@ -174,7 +174,10 @@
     const soirees = (c.dataset.soirees || '').split(' ').filter(Boolean), choix = +c.dataset.nombre > 0;
     return { c, id: c.dataset.pass, choix, n: +c.dataset.nombre || soirees.length, soirees, prix: +(c.dataset.prixVif || c.dataset.prix) || 0, or: c.classList.contains('pk-or') };
   }).filter(p => p.n > 0 && p.prix > 0).sort((a, b) => a.n - b.n);
+  /* la proposition arrive 3 s après le dernier changement du panier, jamais en même temps que la ligne ajoutée */
+  const DELAI_OFFRE = 3000; let minuteOffre = 0;
   function offre(ls, total) {
+    clearTimeout(minuteOffre);
     const of = barre.querySelector('.fs-cb-of'), k = new Set(ls.map(i => parId.get(i.ticketId).dataset.ev)).size;
     const places = ls.reduce((s, i) => s + i.quantity, 0), gens = Math.max(...ls.map(i => i.quantity));
     const besoin = p => (p.choix ? places : k);
@@ -193,7 +196,7 @@
     p.append(b, ' ' + (avant > cible.prix ? T('festival.offre_detail', '{name}: {n} parties, {price} instead of {was}', v) : T('festival.offre_detail_court', '{name}: {n} parties, {price}', v)));
     const bt = of.querySelector('button'); bt.textContent = T('festival.offre_switch', 'Switch to pass'); bt.dataset.pass = cible.id;
     of.classList.toggle('vip', cible.or);
-    if (of.hidden) { of.hidden = false; hauteur(); }
+    if (of.hidden) minuteOffre = setTimeout(() => { of.hidden = false; hauteur(); }, DELAI_OFFRE);
   }
   /* ── urgence : la release en cours d'un billet du panier est suivie d'une plus chère (jamais de stock affiché) ── */
   const montantDe = li => parseFloat(((li && li.querySelector('b')) || {}).textContent.replace(/[^\d.]/g, '')) || 0;

@@ -23,7 +23,8 @@ const ajouter = async (p, i) => {
   await p.waitForFunction(n => document.querySelectorAll('.fs-cb-ls li').length >= n, i + 1);
 };
 const panier = p => p.evaluate(() => JSON.parse(localStorage.getItem('makena_cart') || '[]'));
-const bandeau = p => p.evaluate(() => { const o = document.querySelector('.fs-cb-of'); return o && !o.hidden ? { texte: o.querySelector('p').textContent, bouton: o.querySelector('button').textContent, pass: o.querySelector('button').dataset.pass } : null; });
+/* la proposition arrive 3 s après le dernier changement du panier */
+const bandeau = async p => (await p.waitForTimeout(3200), p.evaluate(() => { const o = document.querySelector('.fs-cb-of'); return o && !o.hidden ? { texte: o.querySelector('p').textContent, bouton: o.querySelector('button').textContent, pass: o.querySelector('button').dataset.pass } : null; }));
 
 test('Switch : le pass remplace les billets seuls, soirées déjà placées, il reste à compléter', async () => {
   const p = await page();

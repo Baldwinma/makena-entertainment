@@ -25,14 +25,7 @@ test('page événement : le compte à rebours affiche les secondes, qui défilen
   await ctx.close();
 });
 
-test('accueil, section rose : le compte à rebours affiche les secondes, qui défilent', async () => {
-  const { p, ctx } = await ouvrir('/');
-  const s = p.locator('#ac-cd2 [data-u="s"]');
-  assert.equal(await s.count(), 1, 'case des secondes');
-  const s0 = await s.textContent();
-  await p.waitForFunction(v => document.querySelector('#ac-cd2 [data-u="s"]').textContent !== v, s0, { timeout: 2500 });
-  await ctx.close();
-});
+/* la section rose de l'accueil (#ac-cd2) a été retirée ; les secondes de la carte « Next » sont testées par accueil-ouverture */
 
 for (const chemin of ['/afronation', '/pool-parties-portimao']) test(`${chemin} : Add to cart reste sur la page et n'ajoute que cette soirée`, async () => {
   const { p, ctx } = await ouvrir(chemin, 1280);

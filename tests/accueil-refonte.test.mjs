@@ -53,70 +53,19 @@ test('Coming up : au défilement, les cartes s’estompent en haut et en bas au 
   assert.ok(fin.ft >= 24); assert.equal(fin.fb, 0);
 });
 
-// Group trips : carte au format fixe, étiquette (talon) qui revient, pas de vide au-dessus du bloc.
-test('Group trips : nom et date sur une même ligne sans se toucher, lieu dessous, résumé sur une ligne gardée même vide', async () => {
-  const h = await rendu('/');
-  const cartes = [...h.matchAll(/<div class="bdy">([\s\S]*?)<\/div><\/div><a class="ps"/g)].map(m => m[1]);
-  assert.ok(cartes.length >= 2, 'cartes trouvées');
-  for (const c of cartes) assert.match(c, /^<div class="hd"><h3>[^<]+<\/h3><span class="dte">[^<]+<\/span><\/div><p class="mono">[^<]*<\/p><p class="rcp">[^<]*<\/p>$/);
-  for (const w of [320, 375, 1280]) {
-    const p = await page({ viewport: { width: w, height: 812 } });
-    /* un nom très long : il rétrécit, la date reste entière */
-    await p.evaluate(() => { const c = document.querySelectorAll('.ac .pass')[1]; c.querySelector('h3').textContent = 'Jamaica group trip with all the family and friends'; c.querySelector('.rcp').textContent = ''; dispatchEvent(new Event('resize')); });
-    await p.waitForTimeout(250);
-    const r = await p.evaluate(() => [...document.querySelectorAll('.ac .pass')].map(c => {
-      const q = s => c.querySelector(s), b = s => q(s).getBoundingClientRect(), h3 = q('h3'), cs = getComputedStyle(h3), rc = getComputedStyle(q('.rcp'));
-      return { ecart: Math.round(b('.dte').left - b('h3').right), ligne: Math.abs((b('h3').top + b('h3').bottom) / 2 - (b('.dte').top + b('.dte').bottom) / 2) < 8, fs: parseFloat(cs.fontSize), dtfs: parseFloat(getComputedStyle(q('.dte')).fontSize), dtEntier: q('.dte').scrollWidth <= q('.dte').clientWidth + 1, coupe: h3.scrollWidth > h3.clientWidth + 1, ell: cs.textOverflow,
-        ordre: b('.hd').bottom <= b('.mono').top + 1 && b('.mono').bottom <= b('.rcp').top + 1, rcH: Math.round(b('.rcp').height), rcLh: parseFloat(rc.lineHeight), rcEll: rc.textOverflow + '/' + rc.whiteSpace, h: Math.round(b('.pm').height), dansCarte: b('.dte').right <= b('.bdy').right + 1 };
-    }));
-    assert.ok(r.length >= 2);
-    for (const x of r) {
-      assert.ok(x.ligne, `${w} : nom et date alignés`); assert.ok(x.ecart >= 8, `${w} : écart nom/date ${x.ecart}px`); assert.ok(x.dtEntier && x.dansCarte, `${w} : date entière`);
-      assert.ok(x.fs >= 14 && x.dtfs >= 12 && x.dtfs < x.fs, `${w} : tailles ${x.fs}/${x.dtfs}`);
-      assert.ok(x.ordre, `${w} : nom, lieu, résumé dans l'ordre`);
-      assert.ok(Math.abs(x.rcH - x.rcLh) <= 2, `${w} : résumé sur une ligne (${x.rcH}px)`); assert.equal(x.rcEll, 'ellipsis/nowrap');
-    }
-    assert.ok(w < 375 ? r[1].fs <= r[0].fs : r[1].fs < r[0].fs, `${w} : le nom trop long rétrécit (${r[1].fs} / ${r[0].fs})`);
-    assert.ok(r[0].fs >= 16, `${w} : un nom courant reste lisible (${r[0].fs}px)`);
-    assert.ok(!r[1].coupe || r[1].ell === 'ellipsis', `${w} : nom jamais coupé net`);
-    assert.equal(new Set(r.map(x => x.h)).size, 1, `${w} : cartes de même hauteur ${r.map(x => x.h)}`);
-    assert.deepEqual(p.errs, []); await p.context().close();
-  }
-});
-
-test('Group trips : le talon arraché est remis en place au retour sur la page', async () => {
-  const p = await page();
-  await p.route('**/afriskii**', r => r.fulfill({ status: 204 })); /* la page de destination ne s'ouvre pas : on reste pour simuler le retour */
-  const ps = p.locator('.ac .pass .ps').first(); await ps.scrollIntoViewIfNeeded();
-  const q = await ps.boundingBox();
-  await p.mouse.move(q.x + 30, q.y + q.height / 2); await p.mouse.down(); await p.mouse.move(q.x + 120, q.y + q.height / 2, { steps: 4 }); await p.mouse.move(q.x + 260, q.y + q.height / 2, { steps: 4 }); await p.mouse.up();
-  await p.waitForTimeout(1200);
-  assert.ok(await p.evaluate(() => document.querySelector('.ac .pass').classList.contains('torn')), 'talon arraché');
-  await p.evaluate(() => dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true }))); await p.waitForTimeout(900);
-  const r = await p.evaluate(() => { const c = document.querySelector('.ac .pass'), s = c.querySelector('.ps'), cs = getComputedStyle(s); return { torn: c.classList.contains('torn'), gone: s.classList.contains('gone'), op: +cs.opacity, tr: cs.transform, pe: cs.pointerEvents, dx: Math.round(s.getBoundingClientRect().left - c.getBoundingClientRect().left) }; });
-  assert.deepEqual({ torn: r.torn, gone: r.gone, op: r.op, pe: r.pe }, { torn: false, gone: false, op: 1, pe: 'auto' });
-  assert.ok(Math.abs(r.dx) <= 1, 'talon à sa place : ' + r.dx);
-  await p.context().close();
-});
-
-test('Group trips et suivants : pas de grand vide entre la séparation et le titre ; les cartes défilent bord à bord', async () => {
+// Les cartes « Group trips » (format, talon, fond) ont quitté l'accueil : leurs tests sont retirés.
+test('blocs du bas : pas de grand vide entre la séparation et le titre', async () => {
   for (const w of [375, 820, 1280]) {
     const p = await page({ viewport: { width: w, height: 812 } });
     /* les blocs pas encore apparus sont décalés par leur animation : on mesure la mise en page au repos */
     await p.addStyleTag({ content: '*{transform:none!important;transition:none!important;animation:none!important}' });
     const r = await p.evaluate(() => { const v = s => { const e = document.querySelector(s); return e ? Math.round(Math.min(...[...e.querySelectorAll('.mk-tt, form, .cf, .pb')].map(x => x.getBoundingClientRect().top)) - e.getBoundingClientRect().top) : 0; };
-      const t = document.querySelector('#ac-tks'), q = t.getBoundingClientRect();
-      return { trips: v('#trips'), pst: v('#pst'), join: v('#join'), glr: v('#galerie'), defile: getComputedStyle(t).overflowX !== 'visible' && t.scrollWidth > t.clientWidth + 2, g: Math.round(q.left), d: Math.round(innerWidth - q.right) }; });
-    for (const k of ['trips', 'pst', 'join', 'glr']) assert.ok(r[k] <= (w < 1000 ? 28 : 48), `${w} : ${r[k]}px de vide au-dessus de ${k}`);
-    if (r.defile) assert.deepEqual([r.g, r.d], [0, 0], `${w} : la bande de cartes va d'un bord à l'autre`);
+      return { join: v('#join'), glr: v('#galerie'), n: document.querySelectorAll('#join, #galerie').length, padJoin: parseFloat(getComputedStyle(document.getElementById('join')).paddingTop) }; });
+    assert.equal(r.n, 2);
+    assert.ok(r.glr <= (w < 1000 ? 28 : 48), `${w} : ${r.glr}px de vide au-dessus de la galerie`);
+    /* « Get on the list » : rembourrage de 32 à 48 px pour le détacher du bloc précédent (demande du propriétaire),
+       plus au plus la marge de son formulaire (18 px) */
+    assert.ok(r.padJoin <= 48 && r.join <= r.padJoin + 20, `${w} : ${r.join}px de vide au-dessus de join (rembourrage ${r.padJoin}px)`);
     await p.context().close();
   }
-});
-
-for (const theme of ['light', 'dark']) test(`Group trips (${theme}) : le fond de la carte se détache du fond de la page`, async () => {
-  const p = await page({ colorScheme: theme });
-  const r = await p.evaluate(() => { const c = document.querySelector('.ac .pm'), fond = e => { while (e) { const k = getComputedStyle(e).backgroundColor; if (!/rgba\(0, 0, 0, 0\)/.test(k)) return k; e = e.parentElement; } };
-    return { carte: getComputedStyle(c).backgroundColor, page: fond(c.closest('section')), bord: getComputedStyle(c).borderTopWidth }; });
-  assert.notEqual(r.carte, r.page, 'fond de carte distinct'); assert.equal(r.bord, '1px');
-  await p.context().close();
 });

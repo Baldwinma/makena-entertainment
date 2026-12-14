@@ -44,23 +44,13 @@ for (const mode of ['systeme', 'choix']) {
     assert.ok(contraste(acc, arc) >= 3, `accent du titre ${acc} sur ${arc}`);
   });
 
-  test(`sombre (${mode}) : bloc communauté rose adouci, cartes voyages détachées du fond`, async () => {
-    const p = await page('/', mode);
-    const abx = await p.$eval('.abx', el => getComputedStyle(el).backgroundColor);
-    assert.ok(lum(abx) < 0.2, `bloc rose trop vif : ${abx}`);
-    const vague = await p.$eval('.ab>.sep path', el => getComputedStyle(el).fill);
-    assert.equal(vague, abx, 'la vague au-dessus du bloc a la même couleur que le bloc');
-    const pm = await p.$eval('.cal .pm', el => { const s = getComputedStyle(el); return { f: s.backgroundColor, b: s.borderTopWidth, bc: s.borderTopColor }; });
-    const page_ = await fond(p, '.cal');
-    assert.ok(contraste(pm.f, page_) >= 1.25, `carte ${pm.f} sur ${page_}`);
-    assert.ok(parseFloat(pm.b) >= 1 && contraste(pm.bc, pm.f) >= 1.6, `bordure ${pm.b} ${pm.bc}`);
-  });
 }
+/* le bloc communauté rose (.abx) et les cartes voyages ont quitté l'accueil : leurs tests sombres sont retirés */
 
-test('clair : le fond des chiffres clés et le bloc rose ne changent pas', async () => {
+/* thème Halo : en clair, le bloc des chiffres clés prend le fond sable du thème (les couleurs vont aux cartes) ; rien de sombre */
+test('clair : le fond des chiffres clés reste le sable du thème clair', async () => {
   const p = await page('/', 'clair');
-  assert.equal(await p.$eval('.arc', el => getComputedStyle(el).backgroundColor), 'rgb(6, 113, 127)');
-  assert.equal(await p.$eval('.abx', el => getComputedStyle(el).backgroundColor), 'rgb(255, 46, 147)');
+  assert.equal(await p.$eval('.arc', el => getComputedStyle(el).backgroundColor), 'rgb(244, 237, 226)');
 });
 
 for (const mode of ['systeme', 'choix']) test(`sombre (${mode}) : plaque or du golden tier franche (bordure or, nom et prix dorés)`, async () => {

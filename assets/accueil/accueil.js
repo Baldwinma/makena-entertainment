@@ -227,7 +227,7 @@
  }
 
  /* haut de page : fondu entre les photos, posées après le chargement, en pause hors écran */
- const hs = hb ? $$('.hs', hb) : [];
+ const hs = hb ? $$('.hs', hb).filter(h => !h.dataset.f || matchMedia(h.dataset.f === 'mobile' ? '(max-width:767.98px)' : '(min-width:768px)').matches) : []; /* photos du format de l'écran */
  if (hs.length > 1 && !RM) {
   let k = 0, vu = true, tm = 0;
   const pas = () => { tm = 0; if (!vu) return; hs[k].classList.remove('on'); k = (k + 1) % hs.length; hs[k].classList.add('on'); tm = setTimeout(pas, window.__acFade || 6000); };

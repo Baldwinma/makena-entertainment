@@ -26,7 +26,8 @@ export const schema = [
   { cle: 'hero', type: 'groupe', requis: true, libelle: L('Haut de page', 'Top of page'), champs: [
     { cle: 'lignes', type: 'liste', requis: true, libelle: L('Titre animé (une ligne par phrase)', 'Animated title (one line per phrase)'), champs: [T('debut', 'Début', 'Start', { requis: true }), T('accent', 'Mot en couleur', 'Coloured word')] },
     IMG('photo', 'Photo principale', 'Main photo', { requis: true }), IMG('photo_mobile', 'Photo principale, version mobile', 'Main photo, mobile version'),
-    { cle: 'photos', type: 'liste', libelle: L('Photos suivantes du diaporama', 'Next slideshow photos'), champs: [IMG('photo', 'Photo', 'Photo', { requis: true })] },
+    { cle: 'photos', type: 'liste', libelle: L('Photos suivantes du diaporama', 'Next slideshow photos'), champs: [IMG('photo', 'Photo', 'Photo', { requis: true }),
+      { cle: 'format', type: 'choix', libelle: L('Afficher sur', 'Show on'), requis: true, valeurs: ['partout', 'ordinateur', 'mobile'], defaut: 'partout', aide: L('Une photo en largeur va sur ordinateur, une photo en hauteur sur mobile.', 'A landscape photo suits desktop, a portrait photo suits mobile.') }] },
     BOUTON('bouton', 'Bouton principal', 'Main button', { requis: true }), BOUTON('bouton2', 'Second bouton', 'Second button')] },
   { cle: 'prochain', type: 'groupe', requis: true, libelle: L('Pastille « prochain événement »', '“Next event” pill'), champs: [
     T('evenement', 'Identifiant de l\'événement (liste ci-dessous)', 'Event id (list below)', { requis: true }), T('libelle', 'Étiquette', 'Tag', { requis: true }), IMG('photo', 'Photo', 'Photo')] },
@@ -97,7 +98,7 @@ function hero(d, prochain) {
   const h = d.hero;
   const label = h.lignes.map(l => `${l.debut}${l.accent ? ' ' + l.accent : ''}`).join(' ');
   const lignes = h.lignes.map((l, i) => `<span class="ln${i ? '' : ' on'}" aria-hidden="true">${e(l.debut)}${l.accent ? ` <i>${e(l.accent)}</i>` : ''}</span>`).join('');
-  const slides = h.photos.map(p => `<span class="hs" data-p="${cleFondu(p.photo)}"><i class="l0"></i><i class="l1"></i></span>`).join('');
+  const slides = h.photos.map(p => `<span class="hs" data-p="${cleFondu(p.photo)}"${p.format === 'ordinateur' || p.format === 'mobile' ? ` data-f="${p.format}"` : ''}><i class="l0"></i><i class="l1"></i></span>`).join('');
   const nx = prochain ? `<a class="nx" href="#ev-${e(prochain.id)}" aria-label="${e(tt('accueil.prochain_aria', { label: d.prochain.libelle, title: prochain.sous_titre, city: prochain.ville, dates: longue(prochain.debut, prochain.fin) }))}"><span class="nth" aria-hidden="true" ${bg(d.prochain.photo || prochain.photo)}></span><span class="tag" aria-hidden="true">${e(d.prochain.libelle)}</span><span class="nm"><b>${e(prochain.court || prochain.ville)}</b><span class="mono">${e(periodeCourte(prochain.debut, prochain.fin))}</span></span><span class="cd" id="ac-cd" data-cible="${e(instant(prochain.debut, null, prochain.ville))}" aria-hidden="true">${['d', 'h', 'm', 's'].map(u => `<span><b data-u="${u}">00</b><small>${e(tt('accueil.cd_' + (u === 'd' ? 'j' : u)))}</small></span>`).join('')}</span><span class="ar" aria-hidden="true">→</span><span class="bd neon" aria-hidden="true"></span></a>` : '';
   return `<div class="hero" id="hero"><div class="hb" id="hb" aria-hidden="true"><span class="hs on"><i class="l0"></i><i class="l1"></i></span>${slides}<i class="l2"></i><i class="l3"></i></div>
  <div class="hm"><h1 class="trl" aria-label="${e(label)}" data-lignes="${h.lignes.length}">${lignes}</h1>

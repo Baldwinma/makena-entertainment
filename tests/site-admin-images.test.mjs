@@ -130,7 +130,7 @@ test('choisir une image du site : recherche, clic, champ et vignette à jour, fo
   assert.deepEqual(p.errs, []);
 });
 
-test('envoyer une image : description obligatoire, convertie en WebP, adresse et description reportées', async () => {
+test('envoyer une image : description facultative, convertie en WebP, adresse et description reportées', async () => {
   let recu = null;
   const p = await editeur({ '**/.netlify/functions/admin-images*': async r => {
     const q = r.request();
@@ -142,9 +142,7 @@ test('envoyer une image : description obligatoire, convertie en WebP, adresse et
   await p.click('[data-image-choisir="photo"]');
   await p.waitForSelector('#ad-images:not([hidden])');
   await p.setInputFiles('#ad-img-fichier', join(RACINE, 'images/logo-transparent.png'));
-  await p.click('[data-image-envoyer]');
-  assert.match(await p.textContent('#err-ad-img-desc'), /obligatoire/);
-  assert.equal(recu, null);
+  assert.equal(await p.$$eval('#ad-img-desc[required]', l => l.length), 0, 'description facultative');
   await p.fill('#ad-img-desc', 'Brunch au bord de l’eau');
   await p.click('[data-image-envoyer]');
   await p.waitForSelector('#ad-images', { state: 'hidden' });

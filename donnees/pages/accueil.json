@@ -31,10 +31,6 @@
   "bouton": {
    "texte": "See upcoming events →",
    "href": "#events"
-  },
-  "bouton2": {
-   "texte": "Group trips",
-   "href": "#trips"
   }
  },
  "prochain": {
@@ -145,54 +141,7 @@
   "debut": "Group",
   "accent": "trips."
  },
- "voyages": [
-  {
-   "titre": "Afriskii ski trip",
-   "lieu": "Camelback Resort, Pennsylvania",
-   "debut": "2027-02-04",
-   "fin": "2027-02-08",
-   "accroche": "Pool party · bonfire · après parties",
-   "badge": "ON SALE · 21+",
-   "photo": "images/accueil/ski.webp",
-   "bouton": {
-    "texte": "Book now →",
-    "href": "/afriskii"
-   },
-   "reserver": true,
-   "seo": {
-    "nom": "Afriskii Ski Trip",
-    "description": "A Makena ski weekend: skiing, group dinners and nights out.",
-    "lieu": "Camelback Resort",
-    "ville": "Tannersville",
-    "region": "PA",
-    "pays": "US",
-    "age": "21-"
-   }
-  },
-  {
-   "titre": "Jamaica group trip",
-   "lieu": "Jamaica",
-   "debut": "2027-04-21",
-   "fin": "2027-04-27",
-   "accroche": "Sun, sea, community",
-   "badge": "COMING SOON",
-   "photo": "images/accueil/orange.webp",
-   "bouton": {
-    "texte": "Join the list",
-    "href": "/jamaica"
-   },
-   "reserver": false,
-   "seo": {
-    "nom": "Jamaica Group Trip",
-    "description": "A Makena group trip to Jamaica: sun, sea and community.",
-    "lieu": "Jamaica",
-    "ville": "",
-    "region": "",
-    "pays": "JM",
-    "age": ""
-   }
-  }
- ],
+ "voyages": [],
  "genres": [
   {
    "texte": "Afrobeats"
@@ -469,8 +418,7 @@
   "bouton": {
    "texte": "Get your spot · Portimão",
    "href": "/afronation"
-  },
-  "rebours": "starts in"
+  }
  },
  "faq": {
   "titre": "Questions.",

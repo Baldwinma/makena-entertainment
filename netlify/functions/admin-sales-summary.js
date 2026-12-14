@@ -6,6 +6,8 @@ const { requireRole } = require('./lib/admin-auth');
 const { getSupabase } = require('./lib/supabase');
 const { toutesLignes } = require('./lib/lignes');
 const { listTicketDefinitions } = require('./lib/ticket-catalog');
+const { normaliser } = require('./lib/ventes-tableau');
+const { TRIP_CONFIGS, chargerSejours } = require('./lib/trips');
 
 const JOURS = 30;
 const RECENTES = 8;
@@ -49,6 +51,38 @@ function resumer(lignes, { maintenant = Date.now(), ids = {} } = {}) {
     };
 }
 
+/** Pages destination publiées (site:index puis site:page:en:id). */
+async function pagesPubliees(supabase) {
+    const { data: idx, error } = await supabase.from('app_settings').select('value').eq('key', 'site:index').maybeSingle();
+    if (error) throw error;
+    const index = JSON.parse(idx?.value || '[]');
+    const ids = (Array.isArray(index) ? index : []).filter(p => p && (p.modele === 'festival' || p.modele === 'evenement') && p.statut === 'publie' && /^[a-z0-9_-]{1,80}$/.test(p.id)).map(p => p.id);
+    if (!ids.length) return [];
+    const { data, error: e2 } = await supabase.from('app_settings').select('key, value').in('key', ids.map(id => `site:page:en:${id}`));
+    if (e2) throw e2;
+    const parCle = new Map((data || []).map(l => [l.key, l.value]));
+    return ids.map(id => { try { return { _id: id, ...JSON.parse(parCle.get(`site:page:en:${id}`)) }; } catch { return null; } }).filter(Boolean);
+}
+
+/** Données du tableau de bord (filtres, destinations, codes, voyages) ; null si une lecture échoue (la vue simple reste). */
+async function tableau(supabase, commandes) {
+    try {
+        await chargerSejours().catch(() => {});
+        const [pages, billets, ventesAmb, ambassadeurs, reservations] = await Promise.all([
+            pagesPubliees(supabase),
+            toutesLignes(() => supabase.from('event_tickets').select('order_id, ticket_id').order('order_id', { ascending: true }).order('ticket_code', { ascending: true })),
+            toutesLignes(() => supabase.from('ambassador_sales').select('stripe_session_id, discount_code, discount_amount_cents').order('stripe_session_id', { ascending: true })),
+            toutesLignes(() => supabase.from('ambassador_applications').select('id, first_name, last_name, discount_code').order('id', { ascending: true })),
+            toutesLignes(() => supabase.from('trip_bookings').select('id, booking_ref, trip_id, price_per_person, guest_count, deposit_total, payment_status, payment_type, balance_paid_total, balance_total, balance_payment_status, primary_first_name, primary_last_name, primary_email, created_at, paid_at').order('created_at', { ascending: false }).order('id', { ascending: true })),
+        ]);
+        const sejours = Object.fromEntries(Object.entries(TRIP_CONFIGS).map(([k, c]) => [k, (c && c.nom) || k]));
+        return normaliser({ definitions: listTicketDefinitions(), pages, commandes, billets, ventesAmb, ambassadeurs, reservations, sejours });
+    } catch (err) {
+        console.error('admin-sales-summary: tableau de bord incomplet', err.message);
+        return null;
+    }
+}
+
 exports.handler = async function(event) {
     if (event.httpMethod !== 'GET') return json(405, { error: 'Method not allowed' });
     const admin = await requireRole(event, 'gestion');
@@ -58,12 +92,12 @@ exports.handler = async function(event) {
     await chargerBilletsSite();
     try {
         const lignes = await toutesLignes(() => supabase.from('event_orders')
-            .select('id, customer_name, customer_email, amount_total, currency, quantity, event_name, purchased_at')
+            .select('id, stripe_session_id, customer_name, customer_email, amount_total, currency, quantity, event_name, purchased_at')
             .eq('payment_status', 'paid')
             .order('purchased_at', { ascending: false })
             .order('id', { ascending: true }));
         const ids = Object.fromEntries(listTicketDefinitions().map(t => [t.name, t.id]));
-        return json(200, resumer(lignes, { ids }));
+        return json(200, { ...resumer(lignes, { ids }), tableau: await tableau(supabase, lignes) });
     } catch (err) {
         console.error('admin-sales-summary: lecture des commandes impossible', err.message);
         return json(500, { error: 'Could not read the orders.' });

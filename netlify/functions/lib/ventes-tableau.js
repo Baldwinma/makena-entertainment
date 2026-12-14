@@ -18,16 +18,32 @@ function billetsDePage(p) {
 }
 
 function normaliser({ definitions = [], pages = [], commandes = [], billets = [], ventesAmb = [], ambassadeurs = [], reservations = [], sejours = {}, promoUsages = [], codesPromo = [] } = {}) {
-    const destinations = [], destDe = new Map(), passIds = new Set();
-    for (const p of pages) {
-        if (!p || typeof p !== 'object') continue;
-        const did = String(p._id || p.id || '');
-        if (!did) continue;
+    const destinations = [], destDe = new Map(), passIds = new Set(), parVille = new Map();
+    const cleVille = v => String(v || '').trim().toLowerCase();
+    /* une page de soirée (modèle evenement) n'est pas une destination : elle se range sous sa ville */
+    const estSoiree = p => p._modele === 'evenement' || (!p._modele && !Array.isArray(p.evenements) && !(p.packages && Array.isArray(p.packages.liste)));
+    const valides = pages.filter(p => p && typeof p === 'object' && String(p._id || p.id || ''));
+    for (const p of valides.filter(x => !estSoiree(x))) {
+        const did = String(p._id || p.id);
         const { soirees, pass } = billetsDePage(p);
         if (!soirees.length && !pass.length) continue;
         destinations.push({ id: did, nom: p.ville || p.titre || did });
+        if (p.ville && !parVille.has(cleVille(p.ville))) parVille.set(cleVille(p.ville), did);
         for (const b of [...soirees, ...pass]) if (!destDe.has(b)) destDe.set(b, did);
         pass.forEach(b => passIds.add(b));
+    }
+    for (const p of valides.filter(estSoiree)) {
+        const { soirees } = billetsDePage(p);
+        const libres = soirees.filter(b => !destDe.has(b));
+        if (!libres.length) continue;
+        const ville = cleVille(p.ville);
+        let did = ville && parVille.get(ville);
+        if (!did) {
+            did = ville ? 'ville:' + ville : String(p._id || p.id);
+            destinations.push({ id: did, nom: p.ville || p.titre || did });
+            if (ville) parVille.set(ville, did);
+        }
+        libres.forEach(b => destDe.set(b, did));
     }
     const defs = new Map(definitions.map(d => [d.id, d]));
     const parNom = new Map(definitions.map(d => [d.name, d.id]));

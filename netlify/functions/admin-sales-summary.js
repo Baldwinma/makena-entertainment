@@ -63,7 +63,8 @@ async function pagesPubliees(supabase) {
     const { data, error: e2 } = await supabase.from('app_settings').select('key, value').in('key', ids.map(id => `site:page:en:${id}`));
     if (e2) throw e2;
     const parCle = new Map((data || []).map(l => [l.key, l.value]));
-    return ids.map(id => { try { return { _id: id, ...JSON.parse(parCle.get(`site:page:en:${id}`)) }; } catch { return null; } }).filter(Boolean);
+    const modeles = new Map(index.map(p => [p && p.id, p && p.modele]));
+    return ids.map(id => { try { return { _id: id, _modele: modeles.get(id), ...JSON.parse(parCle.get(`site:page:en:${id}`)) }; } catch { return null; } }).filter(Boolean);
 }
 
 /** Données du tableau de bord (filtres, destinations, codes, voyages) ; null si une lecture échoue (la vue simple reste). */

@@ -26,10 +26,21 @@ etendre({
   sc_entre: ['Entré', 'In'], sc_pas_entre: ['Pas entré', 'Not in'], sc_eventbrite: ['Eventbrite', 'Eventbrite'],
   sc_aucun: ['Aucun acheteur ne correspond.', 'No buyer matches.'], sc_aucune_soiree: ['Aucune soirée à scanner pour le moment.', 'No event to scan right now.'],
   sc_actualiser: ['Actualiser', 'Refresh'],
-  sc_c_sur: ['entrés sur {t} billets', 'in, out of {t} tickets'], sc_c_reste: ['{r} pas encore entrés · {p} %', '{r} not in yet · {p}%'],
+  sc_c_sur: ['entrés sur {t} billets', 'in, out of {t} tickets'], sc_c_reste: ['{r} pas encore entrés', '{r} not in yet'],
+  sc_rythme: ['{n} entrées sur les 15 dernières minutes', '{n} check-ins in the last 15 minutes'], sc_rythme_1: ['1 entrée sur les 15 dernières minutes', '1 check-in in the last 15 minutes'],
+  sc_rythme_0: ['Aucune entrée sur les 15 dernières minutes', 'No check-in in the last 15 minutes'],
 });
 
 const CLE = 'mk-scan-soiree';
+const SVG = 'http://www.w3.org/2000/svg';
+const RAYON = 52, TOUR = 2 * Math.PI * RAYON;
+const QUART_HEURE = 15 * 60000;
+const ICONES = { ok: 'M8 16.5l5 5L24 10.5', erreur: 'M10 10l12 12M22 10L10 22', attention: 'M16 8v10M16 23v.5', info: 'M16 14v9M16 9v.5' };
+const svg = (tag, attrs = {}, ...enfants) => { const e = document.createElementNS(SVG, tag); for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v); e.append(...enfants); return e; };
+/** Grande icône du résultat (dessinée, pas une police) : coche, croix, point d'exclamation ou i. */
+const icone = ton => el('span', { class: 'ad-sc-icone', 'data-sc-icone': ton, 'aria-hidden': 'true' },
+  svg('svg', { viewBox: '0 0 32 32', width: '32', height: '32' }, svg('path', { d: ICONES[ton] || ICONES.info, fill: 'none', stroke: 'currentColor', 'stroke-width': '3', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' })));
+const initiales = n => String(n || '').trim().split(/[\s@._-]+/).filter(Boolean).slice(0, 2).map(m => m[0].toUpperCase()).join('') || '·';
 const MEME_CODE_MS = 3500;
 let minuteur = null, camera = null, enCours = false, dernier = { code: '', a: 0 };
 
@@ -77,13 +88,19 @@ export async function afficherScan(main, { fonction, signaler, heure, actif = ()
   try { choisi = sessionStorage.getItem(CLE); } catch { /* rien */ }
 
   const choix = el('select', { id: 'sc-soiree' });
-  /* compteur de la soirée choisie, dans le poste au-dessus de la barre : un gros chiffre lisible de loin */
+  /* compteur de la soirée choisie, dans le poste : anneau de progression et gros chiffre lisible de loin */
   const compteur = el('p', { class: 'ad-sc-compte', 'data-sc-compte': true, 'aria-live': 'polite', hidden: true });
   let dejaVu = '';
-  const barre = el('span', { class: 'ad-sc-barre-v' });
+  const arc = svg('circle', { class: 'ad-sc-arc', cx: '60', cy: '60', r: String(RAYON), 'stroke-dasharray': TOUR.toFixed(1), 'stroke-dashoffset': TOUR.toFixed(1) });
+  const anneau = el('span', { class: 'ad-sc-anneau', 'data-sc-anneau': true, 'data-pct': '0', 'aria-hidden': 'true' },
+    svg('svg', { viewBox: '0 0 120 120' }, svg('circle', { class: 'ad-sc-piste', cx: '60', cy: '60', r: String(RAYON) }), arc),
+    el('span', { class: 'ad-sc-pct' }));
+  const rythme = el('p', { class: 'ad-sc-rythme', 'data-sc-rythme': true, 'aria-live': 'off' });
   const code = el('input', { id: 'sc-code', name: 'code', autocomplete: 'off', autocapitalize: 'characters', spellcheck: 'false', enterkeyhint: 'go', 'aria-describedby': 'sc-code-aide', value: codeInitial });
   const resultat = el('div', { class: 'ad-sc-res', 'data-sc-resultat': true, role: 'status', 'aria-live': 'assertive', hidden: true });
   const zoneCamera = el('div', { id: 'sc-camera', class: 'ad-sc-camera', hidden: true });
+  /* viseur : coins et ligne de balayage posés sur l'image de la caméra */
+  const viseur = el('div', { class: 'ad-sc-viseur', hidden: true }, zoneCamera, el('span', { class: 'ad-sc-coins', 'aria-hidden': 'true' }), el('span', { class: 'ad-sc-ligne', 'aria-hidden': 'true' }));
   const btCamera = el('button', { type: 'button', class: 'ad-bt ad-bt--plein', 'data-sc-camera': true, 'aria-pressed': 'false', texte: t('sc_camera') });
   const recents = el('ol', { class: 'ad-sc-liste', 'data-sc-recents': true });
   const cherche = el('input', { id: 'sc-cherche', type: 'search', autocomplete: 'off', placeholder: t('sc_cherche_aide') });
@@ -95,7 +112,9 @@ export async function afficherScan(main, { fonction, signaler, heure, actif = ()
   function montrer(ton, titre, lignes = []) {
     resultat.hidden = false;
     resultat.className = 'ad-sc-res ad-sc-res--' + ton;
-    remplir(resultat, el('p', { class: 'ad-sc-res-t', texte: titre }), ...lignes.filter(Boolean).map(l => el('p', { texte: l })));
+    remplir(resultat, icone(ton), el('div', { class: 'ad-sc-res-c' }, el('p', { class: 'ad-sc-res-t', texte: titre }), ...lignes.filter(Boolean).map(l => el('p', { texte: l }))));
+    /* rejouer l'apparition à chaque scan, même quand le ton ne change pas */
+    resultat.classList.remove('ad-sc-res--neuf'); void resultat.offsetWidth; resultat.classList.add('ad-sc-res--neuf');
   }
   const billet = b => (b ? [b.holder_name || null, b.holder_email || null, b.ticket_code || null] : []);
 
@@ -107,13 +126,23 @@ export async function afficherScan(main, { fonction, signaler, heure, actif = ()
     if (cle !== dejaVu) {
       dejaVu = cle;
       const pct = e && e.totalTickets ? Math.round((e.checkedInTickets / e.totalTickets) * 100) : 0;
-      remplir(compteur, e ? [el('span', { class: 'ad-sc-n', texte: nombre(e.checkedInTickets) }),
-        el('span', { class: 'ad-sc-c' }, el('span', { texte: t('sc_c_sur', { t: nombre(e.totalTickets) }) }),
-          el('span', { class: 'ad-meta', texte: t('sc_c_reste', { r: nombre(Math.max(0, e.totalTickets - e.checkedInTickets)), p: pct }) }))] : null);
+      const borne = Math.min(100, pct);
+      anneau.dataset.pct = String(borne);
+      arc.setAttribute('stroke-dashoffset', (TOUR * (1 - borne / 100)).toFixed(1));
+      anneau.querySelector('.ad-sc-pct').textContent = borne + ' %';
+      remplir(compteur, e ? [anneau, el('span', { class: 'ad-sc-c' }, el('span', { class: 'ad-sc-n', texte: nombre(e.checkedInTickets) }),
+        el('span', { texte: t('sc_c_sur', { t: nombre(e.totalTickets) }) }),
+        el('span', { class: 'ad-meta', texte: t('sc_c_reste', { r: nombre(Math.max(0, e.totalTickets - e.checkedInTickets)) }) }))] : null);
     }
-    barre.style.width = e && e.totalTickets ? Math.min(100, Math.round((e.checkedInTickets / e.totalTickets) * 100)) + '%' : '0%';
-    const r = donnees.recentScans.filter(x => memeSoiree(x.event_name));
-    remplir(recents, ...(r.length ? r.slice(0, 10).map(x => el('li', {}, el('span', { texte: x.holder_name || x.ticket_code }), el('span', { class: 'ad-meta', texte: heure(x.checked_in_at) }))) : [el('li', { class: 'ad-meta', texte: t('sc_aucun_recent') })]));
+    const r = donnees.recentScans.filter(x => memeSoiree(x.event_name)).sort((a, b) => String(b.checked_in_at).localeCompare(String(a.checked_in_at)));
+    const n15 = r.filter(x => Date.now() - new Date(x.checked_in_at).getTime() <= QUART_HEURE).length;
+    rythme.hidden = !e;
+    remplir(rythme, el('span', { class: 'ad-sc-pouls' + (n15 ? ' ad-sc-pouls--actif' : ''), 'aria-hidden': 'true' }),
+      el('span', { texte: n15 === 0 ? t('sc_rythme_0') : n15 === 1 ? t('sc_rythme_1') : t('sc_rythme', { n: nombre(n15) }) }));
+    remplir(recents, ...(r.length ? r.slice(0, 10).map((x, i) => el('li', { class: i === 0 ? 'ad-sc-recent--dernier' : null },
+      el('span', { class: 'ad-sc-qui' }, el('span', { class: 'ad-sc-init', 'data-sc-init': true, 'aria-hidden': 'true', texte: initiales(x.holder_name || x.ticket_code) }),
+        el('span', { class: 'ad-sc-qui-n' }, el('span', { texte: x.holder_name || x.ticket_code }), x.holder_name ? el('span', { class: 'ad-meta', texte: x.ticket_code }) : null)),
+      el('span', { class: 'ad-meta ad-sc-h', texte: heure(x.checked_in_at) }))) : [el('li', { class: 'ad-meta', texte: t('sc_aucun_recent') })]));
     filtrer();
   }
   function filtrer() {
@@ -171,9 +200,9 @@ export async function afficherScan(main, { fonction, signaler, heure, actif = ()
   }
 
   btCamera.addEventListener('click', async () => {
-    if (camera) { await arreterCamera(); zoneCamera.hidden = true; btCamera.textContent = t('sc_camera'); btCamera.setAttribute('aria-pressed', 'false'); return; }
+    if (camera) { await arreterCamera(); viseur.hidden = zoneCamera.hidden = true; btCamera.textContent = t('sc_camera'); btCamera.setAttribute('aria-pressed', 'false'); return; }
     if (!choisi) { montrer('erreur', t('sc_err_soiree')); choix.focus(); return; }
-    zoneCamera.hidden = false; btCamera.textContent = t('sc_camera_stop'); btCamera.setAttribute('aria-pressed', 'true');
+    viseur.hidden = zoneCamera.hidden = false; btCamera.textContent = t('sc_camera_stop'); btCamera.setAttribute('aria-pressed', 'true');
     try {
       const Html5Qrcode = await chargerBibliotheque();
       camera = new Html5Qrcode('sc-camera');
@@ -186,7 +215,7 @@ export async function afficherScan(main, { fonction, signaler, heure, actif = ()
       }, () => {});
       if (!actif()) { try { await cam.stop(); } catch { /* déjà arrêtée */ } }
     } catch {
-      camera = null; zoneCamera.hidden = true; btCamera.textContent = t('sc_camera'); btCamera.setAttribute('aria-pressed', 'false');
+      camera = null; viseur.hidden = zoneCamera.hidden = true; btCamera.textContent = t('sc_camera'); btCamera.setAttribute('aria-pressed', 'false');
       montrer('erreur', t('sc_camera_err'));
     }
   });
@@ -208,9 +237,8 @@ export async function afficherScan(main, { fonction, signaler, heure, actif = ()
       el('section', { class: 'ad-carte ad-sc-poste' },
         el('div', { class: 'ad-champ' }, el('label', { for: 'sc-soiree', texte: t('sc_soiree') }), choix),
         donnees.events.length ? null : el('p', { class: 'ad-meta', texte: t('sc_aucune_soiree') }),
-        compteur,
-        el('div', { class: 'ad-sc-barre', 'aria-hidden': 'true' }, barre),
-        btCamera, zoneCamera, resultat, form),
+        compteur, rythme,
+        btCamera, viseur, resultat, form),
       el('div', { class: 'ad-sc-listes' },
         el('section', { class: 'ad-section' }, el('h2', { texte: t('sc_recents') }), el('div', { class: 'ad-cadre' }, recents)),
         el('section', { class: 'ad-section' }, el('h2', { texte: t('sc_participants') }),

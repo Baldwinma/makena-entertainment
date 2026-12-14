@@ -23,7 +23,13 @@ etendre({
   vt_arbre: ['Par destination', 'By destination'], vt_arbre_vide: ['Aucune vente pour ces filtres.', 'No sales for these filters.'],
   vt_commande: ['commande', 'order'], vt_commandes_n: ['commandes', 'orders'], vt_billet: ['billet', 'ticket'], vt_billets_n: ['billets', 'tickets'],
   vt_entree: ['entrée', 'entry'], vt_entrees: ['entrées', 'entries'], vt_resa: ['réservation', 'booking'], vt_resas: ['réservations', 'bookings'], vt_pers: ['pers.', 'ppl'],
+  vt_perso: ['Personnaliser l’affichage', 'Customise the view'],
+  vt_perso_aide: ['Renommez ou masquez les chiffres, les blocs et les colonnes. Un nom vide reprend le nom d’origine. Gardé sur cet appareil.', 'Rename or hide figures, blocks and columns. An empty name brings back the original. Kept on this device.'],
+  vt_perso_tuiles: ['Chiffres clés', 'Key figures'], vt_perso_blocs: ['Blocs', 'Blocks'],
+  vt_perso_cols_soirees: ['Colonnes des soirées', 'Event columns'], vt_perso_cols_codes: ['Colonnes des codes', 'Code columns'],
+  vt_afficher: ['Afficher', 'Show'], vt_nom_de: ['Nom de « {n} »', 'Name of “{n}”'], vt_tout_retablir: ['Tout rétablir', 'Reset all'],
   vt_voir_chiffres: ['Voir les chiffres', 'See the figures'],
+  vt_histo_nom: ['Encaissé dans le temps', 'Collected over time'],
   vt_h_jour: ['Encaissé par jour', 'Collected per day'], vt_h_semaine: ['Encaissé par semaine', 'Collected per week'], vt_h_mois: ['Encaissé par mois', 'Collected per month'], vt_reste: ['{m} à encaisser', '{m} to collect'],
   vt_commandes: ['Commandes payées', 'Paid orders'], vt_commandes_vide: ['Aucune commande pour ces filtres.', 'No orders for these filters.'],
   vt_csv: ['Exporter en CSV', 'Export CSV'],
@@ -44,10 +50,23 @@ const aujourdhui = () => new Date().toISOString().slice(0, 10);
 const compte = (n, un, plusieurs) => `${nombre(n)} ${t(Number(n) === 1 ? un : plusieurs)}`;
 const resumeVentes = x => [compte(x.commandes, 'vt_commande', 'vt_commandes_n'), compte(x.billets, 'vt_billet', 'vt_billets_n'), compte(x.reelle, 'vt_entree', 'vt_entrees')].join(' · ');
 const resumeVoyage = x => [compte(x.commandes, 'vt_resa', 'vt_resas'), `${nombre(x.personnes)} ${t('vt_pers')}`].join(' · ');
+const CLE_PERSO = 'mk-ventes-perso';
+const lirePerso = () => { try { return JSON.parse(localStorage.getItem(CLE_PERSO)) || {}; } catch { return {}; } };
+const ecrirePerso = p => { try { localStorage.setItem(CLE_PERSO, JSON.stringify(p)); } catch { /* stockage indisponible : effet pour cette visite */ } };
+/* Éléments personnalisables : clé stable → nom d'origine (traduit). */
+const ELEMENTS = {
+  tuiles: [['encaisse', 've_t_encaisse'], ['commandes', 've_t_commandes'], ['billets', 've_t_billets'], ['reelle', 'vt_reelle'], ['panier', 've_t_panier'], ['acheteurs', 've_t_acheteurs']].map(([k, l]) => ['tuile.' + k, l]),
+  blocs: [['histo', 'vt_histo_nom'], ['arbre', 'vt_arbre'], ['commandes', 'vt_commandes'], ['soirees', 'vt_t_soirees'], ['codes', 'vt_t_codes']].map(([k, l]) => ['bloc.' + k, l]),
+  cols_soirees: [['soiree', 'vt_c_soiree'], ['date', 'vt_c_date'], ['prix', 'vt_c_prix'], ['capacite', 'vt_c_capacite'], ['commandes', 'vt_c_commandes'], ['billets', 'vt_c_billets'], ['reelle', 'vt_c_reelle'], ['encaisse', 'vt_c_encaisse']].map(([k, l]) => ['col.soirees.' + k, l]),
+  cols_codes: [['code', 'vt_c_code'], ['amb', 'vt_c_amb'], ['commandes', 'vt_c_commandes'], ['billets', 'vt_c_billets'], ['reelle', 'vt_c_reelle'], ['encaisse', 'vt_c_encaisse'], ['remise', 'vt_c_remise']].map(([k, l]) => ['col.codes.' + k, l]),
+};
 const PERIODES = ['tout', 'semaine', 'mois', 'trimestre', 'annee', 'perso'];
 
 /** Section du tableau de bord ; ouvrir(idSoiree) ouvre le détail d'une soirée, voirVoyages() descend aux réservations. */
 export function tableauVentes(donnees, { ouvrir, voirVoyages } = {}) {
+  let perso = lirePerso();
+  const nom = (cle, defaut) => (perso[cle]?.nom || '').trim() || defaut;
+  const vu = cle => !perso[cle]?.cache;
   const f = { periode: 'tout', du: '', au: '', type: '', destination: '', evenement: '', q: '' };
   const champ = (id, libelle, controle, aide) => el('div', { class: 'ad-champ' }, el('label', { for: id, texte: libelle }), controle, aide ? el('p', { class: 'ad-aide', id: id + '-aide', texte: aide }) : null);
   const option = (v, texte) => el('option', { value: v, texte });
@@ -94,7 +113,34 @@ export function tableauVentes(donnees, { ouvrir, voirVoyages } = {}) {
       champ('vt-periode', t('vt_periode'), fPeriode), dates,
       champ('vt-type', t('vt_type'), fType), champ('vt-destination', t('vt_destination'), fDest), champ('vt-soiree', t('vt_soiree'), fSoiree),
       champ('vt-q', t('vt_chercher'), fQ), effacer),
+    panneauPerso(),
     contenu);
+
+  function panneauPerso() {
+    const corps = el('div', { class: 'ad-carte ad-vt-perso', id: 'vt-perso', 'data-vt-perso': true, hidden: true });
+    const bt = el('button', { type: 'button', class: 'ad-bt ad-bt--petit', 'data-vt-perso-bt': true, 'aria-expanded': 'false', 'aria-controls': 'vt-perso', texte: t('vt_perso'),
+      onclick: () => { const o = corps.hidden; corps.hidden = !o; bt.setAttribute('aria-expanded', String(o)); if (o) dessinerPerso(); } });
+    const changer = (cle, champ, valeur) => {
+      const x = { ...(perso[cle] || {}), [champ]: valeur };
+      if (!x.nom) delete x.nom;
+      if (!x.cache) delete x.cache;
+      perso = { ...perso }; if (Object.keys(x).length) perso[cle] = x; else delete perso[cle];
+      ecrirePerso(perso); maj();
+    };
+    function dessinerPerso() {
+      const groupe = (titre, liste) => el('fieldset', { class: 'ad-vt-perso-g' }, el('legend', { texte: t(titre) }),
+        ...liste.map(([cle, l]) => {
+          const id = 'vt-p-' + cle.replace(/\./g, '-');
+          const voir = el('input', { type: 'checkbox', id: id + '-v', 'data-vt-voir': cle, checked: vu(cle), onchange: e => changer(cle, 'cache', !e.target.checked) });
+          const entree = el('input', { id, 'data-vt-nom': cle, value: perso[cle]?.nom || '', placeholder: t(l), maxlength: 40, autocomplete: 'off', 'aria-label': t('vt_nom_de', { n: t(l) }), oninput: e => changer(cle, 'nom', e.target.value.trim()) });
+          return el('div', { class: 'ad-vt-perso-l' }, entree, el('label', { class: 'ad-vt-perso-voir', for: id + '-v' }, voir, el('span', { texte: t('vt_afficher') })));
+        }));
+      remplir(corps, el('p', { class: 'ad-aide', texte: t('vt_perso_aide') }),
+        el('div', { class: 'ad-vt-perso-grille' }, groupe('vt_perso_tuiles', ELEMENTS.tuiles), groupe('vt_perso_blocs', ELEMENTS.blocs), groupe('vt_perso_cols_soirees', ELEMENTS.cols_soirees), groupe('vt_perso_cols_codes', ELEMENTS.cols_codes)),
+        el('div', { class: 'ad-actions' }, el('button', { type: 'button', class: 'ad-bt ad-bt--petit', 'data-vt-perso-reset': true, texte: t('vt_tout_retablir'), onclick: () => { perso = {}; ecrirePerso(perso); maj(); dessinerPerso(); bt.focus(); } })));
+    }
+    return el('div', { class: 'ad-vt-perso-zone' }, bt, corps);
+  }
 
   function filtres() {
     const p = f.periode === 'perso' ? { du: fDu.value, au: fAu.value } : periode(f.periode, aujourdhui());
@@ -106,27 +152,30 @@ export function tableauVentes(donnees, { ouvrir, voirVoyages } = {}) {
     remplirSoirees();
     const r = tableau(donnees, filtres());
     effacer.hidden = !(f.periode !== 'tout' || f.type || f.destination || f.evenement || f.q);
-    remplir(contenu, chiffres(r), histo(r), el('div', { class: 'ad-apercu-grille ad-vt-grille' }, arbre(r), commandes(r)), tableSoirees(r), tableCodes(r));
+    remplir(contenu, chiffres(r), histo(r), grille(arbre(r), commandes(r)), tableSoirees(r), tableCodes(r));
   }
+
+  const grille = (...blocs) => { const l = blocs.filter(Boolean); return l.length ? el('div', { class: 'ad-apercu-grille ad-vt-grille' + (l.length === 1 ? ' ad-vt-grille--1' : '') }, ...l) : null; };
 
   function chiffres(r) {
     const x = r.totaux;
-    return tuiles([
+    const l = [
       { cle: 'encaisse', libelle: t('ve_t_encaisse'), valeur: sommes(x.encaisse) },
       { cle: 'commandes', libelle: t('ve_t_commandes'), valeur: nombre(x.commandes) },
       { cle: 'billets', libelle: t('ve_t_billets'), valeur: nombre(x.billets) },
       { cle: 'reelle', libelle: t('vt_reelle'), valeur: nombre(x.reelle), sous: t('vt_reelle_aide') },
       { cle: 'panier', libelle: t('ve_t_panier'), valeur: argent(x.panier, r.devise) },
       { cle: 'acheteurs', libelle: t('ve_t_acheteurs'), valeur: nombre(x.acheteurs) },
-    ]);
+    ].filter(x => vu('tuile.' + x.cle)).map(x => ({ ...x, libelle: nom('tuile.' + x.cle, x.libelle) }));
+    return l.length ? tuiles(l) : null;
   }
 
   function histo(r) {
-    if (!r.parJour.length) return null;
+    if (!r.parJour.length || !vu('bloc.histo')) return null;
     const total = r.parJour.reduce((s, j) => s + j.valeur, 0);
     const meilleur = r.parJour.reduce((a, j) => (j.valeur > (a?.valeur || 0) ? j : a), null);
     const fmt = v => argent(v, r.devise);
-    const h = t('vt_h_' + r.pas);
+    const h = nom('bloc.histo', t('vt_h_' + r.pas));
     return el('div', { class: 'ad-vt-histo' }, histogramme(r.parJour, { format: fmt, titre: h, aujourdhui: r.pas === 'jour' ? aujourdhui() : null,
       resume: meilleur ? t('vt_histo_resume', { h, m: fmt(total), j: jourCourt(meilleur.jour), b: fmt(meilleur.valeur) }) : t('vt_histo_vide', { h }),
       colonne: { voir: t('vt_voir_chiffres'), jour: r.pas === 'jour' ? t('ve_col_jour') : t('vt_periode'), valeur: t('ve_col_montant') } }));
@@ -150,8 +199,10 @@ export function tableauVentes(donnees, { ouvrir, voirVoyages } = {}) {
           el('span', { class: 'ad-recentes-v', texte: sommes(n.encaisse) })),
         el('ul', { class: 'ad-recentes', role: 'list' }, ...enfants));
     };
-    return el('section', { class: 'ad-carte ad-vt-bloc', 'data-vt-arbre': true }, el('h3', { texte: t('vt_arbre') }),
-      el('div', { class: 'ad-vt-defile', tabindex: '0', 'aria-label': t('vt_arbre') },
+    if (!vu('bloc.arbre')) return null;
+    const titre = nom('bloc.arbre', t('vt_arbre'));
+    return el('section', { class: 'ad-carte ad-vt-bloc', 'data-vt-arbre': true }, el('h3', { texte: titre }),
+      el('div', { class: 'ad-vt-defile', tabindex: '0', 'aria-label': titre },
         ...(r.arbre.length ? r.arbre.map(noeud) : [el('p', { class: 'ad-vide', texte: t('vt_arbre_vide') })])));
   }
 
@@ -160,9 +211,11 @@ export function tableauVentes(donnees, { ouvrir, voirVoyages } = {}) {
       ['order', 'date', 'type', 'event', 'name', 'email', 'tickets', 'real_quantity', 'paid', 'currency', 'promo_code', 'discount'],
       ...r.commandes.map(c => [c.ref || c.id, c.date, c.type, c.soiree, c.nom, c.email, c.quantite, c.reelle, (c.montant || 0) / 100, c.devise, c.code || '', (c.remise || 0) / 100]),
     ]) });
+    if (!vu('bloc.commandes')) return null;
+    const titre = nom('bloc.commandes', t('vt_commandes'));
     return el('section', { class: 'ad-carte ad-vt-bloc', 'data-vt-commandes': true },
-      el('div', { class: 'ad-entete-section' }, el('h3', { texte: `${t('vt_commandes')} · ${nombre(r.commandes.length)}` }), csv),
-      el('div', { class: 'ad-vt-defile', tabindex: '0', 'aria-label': t('vt_commandes') },
+      el('div', { class: 'ad-entete-section' }, el('h3', { texte: `${titre} · ${nombre(r.commandes.length)}` }), csv),
+      el('div', { class: 'ad-vt-defile', tabindex: '0', 'aria-label': titre },
         r.commandes.length ? el('ul', { class: 'ad-recentes', role: 'list' }, ...r.commandes.map(c => el('li', { 'data-vt-commande': c.id },
           el('div', { class: 'ad-recentes-bt ad-recentes-bt--fixe' },
             el('span', { class: 'ad-recentes-n' }, el('span', { class: 'ad-recentes-nom', texte: c.nom || c.email || '—' }),
@@ -176,28 +229,47 @@ export function tableauVentes(donnees, { ouvrir, voirVoyages } = {}) {
   const table = (titre, attr, tete, corps) => el('section', { class: 'ad-carte ad-vt-bloc', [attr]: true }, el('h3', { id: attr + '-t', texte: titre }),
     el('div', { class: 'ad-vt-table', tabindex: '0', role: 'region', 'aria-labelledby': attr + '-t' },
       el('table', { class: 'ad-table ad-vt-t' }, el('thead', {}, el('tr', {}, ...tete)), ...corps)));
+  /* colonnes : [cle, libellé d'origine, numérique, cellule(ligne)] ; la 1re cellule visible est l'en-tête de ligne */
+  const visibles = (prefixe, cols) => cols.filter(c => vu(prefixe + c[0])).map(([k, l, num, cellule]) => ({ titre: nom(prefixe + k, t(l)), num, cellule }));
+  const ligneDe = (cols, x, attrs) => el('tr', attrs, ...cols.map((c, i) => {
+    const v = c.cellule(x);
+    if (i) return td(v, c.num);
+    return el('th', { scope: 'row', class: c.num ? 'ad-num' : null }, ...(Array.isArray(v) ? v : [v]));
+  }));
 
   function tableSoirees(r) {
-    if (!r.soirees.length) return null;
+    if (!r.soirees.length || !vu('bloc.soirees')) return null;
+    const prix = s => s.prixMin == null ? '—' : s.prixMin === s.prixMax ? argent(s.prixMin, s.devise) : `${argent(s.prixMin, s.devise)} – ${argent(s.prixMax, s.devise)}`;
+    const cols = visibles('col.soirees.', [
+      ['soiree', 'vt_c_soiree', 0, s => [el('span', { texte: s.nom }), s.type === 'pass' ? el('span', { class: 'ad-statut', texte: t('vt_pass') }) : null].filter(Boolean)],
+      ['date', 'vt_c_date', 0, s => (s.date ? jourCourt(s.date) : '—')],
+      ['prix', 'vt_c_prix', 1, prix],
+      ['capacite', 'vt_c_capacite', 1, s => (s.capacite == null ? t('vt_illimitee') : nombre(s.capacite))],
+      ['commandes', 'vt_c_commandes', 1, s => nombre(s.commandes)],
+      ['billets', 'vt_c_billets', 1, s => nombre(s.billets)],
+      ['reelle', 'vt_c_reelle', 1, s => nombre(s.reelle)],
+      ['encaisse', 'vt_c_encaisse', 1, s => sommes(s.encaisse)],
+    ]);
+    if (!cols.length) return null;
     const groupes = new Map();
     for (const s of r.soirees) { if (!groupes.has(s.destination)) groupes.set(s.destination, []); groupes.get(s.destination).push(s); }
-    const prix = s => s.prixMin == null ? '—' : s.prixMin === s.prixMax ? argent(s.prixMin, s.devise) : `${argent(s.prixMin, s.devise)} – ${argent(s.prixMax, s.devise)}`;
-    return table(t('vt_t_soirees'), 'data-vt-t-soirees',
-      [th(t('vt_c_soiree')), th(t('vt_c_date')), th(t('vt_c_prix'), 1), th(t('vt_c_capacite'), 1), th(t('vt_c_commandes'), 1), th(t('vt_c_billets'), 1), th(t('vt_c_reelle'), 1), th(t('vt_c_encaisse'), 1)],
+    return table(nom('bloc.soirees', t('vt_t_soirees')), 'data-vt-t-soirees', cols.map(c => th(c.titre, c.num)),
       [...groupes].map(([dest, l]) => el('tbody', {},
-        el('tr', { class: 'ad-vt-groupe' }, el('th', { scope: 'colgroup', colspan: '8', texte: dest })),
-        ...l.map(s => el('tr', { 'data-vt-ligne': s.id },
-          el('th', { scope: 'row' }, el('span', { texte: s.nom }), s.type === 'pass' ? el('span', { class: 'ad-statut', texte: t('vt_pass') }) : null),
-          td(s.date ? jourCourt(s.date) : '—'), td(prix(s), 1), td(s.capacite == null ? t('vt_illimitee') : nombre(s.capacite), 1),
-          td(nombre(s.commandes), 1), td(nombre(s.billets), 1), td(nombre(s.reelle), 1), td(sommes(s.encaisse), 1))))));
+        el('tr', { class: 'ad-vt-groupe' }, el('th', { scope: 'colgroup', colspan: String(cols.length), texte: dest })),
+        ...l.map(s => ligneDe(cols, s, { 'data-vt-ligne': s.id })))));
   }
 
   function tableCodes(r) {
-    const tete = [th(t('vt_c_code')), th(t('vt_c_amb')), th(t('vt_c_commandes'), 1), th(t('vt_c_billets'), 1), th(t('vt_c_reelle'), 1), th(t('vt_c_encaisse'), 1), th(t('vt_c_remise'), 1)];
-    const corps = r.codes.length ? r.codes.map(c => el('tr', { 'data-vt-code': c.code }, el('th', { scope: 'row', texte: c.code }), td(c.ambassadeur || '—'),
-      td(nombre(c.commandes), 1), td(nombre(c.billets), 1), td(nombre(c.reelle), 1), td(sommes(c.encaisse), 1), td(sommes(c.remise), 1)))
-      : [el('tr', {}, el('td', { colspan: '7', class: 'ad-vide', texte: t('vt_codes_vide') }))];
-    return table(t('vt_t_codes'), 'data-vt-t-codes', tete, [el('tbody', {}, ...corps)]);
+    if (!vu('bloc.codes')) return null;
+    const cols = visibles('col.codes.', [
+      ['code', 'vt_c_code', 0, c => c.code], ['amb', 'vt_c_amb', 0, c => c.ambassadeur || '—'],
+      ['commandes', 'vt_c_commandes', 1, c => nombre(c.commandes)], ['billets', 'vt_c_billets', 1, c => nombre(c.billets)],
+      ['reelle', 'vt_c_reelle', 1, c => nombre(c.reelle)], ['encaisse', 'vt_c_encaisse', 1, c => sommes(c.encaisse)], ['remise', 'vt_c_remise', 1, c => sommes(c.remise)],
+    ]);
+    if (!cols.length) return null;
+    const corps = r.codes.length ? r.codes.map(c => ligneDe(cols, c, { 'data-vt-code': c.code }))
+      : [el('tr', {}, el('td', { colspan: String(cols.length), class: 'ad-vide', texte: t('vt_codes_vide') }))];
+    return table(nom('bloc.codes', t('vt_t_codes')), 'data-vt-t-codes', cols.map(c => th(c.titre, c.num)), [el('tbody', {}, ...corps)]);
   }
 
   maj();

@@ -129,7 +129,7 @@ test('Ambassadeurs : aucune candidature en attente → pas d’alerte', async ()
   await p.context().close();
 });
 
-test('Scan : un seul compteur « entrés sur billets » dans le poste de scan, au-dessus de la barre', async () => {
+test('Scan : un seul compteur « entrés sur billets » dans le poste de scan, avec son anneau', async () => {
   const EVENTS = { events: [{ id: 'e1', name: 'Welcome Party', date: 'Sept 3', totalTickets: 80, checkedInTickets: 12 }, { id: 'e2', name: 'Brunch', totalTickets: 5, checkedInTickets: 0 }], attendees: [], recentScans: [] };
   for (const largeur of LARGEURS) {
     const p = await ouvrirAdmin(b, srv, { largeur, routes: { '**/.netlify/functions/admin-events': r => r.fulfill(json(200, EVENTS)) } });
@@ -142,7 +142,7 @@ test('Scan : un seul compteur « entrés sur billets » dans le poste de scan, a
     assert.equal(await p.textContent('[data-sc-compte] .ad-sc-n'), '12');
     const c = await p.textContent('[data-sc-compte]');
     assert.match(c, /80/); assert.match(c, /68/);
-    assert.ok(await p.evaluate(() => { const a = document.querySelector('[data-sc-compte]'), d = document.querySelector('.ad-sc-barre-v'); return a.closest('.ad-sc-poste') && (a.compareDocumentPosition(d) & Node.DOCUMENT_POSITION_FOLLOWING); }), 'dans le poste, avant la barre');
+    assert.ok(await p.evaluate(() => document.querySelector('[data-sc-compte]').closest('.ad-sc-poste') && document.querySelector('[data-sc-compte] [data-sc-anneau]')), 'dans le poste, avec son anneau');
     assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
     const n = await p.$eval('[data-sc-compte] .ad-sc-n', x => parseFloat(getComputedStyle(x).fontSize));
     assert.ok(n >= 28, 'gros chiffre lisible de loin : ' + n);

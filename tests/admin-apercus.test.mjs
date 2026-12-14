@@ -40,7 +40,7 @@ test('Pages : seulement ce qui attend d’être publié (brouillons, modifs non 
     assert.deepEqual(liens, ['#/page/boat', '#/page/brunch'], 'archivées et pages publiées exclues, plus récentes d’abord');
     assert.match(await p.textContent('[data-a-publier="boat"]'), /non publi|unpublished/i);
     assert.match(await p.textContent('[data-a-publier="brunch"]'), /Brouillon|Draft/);
-    await verifierRendu(p, largeur, '.ad-table--pages');
+    await verifierRendu(p, largeur, '.ad-arbre');
     await p.context().close();
   }
 });
@@ -49,7 +49,7 @@ test('Pages : tout est publié → rien en tête de page', async () => {
   const LISTE = { versionIndex: 'v1', pages: [{ id: 'accueil', modele: 'accueil', chemin: '/', titre: 'Accueil', statut: 'publie', brouillon: false, maj: '2026-12-10T10:00:00Z', par: 'lea' }] };
   const p = await ouvrirAdmin(b, srv, { api: q => (/action=liste/.test(q.url()) ? json(200, LISTE) : null) });
   await p.goto(srv.url + '/admin#/');
-  await p.waitForSelector('.ad-table--pages');
+  await p.waitForSelector('.ad-arbre');
   assert.equal(await p.locator('[data-apercu]').count(), 0);
   await p.context().close();
 });

@@ -788,3 +788,66 @@ button.ad-classement-bt,button.ad-recentes-bt{cursor:pointer}
   .ad-main:has(> .ad-direct:not([hidden])) .ad-edit{grid-template-columns:200px minmax(0,1fr)}
 }
 @media (max-width:1399px) and (min-width:1100px){.ad-main:has(> .ad-direct:not([hidden])) .ad-som{display:none}.ad-main:has(> .ad-direct:not([hidden])) .ad-edit{grid-template-columns:minmax(0,1fr)}}
+
+/* Pages : arbre (Site, Destinations › soirées, Voyages › séjours, Pages et formulaires) */
+.ad-arbre-outils{display:flex;flex-wrap:wrap;align-items:flex-end;gap:12px 16px;margin:0 0 4px}
+.ad-arbre-outils .ad-champ--cherche{flex:1 1 280px;margin:0}
+.ad-arbre-filtres{display:flex;gap:4px;padding:3px;border:1px solid var(--ligne2);border-radius:12px;background:var(--papier);overflow-x:auto;scrollbar-width:none;max-width:100%}
+.ad-arbre-filtre{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 12px;border:0;border-radius:9px;background:none;font-weight:500;font-size:var(--t-sec);white-space:nowrap;cursor:pointer;transition:background-color .15s ease-out,color .15s ease-out}
+.ad-arbre-filtre[aria-pressed=true]{background:var(--encre);color:var(--papier)}
+.ad-arbre-n{font-size:var(--t-meta);color:inherit;opacity:.75;font-variant-numeric:tabular-nums}
+.ad-arbre-aide{margin:4px 0 0;font-size:var(--t-meta);color:var(--mut)}
+.ad-arbre-res{min-height:1.4em;margin:8px 0}
+.ad-arbre{overflow:visible}
+.ad-arbre-groupe+.ad-arbre-groupe{border-top:1px solid var(--ligne)}
+.ad-arbre-gtete{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 16px 4px}
+.ad-arbre-gtete h2{font-size:var(--t-sec);font-weight:600;color:var(--mut);text-transform:uppercase;letter-spacing:.04em}
+.ad-arbre-liste,.ad-arbre-enfants{list-style:none;margin:0;padding:0}
+.ad-arbre-liste{padding-bottom:6px}
+.ad-arbre-ligne{display:flex;align-items:center;gap:8px;padding:0 12px 0 calc(8px + var(--prof,0) * 22px);border-top:1px solid var(--ligne);position:relative}
+.ad-arbre-liste>.ad-arbre-noeud:first-child>.ad-arbre-ligne{border-top:0}
+.ad-arbre-enfants .ad-arbre-ligne::before{content:"";position:absolute;left:calc(var(--prof) * 22px - 4px);top:0;bottom:0;border-left:1px solid var(--ligne2)}
+.ad-arbre-lien{flex:1;min-width:0;display:flex;align-items:center;gap:10px;min-height:52px;padding:6px 8px;border-radius:8px;text-decoration:none;color:var(--encre)}
+.ad-arbre-lien--groupe{color:var(--mut);font-weight:500}
+.ad-arbre-textes{min-width:0;display:flex;flex-direction:column}
+.ad-arbre-titre{font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ad-arbre-sous{font-size:var(--t-meta);color:var(--mut);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ad-arbre mark{background:color-mix(in srgb,var(--orange) 35%,transparent);color:inherit;border-radius:3px;padding:0 1px}
+.ad-arbre-type{width:10px;height:10px;flex:none;border-radius:3px;background:var(--mut)}
+.ad-arbre-type--accueil,.ad-arbre-type--commun{background:var(--encre)}
+.ad-arbre-type--festival{background:var(--orange)}
+.ad-arbre-type--evenement{background:var(--accent);border-radius:50%}
+.ad-arbre-type--guide{background:none;border:2px solid var(--accent)}
+.ad-arbre-type--voyages,.ad-arbre-type--voyage{background:var(--ok)}
+.ad-arbre-type--reservation{background:none;border:2px solid var(--ok);border-radius:50%}
+.ad-arbre-ligne .ad-statuts{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.ad-statut--passe{color:var(--mut);border-style:dashed}
+.ad-arbre-maj{display:none;white-space:nowrap}
+.ad-arbre-voir{display:inline-grid;place-items:center;flex:none;width:44px;height:44px;border-radius:8px;text-decoration:none;color:var(--accent2);font-size:1.125rem}
+.ad-arbre-bascule{display:inline-flex;align-items:center;gap:8px;flex:none;min-height:44px;padding:0 10px;border:1px solid var(--ligne2);border-radius:10px;background:var(--papier);font-size:var(--t-meta);font-weight:500;color:var(--mut);cursor:pointer}
+.ad-arbre-chevron{width:8px;height:8px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg) translateY(-2px);transition:transform .2s ease-out}
+.ad-arbre-bascule[aria-expanded=true] .ad-arbre-chevron{transform:rotate(225deg) translate(-2px,0)}
+.ad-arbre-bascule[aria-expanded=true]{color:var(--encre);border-color:var(--encre)}
+.ad-arbre-enfants--ouvre:not([hidden]){animation:ad-arbre-ouvre .18s ease-out}
+@keyframes ad-arbre-ouvre{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+.ad-arbre-ajout{padding:4px 12px 8px calc(16px + var(--prof,1) * 22px)}
+.ad-arbre-ligne--archive .ad-arbre-titre{color:var(--mut)}
+.ad-arbre-noeud--contexte>.ad-arbre-ligne .ad-arbre-lien{opacity:.7}
+.ad-arbre-rien{padding:32px 16px;text-align:center;color:var(--mut)}
+.ad-arbre-rien p{margin:0 0 12px}
+@media (hover:hover) and (pointer:fine){.ad-arbre-lien:hover{background:var(--accent-f)}.ad-arbre-voir:hover,.ad-arbre-bascule:hover{background:var(--accent-f)}.ad-arbre-filtre:hover:not([aria-pressed=true]){background:var(--accent-f)}}
+@media (max-width:767.98px){
+  .ad-arbre-ligne{flex-wrap:wrap;gap:0 6px;padding:4px 8px 4px calc(4px + var(--prof,0) * 14px)}
+  .ad-arbre-enfants .ad-arbre-ligne::before{left:calc(var(--prof) * 14px - 4px)}
+  .ad-arbre-lien{flex:1 1 calc(100% - 56px)}
+  .ad-arbre-ligne .ad-statuts{order:3;justify-content:flex-start;padding:0 0 6px 28px}
+  .ad-arbre-ligne .ad-statuts:empty{display:none}
+  .ad-arbre-bascule{order:4;margin:0 0 6px 28px}
+  .ad-arbre-ajout{padding-left:calc(12px + var(--prof,1) * 14px)}
+  .ad-arbre-outils{align-items:stretch}
+  .ad-arbre-filtres{width:100%;display:grid;grid-template-columns:1fr 1fr}
+  .ad-arbre-filtre{justify-content:center}
+  .ad-arbre-gtete .ad-bt{white-space:nowrap;padding:0 8px}
+}
+@media (min-width:1100px){.ad-arbre-maj{display:inline}}
+@media (prefers-reduced-motion:reduce){.ad-arbre-enfants--ouvre:not([hidden]){animation:none}}

@@ -14,10 +14,10 @@ import { afficherImages } from './images-ecran.js';
 import { afficherAmbassadeurs } from './ambassadeurs.js';
 import { afficherReglages } from './reglages.js';
 import { apercuPages } from './pages-apercu.js';
+import { arbrePages } from './pages-arbre.js';
 
 const JETON = 'makena_admin_token';
 const API = '/.netlify/functions/admin-site';
-const PAR_PAGE = 25;
 const $ = s => document.querySelector(s);
 const main = $('#ad-main');
 const etat = $('[data-ad-etat]');
@@ -43,7 +43,7 @@ function sessionExpiree() {
 window.addEventListener('ad:session-expiree', () => sessionExpiree());
 /** Quitter l'écran courant sans enregistrer : demande confirmation s'il reste des modifications. */
 const peutQuitter = () => !sale || window.confirm(t('quitter'));
-let filtre = { q: '', type: '', page: 0 };
+let filtre = { q: '', statut: 'tout' };
 
 const jeton = () => { try { return localStorage.getItem(JETON); } catch { return null; } };
 /** Identité lue dans le jeton (le serveur vérifie chaque droit ; ceci ne sert qu'à montrer les bons écrans). */
@@ -224,53 +224,17 @@ async function afficherListe() {
   let d;
   try { d = await api('?action=liste'); } catch (e) { main.removeAttribute('aria-busy'); return signaler(e, afficherListe); } finally { main.removeAttribute('aria-busy'); }
   annoncer('');
-  const pages = d.pages.map(p => ({ ...p, titre: p.id === 'commun' ? t('commun_titre') : p.titre })).sort((a, b) => (b.id === 'accueil') - (a.id === 'accueil') || a.titre.localeCompare(b.titre));
-  const types = [...new Set(pages.map(p => p.modele))].sort();
-  const corps = el('tbody');
-  const pied = el('div', { class: 'ad-pagination' });
-  const cherche = el('input', { id: 'ad-cherche', type: 'search', placeholder: t('chercher_aide'), autocomplete: 'off', value: filtre.q });
-  const type = el('select', { id: 'ad-type' }, el('option', { value: '', texte: t('tous') }), ...types.map(m => el('option', { value: m, texte: t('modeles.' + m) })));
-  type.value = filtre.type;
-
-  const dessiner = () => {
-    const q = filtre.q.trim().toLowerCase();
-    const vus = pages.filter(p => (!filtre.type || p.modele === filtre.type) && (!q || `${p.titre} ${p.chemin || ''} ${p.id}`.toLowerCase().includes(q)));
-    const n = Math.max(1, Math.ceil(vus.length / PAR_PAGE));
-    filtre.page = Math.min(filtre.page, n - 1);
-    const tranche = vus.slice(filtre.page * PAR_PAGE, (filtre.page + 1) * PAR_PAGE);
-    remplir(corps, ...(tranche.length ? tranche.map(p => el('tr', { 'data-ad-ligne': p.id },
-      el('th', { scope: 'row' }, el('a', { href: '#/page/' + encodeURIComponent(p.id), class: 'ad-lien-ligne' }, el('span', {}, el('span', { texte: p.titre }), el('span', { class: 'ad-ligne-sous ad-mono', texte: p.chemin || t('modeles.' + p.modele) })), el('span', { class: 'ad-chevron', 'aria-hidden': 'true', texte: '›' }))),
-      el('td', { class: 'ad-mono', texte: p.chemin || '—' }),
-      el('td', { texte: t('modeles.' + p.modele) }),
-      el('td', { class: 'ad-statuts' }, el('span', { class: 'ad-statut ad-statut--' + p.statut, texte: t(p.statut) }), p.brouillon && p.statut !== 'brouillon' ? el('span', { class: 'ad-statut ad-statut--brouillon', 'data-ad-attente': true, texte: t('modifs_attente') }) : null),
-      el('td', { class: 'ad-meta', texte: p.maj ? `${heure(p.maj)}${p.par ? ' · ' + p.par : ''}` : t('jamais') }),
-    )) : [el('tr', {}, el('td', { colspan: 5, class: 'ad-vide', texte: t('aucune') }))]));
-    const debut = vus.length ? filtre.page * PAR_PAGE + 1 : 0;
-    remplir(pied, 
-      el('p', { class: 'ad-meta', texte: `${debut}–${filtre.page * PAR_PAGE + tranche.length} ${t('sur')} ${vus.length}` }),
-      el('div', { class: 'ad-pag-bts' },
-        el('button', { type: 'button', class: 'ad-bt ad-bt--petit', disabled: filtre.page === 0, texte: t('precedent'), onclick: () => { filtre.page--; dessiner(); } }),
-        el('button', { type: 'button', class: 'ad-bt ad-bt--petit', disabled: filtre.page >= n - 1, texte: t('suivant'), onclick: () => { filtre.page++; dessiner(); } })),
-    );
+  const pages = d.pages.map(p => ({ ...p, titre: p.id === 'commun' ? t('commun_titre') : p.titre }));
+  const creer = async (choix = {}) => {
+    const id = await ouvrirCreation({ pages, versionIndex: d.versionIndex, api, ...choix });
+    if (id) location.hash = '#/page/' + encodeURIComponent(id);
   };
-  cherche.addEventListener('input', () => { filtre.q = cherche.value; filtre.page = 0; dessiner(); });
-  type.addEventListener('change', () => { filtre.type = type.value; filtre.page = 0; dessiner(); });
-  dessiner();
   remplir(main, 
     el('div', { class: 'ad-titre ad-titre--actions' }, el('h1', { texte: t('pages') }),
-      el('button', { type: 'button', class: 'ad-bt ad-bt--principal', 'data-ad-creer': true, texte: t('cr_bouton'), onclick: async () => {
-        const id = await ouvrirCreation({ pages, versionIndex: d.versionIndex, api });
-        if (id) location.hash = '#/page/' + encodeURIComponent(id);
-      } })),
+      el('button', { type: 'button', class: 'ad-bt ad-bt--principal', 'data-ad-creer': true, texte: t('cr_bouton'), onclick: () => creer() })),
     el('p', { class: 'ad-sous', texte: t('liste_texte') }),
     apercuPages(pages, heure),
-    el('div', { class: 'ad-outils' },
-      el('div', { class: 'ad-champ ad-champ--cherche' }, el('label', { for: 'ad-cherche' }, t('chercher'), el('kbd', { texte: '/' })), cherche),
-      el('div', { class: 'ad-champ' }, el('label', { for: 'ad-type', texte: t('type') }), type)),
-    el('div', { class: 'ad-cadre' }, el('table', { class: 'ad-table ad-table--pages' },
-      el('thead', {}, el('tr', {}, ...['col_titre', 'col_adresse', 'col_type', 'col_statut', 'col_maj'].map((k, i) => el('th', { scope: 'col', 'aria-sort': i === 0 ? 'ascending' : null, texte: t(k) })))),
-      corps)),
-    pied,
+    arbrePages({ pages, heure, etat: filtre, surCreer: creer }),
   );
 }
 

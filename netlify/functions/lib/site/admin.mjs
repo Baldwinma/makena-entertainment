@@ -51,6 +51,25 @@ async function trouver(base, id) {
   return index.find(p => p.id === id) || null;
 }
 
+/* parent de chaque page pour l'arbre de l'admin : la destination d'une soirée ou d'un guide, le voyage d'une
+   réservation (d'après le lien saisi dans la page, version en ligne sinon celle du code), la page Trips d'un voyage */
+const SITE = /^https?:\/\/(www\.)?makenaevents\.com(?=\/|$)/i;
+const LIEN_PARENT = { evenement: c => c?.festival?.lien, guide: c => c?.cible?.lien, reservation: c => c?.retour?.href };
+async function parents(base, index, enLigne) {
+  const parChemin = new Map(index.flatMap(p => [p.chemin, ...(p.anciens || [])].filter(Boolean).map(c => [normaliser(c), p.id])));
+  const trips = index.find(p => p.modele === 'voyages')?.id ?? null;
+  const paires = await Promise.all(index.map(async p => {
+    if (p.modele === 'voyage') return [p.id, { parent: trips }];
+    if (!LIEN_PARENT[p.modele]) return [p.id, {}];
+    const c = (enLigne.has(p.id) ? valeur(await base.lire(cle.page('en', p.id))) : null) || DEFAUTS[p.id] || {};
+    const lien = LIEN_PARENT[p.modele](c);
+    const parent = typeof lien === 'string' && lien ? parChemin.get(normaliser(lien.replace(SITE, ''))) ?? null : null;
+    const date = p.modele === 'evenement' && /^\d{4}-\d{2}-\d{2}$/.test(c.date || '') ? c.date : null;
+    return [p.id, { parent: parent === p.id ? null : parent, date }];
+  }));
+  return new Map(paires);
+}
+
 async function liste(base) {
   const [index, publiees, brouillons, ligneIndex] = await Promise.all([
     lireIndex(async k => (await base.lire(k))?.value ?? null), base.lister('site:page:en:'), base.lister('site:brouillon:en:'), base.lire(cle.index),
@@ -58,7 +77,8 @@ async function liste(base) {
   const maj = new Map(publiees.map(l => [l.key.slice('site:page:en:'.length), l]));
   /* brouillon enregistré mais pas publié : signalé dans la liste pour ne pas l'oublier */
   const enAttente = new Set(brouillons.map(l => l.key.slice('site:brouillon:en:'.length)));
-  const pages = [...index, COMMUN].map(p => ({ id: p.id, modele: p.modele, chemin: p.chemin, titre: p.titre, statut: p.statut, brouillon: enAttente.has(p.id), maj: maj.get(p.id)?.updated_at ?? null, par: maj.get(p.id)?.updated_by ?? null }));
+  const liens = await parents(base, index, new Set(maj.keys()));
+  const pages = [...index, COMMUN].map(p => ({ id: p.id, modele: p.modele, chemin: p.chemin, titre: p.titre, statut: p.statut, brouillon: enAttente.has(p.id), maj: maj.get(p.id)?.updated_at ?? null, par: maj.get(p.id)?.updated_by ?? null, ...liens.get(p.id) }));
   return json(200, { pages, versionIndex: ligneIndex?.updated_at ?? null });
 }
 

@@ -17,7 +17,8 @@ function el(tag, attrs = {}, ...enfants) {
 }
 
 /** `api(query, corps)` : appel à admin-site (lève une erreur { statut, corps } en cas de refus). */
-export function ouvrirCreation({ pages, versionIndex, api }) {
+/** `modele` et `depuis` présélectionnent le type et la page de départ (ex. « + soirée » sous une destination). */
+export function ouvrirCreation({ pages, versionIndex, api, modele: modeleVoulu = '', depuis: depuisVoulu = '' }) {
   return new Promise(resoudre => {
     const panneau = document.getElementById('ad-creer');
     const retour = document.activeElement;
@@ -45,7 +46,7 @@ export function ouvrirCreation({ pages, versionIndex, api }) {
     const remplirDeparts = () => {
       const memes = pages.filter(p => p.modele === modele.value && p.id !== 'commun');
       remplir(depuis, el('option', { value: '', texte: t('cr_vide') }), ...memes.map(p => el('option', { value: p.id, texte: p.titre })));
-      if (memes.length) depuis.value = memes[0].id;
+      if (memes.length) depuis.value = memes.some(p => p.id === depuisVoulu) ? depuisVoulu : memes[0].id;
       proposer();
     };
     modele.addEventListener('change', remplirDeparts);
@@ -82,10 +83,11 @@ export function ouvrirCreation({ pages, versionIndex, api }) {
     remplir(panneau, 
       el('div', { class: 'ad-panneau-tete' }, el('h2', { id: 'ad-creer-t', texte: t('cr_titre_panneau') }), el('button', { type: 'button', class: 'ad-bt', texte: t('fermer_panneau'), onclick: () => fermer(null) })),
       el('div', { class: 'ad-panneau-corps ad-panneau-corps--etroit' }, el('p', { class: 'ad-sous', texte: t('cr_intro') }), form));
+    if (CREABLES.includes(modeleVoulu)) modele.value = modeleVoulu;
     remplirDeparts();
     panneau.hidden = false;
     bloquerFond(true);
     document.addEventListener('keydown', echap, true);
-    modele.focus();
+    (CREABLES.includes(modeleVoulu) ? titre : modele).focus();
   });
 }

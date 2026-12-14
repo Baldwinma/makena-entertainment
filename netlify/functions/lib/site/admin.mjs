@@ -247,7 +247,7 @@ async function rangementBillets(base) {
 }
 
 async function lireBillets(base) {
-  const [l, r] = await Promise.all([base.lire(CLE_BILLETS), rangementBillets(base).catch(() => ({ rangement: {}, destinations: [] }))]);
+  const [l, r] = await Promise.all([base.lire(CLE_BILLETS), rangementBillets(base).catch(err => { console.error('rangement des billets', err); return { rangement: {}, destinations: [] }; })]);
   const v = valeur(l);
   return json(200, { schema: SCHEMA_BILLETS, contenu: completer(SCHEMA_BILLETS, { billets: Array.isArray(v) ? v : [] }), version: l?.updated_at ?? null, ...r });
 }

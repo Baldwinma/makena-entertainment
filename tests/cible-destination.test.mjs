@@ -43,3 +43,11 @@ test('fenêtre de sortie : la destination choisie passe en première suggestion'
   assert.ok(c.sortie.suggestions.length <= 3);
   assert.equal(new Set(c.sortie.suggestions.map(s => s.href)).size, c.sortie.suggestions.length);
 });
+
+test('fenêtre de sortie : suggestions sans lien ou sans texte écartées avant de garder 3', async () => {
+  const { DEFAUTS } = await import('../netlify/functions/lib/site/defauts.gen.mjs');
+  const sugg = [{ texte: 'A', href: '' }, { texte: '', href: '/x' }, { texte: 'B', href: '/b' }, { texte: 'C', href: '/c' }, { texte: 'Double', href: 'https://makenaevents.com/afro-plus-dc/' }];
+  const lire = lecteur({ 'site:page:en:commun': { ...DEFAUTS.commun, sortie: { ...DEFAUTS.commun.sortie, destination: 'dc', suggestions: sugg } } });
+  const c = await chargerCommun(lire, 'en', { maintenant: new Date('2026-12-14') });
+  assert.deepEqual(c.sortie.suggestions.map(s => s.href), ['/afro-plus-dc', '/b', '/c']);
+});

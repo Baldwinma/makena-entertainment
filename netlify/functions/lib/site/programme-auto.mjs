@@ -27,7 +27,8 @@ export function programmeAuto(festival, chemins, pages) {
   const lignes = (festival.evenements || []).map(x => ({ ...x }));
   const ids = new Set(lignes.map(x => x.id));
   for (const p of liees) {
-    const i = lignes.findIndex(x => (x.page && chemin(x.page) === p._chemin) || (p.billet_id && x.billet_id === p.billet_id));
+    const siennes = new Set([p._chemin, ...(p._anciens || []).map(chemin)].filter(Boolean)); /* adresse actuelle et anciennes */
+    const i = lignes.findIndex(x => (x.page && siennes.has(chemin(x.page))) || (p.billet_id && x.billet_id === p.billet_id));
     if (i >= 0) { lignes[i] = { ...lignes[i], ...depuisPage(p) }; continue; }
     let id = String(p._chemin || p._id).split('/').pop() || p._id;
     while (ids.has(id)) id += '-2';

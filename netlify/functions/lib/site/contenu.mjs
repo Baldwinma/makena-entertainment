@@ -82,7 +82,7 @@ export async function pagesLiees(lireReglage, modeles, { index } = {}) {
   const ix = index || await lireIndex(lireReglage);
   const pages = ix.filter(p => modeles.includes(p.modele) && p.statut === 'publie');
   const lus = await Promise.all(pages.map(p => chargerPage({ id: p.id, lireReglage, sansLiens: true }).catch(() => null)));
-  return Object.fromEntries(lus.filter(Boolean).map(({ page, contenu }) => [page.id, { ...contenu, _id: page.id, _chemin: page.chemin, _modele: page.modele }]));
+  return Object.fromEntries(lus.filter(Boolean).map(({ page, contenu }) => [page.id, { ...contenu, _id: page.id, _chemin: page.chemin, _anciens: page.anciens || [], _modele: page.modele }]));
 }
 
 /** Page destination publiée citée par son identifiant, avec _chemin, ou null (page illisible ou autre modèle). */
@@ -112,7 +112,7 @@ const SITE = /^https?:\/\/(www\.)?makenaevents\.com(\/|$)/i;
 async function datesLiees(contenu, index, lireReglage) {
   const liees = index.filter(p => (p.modele === 'festival' || p.modele === 'voyage') && p.statut === 'publie');
   const dates = new Map((await Promise.all(liees.map(async p => {
-    const r = await chargerPage({ id: p.id, lireReglage }).catch(() => null);
+    const r = await chargerPage({ id: p.id, lireReglage, sansLiens: true }).catch(() => null); /* dates seules : sans les soirées */
     const d = r?.contenu;
     return d && /^\d{4}-\d{2}-\d{2}$/.test(d.debut || '') ? [p.chemin, d] : null;
   }))).filter(Boolean));
@@ -134,7 +134,7 @@ async function chiffresAuto(contenu, index, lireReglage) {
   const r = contenu.records;
   if (!r || !['evenements', 'destinations', 'voyages'].some(k => r[k] && r[k].auto)) return contenu;
   const publiees = m => index.filter(p => p.modele === m && p.statut === 'publie');
-  const lire = async m => (await Promise.all(publiees(m).map(p => chargerPage({ id: p.id, lireReglage }).catch(() => null)))).filter(Boolean).map(x => x.contenu);
+  const lire = async m => (await Promise.all(publiees(m).map(p => chargerPage({ id: p.id, lireReglage, sansLiens: true }).catch(() => null)))).filter(Boolean).map(x => x.contenu);
   const out = { ...r };
   if (r.evenements?.auto) out.evenements = { ...r.evenements, nombre: publiees('evenement').length };
   if (r.destinations?.auto) {
@@ -156,7 +156,7 @@ async function chiffresAuto(contenu, index, lireReglage) {
 export async function chargerDestinations(lireReglage, { maintenant = new Date() } = {}) {
   const auj = maintenant.toISOString().slice(0, 10);
   const pages = (await lireIndex(lireReglage)).filter(p => p.modele === 'festival' && p.statut === 'publie');
-  const liste = (await Promise.all(pages.map(p => chargerPage({ id: p.id, lireReglage }).catch(() => null)))).filter(Boolean)
+  const liste = (await Promise.all(pages.map(p => chargerPage({ id: p.id, lireReglage, sansLiens: true }).catch(() => null)))).filter(Boolean)
     .filter(({ contenu: d }) => d.ville && /^\d{4}-\d{2}-\d{2}$/.test(d.debut || ''))
     .map(({ page, contenu: d }) => ({ texte: d.ville, info: periodeCourte(d.debut, d.fin), href: page.chemin, image: d.photo_haut || '', debut: d.debut, passe: (d.fin || d.debut) < auj }));
   const prochaines = liste.filter(x => !x.passe).sort((a, b) => a.debut.localeCompare(b.debut));
@@ -196,7 +196,8 @@ async function sortieLiee(commun, lireReglage) {
   const d = x && x.destination && await destinationLiee(x.destination, lireReglage);
   if (!d || !/^\d{4}-\d{2}-\d{2}$/.test(d.debut || '')) return commun;
   const base = (x.suggestions || []).length ? x.suggestions : commun.menu.flatMap(m => m.sous || []);
-  const suggestions = [suggestionDe(d, periodeCourte(d.debut, d.fin)), ...base.filter(s => s && s.href !== d._chemin)].slice(0, 3);
+  const lien = h => normaliser(String(h || '').replace(SITE, '/'));
+  const suggestions = [suggestionDe(d, periodeCourte(d.debut, d.fin)), ...base.filter(s => s && s.href && s.texte && lien(s.href) !== d._chemin)].slice(0, 3);
   return { ...commun, sortie: { ...x, suggestions } };
 }
 

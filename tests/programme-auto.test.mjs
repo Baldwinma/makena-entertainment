@@ -43,3 +43,10 @@ test('créer une soirée sous sa destination : la destination parente est rempli
   const c = JSON.parse(base.m.get('site:brouillon:en:' + id).value);
   assert.deepEqual(c.festival, { nom: 'AfroPlusFest DC', lien: '/afro-plus-dc' });
 });
+
+test('soirée renommée : sa ligne liée à l’ancienne adresse est reprise, sans doublon', () => {
+  const fest = { debut: '2027-06-05', fin: '2027-06-13', evenements: [{ id: 'vieux', nom: 'Vieux', date: '2027-06-06', debut: '20:00', page: '/events/old' }] };
+  const pages = { neuf: ev('neuf', { _chemin: '/events/new', _anciens: ['/events/old'], nom: 'Nouveau' }) };
+  const p = programmeAuto(fest, ['/afronation'], pages);
+  assert.equal(p.length, 1); assert.equal(p[0].nom, 'Nouveau'); assert.equal(p[0].page, '/events/new');
+});

@@ -993,7 +993,7 @@ html.mk[data-theme=dark] .ac #ac-board{--pg:#0B0B0B}
 .ac #ac-board .rowb{background:#FBF7EF;color:#1A1410;border-radius:20px;overflow:visible;margin-bottom:16px;isolation:isolate;box-shadow:0 1px 0 rgba(26,20,16,.06),0 12px 26px -18px rgba(26,20,16,.45)}
 .ac #ac-board .rowb::before,.ac #ac-board .rowb::after{content:none}
 .ac #ac-board .rowb .bk2{display:flex;flex-direction:column;aspect-ratio:auto;justify-content:flex-start;overflow:visible;padding:0;color:inherit;text-shadow:none}
-.ac #ac-board .ev-im{display:block;position:relative;aspect-ratio:16/9;border-radius:20px 20px 0 0;background:var(--bgi) center top/cover no-repeat #1A1410}
+.ac #ac-board .ev-im{display:block;position:relative;aspect-ratio:16/9;border-radius:20px 20px 0 0;background:var(--bgi) var(--pos,center top)/cover no-repeat #1A1410}
 .ac #ac-board .ev-ch{position:absolute;top:10px;left:10px;display:inline-flex;align-items:center;gap:7px;background:rgba(251,247,239,.92);color:#1A1410;font:500 12px var(--mono);letter-spacing:.1em;text-transform:uppercase;padding:5px 10px;border-radius:99px}
 .ac #ac-board .ev-ch::before{content:"";width:8px;height:8px;border-radius:50%;background:#10B5B0}
 .ac #ac-board .ev-bn{position:relative;display:flex;align-items:center;gap:12px;padding:12px 14px;border-top:2px dashed rgba(26,20,16,.2)}

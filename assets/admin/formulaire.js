@@ -3,6 +3,7 @@
 import { remplir } from './dom.js';
 import { t, lib } from './i18n.js';
 import { choisirImage, srcImage } from './images.js';
+import { centrerImage, lireCentre } from './centrer.js';
 
 const MAX = { texte: 300, texte_long: 5000 };
 /** Libellé d'une valeur de liste de choix ; la valeur brute si elle n'a pas de traduction. */
@@ -104,7 +105,19 @@ export function creerFormulaire(schema, contenu, { surChangement = () => {}, lie
     }
     const err = el('p', { class: 'ad-err', id: 'err-' + idDe(chemin) });
     if (c.type === 'booleen') return el('div', { class: 'ad-champ ad-champ--case' }, el('div', { class: 'ad-case' }, input, libelle), aide, err);
-    if (apercu) return el('div', { class: 'ad-champ ad-champ--image' }, libelle, aide, el('div', { class: 'ad-image-ligne' }, apercu, el('div', { class: 'ad-image-saisie' }, input, choisir)), err);
+    /* centre de la photo : champ voisin « <cle>_centre », appliqué partout où la photo est affichée */
+    let centrer = null;
+    if (c.type === 'image') {
+      const cleCentre = chemin + '_centre';
+      const poser = () => { const [x, y] = lireCentre(lire(etat, cleCentre)); apercu.style.objectPosition = `${x}% ${y}%`; };
+      poser();
+      centrer = el('button', { type: 'button', class: 'ad-bt ad-bt--petit', 'data-image-centrer': chemin, texte: t('img_centrer'), onclick: async () => {
+        if (!input.value) return input.focus();
+        const r = await centrerImage({ src: srcImage(input.value), centre: lire(etat, cleCentre) });
+        if (r) { changer(cleCentre, r); poser(); }
+      } });
+    }
+    if (apercu) return el('div', { class: 'ad-champ ad-champ--image' }, libelle, aide, el('div', { class: 'ad-image-ligne' }, apercu, el('div', { class: 'ad-image-saisie' }, input, el('div', { class: 'ad-image-boutons' }, choisir, centrer))), err);
     return el('div', { class: 'ad-champ' + (c.type === 'texte_long' ? ' ad-champ--large' : '') }, libelle, aide, input, err);
   }
 

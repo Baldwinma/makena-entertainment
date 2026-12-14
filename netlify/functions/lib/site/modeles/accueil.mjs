@@ -30,9 +30,10 @@ export const schema = [
       { cle: 'format', type: 'choix', libelle: L('Afficher sur', 'Show on'), requis: true, valeurs: ['partout', 'ordinateur', 'mobile'], defaut: 'partout', aide: L('Une photo en largeur va sur ordinateur, une photo en hauteur sur mobile.', 'A landscape photo suits desktop, a portrait photo suits mobile.') }] },
     BOUTON('bouton', 'Bouton principal', 'Main button', { requis: true }), BOUTON('bouton2', 'Second bouton', 'Second button')] },
   { cle: 'prochain', type: 'groupe', requis: true, libelle: L('Pastille « prochain événement »', '“Next event” pill'), champs: [
-    T('evenement', 'Identifiant de l\'événement (liste ci-dessous)', 'Event id (list below)', { requis: true }), T('libelle', 'Étiquette', 'Tag', { requis: true }), IMG('photo', 'Photo', 'Photo')] },
+    { cle: 'destination', type: 'ref', source: 'pages_festival', libelle: L('Destination mise en avant', 'Featured destination'), aide: L('Photo, ville, dates et compte à rebours viennent de la page destination.', 'Photo, city, dates and countdown come from the destination page.') },
+    T('libelle', 'Étiquette', 'Tag', { requis: true })] },
   TITRE('evenements_titre', 'Titre : événements à venir', 'Title: upcoming events'),
-  { cle: 'evenements', type: 'liste', unique: 'id', requis: true, libelle: L('Événements à venir', 'Upcoming events'), champs: [
+  { cle: 'evenements', type: 'liste', unique: 'id', libelle: L('Annonces : destinations sans page', 'Announcements: destinations without a page'), aide: L('Chaque page destination publiée a déjà sa carte, reprise de sa page (photo, dates, couleur…). Ici, seulement les villes qui n’ont pas encore de page.', 'Each published destination page already has its card, taken from its page (photo, dates, colour…). Here, only cities without a page yet.'), champs: [
     T('id', 'Identifiant (lettres, tirets)', 'Id (letters, dashes)', { requis: true, max: 40 }), T('ville', 'Ville', 'City', { requis: true }), T('court', 'Nom court de la ville', 'Short city name'),
     DATE('debut', 'Premier jour', 'First day', { requis: true, aide: LIE }), DATE('fin', 'Dernier jour', 'Last day'), T('sous_titre', 'Sous-titre', 'Subtitle', { requis: true }),
     IMG('photo', 'Photo', 'Photo', { requis: true }), COULEUR, { cle: 'vedette', type: 'booleen', libelle: L('À la une', 'Featured') },

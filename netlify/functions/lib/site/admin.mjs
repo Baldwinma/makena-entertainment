@@ -73,6 +73,8 @@ async function page(base, id, langue) {
   /* choix proposés dans les champs « ref » : le répertoire de Commun (version en ligne) */
   const c = valeur(await base.lire(cle.page(langue, 'commun'))) || DEFAUTS.commun || {};
   const references = Object.fromEntries(['lieux', 'artistes'].map(k => [k, (Array.isArray(c[k]) ? c[k] : []).filter(x => x && x.id).map(x => ({ id: x.id, nom: x.nom || x.id, info: x.ville || x.role || '' }))]));
+  /* pages citées par les champs « ref » de page (une seule saisie : la page citée garde ses infos) */
+  for (const m of ['festival', 'voyage', 'evenement']) references['pages_' + m] = index.filter(x => x.modele === m && x.statut !== 'archive').map(x => ({ id: x.id, nom: x.titre || x.id, info: x.chemin }));
   const schema = MODELES[p.modele].schema;
   return json(200, {
     page: p, schema, source, contenu: completer(schema, b || pub || DEFAUTS[id] || {}),
@@ -112,8 +114,8 @@ async function enregistrer(base, purger, qui, corps) {
   if (!avant || JSON.stringify(valeur(avant)) !== texte) await garderVersion(base, cle.historique(langue, id), avant ? { contenu: valeur(avant), le: avant.updated_at, par: avant.updated_by } : { contenu: DEFAUTS[id] || null, le: null, par: null }, qui);
   await base.supprimer(garde(cle.brouillon(langue, id)));
   const enLigne = id !== 'commun' && p.statut !== 'publie' && await mettreEnLigne(base, qui, id);
-  /* commun, nouvelle page, destination (le menu liste ses dates) ou voyage (l'accueil reprend ses dates) : tout le site ; sinon la page seule */
-  const purge = await purgerSansEchec(purger, [id === 'commun' || enLigne || p.modele === 'festival' || p.modele === 'voyage' ? 'site' : `page-${id}`]);
+  /* page reprise ailleurs (destination, voyage, soirée, commun) ou nouvelle page : tout le site ; sinon la page seule */
+  const purge = await purgerSansEchec(purger, [id === 'commun' || enLigne || ['festival', 'voyage', 'evenement'].includes(p.modele) ? 'site' : `page-${id}`]);
   return json(200, { ok: true, version: r.version, purge });
 }
 

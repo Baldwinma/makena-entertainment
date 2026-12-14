@@ -59,6 +59,12 @@ export const schema = [
   T('etiquette', 'Étiquette sur la photo', 'Photo tag', { defaut: 'Afronation week' }),
   { cle: 'fomo', type: 'groupe', libelle: L('Preuve sociale sous le titre', 'Social proof under the title'), aide: L('Ex. « 10K+ » et « people partied with us last year. Don’t watch this one on stories. » Vide : rien ne s’affiche.', 'E.g. “10K+” and “people partied with us last year. Don’t watch this one on stories.” Empty: nothing shows.'), champs: [
     T('chiffre', 'Chiffre mis en avant', 'Highlighted number', { max: 12 }), T('texte', 'Phrase', 'Line', { max: 140 })] },
+  { cle: 'carte', type: 'groupe', libelle: L('Carte de l’accueil (Coming up)', 'Home page card (Coming up)'), aide: L('Ville, dates, photo et étiquette viennent de cette page. Vide : réglages par défaut.', 'City, dates, photo and tag come from this page. Empty: defaults.'), champs: [
+    T('ville_courte', 'Nom court de la ville (ex. D.C.)', 'Short city name (e.g. D.C.)', { max: 20 }),
+    { cle: 'couleur', type: 'choix', libelle: L('Couleur', 'Colour'), valeurs: ['rose', 'orange', 'turquoise'] },
+    { cle: 'vedette', type: 'booleen', libelle: L('Bordure animée (event phare)', 'Animated border (headline event)') },
+    T('bouton', 'Texte du bouton (ex. See the week →)', 'Button text (e.g. See the week →)', { max: 40 }),
+    { cle: 'masquer', type: 'booleen', libelle: L('Masquer de l’accueil', 'Hide from the home page'), aide: L('La carte et la pastille « Next » ne montrent plus cette destination. Sa page reste en ligne.', 'The card and the “Next” pill no longer show this destination. Its page stays online.') }] },
   { cle: 'age_min', type: 'nombre', libelle: L('Âge minimum', 'Minimum age'), requis: true },
   { cle: 'photo_haut', type: 'image', libelle: L('Photo du haut', 'Top photo'), requis: true },
   { cle: 'image_partage', type: 'image', libelle: L('Image de partage 1200×630', 'Share image 1200×630'), requis: true },

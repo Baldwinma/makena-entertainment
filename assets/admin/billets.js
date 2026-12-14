@@ -1,27 +1,8 @@
 // Écran « Billets et prix » : prix et places par palier (fonction existante admin-ticket-config, table ticket_config_overrides)
 // puis billets ajoutés dans l'admin (site:billets), édités avec le formulaire généré par le schéma.
 import { remplir } from './dom.js';
-import { t, etendre } from './i18n.js';
+import { t } from './i18n.js';
 import { creerFormulaire } from './formulaire.js';
-import { tuiles, blocApercu, nombre } from './apercu.js';
-
-etendre({
-  bi_t_soirees: ['Billets en vente', 'Tickets on sale'], bi_t_paliers: ['{n} paliers', '{n} tiers'], bi_t_palier: ['1 palier', '1 tier'],
-  bi_t_modifies: ['Prix ou places modifiés', 'Changed prices or seats'], bi_t_sur: ['sur {n} paliers', 'of {n} tiers'],
-  bi_t_places: ['Places prévues', 'Planned seats'], bi_t_illimite: ['{n} palier sans limite', '{n} tier with no limit'], bi_t_illimites: ['{n} paliers sans limite', '{n} tiers with no limit'],
-});
-
-/** Vue d'ensemble : soirées, paliers modifiés, places prévues (paliers sans limite à part), d'après admin-ticket-config. */
-function apercu(tickets) {
-  const paliers = tickets.flatMap(x => x.tiers);
-  const libres = paliers.filter(x => x.effectiveCapacity == null).length;
-  const sur = n => (n === 1 ? t('bi_t_palier') : t('bi_t_paliers', { n: nombre(n) }));
-  return blocApercu('billets', tuiles([
-    { cle: 'soirees', libelle: t('bi_t_soirees'), valeur: nombre(tickets.length), sous: sur(paliers.length) },
-    { cle: 'modifies', libelle: t('bi_t_modifies'), valeur: nombre(paliers.filter(x => x.hasOverride).length), sous: t('bi_t_sur', { n: nombre(paliers.length) }) },
-    { cle: 'places', libelle: t('bi_t_places'), valeur: nombre(paliers.reduce((s, x) => s + (x.effectiveCapacity ?? 0), 0)), sous: libres ? t(libres === 1 ? 'bi_t_illimite' : 'bi_t_illimites', { n: nombre(libres) }) : null },
-  ]));
-}
 
 function el(tag, attrs = {}, ...enfants) {
   const e = document.createElement(tag);
@@ -129,7 +110,7 @@ export async function afficherBillets(main, ctx) {
     section3 = el('section', { class: 'ad-section', id: 'sec-3' }, el('h2', { texte: t('bi_delai_titre') }), el('p', { class: 'ad-aide', texte: t('bi_delai_aide') }),
       el('div', { class: 'ad-actions ad-actions--bas' }, el('div', { class: 'ad-champ ad-champ--court' }, el('label', { for: 'bi-delai', texte: t('bi_delai') }), champ), enr), err);
   }
-  remplir(main, el('h1', { texte: t('bi_titre') }), el('p', { class: 'ad-sous', texte: t('bi_intro') }), cfg?.tickets?.length ? apercu(cfg.tickets) : null, section1, section3, section2, bouton ? el('div', { class: 'ad-barre' }, bouton) : null);
+  remplir(main, el('h1', { texte: t('bi_titre') }), el('p', { class: 'ad-sous', texte: t('bi_intro') }), section1, section3, section2, bouton ? el('div', { class: 'ad-barre' }, bouton) : null);
   if (reprise) annoncer(t('reprise_dispo'), { ton: 'erreur', action: { texte: t('reprise_restaurer'), faire: () => {
     reprises.oublier('billets');
     rouvrir({ restaurer: reprise }).then(() => annoncer(t('reprise_ok'), { ton: 'ok' }));

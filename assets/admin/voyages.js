@@ -4,7 +4,7 @@
 import { t, etendre } from './i18n.js';
 import { el, dollars, telechargerCsv, remplir } from './dom.js';
 import { champEssai } from './essai.js';
-import { tuiles, classement, blocApercu, nombre } from './apercu.js';
+import { blocApercu, nombre } from './apercu.js';
 
 etendre({
   voyages: ['Voyages', 'Trips'],
@@ -12,9 +12,9 @@ etendre({
   vo_intro: ['Acomptes, soldes, relances et voyageurs de chaque séjour.', 'Deposits, balances, reminders and travellers for each trip.'],
   vo_s_total: ['Réservations', 'Bookings'], vo_s_payees: ['Acompte payé', 'Deposit paid'], vo_s_attente: ['Non payées', 'Unpaid'],
   vo_s_acomptes: ['Acomptes encaissés', 'Deposits collected'], vo_s_encaisse: ['Total encaissé', 'Total collected'],
-  vo_s_pers: ['{n} pers.', '{n} ppl'], vo_s_dont_acomptes: ['Acomptes : {m}', 'Deposits: {m}'],
-  vo_s_reste: ['Reste à encaisser', 'Still to collect'], vo_s_reste_aide: ['Soldes des réservations avec acompte payé', 'Balances of bookings with a paid deposit'],
-  vo_par_sejour: ['Encaissé par séjour', 'Collected by trip'], vo_par_sejour_d: ['{r} réservations · {p} pers.', '{r} bookings · {p} ppl'], vo_par_sejour_d1: ['1 réservation · {p} pers.', '1 booking · {p} ppl'],
+  vo_paiements: ['Paiements par séjour', 'Payments by trip'], vo_encaisses: ['encaissés', 'collected'], vo_a_encaisser: ['à encaisser', 'to collect'],
+  vo_reste_m: ['{m} à encaisser', '{m} to collect'], vo_np_1: ['{n} non payée', '{n} unpaid'], vo_np_n: ['{n} non payées', '{n} unpaid'],
+  vo_par_sejour_d: ['{r} réservations · {p} pers.', '{r} bookings · {p} ppl'], vo_par_sejour_d1: ['1 réservation · {p} pers.', '1 booking · {p} ppl'],
   vo_par_sejour_vide: ['Aucune réservation pour l’instant.', 'No booking yet.'], vo_voir_sejour: ['Voir les réservations', 'See the bookings'],
   vo_sejour: ['Séjour', 'Trip'], vo_tous: ['Tous', 'All'], vo_statut: ['Statut', 'Status'],
   vo_f_paye: ['Acompte payé, solde dû', 'Deposit paid, balance due'], vo_f_solde: ['Tout payé', 'Fully paid'], vo_f_attente: ['Non payée', 'Unpaid'],
@@ -221,21 +221,30 @@ export async function afficherVoyages(main, ctx) {
   filtrer();
 }
 
-/** Vue d'ensemble : réservations, encaissé, reste à encaisser, puis encaissé par séjour (le clic filtre la liste). */
+/** Tête de l'écran : l'argent. Une ligne de total (encaissé, à encaisser, non payées), puis par séjour une barre
+ *  encaissé / à encaisser ; un séjour touché filtre la liste. Rien sans réservation. */
 function apercu(resas, voirSejour) {
-  const payees = resas.filter(b => b.payment_status === 'paid');
+  if (!resas.length) return null;
   const somme = (l, f) => l.reduce((s, b) => s + f(b), 0);
+  const aEncaisser = l => somme(l.filter(b => b.payment_status === 'paid'), b => comptes(b).reste);
+  const nonPayees = resas.filter(b => b.payment_status !== 'paid').length;
   const parSejour = [...new Set(resas.map(b => b.trip_id).filter(Boolean))].map(id => {
     const l = resas.filter(b => b.trip_id === id);
-    return { cle: id, nom: SEJOURS[id] || id, valeur: somme(l, b => comptes(b).paye), detail: t(l.length === 1 ? 'vo_par_sejour_d1' : 'vo_par_sejour_d', { r: nombre(l.length), p: nombre(somme(l, b => b.guest_count || 0)) }) };
-  }).sort((a, b) => b.valeur - a.valeur);
-  return blocApercu('voyages',
-    tuiles([
-      { cle: 'resas', libelle: t('vo_s_total'), valeur: nombre(resas.length), sous: t('vo_s_pers', { n: nombre(somme(resas, b => b.guest_count || 0)) }) },
-      { cle: 'payees', libelle: t('vo_s_payees'), valeur: nombre(payees.length) },
-      { cle: 'attente', libelle: t('vo_s_attente'), valeur: nombre(resas.length - payees.length) },
-      { cle: 'encaisse', libelle: t('vo_s_encaisse'), valeur: dollars(somme(resas, b => comptes(b).paye)), sous: t('vo_s_dont_acomptes', { m: dollars(somme(resas, b => comptes(b).acompte)) }) },
-      { cle: 'reste', libelle: t('vo_s_reste'), valeur: dollars(somme(payees, b => comptes(b).reste)), sous: t('vo_s_reste_aide') },
-    ]),
-    parSejour.length > 1 ? classement(parSejour, { titre: t('vo_par_sejour'), format: dollars, vide: t('vo_par_sejour_vide'), action: l => voirSejour(l.cle), libelleAction: t('vo_voir_sejour') }) : null);
+    return { id, nom: SEJOURS[id] || id, l, paye: somme(l, b => comptes(b).paye), reste: aEncaisser(l), pers: somme(l, b => b.guest_count || 0) };
+  }).sort((a, b) => b.paye + b.reste - (a.paye + a.reste));
+  const ligne = s => {
+    const part = s.paye + s.reste ? Math.round((s.paye / (s.paye + s.reste)) * 100) : 0;
+    return el('li', {}, el('button', { type: 'button', class: 'ad-paie-bt', 'data-sejour': s.id, 'aria-label': `${t('vo_voir_sejour')} : ${s.nom}`, onclick: () => voirSejour(s.id) },
+      el('span', { class: 'ad-paie-n' }, el('span', { class: 'ad-paie-nom', texte: s.nom }),
+        el('span', { class: 'ad-meta', texte: t(s.l.length === 1 ? 'vo_par_sejour_d1' : 'vo_par_sejour_d', { r: nombre(s.l.length), p: nombre(s.pers) }) })),
+      el('span', { class: 'ad-paie-v' }, el('strong', { texte: dollars(s.paye) }), el('span', { class: 'ad-meta', texte: t('vo_reste_m', { m: dollars(s.reste) }) })),
+      el('span', { class: 'ad-paie-barre', 'aria-hidden': 'true' }, el('i', { style: `width:${part}%` }))));
+  };
+  return blocApercu('voyages', el('section', { class: 'ad-carte ad-paie' },
+    el('h2', { texte: t('vo_paiements') }),
+    el('p', { class: 'ad-paie-total', 'data-vo-total': true },
+      el('span', {}, el('strong', { texte: dollars(somme(resas, b => comptes(b).paye)) }), ' ', t('vo_encaisses')),
+      el('span', {}, el('strong', { texte: dollars(aEncaisser(resas)) }), ' ', t('vo_a_encaisser')),
+      nonPayees ? el('span', { class: 'ad-paie-alerte', texte: t(nonPayees === 1 ? 'vo_np_1' : 'vo_np_n', { n: nombre(nonPayees) }) }) : null),
+    el('ul', { class: 'ad-paie-l', role: 'list' }, ...parSejour.map(ligne))));
 }

@@ -1,34 +1,29 @@
-// Vue d'ensemble de l'écran « Pages » : nombre de pages par statut, puis les dernières pages modifiées (liens vers l'éditeur).
-// Calculée à partir de la liste déjà chargée (admin-site ?action=liste) ; la page « commun » (en-tête, pied) n'est pas comptée.
+// Tête de l'écran « Pages » : seulement ce qui attend d'être publié (brouillons jamais mis en ligne, modifications
+// non publiées d'une page en ligne), plus récent d'abord, chaque ligne ouvre l'éditeur. Rien quand tout est publié :
+// le nombre de pages et leur statut sont déjà dans la liste en dessous.
 import { t, etendre } from './i18n.js';
 import { el } from './dom.js';
-import { tuiles, blocApercu, nombre } from './apercu.js';
+import { blocApercu, nombre } from './apercu.js';
 
 etendre({
-  pa_t_pages: ['Pages', 'Pages'], pa_t_publie: ['En ligne', 'Live'], pa_t_brouillon: ['Brouillons', 'Drafts'],
-  pa_t_attente: ['Modifs à publier', 'Changes to publish'], pa_t_archive: ['Archivées', 'Archived'],
-  pa_recentes: ['Dernières modifications', 'Latest changes'], pa_ouvrir: ['Modifier', 'Edit'],
+  pa_a_publier: ['À publier', 'To publish'], pa_a_publier_n: ['{n} page attend', '{n} page waiting'], pa_a_publier_ns: ['{n} pages attendent', '{n} pages waiting'],
+  pa_ouvrir: ['Modifier', 'Edit'],
 });
 
-const RECENTES = 5;
-
-/** pages : [{ id, titre, chemin, statut, brouillon, maj, par }] ; heure(iso) → texte. */
+/** pages : [{ id, titre, statut, brouillon, maj, par }] ; heure(iso) → texte. Renvoie null s'il n'y a rien à publier. */
 export function apercuPages(pages, heure) {
-  const vraies = pages.filter(p => p.id !== 'commun');
-  const compte = f => nombre(vraies.filter(f).length);
-  const recentes = pages.filter(p => p.maj).sort((a, b) => Date.parse(b.maj) - Date.parse(a.maj)).slice(0, RECENTES);
-  return blocApercu('pages',
-    tuiles([
-      { cle: 'pages', libelle: t('pa_t_pages'), valeur: nombre(vraies.length) },
-      { cle: 'publie', libelle: t('pa_t_publie'), valeur: compte(p => p.statut === 'publie') },
-      { cle: 'brouillon', libelle: t('pa_t_brouillon'), valeur: compte(p => p.statut === 'brouillon') },
-      { cle: 'attente', libelle: t('pa_t_attente'), valeur: compte(p => p.brouillon && p.statut !== 'brouillon') },
-      { cle: 'archive', libelle: t('pa_t_archive'), valeur: compte(p => p.statut === 'archive') },
-    ]),
-    recentes.length ? el('section', { class: 'ad-carte ad-apercu-recentes' }, el('h2', { texte: t('pa_recentes') }),
-      el('ul', { class: 'ad-recentes', role: 'list' }, ...recentes.map(p => el('li', {},
-        el('a', { class: 'ad-recentes-bt', href: '#/page/' + encodeURIComponent(p.id), 'data-recente': p.id, 'aria-label': `${t('pa_ouvrir')} : ${p.titre}` },
-          el('span', { class: 'ad-recentes-n' }, el('span', { class: 'ad-recentes-nom', texte: p.titre }),
-            el('span', { class: 'ad-recentes-d', texte: [heure(p.maj), p.par].filter(Boolean).join(' · ') })),
-          el('span', { class: 'ad-statut ad-statut--' + p.statut, texte: t(p.statut) })))))) : null);
+  const enAttente = pages
+    .filter(p => p.id !== 'commun' || p.brouillon)
+    .filter(p => p.statut !== 'archive' && (p.statut === 'brouillon' || p.brouillon))
+    .sort((a, b) => (Date.parse(b.maj) || 0) - (Date.parse(a.maj) || 0));
+  if (!enAttente.length) return null;
+  const n = enAttente.length;
+  return blocApercu('pages', el('section', { class: 'ad-carte ad-apercu-recentes' },
+    el('div', { class: 'ad-apercu-tete2' }, el('h2', { texte: t('pa_a_publier') }),
+      el('span', { class: 'ad-meta', texte: t(n === 1 ? 'pa_a_publier_n' : 'pa_a_publier_ns', { n: nombre(n) }) })),
+    el('ul', { class: 'ad-recentes', role: 'list' }, ...enAttente.map(p => el('li', {},
+      el('a', { class: 'ad-recentes-bt', href: '#/page/' + encodeURIComponent(p.id), 'data-a-publier': p.id, 'aria-label': `${t('pa_ouvrir')} : ${p.titre}` },
+        el('span', { class: 'ad-recentes-n' }, el('span', { class: 'ad-recentes-nom', texte: p.titre }),
+          el('span', { class: 'ad-recentes-d', texte: [p.maj ? heure(p.maj) : null, p.par].filter(Boolean).join(' · ') || '—' })),
+        el('span', { class: 'ad-statut ad-statut--brouillon', texte: t(p.statut === 'brouillon' ? 'brouillon' : 'modifs_attente') })))))));
 }

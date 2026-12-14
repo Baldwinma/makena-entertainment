@@ -1,5 +1,5 @@
-// Vue d'ensemble en tête de chaque écran de l'admin (Pages, Billets, Voyages, Ambassadeurs, Scan, Comptes) :
-// chiffres tirés des données déjà chargées par l'écran, avant le détail ; rendu vérifié à 375 et 1280 px.
+// Tête de chaque écran de l'admin, propre à son usage : Pages = à publier ; Voyages = paiements par séjour ;
+// Ambassadeurs = candidatures à traiter + classement ; Scan = un compteur dans le poste ; Billets, Comptes, Réglages = rien.
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { serveur, chromium } from './aide.mjs';
@@ -22,59 +22,46 @@ async function verifierRendu(p, largeur, detail) {
   assert.ok(cibles.every(h => h >= 44), 'cibles de 44 px au moins : ' + cibles.join(', '));
   assert.deepEqual(p.errs, []);
 }
-const tuile = (p, cle) => p.textContent(`[data-apercu] [data-tuile="${cle}"]`);
 
-test('Pages : nombre de pages par statut et dernières modifications, avant la liste', async () => {
+test('Pages : seulement ce qui attend d’être publié (brouillons, modifs non publiées), récentes d’abord, avant la liste', async () => {
   const LISTE = { versionIndex: 'v1', pages: [
     { id: 'accueil', modele: 'accueil', chemin: '/', titre: 'Accueil', statut: 'publie', brouillon: false, maj: '2026-12-10T10:00:00Z', par: 'lea' },
     { id: 'brunch', modele: 'soiree', chemin: '/brunch', titre: 'Sunset Brunch', statut: 'brouillon', brouillon: false, maj: '2026-12-12T10:00:00Z', par: 'ama' },
     { id: 'boat', modele: 'soiree', chemin: '/boat', titre: 'Boat Party', statut: 'publie', brouillon: true, maj: '2026-12-13T10:00:00Z', par: 'lea' },
-    { id: 'vieux', modele: 'soiree', chemin: '/vieux', titre: 'Ancienne', statut: 'archive', brouillon: false, maj: null, par: null },
+    { id: 'vieux', modele: 'soiree', chemin: '/vieux', titre: 'Ancienne', statut: 'archive', brouillon: true, maj: null, par: null },
     { id: 'commun', modele: 'commun', chemin: null, titre: 'Commun', statut: 'publie', brouillon: false, maj: null, par: null },
   ] };
   for (const largeur of LARGEURS) {
     const p = await ouvrirAdmin(b, srv, { largeur, api: q => (/action=liste/.test(q.url()) ? json(200, LISTE) : null) });
     await p.goto(srv.url + '/admin#/');
-    await p.waitForSelector('[data-apercu="pages"] [data-tuile="pages"]');
-    assert.match(await tuile(p, 'pages'), /4/);
-    assert.match(await tuile(p, 'publie'), /2/);
-    assert.match(await tuile(p, 'brouillon'), /1/);
-    assert.match(await tuile(p, 'attente'), /1/);
-    assert.match(await tuile(p, 'archive'), /1/);
-    const recents = await p.$$eval('[data-apercu] [data-recente]', l => l.map(a => a.getAttribute('href')));
-    assert.deepEqual(recents, ['#/page/boat', '#/page/brunch', '#/page/accueil'], 'les plus récentes d’abord, sans les pages jamais modifiées');
+    await p.waitForSelector('[data-apercu="pages"] [data-a-publier]');
+    assert.equal(await p.locator('[data-tuile]').count(), 0, 'pas de compteurs : la liste les montre déjà');
+    const liens = await p.$$eval('[data-apercu] [data-a-publier]', l => l.map(a => a.getAttribute('href')));
+    assert.deepEqual(liens, ['#/page/boat', '#/page/brunch'], 'archivées et pages publiées exclues, plus récentes d’abord');
+    assert.match(await p.textContent('[data-a-publier="boat"]'), /non publi|unpublished/i);
+    assert.match(await p.textContent('[data-a-publier="brunch"]'), /Brouillon|Draft/);
     await verifierRendu(p, largeur, '.ad-table--pages');
     await p.context().close();
   }
 });
 
-test('Billets : soirées, prix modifiés et places prévues, avant les prix', async () => {
-  const CONFIG = { tickets: [
-    { id: 't1', name: 'Boat Party', date: 'Sept 5', currency: 'usd', tiers: [
-      { id: 'ga', name: 'GA', defaultPrice: 5000, effectivePrice: 6000, defaultCapacity: 100, effectiveCapacity: 120, hasOverride: true },
-      { id: 'vip', name: 'VIP', defaultPrice: 9000, effectivePrice: 9000, defaultCapacity: null, effectiveCapacity: null, hasOverride: false }] },
-    { id: 't2', name: 'Brunch', date: 'June 12', currency: 'usd', tiers: [{ id: 'ga', name: 'GA', defaultPrice: 4000, effectivePrice: 4000, defaultCapacity: 50, effectiveCapacity: 50, hasOverride: false }] },
-  ] };
-  for (const largeur of LARGEURS) {
-    const p = await ouvrirAdmin(b, srv, { largeur, routes: {
-      '**/.netlify/functions/admin-ticket-config': r => r.fulfill(json(200, CONFIG)),
-      '**/.netlify/functions/admin-settings': r => r.fulfill(json(200, { settings: [] })),
-      '**/.netlify/functions/admin-event-content': r => r.fulfill(json(200, { events: [] })),
-    } });
-    await p.goto(srv.url + '/admin#/billets');
-    await p.waitForSelector('[data-apercu="billets"] [data-tuile="soirees"]');
-    assert.match(await tuile(p, 'soirees'), /2/);
-    assert.match(await tuile(p, 'soirees'), /3 paliers|3 tiers/);
-    assert.match(await tuile(p, 'modifies'), /1/);
-    assert.match(await tuile(p, 'places'), /170/);
-    assert.match(await tuile(p, 'places'), /1 palier sans limite|1 tier with no limit/);
-    await verifierRendu(p, largeur, '#sec-1');
-    await p.context().close();
-  }
+test('Pages : tout est publié → rien en tête de page', async () => {
+  const LISTE = { versionIndex: 'v1', pages: [{ id: 'accueil', modele: 'accueil', chemin: '/', titre: 'Accueil', statut: 'publie', brouillon: false, maj: '2026-12-10T10:00:00Z', par: 'lea' }] };
+  const p = await ouvrirAdmin(b, srv, { api: q => (/action=liste/.test(q.url()) ? json(200, LISTE) : null) });
+  await p.goto(srv.url + '/admin#/');
+  await p.waitForSelector('.ad-table--pages');
+  assert.equal(await p.locator('[data-apercu]').count(), 0);
+  await p.context().close();
 });
 
-test('Billets : sans configuration lisible, pas de vue d’ensemble inventée', async () => {
-  const p = await ouvrirAdmin(b, srv, { routes: { '**/.netlify/functions/admin-ticket-config': r => r.fulfill(json(500, { error: 'x' })) } });
+test('Billets : pas de vue d’ensemble, les prix viennent en premier', async () => {
+  const CONFIG = { tickets: [{ id: 't1', name: 'Boat Party', date: 'Sept 5', currency: 'usd', tiers: [
+    { id: 'ga', name: 'GA', defaultPrice: 5000, effectivePrice: 6000, defaultCapacity: 100, effectiveCapacity: 120, hasOverride: true }] }] };
+  const p = await ouvrirAdmin(b, srv, { routes: {
+    '**/.netlify/functions/admin-ticket-config': r => r.fulfill(json(200, CONFIG)),
+    '**/.netlify/functions/admin-settings': r => r.fulfill(json(200, { settings: [] })),
+    '**/.netlify/functions/admin-event-content': r => r.fulfill(json(200, { events: [] })),
+  } });
   await p.goto(srv.url + '/admin#/billets');
   await p.waitForSelector('#sec-1');
   assert.equal(await p.locator('[data-apercu]').count(), 0);
@@ -89,7 +76,7 @@ const RESAS = [
   { id: 'b4', booking_ref: 'MK-AS-0001', trip_id: 'AS2027', room_type: 'shared', guest_count: 1, price_per_person: 100000, payment_status: 'paid', deposit_total: 30000, primary_first_name: 'Yaw', primary_email: 'yaw@x.com', created_at: VIEUX, guests: [] },
 ];
 
-test('Voyages : réservations, encaissé, reste à encaisser et classement par séjour qui filtre la liste', async () => {
+test('Voyages : encaissé et à encaisser par séjour (barre), total en une ligne ; un séjour filtre la liste', async () => {
   for (const largeur of LARGEURS) {
     const p = await ouvrirAdmin(b, srv, { largeur, routes: {
       '**/.netlify/functions/admin-trip-bookings': r => r.fulfill(json(200, { bookings: RESAS })),
@@ -97,18 +84,17 @@ test('Voyages : réservations, encaissé, reste à encaisser et classement par s
       '**/.netlify/functions/admin-trip-blast': r => r.fulfill(json(200, { contacts: [] })),
     } });
     await p.goto(srv.url + '/admin#/voyages');
-    await p.waitForSelector('[data-apercu="voyages"] [data-tuile="resas"]');
-    assert.match(await tuile(p, 'resas'), /4/);
-    assert.match(await tuile(p, 'resas'), /7 pers|7 ppl/);
-    assert.match(await tuile(p, 'payees'), /3/);
-    assert.match(await tuile(p, 'attente'), /1/);
-    assert.match(await tuile(p, 'encaisse'), /\$3,800\.00/);
-    assert.match(await tuile(p, 'encaisse'), /\$1,800\.00/, 'acomptes en sous-titre');
-    assert.match(await tuile(p, 'reste'), /\$3,200\.00/);
-    const noms = await p.$$eval('[data-apercu] .ad-classement-nom', l => l.map(x => x.textContent));
-    assert.deepEqual(noms, ['Punta Cana 2026', 'Afriskii 2027']);
+    await p.waitForSelector('[data-apercu="voyages"] [data-sejour="PC2026"]');
+    assert.equal(await p.locator('[data-tuile]').count(), 0, 'pas de rangée de compteurs');
+    const total = await p.textContent('[data-apercu] [data-vo-total]');
+    assert.match(total, /\$3,800\.00/); assert.match(total, /\$3,200\.00/); assert.match(total, /1 non payée|1 unpaid/);
+    const pc = await p.textContent('[data-sejour="PC2026"]');
+    assert.match(pc, /\$3,500\.00/); assert.match(pc, /\$2,500\.00/); assert.match(pc, /6 pers|6 ppl/);
+    assert.match(await p.textContent('[data-sejour="AS2027"]'), /\$700\.00/);
+    const part = await p.$eval('[data-sejour="PC2026"] .ad-paie-barre i', i => parseFloat(i.style.width));
+    assert.ok(Math.abs(part - 58) <= 1, 'part encaissée : ' + part);
     await verifierRendu(p, largeur, '[data-vo-liste]');
-    await p.click('[data-apercu] [data-classement-voir="AS2027"]');
+    await p.click('[data-apercu] [data-sejour="AS2027"]');
     assert.equal(await p.inputValue('#vo-sejour'), 'AS2027');
     assert.equal(await p.locator('[data-resa]').count(), 1);
     await p.context().close();
@@ -122,67 +108,66 @@ const AMB = [
   { id: 'a4', first_name: 'Yaw', email: 'yaw@x.com', status: 'rejected', tier: 'scout', tickets_sold: 0, commission_earned_cents: 0, total_revenue_cents: 0, sales: [] },
 ];
 
-test('Ambassadeurs : approuvés, en attente, billets, ventes, commissions et classement ; la vue reste sur « Tous » quand on filtre', async () => {
+test('Ambassadeurs : candidatures en attente à traiter, puis classement des ventes avec les totaux ; le bouton filtre la liste', async () => {
   for (const largeur of LARGEURS) {
     const gets = [];
     const p = await ouvrirAdmin(b, srv, { largeur, routes: {
       '**/.netlify/functions/admin-ambassadors*': r => { gets.push(r.request().url()); const st = new URL(r.request().url()).searchParams.get('status'); return r.fulfill(json(200, { ambassadors: st ? AMB.filter(a => a.status === st) : AMB })); },
     } });
     await p.goto(srv.url + '/admin#/ambassadeurs');
-    await p.waitForSelector('[data-apercu="ambassadeurs"] [data-tuile="approuves"]');
-    assert.match(await tuile(p, 'approuves'), /2/);
-    assert.match(await tuile(p, 'attente'), /1/);
-    assert.match(await tuile(p, 'billets'), /10/);
-    assert.match(await tuile(p, 'ventes'), /\$820\.00/);
-    assert.match(await tuile(p, 'commissions'), /\$41\.00/);
+    await p.waitForSelector('[data-apercu="ambassadeurs"] [data-am-attente]');
+    assert.equal(await p.locator('[data-tuile]').count(), 0);
+    assert.match(await p.textContent('[data-am-attente]'), /1 candidature|1 application/);
+    const tot = await p.textContent('[data-am-total]');
+    assert.match(tot, /10/); assert.match(tot, /\$820\.00/); assert.match(tot, /\$41\.00/);
     const noms = await p.$$eval('[data-apercu] .ad-classement-nom', l => l.map(x => x.textContent));
     assert.deepEqual(noms, ['Efua K', 'Kofi M'], 'approuvés seulement, meilleures ventes d’abord');
     await verifierRendu(p, largeur, '[data-am-liste]');
     await p.click('[data-apercu] [data-classement-voir="a3"]');
     assert.equal(await p.getAttribute('[data-amb="a3"]', 'open'), '');
-    await p.selectOption('#am-statut', 'pending');
+    await p.click('[data-am-attente]');
     await p.waitForFunction(() => !document.querySelector('[data-amb="a3"]'));
-    assert.match(gets.at(-1), /status=pending/, 'le filtre interroge toujours la fonction avec status');
-    assert.match(await tuile(p, 'approuves'), /2/, 'la vue d’ensemble compte toujours tous les ambassadeurs');
+    assert.equal(await p.inputValue('#am-statut'), 'pending');
+    assert.match(gets.at(-1), /status=pending/);
+    assert.match(await p.textContent('[data-am-total]'), /\$820\.00/, 'les totaux comptent toujours tout le monde');
     await p.context().close();
   }
 });
 
-test('Scan : entrés, restants et billets de la soirée choisie, avant le poste de scan', async () => {
+test('Ambassadeurs : aucune candidature en attente → pas d’alerte', async () => {
+  const p = await ouvrirAdmin(b, srv, { routes: { '**/.netlify/functions/admin-ambassadors*': r => r.fulfill(json(200, { ambassadors: AMB.filter(a => a.status !== 'pending') })) } });
+  await p.goto(srv.url + '/admin#/ambassadeurs');
+  await p.waitForSelector('[data-am-liste]');
+  assert.equal(await p.locator('[data-am-attente]').count(), 0);
+  await p.context().close();
+});
+
+test('Scan : un seul compteur « entrés sur billets » dans le poste de scan, au-dessus de la barre', async () => {
   const EVENTS = { events: [{ id: 'e1', name: 'Welcome Party', date: 'Sept 3', totalTickets: 80, checkedInTickets: 12 }, { id: 'e2', name: 'Brunch', totalTickets: 5, checkedInTickets: 0 }], attendees: [], recentScans: [] };
   for (const largeur of LARGEURS) {
     const p = await ouvrirAdmin(b, srv, { largeur, routes: { '**/.netlify/functions/admin-events': r => r.fulfill(json(200, EVENTS)) } });
     await p.goto(srv.url + '/admin#/scan');
     await p.waitForSelector('#sc-soiree option[value="Welcome Party"]', { state: 'attached' });
-    assert.equal(await p.isVisible('[data-apercu="scan"]'), false, 'rien à montrer sans soirée choisie');
+    assert.equal(await p.isVisible('[data-sc-compte]'), false, 'rien à montrer sans soirée choisie');
     await p.selectOption('#sc-soiree', 'Welcome Party');
-    await p.waitForSelector('[data-apercu="scan"] [data-tuile="entres"]');
-    assert.match(await tuile(p, 'entres'), /12/);
-    assert.match(await tuile(p, 'entres'), /15 %|15%/);
-    assert.match(await tuile(p, 'restants'), /68/);
-    assert.match(await tuile(p, 'billets'), /80/);
-    await verifierRendu(p, largeur, '.ad-sc-poste');
+    await p.waitForSelector('[data-sc-compte] .ad-sc-n');
+    assert.equal(await p.locator('[data-apercu], [data-tuile]').count(), 0, 'pas de rangée de tuiles');
+    assert.equal(await p.textContent('[data-sc-compte] .ad-sc-n'), '12');
+    const c = await p.textContent('[data-sc-compte]');
+    assert.match(c, /80/); assert.match(c, /68/);
+    assert.ok(await p.evaluate(() => { const a = document.querySelector('[data-sc-compte]'), d = document.querySelector('.ad-sc-barre-v'); return a.closest('.ad-sc-poste') && (a.compareDocumentPosition(d) & Node.DOCUMENT_POSITION_FOLLOWING); }), 'dans le poste, avant la barre');
+    assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    const n = await p.$eval('[data-sc-compte] .ad-sc-n', x => parseFloat(getComputedStyle(x).fontSize));
+    assert.ok(n >= 28, 'gros chiffre lisible de loin : ' + n);
     await p.context().close();
   }
 });
 
-test('Comptes : comptes actifs et nombre par rôle, avant le tableau', async () => {
-  const COMPTES = { version: 'v1', comptes: [
-    { nom: 'patron', role: 'proprietaire', env: true },
-    { nom: 'lea', role: 'proprietaire', actif: true },
-    { nom: 'ama', role: 'editeur', actif: true, par: 'lea' },
-    { nom: 'yaw', role: 'accueil', actif: false, par: 'lea' },
-  ] };
-  for (const largeur of LARGEURS) {
-    const p = await ouvrirAdmin(b, srv, { largeur, api: q => (/action=comptes/.test(q.url()) ? json(200, COMPTES) : null) });
-    await p.goto(srv.url + '/admin#/comptes');
-    await p.waitForSelector('[data-apercu="comptes"] [data-tuile="actifs"]');
-    assert.match(await tuile(p, 'actifs'), /3/);
-    assert.match(await tuile(p, 'actifs'), /1 désactivé|1 disabled/);
-    assert.match(await tuile(p, 'proprietaire'), /2/);
-    assert.match(await tuile(p, 'editeur'), /1/);
-    assert.match(await tuile(p, 'accueil'), /0/, 'un compte désactivé ne compte pas dans son rôle');
-    await verifierRendu(p, largeur, '.ad-table');
-    await p.context().close();
-  }
+test('Comptes et Réglages : pas de vue d’ensemble', async () => {
+  const COMPTES = { version: 'v1', comptes: [{ nom: 'patron', role: 'proprietaire', env: true }, { nom: 'ama', role: 'editeur', actif: true, par: 'lea' }] };
+  const p = await ouvrirAdmin(b, srv, { api: q => (/action=comptes/.test(q.url()) ? json(200, COMPTES) : null) });
+  await p.goto(srv.url + '/admin#/comptes');
+  await p.waitForSelector('.ad-table');
+  assert.equal(await p.locator('[data-apercu]').count(), 0);
+  await p.context().close();
 });

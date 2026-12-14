@@ -1,25 +1,9 @@
 // Écran « Comptes » (propriétaire) : liste des personnes qui se connectent à l'admin, leur rôle, ajout, retrait.
 // Les mots de passe sont hachés côté serveur (site:comptes) et ne reviennent jamais au navigateur.
-import { t, etendre } from './i18n.js';
+import { t } from './i18n.js';
 import { el, remplir } from './dom.js';
-import { tuiles, blocApercu, nombre } from './apercu.js';
-
-etendre({
-  co_t_actifs: ['Comptes actifs', 'Active accounts'], co_t_inactif: ['{n} désactivé', '{n} disabled'], co_t_inactifs: ['{n} désactivés', '{n} disabled'],
-  co_t_proprietaire: ['Propriétaires', 'Owners'], co_t_editeur: ['Éditeurs', 'Editors'], co_t_accueil: ['Accueil', 'Door staff'],
-});
 
 const ROLES = ['proprietaire', 'editeur', 'accueil'];
-/** Vue d'ensemble : comptes actifs (désactivés à part) et nombre de comptes actifs par rôle. */
-function apercu(comptes) {
-  const actif = c => c.env || c.actif;
-  const actifs = comptes.filter(actif), inactifs = comptes.length - actifs.length;
-  return blocApercu('comptes', tuiles([
-    { cle: 'actifs', libelle: t('co_t_actifs'), valeur: nombre(actifs.length), sous: inactifs ? t(inactifs === 1 ? 'co_t_inactif' : 'co_t_inactifs', { n: nombre(inactifs) }) : null },
-    ...ROLES.map(r => ({ cle: r, libelle: t('co_t_' + r), valeur: nombre(actifs.filter(c => c.role === r).length) })),
-  ], { class: 'ad-stats ad-stats--apercu ad-stats--pair' }));
-}
-
 const ERREURS = { nom: 'co_err_nom', role: 'co_err_role', mdp: 'co_err_mdp', pris: 'co_err_pris', soi: 'co_err_soi' };
 
 export async function afficherComptes(main, { api, annoncer, signaler, moi }) {
@@ -100,5 +84,5 @@ export async function afficherComptes(main, { api, annoncer, signaler, moi }) {
   });
 
   const roles = el('dl', { class: 'ad-roles' }, ...ROLES.flatMap(r => [el('dt', { texte: t('role_' + r) }), el('dd', { texte: t('role_' + r + '_aide') })]));
-  remplir(main, el('h1', { texte: t('co_titre') }), el('p', { class: 'ad-sous', texte: t('co_intro') }), apercu(d.comptes), roles, tableau, form);
+  remplir(main, el('h1', { texte: t('co_titre') }), el('p', { class: 'ad-sous', texte: t('co_intro') }), roles, tableau, form);
 }

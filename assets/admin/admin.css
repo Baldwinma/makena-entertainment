@@ -284,7 +284,10 @@ kbd{font:500 var(--t-meta) ui-monospace,monospace;border:1px solid var(--ligne2)
 @media (min-width:960px){.ad-sc{grid-template-columns:minmax(0,5fr) minmax(0,6fr);align-items:start}.ad-sc-poste{position:sticky;top:88px}}
 .ad-sc-poste{padding:18px 20px;display:flex;flex-direction:column;gap:14px}
 .ad-sc-poste .ad-champ{margin:0}
-.ad-sc-compte{margin:0;font-size:1.5rem;font-weight:600;line-height:1.2;font-variant-numeric:tabular-nums}
+.ad-sc-compte{margin:0;display:flex;align-items:center;gap:12px;font-variant-numeric:tabular-nums}
+.ad-sc-compte[hidden]{display:none}
+.ad-sc-n{font-size:2.5rem;font-weight:600;line-height:1.1}
+.ad-sc-c{display:flex;flex-direction:column;font-size:var(--t-sec);line-height:1.4}
 .ad-sc-barre{height:8px;border-radius:4px;background:var(--papier2);overflow:hidden}
 .ad-sc-barre-v{display:block;height:100%;width:0;background:var(--ok);transition:width .3s ease-out}
 .ad-sc-camera{width:100%;max-width:420px;margin:0 auto;border-radius:16px;overflow:hidden;background:#000}
@@ -551,3 +554,29 @@ button.ad-classement-bt,button.ad-recentes-bt{cursor:pointer}
 }
 /* trois chiffres côte à côte, même sur téléphone (scan : le poste reste haut dans l'écran) */
 .ad-stats--trois{grid-template-columns:repeat(3,minmax(0,1fr))}
+
+/* ═════ Têtes d'écran propres à chaque page : à publier (Pages), paiements par séjour (Voyages), alerte candidatures (Ambassadeurs) ═════ */
+.ad-apercu-tete2{display:flex;justify-content:space-between;align-items:baseline;gap:4px 12px;flex-wrap:wrap;margin-bottom:4px}
+.ad-apercu-tete2 h2{margin:0}
+.ad-paie{padding:16px}
+.ad-paie h2{margin:0 0 4px}
+.ad-paie-total{display:flex;flex-wrap:wrap;gap:4px 16px;margin:0 0 8px;font-size:var(--t-sec);color:var(--mut)}
+.ad-paie-total strong{color:var(--encre);font-weight:600;font-variant-numeric:tabular-nums}
+.ad-paie-alerte{color:var(--orange);font-weight:500}
+.ad-paie-l{list-style:none;margin:0;padding:0}
+.ad-paie-l li+li{border-top:1px solid var(--ligne)}
+.ad-paie-bt{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;align-items:center;width:100%;min-height:44px;padding:10px 8px;margin:0;background:none;border:0;border-radius:8px;color:inherit;font:inherit;text-align:left;cursor:pointer}
+@media (hover:hover) and (pointer:fine){.ad-paie-bt:hover{background:var(--accent-f)}}
+.ad-paie-bt:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.ad-paie-n,.ad-paie-v{display:flex;flex-direction:column;min-width:0}
+.ad-paie-v{align-items:flex-end;text-align:right}
+.ad-paie-nom{font-size:var(--t-sec);font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ad-paie-v strong{font-size:var(--t-sec);font-weight:600;font-variant-numeric:tabular-nums}
+.ad-paie-barre{grid-column:1/-1;display:block;height:8px;border-radius:4px;background:var(--ligne);overflow:hidden;margin-top:6px}
+.ad-paie-barre i{display:block;height:100%;border-radius:4px;background:var(--accent)}
+.ad-alerte-bt{display:flex;align-items:center;gap:12px;width:100%;min-height:56px;padding:10px 16px;margin:0;border:1px solid color-mix(in srgb,var(--orange) 45%,transparent);border-radius:var(--r);background:color-mix(in srgb,var(--orange) 10%,transparent);color:inherit;font:inherit;font-size:var(--t-sec);text-align:left;cursor:pointer}
+.ad-alerte-bt:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media (hover:hover) and (pointer:fine){.ad-alerte-bt:hover{background:color-mix(in srgb,var(--orange) 16%,transparent)}}
+.ad-alerte-n{font-size:1.5rem;font-weight:600;line-height:1;color:var(--orange);font-variant-numeric:tabular-nums}
+.ad-alerte-voir{margin-left:auto;font-weight:500;color:var(--orange)}
+.ad-am-total{margin:-4px 0 8px}

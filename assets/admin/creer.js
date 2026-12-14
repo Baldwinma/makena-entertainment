@@ -18,7 +18,7 @@ function el(tag, attrs = {}, ...enfants) {
 
 /** `api(query, corps)` : appel à admin-site (lève une erreur { statut, corps } en cas de refus). */
 /** `modele` et `depuis` présélectionnent le type et la page de départ (ex. « + soirée » sous une destination). */
-export function ouvrirCreation({ pages, versionIndex, api, modele: modeleVoulu = '', depuis: depuisVoulu = '' }) {
+export function ouvrirCreation({ pages, versionIndex, api, modele: modeleVoulu = '', depuis: depuisVoulu = '', parent = '' }) {
   return new Promise(resoudre => {
     const panneau = document.getElementById('ad-creer');
     const retour = document.activeElement;
@@ -68,7 +68,7 @@ export function ouvrirCreation({ pages, versionIndex, api, modele: modeleVoulu =
       if (!nom) { erreur('cr-titre', t('msg.requis')); titre.focus(); return; }
       creer.disabled = true; note.textContent = '';
       try {
-        const r = await api('', { action: 'creer', modele: modele.value, depuis: depuis.value || undefined, titre: nom, chemin: chemin.value.trim(), versionIndex });
+        const r = await api('', { action: 'creer', modele: modele.value, depuis: depuis.value || undefined, parent: (modele.value === 'evenement' && parent) || undefined, titre: nom, chemin: chemin.value.trim(), versionIndex });
         fermer(r.id);
       } catch (e) {
         if (e.statut === 400 && e.corps?.erreur === 'chemin') { erreur('cr-chemin', t('cr_chemin_' + e.corps.raison)); chemin.focus(); }

@@ -82,7 +82,7 @@ export const schema = [
       { cle: 'palette', type: 'choix', valeurs: ['standard', 'or', 'nuit'], libelle: L('Palette de la carte', 'Card palette'), aide: L('Or : cadre et fond dorés. Nuit : carte sombre.', 'Gold: golden frame and background. Night: dark card.') },
     ] },
   ] },
-  { cle: 'evenements', type: 'liste', unique: 'id', libelle: L('Programme de cette édition', 'This edition’s programme'), champs: EVENEMENT },
+  { cle: 'evenements', type: 'liste', unique: 'id', libelle: L('Programme de cette édition', 'This edition’s programme'), aide: L('Rempli tout seul par les pages soirée publiées dont la « Destination parente » mène ici et dont la date tombe dans cette édition : leurs infos remplacent celles d’une ligne liée (même page ou même billet). Ici, gardez seulement ce que la page soirée n’a pas (autres billets, ouverture des ventes).', 'Filled automatically from published party pages whose “Parent destination” links here and whose date falls in this edition: their details replace those of a linked row (same page or same ticket). Keep here only what the party page lacks (other tickets, sales opening).'), champs: EVENEMENT },
   { cle: 'edition_passee', type: 'groupe', requis: true, libelle: L('Édition précédente', 'Last edition'), champs: [
     { cle: 'annee', type: 'nombre', libelle: L('Année', 'Year'), requis: true },
     { cle: 'debut', type: 'date', libelle: L('Premier jour', 'First day'), requis: true },

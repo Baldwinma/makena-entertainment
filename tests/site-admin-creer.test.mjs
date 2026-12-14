@@ -88,19 +88,21 @@ test('deux créations avec la même version d’index : la seconde reçoit un co
   assert.equal((await appel(base, { action: 'creer', modele: 'simple', titre: 'B', chemin: '/b-page', versionIndex: null })).status, 409);
 });
 
-test('événements d’un festival : ajout, modification, suppression visibles après publication', async () => {
+test('événements d’un festival : ligne sans page ajoutée, soirée liée tirée de sa page (la page soirée fait foi)', async () => {
   const base = baseMemoire();
   const p = await lire(await appel(base, null, '?action=page&id=portimao'));
   const c = structuredClone(p.corps.contenu);
-  const evs = c.evenements; /* le programme (les éditions passées ne sont plus affichées) */
+  const evs = c.evenements;
+  const nomPage = evs[0].nom;
   evs[0] = { ...evs[0], nom: 'Welcome Party Deluxe' };
-  const supprime = evs.splice(1, 1)[0];
-  evs.push({ ...evs[0], id: 'sunrise-yoga', nom: 'Sunrise Yoga Session', page: null });
+  const retire = evs.splice(1, 1)[0];
+  evs.push({ ...evs[0], id: 'sunrise-yoga', nom: 'Sunrise Yoga Session', page: null, billet_id: 'sunrise_yoga' });
   assert.equal((await appel(base, { action: 'publier', id: 'portimao', contenu: c, version: null })).status, 200);
   const html = await (await servir(base, '/afronation')).text();
-  assert.match(html, /Welcome Party Deluxe/);
   assert.match(html, /Sunrise Yoga Session/);
-  assert.doesNotMatch(html, new RegExp(supprime.nom));
+  assert.doesNotMatch(html, /Welcome Party Deluxe/);
+  assert.ok(html.includes(nomPage));
+  assert.ok(html.includes(retire.nom.replace(/&/g, '&amp;')));
 });
 
 /* ───────── Dans l'admin (navigateur) ───────── */

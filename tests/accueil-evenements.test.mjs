@@ -118,7 +118,7 @@ test('premier écran : boutons visibles sans défiler', async () => {
     await p.waitForFunction(() => document.querySelector('.hero .bt').getBoundingClientRect().bottom <= innerHeight, null, { timeout: 4000 }).catch(() => {});
     const r = await p.evaluate(() => ({ bas: document.querySelector('.hero .bt').getBoundingClientRect().bottom, h: innerHeight, h1: document.querySelector('.hero h1').getBoundingClientRect().height }));
     assert.ok(r.bas <= r.h, `${width}×${height} : boutons à ${Math.round(r.bas)} px pour ${r.h}`);
-    assert.ok(r.h1 > height * .1, 'le titre reste visible : ' + Math.round(r.h1)); /* taille réduite deux fois à la demande du propriétaire */
+    assert.ok(r.h1 > height * .09, 'le titre reste visible : ' + Math.round(r.h1)); /* taille réduite trois fois à la demande du propriétaire (hero K2) */
   }
 });
 

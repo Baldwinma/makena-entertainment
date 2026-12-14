@@ -92,16 +92,16 @@ const longue = (a, b) => { const x = jour(a), y = jour(b || a); return x.m === y
 /* nom court d'une photo du fondu (sa variable CSS --p-<nom>) : lettres, chiffres, tirets */
 const cleFondu = p => { const n = String(p).split('/').pop().replace(/\.[a-z0-9]+$/i, '').toLowerCase().replace(/[^a-z0-9-]+/g, '-').replace(/^-+|-+$/g, '') || 'photo'; return n === 'hero' ? 'hero-2' : n; };
 
+/* Prochain event en vente (date de début à venir, la plus proche) : cible du compte à rebours du hero. */
 function hero(d, prochain) {
   const h = d.hero;
   const label = h.lignes.map(l => `${l.debut}${l.accent ? ' ' + l.accent : ''}`).join(' ');
   const lignes = h.lignes.map((l, i) => `<span class="ln${i ? '' : ' on'}" aria-hidden="true">${e(l.debut)}${l.accent ? ` <i>${e(l.accent)}</i>` : ''}</span>`).join('');
   const slides = h.photos.map(p => `<span class="hs" data-p="${cleFondu(p.photo)}"><i class="l0"></i><i class="l1"></i></span>`).join('');
-  const nx = prochain ? `<a class="nx" href="#ev-${e(prochain.id)}" aria-label="${e(tt('accueil.prochain_aria', { label: d.prochain.libelle, title: prochain.sous_titre, city: prochain.ville, dates: longue(prochain.debut, prochain.fin) }))}"><span class="nth" aria-hidden="true" ${bg(d.prochain.photo || prochain.photo)}></span><span class="tag" aria-hidden="true">${e(d.prochain.libelle)}</span><span class="nm"><b>${e(prochain.court || prochain.ville)}</b><span class="mono">${e(periodeCourte(prochain.debut, prochain.fin))}</span></span><span class="ar" aria-hidden="true">→</span><span class="bd neon" aria-hidden="true"></span></a>` : '';
+  const nx = prochain ? `<a class="nx" href="#ev-${e(prochain.id)}" aria-label="${e(tt('accueil.prochain_aria', { label: d.prochain.libelle, title: prochain.sous_titre, city: prochain.ville, dates: longue(prochain.debut, prochain.fin) }))}"><span class="nth" aria-hidden="true" ${bg(d.prochain.photo || prochain.photo)}></span><span class="tag" aria-hidden="true">${e(d.prochain.libelle)}</span><span class="nm"><b>${e(prochain.court || prochain.ville)}</b><span class="mono">${e(periodeCourte(prochain.debut, prochain.fin))}</span></span><span class="cd" id="ac-cd" data-cible="${e(instant(prochain.debut, null, prochain.ville))}" aria-hidden="true">${['d', 'h', 'm', 's'].map(u => `<span><b data-u="${u}">00</b><small>${e(tt('accueil.cd_' + (u === 'd' ? 'j' : u)))}</small></span>`).join('')}</span><span class="ar" aria-hidden="true">→</span><span class="bd neon" aria-hidden="true"></span></a>` : '';
   return `<div class="hero" id="hero"><div class="hb" id="hb" aria-hidden="true"><span class="hs on"><i class="l0"></i><i class="l1"></i></span>${slides}<i class="l2"></i><i class="l3"></i></div>
- ${nx}
  <div class="hm"><h1 class="trl" aria-label="${e(label)}" data-lignes="${h.lignes.length}">${lignes}</h1>
- <div class="bt"><a class="btn r" href="${href(h.bouton.href)}">${e(h.bouton.texte)}</a>${h.bouton2 && h.bouton2.href ? `<a class="btn o" href="${href(h.bouton2.href)}">${e(h.bouton2.texte)}</a>` : ''}</div></div>${SEP.hero}</div>`;
+ <div class="bt"><a class="btn r" href="${href(h.bouton.href)}">${e(h.bouton.texte)}</a>${h.bouton2 && h.bouton2.href ? `<a class="btn o" href="${href(h.bouton2.href)}">${e(h.bouton2.texte)}</a>` : ''}</div>${nx}</div>${SEP.hero}</div>`;
 }
 
 /** Vente des billets d'une ligne : 'ok' (en vente), 'prog' (vente programmée) ou null. */
@@ -240,7 +240,7 @@ export function rendre(d, ctx) {
       : `<link rel="preload" as="image" href="${e(h)}" fetchpriority="high">`)
       + `\n<link rel="stylesheet" href="/assets/accueil/accueil.css">\n<style>${fondu}${hm ? `@media (min-width:768px){.ac{--p-hero:url(${e(h)})}}@media (max-width:767.98px){.ac{--p-hero:url(${e(hm)})}}` : `.ac{--p-hero:url(${e(h)})}`}</style>\n<script src="/assets/accueil/accueil.js" defer></script>`,
     classe: 'ac', sans_liste: true,
-    corps: [hero(d, null), evenements(d), bande(d), records(d), galerie(d), liste(d)].filter(Boolean).join('\n'),
+    corps: [hero(d, prochain), evenements(d), bande(d), records(d), galerie(d), liste(d)].filter(Boolean).join('\n'),
     barre: `<div class="mk-sb" data-mk-manual><span class="mk-sb-l">${d.barre.etiquette ? `<span class="mk-mono">${e(d.barre.etiquette)}</span>` : ''}<b>${e(d.barre.titre)}</b></span><a class="mk-btn mk-btn--org" href="${href(d.barre.bouton.href)}" data-mk-ev="sticky_bar">${e(d.barre.bouton.texte)}</a></div>`,
   };
 }

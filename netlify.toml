@@ -56,3 +56,10 @@
   from = "/ambassador"
   to = "/ambassador.html"
   status = 200
+
+# Previews and branch deploys are skipped: every build costs Netlify credits (.claude/rules/no-preview-deploys.md).
+[context.deploy-preview]
+  ignore = "exit 0"
+
+[context.branch-deploy]
+  ignore = "exit 0"

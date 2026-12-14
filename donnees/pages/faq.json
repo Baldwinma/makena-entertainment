@@ -1,0 +1,29 @@
+{
+ "etiquette": "Help",
+ "titre": "FAQ",
+ "intro": "Everything you need to know about Makena events and trips.",
+ "sections": [
+  {
+   "titre": "What is Makena?",
+   "texte": "A premier event company for Afrobeats, Amapiano, Dancehall, Soca and R&B events across the United States and Europe. One Life, Good Vibe, Party Hard."
+  },
+  {
+   "titre": "Where are the events?",
+   "texte": "Washington D.C. with the AfroPlusFest DC series, and Portimão, Portugal, during Afro Nation week: pool parties, boat parties and night events along the Algarve coast."
+  },
+  {
+   "titre": "How do I book a trip?",
+   "texte": "Open the trip's page, choose your room and guests, then pay a deposit or in full. You get an email confirmation and join the WhatsApp group."
+  },
+  {
+   "titre": "Can I get a refund or resell?",
+   "texte": "Tickets are refunded only if we cancel or postpone the event. Trip deposits are non-refundable. Resale isn't possible on Makena. If you want to pass a ticket on, you arrange it yourself, outside the site."
+  },
+  {
+   "titre": "How can I reach you?",
+   "texte": "Write us a message from our [Contact page](/contact), message @makena_entertainment on Instagram, or write to us on WhatsApp."
+  }
+ ],
+ "seo_titre": "FAQ — Makena Entertainment",
+ "seo_description": "Answers to the most common questions about Makena events, group trips, bookings and refund policy."
+}

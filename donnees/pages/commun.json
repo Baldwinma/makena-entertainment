@@ -48,7 +48,7 @@
   },
   {
    "texte": "FAQ",
-   "href": "/#faq"
+   "href": "/faq"
   }
  ],
  "face_a": [
@@ -76,7 +76,7 @@
  "face_b": [
   {
    "texte": "FAQ",
-   "href": "/#faq"
+   "href": "/faq"
   },
   {
    "texte": "Contact us",

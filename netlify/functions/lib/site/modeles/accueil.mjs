@@ -198,15 +198,13 @@ function histoire(d, prochain) {
 </div>${SEP.abx}</section>`;
 }
 
-function grille(d) {
-  if (!d.soirees || !d.soirees.length) return '';
-  const JOURS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
-  const MOIS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-  const dateFmt = iso => { const [y, m, j] = iso.split('-').map(Number); const wd = new Date(Date.UTC(y, m - 1, j)).getUTCDay(); return `${JOURS[wd]}, ${MOIS[m - 1]} ${j}`; };
-  const badge = s => s === 'en_vente' ? `<span class="evc-badge evc-badge--sale">On sale</span>` : `<span class="evc-badge evc-badge--soon">Coming soon</span>`;
-  const price = (s, p) => s === 'en_vente' && p ? `<span class="evc-price evc-price--on">From ${e(p)}</span>` : `<span class="evc-price evc-price--soon">Coming soon</span>`;
-  const cards = d.soirees.map(s => `<a class="evc" href="/events/${e(s.slug)}"><div class="evc-img"><img src="${e(s.photo)}" alt="${e(s.nom)}" loading="lazy" decoding="async">${badge(s.statut)}</div><div class="evc-body"><div class="evc-name">${e(s.nom)}</div><div class="evc-date">${dateFmt(s.date)} · ${e(s.debut)}</div><div class="evc-loc">${e(s.ville || 'Portimão')}, Portugal</div>${price(s.statut, s.prix_des)}</div></a>`).join('');
-  return `<section class="evg" id="events"><div class="wrap"><div class="evg-hd"><h2 class="d h2">${e(d.soirees_titre || 'Upcoming events')}</h2><a class="evg-voir" href="/afronation">See full programme →</a></div><div class="evg-grid">${cards}</div></div></section>`;
+function destinations(d) {
+  const items = d.evenements.slice(0, 3);
+  if (!items.length) return '';
+  const MOIS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  const dateFmt = (a, b) => { const [,ma,da] = a.split('-').map(Number), [,mb,db] = (b||a).split('-').map(Number); return ma === mb ? `${MOIS[ma-1]} ${da}–${db}` : `${MOIS[ma-1]} ${da} – ${MOIS[mb-1]} ${db}`; };
+  const cards = items.map(v => `<a class="dstc" href="${href(v.bouton.href)}"><div class="dstc-img" style="background-image:url(${e(img(v.photo))})"></div><div class="dstc-body"><p class="dstc-sub">${e(v.sous_titre)}</p><h3 class="dstc-city">${e(v.court || v.ville)}</h3><p class="dstc-date">${dateFmt(v.debut, v.fin)}</p><span class="dstc-btn">${e(v.bouton.texte)}</span></div></a>`).join('');
+  return `<section class="dsts" id="events"><div class="wrap"><h2 class="d h2 dsts-h">${titre2(d.evenements_titre)}</h2><div class="dsts-grid">${cards}</div></div></section>`;
 }
 
 const faq = d => `<section class="faq" id="faq"><div class="wrap"><h2 class="d h2 rv">${e(d.faq.titre)}</h2>
@@ -244,7 +242,7 @@ export function rendre(d, ctx) {
       : `<link rel="preload" as="image" href="${e(h)}" fetchpriority="high">`)
       + `\n<link rel="stylesheet" href="/assets/accueil/accueil.css">\n<style>${fondu}${hm ? `@media (min-width:768px){.ac{--p-hero:url(${e(h)})}}@media (max-width:767.98px){.ac{--p-hero:url(${e(hm)})}}` : `.ac{--p-hero:url(${e(h)})}`}</style>\n<script src="/assets/accueil/accueil.js" defer></script>`,
     classe: 'ac', sans_liste: true,
-    corps: [hero(d, prochain), grille(d), bande(d), faq(d), liste(d)].filter(Boolean).join('\n'),
+    corps: [hero(d, null), destinations(d), bande(d), liste(d)].filter(Boolean).join('\n'),
     barre: `<div class="mk-sb" data-mk-manual><span class="mk-sb-l">${d.barre.etiquette ? `<span class="mk-mono">${e(d.barre.etiquette)}</span>` : ''}<b>${e(d.barre.titre)}</b></span><a class="mk-btn mk-btn--org" href="${href(d.barre.bouton.href)}" data-mk-ev="sticky_bar">${e(d.barre.bouton.texte)}</a></div>`,
   };
 }

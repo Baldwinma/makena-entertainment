@@ -12,7 +12,7 @@ after(async () => { await b.close(); srv.close(); });
 const PAGES = ['/', '/afronation', '/trips', '/punta-cana', '/events/portimao-2027-welcome-party', '/afronation-portimao-faq', '/ambassador', '/sign-up', '/contact', '/afriskii'];
 
 test('icône : choisie d’après le titre, une icône par défaut sinon', () => {
-  assert.equal(iconeDuTitre('Coming up.'), 'billet');
+  assert.equal(iconeDuTitre('Coming up'), 'billet');
   assert.equal(iconeDuTitre('Group trips.'), 'avion');
   assert.equal(iconeDuTitre('Past events'), 'passe');
   assert.equal(iconeDuTitre('Content from past events'), 'photo');

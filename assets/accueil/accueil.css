@@ -918,3 +918,37 @@ html.mk[data-theme=dark] .ac .hero .nx .cd b,html.mk[data-theme=dark] .ac .hero 
 .ac .evc-price{font-size:13px;font-weight:600;margin-top:6px}
 .ac .evc-price--soon{color:var(--mut)}
 .ac .evc-price--on{color:var(--org)}
+
+/* hero banner: contained Eventbrite-style */
+.ac .hero{min-height:clamp(380px,52vh,500px);border-radius:16px;margin:0 8px}
+@media(max-width:767.98px){.ac .hero{border-radius:12px;margin:0 4px}}
+
+/* destination cards */
+.ac .dsts{padding-block:clamp(28px,4vw,56px)}
+.ac .dsts-h{margin-bottom:24px}
+.ac .dsts-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+@media(max-width:900px){.ac .dsts-grid{grid-template-columns:1fr;gap:12px}}
+.ac .dstc{display:flex;flex-direction:column;text-decoration:none;color:var(--ink);border-radius:14px;overflow:hidden;background:var(--sand);box-shadow:0 1px 0 var(--line);transition:transform .25s var(--e),box-shadow .25s var(--e)}
+@media(hover:hover) and (pointer:fine){.ac .dstc:hover{transform:translateY(-4px);box-shadow:0 8px 28px rgba(0,0,0,.12)}}
+.ac .dstc-img{aspect-ratio:16/9;background:center/cover no-repeat var(--ink)}
+.ac .dstc-body{padding:16px 18px 20px;display:flex;flex-direction:column}
+.ac .dstc-sub{font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);margin-bottom:4px}
+.ac .dstc-city{font-size:clamp(22px,2.5vw,28px);font-weight:800;line-height:1.1;letter-spacing:-.025em;margin:4px 0 6px}
+.ac .dstc-date{font-size:13px;color:var(--mut);margin-bottom:14px}
+.ac .dstc-btn{font-size:14px;font-weight:600;color:var(--org)}
+
+/* straighten band and sign-up widget */
+.ac .band{rotate:0deg;margin-inline:0}
+.ac .wb{rotate:0deg}
+
+/* band: always black background; readable text when data-c colour cycles */
+.ac .band,.ac .band[data-c="1"],.ac .band[data-c="2"],.ac .band[data-c="3"]{background:#000}
+.ac .band[data-c] .bw{color:var(--sand)}
+.ac .band[data-c] .bw.v{color:var(--c1)}
+.ac .band[data-c] .bi,.ac .band[data-c] .bi svg{color:var(--c1)}
+
+/* join section: cream like the rest of the page on light; pure black on dark */
+.ac .join{background:var(--sand);color:var(--ink)}
+.ac .join p.t{color:var(--mut)}
+html.mk[data-theme=dark] .ac .join{background:#000;color:var(--sand)}
+@media(prefers-color-scheme:dark){html.mk:not([data-theme=light]) .ac .join{background:#000;color:var(--sand)}}

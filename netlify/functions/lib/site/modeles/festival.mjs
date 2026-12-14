@@ -237,9 +237,10 @@ function parJour(liste, annee) {
   return { n: evs.length, html: `<div class="fs-seg" role="group" aria-label="${e(tt('festival.filtre', { year: annee }))}" hidden><span class="fs-bb" aria-hidden="true"></span>${seg.join('')}</div>\n <div class="fs-vue">${grp.join('')}</div>` };
 }
 
-/** Packages : pass du catalogue, dans l'ordre de la page ; seulement quand la page est en vente. */
+/** Packages : pass du catalogue. En vente : interactifs. Annonce : aperçu sans achat (CTA = « Get notified »). */
 function lesPasses(d) {
-  if (d.statut !== 'en_vente') return [];
+  if (d.statut !== 'en_vente' && d.statut !== 'annonce') return [];
+  if (d.statut === 'annonce' && !((d.packages || {}).liste || []).length) return [];
   return ((d.packages || {}).liste || []).map(p => ({ p, b: catalogue.getTicketDefinition(p.billet_id) }))
     .filter(x => x.b && (catalogue.choixDuPass(x.p.billet_id) || (x.b.includedEventIds || []).length));
 }
@@ -248,6 +249,7 @@ const OK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5
 const NON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"/></svg>';
 
 function cartePass({ p, b }, d, top) {
+  const apercu = d.statut === 'annonce';
   const choix = catalogue.choixDuPass(p.billet_id, d.evenements);
   const soirees = choix ? choix.soirees : catalogue.soireesIncluses(p.billet_id, d.evenements);
   const evs = (d.evenements || []).filter(ev => soirees.includes(ev.billet_id));
@@ -260,10 +262,12 @@ function cartePass({ p, b }, d, top) {
   const seuls = soirees.map(id => { const bd = catalogue.getTicketDefinition(id); const t = bd && catalogue.getTicketTiers(bd)[0]; return t ? t.amount : 0; }).filter(x => x > 0);
   const valeur = choix ? Math.round(seuls.reduce((a, x) => a + x, 0) / Math.max(seuls.length, 1)) * n : seuls.reduce((a, x) => a + x, 0);
   const av = String(p.avantages || '').split('\n').map(x => x.trim()).filter(Boolean);
-  const pick = choix ? `<div class="pk-pick"><p class="pk-cnt mk-mono"><span class="pk-cl">${th('passes.vos')}</span><b class="pk-ctr"><span class="pk-k">0</span> / ${n}</b><b class="pk-pret" hidden>${OK}${th('passes.pret_c')}</b></p><div class="pk-sl" aria-hidden="true">${'<i></i>'.repeat(n)}</div><ol class="pk-pl" hidden></ol><p class="pk-sn">${th('passes.aucun')}</p></div>
+  const pick = apercu
+    ? `<a class="mk-btn mk-btn--line" href="${href(d.inscription)}">${th('partage.inscrire')}</a>`
+    : (choix ? `<div class="pk-pick"><p class="pk-cnt mk-mono"><span class="pk-cl">${th('passes.vos')}</span><b class="pk-ctr"><span class="pk-k">0</span> / ${n}</b><b class="pk-pret" hidden>${OK}${th('passes.pret_c')}</b></p><div class="pk-sl" aria-hidden="true">${'<i></i>'.repeat(n)}</div><ol class="pk-pl" hidden></ol><p class="pk-sn">${th('passes.aucun')}</p></div>
   <button type="button" class="mk-btn mk-btn--org pk-bk" hidden>${th('passes.reserver')}</button>
   <button type="button" class="mk-btn mk-btn--org pk-ch" aria-haspopup="dialog" aria-controls="pk-sheet">${th('passes.choisir', { n })}</button>`
-    : `<button type="button" class="mk-btn mk-btn--org pk-add">${th('passes.prendre', { name: p.nom })}</button>`;
+    : `<button type="button" class="mk-btn mk-btn--org pk-add">${th('passes.prendre', { name: p.nom })}</button>`);
   return `<article class="pk-c${['or', 'nuit'].includes(p.palette) ? ' pk-' + p.palette : ''}${top ? ' pk-top' : ''}" data-pass="${e(p.billet_id)}" data-nombre="${choix ? n : 0}" data-nom="${e(b.name)}" data-titre="${e(p.nom)}" data-prix="${e(t1.amount)}" data-devise="${e(cur)}" data-soirees="${e(soirees.join(' '))}">
   ${p.etiquette ? `<p class="pk-tag mk-mono">${e(p.etiquette)}</p>` : ''}
   <div class="pk-hd1"><h3 class="pk-nm" data-1l="libre">${e(p.nom)}</h3>${p.accroche ? `<p class="pk-al">${e(p.accroche)}</p>` : ''}</div>
@@ -271,7 +275,7 @@ function cartePass({ p, b }, d, top) {
   <div class="pk-prix"><p class="pk-px"><b>${e(prixBillet(t1.amount, cur))}</b><span class="pk-cmp"${valeur - t1.amount >= 100 ? '' : ' hidden'}><s>${e(prixBillet(valeur, cur))}</s> ${th('passes.seuls')}</span></p>${tiers.length > 1 ? `<ol class="pk-ph" aria-label="${e(tt('passes.phases'))}">${tiers.map((t, k) => `<li data-t="${e(t.id)}"${k === 0 ? ' class="now"' : ''}${k > 2 ? ' hidden' : ''}><span>${e(String(t.name).replace(/ Release$/, ''))}</span><b>${e(prixBillet(t.amount, cur))}</b></li>`).join('')}<li class="pk-mtc"${tiers.length > 3 ? '' : ' hidden'}><span>${th('passes.suite')}</span></li></ol>` : ''}<p class="pk-rel" aria-live="polite"></p></div>
   <ul class="pk-in">${inclus}</ul>
   ${av.length ? `<ul class="pk-li">${av.map(x => `<li>${e(x)}</li>`).join('')}</ul>` : ''}
-  <div class="pk-stub">${top ? pick.replace('<button', `<p class="pk-fomo"><i aria-hidden="true"></i>${th('passes.fomo')}</p><button`) : pick}</div>
+  <div class="pk-stub">${top && !apercu ? pick.replace('<button', `<p class="pk-fomo"><i aria-hidden="true"></i>${th('passes.fomo')}</p><button`) : pick}</div>
 </article>`;
 }
 
@@ -302,14 +306,15 @@ function feuille(d, ps) {
 function passes(d) {
   const ps = lesPasses(d);
   if (!ps.length) return '';
+  const apercu = d.statut === 'annonce';
   const acc = (d.packages || {}).accroche;
   return `<section class="pk" id="passes"><div class="mk-wrap">
  <h2 class="fs-h2 fs-rv">${th('passes.titre')}</h2>
  ${acc ? `<p class="pk-in0">${e(acc)}</p>` : ''}
  <div class="pk-g">${ps.map(x => cartePass(x, d, x === ps.find(y => y.p.vedette))).join('\n')}</div>
- ${(d.evenements || []).length ? `<a class="pk-un" href="#programme"><span>${th('passes.unite')}</span><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 4v15M6 13l6 6 6-6"/></svg></a>` : ''}
+ ${!apercu && (d.evenements || []).length ? `<a class="pk-un" href="#programme"><span>${th('passes.unite')}</span><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 4v15M6 13l6 6 6-6"/></svg></a>` : ''}
 </div>
-${feuille(d, ps)}
+${apercu ? '' : feuille(d, ps)}
 </section>`;
 }
 
@@ -380,6 +385,8 @@ export function rendre(d0, ctx) {
   const d1 = avecOuverture(d0);
   const d = { ...d1, evenements: (d1.evenements || []).map(ev => resoudre(ev, ctx.repertoire)) };
   const quand = periode(d.debut, d.fin);
+  const apercu = d.statut === 'annonce';
+  const ps = lesPasses(d);
   return {
     titre: `${d.titre} · ${quand} | ${ctx.marque.nom}`,
     description: `${d.accroche} ${quand}.`,
@@ -393,11 +400,11 @@ export function rendre(d0, ctx) {
       location: { '@type': 'Place', name: `${d.ville}, ${d.pays}`, address: { '@type': 'PostalAddress', addressLocality: d.ville, addressRegion: d.region || '', addressCountry: d.code_pays || '' } },
       organizer: { '@type': 'Organization', name: ctx.marque.nom_long, url: ctx.base + '/' },
     },
-    tete: `<link rel="preload" as="image" href="${img(d.photo_haut)}" fetchpriority="high">\n<link rel="stylesheet" href="/assets/festival/festival.css">\n<script src="/assets/festival/festival.js" defer></script>\n<script src="/assets/festival/programme.js" defer></script>${lesPasses(d).length ? '\n<script src="/assets/festival/passes.js" defer></script>' : ''}`,
+    tete: `<link rel="preload" as="image" href="${img(d.photo_haut)}" fetchpriority="high">\n<link rel="stylesheet" href="/assets/festival/festival.css">\n<script src="/assets/festival/festival.js" defer></script>\n<script src="/assets/festival/programme.js" defer></script>${!apercu && ps.length ? '\n<script src="/assets/festival/passes.js" defer></script>' : ''}`,
     classe: 'fs',
     corps: [haut, passes, programme, galerie, plan, faq].map(f => f(d)).filter(Boolean).join('\n'),
-    barre: lesPasses(d).length
-      ? `<div class="mk-sb"><span class="mk-sb-l"><span class="mk-mono">${e(quand)}</span><b>${th('passes.barre', { price: desPass(lesPasses(d)) })}</b></span><a class="mk-btn mk-btn--org" href="#passes" data-mk-ev="fest_passes" data-s="${e(d.slug)}">${th('passes.cta')}</a></div>`
+    barre: !apercu && ps.length
+      ? `<div class="mk-sb"><span class="mk-sb-l"><span class="mk-mono">${e(quand)}</span><b>${th('passes.barre', { price: desPass(ps) })}</b></span><a class="mk-btn mk-btn--org" href="#passes" data-mk-ev="fest_passes" data-s="${e(d.slug)}">${th('passes.cta')}</a></div>`
       : `<div class="mk-sb"><span class="mk-sb-l"><span class="mk-mono">${e(quand)}</span><b>${e(d.ville)}</b></span><a class="mk-btn mk-btn--org" href="${href(d.inscription)}" data-mk-ev="fest_notify" data-s="${e(d.slug)}">${th('partage.inscrire')}</a></div>`,
   };
 }

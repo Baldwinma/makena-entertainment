@@ -68,9 +68,9 @@ html.mk :focus-visible{outline:2.5px solid var(--ink);outline-offset:3px;border-
 @media(prefers-reduced-motion:reduce){html.mk{scroll-behavior:auto}.mk-btn,.mk-toast{transition:opacity .2s}}
 
 /* ---------- en-tête ---------- */
-.mk-top{position:fixed;inset:0 0 auto 0;z-index:100;display:flex;justify-content:space-between;align-items:center;padding:8px var(--pad);padding-top:max(8px,env(safe-area-inset-top));transition:background .4s,box-shadow .4s,transform .5s var(--e)}
-.mk-top.sc{background:color-mix(in srgb,var(--sand) 96%,transparent);box-shadow:0 1px 0 var(--line)}
-.mk-top.hid{transform:translateY(-100%)}
+.mk-top{position:fixed;inset:0 0 auto 0;z-index:100;display:flex;justify-content:space-between;align-items:center;padding:8px var(--pad);padding-top:max(8px,env(safe-area-inset-top));transition:background .4s,box-shadow .4s,transform .5s var(--e);background:color-mix(in srgb,var(--sand) 96%,transparent);box-shadow:0 1px 0 var(--line)}
+.mk-top.sc{background:color-mix(in srgb,var(--sand) 98%,transparent)}
+.mk-top.hid{transform:none}
 .mk-logo{display:grid;place-items:center;min-width:48px;min-height:52px;border-radius:14px}
 .mk-logo img{display:block;width:58px;height:52px;object-fit:contain}
 .mk-tr{display:flex;gap:8px}
@@ -287,9 +287,9 @@ html.mk-js .mk-theme{display:flex;align-items:center;gap:4px;flex-wrap:wrap}
 .mk-menu :focus-visible{outline-color:var(--mk-mfg)}
 @media(prefers-reduced-motion:reduce){.mk-theme span{transition:none}}
 /* pied de page en thème sombre */
-html.mk[data-theme=dark] footer.vy{--vy-sand2:#1D1815;--vy-paper:#2A221E;--vy-pink:#FF4FA3;--vy-org:#FF7A3D;--vy-sun:#FF8F5E;--vy-teal:#33C3D6;--vy-ink:#F3EBDD;--vy-mut:#B6A798;--vy-line:rgba(243,235,221,.14)}
+html.mk[data-theme=dark] footer.vy{--vy-sand2:#000;--vy-paper:#2A221E;--vy-pink:#FF4FA3;--vy-org:#FF7A3D;--vy-sun:#FF8F5E;--vy-teal:#33C3D6;--vy-ink:#F3EBDD;--vy-mut:#B6A798;--vy-line:rgba(243,235,221,.14)}
 @media(prefers-color-scheme:dark){
- html.mk:not([data-theme=light]) footer.vy{--vy-sand2:#1D1815;--vy-paper:#2A221E;--vy-pink:#FF4FA3;--vy-org:#FF7A3D;--vy-sun:#FF8F5E;--vy-teal:#33C3D6;--vy-ink:#F3EBDD;--vy-mut:#B6A798;--vy-line:rgba(243,235,221,.14)}
+ html.mk:not([data-theme=light]) footer.vy{--vy-sand2:#000;--vy-paper:#2A221E;--vy-pink:#FF4FA3;--vy-org:#FF7A3D;--vy-sun:#FF8F5E;--vy-teal:#33C3D6;--vy-ink:#F3EBDD;--vy-mut:#B6A798;--vy-line:rgba(243,235,221,.14)}
 }
 /* panier du menu : nom (2 lignes au plus) puis quantité et prix sur une ligne */
 .mk-mcart-nm{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow:hidden;font-size:15px;line-height:1.3;font-weight:500}

@@ -477,6 +477,13 @@
   ]
  },
  {
+  "id": "faq",
+  "modele": "simple",
+  "chemin": "/faq",
+  "titre": "FAQ",
+  "statut": "publie"
+ },
+ {
   "id": "sign-up",
   "modele": "formulaire",
   "chemin": "/sign-up",

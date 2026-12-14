@@ -1,6 +1,6 @@
 // Fichier généré par outils/site/genere.mjs : relancer l'outil après toute modification de assets/{socle,accueil,festival,site}.
 export const VERSIONS = {
- "/assets/accueil/accueil.css": "920c78a70c",
+ "/assets/accueil/accueil.css": "b792de644d",
  "/assets/accueil/accueil.js": "2d4d3ab7f5",
  "/assets/festival/festival.css": "12b70cf5bd",
  "/assets/festival/festival.js": "131659e895",
@@ -32,7 +32,7 @@ export const VERSIONS = {
  "/assets/socle/polices/dm-sans-400-700-latin.woff2": "25e93d710b",
  "/assets/socle/polices/unbounded-500-700-latin-ext.woff2": "ce0c64e241",
  "/assets/socle/polices/unbounded-500-700-latin.woff2": "923b2633a1",
- "/assets/socle/socle.css": "e5e919c8e4",
+ "/assets/socle/socle.css": "71d0e9c51e",
  "/assets/socle/socle.js": "34e942a497",
  "/assets/socle/theme-init.js": "71a52dc8e7"
 };

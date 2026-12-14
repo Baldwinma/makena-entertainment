@@ -13,9 +13,9 @@ html.mk{--mk-mbg:#10B5B0;--mk-mfg:#1A1410;--mk-macc:#1A1410;--mk-mn1:#1A1410;--m
    --noir et --creme ne changent jamais (texte sur photo ou sur aplat de couleur vive). */
 html.mk{--c1:var(--org);--c2:var(--pink);--c1s:#A83208;--noir:#1A1410;--creme:#F4EDE2;--sunt:#A83208;--inv:#1A1410;--inv-t:#F4EDE2;--champ:#fff;--bord:rgba(26,20,16,.2)}
 html.mk[data-theme=light]{color-scheme:light}
-html.mk[data-theme=dark]{--sand:#000;--sand2:#1D1815;--paper:#2A221E;--ink:#F3EBDD;--mut:#B6A798;--line:rgba(243,235,221,.16);--c1:var(--teal);--c1s:var(--teal);--org:#FF7A3D;--pink:#FF4FA3;--sun:#FF8F5E;--teal:#33C3D6;--tide:#33C3D6;--sunt:#FF8F5E;--inv:#2A221E;--inv-t:#F3EBDD;--champ:#1D1815;--bord:rgba(243,235,221,.28);
+html.mk[data-theme=dark]{--sand:#000;--sand2:#0B0B0B;--paper:#151515;--ink:#F3EBDD;--mut:#B6A798;--line:rgba(243,235,221,.16);--c1:var(--teal);--c1s:var(--teal);--org:#FF7A3D;--pink:#FF4FA3;--sun:#FF8F5E;--teal:#33C3D6;--tide:#33C3D6;--sunt:#FF8F5E;--inv:#151515;--inv-t:#F3EBDD;--champ:#0B0B0B;--bord:rgba(243,235,221,.28);
  --mk-mbg:#10B5B0;--mk-mfg:#1A1410;--mk-macc:#1A1410;--mk-mn1:#1A1410;--mk-mn2:#1A1410;--mk-mn3:#1A1410;--mk-mn4:#1A1410;--mk-mgo:#FF2E93;--mk-mfill:#FF8A1F;color-scheme:dark}
-@media(prefers-color-scheme:dark){html.mk:not([data-theme=light]){--sand:#000;--sand2:#1D1815;--paper:#2A221E;--ink:#F3EBDD;--mut:#B6A798;--line:rgba(243,235,221,.16);--c1:var(--teal);--c1s:var(--teal);--org:#FF7A3D;--pink:#FF4FA3;--sun:#FF8F5E;--teal:#33C3D6;--tide:#33C3D6;--sunt:#FF8F5E;--inv:#2A221E;--inv-t:#F3EBDD;--champ:#1D1815;--bord:rgba(243,235,221,.28);
+@media(prefers-color-scheme:dark){html.mk:not([data-theme=light]){--sand:#000;--sand2:#0B0B0B;--paper:#151515;--ink:#F3EBDD;--mut:#B6A798;--line:rgba(243,235,221,.16);--c1:var(--teal);--c1s:var(--teal);--org:#FF7A3D;--pink:#FF4FA3;--sun:#FF8F5E;--teal:#33C3D6;--tide:#33C3D6;--sunt:#FF8F5E;--inv:#151515;--inv-t:#F3EBDD;--champ:#0B0B0B;--bord:rgba(243,235,221,.28);
  --mk-mbg:#10B5B0;--mk-mfg:#1A1410;--mk-macc:#1A1410;--mk-mn1:#1A1410;--mk-mn2:#1A1410;--mk-mn3:#1A1410;--mk-mn4:#1A1410;--mk-mgo:#FF2E93;--mk-mfill:#FF8A1F;color-scheme:dark}}
 
 /* ---------- base ---------- */
@@ -287,9 +287,9 @@ html.mk-js .mk-theme{display:flex;align-items:center;gap:4px;flex-wrap:wrap}
 .mk-menu :focus-visible{outline-color:var(--mk-mfg)}
 @media(prefers-reduced-motion:reduce){.mk-theme span{transition:none}}
 /* pied de page en thème sombre */
-html.mk[data-theme=dark] footer.vy{--vy-sand2:#000;--vy-paper:#2A221E;--vy-pink:#FF4FA3;--vy-org:#FF7A3D;--vy-sun:#FF8F5E;--vy-teal:#33C3D6;--vy-ink:#F3EBDD;--vy-mut:#B6A798;--vy-line:rgba(243,235,221,.14)}
+html.mk[data-theme=dark] footer.vy{--vy-sand2:#000;--vy-paper:#151515;--vy-pink:#FF4FA3;--vy-org:#FF7A3D;--vy-sun:#FF8F5E;--vy-teal:#33C3D6;--vy-ink:#F3EBDD;--vy-mut:#B6A798;--vy-line:rgba(243,235,221,.14)}
 @media(prefers-color-scheme:dark){
- html.mk:not([data-theme=light]) footer.vy{--vy-sand2:#000;--vy-paper:#2A221E;--vy-pink:#FF4FA3;--vy-org:#FF7A3D;--vy-sun:#FF8F5E;--vy-teal:#33C3D6;--vy-ink:#F3EBDD;--vy-mut:#B6A798;--vy-line:rgba(243,235,221,.14)}
+ html.mk:not([data-theme=light]) footer.vy{--vy-sand2:#000;--vy-paper:#151515;--vy-pink:#FF4FA3;--vy-org:#FF7A3D;--vy-sun:#FF8F5E;--vy-teal:#33C3D6;--vy-ink:#F3EBDD;--vy-mut:#B6A798;--vy-line:rgba(243,235,221,.14)}
 }
 /* panier du menu : nom (2 lignes au plus) puis quantité et prix sur une ligne */
 .mk-mcart-nm{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow:hidden;font-size:15px;line-height:1.3;font-weight:500}
@@ -449,3 +449,46 @@ html.mk :is(.mk-menu-c,.ac .cl2,.ac .tl2,.ac .mood .ml,.vy-sb2 a,.fs-bp-d b,.vs-
  .mk-btn:hover:active{transform:scale(.97)}
 }
 @media(prefers-reduced-motion:reduce){.mk-btn:active,.mk-btn:hover:active{transform:none}}
+
+/* ---------- Halo : début (généré) ---------- */
+/* Thème « Halo » : fond du thème uni, cartes avec un léger halo coloré et un trait fin, action principale cyan (sombre) ou orange (clair).
+   :not(#_) donne à ces règles le poids d'un id : elles passent devant les règles des pages sans !important. */
+html.mk{--h-k1:#FF8A1F;--h-k2:#FF2E93;--h-k3:#10B5B0;--h-k4:#5B5FE0;--h-c0:#FFFDF9;--h-c1:#FBF7EF;--h-mix:9%;--h-mix2:20%;--h-bm:34%;--h-act:#FF8A1F;--h-act-t:#1A1410;--h-sec:#D81B7A;--h-txt:#1A1410;--h-mut:#6B5B4E;--h-fond:#F4EDE2;--h-em:#E0700F}
+html.mk[data-theme=dark]{--h-k1:#2FC6C0;--h-k2:#E0458F;--h-k3:#FF8A1F;--h-k4:#6C7BFF;--h-c0:#121212;--h-c1:#080808;--h-mix:11%;--h-mix2:26%;--h-bm:30%;--h-act:#2FC6C0;--h-act-t:#041214;--h-sec:#E0458F;--h-txt:#F3EBDD;--h-mut:#B6A798;--h-fond:#000;--h-em:#FFC285}
+@media(prefers-color-scheme:dark){html.mk:not([data-theme=light]){--h-k1:#2FC6C0;--h-k2:#E0458F;--h-k3:#FF8A1F;--h-k4:#6C7BFF;--h-c0:#121212;--h-c1:#080808;--h-mix:11%;--h-mix2:26%;--h-bm:30%;--h-act:#2FC6C0;--h-act-t:#041214;--h-sec:#E0458F;--h-txt:#F3EBDD;--h-mut:#B6A798;--h-fond:#000;--h-em:#FFC285}}
+/* cartes : léger halo de couleur en haut, trait fin coloré (cyan en sombre, orange en clair) */
+html.mk:not(#_) :is(.fs-accroche,.fs-jour>.fs-ev,.fs-vue>.fs-ev,.gd-a,a.fs-gd,.fs-seg,.mk-chat,.vo-cmp-w,.vo-okc,.vo-carte,.vy-gl3.vy-cp,.vo-px,.fo-pts>li,.fo-nv>li,.fo-et>li,.mk-sb,.pg-som,.pg-aide){background:linear-gradient(180deg,color-mix(in srgb,var(--h-k,var(--h-k1)) var(--h-mix),var(--h-c0)),var(--h-c1) 80%) var(--h-c1);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--h-k,var(--h-k1)) var(--h-bm),transparent)}
+/* listes : les couleurs tournent (sombre : cyan, rose, orange ; clair : orange, rose, cyan) */
+html.mk:not(#_) :is(.fo-pts,.fo-nv,.fo-et,.vo-pxs,.gd-ag)>:nth-child(3n+2){--h-k:var(--h-k2)}
+html.mk:not(#_) :is(.fo-pts,.fo-nv,.fo-et,.vo-pxs,.gd-ag)>:nth-child(3n+3){--h-k:var(--h-k3)}
+/* carte mise en avant : trait rose plus marqué */
+html.mk:not(#_) :is(.vo-px.is-top,.fo-nv>li.is-top){--h-k:var(--h-k2);--h-bm:60%}
+/* chiffres records : carte teintée de sa couleur, texte du thème */
+html.mk:not(#_) .ac .arc{background:var(--h-fond)}
+html.mk:not(#_) .ac .arc h2{color:var(--h-txt)}html.mk:not(#_) .ac .arc h2 em{color:var(--h-em)}
+html.mk:not(#_) .ac .rc{--ink:var(--h-txt);--sand:var(--h-c1);--mut:var(--h-mut);color:var(--h-txt);background:linear-gradient(160deg,color-mix(in srgb,var(--h-k) var(--h-mix2),var(--h-c0)),var(--h-c1) 70%);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--h-k) 45%,transparent)}
+html.mk:not(#_) .ac .rc.c1{--h-k:var(--h-k2)}html.mk:not(#_) .ac .rc.c2{--h-k:#FF8A1F}html.mk:not(#_) .ac .rc.c3{--h-k:#10B5B0}html.mk:not(#_) .ac .rc.c4{--h-k:var(--h-k4)}
+html.mk:not(#_) .ac .rc :is(.mono,small,p,b,strong,span:not([class*=pin])){color:inherit}
+/* bloc « Get on the list » : carte au contour dégradé des trois couleurs */
+html.mk:not(#_) .ac .wb{--ink:var(--h-txt);--sand:var(--h-c1);--noir:var(--h-txt);color:var(--h-txt);background:linear-gradient(var(--h-c0),var(--h-c0)) padding-box,linear-gradient(120deg,var(--h-k1),var(--h-k2) 55%,var(--h-k3)) border-box;border:1.5px solid transparent}
+html.mk:not(#_) .ac .wb :is(label,legend,.mono,p,span){color:var(--h-txt)}
+html.mk:not(#_) .ac .wb .chips button{background:transparent;color:var(--h-txt);box-shadow:inset 0 0 0 1px var(--line);border-color:transparent}
+html.mk:not(#_) .ac .wb .chips button:is([aria-pressed=true],.on){background:var(--h-sec);color:#fff;box-shadow:none}
+html.mk:not(#_) .ac .wb input{background:var(--h-c1);color:var(--h-txt);border:1px solid color-mix(in srgb,var(--h-txt) 18%,transparent)}
+html.mk:not(#_) .ac .wb .bar{opacity:.35}
+html.mk:not(#_) .ac .wb .btn,html.mk:not(#_) .ac .bt .btn.r,html.mk:not(#_) .ac .rowb[data-vente=ok] .go,html.mk:not(#_) .vy-glf button,html.mk:not(#_) .fo .fo-ev-bt{background:var(--h-act);color:var(--h-act-t)}
+html.mk[data-theme=dark]:not(#_) .ac :is(.cmg.dk,.glr,.join,.arc,.band,.ab),html.mk[data-theme=dark]:not(#_) .fs :is(.fs-rc,.fs-gu,.fs-fq,.fs-gal,.fs-hero,.pk){background:#000}
+html.mk[data-theme=dark]:not(#_) .ac .sep,html.mk[data-theme=dark]:not(#_) .fs .sep{--f:#000!important;--suite:#000!important}
+html.mk[data-theme=dark]:not(#_) .ac .band{box-shadow:inset 0 1px 0 rgba(255,255,255,.08),inset 0 -1px 0 rgba(255,255,255,.08)}
+html.mk[data-theme=dark]:not(#_) .ac .rowb{background:linear-gradient(180deg,#141414,#0A0A0A);box-shadow:inset 0 0 0 1px rgba(47,198,192,.18)}
+html.mk[data-theme=dark]:not(#_) .ac .rowb:not([data-vente=ok]) .go{background:transparent;color:#F3EBDD;box-shadow:inset 0 0 0 1.5px var(--h-sec)}
+html.mk[data-theme=dark]:not(#_) .ac .hero .nx{background-color:rgba(14,14,14,.94)}
+@media(prefers-color-scheme:dark){
+html.mk:not([data-theme=light]):not(#_) .ac :is(.cmg.dk,.glr,.join,.arc,.band,.ab),html.mk:not([data-theme=light]):not(#_) .fs :is(.fs-rc,.fs-gu,.fs-fq,.fs-gal,.fs-hero,.pk){background:#000}
+html.mk:not([data-theme=light]):not(#_) .ac .sep,html.mk:not([data-theme=light]):not(#_) .fs .sep{--f:#000!important;--suite:#000!important}
+html.mk:not([data-theme=light]):not(#_) .ac .band{box-shadow:inset 0 1px 0 rgba(255,255,255,.08),inset 0 -1px 0 rgba(255,255,255,.08)}
+html.mk:not([data-theme=light]):not(#_) .ac .rowb{background:linear-gradient(180deg,#141414,#0A0A0A);box-shadow:inset 0 0 0 1px rgba(47,198,192,.18)}
+html.mk:not([data-theme=light]):not(#_) .ac .rowb:not([data-vente=ok]) .go{background:transparent;color:#F3EBDD;box-shadow:inset 0 0 0 1.5px var(--h-sec)}
+html.mk:not([data-theme=light]):not(#_) .ac .hero .nx{background-color:rgba(14,14,14,.94)}
+}
+/* ---------- Halo : fin ---------- */

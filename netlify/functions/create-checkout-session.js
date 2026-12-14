@@ -3,6 +3,7 @@ const { creerStripe } = require('./lib/stripe');
 const { getTicketDefinition, isPackageTicket, venteFermee } = require('./lib/ticket-catalog');
 const { getSupabase } = require('./lib/supabase');
 const { getAvailabilityForTicket } = require('./lib/tier-availability');
+const codesPromo = require('./lib/codes-promo');
 
 function json(statusCode, body) {
     return {
@@ -18,6 +19,27 @@ const { getBaseUrl } = require('./lib/url-site');
 
 /** Soirées choisies pour un pass « au choix » → métadonnées Stripe (500 caractères par valeur).
  *  Jamais coupé : une liste tronquée serait illisible et donnerait les billets de toutes les soirées. */
+const REFUS_CODE = {
+    inactif: 'This promo code is not valid.',
+    expire: 'This promo code has expired.',
+    epuise: 'This promo code has been used up.',
+    hors_portee: 'This promo code doesn’t apply to the tickets in your cart.',
+};
+
+/** Code promo de l'admin : { promo } à appliquer, { refus } à montrer, ou {} (pas un code de l'admin). Panne → { panne }. */
+async function codeAdmin(supabase, code, items) {
+    if (!codesPromo.FORMAT.test(code)) return {};
+    const def = codesPromo.trouverCode(await codesPromo.lireCodes(supabase), code);
+    if (!def) return {};
+    const lignes = items.map(({ ticketId, tier, quantity }) => ({ id: ticketId, montant: tier.amount * quantity, pass: isPackageTicket(ticketId) }));
+    const r = codesPromo.appliquerCode(def, lignes, {
+        auj: new Date().toISOString().slice(0, 10),
+        destDe: def.portee === 'destinations' ? await codesPromo.destinationsDesBillets(supabase) : {},
+        usages: Number.isInteger(def.max) && def.max > 0 ? await codesPromo.compterUsages(supabase, code) : 0,
+    });
+    return r.erreur ? { refus: REFUS_CODE[r.erreur] } : { promo: { code, remise: r.remise } };
+}
+
 function metaPacks(packageEvents) {
     const meta = {};
     if (!packageEvents || typeof packageEvents !== 'object') return { meta };
@@ -204,13 +226,27 @@ exports.handler = async function(event) {
 
     const hasPackage = validatedItems.some(({ ticketId }) => isPackageTicket(ticketId));
 
+    /* Code promo créé dans l'admin : prioritaire sur les codes d'ambassadeur. Tapé par le client → refus expliqué ;
+       venu d'un lien gardé dans le navigateur → ignoré, le paiement continue sans remise. */
+    const codeClient = typeof payload.referralCode === 'string' ? payload.referralCode.trim().toUpperCase() : '';
+    const saisi = payload.codeSaisi === true;
+    let promoAdmin = null;
+    try {
+        const r = await codeAdmin(supabase, codeClient, validatedItems);
+        if (r.refus && saisi) return json(400, { error: r.refus, champ: 'promo' });
+        if (r.promo) promoAdmin = r.promo;
+    } catch (error) {
+        console.error('Promo code check failed:', error.message);
+        if (saisi) return json(503, { error: 'We couldn’t check this promo code. Please try again.', champ: 'promo' });
+    }
+
     // Record referral code in metadata for package purchases (no Stripe discount applied)
     if (hasPackage && payload.referralCode && typeof payload.referralCode === 'string') {
         sessionMetadata.referral_code = payload.referralCode.toUpperCase().slice(0, 50);
     }
 
     // Gross-up: add processing fee so Makena receives the full ticket amount after Stripe's cut
-    const subtotal = lineItems.reduce((sum, item) => sum + item.price_data.unit_amount * item.quantity, 0);
+    const subtotal = lineItems.reduce((sum, item) => sum + item.price_data.unit_amount * item.quantity, 0) - (promoAdmin ? promoAdmin.remise : 0);
     const processingFee = Math.ceil((subtotal + 30) / (1 - 0.029)) - subtotal;
     // Frais dans la devise des billets (Stripe refuse une session à deux devises : un panier en euros échouait)
     const deviseFrais = (lineItems[0] && lineItems[0].price_data.currency) || 'usd';
@@ -230,7 +266,18 @@ exports.handler = async function(event) {
        Code inconnu, mal formé ou Stripe indisponible : le client garde la saisie libre, le paiement continue. */
     const code = typeof payload.referralCode === 'string' ? payload.referralCode.trim().toUpperCase() : '';
     let remise = null;
-    if (!hasPackage && /^[A-Z0-9_-]{2,30}$/.test(code)) {
+    if (promoAdmin) {
+        try {
+            const coupon = await stripe.coupons.create({ amount_off: promoAdmin.remise, currency: deviseFrais, duration: 'once', max_redemptions: 1, name: promoAdmin.code });
+            remise = [{ coupon: coupon.id }];
+            sessionMetadata.promo_code = promoAdmin.code;
+            sessionMetadata.promo_remise = String(promoAdmin.remise);
+            delete sessionMetadata.referral_code;
+        } catch (error) {
+            console.error('Promo coupon creation failed:', error.message);
+            if (saisi) return json(503, { error: 'We couldn’t apply this promo code. Please try again.', champ: 'promo' });
+        }
+    } else if (!hasPackage && /^[A-Z0-9_-]{2,30}$/.test(code)) {
         try {
             const r = await stripe.promotionCodes.list({ code, active: true, limit: 1 });
             const promo = r && r.data && r.data[0];

@@ -1076,9 +1076,26 @@ function isSiteTicketActive(ticketId) {
     return Boolean(siteCatalog[ticketId] && siteCatalog[ticketId].siteActive);
 }
 
+/* Releases des billets du code changées dans l'admin (site-tickets.js, clé site:paliers) :
+   { ticketId: [{ id, name } (release du code, renommée) | { id, name, amount, capacity, lowInventoryThreshold } (ajoutée)] } dans l'ordre de vente. */
+let paliersSite = {};
+function setPaliersSite(map) { paliersSite = map && typeof map === 'object' ? map : {}; }
+function avecPaliers(id, def) {
+    const liste = Object.hasOwn(paliersSite, id) ? paliersSite[id] : null;
+    if (!def || !Array.isArray(liste) || !liste.length) return def;
+    const code = new Map(getTicketTiers(def).map(t => [t.id, t]));
+    const tiers = liste.map(p => (code.has(p.id) ? { ...code.get(p.id), name: p.name } : { lowInventoryThreshold: 10, ...p })).map(({ currency, ...t }) => t);
+    return { ...def, amount: tiers[0].amount, tiers };
+}
+/** Releases du code d'un billet du catalogue (avant les changements de l'admin) ; null pour un billet de l'admin ou inconnu. */
+function tiersDuCode(ticketId) {
+    return Object.hasOwn(ticketCatalog, ticketId) ? getTicketTiers(ticketCatalog[ticketId]) : null;
+}
+
 function getTicketDefinition(ticketId) {
     const a = (c, id) => (Object.hasOwn(c, id) ? c[id] : null);
-    return a(ticketCatalog, ticketId) || a(siteCatalog, ticketId) || null;
+    const code = a(ticketCatalog, ticketId);
+    return code ? avecPaliers(ticketId, code) : a(siteCatalog, ticketId) || null;
 }
 
 /* Pass 2027 : soirées tirées du catalogue (toutes les soirées pt27, sauf les pass eux-mêmes et le bateau pour les pass au choix). */
@@ -1139,11 +1156,13 @@ function getTicketDefinitionByName(name) {
         return null;
     }
 
-    return [...Object.values(ticketCatalog), ...Object.values(siteCatalog)].find(ticket => ticket.name.trim().toLowerCase() === normalized) || null;
+    const [id] = Object.entries(ticketCatalog).find(([, ticket]) => ticket.name.trim().toLowerCase() === normalized) || [];
+    if (id) return getTicketDefinition(id);
+    return Object.values(siteCatalog).find(ticket => ticket.name.trim().toLowerCase() === normalized) || null;
 }
 
 function listTicketDefinitions() {
-    return [...Object.entries(ticketCatalog), ...Object.entries(siteCatalog)].map(([id, ticket]) => ({
+    return [...Object.entries(ticketCatalog).map(([id, t]) => [id, avecPaliers(id, t)]), ...Object.entries(siteCatalog)].map(([id, ticket]) => ({
         id,
         ...ticket,
         tiers: getTicketTiers(ticket)
@@ -1234,5 +1253,7 @@ module.exports = {
     getPackageEventDefinitions,
     isPackageTicket,
     setSiteTickets,
-    isSiteTicketActive
+    isSiteTicketActive,
+    setPaliersSite,
+    tiersDuCode
 };

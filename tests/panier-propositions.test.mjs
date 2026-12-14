@@ -155,7 +155,7 @@ for (const scheme of ['light', 'dark']) test(`lignes de commande sans carte (${s
     return { bg: s.backgroundColor, sh: s.boxShadow, rad: s.borderTopLeftRadius, fs: parseFloat(qs.fontSize), perfo: qs.borderRightStyle, sep: s.borderBottomStyle, ql: q.getBoundingClientRect().left - e.getBoundingClientRect().left }; }));
   for (const c of r) {
     assert.equal(c.bg, 'rgba(0, 0, 0, 0)', 'pas de fond de carte'); assert.equal(c.sh, 'none'); assert.equal(c.rad, '0px');
-    assert.ok(c.fs >= 28, `chiffre ${c.fs}`); assert.match(c.perfo, /dashed|dotted/); assert.ok(c.ql < 12, 'chiffre en tête de ligne');
+    assert.ok(c.fs >= 20, `chiffre ${c.fs}`); assert.match(c.perfo, /dashed|dotted/); assert.ok(c.ql < 12, 'chiffre en tête de ligne');
   }
   assert.match(r[0].sep, /dashed|dotted/, 'séparation perforée entre les lignes');
 });

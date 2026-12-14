@@ -13,6 +13,7 @@ import { afficherVentes } from './ventes.js';
 import { afficherImages } from './images-ecran.js';
 import { afficherAmbassadeurs } from './ambassadeurs.js';
 import { afficherReglages } from './reglages.js';
+import { afficherCodesPromo } from './codes-promo.js';
 import { apercuPages } from './pages-apercu.js';
 import { arbrePages } from './pages-arbre.js';
 
@@ -50,7 +51,7 @@ const jeton = () => { try { return localStorage.getItem(JETON); } catch { return
 function moi() {
   try { const p = JSON.parse(atob(jeton().split('.')[0].replace(/-/g, '+').replace(/_/g, '/'))); return { nom: p.username, role: p.role || 'proprietaire' }; } catch { return { nom: '', role: '' }; }
 }
-const PEUT = { proprietaire: ['pages', 'images', 'billets', 'scan', 'ventes', 'ambassadeurs', 'reglages', 'comptes'], editeur: ['pages', 'images'], accueil: ['scan'] };
+const PEUT = { proprietaire: ['pages', 'images', 'billets', 'scan', 'ventes', 'ambassadeurs', 'codes', 'reglages', 'comptes'], editeur: ['pages', 'images'], accueil: ['scan'] };
 const ACCUEIL = { proprietaire: '#/', editeur: '#/', accueil: '#/scan' };
 const peut = ecran => (PEUT[moi().role] || []).includes(ecran);
 function el(tag, attrs = {}, ...enfants) {
@@ -127,9 +128,9 @@ function boutonsLangue() {
   })));
 }
 /* ───────── Coque : tiroir à gauche (ordinateur, se replie en rail) ; onglets en bas + « Plus » (mobile) ───────── */
-const ECRANS = ['pages', 'billets', 'ventes', 'scan', 'images', 'ambassadeurs', 'reglages', 'comptes'];
-const LIEN = { pages: '#/', images: '#/images', billets: '#/billets', ventes: '#/ventes', scan: '#/scan', ambassadeurs: '#/ambassadeurs', reglages: '#/reglages', comptes: '#/comptes' };
-const NOM = { pages: 'pages', images: 'images', billets: 'bi_nav', ventes: 'ventes', scan: 'scan', ambassadeurs: 'ambassadeurs', reglages: 'reglages', comptes: 'comptes' };
+const ECRANS = ['pages', 'billets', 'ventes', 'scan', 'images', 'ambassadeurs', 'codes', 'reglages', 'comptes'];
+const LIEN = { pages: '#/', images: '#/images', billets: '#/billets', ventes: '#/ventes', scan: '#/scan', ambassadeurs: '#/ambassadeurs', codes: '#/codes', reglages: '#/reglages', comptes: '#/comptes' };
+const NOM = { pages: 'pages', images: 'images', billets: 'bi_nav', ventes: 'ventes', scan: 'scan', ambassadeurs: 'ambassadeurs', codes: 'codes_nav', reglages: 'reglages', comptes: 'comptes' };
 const RAIL = 'mk-admin-rail';
 const enRail = () => { try { return localStorage.getItem(RAIL) === '1'; } catch { return false; } };
 function deconnecter() { if (!peutQuitter()) return; try { localStorage.removeItem(JETON); } catch { /* rien */ } sale = false; fermerFeuille(); afficherConnexion(); }
@@ -381,6 +382,7 @@ function ecranCourant() {
   if (location.hash.startsWith('#/voyages')) return 'ventes'; // Voyages fusionné dans Ventes (section des réservations)
   if (location.hash.startsWith('#/ambassadeurs')) return 'ambassadeurs';
   if (location.hash.startsWith('#/reglages')) return 'reglages';
+  if (location.hash.startsWith('#/codes')) return 'codes';
   return 'pages';
 }
 let navigation = 0;
@@ -409,6 +411,7 @@ function route() {
   if (ecran === 'ventes') { coque(); annoncer(''); return afficherVentes(main, { fonction, annoncer, signaler }); }
   if (ecran === 'images') { coque(); annoncer(''); return afficherImages(main, { annoncer }); }
   if (ecran === 'ambassadeurs') { coque(); annoncer(''); return afficherAmbassadeurs(main, { fonction, annoncer, signaler, actif: gardien() }); }
+  if (ecran === 'codes') { coque(); annoncer(''); return afficherCodesPromo(main, { api, fonction, annoncer, signaler, actif: gardien() }); }
   if (ecran === 'reglages') { coque(); annoncer(''); return afficherReglages(main, { api, heure, actif: gardien(), annoncer, signaler, reprises, surChangement: v => { sale = v !== false; } }, location.hash.split('/')[2] || 'sejours'); }
   if (ecran === 'comptes') { coque(); annoncer(''); return afficherComptes(main, { api, annoncer, signaler, moi: moi().nom }); }
   return afficherListe();

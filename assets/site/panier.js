@@ -450,7 +450,8 @@ document.addEventListener('keydown', (e) => {
         var referralSection = document.getElementById('makena-referral-section');
         if (referralSection) {
             var hasPackageInCart = cart.some(function (item) { return PACKAGE_IDS.has(item.ticketId); });
-            referralSection.hidden = !hasPackageInCart;
+            var passNote = document.getElementById('makena-referral-pass');
+            if (passNote) passNote.hidden = !hasPackageInCart;
         }
     }
 
@@ -529,9 +530,11 @@ document.addEventListener('keydown', (e) => {
             '<div class="cart-panel__footer" id="makena-cart-footer" hidden>' +
                 '<div class="cart-panel__total-row cart-panel__total-row--frais"><span>' + escapeHtml(T('frais', 'Processing fee')) + '</span><span id="makena-cart-fee">—</span></div>' +
                 '<div class="cart-panel__total-row"><span>' + escapeHtml(T('total', 'Total')) + '</span><span id="makena-cart-total">$0.00</span></div>' +
-                '<div class="cart-panel__referral" id="makena-referral-section" hidden>' +
-                    '<p class="cart-panel__referral-notice">Package passes are not eligible for price discounts. Enter a referral code to credit your ambassador.</p>' +
-                    '<input type="text" id="makena-referral-code" class="cart-panel__referral-input" placeholder="Referral code (optional)" maxlength="50">' +
+                '<div class="cart-panel__referral" id="makena-referral-section">' +
+                    '<label class="cart-panel__referral-label" for="makena-referral-code">' + escapeHtml(T('code_promo', 'Promo or referral code')) + '</label>' +
+                    '<p class="cart-panel__referral-notice" id="makena-referral-pass" hidden>' + escapeHtml(T('code_pass', 'Passes are not discounted; a referral code still credits your ambassador.')) + '</p>' +
+                    '<input type="text" id="makena-referral-code" class="cart-panel__referral-input" placeholder="' + escapeHtml(T('code_option', 'Optional')) + '" maxlength="50" autocapitalize="characters" autocomplete="off" spellcheck="false" aria-describedby="makena-promo-err">' +
+                    '<p class="cart-panel__referral-err" id="makena-promo-err" role="alert" hidden></p>' +
                 '</div>' +
                 '<button type="button" class="btn btn-primary cart-panel__checkout-btn" id="makena-cart-checkout"><span class="cart-go__l">' + escapeHtml(T('payer', 'Checkout')) + '</span><span class="cart-go__f" aria-hidden="true">→</span></button>' +
                 '<p class="cart-go__aide" id="makena-cart-aide" hidden>' + escapeHtml(T('glisser', 'Slide right or tap to pay')) + '</p>' +
@@ -544,6 +547,7 @@ document.addEventListener('keydown', (e) => {
         document.body.appendChild(overlay);
 
         document.getElementById('makena-cart-close').addEventListener('click', closeCartPanel);
+        document.getElementById('makena-referral-code').addEventListener('input', function () { montrerErreurCode(''); });
         overlay.addEventListener('click', closeCartPanel);
 
         panel.addEventListener('click', function (e) {
@@ -687,6 +691,15 @@ document.addEventListener('keydown', (e) => {
 
     // ticketId+quantity for Buy Now, items[] for cart checkout
     var checkoutOpenedAt = 0;
+    function montrerErreurCode(message) {
+        var err = document.getElementById('makena-promo-err');
+        var champ = document.getElementById('makena-referral-code');
+        if (!err || !champ) return;
+        err.textContent = message || '';
+        err.hidden = !message;
+        if (message) champ.setAttribute('aria-invalid', 'true'); else champ.removeAttribute('aria-invalid');
+    }
+
     async function openCheckout(ticketId, quantity, items) {
         if (!document.getElementById('makena-checkout-modal')) buildCheckoutModal();
         checkoutOpenedAt = Date.now();
@@ -707,6 +720,7 @@ document.addEventListener('keydown', (e) => {
             var referralInput = document.getElementById('makena-referral-code');
             if (referralInput && referralInput.value.trim()) {
                 body.referralCode = referralInput.value.trim().toUpperCase();
+                body.codeSaisi = true;
             }
             /* sinon le code d'un lien d'ambassadeur (gardé 30 jours) : remise d'office sur les billets seuls */
             if (!body.referralCode) {
@@ -738,6 +752,7 @@ document.addEventListener('keydown', (e) => {
             });
             /* une panne (page HTML 502/504) ne doit pas montrer une erreur d'analyse JSON */
             var data = await response.json().catch(function () { return {}; });
+            if (data.champ === 'promo') montrerErreurCode(data.error);
             if (!response.ok || !data.clientSecret) throw new Error(data.error || 'Unable to start checkout. Please try again in a moment.');
 
             await loadStripeJs();

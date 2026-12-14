@@ -239,8 +239,18 @@ export async function chargerOffres(lireReglage, { maintenant = new Date() } = {
         passes.push({ id: p.billet_id, nom: String(p.nom || b.name), href: page.chemin + '#passes', groupe: page.chemin, prix: b.amount, devise: b.currency || 'eur',
           nombre: choix ? choix.nombre : couvertes.length, choix: !!choix, soirees: couvertes });
       }
+      /* soirées vendues par le programme de la destination (leurs pages peuvent rester en annonce), une fois les ventes ouvertes */
+      for (const ev of d.evenements || []) {
+        const b = !ev.billets && ev.billet_id && catalogue.getTicketDefinition(ev.billet_id);
+        const o = [ev.ouverture, d.ouverture].find(x => jour.test(x || ''));
+        if (!b || !jour.test(ev.date || '') || ev.date < auj || (o && o > auj)) continue;
+        soirees.push({ id: ev.billet_id, nom: String(ev.nom || b.name), date: ev.date, quand: periodeCourte(ev.date), href: ev.page || page.chemin + '#programme',
+          image: imageSure(ev.photo) || '', groupe: page.chemin, prix: b.amount, devise: b.currency || 'eur' });
+      }
     }
   }
-  soirees.sort((a, b) => a.date.localeCompare(b.date) || a.nom.localeCompare(b.nom));
-  return { soirees, passes };
+  const vues = new Set(); /* une soirée en vente par sa page et par le programme : proposée une fois (la page d'abord) */
+  const uniques = soirees.filter(o => !vues.has(o.id) && vues.add(o.id));
+  uniques.sort((a, b) => a.date.localeCompare(b.date) || a.nom.localeCompare(b.nom));
+  return { soirees: uniques, passes };
 }

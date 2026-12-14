@@ -133,7 +133,7 @@ export const GROUPES = [
     ['offre_1', 'One more party for {diff}.', 1], ['offre_n', '{n} more parties for {diff}.', 1], ['offre_tout', 'All {n} parties for {diff} more.', 1], ['offre_detail', '{name}: {n} parties, {price} instead of {was}', 1], ['offre_detail_court', '{name}: {n} parties, {price}', 1], ['offre_switch', 'Switch to pass', 1],
     ['chacun', '{price} each', 1], ['retirer', 'Remove {name}', 1], ['moins', 'Decrease', 1], ['plus', 'Increase', 1],
     ['absent', 'This ticket is no longer available', 1], ['absent_texte', 'Remove it to continue.', 1], ['retirer_absent', 'Remove unavailable ticket', 1],
-    ['frais', 'Processing fee', 1], ['total', 'Total', 1], ['payer', 'Checkout', 1], ['payer_total', 'Checkout · {total}', 1], ['glisser', 'Slide right or tap to pay', 1], ['n_billet', '{n} ticket', 1], ['n_billets', '{n} tickets', 1],
+    ['frais', 'Processing fee', 1], ['total', 'Total', 1], ['payer', 'Checkout', 1], ['payer_total', 'Checkout · {total}', 1], ['glisser', 'Slide right or tap to pay', 1], ['code_promo', 'Promo or referral code', 1], ['code_option', 'Optional', 1], ['code_pass', 'Passes are not discounted; a referral code still credits your ambassador.', 1], ['n_billet', '{n} ticket', 1], ['n_billets', '{n} tickets', 1],
   ] },
   { cle: 'commande', fr: 'Paiement réussi et page billet', en: 'Payment success and ticket page', champs: [
     ['aide', 'If you do not receive the QR code, write us a message: {contact}.', 1], ['billet', 'Makena ticket', 1], ['palier', 'Tier', 1],

@@ -15,7 +15,9 @@ const page = async (schema, vw = 375) => {
   const ctx = await b.newContext({ viewport: { width: vw, height: 812 }, colorScheme: schema }); await horsLigne(ctx);
   const p = await ctx.newPage(); p.setDefaultTimeout(5000); p.errs = []; p.on('pageerror', e => p.errs.push(e.message)); return p;
 };
-const fond = p => p.evaluate(() => getComputedStyle(document.body).backgroundColor);
+/* fond de la page : celui du body, ou celui de la page figée quand le menu est ouvert (body alors transparent) */
+const fond = p => p.evaluate(() => { const c = getComputedStyle(document.body).backgroundColor; const pg = document.getElementById('mk-page');
+  return c === 'rgba(0, 0, 0, 0)' && pg ? getComputedStyle(pg).backgroundColor : c; });
 
 test('appareil en mode sombre : le site passe en sombre sans réglage', async () => {
   const p = await page('dark');

@@ -49,3 +49,13 @@ test('voyages : séjour, personnes, montants payés et restants', () => {
   assert.deepEqual(d.voyages.map(v => [v.ref, v.nomSejour, v.personnes, v.total, v.paye, v.statut, v.date, v.nom]),
     [['AS-1', 'Afriskii 2027', 2, 60000, 10000, 'paye', '2026-12-05T11:00:00Z', 'Dee K'], ['AS-2', 'Afriskii 2027', 1, 30000, 0, 'attente', '2026-12-06T10:00:00Z', '']]);
 });
+
+test('codes promo admin : remise lue sur les usages, code listé sans ambassadeur', () => {
+  const d = normaliser({ definitions, pages,
+    commandes: [{ id: 'o9', stripe_session_id: 'cs_9', amount_total: 1350, currency: 'eur', quantity: 1, event_name: 'Welcome Party', purchased_at: '2026-12-04T10:00:00Z' }],
+    promoUsages: [{ key: 'site:promo-usage:SUMMER10:cs_9', value: JSON.stringify({ code: 'SUMMER10', session: 'cs_9', remise: 150 }) }, { key: 'site:promo-usage:X:cs_z', value: '{oups' }],
+    codesPromo: [{ code: 'SUMMER10' }],
+  });
+  assert.deepEqual([d.commandes[0].code, d.commandes[0].remise], ['SUMMER10', 150]);
+  assert.deepEqual(d.codes, [{ code: 'SUMMER10', ambassadeur: '' }]);
+});

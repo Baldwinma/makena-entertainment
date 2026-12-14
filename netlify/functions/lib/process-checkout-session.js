@@ -1,5 +1,6 @@
 const { chargerBilletsSite } = require('./site-tickets'); // billets ajoutés dans l'admin du site
 const { getSupabase } = require('./supabase');
+const { noterUsage } = require('./codes-promo');
 const { sendTicketEmail, sendBundleTicketEmail } = require('../send-ticket-email');
 const {
     choixDuPass,
@@ -312,6 +313,8 @@ function propreAchat(ambassador, session) {
 async function recordAmbassadorSale(stripe, session, storage) {
     const supabase = getSupabase();
     if (!supabase) return;
+    /* code promo de l'admin : usage compté (une clé par session) ; pas d'ambassadeur derrière */
+    if (session.metadata && session.metadata.promo_code) return noterUsage(supabase, session);
 
     const discountList = (
         session.total_details &&

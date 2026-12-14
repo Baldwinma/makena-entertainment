@@ -206,7 +206,7 @@ html.ac-js .ac .rv:not(.in){opacity:0;transform:translateY(34px)}
 .ac .nx .nm b{font:700 24px/1 var(--dsp);letter-spacing:-.02em}
 .ac .nx .nm .mono{color:#C9B9A8}
 .ac .cd{display:flex;gap:2px}
-.ac .cd[hidden],html.mk:not(#_) .ac .cd[hidden]{display:none}
+.ac .nx[hidden],html.mk:not(#_) .ac .nx[hidden]{display:none}
 .ac .cd span{display:flex;flex-direction:column;align-items:center;min-width:29px;font:500 12px/1 var(--mono);color:#C9B9A8;letter-spacing:.04em}
 .ac .cd b{font:500 19px/1.1 var(--mono);color:var(--org);font-variant-numeric:tabular-nums;letter-spacing:0}
 .ac .sun{transform-box:fill-box;transform-origin:center;animation:sn 2s ease-in-out infinite alternate}
@@ -802,8 +802,6 @@ html.mk[data-theme=dark] .ac .cmg.dk .sep{--f:var(--suite,#050505)!important}
 .ac .hero .nx .ar{grid-area:ar;font-size:18px}
 @media (max-width:767.98px){.ac .hero .nx .nm .mono{display:inline}}
 @media (max-width:359.98px){.ac .hero .nx{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"nm ar" "cd ar";padding-left:10px}.ac .hero .nx .nth{display:none}.ac .hero .nx .nm .mono{display:none}.ac .hero .nx .cd b{font-size:16px}}
-.ac .hero .nx:has(>.cd[hidden]){grid-template-areas:"th nm ar";grid-template-rows:auto}
-@media (max-width:359.98px){.ac .hero .nx:has(>.cd[hidden]){grid-template-areas:"nm ar"}}
 html.mk[data-theme=dark] .ac .hero .nx .cd>span:last-child b{color:var(--teal)}
 @media (prefers-color-scheme:dark){html.mk:not([data-theme=light]) .ac .hero .nx .cd>span:last-child b{color:var(--teal)}}
 

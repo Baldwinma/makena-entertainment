@@ -1,4 +1,4 @@
-// Accueil : le compte à rebours de la carte « destination mise en avant » peut être masqué depuis l'admin.
+// Accueil : « Masquer le compte à rebours » retire toute la carte de la destination mise en avant (photo, NEXT, ville, dates, compte).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -8,60 +8,42 @@ import { serveur, chromium } from './aide.mjs';
 
 const CTX = { base: 'https://makenaevents.com', marque: { nom_long: 'Makena Entertainment' } };
 const ACCUEIL = JSON.parse(readFileSync(new URL('../donnees/pages/accueil.json', import.meta.url), 'utf8'));
-const lire = async () => null;
-const html = async masquer => rendre((await chargerPage({ chemin: '/', lireReglage: lire,
-  contenuForce: { ...ACCUEIL, prochain: { ...ACCUEIL.prochain, sans_rebours: masquer } } })).contenu, CTX).corps;
-const cd = h => (h.match(/<span class="cd" id="ac-cd"[^>]*>/) || [''])[0];
+const avecOption = sans => ({ ...ACCUEIL, prochain: { ...ACCUEIL.prochain, sans_rebours: sans } });
 
-test('schéma : interrupteur « Masquer le compte à rebours » dans la pastille prochain événement', () => {
-  const champ = schema.find(c => c.cle === 'prochain').champs.find(c => c.cle === 'sans_rebours');
+test('schéma : un seul interrupteur « Masquer le compte à rebours » dans la pastille prochain événement', () => {
+  const champs = schema.find(c => c.cle === 'prochain').champs;
+  const champ = champs.find(c => c.cle === 'sans_rebours');
   assert.ok(champ, 'champ présent');
   assert.equal(champ.type, 'booleen');
   assert.match(champ.libelle.fr, /compte à rebours/i);
+  assert.equal(champs.filter(c => c.type === 'booleen').length, 1, 'pas de second interrupteur');
 });
 
-test('rendu : éteint = compte à rebours visible ; allumé = caché (la cible reste pour le second compte)', async () => {
-  const vu = cd(await html(false));
-  assert.ok(vu, 'compte présent');
-  assert.doesNotMatch(vu, /\shidden/);
-  const cache = cd(await html(true));
-  assert.match(cache, /\shidden/);
-  assert.match(cache, /data-cible="/);
+test('rendu : allumé = toute la carte cachée ; la cible du compte reste dans la page', async () => {
+  const html = async sans => rendre((await chargerPage({ chemin: '/', lireReglage: async () => null, contenuForce: avecOption(sans) })).contenu, CTX).corps;
+  const carte = h => (h.match(/<a class="nx"[^>]*>/) || [''])[0];
+  assert.doesNotMatch(carte(await html(false)), /\shidden/);
+  const cache = await html(true);
+  assert.match(carte(cache), /\shidden/);
+  assert.match(cache, /id="ac-cd" data-cible="/);
 });
 
-test('navigateur : caché pour de vrai à 375 et 1280, carte sans débordement', async () => {
-  const contenu = { ...ACCUEIL, prochain: { ...ACCUEIL.prochain, sans_rebours: true } };
-  const srv = await serveur(async (cle) => cle === 'site:page:en:accueil' ? JSON.stringify(contenu) : null);
+test('navigateur : carte cachée, titre et bouton descendent, sans débordement ni erreur (375 et 1280)', async () => {
   const b = await chromium.launch();
-  try {
+  const mesure = async sans => {
+    const srv = await serveur(async cle => cle === 'site:page:en:accueil' ? JSON.stringify(avecOption(sans)) : null);
+    const r = {};
     for (const width of [375, 1280]) {
       const p = await b.newPage({ viewport: { width, height: 800 } });
       const erreurs = []; p.on('pageerror', e => erreurs.push(e.message));
       await p.goto(srv.url + '/');
-      await p.waitForSelector('.hero .nx');
-      assert.equal(await p.isVisible('#ac-cd'), false, `caché à ${width}`);
-      /* sans compte, le nom et les dates sont centrés en hauteur dans la carte (pas de vide dessous) */
-      const ecart = await p.evaluate(() => { const c = document.querySelector('.hero .nx').getBoundingClientRect(), n = document.querySelector('.hero .nx .nm').getBoundingClientRect();
-        return Math.abs((c.top + c.bottom) / 2 - (n.top + n.bottom) / 2); });
-      assert.ok(ecart < 4, `centré à ${width} (écart ${ecart})`);
-      assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth));
-      assert.deepEqual(erreurs, []);
-      await p.close();
-    }
-  } finally { await b.close(); srv.close?.(); }
-});
-
-test('navigateur : masqué, titre, bouton et carte descendent ; le bas de la carte ne bouge pas', async () => {
-  const b = await chromium.launch();
-  const mesure = async sans => {
-    const contenu = { ...ACCUEIL, prochain: { ...ACCUEIL.prochain, sans_rebours: sans } };
-    const srv = await serveur(async cle => cle === 'site:page:en:accueil' ? JSON.stringify(contenu) : null);
-    const r = {};
-    for (const width of [375, 708, 1280]) {
-      const p = await b.newPage({ viewport: { width, height: 800 } });
-      await p.goto(srv.url + '/');
-      await p.waitForSelector('.hero .nx');
-      r[width] = await p.evaluate(() => Object.fromEntries(['.hero h1', '.hero .nx'].map(s => { const x = document.querySelector(s).getBoundingClientRect(); return [s, [x.top, x.bottom]]; })));
+      await p.waitForSelector('.hero h1');
+      await p.waitForTimeout(300);
+      r[width] = await p.evaluate(() => ({ nx: !!document.querySelector('.hero .nx')?.offsetParent,
+        h1: document.querySelector('.hero h1').getBoundingClientRect().top,
+        btn: document.querySelector('.hero .btn').getBoundingClientRect().bottom,
+        deborde: document.documentElement.scrollWidth > document.documentElement.clientWidth }));
+      r[width].erreurs = erreurs;
       await p.close();
     }
     srv.close?.();
@@ -69,10 +51,13 @@ test('navigateur : masqué, titre, bouton et carte descendent ; le bas de la car
   };
   try {
     const avec = await mesure(false), sans = await mesure(true);
-    for (const w of [375, 708, 1280]) {
-      assert.ok(sans[w]['.hero h1'][0] - avec[w]['.hero h1'][0] >= 10, `titre plus bas à ${w}`);
-      assert.ok(sans[w]['.hero .nx'][0] > avec[w]['.hero .nx'][0], `carte plus basse à ${w}`);
-      assert.ok(Math.abs(sans[w]['.hero .nx'][1] - avec[w]['.hero .nx'][1]) < 2, `bas de carte fixe à ${w}`);
+    for (const w of [375, 1280]) {
+      assert.equal(avec[w].nx, true);
+      assert.equal(sans[w].nx, false, `carte cachée à ${w}`);
+      assert.ok(sans[w].h1 - avec[w].h1 >= 30, `titre bien plus bas à ${w}`);
+      assert.ok(sans[w].btn > avec[w].btn, `bouton plus bas à ${w}`);
+      assert.equal(sans[w].deborde, false);
+      assert.deepEqual(sans[w].erreurs, []);
     }
   } finally { await b.close(); }
 });

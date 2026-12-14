@@ -46,6 +46,9 @@
 .cart-panel__total-row--frais{margin-bottom:6px;font-size:14px;font-weight:500;color:var(--mut,#6B5B4E)}
 #makena-cart-total{font:700 24px/1 var(--num,inherit);letter-spacing:-.02em}
 .cart-panel__referral{margin-bottom:12px}
+.cart-panel__referral-label{display:block;margin:0 0 6px;font-size:14px;font-weight:600;color:var(--ink,#1a1410)}
+.cart-panel__referral-err{margin:6px 0 0;font-size:14px;line-height:1.4;color:#a3271b}
+.cart-panel__referral-input[aria-invalid=true]{border-color:#a3271b}
 .cart-panel__referral-notice{margin:0 0 8px;font-size:14px;line-height:1.45;color:var(--mut,#6B5B4E)}
 .cart-panel__referral-input{width:100%;min-height:48px;padding:10px 14px;border-radius:14px;border:1px solid var(--bord,rgba(0,0,0,.2));background:var(--champ,#fff);color:var(--ink,#1a1410);font:inherit;font-size:16px;text-transform:uppercase;letter-spacing:.05em}
 .cart-panel__referral-input::placeholder{color:var(--mut,#6B5B4E);text-transform:none;letter-spacing:0}
@@ -68,7 +71,7 @@ body.checkout-modal-open{overflow:hidden}
 @media (prefers-reduced-motion:reduce){.cart-panel,.cart-panel--open,.cart-overlay{transition:none}.cart-item__qty-btn:active,.cart-item__remove:active,.cart-panel__checkout-btn:active{transform:none}}
 .cart-item__detail{display:block;margin-top:2px;font-size:13px;line-height:1.35;color:var(--mut,#6B5B4E)}
 /* ---------- A2 : le panier s'ouvre comme le menu (la page recule en carte), ses couleurs gardées ---------- */
-html.mk{--mk-cw:min(calc(100vw - 44px),420px)}
+html.mk{--mk-cw:min(70vw,420px)}/* panneau du panier : 70 % de l'écran au plus */
 html.mk.mk-menu-fix.mk-cart-on{background:var(--sand2,#eadfcf)}
 html.mk-menu-fix.mk-cart-on .mk-page{transform:perspective(1600px) translateX(calc(-1 * var(--mk-cw) + 4vw)) scale(.8) rotateY(10deg);border-radius:26px;box-shadow:0 40px 90px -30px rgba(26,20,16,.45);cursor:pointer}
 html.mk-menu-fix .cart-panel{z-index:1;width:var(--mk-cw);transform:none;border-left:0;box-shadow:none;background:var(--sand,#f4ede2);transition:visibility 0s .6s}
@@ -153,6 +156,22 @@ html.mk-menu-fix.mk-cart-on .cart-panel,html.mk-menu-fix.mk-cart-on .cart-panel_
 /* nom de l'event : une seule ligne, points de suspension (nom complet au survol) */
 .cart-item__name{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;-webkit-line-clamp:none;line-clamp:none;min-width:0}
 .cart-item__info{min-width:0}
+/* panneau à 70 % de l'écran : 1re ligne nom (+ prix unitaire) et retirer ; 2e ligne total puis − + (cibles 44 px) */
+.cart-item{grid-template-columns:36px minmax(0,1fr) 44px 44px}
+.cart-item{padding:7px 0 3px;grid-template-rows:auto 44px}
+.cart-item__qty{font-size:28px;margin-right:6px}
+.cart-item__info{grid-column:2/4;grid-row:1}
+.cart-item__price{margin-top:1px}
+.cart-item__remove{grid-column:4;grid-row:1;align-self:start;margin:-8px 0 -10px}/* cible 44 px gardée, sans grandir la ligne */
+.cart-item__qty-btn[data-action=dec]{grid-column:3;grid-row:2}.cart-item__qty-btn[data-action=inc]{grid-column:4;grid-row:2}
+.cart-item__total{grid-column:2;grid-row:2;justify-self:start;align-self:center;min-width:0;padding:0 6px 0 10px;font-size:17px}
+.cart-item--absent .cart-item__info{grid-column:1/4}
+/* taille des lignes comme le panier du menu : nom 15 px, prix unitaire 12 px, montant 15 px */
+.cart-item__name{font-size:15px}
+.cart-item__price{font-size:12px}
+.cart-item__total{font:600 15px/1.2 var(--body,system-ui);font-variant-numeric:tabular-nums}
+.cart-item__qty{font-size:22px}
+.cart-item{grid-template-columns:30px minmax(0,1fr) 44px 44px}
 
 /* offre de pass du panier : mêmes règles et même bandeau que la barre du programme (orange clair, cyan sombre) */
 .cart-of{display:flex;align-items:center;gap:10px;margin-top:10px;padding:8px 8px 8px 14px;border-radius:16px;background:var(--org,#ff8a1f);color:#1a1410}

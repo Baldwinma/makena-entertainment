@@ -38,6 +38,22 @@
   "libelle": "Next",
   "photo": "images/accueil/boat.webp"
  },
+ "soirees_titre": "Portimão · June 2027",
+ "soirees": [
+  {"slug":"portimao-2027-welcome-party","nom":"Welcome Party","date":"2027-06-05","debut":"22:00","ville":"Portimão","photo":"images/festival/portimao-2027/welcome-party.webp","statut":"annonce","prix_des":"€15"},
+  {"slug":"portimao-2027-brunch-day-party-june-6","nom":"Brunch & Day Party","date":"2027-06-06","debut":"12:00","ville":"Portimão","photo":"images/festival/portimao-2027/brunch-day-party-june-6.webp","statut":"annonce","prix_des":"€15"},
+  {"slug":"portimao-2027-sunday-funday","nom":"Sunday Funday","date":"2027-06-06","debut":"22:00","ville":"Portimão","photo":"images/festival/portimao-2027/sunday-funday.webp","statut":"annonce","prix_des":"€15"},
+  {"slug":"portimao-2027-festival-kick-off","nom":"Official Festival Kick-Off","date":"2027-06-07","debut":"22:00","ville":"Portimão","photo":"images/festival/portimao-2027/festival-kick-off.webp","statut":"annonce","prix_des":"€15"},
+  {"slug":"portimao-2027-all-white-day","nom":"All White Day Party","date":"2027-06-08","debut":"12:00","ville":"Portimão","photo":"images/festival/portimao-2027/all-white-day.webp","statut":"annonce","prix_des":"€15"},
+  {"slug":"portimao-2027-all-white-night","nom":"All White Night","date":"2027-06-08","debut":"22:00","ville":"Portimão","photo":"images/festival/portimao-2027/all-white-night.webp","statut":"annonce","prix_des":"€15"},
+  {"slug":"portimao-2027-amapiano-vs-afrobeat","nom":"Amapiano vs Afrobeat Night","date":"2027-06-09","debut":"22:00","ville":"Portimão","photo":"images/festival/portimao-2027/amapiano-vs-afrobeat.webp","statut":"annonce","prix_des":"€15"},
+  {"slug":"portimao-2027-soca-dancehall-kompa-reggaeton","nom":"Soca · Dancehall · Kompa · Reggaeton","date":"2027-06-10","debut":"22:00","ville":"Portimão","photo":"images/festival/portimao-2027/soca-dancehall-kompa-reggaeton.webp","statut":"annonce","prix_des":"€15"},
+  {"slug":"portimao-2027-red-flag-party","nom":"Red Flag Party","date":"2027-06-11","debut":"22:00","ville":"Portimão","photo":"images/festival/portimao-2027/red-flag-party.webp","statut":"annonce","prix_des":"€15"},
+  {"slug":"portimao-2027-rnb-day-party","nom":"RnB Day Party","date":"2027-06-12","debut":"12:00","ville":"Portimão","photo":"images/festival/portimao-2027/rnb-day-party.webp","statut":"annonce","prix_des":"€15"},
+  {"slug":"portimao-2027-throwback-2000-hits","nom":"Throwback 2000 Hits","date":"2027-06-12","debut":"22:00","ville":"Portimão","photo":"images/festival/portimao-2027/throwback-2000-hits.webp","statut":"annonce","prix_des":"€15"},
+  {"slug":"portimao-2027-brunch-day-party-june-13","nom":"Brunch & Day Party","date":"2027-06-13","debut":"12:00","ville":"Portimão","photo":"images/festival/portimao-2027/brunch-day-party-june-13.webp","statut":"annonce","prix_des":"€15"},
+  {"slug":"portimao-2027-closing-night","nom":"Makena Closing Night","date":"2027-06-13","debut":"22:00","ville":"Portimão","photo":"images/festival/portimao-2027/closing-night.webp","statut":"annonce","prix_des":"€15"}
+ ],
  "evenements_titre": {
   "debut": "Coming",
   "accent": "up."

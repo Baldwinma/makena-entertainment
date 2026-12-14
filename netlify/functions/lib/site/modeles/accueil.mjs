@@ -198,6 +198,17 @@ function histoire(d, prochain) {
 </div>${SEP.abx}</section>`;
 }
 
+function grille(d) {
+  if (!d.soirees || !d.soirees.length) return '';
+  const JOURS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+  const MOIS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  const dateFmt = iso => { const [y, m, j] = iso.split('-').map(Number); const wd = new Date(Date.UTC(y, m - 1, j)).getUTCDay(); return `${JOURS[wd]}, ${MOIS[m - 1]} ${j}`; };
+  const badge = s => s === 'en_vente' ? `<span class="evc-badge evc-badge--sale">On sale</span>` : `<span class="evc-badge evc-badge--soon">Coming soon</span>`;
+  const price = (s, p) => s === 'en_vente' && p ? `<span class="evc-price evc-price--on">From ${e(p)}</span>` : `<span class="evc-price evc-price--soon">Coming soon</span>`;
+  const cards = d.soirees.map(s => `<a class="evc" href="/events/${e(s.slug)}"><div class="evc-img"><img src="${e(s.photo)}" alt="${e(s.nom)}" loading="lazy" decoding="async">${badge(s.statut)}</div><div class="evc-body"><div class="evc-name">${e(s.nom)}</div><div class="evc-date">${dateFmt(s.date)} · ${e(s.debut)}</div><div class="evc-loc">${e(s.ville || 'Portimão')}, Portugal</div>${price(s.statut, s.prix_des)}</div></a>`).join('');
+  return `<section class="evg" id="events"><div class="wrap"><div class="evg-hd"><h2 class="d h2">${e(d.soirees_titre || 'Upcoming events')}</h2><a class="evg-voir" href="/afronation">See full programme →</a></div><div class="evg-grid">${cards}</div></div></section>`;
+}
+
 const faq = d => `<section class="faq" id="faq"><div class="wrap"><h2 class="d h2 rv">${e(d.faq.titre)}</h2>
  ${discussion(d.faq.questions, d.faq.accueil, 'rv')}</div>${SEP.faq}</section>`;
 
@@ -233,7 +244,7 @@ export function rendre(d, ctx) {
       : `<link rel="preload" as="image" href="${e(h)}" fetchpriority="high">`)
       + `\n<link rel="stylesheet" href="/assets/accueil/accueil.css">\n<style>${fondu}${hm ? `@media (min-width:768px){.ac{--p-hero:url(${e(h)})}}@media (max-width:767.98px){.ac{--p-hero:url(${e(hm)})}}` : `.ac{--p-hero:url(${e(h)})}`}</style>\n<script src="/assets/accueil/accueil.js" defer></script>`,
     classe: 'ac', sans_liste: true,
-    corps: [hero(d, prochain), evenements(d), bande(d), faq(d), liste(d)].filter(Boolean).join('\n'),
+    corps: [hero(d, prochain), grille(d), bande(d), faq(d), liste(d)].filter(Boolean).join('\n'),
     barre: `<div class="mk-sb" data-mk-manual><span class="mk-sb-l">${d.barre.etiquette ? `<span class="mk-mono">${e(d.barre.etiquette)}</span>` : ''}<b>${e(d.barre.titre)}</b></span><a class="mk-btn mk-btn--org" href="${href(d.barre.bouton.href)}" data-mk-ev="sticky_bar">${e(d.barre.bouton.texte)}</a></div>`,
   };
 }

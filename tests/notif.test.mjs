@@ -48,6 +48,8 @@ test('navigateur : Get notified ouvre la feuille Join the list sans quitter la p
       assert.match(await feuille.locator('h2').innerText(), /join the list/i);
       assert.equal(await feuille.locator('form[data-formulaire="inscription"]').count(), 1);
       assert.equal(await feuille.locator('.fo-mc').count(), 0, 'pas de carte membre');
+      /* la feuille est le cadre : la carte du formulaire n'y dessine ni contour ni fond (thème Halo compris) */
+      assert.deepEqual(await feuille.locator('.fo-carte').evaluate(c => { const s = getComputedStyle(c); return [s.boxShadow, s.backgroundImage]; }), ['none', 'none']);
       /* le formulaire est vivant : un e-mail faux montre l'erreur au départ du champ */
       await feuille.locator('[name="email"]').fill('abc');
       await feuille.locator('[name="phone"]').focus();

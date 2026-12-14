@@ -1,5 +1,6 @@
 // Trouve la page d'un chemin et son contenu : brouillon (aperçu) → publié (app_settings) → défaut du dépôt.
 import { INDEX, DEFAUTS } from './defauts.gen.mjs';
+import { accueilAuto } from './accueil-auto.mjs';
 import { MODELES } from './modeles/index.mjs';
 import { completer, sansMasques } from './champs.mjs';
 import { periodeCourte } from './format.mjs';
@@ -32,7 +33,7 @@ export async function lireIndex(lireReglage) {
 }
 
 /** { page, contenu } ou null. `id` permet de charger une page sans passer par son chemin (404, admin). */
-export async function chargerPage({ chemin, id, langue = 'en', apercu = false, lireReglage }) {
+export async function chargerPage({ chemin, id, langue = 'en', apercu = false, lireReglage, sansLiens = false }) {
   const index = await lireIndex(lireReglage);
   const c = chemin && normaliser(chemin);
   const page = index.find(p => (id ? p.id === id : p.chemin === c) && (p.statut === 'publie' || (apercu && p.statut !== 'archive')));
@@ -47,10 +48,26 @@ export async function chargerPage({ chemin, id, langue = 'en', apercu = false, l
   contenu = contenu || DEFAUTS[page.id];
   if (!contenu || typeof contenu !== 'object') return null;
   const complet = sansMasques(MODELES[page.modele].schema, completer(MODELES[page.modele].schema, contenu)); /* masqué dans l'admin : absent du site */
-  if (page.modele === 'accueil') return { page, contenu: await chiffresAuto(await datesLiees(complet, index, lireReglage), index, lireReglage) };
+  if (sansLiens) return { page, contenu: complet };
+  if (page.modele === 'accueil') {
+    const auto = accueilAuto(complet, await pagesLiees(lireReglage, ['festival'], { index })); /* Coming up : une carte par destination publiée */
+    return { page, contenu: await chiffresAuto(await datesLiees(auto, index, lireReglage), index, lireReglage) };
+  }
   if (page.modele === 'guide') return { page, contenu: await festivalLie(complet, lireReglage) };
   return { page, contenu: complet };
 }
+
+/** Pages publiées des modèles donnés : identifiant → contenu complété, avec _id, _chemin et _modele.
+ *  Sert aux pages qui reprennent une autre page (une seule saisie) ; une page illisible est ignorée. */
+export async function pagesLiees(lireReglage, modeles, { index } = {}) {
+  const ix = index || await lireIndex(lireReglage);
+  const pages = ix.filter(p => modeles.includes(p.modele) && p.statut === 'publie');
+  const lus = await Promise.all(pages.map(p => chargerPage({ id: p.id, lireReglage, sansLiens: true }).catch(() => null)));
+  return Object.fromEntries(lus.filter(Boolean).map(({ page, contenu }) => [page.id, { ...contenu, _id: page.id, _chemin: page.chemin, _modele: page.modele }]));
+}
+
+/** Page citée par un champ « ref » de page, ou null. */
+export const lier = (pages, id) => (typeof id === 'string' && id && pages && Object.hasOwn(pages, id) ? pages[id] : null);
 
 /** Guide « Plan your week » avec un type de soirées : il reprend les soirées de la destination de son compte à rebours
  *  (une seule saisie des soirées et des billets). Page illisible ou autre modèle : le guide reste sans soirées. */

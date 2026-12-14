@@ -27,9 +27,8 @@
   }
  },
  "prochain": {
-  "evenement": "portimao",
-  "libelle": "Next",
-  "photo": "images/accueil/boat.webp"
+  "destination": "portimao",
+  "libelle": "Next"
  },
  "soirees_titre": "Portimão · June 2027",
  "soirees": [
@@ -67,42 +66,6 @@
    }
   },
   {
-   "id": "portimao",
-   "ville": "Portimão",
-   "debut": "2027-06-05",
-   "fin": "2027-06-13",
-   "sous_titre": "Afronation week",
-   "photo": "images/accueil/boat.webp",
-   "couleur": "orange",
-   "vedette": true,
-   "bouton": {
-    "texte": "See the events →",
-    "href": "/afronation"
-   },
-   "seo": {
-    "nom": "Afronation Portugal with Makena",
-    "description": "Makena pool, boat and night events around Afronation Portugal.",
-    "lieu": "Portimão",
-    "ville": "Portimão",
-    "region": "Faro",
-    "pays": "PT"
-   }
-  },
-  {
-   "id": "paris",
-   "ville": "Paris",
-   "debut": "2027-06-18",
-   "fin": "2027-06-22",
-   "sous_titre": "Fête de la Musique",
-   "photo": "images/accueil/roof.webp",
-   "couleur": "orange",
-   "vedette": true,
-   "bouton": {
-    "texte": "See the week →",
-    "href": "/fete-de-la-musique"
-   }
-  },
-  {
    "id": "albania",
    "ville": "Albania",
    "debut": "2027-07-29",
@@ -128,21 +91,6 @@
    "bouton": {
     "texte": "Get notified →",
     "href": "/sign-up"
-   }
-  },
-  {
-   "id": "dc",
-   "ville": "Washington D.C.",
-   "court": "D.C.",
-   "debut": "2027-09-02",
-   "fin": "2027-09-06",
-   "sous_titre": "AfroPlusFest DC",
-   "photo": "images/accueil/white.webp",
-   "couleur": "turquoise",
-   "vedette": true,
-   "bouton": {
-    "texte": "See the week →",
-    "href": "/afro-plus-dc"
    }
   }
  ],

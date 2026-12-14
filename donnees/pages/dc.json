@@ -229,5 +229,11 @@
  "faq_lien": null,
  "guides": [],
  "seo_titre": "AfroPlusFest DC 2027 | Afrobeats Parties in Washington D.C.",
- "seo_description": "AfroPlusFest DC returns September 2–6, 2027: day parties, night parties and an all white boat party in Washington D.C. Get notified first."
+ "seo_description": "AfroPlusFest DC returns September 2–6, 2027: day parties, night parties and an all white boat party in Washington D.C. Get notified first.",
+ "carte": {
+  "ville_courte": "D.C.",
+  "couleur": "turquoise",
+  "vedette": true,
+  "bouton": "See the week →"
+ }
 }

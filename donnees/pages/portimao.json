@@ -596,5 +596,11 @@
    "dates": "Sep 2–6",
    "lien": "/afro-plus-dc"
   }
- ]
+ ],
+ "carte": {
+  "ville_courte": "",
+  "couleur": "orange",
+  "vedette": true,
+  "bouton": "See the events →"
+ }
 }

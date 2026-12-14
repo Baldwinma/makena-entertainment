@@ -131,5 +131,11 @@
  "faq_lien": null,
  "guides": [],
  "seo_titre": "Fête de la Musique Paris 2027 | Afrobeats Parties by Makena",
- "seo_description": "Makena returns to Paris June 18–22, 2027 for Fête de la Musique: Afrobeats vs Amapiano nights and a boat party on the Seine. Get notified first."
+ "seo_description": "Makena returns to Paris June 18–22, 2027 for Fête de la Musique: Afrobeats vs Amapiano nights and a boat party on the Seine. Get notified first.",
+ "carte": {
+  "ville_courte": "",
+  "couleur": "orange",
+  "vedette": true,
+  "bouton": "See the week →"
+ }
 }

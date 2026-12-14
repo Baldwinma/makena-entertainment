@@ -142,7 +142,9 @@ html.mk[data-theme=dark] .fs-dr{--q:var(--teal)}html.mk[data-theme=dark] .fs-cb{
  .fs-hg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:44px;align-items:end;padding-inline:var(--pad);max-width:var(--mk-max);margin-inline:auto}
  .fs-ph{margin:0}
  .fs-ht.mk-wrap{padding-inline:0;margin:0}
- .fs-vue{grid-template-columns:1fr 1fr;column-gap:24px;align-items:start}
+ /* PC : chaque jour sur toute la largeur, ses soirées côte à côte (un jour choisi ne laisse plus de vide à droite) */
+ .fs-jour{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:14px 20px;align-items:start}
+ .fs-jour>h3{grid-column:1/-1}
  .fs-strip{gap:14px}.fs-gp{flex-basis:calc((100% - 3 * 14px) / 3.4)}
  .fs-gds{grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
 }
@@ -162,7 +164,7 @@ html.mk[data-theme=dark] .fs-dr{--q:var(--teal)}html.mk[data-theme=dark] .fs-cb{
  .fs-acc details{border:0;border-radius:22px;background:var(--paper);box-shadow:inset 0 0 0 1px var(--line);padding:4px 20px}
  .fs-plus{grid-column:2;justify-self:start}
 }
-@media(min-width:1500px){.fs-vue{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
 
 /* Zone tactile 44 px sans décaler la mise en page */
 :root.mk .fs-eb h4{font:700 17px/1.2 var(--body);letter-spacing:0} /* le grand nom est déjà sur l'image : ici la police du texte, sur une ligne même réduite */

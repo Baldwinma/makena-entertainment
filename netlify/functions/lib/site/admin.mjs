@@ -214,10 +214,39 @@ async function mettreEnLigne(base, qui, id) {
   throw new Error('index modifié pendant la publication');
 }
 
+const idBillet = x => (x && typeof x.billet_id === 'string' && x.billet_id ? x.billet_id : '');
+/** Billets vendus par une page destination : soirées du programme (et leurs autres billets), packages. */
+function billetsDeDestination(c) {
+  const evs = Array.isArray(c?.evenements) ? c.evenements : [];
+  return [idBillet(c), ...evs.flatMap(ev => [idBillet(ev), ...(Array.isArray(ev?.autres_billets) ? ev.autres_billets.map(idBillet) : [])]),
+    ...(Array.isArray(c?.packages?.liste) ? c.packages.liste.map(idBillet) : [])].filter(Boolean);
+}
+
+/** Rangement des billets pour l'écran Billets : billet → destination (page festival qui le vend, ou parent de la page soirée). */
+async function rangementBillets(base) {
+  const [index, publiees] = await Promise.all([lireIndex(async k => (await base.lire(k))?.value ?? null), base.lister('site:page:en:')]);
+  const enLigne = new Set(publiees.map(l => l.key.slice('site:page:en:'.length)));
+  const lire = async p => (enLigne.has(p.id) ? valeur(await base.lire(cle.page('en', p.id))) : null) || DEFAUTS[p.id] || {};
+  const festivals = index.filter(p => p.modele === 'festival' && p.statut !== 'archive');
+  const evenements = index.filter(p => p.modele === 'evenement');
+  const [contenus, evs] = await Promise.all([Promise.all(festivals.map(lire)), Promise.all(evenements.map(lire))]);
+  /* page soirée : sa destination est la page festival vers laquelle pointe son lien « festival » */
+  const parChemin = new Map(festivals.flatMap(p => [p.chemin, ...(p.anciens || [])].filter(Boolean).map(c => [normaliser(c), p.id])));
+  const rangement = {};
+  festivals.forEach((p, i) => { for (const b of billetsDeDestination(contenus[i])) rangement[b] ??= p.id; });
+  evenements.forEach((p, i) => {
+    const b = idBillet(evs[i]);
+    const lien = evs[i]?.festival?.lien;
+    const dest = typeof lien === 'string' && lien ? parChemin.get(normaliser(lien.replace(SITE, ''))) : null;
+    if (b && dest) rangement[b] ??= dest;
+  });
+  return { rangement, destinations: festivals.map(p => ({ id: p.id, titre: p.titre || p.id })) };
+}
+
 async function lireBillets(base) {
-  const l = await base.lire(CLE_BILLETS);
+  const [l, r] = await Promise.all([base.lire(CLE_BILLETS), rangementBillets(base).catch(() => ({ rangement: {}, destinations: [] }))]);
   const v = valeur(l);
-  return json(200, { schema: SCHEMA_BILLETS, contenu: completer(SCHEMA_BILLETS, { billets: Array.isArray(v) ? v : [] }), version: l?.updated_at ?? null });
+  return json(200, { schema: SCHEMA_BILLETS, contenu: completer(SCHEMA_BILLETS, { billets: Array.isArray(v) ? v : [] }), version: l?.updated_at ?? null, ...r });
 }
 
 /** Donne un code stable (tier_N) aux paliers qui n'en ont pas ; N n'est jamais réutilisé pour un même billet. */

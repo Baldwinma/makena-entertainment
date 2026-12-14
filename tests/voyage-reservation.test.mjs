@@ -2,10 +2,13 @@
 // « Reserve » mène à la page de réservation avec les choix déjà faits, fenêtre des voyageurs ouverte.
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
-import { serveur, chromium, horsLigne, rendu } from './aide.mjs';
+import { serveur, chromium, horsLigne, rendu as rendre, voyagesEnVente } from './aide.mjs';
+/* Afriskii peut rester en liste d'intérêt dans le dépôt : la réservation n'existe qu'en vente, ces tests le servent en vente. */
+const lire = voyagesEnVente('afriskii');
+const rendu = chemin => rendre(chemin, lire);
 
 let srv, nav;
-before(async () => { srv = await serveur(); nav = await chromium.launch(); });
+before(async () => { srv = await serveur(lire); nav = await chromium.launch(); });
 after(async () => { await nav.close(); srv.close(); });
 const texte = (p, s) => p.textContent(s).then(t => t.replace(/\s+/g, ' ').trim());
 

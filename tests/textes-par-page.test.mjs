@@ -1,7 +1,7 @@
 // Chaque page n'envoie que les textes des scripts qu'elle charge (plus commun et panier, chargé à la demande partout).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { rendu } from './aide.mjs';
+import { rendu, voyagesEnVente } from './aide.mjs';
 process.env.MK_SOIREES_OUVERTES = '1'; /* page d'une soirée archivée : rendue pour vérifier ses textes */
 
 const groupes = html => new Set(Object.keys(JSON.parse(html.match(/<script type="application\/json" id="mk-textes">([\s\S]*?)<\/script>/)[1])).map(k => k.split('.')[0]));
@@ -14,7 +14,7 @@ test('chaque script chargé trouve ses textes', async () => {
   const attendu = { '/afronation': ['passes', 'commun', 'panier'], '/afriskii': ['reservation', 'voyage', 'formulaires'], '/': ['accueil', 'commun'],
     '/events/portimao-2027-all-white-night': ['evenement'] };
   for (const [chemin, gs] of Object.entries(attendu)) {
-    const g = groupes(await rendu(chemin));
+    const g = groupes(await rendu(chemin, voyagesEnVente('afriskii'))); /* Afriskii en vente : sa page charge le script de réservation */
     for (const x of gs) assert.ok(g.has(x), `${chemin} : ${x}`);
   }
   assert.ok(!groupes(await rendu('/afronation')).has('reservation'), 'pas de textes de réservation sur la page festival');

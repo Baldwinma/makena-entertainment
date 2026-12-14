@@ -16,6 +16,7 @@ etendre({
   ar_ajout_soiree: ['Ajouter une soirée', 'Add a party'], ar_ajout_voyage: ['Ajouter un voyage', 'Add a trip'], ar_ajout_destination: ['Ajouter une destination', 'Add a destination'],
   ar_voir: ['Voir en ligne', 'View live'], ar_voir_aria: ['Voir {x} sur le site (nouvel onglet)', 'View {x} on the site (new tab)'],
   ar_sans_destination: ['Soirées sans destination', 'Parties without a destination'], ar_passee: ['Passée', 'Past'],
+  ar_passes_ev: ['Événements passés', 'Past events'], ar_passes_vo: ['Voyages passés', 'Past trips'],
   ar_aide_clavier: ['Flèches haut et bas pour parcourir, droite et gauche pour ouvrir ou fermer, Entrée pour modifier.', 'Up and down arrows to browse, right and left to open or close, Enter to edit.'],
 });
 
@@ -58,6 +59,17 @@ function ranger(pages) {
   g.destinations.sort(parDate);
   g.autres.sort((a, b) => a.page.modele.localeCompare(b.page.modele) || a.page.titre.localeCompare(b.page.titre));
   if (orphelines.length) g.destinations.push({ page: { id: 'sans-destination', titre: t('ar_sans_destination'), modele: 'groupe', virtuel: true }, enfants: orphelines.sort(parDate) });
+  /* ce qui est passé va dans un sous-dossier replié, en dernier ; rien à ranger sous un parent déjà passé */
+  const auj = new Date().toISOString().slice(0, 10);
+  const passe = n => !n.page.virtuel && (n.page.fin || n.page.date) && (n.page.fin || n.page.date) < auj;
+  const plier = (liste, id, cle) => {
+    const vieux = liste.filter(passe);
+    if (!vieux.length) return liste;
+    return [...liste.filter(n => !passe(n)), { page: { id: 'passes-' + id, titre: t(cle), modele: 'groupe', virtuel: true }, enfants: vieux }];
+  };
+  for (const n of parId.values()) if (!passe(n) && n.enfants.length) n.enfants = plier(n.enfants, n.page.id, n.page.modele === 'voyages' ? 'ar_passes_vo' : 'ar_passes_ev');
+  g.destinations = plier(g.destinations, 'destinations', 'ar_passes_ev');
+  g.voyages = plier(g.voyages, 'voyages', 'ar_passes_vo');
   return g;
 }
 

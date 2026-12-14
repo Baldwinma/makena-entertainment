@@ -61,13 +61,13 @@ test('375px : l\'onglet courant du menu admin est visible (pas caché hors écra
 });
 
 test('listes de choix : libellés lisibles en FR et en EN (plus de codes internes)', async () => {
-  for (const [langue, attendu] of [['fr', ['Annoncé', 'En vente', 'Passé']], ['en', ['Announced', 'On sale', 'Past']]]) {
+  for (const [langue, attendu] of [['fr', ['Annoncé · billets affichés', 'Annoncé · billets cachés', 'En vente', 'Passé']], ['en', ['Announced · tickets shown', 'Announced · tickets hidden', 'On sale', 'Past']]]) {
     const p = await ouvrirAdmin(b, srv, { langue });
     await p.goto(srv.url + '/admin#/page/dc-welcome-party');
     await p.waitForSelector('select[data-chemin="statut"]');
     const r = await p.$$eval('select[data-chemin="statut"] option', l => l.map(o => [o.value, o.textContent]));
     assert.deepEqual(r.map(x => x[1]), attendu, langue);
-    assert.deepEqual(r.map(x => x[0]), ['annonce', 'en_vente', 'passe'], 'valeurs inchangées');
+    assert.deepEqual(r.map(x => x[0]), ['annonce', 'annonce_cache', 'en_vente', 'passe'], 'valeurs');
     const types = await p.$$eval('select[data-chemin="type"] option', l => l.map(o => o.textContent));
     assert.deepEqual(types, langue === 'fr' ? ['Jour', 'Nuit', 'Bateau'] : ['Day', 'Night', 'Boat']);
   }

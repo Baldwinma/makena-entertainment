@@ -458,3 +458,32 @@ html.mk[data-theme=dark] .fs-pop{background:var(--teal);color:#14100d}
 .fs-rl li.done::before,.ev .ev-rl li.done::before{content:"";display:block;height:14px}
 .fs-rl li.done small,.ev .ev-rl li.done small,.pk-ph li.done::after{position:absolute;left:-25%;right:-25%;top:50%;z-index:1;transform:translateY(-50%) rotate(-14deg);background:#D7263D;color:#fff;font:700 12px/1.2 var(--mono,monospace);letter-spacing:.1em;text-transform:uppercase;text-align:center;padding:3px 0;white-space:nowrap;box-shadow:0 2px 6px rgba(0,0,0,.18)}
 .pk-ph li.done::after{content:attr(data-so)}
+/* Pass en annonce : carte VIP sombre « Get notified » (cloche qui sonne) */
+.pk-nt{position:relative;overflow:hidden;border-radius:18px;padding:16px;background:linear-gradient(135deg,#1A1410,#3A2618);color:#F6EFE6;box-shadow:inset 0 0 0 1px rgba(255,183,116,.22)}
+.pk-nt::after{content:"";position:absolute;right:-40px;top:-60px;width:160px;height:160px;border-radius:50%;background:radial-gradient(closest-side,rgba(255,138,61,.28),transparent);pointer-events:none}
+.pk-nt-k{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#FFB774}
+.pk-nt-t{margin:4px 0 14px;font-size:15px;font-weight:600;line-height:1.35}
+.pk-nt-b{position:relative;z-index:1;display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:50px;border-radius:999px;background:#FFF8EF;color:#1A1410;font:600 15px var(--dsp);text-decoration:none;transition:transform .12s ease-out}
+.pk-nt-b:active{transform:scale(.97)}
+.pk-nt-b:focus-visible{outline:2px solid #FFB774;outline-offset:3px}
+.pk-nt-b[aria-busy=true]{opacity:.7}
+.pk-nt-i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transform-origin:50% 12%;animation:pk-sonne 3.2s ease-in-out infinite}
+@keyframes pk-sonne{0%,78%,100%{transform:rotate(0)}82%{transform:rotate(14deg)}86%{transform:rotate(-12deg)}90%{transform:rotate(8deg)}94%{transform:rotate(-4deg)}}
+.pk-or .pk-nt{box-shadow:inset 0 0 0 1px rgba(233,196,106,.45)}.pk-or .pk-nt-k{color:#E9C46A}
+html.mk[data-theme=dark] .pk-nt{background:linear-gradient(135deg,#221A15,#3A2618);box-shadow:inset 0 0 0 1px rgba(51,195,214,.35)}
+html.mk[data-theme=dark] .pk-nt-k{color:#33C3D6}
+/* feuille Join the list : monte du bas, poignée à glisser */
+html.nt-bloque{overflow:hidden}
+.nt-sh{margin:auto auto 0;width:100%;max-width:560px;max-height:92dvh;padding:0;border:0;background:transparent;color:var(--ink);overflow:visible}
+.nt-sh::backdrop{background:rgba(26,20,16,.6)}
+.nt-in{display:flex;flex-direction:column;max-height:92dvh;border-radius:28px 28px 0 0;background:var(--paper);box-shadow:inset 0 1px 0 rgba(255,255,255,.06);transition:transform .25s ease-out}
+.nt-hd{position:relative;display:flex;justify-content:flex-end;padding:8px 10px 0;touch-action:none;cursor:grab}
+.nt-grip{position:absolute;left:50%;top:10px;width:40px;height:4px;margin-left:-20px;border-radius:2px;background:var(--line)}
+.nt-x{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;color:var(--mut)}
+.nt-x svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+.nt-bd{overflow-y:auto;overscroll-behavior:contain;padding:0 20px max(20px,env(safe-area-inset-bottom))}
+.nt-sh .nt-bd .fo-carte{margin:0;padding:0;border:0;box-shadow:none;background:none;max-width:none}
+html.mk[data-theme=dark] .nt-in{border-top:1px solid rgba(243,235,221,.14)}
+@media(min-width:900px){.nt-sh{margin:auto}.nt-in{border-radius:24px;max-height:86vh}}
+@media(prefers-reduced-motion:reduce){.pk-nt-i{animation:none}.nt-in{transition:none}}
+@media(hover:hover) and (pointer:fine){.pk-nt-b:hover{background:#fff}}

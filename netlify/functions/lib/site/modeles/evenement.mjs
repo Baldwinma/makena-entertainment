@@ -16,8 +16,8 @@ export const schema = [
   T('slug', 'Code statistiques', 'Analytics code', { requis: true, max: 60 }),
   T('nom', 'Nom de la soirée', 'Party name', { requis: true, max: 80 }),
   TL('accroche', 'Accroche', 'Intro line', { requis: true, max: 300 }),
-  { cle: 'statut', type: 'choix', libelle: L('Statut', 'Status'), requis: true, valeurs: ['annonce', 'en_vente', 'passe'],
-    aide: L('annonce : bouton « Get notified » ; en vente : bouton billets ; passé : renvoi vers la prochaine édition.', 'announced: “Get notified” button; on sale: tickets button; past: points to the next edition.') },
+  { cle: 'statut', type: 'choix', libelle: L('Statut', 'Status'), requis: true, valeurs: ['annonce', 'annonce_cache', 'en_vente', 'passe'],
+    aide: L('annonce : billets affichés sans achat et bouton « Get notified » ; annonce billets cachés : aucun billet ; en vente : bouton billets ; passé : renvoi vers la prochaine édition.', 'announced: tickets shown without checkout and “Get notified” button; announced, tickets hidden: no tickets; on sale: tickets button; past: points to the next edition.') },
   { cle: 'type', type: 'choix', libelle: L('Type', 'Kind'), requis: true, valeurs: ['jour', 'nuit', 'bateau'] },
   { cle: 'date', type: 'date', libelle: L('Date', 'Date'), requis: true },
   { cle: 'debut', type: 'heure', libelle: L('Début', 'Start'), requis: true },
@@ -73,6 +73,7 @@ const court = n => String(n || '').replace(/ Release$/, '');
 
 /** Choix des billets (maquette validée) : releases centrées avant la description, % vendu dès 80 %, compteur, total, paiement. */
 function billets(d) {
+  if (apercuBillets(d)) return billetsApercu(d);
   if (!enLigne(d)) return '';
   const b = catalogue.getTicketDefinition(d.billet_id), cur = b.currency || 'eur';
   const tiers = Array.isArray(b.tiers) ? b.tiers : [];
@@ -88,6 +89,23 @@ function billets(d) {
   <div class="ev-tb"><div class="ev-lv" hidden><span class="ev-bar"><u></u></span><span class="ev-lt"></span></div><span class="ev-stp"><button class="ev-mi" type="button" aria-label="${e(tt('evenement.moins', { name: nom }))}" disabled>−</button><output aria-live="polite">0</output><button class="ev-pl" type="button" aria-label="${e(tt('evenement.plus', { name: nom }))}">+</button></span></div>
  </div>
  <div class="ev-tot"><div><span class="mk-mono">${th('evenement.total')}</span><b>${e(montant(0, cur))}</b><small>${th('evenement.vide')}</small></div><span class="ev-act"><button class="mk-btn mk-btn--line ev-ajout" type="button" disabled>${th('evenement.ajouter')}</button><button class="mk-btn mk-btn--org ev-co" type="button" data-mk-ev="event_checkout" data-s="${e(d.slug)}" disabled>${th('evenement.payer')}</button></span></div>
+</div></section>`;
+}
+
+/** Annonce, billets affichés : le billet, ses releases et ses prix, sans compteur ni paiement. */
+const apercuBillets = d => d.statut === 'annonce' && !d.billets && !!d.billet_id && !!catalogue.getTicketDefinition(d.billet_id);
+function billetsApercu(d) {
+  const b = catalogue.getTicketDefinition(d.billet_id), cur = b.currency || 'eur';
+  const tiers = Array.isArray(b.tiers) ? b.tiers : [];
+  const i0 = Math.max(0, tiers.findIndex(t => t.amount === b.amount));
+  const rl = tiers.length > 1 ? `<ol class="ev-rl" aria-label="${e(tt('evenement.releases'))}">${tiers.map((t, k) => `<li${k === i0 ? ' class="now"' : ''}${k > 3 ? ' hidden' : ''}><small>${th(k === i0 ? 'evenement.r_ouv' : k === tiers.length - 1 ? 'evenement.r_der' : 'evenement.r_suite')}</small><span>${e(court(t.name))}</span><b>${e(montant(t.amount, cur))}</b></li>`).join('')}</ol>` : '';
+  return `<section class="ev-tk ev-tk--ap" id="tickets"><div class="mk-wrap">
+ <h2 class="fs-h2 fs-rv">${th('evenement.choisir')}</h2>
+ <div class="ev-tt"><div class="ev-th"><h3>${e(d.billet_nom || tt('evenement.entree'))}</h3><b class="ev-tp">${e(montant(b.amount, cur))}</b></div>
+  ${rl}
+  ${d.billet_texte ? `<p class="ev-td">${e(d.billet_texte)}</p>` : ''}
+  <p class="fs-px fs-bientot">${th('festival.pas_encore')}</p>
+ </div>
 </div></section>`;
 }
 

@@ -52,7 +52,7 @@ const T = {
   confirmer_archiver: ['Archiver « {n} » ? La page ne sera plus visible sur le site.', 'Archive “{n}”? The page will no longer be visible on the site.'],
   /* valeurs des listes de choix des modèles (la valeur enregistrée ne change pas) */
   choix: {
-    annonce: ['Annoncé', 'Announced'], en_vente: ['En vente', 'On sale'], passe: ['Passé', 'Past'], interet: ['Liste d’intérêt', 'Interest list'], complet: ['Complet', 'Sold out'],
+    annonce: ['Annoncé · billets affichés', 'Announced · tickets shown'], annonce_cache: ['Annoncé · billets cachés', 'Announced · tickets hidden'], en_vente: ['En vente', 'On sale'], passe: ['Passé', 'Past'], interet: ['Liste d’intérêt', 'Interest list'], complet: ['Complet', 'Sold out'],
     jour: ['Jour', 'Day'], nuit: ['Nuit', 'Night'], bateau: ['Bateau', 'Boat'], usd: ['Dollars US (usd)', 'US dollars (usd)'], eur: ['Euros (eur)', 'Euros (eur)'],
     rose: ['Rose', 'Pink'], orange: ['Orange', 'Orange'], turquoise: ['Turquoise', 'Teal'],
     standard: ['Standard (crème)', 'Standard (cream)'], or: ['Or', 'Gold'],

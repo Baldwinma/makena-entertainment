@@ -3,7 +3,7 @@
    ajout. Le panier (panier.js, chargé à la demande) reste la seule source : la barre et les boutons le relisent.
    Jamais de quantité en stock affichée. Rien ne bouge en mouvement réduit. */
 (() => {
-  const d = document, tiroirs = [...d.querySelectorAll('.fs-dr')];
+  const d = document, tiroirs = [...d.querySelectorAll('.fs-dr:not(.fs-dr--ap)')];
   let X = {};
   try { X = JSON.parse(d.getElementById('mk-textes').textContent); } catch (e) { /* textes par défaut */ }
   const T = (k, def, v) => String(X[k] || def).replace(/\{([a-z]+)\}/g, (m, x) => (v && Object.hasOwn(v, x) ? v[x] : m));

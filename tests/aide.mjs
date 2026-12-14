@@ -8,7 +8,17 @@ const require = createRequire(import.meta.url);
 export const { chromium } = require('playwright');
 export const RACINE = fileURLToPath(new URL('..', import.meta.url));
 const TYPES = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.png': 'image/png', '.svg': 'image/svg+xml', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp', '.woff2': 'font/woff2' };
-export function serveur(lire = async () => null) {
+/* Le dépôt garde Portimão et ses soirées « annoncés » (achat fermé) ; les tests du parcours d'achat les servent en vente.
+   Un test qui veut le contenu brut du dépôt passe son propre lecteur. */
+const { readdir } = await import('node:fs/promises');
+const DOSSIER = new URL('../donnees/pages/', import.meta.url);
+const ANNONCES = new Map();
+for (const f of (await readdir(DOSSIER)).filter(n => n.endsWith('.json'))) {
+  const d = JSON.parse(await readFile(new URL(f, DOSSIER), 'utf8'));
+  if (d && !Array.isArray(d) && (d.statut === 'annonce' || d.statut === 'annonce_cache')) ANNONCES.set(`site:page:en:${f.slice(0, -5)}`, JSON.stringify({ ...d, statut: 'en_vente', ouverture: '' }));
+}
+export const enVente = async k => ANNONCES.get(k) ?? null;
+export function serveur(lire = enVente) {
   const s = http.createServer(async (req, res) => {
     let p = decodeURIComponent(new URL(req.url, 'http://x').pathname);
     if (p.endsWith('/')) p += 'index.html';
@@ -36,7 +46,7 @@ export const horsLigne = ctx => ctx.route(u => u.hostname !== '127.0.0.1', r => 
 /** HTML d'une page tel que la fonction de rendu le sert (contenu du dépôt, base absente). */
 export async function rendu(chemin) {
   const { default: page } = await import('../netlify/functions/page.mjs');
-  return (await page(new Request('https://makenaevents.com' + chemin), {}, async () => null)).text();
+  return (await page(new Request('https://makenaevents.com' + chemin), {}, enVente)).text();
 }
 
 /** Programme : montre tous les jours (le premier jour est choisi par défaut) ; sans effet sur un lien vers une soirée. */

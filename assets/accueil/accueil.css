@@ -952,3 +952,31 @@ html.mk[data-theme=dark] .ac .hero .nx .cd b,html.mk[data-theme=dark] .ac .hero 
 .ac .join p.t{color:var(--mut)}
 html.mk[data-theme=dark] .ac .join{background:#000;color:var(--sand)}
 @media(prefers-color-scheme:dark){html.mk:not([data-theme=light]) .ac .join{background:#000;color:var(--sand)}}
+
+/* Bandeau lisible sur chaque thème (avec ou sans script), détaché du bloc Get on the list */
+.ac .bandw{margin:clamp(12px,2vw,24px) 0 0;padding:0}
+.ac .band,.ac .band[data-c]{background:#1A1410;color:#F4EDE2;padding:12px 0;box-shadow:inset 0 1px 0 rgba(255,138,31,.45),inset 0 -1px 0 rgba(255,138,31,.45)}
+.ac .band .bw,.ac .band[data-c] .bw{color:#F4EDE2}
+.ac .band .bw.v,.ac .band[data-c] .bw.v{color:#FF8A1F}
+.ac .band .bi,.ac .band[data-c] .bi,.ac .band[data-c] .bi svg{color:#FF8A1F}
+.ac .band .bi:nth-child(2n) svg,.ac .band[data-c] .bi:nth-child(2n) svg{color:#FF2E93}
+html.mk[data-theme=dark] .ac .band,html.mk[data-theme=dark] .ac .band[data-c]{background:#1D1815;color:#F3EBDD;box-shadow:inset 0 1px 0 rgba(51,195,214,.4),inset 0 -1px 0 rgba(51,195,214,.4)}
+html.mk[data-theme=dark] .ac .band :is(.bw.v,.bi,.bi svg){color:#33C3D6}
+html.mk[data-theme=dark] .ac .band .bi:nth-child(2n) svg{color:#FF4FA3}
+@media(prefers-color-scheme:dark){
+ html.mk:not([data-theme=light]) .ac .band,html.mk:not([data-theme=light]) .ac .band[data-c]{background:#1D1815;color:#F3EBDD;box-shadow:inset 0 1px 0 rgba(51,195,214,.4),inset 0 -1px 0 rgba(51,195,214,.4)}
+ html.mk:not([data-theme=light]) .ac .band :is(.bw.v,.bi,.bi svg){color:#33C3D6}
+ html.mk:not([data-theme=light]) .ac .band .bi:nth-child(2n) svg{color:#FF4FA3}
+}
+/* Get on the list plus compact : crème en thème clair, noir en sombre */
+.ac .join{padding-top:clamp(32px,4vw,48px);padding-bottom:clamp(28px,4vw,48px);background:#F4EDE2;color:#1A1410}
+.ac .join .h2{font-size:clamp(28px,3vw + 14px,44px)}
+.ac .join p.t{margin-top:8px;font-size:16px;color:#6B5B4E}
+.ac .join .wb{margin-top:18px;padding:16px 16px 0}
+.ac .join .wb label{margin-top:10px}
+.ac .join .wb input{min-height:48px;margin:4px 0 10px}
+.ac .join .wb .msg{min-height:0;margin-top:4px}
+.ac .join .wb .bar{height:34px;margin:8px -16px 0}
+html.mk[data-theme=dark] .ac .join{background:#000;color:#F3EBDD}
+html.mk[data-theme=dark] .ac .join p.t{color:#B6A798}
+@media(prefers-color-scheme:dark){html.mk:not([data-theme=light]) .ac .join{background:#000;color:#F3EBDD}html.mk:not([data-theme=light]) .ac .join p.t{color:#B6A798}}

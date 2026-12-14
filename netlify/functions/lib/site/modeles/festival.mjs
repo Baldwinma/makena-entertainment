@@ -52,7 +52,8 @@ export const schema = [
   TL('accroche', 'Accroche', 'Intro line', { requis: true, max: 300 }),
   { cle: 'debut', type: 'date', libelle: L('Premier jour', 'First day'), requis: true },
   { cle: 'fin', type: 'date', libelle: L('Dernier jour', 'Last day'), requis: true },
-  { cle: 'statut', type: 'choix', libelle: L('Statut', 'Status'), requis: true, valeurs: ['annonce', 'en_vente', 'passe'] },
+  { cle: 'statut', type: 'choix', libelle: L('Statut', 'Status'), requis: true, valeurs: ['annonce', 'annonce_cache', 'en_vente', 'passe'],
+    aide: L('Annoncé, billets affichés : releases et prix visibles, achat fermé. Annoncé, billets cachés : aucun billet ni prix. Les deux passent en vente à la date d’ouverture.', 'Announced, tickets shown: releases and prices visible, no checkout. Announced, tickets hidden: no tickets or prices. Both go on sale on the opening date.') },
   { cle: 'ouverture', type: 'date', libelle: L('Ouverture des billets', 'Tickets open'),
     aide: L('Date passée et statut « annonce » : la page passe en vente toute seule. Date future : « Tickets on sale » et la date. Chaque event du programme et la carte de l’accueil reprennent cette date, sauf s’ils ont la leur.', 'Past date and status “announced”: the page goes on sale by itself. Future date: “Tickets on sale” and the date. Every programme event and the home page card use this date unless they have their own.') },
   T('etiquette', 'Étiquette sur la photo', 'Photo tag', { defaut: 'Afronation week' }),
@@ -158,8 +159,8 @@ function haut(d) {
   ${embarquement(d)}${fomo(d)}
   <p class="fs-accroche">${e(d.accroche)}</p>
   <div class="fs-cd" data-cible="${e(instant(d.debut, null, d.ville, d.pays))}" aria-hidden="true" hidden>${compte('festival.avant', true)}</div>
-  ${d.statut === 'annonce' && bientot(ouv(d.ouverture)) ? `<p class="fs-ouv mk-mono">${th('festival.vente_le', { date: `${jourMois(d.ouverture)}, ${d.ouverture.slice(0, 4)}` })}</p>` : ''}
-  <div class="fs-bt">${lesPasses(d).length ? `<a class="mk-btn mk-btn--org" href="#passes" data-mk-ev="fest_passes" data-s="${e(d.slug)}">${th('passes.cta')}</a>` : `<a class="mk-btn mk-btn--org" href="${href(d.inscription)}" data-mk-ev="fest_notify" data-s="${e(d.slug)}">${th('partage.inscrire')}</a>`}${(d.evenements || []).length ? `<a class="mk-btn mk-btn--line" href="#programme">${th('festival.billets_unite')}</a>` : ''}</div>
+  ${annonceDe(d) && bientot(ouv(d.ouverture)) ? `<p class="fs-ouv mk-mono">${th('festival.vente_le', { date: `${jourMois(d.ouverture)}, ${d.ouverture.slice(0, 4)}` })}</p>` : ''}
+  <div class="fs-bt">${lesPasses(d).length ? `<a class="mk-btn mk-btn--org" href="#passes" data-mk-ev="fest_passes" data-s="${e(d.slug)}">${th('passes.cta')}</a>` : `<a class="mk-btn mk-btn--org" href="${href(d.inscription)}" data-nt data-mk-ev="fest_notify" data-s="${e(d.slug)}">${th('partage.inscrire')}</a>`}${(d.evenements || []).length ? `<a class="mk-btn mk-btn--line" href="#programme">${th('festival.billets_unite')}</a>` : ''}</div>
  </div></div>
 </section>`;
 }
@@ -170,8 +171,12 @@ const ouv = x => (ISO.test(x || '') ? x : '');
 const auj = () => new Date().toISOString().slice(0, 10);
 const bientot = o => o && o > auj();
 const jourMois = iso => { const t = jour(iso); return `${MOIS[t.m - 1]} ${t.j}`; };
-/** Statut « annonce » et date d'ouverture atteinte : la page est en vente. */
-const avecOuverture = d => (d.statut === 'annonce' && ouv(d.ouverture) && !bientot(ouv(d.ouverture)) ? { ...d, statut: 'en_vente' } : d);
+/** Les deux annonces : « annonce » (billets affichés, achat fermé) et « annonce_cache » (aucun billet). */
+const annonceDe = d => d.statut === 'annonce' || d.statut === 'annonce_cache';
+/** Vente d'une soirée du programme : ouverte, aperçu (billets sans achat) ou cachée. */
+const venteDe = d => (d.statut === 'annonce' ? 'apercu' : d.statut === 'annonce_cache' ? 'cache' : 'ouvert');
+/** Annonce et date d'ouverture atteinte : la page est en vente. */
+const avecOuverture = d => (annonceDe(d) && ouv(d.ouverture) && !bientot(ouv(d.ouverture)) ? { ...d, statut: 'en_vente' } : d);
 
 /* partage discret (maquette S3) : copie le lien qui ouvre le programme sur ce jour et cette soirée */
 const LIEN_ICONE = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1.2 1.2M14 10a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1.2-1.2"/></svg>';
@@ -188,25 +193,29 @@ function carte(ev) {
 /** Bas de carte : « On sale … » avant l'ouverture ; au programme, le tiroir de billets de la soirée ; sinon le prix.
  *  Les pages des soirées sont archivées (2026-12-13) : tout se passe ici. */
 function achat(ev) {
-  if (bientot(ev._ouv)) return `<p class="fs-px fs-bientot">${th('festival.bientot', { date: jourMois(ev._ouv) })}</p>`;
+  if (ev._vente === 'cache') return bientot(ev._ouv) ? `<p class="fs-px fs-bientot">${th('festival.bientot', { date: jourMois(ev._ouv) })}</p>` : '';
+  if (bientot(ev._ouv) && ev._vente !== 'apercu') return `<p class="fs-px fs-bientot">${th('festival.bientot', { date: jourMois(ev._ouv) })}</p>`;
   const px = prixDes(ev);
   if (!px) return '';
   if (!ev._prog) return `<p class="fs-px">${e(px)}</p>`;
   /* maquette B1 : l'entrée générale, puis chaque autre billet de la soirée, chacun avec ses releases */
   const billets = [{ billet_id: ev.billet_id, nom: ev.billet_nom || tt('evenement.entree'), note: ev.billet_note, principal: true }, ...(ev.autres_billets || [])]
     .map(x => ({ ...x, b: x.billet_id && catalogue.getTicketDefinition(x.billet_id) })).filter(x => x.b);
-  return billets.length ? billets.map(x => tiroir(ev, x)).join('') : `<p class="fs-px">${e(px)}</p>`;
+  return billets.length ? billets.map(x => tiroir(ev, x, ev._vente === 'apercu')).join('') : `<p class="fs-px">${e(px)}</p>`;
 }
 
 const montant = (a, c) => new Intl.NumberFormat('en-US', { style: 'currency', currency: (c || 'eur').toUpperCase(), maximumFractionDigits: a % 100 ? 2 : 0 }).format(a / 100);
 const court = n => String(n || '').replace(/ Release$/, '');
 /** Tiroir toujours ouvert (maquette W4) : entrée et âge, 4 releases (l'en-cours d'abord), − quantité +, Add to cart.
  *  Jamais de quantité en stock. La barre de paiement est posée par programme.js au premier ajout. */
-function tiroir(ev, { b, billet_id, nom, note, principal }) {
+function tiroir(ev, { b, billet_id, nom, note, principal }, apercu = false) {
   const cur = b.currency || 'eur', tiers = catalogue.getTicketTiers(b);
   const i0 = Math.max(0, tiers.findIndex(t => t.amount === b.amount)), debut = Math.max(0, Math.min(i0, tiers.length - 4));
   const t = jour(ev.date);
-  const rl = tiers.length > 1 ? `<ol class="fs-rl" aria-label="${e(tt('evenement.releases'))}">${tiers.map((x, k) => `<li data-t="${e(x.id)}"${k === i0 ? ' class="now"' : k < i0 ? ' class="done"' : ''}${k < debut || k > debut + 3 ? ' hidden' : ''}><small>${th(k === i0 ? 'evenement.r_vente' : k < i0 ? 'evenement.r_fini' : k === tiers.length - 1 ? 'evenement.r_der' : 'evenement.r_suite')}</small><span>${e(court(x.name))}</span><b>${e(montant(x.amount, cur))}</b></li>`).join('')}</ol>` : '';
+  const rl = tiers.length > 1 ? `<ol class="fs-rl" aria-label="${e(tt('evenement.releases'))}">${tiers.map((x, k) => `<li data-t="${e(x.id)}"${k === i0 ? ' class="now"' : k < i0 ? ' class="done"' : ''}${k < debut || k > debut + 3 ? ' hidden' : ''}><small>${th(k === i0 ? (apercu ? 'evenement.r_ouv' : 'evenement.r_vente') : k < i0 ? 'evenement.r_fini' : k === tiers.length - 1 ? 'evenement.r_der' : 'evenement.r_suite')}</small><span>${e(court(x.name))}</span><b>${e(montant(x.amount, cur))}</b></li>`).join('')}</ol>` : '';
+  /* annonce, billets affichés : releases et prix, pas d'achat (la date d'ouverture si elle est connue) */
+  if (apercu) return `<div class="fs-dr fs-dr--ap" data-ev="${e(ev.id)}"><p class="fs-ga mk-mono">${e(nom)} · ${th('festival.age_id', { age: ev._age || 18 })}</p>${note ? `<p class="fs-gn">${e(note)}</p>` : ''}${rl}`
+    + `<p class="fs-px fs-bientot">${bientot(ev._ouv) ? th('festival.bientot', { date: jourMois(ev._ouv) }) : th('festival.pas_encore')}</p></div>`;
   return `<div class="fs-dr" data-ticket-id="${e(billet_id)}" data-ev="${e(ev.id)}" data-nom="${e(b.name)}" data-prix="${e(b.amount)}" data-devise="${e(cur)}" data-max="10" data-quand="${e(`${JOURS[t.js]} ${t.j}`.toUpperCase())}" data-soiree="${e(principal ? ev.nom : `${ev.nom} · ${nom}`)}" data-nuit="${ev.type === 'jour' ? '0' : '1'}">`
     + `<p class="fs-ga mk-mono">${e(nom)} · ${th('festival.age_id', { age: ev._age || 18 })}</p>${note ? `<p class="fs-gn">${e(note)}</p>` : ''}${rl}`
     + `<div class="fs-da"><span class="fs-stp"><button class="fs-qm" type="button" aria-label="${e(tt('evenement.moins', { name: principal ? ev.nom : `${ev.nom} · ${nom}` }))}" disabled>−</button><output aria-live="polite">1</output><button class="fs-qp" type="button" aria-label="${e(tt('evenement.plus', { name: principal ? ev.nom : `${ev.nom} · ${nom}` }))}">+</button></span>`
@@ -239,13 +248,15 @@ function parJour(liste, annee) {
 
 /** Packages : pass du catalogue. En vente : interactifs. Annonce : aperçu sans achat (CTA = « Get notified »). */
 function lesPasses(d) {
-  if (d.statut !== 'en_vente' && d.statut !== 'annonce') return [];
+  if (d.statut !== 'en_vente' && d.statut !== 'annonce') return []; // annonce_cache : aucun pass
   if (d.statut === 'annonce' && !((d.packages || {}).liste || []).length) return [];
   return ((d.packages || {}).liste || []).map(p => ({ p, b: catalogue.getTicketDefinition(p.billet_id) }))
     .filter(x => x.b && (catalogue.choixDuPass(x.p.billet_id) || (x.b.includedEventIds || []).length));
 }
 
 const OK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+/* cloche de la carte « Get notified » : elle sonne de temps en temps (immobile si mouvement réduit) */
+const CLOCHE = '<svg class="pk-nt-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></svg>';
 const NON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"/></svg>';
 
 function cartePass({ p, b }, d, top) {
@@ -263,7 +274,7 @@ function cartePass({ p, b }, d, top) {
   const valeur = choix ? Math.round(seuls.reduce((a, x) => a + x, 0) / Math.max(seuls.length, 1)) * n : seuls.reduce((a, x) => a + x, 0);
   const av = String(p.avantages || '').split('\n').map(x => x.trim()).filter(Boolean);
   const pick = apercu
-    ? `<a class="mk-btn mk-btn--line" href="${href(d.inscription)}">${th('partage.inscrire')}</a>`
+    ? `<div class="pk-nt"><p class="pk-nt-k mk-mono">${th('passes.nt_k')}</p><p class="pk-nt-t">${th('passes.nt_t')}</p><a class="pk-nt-b" href="${href(d.inscription)}" data-nt data-mk-ev="fest_notify" data-s="${e(d.slug)}">${CLOCHE}<span>${th('partage.inscrire')}</span></a></div>`
     : (choix ? `<div class="pk-pick"><p class="pk-cnt mk-mono"><span class="pk-cl">${th('passes.vos')}</span><b class="pk-ctr"><span class="pk-k">0</span> / ${n}</b><b class="pk-pret" hidden>${OK}${th('passes.pret_c')}</b></p><div class="pk-sl" aria-hidden="true">${'<i></i>'.repeat(n)}</div><ol class="pk-pl" hidden></ol><p class="pk-sn">${th('passes.aucun')}</p></div>
   <button type="button" class="mk-btn mk-btn--org pk-bk" hidden>${th('passes.reserver')}</button>
   <button type="button" class="mk-btn mk-btn--org pk-ch" aria-haspopup="dialog" aria-controls="pk-sheet">${th('passes.choisir', { n })}</button>`
@@ -324,7 +335,7 @@ const desPass = ps => { const l = ps.map(({ b }) => ({ a: catalogue.getTicketTie
 /** Programme de l'édition à venir. */
 function programme(d) {
   if (!(d.evenements || []).length) return '';
-  const { n, html } = parJour(d.evenements.map(ev => ({ ...ev, _ouv: ouv(ev.ouverture) || ouv(d.ouverture), _prog: true, _age: d.age_min })), String(d.debut).slice(0, 4));
+  const { n, html } = parJour(d.evenements.map(ev => ({ ...ev, _ouv: ouv(ev.ouverture) || ouv(d.ouverture), _prog: true, _vente: venteDe(d), _age: d.age_min })), String(d.debut).slice(0, 4));
   return `<section class="fs-rc fs-pg" id="programme"><div class="mk-wrap">
  <h2 class="fs-h2 fs-rv">${th('festival.programme')}</h2>
  <p class="mk-mono fs-sub">${e(periode(d.debut, d.fin))} · ${th(n === 1 ? 'festival.un' : 'festival.plusieurs', { n })}</p>
@@ -338,7 +349,7 @@ export function soireesGuide(f0, { type = 'tout', passees = 4, repertoire } = {}
   if (!f0 || typeof f0 !== 'object') return { avenir: '', passe: '' };
   const f = avecOuverture(f0);
   const du = l => (type === 'tout' ? l : l.filter(ev => ev.type === type));
-  const prog = (f.evenements || []).map(ev => ({ ...resoudre(ev, repertoire), _ouv: ouv(ev.ouverture) || ouv(f.ouverture), _prog: true, _age: f.age_min }));
+  const prog = (f.evenements || []).map(ev => ({ ...resoudre(ev, repertoire), _ouv: ouv(ev.ouverture) || ouv(f.ouverture), _prog: true, _vente: venteDe(f), _age: f.age_min }));
   const choix = du(prog);
   const liste = choix.length ? choix : prog;
   const annee = String(f.debut || '').slice(0, 4);
@@ -385,7 +396,7 @@ export function rendre(d0, ctx) {
   const d1 = avecOuverture(d0);
   const d = { ...d1, evenements: (d1.evenements || []).map(ev => resoudre(ev, ctx.repertoire)) };
   const quand = periode(d.debut, d.fin);
-  const apercu = d.statut === 'annonce';
+  const apercu = annonceDe(d);
   const ps = lesPasses(d);
   return {
     titre: `${d.titre} · ${quand} | ${ctx.marque.nom}`,
@@ -400,11 +411,11 @@ export function rendre(d0, ctx) {
       location: { '@type': 'Place', name: `${d.ville}, ${d.pays}`, address: { '@type': 'PostalAddress', addressLocality: d.ville, addressRegion: d.region || '', addressCountry: d.code_pays || '' } },
       organizer: { '@type': 'Organization', name: ctx.marque.nom_long, url: ctx.base + '/' },
     },
-    tete: `<link rel="preload" as="image" href="${img(d.photo_haut)}" fetchpriority="high">\n<link rel="stylesheet" href="/assets/festival/festival.css">\n<script src="/assets/festival/festival.js" defer></script>\n<script src="/assets/festival/programme.js" defer></script>${!apercu && ps.length ? '\n<script src="/assets/festival/passes.js" defer></script>' : ''}`,
+    tete: `<link rel="preload" as="image" href="${img(d.photo_haut)}" fetchpriority="high">\n<link rel="stylesheet" href="/assets/festival/festival.css">\n<script src="/assets/festival/festival.js" defer></script>\n<script src="/assets/festival/programme.js" defer></script>${!apercu && ps.length ? '\n<script src="/assets/festival/passes.js" defer></script>' : '\n<script src="/assets/festival/notif.js" defer></script>'}`,
     classe: 'fs',
     corps: [haut, passes, programme, galerie, plan, faq].map(f => f(d)).filter(Boolean).join('\n'),
     barre: !apercu && ps.length
       ? `<div class="mk-sb"><span class="mk-sb-l"><span class="mk-mono">${e(quand)}</span><b>${th('passes.barre', { price: desPass(ps) })}</b></span><a class="mk-btn mk-btn--org" href="#passes" data-mk-ev="fest_passes" data-s="${e(d.slug)}">${th('passes.cta')}</a></div>`
-      : `<div class="mk-sb"><span class="mk-sb-l"><span class="mk-mono">${e(quand)}</span><b>${e(d.ville)}</b></span><a class="mk-btn mk-btn--org" href="${href(d.inscription)}" data-mk-ev="fest_notify" data-s="${e(d.slug)}">${th('partage.inscrire')}</a></div>`,
+      : `<div class="mk-sb"><span class="mk-sb-l"><span class="mk-mono">${e(quand)}</span><b>${e(d.ville)}</b></span><a class="mk-btn mk-btn--org" href="${href(d.inscription)}" data-nt data-mk-ev="fest_notify" data-s="${e(d.slug)}">${th('partage.inscrire')}</a></div>`,
   };
 }

@@ -173,7 +173,10 @@ html.mk[data-theme=dark] .fs-dr{--q:var(--teal)}html.mk[data-theme=dark] .fs-cb{
 .fs .fs-pg{background:var(--sand2)}
 .fs-px{display:inline-flex;margin-top:8px;padding:4px 10px;border-radius:99px;background:var(--ink,#1a1410);color:var(--sand,#f4ede2);font:600 14px var(--body,inherit);white-space:nowrap}
 .fs-lu{margin:2px 0 0;font-size:14px;line-height:1.4;color:var(--mut)}
-.fs-bientot{background:transparent;color:var(--ink,#1a1410);box-shadow:inset 0 0 0 1.5px currentColor}
+.fs-bientot{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:48px;margin-top:12px;padding:10px 18px;border-radius:16px;background:var(--ink,#1a1410);color:var(--sand,#f4ede2);box-shadow:none;font:600 16px var(--body,inherit);white-space:normal;text-align:center}
+.fs-bientot::before{content:"";flex:none;width:10px;height:10px;border-radius:50%;background:var(--org,#FF8A1F);animation:fs-pouls 1.6s ease-in-out infinite}
+@keyframes fs-pouls{50%{transform:scale(.6);opacity:.5}}
+@media(prefers-reduced-motion:reduce){.fs-bientot::before{animation:none}}
 .fs-ouv{display:flex;align-items:center;gap:8px;margin:16px 0 0;font-size:13px;letter-spacing:.06em;text-transform:uppercase}.fs-ouv::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--c1)}
 
 /* haut de page : surtitre, date et pastilles sur une seule ligne (le socle réduit la taille si besoin, 12 px au plus petit) */
@@ -484,7 +487,7 @@ html.nt-bloque{overflow:hidden}
 .nt-x{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;color:var(--mut)}
 .nt-x svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
 .nt-bd{overflow-y:auto;overscroll-behavior:contain;padding:0 20px max(20px,env(safe-area-inset-bottom))}
-.nt-sh .nt-bd .fo-carte{margin:0;padding:0;border:0;box-shadow:none;background:none;max-width:none}
+.nt-sh .nt-bd .fo-carte,html.mk:not(#_) .nt-sh .nt-bd .fo-carte{margin:0;padding:0;border:0;box-shadow:none;background:none;max-width:none}
 html.mk[data-theme=dark] .nt-in{border-top:1px solid rgba(243,235,221,.14)}
 @media(min-width:900px){.nt-sh{margin:auto}.nt-in{border-radius:24px;max-height:86vh}}
 @media(prefers-reduced-motion:reduce){.pk-nt-i{animation:none}.nt-in{transition:none}}

@@ -128,7 +128,7 @@ export function arbrePages({ pages, heure, etat, surCreer }) {
     const cherche = !!q || f !== 'tout';
     const ouvert = n.enfants.length > 0 && (cherche ? enfants.length > 0 : ouverts.has(p.id));
     const ajout = !cherche && p.modele === 'festival'
-      ? el('li', { class: 'ad-arbre-ajout', style: `--prof:${profondeur + 1}` }, el('button', { type: 'button', class: 'ad-bt ad-bt--petit ad-bt--discret', 'data-ad-ajout-soiree': p.id, onclick: () => surCreer({ modele: 'evenement', depuis: n.enfants.find(e => e.page.modele === 'evenement')?.page.id }) }, '+ ' + t('ar_ajout_soiree')))
+      ? el('li', { class: 'ad-arbre-ajout', style: `--prof:${profondeur + 1}` }, el('button', { type: 'button', class: 'ad-bt ad-bt--petit ad-bt--discret', 'data-ad-ajout-soiree': p.id, onclick: () => surCreer({ modele: 'evenement', parent: p.id, depuis: n.enfants.find(e => e.page.modele === 'evenement')?.page.id }) }, '+ ' + t('ar_ajout_soiree')))
       : null;
     const sousListe = n.enfants.length ? el('ul', { class: 'ad-arbre-enfants', id: 'ad-enf-' + p.id, role: 'list', hidden: !ouvert }, ...enfants, ajout) : null;
     return el('li', { class: 'ad-arbre-noeud' + (passe ? '' : ' ad-arbre-noeud--contexte'), 'data-ad-noeud': n.enfants.length ? p.id : null }, ligne(n, q, profondeur, ouvert), sousListe);

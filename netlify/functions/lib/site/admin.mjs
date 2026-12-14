@@ -173,7 +173,7 @@ async function restaurer(base, qui, corps) {
   return json(200, { ok: true, version: r.version });
 }
 
-async function creer(base, qui, { modele, titre, chemin, depuis, versionIndex }, langue) {
+async function creer(base, qui, { modele, titre, chemin, depuis, parent, versionIndex }, langue) {
   if (!CREABLES.includes(modele)) return json(400, { erreur: 'modele' });
   const nom = typeof titre === 'string' ? titre.trim() : '';
   if (!nom || nom.length > 120) return json(400, { erreur: 'titre' });
@@ -189,6 +189,9 @@ async function creer(base, qui, { modele, titre, chemin, depuis, versionIndex },
     /* la copie ne reprend ni le référencement de l'original ni son code statistiques */
     contenu = { ...contenu, seo_titre: '', seo_description: '' };
   }
+  /* soirée créée sous sa destination : le lien « Destination parente » la range dans le programme */
+  const dest = modele === 'evenement' && typeof parent === 'string' ? index.find(p => p.id === parent && p.modele === 'festival') : null;
+  if (dest) contenu = { ...contenu, festival: { nom: dest.titre || dest.id, lien: dest.chemin } };
   const racine = chemin.slice(1).replace(/^events\//, '').replace(/\//g, '-').slice(0, 60);
   const ids = new Set([...index.map(p => p.id), 'commun']);
   let id = racine, n = 2;

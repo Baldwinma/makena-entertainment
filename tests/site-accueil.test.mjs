@@ -38,7 +38,7 @@ test('accueil : titre animé, 6 villes, compte à rebours vers le prochain évé
   assert.match(html, /<h1 class="trl" aria-label="Golden hours\. White nights\. First class\." data-lignes="3">/);
   assert.equal(html.match(/class="rowb/g).length, 6);
   for (const id of ['berlin', 'portimao', 'paris', 'albania', 'london', 'dc']) assert.match(html, new RegExp(`id="ev-${id}"`));
-  assert.match(html, /<b>Jul 29 – Aug 2<\/b>/);
+  assert.match(html, /<span class="ev-dt">Jul 29 – Aug 2<\/span>/);
   assert.match(html, /data-cible="2027-06-05T00:00:00\+01:00"/);
   assert.doesNotMatch(html, /data-city=/);
 });

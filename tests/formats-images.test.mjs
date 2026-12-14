@@ -8,14 +8,14 @@ before(async () => { srv = await serveur(); b = await chromium.launch(); });
 after(async () => { await b.close(); srv.close(); });
 
 const CAS = [
-  ['/', '#ev-portimao'], ['/', '#ev-dc'], ['/', '.pm .im'],
+  ['/', '#ev-portimao .ev-im'], ['/', '#ev-dc .ev-im'], ['/', '.pm .im'],
   ['/afronation', '.fs-hg .fs-ph'], ['/afronation', '.fs-ev .fs-th'],
   ['/jamaica', '.fs-hg .fs-ph'], ['/events/portimao-2027-welcome-party', '.fs-ph'],
 ];
 async function format(w, chemin, sel) {
   const ctx = await b.newContext({ viewport: { width: w, height: 900 } }); await horsLigne(ctx);
   const p = await ctx.newPage(); await p.goto(srv.url + chemin); await p.waitForTimeout(300);
-  if (sel.startsWith('#ev-')) { await p.waitForFunction(() => document.querySelector('#ac-cfl [aria-pressed="true"]') && document.querySelector('#ac-board .rowb:not([hidden])')); await p.locator('#ac-cup').scrollIntoViewIfNeeded(); await p.waitForFunction(() => getComputedStyle(document.getElementById('ac-cup')).transform === 'none'); if (await p.getAttribute('#ac-cfl [data-f="all"]', 'aria-pressed') !== 'true') await p.click('#ac-cfl [data-f="all"]'); await p.waitForFunction(s => document.querySelector(s).offsetHeight > 0, sel); }
+  if (sel.startsWith('#ev-')) { await p.locator('#ac-cup').scrollIntoViewIfNeeded(); await p.waitForFunction(s => document.querySelector(s).offsetHeight > 0, sel); }
   const r = await p.$eval(sel, el => { const c = el.getBoundingClientRect(); return c.width / c.height; });
   await ctx.close(); return r;
 }

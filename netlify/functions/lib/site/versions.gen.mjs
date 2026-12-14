@@ -1,7 +1,7 @@
 // Fichier généré par outils/site/genere.mjs : relancer l'outil après toute modification de assets/{socle,accueil,festival,site}.
 export const VERSIONS = {
- "/assets/accueil/accueil.css": "fca20f2d72",
- "/assets/accueil/accueil.js": "2d4d3ab7f5",
+ "/assets/accueil/accueil.css": "6f7b13f80b",
+ "/assets/accueil/accueil.js": "0c51475a4d",
  "/assets/festival/festival.css": "087f4a4086",
  "/assets/festival/festival.js": "131659e895",
  "/assets/festival/notif.js": "58c7fb9237",

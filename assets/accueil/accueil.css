@@ -980,3 +980,31 @@ html.mk[data-theme=dark] .ac .band .bi:nth-child(2n) svg{color:#FF4FA3}
 html.mk[data-theme=dark] .ac .join{background:#000;color:#F3EBDD}
 html.mk[data-theme=dark] .ac .join p.t{color:#B6A798}
 @media(prefers-color-scheme:dark){html.mk:not([data-theme=light]) .ac .join{background:#000;color:#F3EBDD}html.mk:not([data-theme=light]) .ac .join p.t{color:#B6A798}}
+
+/* Coming up · billet sable (maquette 31) : grande photo 16/9 calée en haut (coupée par le bas), bande d'infos
+   sous un pointillé à encoches ; étiquette « On sale » seulement si en vente. Sélecteurs par #ac-board : passent
+   devant les anciennes règles de ligne (fond photo, voile, lettres). */
+.ac #ac-board{--pg:#EADFCF}
+html.mk[data-theme=dark] .ac #ac-board{--pg:#1D1815}
+@media (prefers-color-scheme:dark){html.mk:not([data-theme=light]) .ac #ac-board{--pg:#1D1815}}
+.ac #ac-board .rowb{background:#FBF7EF;color:#1A1410;border-radius:20px;overflow:visible;margin-bottom:16px;isolation:isolate;box-shadow:0 1px 0 rgba(26,20,16,.06),0 12px 26px -18px rgba(26,20,16,.45)}
+.ac #ac-board .rowb::before,.ac #ac-board .rowb::after{content:none}
+.ac #ac-board .rowb .bk2{display:flex;flex-direction:column;aspect-ratio:auto;justify-content:flex-start;overflow:visible;padding:0;color:inherit;text-shadow:none}
+.ac #ac-board .ev-im{display:block;position:relative;aspect-ratio:16/9;border-radius:20px 20px 0 0;background:var(--bgi) center top/cover no-repeat #1A1410}
+.ac #ac-board .ev-ch{position:absolute;top:10px;left:10px;display:inline-flex;align-items:center;gap:7px;background:rgba(251,247,239,.92);color:#1A1410;font:500 12px var(--mono);letter-spacing:.1em;text-transform:uppercase;padding:5px 10px;border-radius:99px}
+.ac #ac-board .ev-ch::before{content:"";width:8px;height:8px;border-radius:50%;background:#10B5B0}
+.ac #ac-board .ev-bn{position:relative;display:flex;align-items:center;gap:12px;padding:12px 14px;border-top:2px dashed rgba(26,20,16,.2)}
+.ac #ac-board .ev-bn::before,.ac #ac-board .ev-bn::after{content:"";position:absolute;top:-11px;width:20px;height:20px;border-radius:50%;background:var(--pg)}
+.ac #ac-board .ev-bn::before{left:-10px}.ac #ac-board .ev-bn::after{right:-10px}
+.ac #ac-board .ev-tx{flex:1;min-width:0;display:grid;gap:1px}
+.ac #ac-board .ev-dt{font:700 13px/1.4 var(--mono);letter-spacing:.04em;white-space:nowrap;color:#C2410C}
+.ac #ac-board .ev-sb{font:500 12px/1.4 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:#5E5046;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ac #ac-board .ev-ct{font:700 20px/1.15 var(--body);letter-spacing:-.01em}
+.ac #ac-board .rowb .go{flex:none;min-height:44px;padding:0 16px;font-size:14px;background:#FF8A1F;color:#1A1410}
+html.mk[data-theme=dark] .ac #ac-board .rowb{background:#2B211C;color:#F4EDE2;box-shadow:inset 0 1px 0 rgba(255,255,255,.06)}
+html.mk[data-theme=dark] .ac #ac-board .ev-bn{border-top-color:rgba(244,237,226,.2)}
+html.mk[data-theme=dark] .ac #ac-board .ev-dt{color:#FF8A1F}
+html.mk[data-theme=dark] .ac #ac-board .ev-sb{color:#CFC4B6}
+@media (prefers-color-scheme:dark){html.mk:not([data-theme=light]) .ac #ac-board .rowb{background:#2B211C;color:#F4EDE2;box-shadow:inset 0 1px 0 rgba(255,255,255,.06)}
+ html.mk:not([data-theme=light]) .ac #ac-board .ev-bn{border-top-color:rgba(244,237,226,.2)}
+ html.mk:not([data-theme=light]) .ac #ac-board .ev-dt{color:#FF8A1F}html.mk:not([data-theme=light]) .ac #ac-board .ev-sb{color:#CFC4B6}}

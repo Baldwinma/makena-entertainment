@@ -16,9 +16,8 @@ test('événements : le tableau passe avant les voyages, Portimão dedans', asyn
     const rows = [...ev.querySelectorAll('.rowb')];
     return {
       evCls: ev.className, trCls: tr.className, avant: !!(ev.compareDocumentPosition(tr) & Node.DOCUMENT_POSITION_FOLLOWING),
-      ids: rows.map(r => r.id), villes: rows.map(r => r.querySelector('.tiles').getAttribute('aria-label')),
-      ft: rows.filter(r => r.hasAttribute('data-ft')).map(r => r.id),
-      port: (() => { const r = document.getElementById('ev-portimao'); const a = r.querySelector('a.bk2'); return [r.querySelector('.tp b').textContent, r.querySelector('.ev2 span').textContent.trim(), a.getAttribute('href'), a.querySelector('.go').textContent.trim()]; })(),
+      ids: rows.map(r => r.id), villes: rows.map(r => r.querySelector('.ev-ct').textContent),
+      port: (() => { const r = document.getElementById('ev-portimao'); const a = r.querySelector('a.bk2'); return [r.querySelector('.ev-dt').textContent, r.querySelector('.ev-sb').textContent.trim(), a.getAttribute('href'), a.querySelector('.go').textContent.trim()]; })(),
       nbPort: (ev.textContent + tr.textContent).split('Portimão').length - 1 + (ev.textContent + tr.textContent).split('PORTIMÃO').length - 1,
       cartes: [...tr.querySelectorAll('.pass h3')].map(h => h.textContent), titre: tr.querySelector('h2').textContent, points: tr.querySelectorAll('.dts i').length,
     };
@@ -26,7 +25,6 @@ test('événements : le tableau passe avant les voyages, Portimão dedans', asyn
   assert.match(r.evCls, /\bcmg\b/); assert.match(r.trCls, /\bcal\b/); assert.ok(r.avant, 'événements avant voyages');
   assert.deepEqual(r.ids, ['ev-portimao', 'ev-berlin', 'ev-paris', 'ev-albania', 'ev-london', 'ev-dc'], 'en vente en tête');
   assert.deepEqual(r.villes, ['Portimão', 'Berlin', 'Paris', 'Albania', 'London', 'Washington D.C.']);
-  assert.deepEqual(r.ft, ['ev-portimao', 'ev-paris', 'ev-dc']);
   assert.deepEqual(r.port, ['Jun 5–13', 'Afronation week', '/afronation', 'See the events →']);
   assert.equal(r.nbPort, 1, 'Portimão une seule fois');
   assert.deepEqual(r.cartes, ['Afriskii ski trip', 'Jamaica group trip']);
@@ -162,7 +160,7 @@ test('carte Portimão : mise en avant (fond clair, halo orange, étiquette Next,
   }
 });
 
-test('Coming up : vente programmée (date d’ouverture) comptée avec « On sale », étiquette datée ; sans vente, rien', async () => {
+test('Coming up : vente programmée comptée (en tête) sans étiquette ; seule la vente ouverte dit « On sale »', async () => {
   const { rendre } = await import('../netlify/functions/lib/site/modeles/accueil.mjs');
   const { DEFAUTS } = await import('../netlify/functions/lib/site/defauts.gen.mjs');
   const { completer } = await import('../netlify/functions/lib/site/champs.mjs');
@@ -172,6 +170,7 @@ test('Coming up : vente programmée (date d’ouverture) comptée avec « On sal
   ev.billets = 'programmee'; ev.ouverture = '2099-03-01';
   const h = rendre(d, { base: 'https://makenaevents.com', marque: { nom: 'Makena' } }).corps;
   assert.match(h, /id="ev-berlin"[^>]*data-vente="prog"/);
-  assert.match(h, /id="ev-berlin"[\s\S]*?On sale Mar 1/);
+  assert.ok(!/id="ev-berlin"[^>]*>(?:(?!id="ev-)[\s\S])*ev-ch/.test(h), 'Berlin : pas d’étiquette');
+  assert.equal((h.match(/class="ev-ch"/g) || []).length, (h.match(/data-vente="ok"/g) || []).length, 'étiquette = vente ouverte');
   assert.ok(!/id="ev-london"[^>]*data-vente/.test(h), 'London : pas de vente');
 });

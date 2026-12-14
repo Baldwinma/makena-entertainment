@@ -28,23 +28,18 @@ test('Coming up : un seul clic ouvre la page de la destination', async () => {
   assert.deepEqual(p.errs, []);
 });
 
-test('Coming up : une carte seule est entière, sans fondu ni défilement', async () => {
+test('Coming up : une carte entière et le haut de la suivante (on voit qu’il y a une suite)', async () => {
   const p = await page();
   await p.locator('#ac-cscr').scrollIntoViewIfNeeded(); await p.waitForTimeout(400);
   const r = await p.evaluate(() => {
-    const s = document.getElementById('ac-cscr'), rs = [...s.querySelectorAll('.rowb')].filter(x => !x.hidden), c = rs[0].getBoundingClientRect(), z = s.getBoundingClientRect(), cs = getComputedStyle(s);
-    return { n: rs.length, marge: Math.round(z.bottom - c.bottom), defile: s.scrollHeight - s.clientHeight, bas: cs.getPropertyValue('--fb').trim(), haut: cs.getPropertyValue('--ft').trim() };
+    const s = document.getElementById('ac-cscr'), rs = [...s.querySelectorAll('.rowb')], z = s.getBoundingClientRect(), a = rs[0].getBoundingClientRect(), b = rs[1].getBoundingClientRect();
+    return { n: rs.length, premiere: a.bottom <= z.bottom, suivante: b.top < z.bottom && b.bottom > z.bottom };
   });
-  assert.equal(r.n, 1, 'une seule carte en vente dans le contenu par défaut');
-  assert.ok(r.marge >= 12, `la carte et son halo ont la place sous eux (${r.marge}px)`);
-  assert.ok(r.defile <= 1, `rien à faire défiler (${r.defile}px)`);
-  assert.deepEqual([r.haut, r.bas], ['0px', '0px']);
+  assert.ok(r.n > 1); assert.ok(r.premiere, 'première carte entière'); assert.ok(r.suivante, 'la suivante dépasse');
 });
 
 test('Coming up : au défilement, les cartes s’estompent en haut et en bas au lieu d’être coupées', async () => {
   const p = await page();
-  /* le script peut ne pas être encore prêt au premier clic : on recommence jusqu'à ce que le filtre ait basculé */
-  for (let i = 0; i < 20 && await p.getAttribute('#ac-cfl [data-f="all"]', 'aria-pressed') !== 'true'; i++) { await p.click('#ac-cfl [data-f="all"]'); await p.waitForTimeout(150); }
   const etat = () => p.evaluate(() => { const s = document.getElementById('ac-cscr'), cs = getComputedStyle(s); return { ft: parseFloat(cs.getPropertyValue('--ft')), fb: parseFloat(cs.getPropertyValue('--fb')), masque: cs.maskImage || cs.webkitMaskImage }; });
   await p.waitForFunction(() => parseFloat(getComputedStyle(document.getElementById('ac-cscr')).getPropertyValue('--fb')) >= 24, null, { timeout: 5000 }).catch(() => {});
   const debut = await etat();
@@ -56,23 +51,6 @@ test('Coming up : au défilement, les cartes s’estompent en haut et en bas au 
   await p.evaluate(() => { const s = document.getElementById('ac-cscr'); s.scrollTop = s.scrollHeight; }); await p.waitForTimeout(150);
   const fin = await etat();
   assert.ok(fin.ft >= 24); assert.equal(fin.fb, 0);
-});
-
-for (const theme of ['light', 'dark']) test(`Coming up (${theme}) : contour des cartes en deux couleurs au plus, halo discret`, async () => {
-  const p = await page({ colorScheme: theme });
-  await p.evaluate(t => { document.documentElement.dataset.theme = t; }, theme);
-  const r = await p.evaluate(() => {
-    const row = document.querySelector('.ac .rowb.ft'), bd = row.querySelector('.bd.pulse'), cs = getComputedStyle(bd, '::before');
-    const coul = new Set((cs.backgroundImage.match(/(rgba?|color)\([^)]+\)/g) || []));
-    const ombre = getComputedStyle(row).boxShadow;
-    const tokens = getComputedStyle(document.documentElement);
-    return { n: coul.size, ombre, c1: tokens.getPropertyValue('--c1').trim(), c2: tokens.getPropertyValue('--c2').trim(), org: tokens.getPropertyValue('--org').trim(), teal: tokens.getPropertyValue('--teal').trim(), pink: tokens.getPropertyValue('--pink').trim(), flou: getComputedStyle(bd, '::after').filter };
-  });
-  assert.equal(r.n, 2, 'deux couleurs dans le contour');
-  assert.equal(r.c1, theme === 'light' ? r.org : r.teal); assert.equal(r.c2, r.pink);
-  const flous = (r.ombre.match(/-?[\d.]+px/g) || []).map(parseFloat);
-  assert.ok(Math.max(...flous) <= 8, 'halo : ' + r.ombre);
-  assert.ok(parseFloat((r.flou.match(/blur\(([\d.]+)px\)/) || [])[1] || 0) <= 4, 'flou du contour : ' + r.flou);
 });
 
 // Group trips : carte au format fixe, étiquette (talon) qui revient, pas de vide au-dessus du bloc.

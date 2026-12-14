@@ -84,32 +84,24 @@ test('compte à rebours : date passée → 0, jamais négatif', async () => {
   assert.ok(v.every(x => /^0+$/.test(x)), v.join(','));
 });
 
-test('Coming up : « On sale » d’abord (choisi au chargement), puis « All » avec les events en vente en tête', async () => {
+test('Coming up : toutes les cartes visibles, events en vente en tête, sans filtre', async () => {
   const p = await page();
   await ouvrir(p); await p.waitForTimeout(300);
-  const ordre = await p.$$eval('#ac-cfl button', l => l.map(b => b.dataset.f));
-  assert.deepEqual(ordre, ['vente', 'all']);
-  assert.equal(await p.getAttribute('#ac-cfl [data-f="vente"]', 'aria-pressed'), 'true');
-  const villes = () => p.$$eval('#ac-board .rowb', l => l.filter(e => e.offsetParent).map(e => e.querySelector('.tiles').getAttribute('aria-label')));
-  assert.deepEqual(await villes(), ['Portimão']);
-  assert.match(await p.textContent('#ev-portimao .st2'), /On sale/);
-  await p.locator('#ac-cfl [data-f="all"]').scrollIntoViewIfNeeded(); await p.waitForTimeout(400);
-  await p.$eval('#ac-cfl [data-f="all"]', b => b.click()); /* le filtre, pas le pointeur : l'en-tête fixe qui glisse pourrait capter un clic à la souris */
-  await p.waitForSelector('#ac-cfl [data-f="all"][aria-pressed="true"]', { timeout: 5000 }).catch(() => { throw new Error('clic sur All non pris en compte'); });
-  await p.waitForFunction(() => [...document.querySelectorAll('#ac-board .rowb')].filter(e => e.offsetParent).length > 1);
-  const tous = await villes();
-  assert.equal(tous.length, 6);
-  assert.equal(tous[0], 'Portimão', 'en vente en tête');
+  assert.equal(await p.$$eval('#ac-cfl', l => l.length), 0);
+  const villes = await p.$$eval('#ac-board .rowb', l => l.filter(e => !e.hidden).map(e => e.querySelector('.ev-ct').textContent));
+  assert.equal(villes.length, 6);
+  assert.equal(villes[0], 'Portimão', 'en vente en tête');
+  assert.equal((await p.textContent('#ev-portimao .ev-ch')).trim(), 'On sale');
   assert.deepEqual(p.errs, []);
 });
 
-test('Coming up sur PC : « All » au chargement, cartes côte à côte, events en vente en tête', async () => {
+test('Coming up sur PC : cartes côte à côte, events en vente en tête', async () => {
   const p = await page({ viewport: { width: 1440, height: 900 }, hasTouch: false });
   await ouvrir(p); await p.waitForTimeout(300);
-  assert.equal(await p.getAttribute('#ac-cfl [data-f="all"]', 'aria-pressed'), 'true');
-  const n = await p.$$eval('#ac-board .rowb', l => l.filter(e => !e.hidden).length);
-  assert.equal(n, 6);
-  assert.equal(await p.$eval('#ac-board .rowb:not([hidden])', e => e.id), 'ev-portimao');
+  const r = await p.$$eval('#ac-board .rowb', l => l.map(e => [e.id, Math.round(e.getBoundingClientRect().top)]));
+  assert.equal(r.length, 6);
+  assert.equal(r[0][0], 'ev-portimao');
+  assert.equal(r[0][1], r[1][1], 'côte à côte');
   assert.deepEqual(p.errs, []);
 });
 

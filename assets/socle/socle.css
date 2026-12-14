@@ -126,7 +126,7 @@ html.mk-js .mk-menu.on nav>:nth-child(1){transition-delay:.14s}html.mk-js .mk-me
 html.mk-js .mk-menu.on nav>:nth-child(4){transition-delay:.26s}html.mk-js .mk-menu.on nav>:nth-child(5){transition-delay:.3s}html.mk-js .mk-menu.on nav>:nth-child(n+6){transition-delay:.34s}
 html.mk-js .mk-menu.on .mk-menu-cta{transition-delay:.36s}html.mk-js .mk-menu.on .mk-menu-ft{transition-delay:.4s}
 .mk-page{transition:transform .6s var(--e),border-radius .6s var(--e),box-shadow .6s}
-html.mk-menu-on{overflow:hidden}html.mk.mk-menu-fix{background:var(--mk-mbg);overflow:hidden}
+html.mk-menu-on{overflow:hidden}html.mk.mk-menu-fix{background:var(--mk-mbg);overflow:hidden}html.mk.mk-menu-fix body{background:transparent}/* page figée : le body (réduit à la marge de la barre de paiement) ne peint plus un second fond derrière le menu ou le panier */
 .mk-menu-fix .mk-page{position:fixed;inset:0;z-index:2;overflow:hidden;background:var(--sand);transform:translateZ(0)}
 .mk-menu-fix .mk-top{top:var(--mk-y,0px)}
 .mk-menu-fix .mk-sb{bottom:calc(max(10px,env(safe-area-inset-bottom)) - var(--mk-y,0px))}

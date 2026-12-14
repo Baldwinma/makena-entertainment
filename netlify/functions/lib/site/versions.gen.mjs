@@ -7,7 +7,7 @@ export const VERSIONS = {
  "/assets/festival/notif.js": "58c7fb9237",
  "/assets/festival/passes.js": "82b7b9e1cf",
  "/assets/festival/programme.js": "49afa3f2fa",
- "/assets/site/achat.css": "4b6385679e",
+ "/assets/site/achat.css": "945cbd8a09",
  "/assets/site/billets-soiree.js": "78feba072f",
  "/assets/site/commande.css": "ad1baf9693",
  "/assets/site/commande.js": "1d883a7a0e",
@@ -33,7 +33,7 @@ export const VERSIONS = {
  "/assets/socle/polices/dm-sans-400-700-latin.woff2": "25e93d710b",
  "/assets/socle/polices/unbounded-500-700-latin-ext.woff2": "ce0c64e241",
  "/assets/socle/polices/unbounded-500-700-latin.woff2": "923b2633a1",
- "/assets/socle/socle.css": "9e6ff1bd7d",
+ "/assets/socle/socle.css": "58f74f0202",
  "/assets/socle/socle.js": "34e942a497",
  "/assets/socle/theme-init.js": "71a52dc8e7"
 };

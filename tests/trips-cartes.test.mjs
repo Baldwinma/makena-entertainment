@@ -27,11 +27,11 @@ test('trips : la carte montre arrivée → départ, lieu, durée et prix', async
   assert.deepEqual(p.errs, []);
 });
 
-test('trips : un vrai bouton Book now, plein, d’au moins 44 px', async () => {
+test('trips : un vrai bouton plein, d’au moins 44 px, qui suit le statut de la page voyage', async () => {
   for (const w of [375, 1280]) {
     const p = await page(w);
     const r = await p.evaluate(() => [...document.querySelectorAll('.vs-top .vs-bt')].map(e => { const cs = getComputedStyle(e), q = e.getBoundingClientRect(); return { t: e.textContent.trim(), h: q.height, w: q.width, bg: cs.backgroundColor, rond: parseFloat(cs.borderRadius) }; }));
-    assert.deepEqual(r.map(x => x.t), ['Book now', 'Join the list']);
+    assert.deepEqual(r.map(x => x.t), ['Join the list', 'Join the list']); /* Afriskii et Jamaica : liste d'intérêt sur leur page */
     for (const x of r) { assert.ok(x.h >= 44, `${w} : bouton de ${x.h}px`); assert.ok(x.w >= 120, `${w} : bouton de ${x.w}px de large`); assert.notEqual(x.bg, 'rgba(0, 0, 0, 0)'); assert.ok(x.rond >= 20); }
   }
 });

@@ -7,6 +7,7 @@ import { periodeCourte } from './format.mjs';
 import { imageSure } from './echappe.mjs';
 import catalogue from '../ticket-catalog.js';
 import { programmeAuto } from './programme-auto.mjs';
+import { voyagesAuto } from './voyages-auto.mjs';
 
 export const BASE = 'https://makenaevents.com';
 export const cle = { index: 'site:index', page: (l, id) => `site:page:${l}:${id}`, brouillon: (l, id) => `site:brouillon:${l}:${id}`, historique: (l, id) => `site:historique:${l}:${id}` };
@@ -60,6 +61,11 @@ export async function chargerPage({ chemin, id, langue = 'en', apercu = false, l
     /* programme : les pages soirée publiées qui citent cette destination (une page illisible est ignorée) */
     const soirees = await pagesLiees(lireReglage, ['evenement'], { index }).catch(() => ({}));
     return { page, contenu: { ...complet, evenements: programmeAuto(complet, [page.chemin, ...(page.anciens || [])], soirees) } };
+  }
+  if (page.modele === 'voyages') {
+    /* /trips (et le menu Trips) : dates et statut repris des pages voyage publiées, voyages absents ajoutés */
+    const voyages = await pagesLiees(lireReglage, ['voyage'], { index }).catch(() => ({}));
+    return { page, contenu: { ...complet, voyages: voyagesAuto(complet, voyages) } };
   }
   return { page, contenu: complet };
 }

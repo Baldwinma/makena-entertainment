@@ -44,7 +44,7 @@ test('catalogue : 13 billets 2027 en euros, mêmes 6 releases (600 places)', () 
   assert.equal(RELEASES.reduce((s, r) => s + r[2], 0), 600);
 });
 
-test('pages des soirées 2027 : en vente, valides, à la bonne date, sans releases ni quantités', async () => {
+test('pages des soirées 2027 : annoncées ou en vente, valides, à la bonne date, sans releases ni quantités', async () => {
   for (const [s, nom, date, debut, fin, type] of PROGRAMME) {
     const id = 'portimao-2027-' + s;
     const ix = INDEX.find(p => p.id === id);
@@ -55,7 +55,8 @@ test('pages des soirées 2027 : en vente, valides, à la bonne date, sans releas
     assert.ok(r.ok, id + ' ' + JSON.stringify(r.erreurs));
     assert.deepEqual([d.nom, d.date, d.debut, d.fin, d.type, d.billet_id], [nom, date, debut, fin, type, billet(s)]);
     const html = await rendu('/events/' + id);
-    assert.equal(d.statut, 'en_vente', `${id} en vente`);
+    /* le dépôt les garde « annoncées » (achat fermé) jusqu'à l'ouverture ; rendu() les sert en vente pour vérifier le choix des billets */
+    assert.ok(['annonce', 'en_vente'].includes(d.statut), `${id} annoncée ou en vente (${d.statut})`);
     assert.match(html, new RegExp(`class="ev-tt" data-ticket-id="${billet(s)}"`), `${id} : choix des billets`);
     assert.doesNotMatch(html, /id="releases"|class="ev-rel"/, `${id} : pas de section releases`);
     for (const [n] of RELEASES) assert.ok(!html.includes(`<th scope="row">${n}</th>`), `${id} : ${n} absent`);

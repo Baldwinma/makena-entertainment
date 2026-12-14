@@ -69,14 +69,25 @@ async function lireTextes(lire) {
   try { const v = JSON.parse((await lire(CLE_TEXTES)) || 'null'); return v && typeof v === 'object' ? v : null; } catch { return null; }
 }
 
+const APERCU_MAX = 600_000; /* octets : une page complète tient largement */
+
 export default async function page(req, _context, lireReglage = lecteurSupabase()) {
   const u = new URL(req.url);
   const apercu = u.searchParams.get('apercu') === '1';
   if (apercu && !(await auth.requireRole({ headers: Object.fromEntries(req.headers) }, 'pages', lireReglage))) {
     return new Response('Unauthorized', { status: 401, headers: { 'content-type': 'text/plain', 'cache-control': 'private, no-store', 'netlify-cdn-cache-control': 'no-store' } });
   }
+  /* aperçu en direct (éditeur de l'admin) : POST ?apercu=1 { contenu } ; rien n'est enregistré */
+  let contenuForce = null;
+  if (req.method === 'POST') {
+    if (!apercu) return new Response('Method Not Allowed', { status: 405, headers: { allow: 'GET', 'cache-control': 'no-store' } });
+    const texte = await req.text();
+    if (texte.length > APERCU_MAX) return new Response('Too large', { status: 413, headers: { 'cache-control': 'private, no-store' } });
+    try { contenuForce = JSON.parse(texte)?.contenu; } catch { contenuForce = undefined; }
+    if (!contenuForce || typeof contenuForce !== 'object' || Array.isArray(contenuForce)) return new Response('Bad Request', { status: 400, headers: { 'cache-control': 'private, no-store' } });
+  }
   const base = surveiller(lireReglage);
-  const [trouve, commun, textes] = await Promise.all([chargerPage({ chemin: normaliser(u.pathname), apercu, lireReglage: base.lire }), chargerCommun(base.lire, 'en', { apercu }), lireTextes(base.lire)]);
+  const [trouve, commun, textes] = await Promise.all([chargerPage({ chemin: normaliser(u.pathname), apercu, lireReglage: base.lire, contenuForce }), chargerCommun(base.lire, 'en', { apercu }), lireTextes(base.lire)]);
   const mode = ok => (apercu ? 'prive' : ok && !base.echec ? 'durable' : 'court');
   if (trouve) {
     /* Pages des soirées archivées (2026-12-13) : les billets se prennent dans le programme de la destination.

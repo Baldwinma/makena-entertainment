@@ -3,12 +3,12 @@
 import { el } from './dom.js';
 import { t, etendre } from './i18n.js';
 
-etendre({ apercu: ['Vue d’ensemble', 'Overview'] });
+etendre({ vue_ensemble: ['Vue d’ensemble', 'Overview'] });
 
 /** Bloc « vue d'ensemble » d'un écran (titre lu par les lecteurs d'écran seulement), placé avant le détail. */
 export function blocApercu(nom, ...enfants) {
   return el('section', { class: 'ad-apercu-bloc', 'data-apercu': nom, 'aria-labelledby': 'apercu-' + nom },
-    el('h2', { id: 'apercu-' + nom, class: 'ad-cache', texte: t('apercu') }), ...enfants);
+    el('h2', { id: 'apercu-' + nom, class: 'ad-cache', texte: t('vue_ensemble') }), ...enfants);
 }
 
 /** Nombre lisible dans la langue de l'admin. */

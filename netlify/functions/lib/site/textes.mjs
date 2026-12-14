@@ -27,7 +27,7 @@ export const GROUPES = [
     ['programme', 'Line-up'], ['attendre', 'What to expect.'], ['admettre', 'Admit one'],
     ['palier_bas', ' · almost gone at this price', 1], ['lieu_annonce', 'Venue to be announced'], ['artiste', 'Artist'], ['palier_puis', ' · then {price}', 1],
     ['choisir', 'Pick your *tickets.*'], ['entree', 'General admission'], ['releases', 'Ticket releases'],
-    ['r_fini', 'Sold out', 1], ['r_vente', 'On sale', 1], ['r_suite', 'Next', 1], ['r_der', 'Last', 1],
+    ['r_fini', 'Sold out', 1], ['r_vente', 'On sale', 1], ['r_ouv', 'Opening', 1], ['r_suite', 'Next', 1], ['r_der', 'Last', 1],
     ['vendu', '{pct}% sold', 1], ['ensuite', ' · {name} next', 1], ['peu', 'A few left at this price', 1], ['max', '{max} max per order', 1],
     ['total', 'Total'], ['vide', 'Add a ticket to start', 1], ['billet_1', '1 ticket', 1], ['billets_n', '{n} tickets', 1],
     ['ajouter', 'Add to cart'], ['payer', 'Checkout', 1], ['plus', 'Add one, {name}'], ['moins', 'Remove one, {name}'],
@@ -39,7 +39,7 @@ export const GROUPES = [
     ['ambiance', 'The *vibe.*'], ['photos', 'Photos from Makena parties, scroll sideways'],
     ['guides', 'Plan your *week.*'], ['plus_loin', 'Go deeper'], ['guide', 'Guide'],
     ['age_id', '{age}+ with photo ID'], ['au_panier', '✓ In cart · {n}', 1], ['ajouter_plus', 'Add more', 1], ['ligne_moins', 'One less for {name}', 1], ['ligne_plus', 'One more for {name}', 1], ['ligne_retirer', 'Remove {name}', 1], ['details', 'Details', 1], ['masquer', 'Hide details', 1], ['soiree_1', '1 party', 1], ['soirees_n', '{n} parties', 1], ['barre', 'Your tickets', 1],
-    ['programme', 'The *programme.*'], ['voir_programme', 'See the programme'], ['billets_unite', 'Get single tickets'], ['partager', 'Copy the link to {name}'], ['copie', 'Link copied', 1], ['copie_ko', 'Copy this link: {url}', 1], ['offre_1', 'One more party for {diff}.', 1], ['offre_n', '{n} more parties for {diff}.', 1], ['offre_tout', 'All {n} parties for {diff} more.', 1], ['offre_detail', '{name}: {n} parties, {price} instead of {was}', 1], ['offre_detail_court', '{name}: {n} parties, {price}', 1], ['offre_switch', 'Switch to pass', 1], ['hausse', 'Today’s release price. The next release costs more.', 1], ['populaire', 'Most popular', 1], ['des', 'From {price}'], ['vente_le', 'Tickets on sale {date}'], ['commander', 'Get tickets'], ['commander_n', 'Get tickets for {name}'], ['lineup', 'Line-up: {names}'], ['bientot', 'On sale {date}'], ['lire_guide', 'Read the guide'],
+    ['programme', 'The *programme.*'], ['voir_programme', 'See the programme'], ['billets_unite', 'Get single tickets'], ['partager', 'Copy the link to {name}'], ['copie', 'Link copied', 1], ['copie_ko', 'Copy this link: {url}', 1], ['offre_1', 'One more party for {diff}.', 1], ['offre_n', '{n} more parties for {diff}.', 1], ['offre_tout', 'All {n} parties for {diff} more.', 1], ['offre_detail', '{name}: {n} parties, {price} instead of {was}', 1], ['offre_detail_court', '{name}: {n} parties, {price}', 1], ['offre_switch', 'Switch to pass', 1], ['hausse', 'Today’s release price. The next release costs more.', 1], ['populaire', 'Most popular', 1], ['des', 'From {price}'], ['vente_le', 'Tickets on sale {date}'], ['commander', 'Get tickets'], ['commander_n', 'Get tickets for {name}'], ['lineup', 'Line-up: {names}'], ['bientot', 'On sale {date}'], ['pas_encore', 'Not on sale yet'], ['lire_guide', 'Read the guide'],
   ] },
   { cle: 'passes', fr: 'Packages (pass) d’une page destination', en: 'Destination page passes', champs: [
     ['titre', 'Pick your *pass.*'], ['unite', 'Just one night? Single tickets are in the programme'], ['nombre', '{n} parties of your choice'],
@@ -50,7 +50,7 @@ export const GROUPES = [
     ['reste', '{n} left to place', 1], ['plein', 'All {n} placed. Remove one to swap it.', 1], ['pret', 'All set', 1],
     ['valider', 'Add to cart', 1], ['reserver', 'Book your spot', 1], ['vos_n', 'Your {n} parties', 1], ['pret_c', 'Ready', 1], ['moins', 'Remove one ticket, {name}', 1], ['plus', 'Add one ticket, {name}', 1],
     ['puis', 'Next release: {price}', 1], ['epargne', 'Save {price} vs single tickets', 1], ['peu', 'A few tickets left at this price', 1], ['pct', '{pct}% left at this price', 1], ['seuls', 'in single tickets'], ['suite', 'More to come'],
-    ['complet', 'Sold out', 1], ['barre', 'Passes from {price}'], ['cta', 'Get a pass'], ['fomo', 'Prices rise each release. Lock yours now.'], ['phases', 'Price releases'], ['devise', 'Please checkout tickets in one currency at a time.', 1],
+    ['complet', 'Sold out', 1], ['barre', 'Passes from {price}'], ['cta', 'Get a pass'], ['fomo', 'Prices rise each release. Lock yours now.'], ['nt_k', 'Early access'], ['nt_t', 'Hear first, before tickets go public.'], ['phases', 'Price releases'], ['devise', 'Please checkout tickets in one currency at a time.', 1],
   ] },
   { cle: 'voyage', fr: 'Page d’un voyage et liste des voyages', en: 'Trip page and trips list', champs: [
     ['fini_statut', 'Done'], ['interet_statut', 'Interest list open'], ['etiquette', 'Makena group trip'], ['avant', 'until we fly'],
@@ -190,7 +190,7 @@ export function th(chemin, v) {
 const GROUPES_SCRIPTS = {
   '/assets/festival/passes.js': ['passes'], '/assets/accueil/accueil.js': ['accueil'], '/assets/site/paliers.js': ['evenement', 'partage'],
   '/assets/site/voyage.js': ['voyage', 'formulaires'], '/assets/site/commande.js': ['commande'], '/assets/site/sejour.js': ['reservation'],
-  '/assets/site/billets-soiree.js': ['evenement'], '/assets/festival/programme.js': ['festival', 'evenement'], '/assets/site/formulaire.js': ['formulaires'],
+  '/assets/site/billets-soiree.js': ['evenement'], '/assets/festival/programme.js': ['festival', 'evenement'], '/assets/site/formulaire.js': ['formulaires'], '/assets/festival/notif.js': ['formulaires'],
 };
 /** Groupes de textes utiles à une page, d'après les scripts qu'elle cite. */
 export function groupesDeLaPage(html) {

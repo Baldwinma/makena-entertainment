@@ -1,55 +1,55 @@
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
-import { chromium, serveur, horsLigne } from './aide.mjs';
+import { readFileSync } from 'node:fs';
+import { chromium, serveur, horsLigne, enVente } from './aide.mjs';
 
-let srv, b;
-before(async () => { srv = await serveur(); b = await chromium.launch(); });
-after(async () => { await b.close(); srv.close(); });
+/* Les photos du fondu se choisissent dans l'admin ; le dépôt peut n'en garder aucune : les tests du fondu en posent deux. */
+const ACCUEIL = JSON.parse(readFileSync(new URL('../donnees/pages/accueil.json', import.meta.url), 'utf8'));
+const avecFondu = async k => (k === 'site:page:en:accueil'
+  ? JSON.stringify({ ...ACCUEIL, hero: { ...ACCUEIL.hero, photos: [{ photo: 'images/accueil/fete.webp' }, { photo: 'images/accueil/boat.webp' }] } }) : enVente(k));
+
+let srv, srvF, b;
+before(async () => { srv = await serveur(); srvF = await serveur(avecFondu); b = await chromium.launch(); });
+after(async () => { await b.close(); srv.close(); srvF.close(); });
 const page = async (o = {}) => { const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, ...o }); await horsLigne(ctx); const p = await ctx.newPage(); p.setDefaultTimeout(10000); p.errs = []; p.on('pageerror', e => p.errs.push(e.message)); return p; };
 const ouvrir = (p, h = '/') => p.goto(srv.url + h, { waitUntil: 'domcontentloaded' });
 
-test('événements : le tableau passe avant les voyages, Portimão dedans', async () => {
+/* Les voyages de groupe ont quitté l'accueil (doublon « Group trips » retiré) : le tableau des événements reste, Portimão dedans. */
+test('événements : le tableau des événements, Portimão dedans, ventes ouvertes en tête', async () => {
   const p = await page();
   await ouvrir(p);
   const r = await p.evaluate(() => {
-    const ev = document.getElementById('events'), tr = document.getElementById('trips');
+    const ev = document.getElementById('events');
     const rows = [...ev.querySelectorAll('.rowb')];
     return {
-      evCls: ev.className, trCls: tr.className, avant: !!(ev.compareDocumentPosition(tr) & Node.DOCUMENT_POSITION_FOLLOWING),
-      ids: rows.map(r => r.id), villes: rows.map(r => r.querySelector('.tiles').getAttribute('aria-label')),
-      ft: rows.filter(r => r.hasAttribute('data-ft')).map(r => r.id),
-      port: (() => { const r = document.getElementById('ev-portimao'); const a = r.querySelector('a.bk2'); return [r.querySelector('.tp b').textContent, r.querySelector('.ev2 span').textContent.trim(), a.getAttribute('href'), a.querySelector('.go').textContent.trim()]; })(),
-      nbPort: (ev.textContent + tr.textContent).split('Portimão').length - 1 + (ev.textContent + tr.textContent).split('PORTIMÃO').length - 1,
-      cartes: [...tr.querySelectorAll('.pass h3')].map(h => h.textContent), titre: tr.querySelector('h2').textContent, points: tr.querySelectorAll('.dts i').length,
+      evCls: ev.className, trips: document.querySelectorAll('#trips, .pass').length,
+      ids: rows.map(r => r.id), villes: rows.map(r => r.querySelector('.ev-ct').textContent),
+      port: (() => { const r = document.getElementById('ev-portimao'); const a = r.querySelector('a.bk2'); return [r.querySelector('.ev-dt').textContent, r.querySelector('.ev-sb').textContent.trim(), a.getAttribute('href'), a.querySelector('.go').textContent.trim()]; })(),
+      nbPort: ev.textContent.split('Portimão').length - 1 + ev.textContent.split('PORTIMÃO').length - 1,
     };
   });
-  assert.match(r.evCls, /\bcmg\b/); assert.match(r.trCls, /\bcal\b/); assert.ok(r.avant, 'événements avant voyages');
-  assert.deepEqual(r.ids, ['ev-portimao', 'ev-berlin', 'ev-paris', 'ev-albania', 'ev-london', 'ev-dc'], 'en vente en tête');
-  assert.deepEqual(r.villes, ['Portimão', 'Berlin', 'Paris', 'Albania', 'London', 'Washington D.C.']);
-  assert.deepEqual(r.ft, ['ev-portimao', 'ev-paris', 'ev-dc']);
+  assert.match(r.evCls, /\bcmg\b/); assert.equal(r.trips, 0, 'plus de cartes voyages sur l’accueil');
+  /* serveur de test : Portimão, Paris et D.C. (annoncés dans le dépôt) sont servis en vente, donc en tête */
+  assert.deepEqual(r.ids, ['ev-portimao', 'ev-paris', 'ev-dc', 'ev-berlin', 'ev-albania', 'ev-london'], 'en vente en tête');
+  assert.deepEqual(r.villes, ['Portimão', 'Paris', 'Washington D.C.', 'Berlin', 'Albania', 'London']);
   assert.deepEqual(r.port, ['Jun 5–13', 'Afronation week', '/afronation', 'See the events →']);
   assert.equal(r.nbPort, 1, 'Portimão une seule fois');
-  assert.deepEqual(r.cartes, ['Afriskii ski trip', 'Jamaica group trip']);
-  assert.match(r.titre, /Group trips/);
-  assert.equal(r.points, 2);
 });
 
-test('haut de page : événements d\'abord, voyages en second, rien vers Afriskii', async () => {
+/* « Group trips » et le bloc « Get your spot » (compte à rebours 2) ont quitté l'accueil : un seul bouton, vers les événements. */
+test('haut de page : événements d\'abord, rien vers Afriskii', async () => {
   const p = await page();
   await p.addInitScript(() => { window.__acNow = new Date('2026-12-09T23:00:00Z').getTime(); });
   await ouvrir(p); await p.waitForTimeout(300);
   const r = await p.evaluate(() => {
     const h = document.querySelector('.hero'), bt = [...h.querySelectorAll('.bt a')].map(a => [a.className, a.getAttribute('href'), a.textContent.trim()]);
     const nx = h.querySelector('.nx');
-    const k = document.querySelector('#abx a.btn'), cd2 = document.querySelector('#ac-cd2 .mono').textContent;
-    return { bt, afr: h.querySelectorAll('a[href="/afriskii"]').length, nx: [nx.getAttribute('href'), nx.textContent.replace(/\s+/g, ' ')], jours: document.querySelector('#ac-cd [data-u="d"]').textContent, jours2: document.querySelector('#ac-cd2 [data-u="d"]').textContent, k: [k.getAttribute('href'), k.textContent.replace(/\s+/g, ' ').trim()], cd2 };
+    return { bt, afr: h.querySelectorAll('a[href="/afriskii"]').length, nx: [nx.getAttribute('href'), nx.textContent.replace(/\s+/g, ' ')], jours: document.querySelector('#ac-cd [data-u="d"]').textContent };
   });
-  assert.deepEqual(r.bt, [['btn r', '#events', 'See upcoming events →'], ['btn o', '#trips', 'Group trips']]);
+  assert.deepEqual(r.bt, [['btn r', '#events', 'See upcoming events →']]);
   assert.equal(r.afr, 0);
   assert.equal(r.nx[0], '#ev-portimao'); assert.match(r.nx[1], /Portimão/); assert.match(r.nx[1], /Jun 5–13/);
-  assert.equal(r.jours, '177'); assert.equal(r.jours2, '177');
-  assert.deepEqual(r.k, ['/afronation', 'Get your spot · Portimão →']);
-  assert.match(r.cd2, /Jun 5–13 · starts in/);
+  assert.equal(r.jours, '177');
 });
 
 const ouvert = (p, id) => p.evaluate(id => { const r = document.getElementById(id), b = r.querySelector('.bk2'), q = r.getBoundingClientRect();
@@ -73,7 +73,7 @@ const actif = p => p.evaluate(() => [...document.querySelectorAll('#hb .hs')].fi
 test('fondu : 3 photos d\'événements, les 2 dernières posées après le chargement, elles alternent', async () => {
   const p = await page();
   await p.addInitScript(() => { window.__acFade = 300; window.__avant = null; document.addEventListener('DOMContentLoaded', () => { window.__avant = [...document.querySelectorAll('#hb .hs')].map(h => h.style.getPropertyValue('--img')); }); });
-  await p.goto(srv.url + '/', { waitUntil: 'load' });
+  await p.goto(srvF.url + '/', { waitUntil: 'load' });
   const r = await p.evaluate(() => ({ n: document.querySelectorAll('#hb .hs').length, p: [...document.querySelectorAll('#hb .hs')].map(h => h.dataset.p || 'hero'), avant: window.__avant, apres: [...document.querySelectorAll('#hb .hs')].map(h => h.style.getPropertyValue('--img')) }));
   assert.equal(r.n, 3);
   assert.deepEqual(r.p, ['hero', 'fete', 'boat']);
@@ -87,11 +87,11 @@ test('fondu : 3 photos d\'événements, les 2 dernières posées après le charg
 test('fondu : immobile avec reduced-motion et hors de l\'écran', async () => {
   const p = await page({ reducedMotion: 'reduce' });
   await p.addInitScript(() => { window.__acFade = 300; });
-  await p.goto(srv.url + '/', { waitUntil: 'load' }); await p.waitForTimeout(1000);
+  await p.goto(srvF.url + '/', { waitUntil: 'load' }); await p.waitForTimeout(1000);
   assert.equal(await actif(p), 0);
   const q = await page();
   await q.addInitScript(() => { window.__acFade = 300; });
-  await q.goto(srv.url + '/', { waitUntil: 'load' });
+  await q.goto(srvF.url + '/', { waitUntil: 'load' });
   await q.evaluate(() => scrollTo(0, document.body.scrollHeight / 2)); await q.waitForTimeout(400);
   const a = await actif(q); await q.waitForTimeout(1000);
   assert.equal(await actif(q), a, 'en pause hors écran');
@@ -120,7 +120,7 @@ test('premier écran : boutons visibles sans défiler', async () => {
     await p.waitForFunction(() => document.querySelector('.hero .bt').getBoundingClientRect().bottom <= innerHeight, null, { timeout: 4000 }).catch(() => {});
     const r = await p.evaluate(() => ({ bas: document.querySelector('.hero .bt').getBoundingClientRect().bottom, h: innerHeight, h1: document.querySelector('.hero h1').getBoundingClientRect().height }));
     assert.ok(r.bas <= r.h, `${width}×${height} : boutons à ${Math.round(r.bas)} px pour ${r.h}`);
-    assert.ok(r.h1 > height * .1, 'le titre reste visible : ' + Math.round(r.h1)); /* taille réduite deux fois à la demande du propriétaire */
+    assert.ok(r.h1 > height * .09, 'le titre reste visible : ' + Math.round(r.h1)); /* taille réduite trois fois à la demande du propriétaire (hero K2) */
   }
 });
 
@@ -129,7 +129,7 @@ const mesures = p => p.evaluate(() => { const nx = document.querySelector('.hero
     point: getComputedStyle(nx.querySelector('.nth'), '::after').content, ln: Math.max(...[...document.querySelectorAll('.hero .ln')].map(l => parseFloat(getComputedStyle(l).fontSize))),
     bt: [...document.querySelectorAll('.hero .bt a')].map(a => { const q = a.getBoundingClientRect(); return [Math.round(q.top), Math.round(q.height)]; }), ov: document.documentElement.scrollWidth - document.documentElement.clientWidth }; });
 
-test('haut de page : carte « Next » compacte avec tuiles et secondes, titre réduit, boutons sur une ligne en mobile', async () => {
+test('haut de page : carte « Next » compacte avec tuiles et secondes, titre réduit, bouton sur une ligne de texte', async () => {
   for (const [w, h, lnMax, lnMin] of [[320, 640, 34, 26], [390, 844, 34, 28], [1280, 800, 54, 40], [1440, 900, 54, 40]]) {
     const p = await page({ viewport: { width: w, height: h }, hasTouch: w < 768 });
     await p.goto(srv.url + '/', { waitUntil: 'load' }); await p.evaluate(() => document.fonts.ready);
@@ -139,14 +139,15 @@ test('haut de page : carte « Next » compacte avec tuiles et secondes, titre r�
     assert.equal(m.sec, 1, 'les secondes défilent (demande du propriétaire)');
     assert.ok(m.point === 'none' || m.point === 'normal', 'pas de point rose clignotant');
     assert.ok(m.ln <= lnMax && m.ln >= lnMin, `${w} : titre ${m.ln} px`);
-    assert.equal(m.bt[0][0], m.bt[1][0], `${w} : boutons sur la même ligne`);
+    assert.ok(m.bt.length >= 1 && m.bt.every(([t]) => t === m.bt[0][0]), `${w} : boutons sur la même ligne`);
     assert.ok(m.bt.every(([, hh]) => hh >= 44 && hh <= 56), `${w} : boutons sur une seule ligne de texte`);
     assert.equal(m.ov, 0);
   }
 });
 
-test('carte Portimão : mise en avant (fond clair, halo orange, étiquette Next, flèche), centrée sur toutes les largeurs', async () => {
-  for (const [w, h, centre] of [[320, 640, true], [390, 844, true], [1280, 800, true]]) {
+/* depuis le hero K2, la carte « Next » est posée sous le bouton : centrée sur téléphone, alignée à gauche sur ordinateur */
+test('carte Portimão : mise en avant (fond clair, halo orange, étiquette Next, flèche), centrée sur téléphone', async () => {
+  for (const [w, h, centre] of [[320, 640, true], [390, 844, true], [1280, 800, false]]) {
     const p = await page({ viewport: { width: w, height: h }, hasTouch: w < 768 });
     await p.goto(srv.url + '/', { waitUntil: 'load' }); await p.evaluate(() => document.fonts.ready);
     const r = await p.evaluate(() => { const nx = document.querySelector('.hero .nx'), q = nx.getBoundingClientRect(), s = getComputedStyle(nx);
@@ -162,7 +163,7 @@ test('carte Portimão : mise en avant (fond clair, halo orange, étiquette Next,
   }
 });
 
-test('Coming up : vente programmée (date d’ouverture) comptée avec « On sale », étiquette datée ; sans vente, rien', async () => {
+test('Coming up : vente programmée comptée (en tête) sans étiquette ; seule la vente ouverte dit « On sale »', async () => {
   const { rendre } = await import('../netlify/functions/lib/site/modeles/accueil.mjs');
   const { DEFAUTS } = await import('../netlify/functions/lib/site/defauts.gen.mjs');
   const { completer } = await import('../netlify/functions/lib/site/champs.mjs');
@@ -172,6 +173,7 @@ test('Coming up : vente programmée (date d’ouverture) comptée avec « On sal
   ev.billets = 'programmee'; ev.ouverture = '2099-03-01';
   const h = rendre(d, { base: 'https://makenaevents.com', marque: { nom: 'Makena' } }).corps;
   assert.match(h, /id="ev-berlin"[^>]*data-vente="prog"/);
-  assert.match(h, /id="ev-berlin"[\s\S]*?On sale Mar 1/);
+  assert.ok(!/id="ev-berlin"[^>]*>(?:(?!id="ev-)[\s\S])*ev-ch/.test(h), 'Berlin : pas d’étiquette');
+  assert.equal((h.match(/class="ev-ch"/g) || []).length, (h.match(/data-vente="ok"/g) || []).length, 'étiquette = vente ouverte');
   assert.ok(!/id="ev-london"[^>]*data-vente/.test(h), 'London : pas de vente');
 });

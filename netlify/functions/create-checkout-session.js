@@ -1,6 +1,6 @@
 const { chargerBilletsSite } = require('./lib/site-tickets'); // billets ajoutés dans l'admin du site
 const { creerStripe } = require('./lib/stripe');
-const { getTicketDefinition, isPackageTicket } = require('./lib/ticket-catalog');
+const { getTicketDefinition, isPackageTicket, venteFermee } = require('./lib/ticket-catalog');
 const { getSupabase } = require('./lib/supabase');
 const { getAvailabilityForTicket } = require('./lib/tier-availability');
 
@@ -69,6 +69,9 @@ exports.handler = async function(event) {
         const ticket = getTicketDefinition(ticketId);
         if (!ticket) {
             return { error: `Unknown ticket: ${ticketId}` };
+        }
+        if (venteFermee(ticketId)) {
+            return { error: `${ticket.name} is not on sale yet.` };
         }
 
         const availability = await getAvailabilityForTicket(supabase, ticketId);

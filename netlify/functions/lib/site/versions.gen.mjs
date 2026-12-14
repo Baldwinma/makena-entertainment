@@ -1,11 +1,12 @@
 // Fichier généré par outils/site/genere.mjs : relancer l'outil après toute modification de assets/{socle,accueil,festival,site}.
 export const VERSIONS = {
- "/assets/accueil/accueil.css": "b42d511329",
- "/assets/accueil/accueil.js": "2d4d3ab7f5",
- "/assets/festival/festival.css": "12b70cf5bd",
+ "/assets/accueil/accueil.css": "1f6f18a64a",
+ "/assets/accueil/accueil.js": "0c51475a4d",
+ "/assets/festival/festival.css": "005e95e32f",
  "/assets/festival/festival.js": "131659e895",
+ "/assets/festival/notif.js": "58c7fb9237",
  "/assets/festival/passes.js": "82b7b9e1cf",
- "/assets/festival/programme.js": "5b6639ef3a",
+ "/assets/festival/programme.js": "3cb310f043",
  "/assets/site/achat.css": "4b6385679e",
  "/assets/site/billets-soiree.js": "78feba072f",
  "/assets/site/commande.css": "ad1baf9693",
@@ -19,7 +20,7 @@ export const VERSIONS = {
  "/assets/site/panier.js": "4b2fd3e558",
  "/assets/site/sejour.css": "3044c87cb0",
  "/assets/site/sejour.js": "b2bd869adc",
- "/assets/site/voyage.css": "cd3a6fe519",
+ "/assets/site/voyage.css": "e88b275f5c",
  "/assets/site/voyage.js": "9c971d30ba",
  "/assets/socle/logo-120.webp": "c12929a927",
  "/assets/socle/logo.webp": "ac665c008c",
@@ -32,7 +33,7 @@ export const VERSIONS = {
  "/assets/socle/polices/dm-sans-400-700-latin.woff2": "25e93d710b",
  "/assets/socle/polices/unbounded-500-700-latin-ext.woff2": "ce0c64e241",
  "/assets/socle/polices/unbounded-500-700-latin.woff2": "923b2633a1",
- "/assets/socle/socle.css": "71d0e9c51e",
+ "/assets/socle/socle.css": "9e6ff1bd7d",
  "/assets/socle/socle.js": "34e942a497",
  "/assets/socle/theme-init.js": "71a52dc8e7"
 };

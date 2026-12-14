@@ -27,7 +27,7 @@ test('annoncé + date passée : la page passe en vente toute seule (pass, bouton
 
 test('annoncé + date future : pas encore en vente, « Tickets on sale » avec la date', () => {
   const h = rendre({ ...P, statut: 'annonce', ouverture: '2999-03-01' });
-  assert.doesNotMatch(h, /id="passes"/);
+  assert.doesNotMatch(h, /<dialog/, 'pass en aperçu seulement, sans choix ni achat');
   assert.match(h, /class="fs-ouv[^"]*">Tickets on sale Mar 1, 2999/);
 });
 

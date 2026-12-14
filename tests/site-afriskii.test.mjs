@@ -2,7 +2,10 @@ import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
-import { serveur, chromium, horsLigne, rendu, RACINE } from './aide.mjs';
+import { serveur, chromium, horsLigne, rendu as rendre, RACINE, voyagesEnVente } from './aide.mjs';
+/* Afriskii peut rester en liste d'intérêt dans le dépôt : ces tests portent sur sa vente, ils le servent en vente. */
+const lire = voyagesEnVente('afriskii');
+const rendu = chemin => rendre(chemin, lire);
 
 test('/afriskii : page voyage en vente, vrais billets Stripe, réservation des chambres', async () => {
   const h = await rendu('/afriskii');
@@ -26,7 +29,7 @@ test('un voyage sans billet en ligne ne charge pas le panier', async () => {
 });
 
 let srv, b;
-before(async () => { srv = await serveur(); b = await chromium.launch(); });
+before(async () => { srv = await serveur(lire); b = await chromium.launch(); });
 after(async () => { await b.close(); srv.close(); });
 
 test('achat Afriskii : prix du palier en direct, vraie rareté, ouverture du paiement, aucune erreur', async () => {

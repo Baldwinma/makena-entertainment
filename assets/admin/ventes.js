@@ -1,23 +1,44 @@
-// Écran « Ventes » (propriétaire) : par soirée, commandes payées, remboursements Stripe, e-mail aux acheteurs, export CSV.
-// Appelle sans les changer admin-event-content (liste des soirées), admin-event-orders, admin-issue-refund, admin-event-blast.
+// Écran « Ventes » (propriétaire) : d'abord la vue d'ensemble (chiffres clés, ventes par jour, classement des soirées,
+// dernières commandes), puis le détail d'une soirée : commandes en liste compacte, remboursement déplié à la demande,
+// e-mail aux acheteurs, export CSV.
+// Appelle admin-sales-summary (vue d'ensemble) et, sans les changer, admin-event-content, admin-event-orders,
+// admin-issue-refund, admin-event-blast.
 import { t, etendre } from './i18n.js';
 import { champEssai } from './essai.js';
 import { el, dollars, telechargerCsv, remplir } from './dom.js';
+import { tuiles, histogramme, classement } from './apercu.js';
 
 etendre({
   ventes: ['Ventes', 'Sales'],
   ve_titre: ['Ventes', 'Sales'],
-  ve_intro: ['Choisissez une soirée : ses commandes, les remboursements et un e-mail à ses acheteurs.', 'Choose an event: its orders, refunds and an email to its buyers.'],
+  ve_intro: ['Toutes les ventes en un coup d’œil, puis le détail d’une soirée : commandes, remboursements et e-mail aux acheteurs.', 'All sales at a glance, then one event in detail: orders, refunds and an email to its buyers.'],
+  ve_apercu: ['Vue d’ensemble', 'Overview'],
+  ve_apercu_err: ['Vue d’ensemble indisponible pour le moment.', 'Overview unavailable right now.'],
+  ve_t_encaisse: ['Encaissé', 'Collected'], ve_t_commandes: ['Commandes', 'Orders'], ve_t_billets: ['Billets vendus', 'Tickets sold'],
+  ve_t_panier: ['Panier moyen', 'Average order'], ve_t_acheteurs: ['Acheteurs', 'Buyers'],
+  ve_t_30: ['30 j : {m}', '30 d: {m}'],
+  ve_t_evol: ['{p} · 30 j : {m}', '{p} · 30 d: {m}'],
+  ve_brut: ['Montants payés, avant remboursements. Les remboursements se lisent dans le détail d’une soirée.', 'Amounts paid, before refunds. Refunds show in an event’s detail.'],
+  ve_histo: ['Encaissé par jour · 30 jours', 'Collected per day · 30 days'],
+  ve_histo_resume: ['Encaissé par jour sur 30 jours : {m} au total, meilleur jour {j} avec {b}.', 'Collected per day over 30 days: {m} in total, best day {j} with {b}.'],
+  ve_histo_vide: ['Encaissé par jour sur 30 jours : aucune vente.', 'Collected per day over 30 days: no sales.'],
+  ve_histo_voir: ['Voir les chiffres par jour', 'See the daily figures'], ve_col_jour: ['Jour', 'Day'], ve_col_montant: ['Encaissé', 'Collected'],
+  ve_classement: ['Par soirée', 'By event'], ve_classement_vide: ['Aucune vente pour l’instant.', 'No sales yet.'],
+  ve_classement_d: ['{c} commandes · {b} billets', '{c} orders · {b} tickets'],
+  ve_ouvrir_detail: ['Ouvrir le détail', 'Open the detail'],
+  ve_recentes: ['Dernières commandes', 'Latest orders'],
+  ve_detail: ['Détail d’une soirée', 'Event detail'],
   ve_soiree: ['Soirée ou pass', 'Event or pass'], ve_choisir: ['Choisir', 'Choose'],
   ve_chargement: ['Chargement des commandes (lecture des remboursements chez Stripe)…', 'Loading orders (reading refunds from Stripe)…'],
   ve_commandes: ['Commandes payées', 'Paid orders'], ve_partielles: ['Pass complets : remboursement partiel', 'Full passes: partial refund'],
   ve_partielles_aide: ['Acheteurs d’un pass qui inclut cette soirée : le remboursement prévu est une partie du prix.', 'Buyers of a pass that includes this event: the planned refund is part of the price.'],
-  ve_col_acheteur: ['Acheteur', 'Buyer'], ve_col_billets: ['Billets', 'Tickets'], ve_col_paye: ['Payé', 'Paid'], ve_col_rembourse: ['Remboursé', 'Refunded'], ve_col_date: ['Date', 'Date'], ve_col_action: ['Action', 'Action'],
+  ve_col_acheteur: ['Acheteur', 'Buyer'],
+  ve_chercher: ['Chercher un acheteur', 'Find a buyer'], ve_aucun_resultat: ['Aucun acheteur ne correspond.', 'No buyer matches.'],
   ve_aucune: ['Aucune commande payée pour cette soirée.', 'No paid order for this event.'],
-  ve_rembourser: ['Rembourser', 'Refund'], ve_montant: ['Montant à rembourser ($)', 'Amount to refund ($)'],
+  ve_rembourser: ['Rembourser', 'Refund'], ve_rembourser_m: ['Rembourser ce montant', 'Refund this amount'], ve_montant: ['Montant à rembourser ($)', 'Amount to refund ($)'],
   ve_confirmer_remb: ['Rembourser {m} à {n} ? L’argent repart tout de suite sur sa carte. Impossible d’annuler.', 'Refund {m} to {n}? The money goes back to their card right away. This cannot be undone.'],
-  ve_rembourse_tout: ['Remboursé', 'Refunded'],
-  ve_inconnu: ['Stripe n’a pas répondu : rechargez avant de rembourser.', 'Stripe did not answer: reload before refunding.'], ve_inconnu_court: ['?', '?'], ve_sans_paiement: ['Pas de paiement Stripe', 'No Stripe payment'],
+  ve_rembourse_tout: ['Remboursé', 'Refunded'], ve_rembourse_m: ['Remboursé {m}', 'Refunded {m}'],
+  ve_inconnu: ['Stripe n’a pas répondu : rechargez avant de rembourser.', 'Stripe did not answer: reload before refunding.'], ve_sans_paiement: ['Pas de paiement Stripe', 'No Stripe payment'],
   ve_err_montant: ['Montant refusé : entre 0,01 et {m}.', 'Amount refused: between 0.01 and {m}.'],
   ve_confirmer_billets: [' Ses billets pour cette soirée ne seront plus valables.', ' Their tickets for this event will no longer be valid.'],
   ve_ok_remb: ['{m} remboursés à {n}.', '{m} refunded to {n}.'],
@@ -37,20 +58,52 @@ etendre({
 
 const remboursable = o => Math.max(0, (o.amount_total || 0) - (o.amountRefunded || 0));
 const prevu = o => Math.max(0, Math.min(remboursable(o), (o.refundAmount ?? o.amount_total ?? 0) - (o.amountRefunded || 0)));
-const jour = iso => (iso ? new Date(iso).toLocaleDateString('en-CA') : '');
+const langueEn = () => document.documentElement.lang === 'en';
+const jour = iso => (iso ? new Date(iso).toLocaleDateString(langueEn() ? 'en-US' : 'fr-FR', { day: 'numeric', month: 'short', year: 'numeric' }) : '');
+const jourJ = j => new Date(j + 'T12:00:00Z').toLocaleDateString(langueEn() ? 'en-US' : 'fr-FR', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' });
+const nombre = n => Number(n || 0).toLocaleString(langueEn() ? 'en-US' : 'fr-FR');
+const aujourdhui = () => new Date().toISOString().slice(0, 10);
+
+/** Variation en % arrondie, signe compris ; null sans période de comparaison. */
+function evolution(actuel, avant) {
+  if (!avant) return null;
+  const p = Math.round(((actuel - avant) / avant) * 100);
+  return { texte: (p > 0 ? '+' : p < 0 ? '−' : '') + Math.abs(p) + ' %', ton: p > 0 ? 'hausse' : p < 0 ? 'baisse' : null };
+}
 
 export async function afficherVentes(main, { fonction, annoncer, signaler }) {
   main.className = 'ad-main ad-main--large';
   main.setAttribute('aria-busy', 'true');
   remplir(main, el('h1', { texte: t('ve_titre') }), el('p', { class: 'ad-sous', texte: t('chargement') }));
-  let soirees;
-  try { soirees = (await fonction('admin-event-content')).events; } catch (e) { main.removeAttribute('aria-busy'); return signaler(e, () => afficherVentes(main, { fonction, annoncer, signaler })); }
+  const [rSoirees, rResume] = await Promise.allSettled([fonction('admin-event-content'), fonction('admin-sales-summary')]);
   main.removeAttribute('aria-busy');
+  if (rSoirees.status === 'rejected') return signaler(rSoirees.reason, () => afficherVentes(main, { fonction, annoncer, signaler }));
+  const soirees = rSoirees.value.events;
   const choix = el('select', { id: 've-soiree' }, el('option', { value: '', texte: t('ve_choisir') }), ...soirees.map(s => el('option', { value: s.id, texte: [s.name, s.date].filter(Boolean).join(' · ') })));
   const zone = el('div', { 'data-ve-zone': true });
-  choix.addEventListener('change', () => { if (choix.value) charger(choix.value); else zone.replaceChildren(); });
-  remplir(main, el('h1', { texte: t('ve_titre') }), el('p', { class: 'ad-sous', texte: t('ve_intro') }),
+  const detail = el('section', { class: 'ad-ve-detail', id: 've-detail', 'aria-labelledby': 've-detail-t' },
+    el('h2', { id: 've-detail-t', texte: t('ve_detail') }),
     el('div', { class: 'ad-champ ad-champ--court' }, el('label', { for: 've-soiree', texte: t('ve_soiree') }), choix), zone);
+  choix.addEventListener('change', () => { if (choix.value) charger(choix.value); else zone.replaceChildren(); });
+  const ouvrir = id => {
+    if (!id || ![...choix.options].some(x => x.value === id)) return;
+    choix.value = id; charger(id);
+    detail.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+    choix.focus({ preventScroll: true });
+  };
+  remplir(main, el('h1', { texte: t('ve_titre') }), el('p', { class: 'ad-sous', texte: t('ve_intro') }),
+    rResume.status === 'fulfilled' ? apercu(rResume.value, ouvrir) : apercuErreur(), detail);
+
+  function apercuErreur() {
+    const bloc = el('section', { class: 'ad-ve-apercu', 'data-ve-apercu': true },
+      el('h2', { class: 'ad-cache', texte: t('ve_apercu') }),
+      el('div', { class: 'ad-carte ad-ve-apercu-err' }, el('p', { class: 'ad-err', role: 'alert', texte: t('ve_apercu_err') }),
+        el('button', { type: 'button', class: 'ad-bt ad-bt--petit', texte: t('recharger'), onclick: async () => {
+          bloc.setAttribute('aria-busy', 'true');
+          try { bloc.replaceWith(apercu(await fonction('admin-sales-summary'), ouvrir)); } catch (e) { bloc.removeAttribute('aria-busy'); signaler(e); }
+        } })));
+    return bloc;
+  }
 
   async function charger(id) {
     zone.setAttribute('aria-busy', 'true');
@@ -69,34 +122,55 @@ export async function afficherVentes(main, { fonction, annoncer, signaler }) {
       ['order', 'name', 'email', 'tickets', 'quantity', 'paid', 'refunded', 'purchased_at', 'type'],
       ...toutes.map(o => [o.id, o.customer_name, o.customer_email, o.ticket_tier_summary || o.packageName || '', o.quantity, (o.amount_total || 0) / 100, o.refundStatusUnknown ? '?' : (o.amountRefunded || 0) / 100, o.purchased_at, o.refundType]),
     ]) });
-    remplir(zone, 
+    const recherche = toutes.length > 5 ? champRecherche() : null;
+    const listes = [liste(t('ve_commandes'), null, commandes.fullRefundOrders, majResume)];
+    if (commandes.partialRefundOrders.length) listes.push(liste(t('ve_partielles'), t('ve_partielles_aide'), commandes.partialRefundOrders, majResume));
+    if (recherche) recherche.relier(listes);
+    remplir(zone,
       el('div', { class: 'ad-entete-section' }, resume, csv),
-      section(t('ve_commandes'), null, commandes.fullRefundOrders, majResume),
-      commandes.partialRefundOrders.length ? section(t('ve_partielles'), t('ve_partielles_aide'), commandes.partialRefundOrders, majResume) : null,
+      recherche?.champ, ...listes.map(l => l.bloc),
       blocEmail(id, acheteurs.buyers || []));
   }
 
-  function section(titre, aide, commandes, majResume) {
-    const lignes = commandes.map(o => ligne(o, majResume));
-    return el('section', { class: 'ad-section' }, el('h2', { texte: titre }), aide ? el('p', { class: 'ad-aide', texte: aide }) : null,
-      el('div', { class: 'ad-cadre' }, el('table', { class: 'ad-table ad-table--donnees ad-table--empile' },
-        el('thead', {}, el('tr', {}, ...['ve_col_acheteur', 've_col_billets', 've_col_paye', 've_col_rembourse', 've_col_date', 've_col_action'].map(k => el('th', { scope: 'col', texte: t(k) })))),
-        el('tbody', {}, ...(lignes.length ? lignes : [el('tr', {}, el('td', { class: 'ad-vide', colspan: 6, texte: t('ve_aucune') }))])))));
+  function champRecherche() {
+    const entree = el('input', { id: 've-chercher', type: 'search', autocomplete: 'off', enterkeyhint: 'search' });
+    let cibles = [];
+    entree.addEventListener('input', () => { const q = entree.value.trim().toLowerCase(); for (const l of cibles) l.filtrer(q); });
+    return { champ: el('div', { class: 'ad-champ ad-champ--court ad-ve-chercher' }, el('label', { for: 've-chercher', texte: t('ve_chercher') }), entree), relier: l => { cibles = l; } };
+  }
+
+  function liste(titre, aide, commandes, majResume) {
+    const items = commandes.map(o => ligne(o, majResume));
+    const aucun = el('li', { class: 'ad-vide ad-cmd-vide', hidden: true, texte: t('ve_aucun_resultat') });
+    const ul = el('ul', { class: 'ad-cmds', role: 'list' }, ...(items.length ? [...items, aucun] : [el('li', { class: 'ad-vide ad-cmd-vide', texte: t('ve_aucune') })]));
+    const bloc = el('section', { class: 'ad-ve-liste' }, el('h3', { texte: `${titre} · ${commandes.length}` }), aide ? el('p', { class: 'ad-aide', texte: aide }) : null, ul);
+    return { bloc, filtrer: q => {
+      let n = 0;
+      commandes.forEach((o, i) => { const ok = !q || `${o.customer_name || ''} ${o.customer_email || ''}`.toLowerCase().includes(q); items[i].hidden = !ok; if (ok) n++; });
+      aucun.hidden = !items.length || n > 0;
+    } };
   }
 
   function ligne(o, majResume) {
     const id = 've-' + String(o.id).replace(/[^a-z0-9]/gi, '');
-    const rembourse = el('td', { 'data-libelle': t('ve_col_rembourse') });
-    const action = el('td', {});
+    const etat = el('span', { class: 'ad-cmd-etat' });
+    const action = el('div', { class: 'ad-cmd-action' });
+    const panneau = el('div', { class: 'ad-cmd-remb', id: id + '-p', hidden: true });
     const err = el('p', { class: 'ad-err', id: id + '-err', role: 'alert' });
+    let ouvert = false;
     function dessiner() {
-      rembourse.textContent = o.refundStatusUnknown ? t('ve_inconnu_court') : o.amountRefunded ? dollars(o.amountRefunded) : '—';
-      if (!o.stripe_payment_intent_id) return remplir(action, el('span', { class: 'ad-meta', texte: t('ve_sans_paiement') }));
-      if (o.refundStatusUnknown) return remplir(action, el('span', { class: 'ad-meta', texte: t('ve_inconnu') }));
-      if (!remboursable(o)) return remplir(action, el('span', { class: 'ad-statut ad-statut--publie', texte: t('ve_rembourse_tout') }));
+      etat.replaceChildren();
+      if (o.refundStatusUnknown) etat.append(el('span', { class: 'ad-statut', texte: t('ve_rembourse_m', { m: '?' }) }), el('span', { class: 'ad-meta', texte: t('ve_inconnu') }));
+      else if (!o.stripe_payment_intent_id) etat.append(el('span', { class: 'ad-meta', texte: t('ve_sans_paiement') }));
+      else if (!remboursable(o)) etat.append(el('span', { class: 'ad-statut ad-statut--publie', texte: t('ve_rembourse_tout') }));
+      else if (o.amountRefunded) etat.append(el('span', { class: 'ad-statut', texte: t('ve_rembourse_m', { m: dollars(o.amountRefunded) }) }));
+      if (!o.stripe_payment_intent_id || o.refundStatusUnknown || !remboursable(o)) { ouvert = false; action.replaceChildren(); panneau.hidden = true; panneau.replaceChildren(); return; }
+      const bascule = el('button', { type: 'button', class: 'ad-bt ad-bt--petit', 'data-ve-ouvrir': o.id, 'aria-expanded': String(ouvert), 'aria-controls': id + '-p', texte: t('ve_rembourser'),
+        onclick: () => { ouvert = !ouvert; bascule.setAttribute('aria-expanded', String(ouvert)); panneau.hidden = !ouvert; if (ouvert) panneau.querySelector('input')?.focus(); } });
+      remplir(action, bascule);
       const montant = el('input', { id: id + '-m', type: 'number', min: 0.01, step: '0.01', inputmode: 'decimal', max: (remboursable(o) / 100).toFixed(2), value: (prevu(o) / 100).toFixed(2), 'aria-describedby': id + '-err' });
       montant.addEventListener('input', () => { err.textContent = ''; });
-      const bt = el('button', { type: 'button', class: 'ad-bt ad-bt--petit ad-bt--danger', 'data-ve-rembourser': o.id, texte: t('ve_rembourser'), onclick: async () => {
+      const bt = el('button', { type: 'button', class: 'ad-bt ad-bt--petit ad-bt--danger', 'data-ve-rembourser': o.id, texte: t('ve_rembourser_m'), onclick: async () => {
         const c = Math.round(Number(montant.value) * 100);
         if (!Number.isInteger(c) || c < 1 || c > remboursable(o)) { err.textContent = t('ve_err_montant', { m: dollars(remboursable(o)) }); montant.focus(); return; }
         const nom = o.customer_name || o.customer_email || t('ve_col_acheteur');
@@ -108,18 +182,20 @@ export async function afficherVentes(main, { fonction, annoncer, signaler }) {
           o.amountRefunded = (o.amountRefunded || 0) + (r.amount || c);
           annoncer(t('ve_ok_remb', { m: dollars(r.amount || c), n: nom }), { ton: 'ok' });
           dessiner(); majResume();
+          (action.querySelector('button') || etat).focus?.();
         } catch (e) { bt.disabled = false; err.textContent = e.corps?.error || t('err_reseau'); }
       } });
-      remplir(action, el('div', { class: 'ad-actions' }, el('label', { class: 'ad-cache', for: id + '-m', texte: t('ve_montant') }), montant, bt), err);
+      remplir(panneau, el('div', { class: 'ad-champ' }, el('label', { for: id + '-m', texte: t('ve_montant') }), el('div', { class: 'ad-actions' }, montant, bt)), err);
+      panneau.hidden = !ouvert;
     }
     dessiner();
-    return el('tr', { 'data-commande': o.id },
-      el('th', { scope: 'row' }, el('span', { texte: o.customer_name || '—' }), el('span', { class: 'ad-ligne-sous ad-ligne-sous--toujours', texte: o.customer_email || '' })),
-      el('td', { 'data-libelle': t('ve_col_billets'), texte: [o.packageName || o.ticket_tier_summary, o.quantity ? '× ' + o.quantity : null].filter(Boolean).join(' ') }),
-      el('td', { 'data-libelle': t('ve_col_paye'), texte: dollars(o.amount_total) }),
-      rembourse,
-      el('td', { 'data-libelle': t('ve_col_date'), texte: jour(o.purchased_at) }),
-      action);
+    const billets = [o.packageName || o.ticket_tier_summary, o.quantity ? '× ' + o.quantity : null].filter(Boolean).join(' ');
+    return el('li', { class: 'ad-cmd', 'data-commande': o.id },
+      el('div', { class: 'ad-cmd-l' },
+        el('p', { class: 'ad-cmd-nom' }, el('span', { texte: o.customer_name || '—' }), el('span', { class: 'ad-cmd-mail', texte: o.customer_email || '' })),
+        el('p', { class: 'ad-cmd-sous', texte: [billets, jour(o.purchased_at)].filter(Boolean).join(' · ') })),
+      el('div', { class: 'ad-cmd-r' }, el('p', { class: 'ad-cmd-montant', texte: dollars(o.amount_total) }), etat),
+      action, panneau);
   }
 
   function blocEmail(id, acheteurs) {
@@ -144,11 +220,45 @@ export async function afficherVentes(main, { fonction, annoncer, signaler }) {
         annoncer(t('ve_envoye', { s: r.sent ?? 0, t: r.total ?? 0 }), { ton: r.failed?.length ? 'erreur' : 'ok' });
       } catch (e) { err.textContent = e.corps?.error || t('err_reseau'); } finally { envoyer.disabled = !acheteurs.length; }
     } });
-    return el('section', { class: 'ad-section ad-carte ad-form-court ad-form-large' }, el('h2', { texte: t('ve_email') }),
+    return el('section', { class: 'ad-section ad-carte ad-form-court ad-form-large' }, el('h3', { texte: t('ve_email') }),
       el('p', { class: 'ad-meta', 'data-ve-dest': true, texte: acheteurs.length ? t('ve_dest', { n: acheteurs.length }) : t('ve_aucun_dest') }), acheteurs.length ? liste : null,
       el('div', { class: 'ad-champ' }, el('label', { for: 've-objet', texte: t('ve_objet') }), objet),
       el('div', { class: 'ad-champ' }, el('label', { for: 've-message', texte: t('ve_message') }), message, el('p', { class: 'ad-aide', id: 've-message-aide', texte: t('ve_message_aide') })),
       essai.champ,
       err, el('div', { class: 'ad-actions' }, essai.bouton, envoyer), res);
   }
+}
+
+/* Vue d'ensemble : tuiles, ventes par jour, classement des soirées, dernières commandes. */
+function apercu(r, ouvrir) {
+  const { totaux, tendance, parJour, parSoiree, recentes } = r;
+  const evo = evolution(tendance.revenu30, tendance.revenuPrec);
+  const jours = parJour.map(j => ({ jour: j.jour, valeur: j.revenu }));
+  const total30 = jours.reduce((s, j) => s + j.valeur, 0);
+  const meilleur = jours.reduce((a, j) => (j.valeur > (a?.valeur || 0) ? j : a), null);
+  return el('section', { class: 'ad-ve-apercu', 'data-ve-apercu': true, 'aria-labelledby': 've-apercu-t' },
+    el('h2', { id: 've-apercu-t', class: 'ad-cache', texte: t('ve_apercu') }),
+    tuiles([
+      { cle: 'encaisse', libelle: t('ve_t_encaisse'), valeur: dollars(totaux.revenu), sous: evo ? t('ve_t_evol', { m: dollars(tendance.revenu30), p: evo.texte }) : t('ve_t_30', { m: dollars(tendance.revenu30) }), ton: evo?.ton },
+      { cle: 'commandes', libelle: t('ve_t_commandes'), valeur: nombre(totaux.commandes) },
+      { cle: 'billets', libelle: t('ve_t_billets'), valeur: nombre(totaux.billets) },
+      { cle: 'panier', libelle: t('ve_t_panier'), valeur: dollars(totaux.panier) },
+      { cle: 'acheteurs', libelle: t('ve_t_acheteurs'), valeur: nombre(totaux.acheteurs) },
+    ]),
+    el('p', { class: 'ad-aide ad-ve-brut', texte: t('ve_brut') }),
+    el('div', { class: 'ad-apercu-grille' },
+      el('div', { class: 'ad-apercu-col' }, histogramme(jours, { format: dollars, titre: t('ve_histo'), aujourdhui: aujourdhui(),
+        resume: meilleur ? t('ve_histo_resume', { m: dollars(total30), j: jourJ(meilleur.jour), b: dollars(meilleur.valeur) }) : t('ve_histo_vide'),
+        colonne: { voir: t('ve_histo_voir'), jour: t('ve_col_jour'), valeur: t('ve_col_montant') } }), recentesBloc(recentes, ouvrir)),
+      classement(parSoiree.map(s => ({ cle: s.id, nom: s.nom, valeur: s.revenu, detail: t('ve_classement_d', { c: nombre(s.commandes), b: nombre(s.billets) }) })),
+        { titre: t('ve_classement'), format: dollars, vide: t('ve_classement_vide'), action: l => ouvrir(l.cle), libelleAction: t('ve_ouvrir_detail') })));
+}
+
+function recentesBloc(recentes, ouvrir) {
+  return recentes.length ? el('section', { class: 'ad-carte ad-ve-recentes', 'data-ve-recentes': true }, el('h2', { texte: t('ve_recentes') }),
+      el('ul', { class: 'ad-recentes', role: 'list' }, ...recentes.map(c => {
+        const corps = [el('span', { class: 'ad-recentes-n' }, el('span', { class: 'ad-recentes-nom', texte: c.nom || c.email || '—' }), el('span', { class: 'ad-recentes-d', texte: [c.soiree, c.billets ? '× ' + c.billets : null, jour(c.date)].filter(Boolean).join(' · ') })),
+          el('span', { class: 'ad-recentes-v', texte: dollars(c.montant) })];
+        return el('li', {}, c.id_soiree ? el('button', { type: 'button', class: 'ad-recentes-bt', 'data-recente': c.id, 'aria-label': `${t('ve_ouvrir_detail')} : ${c.soiree} · ${c.nom || c.email}`, onclick: () => ouvrir(c.id_soiree) }, ...corps) : el('div', { class: 'ad-recentes-bt ad-recentes-bt--fixe' }, ...corps));
+      }))) : null;
 }

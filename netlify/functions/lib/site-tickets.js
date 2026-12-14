@@ -2,7 +2,7 @@
 // Ils complètent le catalogue du code (ticket-catalog.js) sans jamais en remplacer un : identifiants « site_… » seulement.
 // Format enregistré par l'admin : { id, nom, description, devise usd|eur (usd par défaut), date AAAA-MM-JJ, heure, lieu, actif, paliers: [{ id tier_N, nom, prix, capacite, seuil }] }.
 // L'identifiant de palier est stable (attribué par l'admin, jamais réutilisé) : prix modifiés et ventes y sont rattachés.
-const { setSiteTickets, setGroupesPass } = require('./ticket-catalog');
+const { setSiteTickets, setGroupesPass, setVentePages } = require('./ticket-catalog');
 
 const CACHE_MS = 60 * 1000;
 const ECHEC_MS = 10 * 1000; // base en panne : pas de nouvel essai avant 10 s (pas d'attente à chaque requête)
@@ -82,14 +82,32 @@ function groupesDesPages(pages) {
     return map;
 }
 
+/** Pages publiées → ce qu'elles vendent et leur statut : [{ groupe, statut, ouverture, billets: [{ id, ouverture }] }]. */
+function venteDesPages(pages) {
+    const id = x => (x && typeof x.billet_id === 'string' && x.billet_id ? x.billet_id : '');
+    const date = x => (typeof x === 'string' ? x : '');
+    return (Array.isArray(pages) ? pages : []).filter(d => d && typeof d === 'object').map(d => {
+        const groupe = Array.isArray(d.evenements);
+        const billets = groupe
+            ? [
+                ...d.evenements.flatMap(ev => [id(ev), ...(Array.isArray(ev && ev.autres_billets) ? ev.autres_billets.map(id) : [])].filter(Boolean).map(b => ({ id: b, ouverture: date(ev.ouverture) }))),
+                ...(d.packages && Array.isArray(d.packages.liste) ? d.packages.liste.map(id).filter(Boolean).map(b => ({ id: b, ouverture: '' })) : [])
+            ]
+            : (id(d) ? [{ id: id(d), ouverture: '' }] : []);
+        return { groupe, statut: String(d.statut || ''), ouverture: date(d.ouverture), billets };
+    }).filter(p => p.billets.length);
+}
+
 /** Programme des destinations publiées (pass du groupe) ; en cas d'échec, les groupes connus restent. */
 async function chargerGroupes(lire) {
     try {
         const index = JSON.parse((await lire(['site:index']))[0]?.value || 'null');
-        const ids = (Array.isArray(index) ? index : []).filter(p => p && p.modele === 'festival' && p.statut === 'publie' && /^[a-z0-9_-]{1,80}$/.test(p.id)).map(p => p.id);
-        if (!ids.length) return setGroupesPass({});
+        const ids = (Array.isArray(index) ? index : []).filter(p => p && (p.modele === 'festival' || p.modele === 'evenement') && p.statut === 'publie' && /^[a-z0-9_-]{1,80}$/.test(p.id)).map(p => p.id);
+        if (!ids.length) { setVentePages([]); return setGroupesPass({}); }
         const lignes = await lire(ids.map(id => `site:page:en:${id}`));
-        setGroupesPass(groupesDesPages(lignes.map(l => { try { return JSON.parse(l.value); } catch { return null; } })));
+        const pages = lignes.map(l => { try { return JSON.parse(l.value); } catch { return null; } });
+        setGroupesPass(groupesDesPages(pages.filter(d => d && Array.isArray(d.evenements))));
+        setVentePages(venteDesPages(pages));
     } catch (error) {
         console.error('programme des destinations non chargé :', error.message);
     }
@@ -125,4 +143,4 @@ async function chargerBilletsSite({ env = process.env, f = fetch, maintenant = D
 
 function oublierCache() { chargeA = -Infinity; echecA = -Infinity; }
 
-module.exports = { appliquer, chargerBilletsSite, groupesDesPages, oublierCache, versCatalogue };
+module.exports = { appliquer, chargerBilletsSite, groupesDesPages, oublierCache, venteDesPages, versCatalogue };

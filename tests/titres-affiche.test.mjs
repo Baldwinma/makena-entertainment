@@ -59,7 +59,8 @@ for (const [w, theme] of [[375, 'light'], [375, 'dark'], [1280, 'light']]) test(
       const rg = document.createRange(); rg.selectNodeContents(h); const txt = rg.getBoundingClientRect();
       return { t: h.textContent, lignes: Math.round(q.height / parseFloat(cs.lineHeight || cs.fontSize)), coupe: Math.round(txt.right - z.right), fs: parseFloat(cs.fontSize), maj: cs.textTransform, ic: Math.round(ic.getBoundingClientRect().width), trait: h.querySelector('em') ? ratio(getComputedStyle(h.querySelector('em')).color, fond(h)) : 9, plein: getComputedStyle(h.querySelector('em') || h).webkitTextStrokeWidth, ligne: Math.abs((ic.getBoundingClientRect().top + ic.getBoundingClientRect().bottom) / 2 - (q.top + q.bottom) / 2) < 6, eb: !!t.querySelector('.mk-tt-eb') };
     }); });
-    if (c === '/') assert.ok(r.length >= 5, 'accueil : ' + r.length + ' affiches');
+    /* accueil allégé : Coming up, Good times, Content from past events, Get on the list */
+    if (c === '/') assert.ok(r.length >= 4, 'accueil : ' + r.length + ' affiches');
     for (const x of r) {
       assert.ok(x.coupe <= 1, `${c} « ${x.t} » dépasse de ${x.coupe}px`);
       assert.ok(x.lignes <= 1, `${c} « ${x.t} » sur ${x.lignes} lignes`);

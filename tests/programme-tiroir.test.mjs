@@ -163,7 +163,7 @@ test('thème sombre : cyan d’abord (release en cours, +, boutons), barre plus 
   });
   const CYAN = 'rgb(51, 195, 214)';
   assert.equal(s.now, CYAN); assert.equal(s.pl, CYAN); assert.equal(s.add, CYAN); assert.equal(s.go, CYAN);
-  assert.equal(s.bar, 'rgb(42, 34, 30)');
+  assert.equal(s.bar, 'rgb(21, 21, 21)'); /* thème Halo : surface #151515 (les bruns sont devenus des noirs) */
   assert.notEqual(s.bar, s.body);
 });
 

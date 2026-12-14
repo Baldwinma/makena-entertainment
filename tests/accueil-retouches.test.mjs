@@ -15,18 +15,17 @@ test('haut de page : plus de pastilles de villes sous les boutons', async () => 
   assert.equal(await p.$$eval('.hero .hm nav', l => l.length), 0);
 });
 
-test('tailles sobres : titres de section, boutons et talon des cartes voyage', async () => {
+/* les cartes voyage (et leur talon) ont quitté l'accueil */
+test('tailles sobres : titres de section et boutons', async () => {
   for (const [w, h] of [[375, 812], [1280, 800]]) {
     const p = await page(w, h);
     const m = await p.evaluate(() => {
       const px = (s, k = 'fontSize') => parseFloat(getComputedStyle(document.querySelector(s))[k]);
-      return { h2: px('#events .h2'), btn: px('.hero .btn'), btnH: document.querySelector('.hero .btn').getBoundingClientRect().height, talon: px('.ps b'), fleche: document.querySelector('.ps .ar').getBoundingClientRect().width, corps: px('body') };
+      return { h2: px('#events .h2'), btn: px('.hero .btn'), btnH: document.querySelector('.hero .btn').getBoundingClientRect().height, corps: px('body') };
     });
     assert.ok(m.h2 <= (w < 768 ? 30 : 46), `${w} : titre de section ${m.h2}px`);
     assert.ok(m.btn <= 15, `${w} : texte des boutons ${m.btn}px`);
     assert.ok(m.btnH >= 44 && m.btnH <= 48, `${w} : boutons ${m.btnH}px de haut`);
-    assert.ok(m.talon <= 18, `${w} : talon « Book now » ${m.talon}px`);
-    assert.ok(m.fleche >= 44 && m.fleche <= 46, `${w} : flèche du talon ${m.fleche}px`);
     assert.ok(m.corps <= 16);
   }
 });
@@ -79,16 +78,17 @@ test('chiffres clés : « calculer automatiquement » compte les pages publiées
   for (const k of ['evenements', 'destinations', 'voyages']) assert.ok(champs.find(c => c.cle === k).champs.some(c => c.cle === 'auto' && c.type === 'booleen'), k);
 });
 
-test('Past events : plus de photos dans la frise ; galerie « Content from past events » juste après, gérée dans l\'admin', async () => {
+test('Past events : plus de photos dans la frise ; galerie « Content from past events » gérée dans l\'admin', async () => {
   const { MODELES } = await import('../netlify/functions/lib/site/modeles/index.mjs');
   const s = MODELES.accueil.schema;
   assert.ok(!s.find(c => c.cle === 'passes').champs.some(c => c.cle === 'photos'), 'plus de photos par édition');
   const g = s.find(c => c.cle === 'galerie');
   assert.equal(g.type, 'liste'); assert.ok(g.champs.some(c => c.cle === 'photo' && c.type === 'image'));
   const p = await page(1280, 800);
-  const r = await p.evaluate(() => ({ ph: document.querySelectorAll('#pst .ph, #pst .gp').length, suivant: document.querySelector('#pst + section')?.id,
+  /* « Past events » a quitté l'accueil : la galerie y reste seule */
+  const r = await p.evaluate(() => ({ ph: document.querySelectorAll('#pst .ph, #pst .gp').length,
     h2: document.querySelector('#galerie h2')?.textContent.trim(), n: document.querySelectorAll('#galerie .cf-c').length, imgs: [...document.querySelectorAll('#galerie .cf-c img')].every(i => i.alt && (i.getAttribute('src') || i.dataset.src)) }));
-  assert.equal(r.ph, 0); assert.equal(r.suivant, 'galerie'); assert.equal(r.h2, 'Content from past events.');
+  assert.equal(r.ph, 0); assert.equal(r.h2, 'Content from past events.');
   assert.ok(r.n >= 5, `${r.n} photos`); assert.ok(r.imgs, 'chaque photo a sa description');
 });
 
@@ -119,17 +119,6 @@ test('galerie : immobile en mouvement réduit', async () => {
   assert.equal(await p.evaluate(() => [...document.querySelectorAll('#galerie .cf-c')].findIndex(c => c.getAttribute('aria-current') === 'true')), 0);
 });
 
-test('Past events : la première édition se dévoile au défilement, pas d\'emblée', async () => {
-  const p = await page(1280, 800);
-  await p.waitForTimeout(400);
-  const avant = await p.evaluate(() => { const s = document.querySelector('#pl .pg2'); return { n: s.querySelector('.cnt b').textContent, v: getComputedStyle(s.querySelector('.dy')).getPropertyValue('--v').trim() }; });
-  assert.equal(avant.n, '0'); assert.ok(!avant.v || +avant.v === 0, 'barres encore vides : ' + avant.v);
-  await p.evaluate(() => { const r = document.getElementById('pb').getBoundingClientRect(); scrollTo({ top: scrollY + r.top - 80, behavior: 'instant' }); });
-  await p.waitForTimeout(400);
-  const apres = await p.evaluate(() => { const s = document.querySelector('#pl .pg2'), b = s.querySelector('.cnt b'); return { n: +b.textContent, v: +b.dataset.v }; });
-  assert.equal(apres.n, apres.v, 'compteur plein une fois la frise en vue');
-});
-
 const bordure = (p, sel) => p.$$eval(sel, l => l.map(el => { const b = el.querySelector(':scope > .bd'); if (!b) return null; const s = getComputedStyle(b, '::before'), g = getComputedStyle(b, '::after'); return { cls: b.className, aria: b.getAttribute('aria-hidden'), anim: s.animationName, glow: g.filter, mask: (s.maskComposite || s.webkitMaskComposite || '') , ptr: getComputedStyle(b).pointerEvents }; }));
 
 test('compte à rebours : entouré d’un arc néon qui tourne, couleur de la charte', async () => {
@@ -146,26 +135,12 @@ test('compte à rebours : entouré d’un arc néon qui tourne, couleur de la ch
   assert.equal((await bordure(p, '.hero .nx'))[0].anim, 'none');
 });
 
-test('events phares et « Get your spot » : bordure pulsante aux couleurs de la charte', async () => {
+test('Coming up : plus de bordure pulsante sur les cartes', async () => {
   for (const [w, h] of [[375, 812], [1280, 800]]) {
     const p = await page(w, h);
-    const ft = await bordure(p, '.rowb.ft');
-    assert.ok(ft.length >= 1, 'au moins un event phare');
-    for (const f of ft) { assert.ok(f, 'chaque phare a sa bordure'); assert.match(f.cls, /\bpulse\b/); assert.equal(f.anim, 'bd-tour'); assert.match(f.glow, /blur/); }
-    assert.equal(await p.$$eval('.rowb:not(.ft) > .bd', l => l.length), 0, 'seuls les phares ont la bordure');
-    const [k] = await bordure(p, '.abx .kick');
-    assert.ok(k, 'Get your spot a sa bordure'); assert.match(k.cls, /\bpulse\b/);
-    const r = await p.$eval('.rowb.ft', el => { const bd = el.querySelector('.bd'), b = getComputedStyle(bd, '::before'), cs = getComputedStyle(el);
-      return { bw: parseFloat(b.paddingTop), anim: cs.animationName, ombre: cs.boxShadow, couleurs: new Set(b.backgroundImage.match(/rgba?\([^)]*\)/g) || []).size }; });
-    assert.ok(r.bw <= 2, `contour fin (${r.bw}px)`);
-    assert.match(r.anim, /mk-halo/, 'halo animé');
-    assert.notEqual(r.ombre, 'none', 'halo visible');
-    assert.ok(r.couleurs >= 2 && r.couleurs <= 3, `3 couleurs max (${r.couleurs})`);
+    assert.equal(await p.$$eval('#ac-board .bd, #ac-board .pulse', l => l.length), 0, 'cartes Coming up sans bordure');
     assert.deepEqual(p.errs, []);
   }
-  const p = await page(375, 812, { reducedMotion: 'reduce' });
-  assert.ok((await bordure(p, '.rowb.ft')).every(f => f.anim === 'none'));
-  assert.equal(await p.$eval('.rowb.ft', el => getComputedStyle(el).animationName), 'none', 'halo fixe en mouvement réduit');
 });
 
 test('galerie : attend pendant le survol à la souris, repart ensuite', async () => {

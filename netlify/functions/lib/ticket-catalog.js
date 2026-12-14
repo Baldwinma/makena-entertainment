@@ -1202,7 +1202,25 @@ function choixDuPass(ticketId, programme = Object.hasOwn(groupesPass, ticketId) 
     return { ...c, soirees: unir(c.soirees, soireesDuProgramme(t, programme, true)) };
 }
 
+/* Vente selon les pages publiées (site-tickets.js) : un billet n'est payable que si une page qui le vend est en vente.
+   Les pages destination priment sur les pages de soirée (archivées). Billet absent des pages : rien ne change. */
+let ventePages = null;
+function setVentePages(liste) { ventePages = Array.isArray(liste) ? liste : null; }
+const ISO_JOUR = /^\d{4}-\d{2}-\d{2}$/;
+function venteFermee(ticketId, auj = new Date().toISOString().slice(0, 10)) {
+    if (!ventePages) return false;
+    const futur = o => ISO_JOUR.test(o || '') && o > auj;
+    const ouverte = p => p.statut === 'en_vente' || ((p.statut === 'annonce' || p.statut === 'annonce_cache') && ISO_JOUR.test(p.ouverture || '') && !futur(p.ouverture));
+    const avec = ventePages.filter(p => p.billets.some(b => b.id === ticketId));
+    const groupes = avec.filter(p => p.groupe);
+    const pages = groupes.length ? groupes : avec;
+    if (!pages.length) return false;
+    return !pages.some(p => ouverte(p) && p.billets.some(b => b.id === ticketId && !futur(b.ouverture || p.ouverture)));
+}
+
 module.exports = {
+    setVentePages,
+    venteFermee,
     choixDuPass,
     setGroupesPass,
     soireesIncluses,

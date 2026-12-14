@@ -38,12 +38,13 @@ test('accueil : titre animé, 6 villes, compte à rebours vers le prochain évé
   assert.match(html, /<h1 class="trl" aria-label="Golden hours\. White nights\. First class\." data-lignes="3">/);
   assert.equal(html.match(/class="rowb/g).length, 6);
   for (const id of ['berlin', 'portimao', 'paris', 'albania', 'london', 'dc']) assert.match(html, new RegExp(`id="ev-${id}"`));
-  assert.match(html, /<b>Jul 29 – Aug 2<\/b>/);
+  assert.match(html, /<span class="ev-dt">Jul 29 – Aug 2<\/span>/);
   assert.match(html, /data-cible="2027-06-05T00:00:00\+01:00"/);
   assert.doesNotMatch(html, /data-city=/);
 });
 
-test('accueil : JSON-LD Organization et 3 événements (voyages puis festival avec page)', async () => {
+/* les voyages de groupe ont quitté l'accueil : seul le festival avec page (Portimão) y a ses données */
+test('accueil : JSON-LD Organization et l’événement du festival avec page', async () => {
   const t = ld(await accueil());
   const org = t.find(x => x['@type'] === 'Organization');
   assert.equal(org.email, undefined, 'aucune adresse publiée');
@@ -51,8 +52,6 @@ test('accueil : JSON-LD Organization et 3 événements (voyages puis festival av
   assert.deepEqual(org.sameAs, ['https://www.instagram.com/makena_entertainment', 'https://tiktok.com/@makena_entertainment', 'https://www.eventbrite.com/o/makena-entertainment-110594774951']);
   const ev = t.filter(x => x['@type'] === 'Event');
   assert.deepEqual(ev.map(e => [e.name, e.startDate, e.endDate, e.url]), [
-    ['Afriskii Ski Trip', '2027-02-04', '2027-02-08', 'https://makenaevents.com/afriskii'],
-    ['Jamaica Group Trip', '2027-04-21', '2027-04-27', 'https://makenaevents.com/jamaica'],
     ['Afronation Portugal with Makena', '2027-06-05', '2027-06-13', 'https://makenaevents.com/afronation'],
   ]);
 });
@@ -66,15 +65,7 @@ test('accueil : contenu publié modifié dans l\'admin → page modifiée', asyn
   assert.equal(html.match(/class="rowb/g).length, 2);
 });
 
-test('accueil : texte du manifeste échappé deux fois dans data-t (le script le pose en innerHTML)', async () => {
-  const c = structuredClone(DEFAUTS.accueil);
-  c.manifeste = { texte: '<img src=x onerror=alert(1)>', accent: 'A "crew".' };
-  const html = await accueil({ 'site:page:en:accueil': c });
-  const t = html.match(/data-t="([^"]*)"/)[1];
-  assert.ok(!t.includes('&lt;img'), 'une seule fois échappé : dangereux');
-  assert.ok(t.includes('&amp;lt;img'), t);
-  assert.ok(t.includes('&lt;i&gt;'), 'balise <i> voulue');
-});
+// Le manifeste (data-t posé en innerHTML) a quitté l'accueil : son test d'échappement est retiré avec lui.
 
 test('commun : menu, lien « écrire un message » et réseaux viennent du contenu commun', async () => {
   const c = structuredClone(DEFAUTS.commun);

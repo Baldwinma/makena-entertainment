@@ -1,5 +1,6 @@
 // Admin du site : connexion, liste des pages (#/), éditeur d'une page (#/page/<id>), aperçu du brouillon.
 import { remplir, bloquerFond } from './dom.js';
+import { icone } from './nav.js';
 import { t, lib, langue, changerLangue } from './i18n.js';
 import { creerFormulaire } from './formulaire.js';
 import { ouvrirCreation } from './creer.js';
@@ -11,6 +12,7 @@ import { afficherVentes } from './ventes.js';
 import { afficherVoyages } from './voyages.js';
 import { afficherAmbassadeurs } from './ambassadeurs.js';
 import { afficherReglages } from './reglages.js';
+import { apercuPages } from './pages-apercu.js';
 
 const JETON = 'makena_admin_token';
 const API = '/.netlify/functions/admin-site';
@@ -123,34 +125,66 @@ function boutonsLangue() {
     onclick: () => { if (langue !== l && peutQuitter()) { sale = false; changerLangue(l); route(); } },
   })));
 }
+/* ───────── Coque : tiroir à gauche (ordinateur, se replie en rail) ; onglets en bas + « Plus » (mobile) ───────── */
+const ECRANS = ['pages', 'billets', 'ventes', 'scan', 'voyages', 'ambassadeurs', 'reglages', 'comptes'];
+const LIEN = { pages: '#/', billets: '#/billets', ventes: '#/ventes', scan: '#/scan', voyages: '#/voyages', ambassadeurs: '#/ambassadeurs', reglages: '#/reglages', comptes: '#/comptes' };
+const NOM = { pages: 'pages', billets: 'bi_nav', ventes: 'ventes', scan: 'scan', voyages: 'voyages', ambassadeurs: 'ambassadeurs', reglages: 'reglages', comptes: 'comptes' };
+const RAIL = 'mk-admin-rail';
+const enRail = () => { try { return localStorage.getItem(RAIL) === '1'; } catch { return false; } };
+function deconnecter() { if (!peutQuitter()) return; try { localStorage.removeItem(JETON); } catch { /* rien */ } sale = false; fermerFeuille(); afficherConnexion(); }
+function lienEcran(k, i) {
+  return el('a', { href: LIEN[k], 'data-ad-ecran': k, class: i >= 4 ? 'ad-nav-sup' : null, title: t(NOM[k]), 'aria-current': ecranCourant() === k ? 'page' : null }, icone(k), el('span', { class: 'ad-nav-t', texte: t(NOM[k]) }));
+}
 function coque() {
   document.documentElement.lang = langue;
   $('.ad-saut').textContent = t('saut');
+  document.body.classList.add('ad-avec-nav');
+  document.body.classList.toggle('ad-rail', enRail());
   const tete = $('.ad-tete');
   tete.hidden = false;
-  remplir(tete, 
-    el('a', { class: 'ad-logo', href: '#/' }, el('span', { texte: 'Makena' }), el('span', { class: 'ad-logo-s', texte: t('admin') })),
-    el('nav', { class: 'ad-nav', 'aria-label': t('admin') },
-      peut('pages') ? el('a', { href: '#/', 'aria-current': ecranCourant() === 'pages' ? 'page' : null, texte: t('pages') }) : null,
-      peut('billets') ? el('a', { href: '#/billets', 'aria-current': ecranCourant() === 'billets' ? 'page' : null, texte: t('bi_nav') }) : null,
-      peut('scan') ? el('a', { href: '#/scan', 'aria-current': ecranCourant() === 'scan' ? 'page' : null, texte: t('scan') }) : null,
-      peut('ventes') ? el('a', { href: '#/ventes', 'aria-current': ecranCourant() === 'ventes' ? 'page' : null, texte: t('ventes') }) : null,
-      peut('voyages') ? el('a', { href: '#/voyages', 'aria-current': ecranCourant() === 'voyages' ? 'page' : null, texte: t('voyages') }) : null,
-      peut('ambassadeurs') ? el('a', { href: '#/ambassadeurs', 'aria-current': ecranCourant() === 'ambassadeurs' ? 'page' : null, texte: t('ambassadeurs') }) : null,
-      peut('reglages') ? el('a', { href: '#/reglages', 'aria-current': ecranCourant() === 'reglages' ? 'page' : null, texte: t('reglages') }) : null,
-      peut('comptes') ? el('a', { href: '#/comptes', 'aria-current': ecranCourant() === 'comptes' ? 'page' : null, texte: t('comptes') }) : null,),
-    boutonsLangue(),
-    el('button', { type: 'button', class: 'ad-bt ad-bt--discret', texte: t('deconnexion'), onclick: () => { if (!peutQuitter()) return; try { localStorage.removeItem(JETON); } catch { /* rien */ } sale = false; afficherConnexion(); } }),
+  const ecrans = ECRANS.filter(peut);
+  const courantSup = ecrans.indexOf(ecranCourant()) >= 4;
+  const replier = el('button', { type: 'button', class: 'ad-replier', 'data-ad-replier': true, 'aria-expanded': String(!enRail()), 'aria-label': t('nav_replier'), title: t('nav_replier'), onclick: () => {
+    const r = !document.body.classList.contains('ad-rail');
+    document.body.classList.toggle('ad-rail', r); replier.setAttribute('aria-expanded', String(!r));
+    try { localStorage.setItem(RAIL, r ? '1' : '0'); } catch { /* rien */ }
+  } }, icone('replier'));
+  remplir(tete,
+    el('div', { class: 'ad-marque' }, el('a', { class: 'ad-logo', href: ACCUEIL[moi().role] || '#/', 'aria-label': 'Makena ' + t('admin') }, el('span', { class: 'ad-logo-m', 'aria-hidden': 'true', texte: 'M' }), el('span', { class: 'ad-logo-t' }, el('span', { texte: 'Makena' }), el('span', { class: 'ad-logo-s', texte: t('admin') }))), replier),
+    el('nav', { class: 'ad-nav', 'aria-label': t('admin') }, ...ecrans.map(lienEcran),
+      el('button', { type: 'button', class: 'ad-nav-plus' + (courantSup ? ' ad-on' : ''), 'data-ad-plus': true, 'aria-haspopup': 'dialog', onclick: ouvrirFeuille }, icone('plus'), el('span', { class: 'ad-nav-t', texte: t('nav_plus') }))),
+    el('div', { class: 'ad-tete-pied' }, boutonsLangue(),
+      el('button', { type: 'button', class: 'ad-bt ad-bt--discret ad-sortir', 'data-ad-sortir': true, title: t('deconnexion'), onclick: deconnecter }, icone('sortir'), el('span', { class: 'ad-nav-t', texte: t('deconnexion') }))),
   );
-  /* menu défilant sur mobile : l'onglet courant reste visible */
-  const courant = tete.querySelector('.ad-nav [aria-current]'), nav = tete.querySelector('.ad-nav');
-  if (courant && nav.scrollWidth > nav.clientWidth) { const n = nav.getBoundingClientRect(), c = courant.getBoundingClientRect(); nav.scrollLeft += c.left - n.left - (n.width - c.width) / 2; }
+}
+/* Feuille « Plus » (mobile) : écrans restants, langue, déconnexion */
+let retourFeuille = null;
+function ouvrirFeuille() {
+  const f = $('#ad-feuille');
+  retourFeuille = document.activeElement;
+  const ecrans = ECRANS.filter(peut).slice(4);
+  remplir(f, el('div', { class: 'ad-feuille-corps' },
+    el('div', { class: 'ad-feuille-tete' }, el('h2', { id: 'ad-feuille-t', texte: t('nav_plus') }), el('button', { type: 'button', class: 'ad-bt ad-bt--discret ad-bt--icone', 'aria-label': t('nav_fermer'), onclick: fermerFeuille }, icone('fermer'))),
+    ecrans.length ? el('nav', { class: 'ad-feuille-nav', 'aria-label': t('admin') }, ...ecrans.map(k => el('a', { href: LIEN[k], 'aria-current': ecranCourant() === k ? 'page' : null, onclick: fermerFeuille }, icone(k), el('span', { texte: t(NOM[k]) })))) : null,
+    el('div', { class: 'ad-feuille-pied' }, boutonsLangue(), el('button', { type: 'button', class: 'ad-bt', texte: t('deconnexion'), onclick: deconnecter }))));
+  f.hidden = false;
+  requestAnimationFrame(() => f.classList.add('ad-ouvert'));
+  bloquerFond(true);
+  f.querySelector('button').focus();
+}
+function fermerFeuille() {
+  const f = $('#ad-feuille');
+  if (!f || f.hidden) return;
+  f.classList.remove('ad-ouvert'); f.hidden = true; f.replaceChildren();
+  bloquerFond(false);
+  retourFeuille?.focus?.();
 }
 
 /* ───────── Connexion (formulaire d'authentification) ───────── */
 function afficherConnexion() {
   document.documentElement.lang = langue;
   $('.ad-tete').hidden = true;
+  document.body.classList.remove('ad-avec-nav', 'ad-rail');
   annoncer('');
   const err = el('p', { class: 'ad-err', id: 'ad-login-err', role: 'alert' });
   const form = el('form', { id: 'ad-login', class: 'ad-carte ad-login', novalidate: true },
@@ -228,6 +262,7 @@ async function afficherListe() {
         if (id) location.hash = '#/page/' + encodeURIComponent(id);
       } })),
     el('p', { class: 'ad-sous', texte: t('liste_texte') }),
+    apercuPages(pages, heure),
     el('div', { class: 'ad-outils' },
       el('div', { class: 'ad-champ ad-champ--cherche' }, el('label', { for: 'ad-cherche' }, t('chercher'), el('kbd', { texte: '/' })), cherche),
       el('div', { class: 'ad-champ' }, el('label', { for: 'ad-type', texte: t('type') }), type)),
@@ -416,6 +451,7 @@ document.addEventListener('click', ev => {
 });
 window.addEventListener('beforeunload', ev => { if (sale) { ev.preventDefault(); ev.returnValue = ''; } });
 document.addEventListener('keydown', ev => {
+  if (ev.key === 'Escape' && !$('#ad-feuille').hidden) { fermerFeuille(); return; }
   if (ev.key === 'Escape' && !$('#ad-apercu').hidden) fermerApercu();
   if (ev.key === '/' && !ev.target.closest('input, textarea, select') && $('#ad-cherche')) { ev.preventDefault(); $('#ad-cherche').focus(); }
 });

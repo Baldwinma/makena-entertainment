@@ -129,6 +129,7 @@ test('bandeau pass : couleur du thème (orange clair, cyan sombre), lisible, au-
 test('billets d’une soirée (B1) : description facultative et autre billet avec ses releases, chacun son Add to cart', async () => {
   const { DEFAUTS } = await import('../netlify/functions/lib/site/defauts.gen.mjs');
   const d = structuredClone(DEFAUTS.portimao);
+  d.statut = 'en_vente'; d.ouverture = ''; /* en annonce, pas d’achat : la page doit être en vente */
   const ev0 = d.evenements[0], autre = d.evenements[1].billet_id;
   ev0.billet_note = 'Entry before 1 AM. Free welcome shot at the bar.';
   ev0.autres_billets = [{ billet_id: autre, nom: 'VIP table', note: 'Private table, bottle included.' }];

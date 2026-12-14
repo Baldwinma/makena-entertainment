@@ -2,6 +2,7 @@
 // Appelle sans les changer admin-events, validate-ticket et check-in-ticket. Tout texte reçu est inséré comme texte.
 import { t, etendre } from './i18n.js';
 import { el, remplir } from './dom.js';
+import { nombre } from './apercu.js';
 
 etendre({
   scan: ['Scan', 'Scan'],
@@ -25,6 +26,7 @@ etendre({
   sc_entre: ['Entré', 'In'], sc_pas_entre: ['Pas entré', 'Not in'], sc_eventbrite: ['Eventbrite', 'Eventbrite'],
   sc_aucun: ['Aucun acheteur ne correspond.', 'No buyer matches.'], sc_aucune_soiree: ['Aucune soirée à scanner pour le moment.', 'No event to scan right now.'],
   sc_actualiser: ['Actualiser', 'Refresh'],
+  sc_c_sur: ['entrés sur {t} billets', 'in, out of {t} tickets'], sc_c_reste: ['{r} pas encore entrés · {p} %', '{r} not in yet · {p}%'],
 });
 
 const CLE = 'mk-scan-soiree';
@@ -75,7 +77,9 @@ export async function afficherScan(main, { fonction, signaler, heure, actif = ()
   try { choisi = sessionStorage.getItem(CLE); } catch { /* rien */ }
 
   const choix = el('select', { id: 'sc-soiree' });
-  const compteur = el('p', { class: 'ad-sc-compte', 'data-sc-compte': true, 'aria-live': 'polite' });
+  /* compteur de la soirée choisie, dans le poste au-dessus de la barre : un gros chiffre lisible de loin */
+  const compteur = el('p', { class: 'ad-sc-compte', 'data-sc-compte': true, 'aria-live': 'polite', hidden: true });
+  let dejaVu = '';
   const barre = el('span', { class: 'ad-sc-barre-v' });
   const code = el('input', { id: 'sc-code', name: 'code', autocomplete: 'off', autocapitalize: 'characters', spellcheck: 'false', enterkeyhint: 'go', 'aria-describedby': 'sc-code-aide', value: codeInitial });
   const resultat = el('div', { class: 'ad-sc-res', 'data-sc-resultat': true, role: 'status', 'aria-live': 'assertive', hidden: true });
@@ -98,7 +102,15 @@ export async function afficherScan(main, { fonction, signaler, heure, actif = ()
   function dessiner() {
     const e = soiree();
     remplir(choix, el('option', { value: '', texte: t('sc_choisir') }), ...donnees.events.map(x => el('option', { value: x.name, selected: x.name === choisi, texte: [x.name, x.date].filter(Boolean).join(' · ') })));
-    compteur.textContent = e ? t('sc_entres', { n: e.checkedInTickets, t: e.totalTickets }) : '';
+    compteur.hidden = !e;
+    const cle = e ? `${e.name}:${e.checkedInTickets}:${e.totalTickets}` : '';
+    if (cle !== dejaVu) {
+      dejaVu = cle;
+      const pct = e && e.totalTickets ? Math.round((e.checkedInTickets / e.totalTickets) * 100) : 0;
+      remplir(compteur, e ? [el('span', { class: 'ad-sc-n', texte: nombre(e.checkedInTickets) }),
+        el('span', { class: 'ad-sc-c' }, el('span', { texte: t('sc_c_sur', { t: nombre(e.totalTickets) }) }),
+          el('span', { class: 'ad-meta', texte: t('sc_c_reste', { r: nombre(Math.max(0, e.totalTickets - e.checkedInTickets)), p: pct }) }))] : null);
+    }
     barre.style.width = e && e.totalTickets ? Math.min(100, Math.round((e.checkedInTickets / e.totalTickets) * 100)) + '%' : '0%';
     const r = donnees.recentScans.filter(x => memeSoiree(x.event_name));
     remplir(recents, ...(r.length ? r.slice(0, 10).map(x => el('li', {}, el('span', { texte: x.holder_name || x.ticket_code }), el('span', { class: 'ad-meta', texte: heure(x.checked_in_at) }))) : [el('li', { class: 'ad-meta', texte: t('sc_aucun_recent') })]));
@@ -196,7 +208,8 @@ export async function afficherScan(main, { fonction, signaler, heure, actif = ()
       el('section', { class: 'ad-carte ad-sc-poste' },
         el('div', { class: 'ad-champ' }, el('label', { for: 'sc-soiree', texte: t('sc_soiree') }), choix),
         donnees.events.length ? null : el('p', { class: 'ad-meta', texte: t('sc_aucune_soiree') }),
-        compteur, el('div', { class: 'ad-sc-barre', 'aria-hidden': 'true' }, barre),
+        compteur,
+        el('div', { class: 'ad-sc-barre', 'aria-hidden': 'true' }, barre),
         btCamera, zoneCamera, resultat, form),
       el('div', { class: 'ad-sc-listes' },
         el('section', { class: 'ad-section' }, el('h2', { texte: t('sc_recents') }), el('div', { class: 'ad-cadre' }, recents)),

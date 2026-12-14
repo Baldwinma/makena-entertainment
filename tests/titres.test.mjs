@@ -23,7 +23,7 @@ test('titres : lettres jamais collées (interlettrage au plus -0,03 em), jamais 
 });
 
 test('titres : l’autocollant ne touche pas ce qui suit (pastilles, cartes)', async () => {
-  for (const [chemin, debut] of [['/', 'Coming up'], ['/', 'Group trips'], ['/afriskii', 'Everything'], ['/trips', 'Past trips']]) for (const w of [375, 1280]) {
+  for (const [chemin, debut] of [['/', 'Coming up'], ['/', 'Good times'], ['/afriskii', 'Everything'], ['/trips', 'Past trips']]) for (const w of [375, 1280]) {
     const ctx = await b.newContext({ viewport: { width: w, height: 900 }, reducedMotion: 'reduce' }); await horsLigne(ctx);
     const p = await ctx.newPage(); await p.goto(srv.url + chemin);
     const ecart = await p.evaluate(d => { const t = [...document.querySelectorAll('.mk-tt')].find(x => x.textContent.trim().startsWith(d)); let n = t.nextElementSibling; while (n && !n.getBoundingClientRect().height) n = n.nextElementSibling;

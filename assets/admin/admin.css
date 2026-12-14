@@ -460,10 +460,16 @@ body.ad-rail .ad-tete-pied .ad-langue{display:none}
   .ad-nav a,.ad-nav-plus{flex:1 1 0;flex-direction:column;justify-content:center;gap:3px;min-height:var(--nav-h);padding:6px 2px;border:0;border-radius:0;background:none;font-size:var(--t-meta);font-weight:500;color:#B8AA9B;cursor:pointer;text-align:center;white-space:normal;line-height:1.15}
   .ad-nav a.ad-nav-sup{display:none}
   .ad-nav-plus{display:flex}
-  .ad-nav a[aria-current=page],.ad-nav-plus.ad-on{background:none;color:var(--encre)}
-  .ad-nav a[aria-current=page]::before,.ad-nav-plus.ad-on::before{content:"";position:absolute;left:50%;top:6px;width:48px;height:30px;margin-left:-24px;border-radius:15px;background:var(--orange);z-index:-1}
-  .ad-nav a[aria-current=page] .ad-ico,.ad-nav-plus.ad-on .ad-ico{color:#1A1410}
+  /* onglet du bas : icône à hauteur fixe (le nom peut tenir sur 2 lignes sans la décaler) */
+  .ad-nav a,.ad-nav-plus{justify-content:flex-start;gap:6px;padding:9px 2px 2px}
+  .ad-nav .ad-nav-t{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;max-width:100%}
+  .ad-nav a[aria-current=page],.ad-nav-plus.ad-on{background:none;color:var(--encre);font-weight:600}
+  /* onglet actif : pastille teintée autour de l'icône + trait lumineux en haut, qui apparaissent avec un léger rebond */
+  .ad-nav a[aria-current=page]::before,.ad-nav-plus.ad-on::before{content:"";position:absolute;left:50%;top:5px;width:56px;height:30px;margin-left:-28px;border-radius:15px;background:rgba(255,138,31,.16);box-shadow:inset 0 0 0 1px rgba(255,138,31,.38);z-index:-1;animation:ad-onglet-pastille .42s cubic-bezier(.34,1.56,.64,1) both}
+  .ad-nav a[aria-current=page]::after,.ad-nav-plus.ad-on::after{content:"";position:absolute;left:50%;top:-1px;width:28px;height:3px;margin-left:-14px;border-radius:0 0 3px 3px;background:var(--orange);box-shadow:0 0 12px 1px rgba(255,138,31,.55);animation:ad-onglet-trait .36s cubic-bezier(.2,.7,.2,1) both}
+  .ad-nav a[aria-current=page] .ad-ico,.ad-nav-plus.ad-on .ad-ico{color:var(--orange);animation:ad-onglet-ico .42s cubic-bezier(.34,1.56,.64,1) both}
   .ad-nav a,.ad-nav-plus{isolation:isolate}
+  .ad-nav a:hover,.ad-nav a[aria-current=page]:hover{background:none}
   body.ad-avec-nav .ad-main,body.ad-avec-nav .ad-barre{margin-left:0}
   body.ad-avec-nav .ad-main{padding:20px 16px calc(var(--nav-h) + 120px)}
   body.ad-avec-nav .ad-barre{bottom:calc(var(--nav-h) + env(safe-area-inset-bottom,0px))}
@@ -479,6 +485,10 @@ body.ad-rail .ad-tete-pied .ad-langue{display:none}
 .ad-feuille-nav a{display:flex;align-items:center;gap:12px;min-height:52px;padding:0 12px;border-radius:12px;text-decoration:none;color:var(--encre);font-weight:500}
 .ad-feuille-nav a[aria-current=page]{background:var(--accent-f);color:var(--accent2)}
 .ad-feuille-pied{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-top:12px;border-top:1px solid var(--ligne)}
+@keyframes ad-onglet-pastille{from{opacity:0;transform:scaleX(.4)}to{opacity:1;transform:none}}
+@keyframes ad-onglet-trait{from{opacity:0;transform:scaleX(0)}to{opacity:1;transform:none}}
+@keyframes ad-onglet-ico{0%{transform:translateY(3px) scale(.85)}60%{transform:translateY(-2px) scale(1.08)}100%{transform:none}}
+@media (prefers-reduced-motion:reduce){.ad-nav a::before,.ad-nav a::after,.ad-nav a .ad-ico,.ad-nav-plus::before,.ad-nav-plus::after,.ad-nav-plus .ad-ico{animation:none!important}}
 @media (prefers-reduced-motion:reduce){.ad-tete,.ad-main,.ad-barre,.ad-feuille-corps,.ad-replier .ad-ico,.ad-nav-t{transition:none!important}}
 
 /* ═════ Vues d'ensemble (BA3) : tuiles, histogramme, classement, dernières commandes ; liste compacte des commandes ═════ */

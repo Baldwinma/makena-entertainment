@@ -19,7 +19,7 @@ const jourCourt = d => (d ? String(d).slice(0, 10) : '');
 export function afficherImages(main, { annoncer }) {
   main.className = 'ad-main';
   const note = el('p', { class: 'ad-note', role: 'status', 'data-images-note': true });
-  const fichiers = el('input', { id: 'ad-imgs-fichiers', type: 'file', multiple: true, accept: 'image/jpeg,image/png,image/webp,video/mp4,video/webm', 'aria-describedby': 'aide-ad-imgs-fichiers' });
+  const fichiers = el('input', { id: 'ad-imgs-fichiers', type: 'file', multiple: true, accept: 'image/jpeg,image/png,image/webp,video/mp4,video/webm,video/quicktime', 'aria-describedby': 'aide-ad-imgs-fichiers' });
   const envoyer = el('button', { type: 'submit', class: 'ad-bt ad-bt--principal', 'data-images-envoyer': true, texte: t('im_envoyer') });
   const form = el('form', { class: 'ad-section ad-imgs-ajout', novalidate: true },
     el('div', { class: 'ad-champ' }, el('label', { for: 'ad-imgs-fichiers', texte: t('im_ajouter') }), el('p', { class: 'ad-aide', id: 'aide-ad-imgs-fichiers', texte: t('im_ajouter_aide') }), fichiers),
@@ -92,9 +92,10 @@ export function afficherImages(main, { annoncer }) {
       note.textContent = t('img_progres', { i: i + 1, n: l.length });
       const refus = refusFichier(f, f.type.startsWith('video/'));
       if (refus) { echecs.push(f.name); continue; }
-      try { await envoyerFichier(f); ok++; } catch (e) {
+      const progres = f.type.startsWith('video/') ? x => { note.textContent = t('im_video_progres', { i: i + 1, n: l.length, p: Math.round(x * 100) }); } : undefined;
+      try { await envoyerFichier(f, '', { progres }); ok++; } catch (e) {
         if (e.message === 'session') { window.dispatchEvent(new Event('ad:session-expiree')); return; }
-        echecs.push(f.name);
+        echecs.push(e.message === 'longue' ? t('im_trop_longue', { n: f.name }) : f.name);
       }
     }
     envoyer.disabled = false; fichiers.value = '';

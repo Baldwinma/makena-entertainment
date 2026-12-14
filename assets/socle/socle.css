@@ -462,7 +462,9 @@ html.mk:not(#_) :is(.fs-accroche,.fs-jour>.fs-ev,.fs-vue>.fs-ev,.gd-a,a.fs-gd,.f
 html.mk:not(#_) :is(.fo-pts,.fo-nv,.fo-et,.vo-pxs,.gd-ag)>:nth-child(3n+2){--h-k:var(--h-k2)}
 html.mk:not(#_) :is(.fo-pts,.fo-nv,.fo-et,.vo-pxs,.gd-ag)>:nth-child(3n+3){--h-k:var(--h-k3)}
 /* carte mise en avant : trait rose plus marqué */
-html.mk:not(#_) :is(.vo-px.is-top,.fo-nv>li.is-top){--h-k:var(--h-k2);--h-bm:60%}
+html.mk:not(#_) :is(.vo-px.is-top,.fo-nv>li.is-top){--h-k:var(--h-k2);--h-bm:60%;color:var(--h-txt)}
+/* aide de page : prévue sur fond noir, prend le texte du thème */
+html.mk:not(#_) .pg .pg-aide,html.mk:not(#_) .pg .pg-aide a:not(.mk-btn){color:var(--h-txt)}
 /* chiffres records : carte teintée de sa couleur, texte du thème */
 html.mk:not(#_) .ac .arc{background:var(--h-fond)}
 html.mk:not(#_) .ac .arc h2{color:var(--h-txt)}html.mk:not(#_) .ac .arc h2 em{color:var(--h-em)}

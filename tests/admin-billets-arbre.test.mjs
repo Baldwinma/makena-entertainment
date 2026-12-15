@@ -2,7 +2,7 @@
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { serveur, chromium } from './aide.mjs';
-import { ouvrirAdmin } from './aide-admin.mjs';
+import { ouvrirSoiree, ouvrirAdmin } from './aide-admin.mjs';
 
 let srv, b;
 before(async () => { srv = await serveur(); b = await chromium.launch(); });
@@ -33,11 +33,12 @@ test('billets : arbre par destination, une soirée se règle seule, plusieurs se
     assert.deepEqual(await p.$$eval('[data-ba-groupe="dc"] [data-ba-choisir]', l => l.map(x => x.dataset.baChoisir)), ['dc_welcome_party', 'dc_rnb_day_party']);
 
     // une seule soirée : son palier se règle et s'enregistre à part
-    await p.evaluate(() => { document.querySelector('[data-ba-groupe="dc"]').open = true; document.querySelector('[data-palier="dc_rnb_day_party:early"]').closest('details').open = true; });
+    await ouvrirSoiree(p, 'dc_rnb_day_party');
     await p.fill('[data-palier="dc_rnb_day_party:early"] [data-prix]', '30');
     await p.click('[data-palier="dc_rnb_day_party:early"] [data-enregistrer]');
     await p.waitForFunction(() => document.querySelector('.ad-etat')?.textContent);
     assert.deepEqual(posts, [{ ticketId: 'dc_rnb_day_party', tierId: 'early', priceCents: 3000, capacity: 100 }]);
+    await p.click('[data-bp-retour]');
 
     // toute la destination D.C. : +10 % sur chaque palier, après vérification
     posts.length = 0;
@@ -55,7 +56,6 @@ test('billets : arbre par destination, une soirée se règle seule, plusieurs se
 
     // ajout depuis la destination : nouveau billet du site, identifiant prérempli
     await p.waitForSelector('[data-ba-ajout="dc"]');
-    await p.evaluate(() => { document.querySelector('[data-ba-groupe="dc"]').open = true; });
     await p.click('[data-ba-ajout="dc"]');
     assert.equal(await p.evaluate(() => document.activeElement.value), 'site_dc_');
     assert.equal(await p.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth), true, 'pas de débordement');

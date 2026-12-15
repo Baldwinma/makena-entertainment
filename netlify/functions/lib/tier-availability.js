@@ -178,7 +178,9 @@ function buildAvailability(ticketId, ticket, soldTickets = [], reservations = []
                 active: false
             })),
             activeTier: null,
-            soldOut: true
+            soldOut: true,
+            /* soirée fermée ou passée : sold = capacity est une convention, pas une vente réelle */
+            fermee: true
         };
     }
 

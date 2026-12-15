@@ -2,7 +2,7 @@
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { serveur, chromium } from './aide.mjs';
-import { ouvrirAdmin } from './aide-admin.mjs';
+import { ouvrirSoiree, ouvrirAdmin } from './aide-admin.mjs';
 
 let srv, b;
 before(async () => { srv = await serveur(); b = await chromium.launch(); });
@@ -54,6 +54,7 @@ test('lieu imprimé sur le billet : une seule maison, dans la soirée de l’éc
     },
   } });
   await p.goto(srv.url + '/admin#/billets');
+  await ouvrirSoiree(p, 'dc_boat');
   await p.waitForSelector('[data-bi-lieu="dc_boat"]');
   assert.equal(await p.inputValue('[data-bi-lieu="dc_boat"] input'), '');
   assert.equal(await p.getAttribute('[data-bi-lieu="dc_boat"] input', 'placeholder'), 'Pier 4, DC');

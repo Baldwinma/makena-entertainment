@@ -2,7 +2,7 @@
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { serveur, chromium } from './aide.mjs';
-import { ouvrirAdmin } from './aide-admin.mjs';
+import { ouvrirSoiree, ouvrirAdmin } from './aide-admin.mjs';
 
 let srv, b;
 before(async () => { srv = await serveur(); b = await chromium.launch(); });
@@ -28,6 +28,7 @@ for (const largeur of [375, 1280]) test(`${largeur} px : releases modifiées dir
   const p = await ouvrirAdmin(b, srv, { largeur, routes: ROUTES(posts) });
   p.on('dialog', d => d.accept());
   await p.goto(srv.url + '/admin#/billets');
+  await ouvrirSoiree(p, 'pt27_welcome_party');
   await ligne(p, 'tier_1').waitFor();
   assert.equal(await p.locator('[data-releases]').count(), 0, 'plus de bloc « Modifier les releases »');
 
@@ -58,7 +59,7 @@ for (const largeur of [375, 1280]) test(`${largeur} px : releases modifiées dir
   await neuve.locator('[data-rel-nom]').fill('Last Call');
   await neuve.locator('[data-prix]').fill('60');
   await neuve.locator('[data-capacite]').fill('50');
-  const table = p.locator('.ad-billet').first();
+  const table = p.locator('[data-bp-panneau]');
   const tailles = await table.evaluate(x => [...x.querySelectorAll('input')].map(i => parseFloat(getComputedStyle(i).fontSize)));
   assert.ok(tailles.every(t => t >= 16), 'champs ≥ 16 px ' + JSON.stringify(await table.evaluate(x => [...x.querySelectorAll('input')].map(i => [i.id, i.type, getComputedStyle(i).fontSize]))));
   const petits = await table.evaluate(x => [...x.querySelectorAll('button')].filter(c => c.offsetParent && c.getBoundingClientRect().height < 44).length);
@@ -75,6 +76,7 @@ test('nom vide : erreur dans la ligne, rien envoyé', async () => {
   const posts = [];
   const p = await ouvrirAdmin(b, srv, { routes: ROUTES(posts) });
   await p.goto(srv.url + '/admin#/billets');
+  await ouvrirSoiree(p, 'pt27_welcome_party');
   await ligne(p, 'tier_1').locator('[data-rel-nom]').fill('');
   await ligne(p, 'tier_1').locator('[data-enregistrer]').click();
   await p.waitForTimeout(200);

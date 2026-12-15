@@ -248,7 +248,7 @@ async function rangementBillets(base) {
     const dest = typeof lien === 'string' && lien ? parChemin.get(normaliser(lien.replace(SITE, ''))) : null;
     if (b && dest) rangement[b] ??= dest;
   });
-  return { rangement, destinations: festivals.map(p => ({ id: p.id, titre: p.titre || p.id })) };
+  return { rangement, destinations: festivals.map(p => ({ id: p.id, titre: p.titre || p.id, chemin: p.chemin || null })) };
 }
 
 async function lireBillets(base) {

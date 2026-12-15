@@ -152,7 +152,7 @@ function coque() {
     try { localStorage.setItem(RAIL, r ? '1' : '0'); } catch { /* rien */ }
   } }, icone('replier'));
   remplir(tete,
-    el('div', { class: 'ad-marque' }, el('a', { class: 'ad-logo', href: ACCUEIL[moi().role] || '#/', 'aria-label': 'Makena ' + t('admin') }, el('span', { class: 'ad-logo-m', 'aria-hidden': 'true', texte: 'M' }), el('span', { class: 'ad-logo-t' }, el('span', { texte: 'Makena' }), el('span', { class: 'ad-logo-s', texte: t('admin') }))), replier),
+    el('div', { class: 'ad-marque' }, el('a', { class: 'ad-logo', href: ACCUEIL[moi().role] || '#/', 'aria-label': 'Makena ' + t('admin') }, el('img', { class: 'ad-logo-m', src: '/assets/socle/logo-120.webp', srcset: '/assets/socle/logo-120.webp 120w, /assets/socle/logo.webp 240w', sizes: '40px', width: 40, height: 36, alt: '' }), el('span', { class: 'ad-logo-t' }, el('span', { texte: 'Makena' }), el('span', { class: 'ad-logo-s', texte: t('admin') }))), replier),
     el('nav', { class: 'ad-nav', 'aria-label': t('admin') }, ...ecrans.map(lienEcran),
       el('button', { type: 'button', class: 'ad-nav-plus' + (courantSup ? ' ad-on' : ''), 'data-ad-plus': true, 'aria-haspopup': 'dialog', onclick: ouvrirFeuille }, icone('plus'), el('span', { class: 'ad-nav-t', texte: t('nav_plus') }))),
     el('div', { class: 'ad-tete-pied' }, boutonsLangue(),

@@ -47,3 +47,12 @@ export async function ouvrirAdmin(b, srv, { largeur = 1280, connecte = true, jet
   return p;
 }
 
+
+/** Écran Billets : ouvre la soirée `id` (carte → panneau d'édition), en passant aux archives si sa carte y est. */
+export async function ouvrirSoiree(p, id) {
+  const bt = `[data-bp-modifier="${id}"]`;
+  await p.waitForSelector(bt, { state: 'attached' });
+  if (!(await p.isVisible(bt))) await p.click('[data-bp-onglet="archives"]');
+  await p.click(bt);
+  await p.waitForSelector(`[data-bp-panneau="${id}"]`);
+}

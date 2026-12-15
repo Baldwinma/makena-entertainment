@@ -1,4 +1,4 @@
-// Écran « Billets et prix » : soirées rangées sous leur destination (repliables, recherche), sélection de soirées
+// Écran « Billets et prix » : soirées rangées sous leur destination (cartes), sélection de soirées
 // et changements en masse (lieu, prix des paliers, places), ajout d'une soirée depuis sa destination.
 // Les envois passent par les fonctions existantes (admin-ticket-config, admin-event-content), un palier à la fois.
 import { t, etendre } from './i18n.js';
@@ -22,8 +22,6 @@ etendre({
   ba_ajout: ['Ajouter un billet', 'Add a ticket'], ba_cherche_rien: ['Aucun billet ne correspond.', 'No ticket matches.'],
 });
 
-const CLE_OUVERTS = 'mk-billets-ouverts';
-const lireOuverts = () => { try { const v = JSON.parse(localStorage.getItem(CLE_OUVERTS)); return Array.isArray(v) ? new Set(v) : null; } catch { return null; } };
 const cleDe = id => String(id).replace(/^site_/, '').split('_')[0];
 
 /** Range les billets : destination de la page qui les vend, sinon celle des billets au même préfixe, sinon « Autres ». */
@@ -42,15 +40,14 @@ export function rangerBillets(tickets, rangement = {}, destinations = []) {
 }
 
 /**
- * tickets : admin-ticket-config ; blocs : Map ticketId → <details> du billet ; envoyerPrix(corps) / envoyerLieu(corps) : POST ;
- * cherche : champ de recherche ; ajouter(destinationId) : nouveau billet du site ; fini() : recharger l'écran.
+ * tickets : admin-ticket-config ; cartes : Map ticketId → carte (avec un [data-ba-place] pour la case) ; envoyerPrix(corps) / envoyerLieu(corps) : POST ;
+ * ajouter(destinationId) : nouveau billet du site ; fini() : recharger l'écran.
+ * Renvoie l'élément ; element.filtrer(garder) montre les cartes pour lesquelles garder(ticket) est vrai.
  */
-export function arbreBillets({ tickets, rangement, destinations, blocs, cherche, envoyerPrix, envoyerLieu, ajouter, annoncer, fini }) {
+export function arbreBillets({ tickets, rangement, destinations, cartes, envoyerPrix, envoyerLieu, ajouter, annoncer, fini }) {
   const choisis = new Set();
   const groupes = rangerBillets(tickets, rangement, destinations);
   const cases = new Map();
-  const ouverts = lireOuverts();
-  const garder = () => { try { localStorage.setItem(CLE_OUVERTS, JSON.stringify(vues.filter(v => v.d.open).map(v => v.g.id || 'autres'))); } catch { /* stockage indisponible */ } };
   const caseBillet = tk => {
     const c = el('input', { type: 'checkbox', class: 'ad-ba-case', 'data-ba-choisir': tk.id, 'aria-label': t('ba_choisir', { x: tk.name }) });
     c.addEventListener('change', () => { if (c.checked) choisis.add(tk.id); else choisis.delete(tk.id); maj(); });
@@ -60,26 +57,15 @@ export function arbreBillets({ tickets, rangement, destinations, blocs, cherche,
   const vues = groupes.map(g => {
     const tout = el('input', { type: 'checkbox', class: 'ad-ba-case', 'data-ba-tout': g.id || 'autres', 'aria-label': t('ba_tout_choisir', { x: g.titre }) });
     tout.addEventListener('change', () => { for (const tk of g.tickets) { const c = cases.get(tk.id); if (c.closest('[hidden]')) continue; c.checked = tout.checked; if (tout.checked) choisis.add(tk.id); else choisis.delete(tk.id); } maj(); });
-    const items = g.tickets.map(tk => { const b = blocs.get(tk.id); b.querySelector(':scope > summary').prepend(caseBillet(tk)); return b; });
-    const n = g.tickets.length;
-    const d = el('details', { class: 'ad-ba-groupe', 'data-ba-groupe': g.id || 'autres', open: ouverts ? ouverts.has(g.id || 'autres') : groupes.length <= 2 },
-      el('summary', {}, el('span', { class: 'ad-ba-cible' }, tout), el('span', { class: 'ad-ba-nom', texte: g.titre }), el('span', { class: 'ad-meta', 'data-ba-compte': true, texte: t(n === 1 ? 'ba_soiree_1' : 'ba_soirees', { n }) })),
-      el('div', { class: 'ad-ba-corps' }, ...items,
-        g.id ? el('button', { type: 'button', class: 'ad-bt ad-bt--petit ad-bt--discret', 'data-ba-ajout': g.id, onclick: () => ajouter(g.id) }, '+ ' + t('ba_ajout')) : null));
-    d.addEventListener('toggle', () => garder());
-    return { g, d, tout };
+    const items = g.tickets.map(tk => { const b = cartes.get(tk.id); b.querySelector('[data-ba-place]').replaceWith(caseBillet(tk)); return b; });
+    const compteG = el('span', { class: 'ad-meta', 'data-ba-compte': true });
+    const d = el('section', { class: 'ad-ba-groupe', 'data-ba-groupe': g.id || 'autres' },
+      el('div', { class: 'ad-ba-tete' }, el('span', { class: 'ad-ba-cible' }, tout), el('h2', { class: 'ad-ba-nom', texte: g.titre }), compteG,
+        g.id ? el('button', { type: 'button', class: 'ad-bt ad-bt--petit ad-bt--discret', 'data-ba-ajout': g.id, onclick: () => ajouter(g.id) }, '+ ' + t('ba_ajout')) : null),
+      el('div', { class: 'ad-bp-grille' }, ...items));
+    return { g, d, tout, compteG };
   });
   const rien = el('p', { class: 'ad-note', 'data-ba-rien': true, hidden: true, texte: t('ba_cherche_rien') });
-  cherche.addEventListener('input', () => {
-    const q = cherche.value.trim().toLowerCase();
-    let vus = 0;
-    for (const { g, d } of vues) {
-      let n = 0;
-      for (const tk of g.tickets) { const b = blocs.get(tk.id); b.hidden = !!q && !b.dataset.nom.includes(q); if (!b.hidden) n++; }
-      d.hidden = n === 0; if (q && n) d.open = true; vus += n;
-    }
-    rien.hidden = vus > 0;
-  });
 
   /* barre de sélection + panneau des changements en masse */
   const compte = el('p', { class: 'ad-ba-compte', role: 'status' });
@@ -168,6 +154,17 @@ export function arbreBillets({ tickets, rangement, destinations, blocs, cherche,
     else remettre();
   });
   formeChamps();
-  return el('div', { class: 'ad-ba' }, ...vues.map(v => v.d), rien, barre);
+  const racine = el('div', { class: 'ad-ba' }, ...vues.map(v => v.d), rien, barre);
+  racine.filtrer = garder => {
+    let vus = 0;
+    for (const { g, d, compteG } of vues) {
+      let n = 0;
+      for (const tk of g.tickets) { const b = cartes.get(tk.id); b.hidden = !garder(tk); if (b.hidden) { const c = cases.get(tk.id); if (c.checked) { c.checked = false; choisis.delete(tk.id); } } else n++; }
+      d.hidden = n === 0; compteG.textContent = t(n === 1 ? 'ba_soiree_1' : 'ba_soirees', { n }); vus += n;
+    }
+    rien.hidden = vus > 0;
+    maj();
+  };
+  return racine;
 }
 

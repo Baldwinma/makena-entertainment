@@ -226,7 +226,7 @@ function tiroir(ev, { b, billet_id, nom, note, principal }, apercu = false) {
   return `<div class="fs-dr" data-ticket-id="${e(billet_id)}" data-ev="${e(ev.id)}" data-nom="${e(b.name)}" data-prix="${e(b.amount)}" data-devise="${e(cur)}" data-max="10" data-quand="${e(`${JOURS[t.js]} ${t.j}`.toUpperCase())}" data-soiree="${e(principal ? ev.nom : `${ev.nom} · ${nom}`)}" data-nuit="${ev.type === 'jour' ? '0' : '1'}">`
     + `<p class="fs-ga mk-mono">${e(nom)} · ${th('festival.age_id', { age: ev._age || 18 })}</p>${note ? `<p class="fs-gn">${e(note)}</p>` : ''}${rl}`
     + `<div class="fs-da"><span class="fs-stp"><button class="fs-qm" type="button" aria-label="${e(tt('evenement.moins', { name: principal ? ev.nom : `${ev.nom} · ${nom}` }))}" disabled>−</button><output aria-live="polite">1</output><button class="fs-qp" type="button" aria-label="${e(tt('evenement.plus', { name: principal ? ev.nom : `${ev.nom} · ${nom}` }))}">+</button></span>`
-    + `<button class="mk-btn fs-add" type="button" data-mk-ev="fest_event_cart">${th('evenement.ajouter')}</button></div></div>`;
+    + `<div class="fs-dab"><button class="mk-btn fs-buy" type="button" data-mk-ev="fest_event_buy">${th('partage.reserver')}</button><button class="mk-btn fs-add" type="button" data-mk-ev="fest_event_cart">${th('evenement.ajouter')}</button></div></div></div>`;
 }
 
 /** « From €15 » : le plus petit prix des paliers du billet (catalogue du serveur). */

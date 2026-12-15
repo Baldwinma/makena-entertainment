@@ -56,11 +56,11 @@ function celluleVendues(tier) {
 /** Une ligne du tableau : nom (billet du catalogue), prix, places, Enregistrer et Retirer. `rel` = { envoyerReleases } ou null. */
 function lignePalier(ticket, tier, envoyer, annoncer, rel) {
   const id = `${ticket.id}-${tier.id}`;
-  const prix = el('input', { id: 'px-' + id, 'data-prix': true, type: 'number', min: 0, step: '0.01', inputmode: 'decimal', value: (tier.effectivePrice / 100).toFixed(2) });
+  const prix = el('input', { id: 'px-' + id, 'data-prix': true, type: 'number', min: 0, step: '0.01', inputmode: 'decimal', value: String(Number((tier.effectivePrice / 100).toFixed(2))) }); /* 20 plutôt que 20.00 : tient dans la ligne */
   const places = el('input', { id: 'pl-' + id, 'data-capacite': true, type: 'number', min: 0, step: 1, inputmode: 'numeric', placeholder: t('bi_illimite'), value: tier.effectiveCapacity ?? '' });
   const err = el('p', { class: 'ad-err', id: 'err-' + id, role: 'alert' });
   const nom = rel ? el('input', { id: 'nm-' + id, class: 'ad-rel-champ', 'data-rel-nom': true, value: tier.name, maxlength: 80, autocomplete: 'off' }) : null;
-  const bouton = el('button', { type: 'button', class: 'ad-bt ad-bt--petit', 'data-enregistrer': true, texte: t('bi_enregistrer'), onclick: async () => {
+  const bouton = el('button', { type: 'button', class: 'ad-bt ad-bt--petit ad-rel-ok', 'data-enregistrer': true, 'aria-label': `${t('bi_enregistrer')} ${tier.name}`, title: t('bi_enregistrer'), onclick: async () => {
     const n = nom ? nom.value.trim() : tier.name;
     if (!n) { err.textContent = t('rel_err_nom'); nom.focus(); return; }
     const v = lirePrix(prix, places, err);
@@ -72,16 +72,22 @@ function lignePalier(ticket, tier, envoyer, annoncer, rel) {
       annoncer(t('bi_ok', { n: `${ticket.name} · ${n}` }), { ton: 'ok' });
       if (n !== tier.name) rel.fini();
     } catch (e) { err.textContent = refus(e); } finally { bouton.disabled = false; }
-  } });
-  const retirer = rel && ticket.tiers.length > 1 ? el('button', { type: 'button', class: 'ad-bt ad-bt--petit', 'data-rel-retirer': true, 'aria-label': t('rel_retirer_x', { x: tier.name }), title: t('rel_retirer_x', { x: tier.name }), texte: '×', onclick: async () => {
+  } }, el('span', { class: 'ad-rel-txt', texte: t('bi_enregistrer') }), el('span', { class: 'ad-rel-ico', 'aria-hidden': 'true', texte: '✓' }));
+  const retirer = rel && ticket.tiers.length > 1 ? el('button', { type: 'button', class: 'ad-bt ad-bt--petit ad-bt--danger', 'data-rel-retirer': true, 'aria-label': t('rel_retirer_x', { x: tier.name }), title: t('rel_retirer_x', { x: tier.name }), texte: '×', onclick: async () => {
     if (!confirm(t('rel_confirmer', { x: tier.name }))) return;
     retirer.disabled = true;
     try { await rel.envoyerReleases(releasesDe(ticket).filter(r => r.id !== tier.id)); } catch (e) { err.textContent = refus(e); } finally { retirer.disabled = false; }
   } }) : null;
   for (const i of [nom, prix, places]) i?.addEventListener('input', () => { err.textContent = ''; });
-  const sous = el('span', { class: 'ad-ligne-sous ad-ligne-sous--toujours', texte: `${t('bi_origine')} ${montant(tier.defaultPrice, ticket.currency)} · ${tier.defaultCapacity ?? '∞'}` });
+  /* Téléphone : le nom s'affiche en entier (texte réduit) ; un toucher ouvre le champ pour le renommer. */
+  const voir = nom ? el('button', { type: 'button', class: 'ad-rel-nomvu', 'data-rel-nom-voir': true, title: tier.name, 'aria-label': t('rel_nom_de', { x: tier.name }), texte: tier.name, onclick: () => {
+    voir.closest('tr').classList.add('ad-rel-edite'); nom.focus(); nom.select();
+  } }) : null;
+  nom?.addEventListener('input', () => { voir.textContent = nom.value || tier.name; });
+  nom?.addEventListener('blur', () => { if (nom.value.trim() === tier.name) nom.closest('tr')?.classList.remove('ad-rel-edite'); });
+  const sous = el('span', { class: 'ad-cache', texte: `${t('bi_origine')} ${montant(tier.defaultPrice, ticket.currency)} · ${tier.defaultCapacity ?? '∞'}` });
   return el('tr', { 'data-palier': `${ticket.id}:${tier.id}` },
-    el('th', { scope: 'row' }, nom ? [el('label', { class: 'ad-cache', for: nom.id, texte: t('rel_nom_de', { x: tier.name }) }), nom] : tier.name, sous),
+    el('th', { scope: 'row' }, nom ? [el('label', { class: 'ad-cache', for: nom.id, texte: t('rel_nom_de', { x: tier.name }) }), nom, voir] : tier.name, sous),
     el('td', {}, el('label', { class: 'ad-cache', for: 'px-' + id, texte: `${t('bi_prix')} ${tier.name}` }), prix),
     el('td', {}, el('label', { class: 'ad-cache', for: 'pl-' + id, texte: `${t('bi_places')} ${tier.name}` }), places),
     'vendues' in tier ? celluleVendues(tier) : null,

@@ -1562,3 +1562,57 @@ button.ad-vd-case[aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--encre)}
 
 /* champs du bloc : 16 px comme tous les champs de l'admin (pas de zoom au focus sur téléphone) */
 .ad-fp input{font-size:16px}
+
+/* Releases : une release = une seule ligne, sans marges, texte réduit (choix du propriétaire 2026-12-15).
+   Champs à 16 px (sinon iOS zoome à la saisie). Téléphone : nom en entier en texte réduit (un toucher ouvre le champ),
+   Enregistrer devient ✓, état de la release = pastille, en-têtes courts alignés sur les colonnes. */
+.ad .ad-table--paliers th,.ad .ad-table--paliers td{padding:4px 6px;font-size:var(--t-sec)}
+.ad .ad-table--paliers thead th{font-size:var(--t-meta);padding-block:2px}
+.ad .ad-table--paliers input{display:block;padding:0 8px;border-radius:8px}
+.ad .ad-table--paliers input[type=number]{-moz-appearance:textfield;appearance:textfield}
+.ad .ad-table--paliers input[type=number]::-webkit-inner-spin-button,.ad .ad-table--paliers input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+.ad .ad-table--paliers .ad-rel-actions{flex-wrap:nowrap;gap:4px}
+.ad .ad-table--paliers .ad-err:empty{display:none}
+.ad .ad-table--paliers .ad-rel-vendues{white-space:nowrap}
+.ad .ad-table--paliers .ad-rel-etat{font-size:var(--t-meta)}
+.ad-rel-ico,.ad-rel-nomvu{display:none}
+@media (max-width:767.98px){
+  body.ad .ad-main.ad-main--billets{padding-inline:4px}
+  body.ad .ad-bp-panneau:has(.ad-table--paliers){padding-inline:4px}
+  .ad .ad-cadre:has(>.ad-table--paliers){padding:0;border:0;background:none;box-shadow:none}
+  .ad .ad-table--paliers{display:block;width:100%}
+  .ad .ad-table--paliers thead,.ad .ad-table--paliers tbody{display:block}
+  .ad .ad-table--paliers tr,.ad .ad-table--paliers thead tr{display:grid;grid-template-columns:minmax(0,1fr) 42px 40px 34px 34px;gap:0 4px;align-items:center;padding:3px 0;border-bottom:1px solid var(--ligne)}
+  .ad .ad-table--vendues tr,.ad .ad-table--vendues thead tr{grid-template-columns:minmax(0,1fr) 42px 40px 30px 34px 34px}
+  .ad .ad-table--paliers thead tr{padding:0 0 2px}
+  .ad .ad-table--paliers thead th{display:block;grid-column:auto;position:static;height:auto;padding:0;border:0;background:none;font-size:var(--t-meta);text-transform:none;letter-spacing:0;white-space:nowrap;overflow:hidden;text-overflow:clip;text-align:center}
+  .ad .ad-table--paliers thead th:first-child{text-align:left}
+  .ad .ad-table--vendues thead th:nth-child(4){font-size:0}
+  .ad .ad-table--paliers thead th:last-child{grid-column:span 2;font-size:0}
+  .ad .ad-table--paliers th,.ad .ad-table--paliers td,.ad .ad-table--paliers td:nth-child(2),.ad .ad-table--paliers td:nth-child(3){display:block;grid-column:auto;min-width:0;height:auto;padding:0;border:0;white-space:nowrap}
+  .ad .ad-table--paliers td:last-child{grid-column:span 2;display:flex;flex-direction:column}
+  .ad .ad-table--paliers .ad-cache{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;margin:0}
+  .ad .ad-table--paliers input{width:100%;min-width:0;padding:0 4px;text-align:center}
+  .ad .ad-table--paliers .ad-rel-champ{display:none;width:100%;min-width:0;max-width:none;padding:0 6px;text-align:left}
+  .ad .ad-table--paliers tr.ad-rel-edite .ad-rel-champ{display:block}
+  .ad .ad-table--paliers tr.ad-rel-edite .ad-rel-nomvu{display:none}
+  .ad-rel-nomvu{display:block;width:100%;min-height:44px;padding:0 2px;border:0;background:none;color:var(--encre);font:inherit;font-size:13px;font-weight:600;line-height:1.2;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-decoration:underline dotted color-mix(in srgb,var(--encre) 35%,transparent);text-underline-offset:3px;cursor:text}
+  .ad .ad-table--paliers [data-enregistrer]{width:auto}
+  .ad .ad-table--paliers .ad-rel-actions{gap:3px}
+  /* Petits boutons (34 px) : la zone de toucher reste de 44 px grâce au ::after invisible. */
+  .ad .ad-table--paliers .ad-rel-actions .ad-bt{position:relative;flex:0 0 34px;width:34px;min-width:34px;height:34px;min-height:34px;padding:0;border-radius:8px;font-size:var(--t-sec)}
+  .ad .ad-table--paliers .ad-rel-actions .ad-bt::after{content:"";position:absolute;inset:-5px}
+  /* Prix et places : 16 px réels (pas de zoom iOS), affichés à 13 px par l'échelle. */
+  .ad .ad-table--paliers input:not(.ad-rel-champ){width:calc(100% / .8125);height:42px;min-height:42px;margin:-4px calc(100% * -.11538);padding:0 2px;border-radius:10px;transform:scale(.8125);transform-origin:center}
+  .ad .ad-table--paliers tr{padding-block:5px}
+  .ad-rel-txt{display:none}.ad-rel-ico{display:inline}
+  .ad .ad-table--paliers .ad-rel-vendues{display:flex!important;align-items:center;justify-content:center;gap:3px;font-size:var(--t-meta)}
+  .ad .ad-table--paliers .ad-rel-etat{width:7px;height:7px;border-radius:50%;background:currentColor;overflow:hidden;color:var(--mut);text-indent:200%;white-space:nowrap}
+  .ad .ad-table--paliers .ad-rel-etat[data-etat=cours]{color:var(--accent)}
+  .ad .ad-table--paliers .ad-rel-etat[data-etat=epuisee]{color:var(--danger)}
+  .ad .ad-table--paliers tr[data-rel-nouvelle] .ad-rel-champ{display:block}
+}
+
+/* Boutons dangereux (supprimer, retirer, archiver, rembourser) : en rouge, bien visibles. */
+.ad-bt--danger,.ad .ad-bt--danger{color:var(--danger);border-color:color-mix(in srgb,var(--danger) 55%,transparent);background:color-mix(in srgb,var(--danger) 12%,transparent)}
+@media (hover:hover) and (pointer:fine){.ad-bt--danger:hover:not(:disabled),.ad .ad-bt--danger:hover:not(:disabled){background:color-mix(in srgb,var(--danger) 22%,transparent)}}

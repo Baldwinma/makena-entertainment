@@ -2,6 +2,7 @@
 // La liste d'intérêt envoie à trip-interest exactement les mêmes champs que l'ancien formulaire (assets/site/voyage.js).
 import { echappe as e, lienSur, imageSure, videoMuette } from '../echappe.mjs';
 import { reduite } from '../reduite.mjs';
+import { tailles } from '../tailles.mjs';
 import { tt, th, compte } from '../textes.mjs';
 import { discussion } from './questions.mjs';
 import { periode, instant } from '../format.mjs';
@@ -203,12 +204,12 @@ function interet(d) {
 }
 
 const galerie = d => (!cache(d, 'galerie') && (d.galerie || []).length ? `<section class="fs-gal" id="gal"><div class="mk-wrap">\n <h2 class="fs-h2 fs-rv">${th('voyage.galerie')}</h2>
- <div class="fs-strip" tabindex="0" role="group" aria-label="${e(tt('festival.photos'))}">${d.galerie.map(g => `<figure class="fs-gp"><img src="${img(g.photo)}" alt="${e(g.alt)}" width="400" height="500" loading="lazy" decoding="async">${videoMuette(g.video, imageSure(g.photo), g.alt)}</figure>`).join('')}</div>
+ <div class="fs-strip" tabindex="0" role="group" aria-label="${e(tt('festival.photos'))}">${d.galerie.map(g => `<figure class="fs-gp"><img src="${img(g.photo)}"${tailles(imageSure(g.photo) || '/images/accueil/boat.webp', '(min-width: 768px) 400px, 80vw')} alt="${e(g.alt)}" width="400" height="500" loading="lazy" decoding="async">${videoMuette(g.video, imageSure(g.photo), g.alt)}</figure>`).join('')}</div>
 </div></section>` : '');
 
 const IG = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor"/></svg>';
 const instagram = d => (!cache(d, 'instagram') && (d.instagram || []).some(p => lienSur(p.lien)) ? section('vo-ig', 'insta', th('voyage.instagram'),
-  `<ul class="vo-igs">${d.instagram.filter(p => lienSur(p.lien)).map(p => `<li><a class="vo-igc" href="${href(p.lien)}" target="_blank" rel="noopener">${p.photo ? `<img src="${img(p.photo)}" alt="" width="320" height="400" loading="lazy" decoding="async">` : `<span class="vo-igph" aria-hidden="true">${IG}</span>`}<span class="vo-igt">${IG}<b>${e(p.titre)}</b><small>${th('voyage.voir_insta')}</small></span></a></li>`).join('')}</ul>`) : '');
+  `<ul class="vo-igs">${d.instagram.filter(p => lienSur(p.lien)).map(p => `<li><a class="vo-igc" href="${href(p.lien)}" target="_blank" rel="noopener">${p.photo ? `<img src="${img(p.photo)}"${tailles(imageSure(p.photo), '320px')} alt="" width="320" height="400" loading="lazy" decoding="async">` : `<span class="vo-igph" aria-hidden="true">${IG}</span>`}<span class="vo-igt">${IG}<b>${e(p.titre)}</b><small>${th('voyage.voir_insta')}</small></span></a></li>`).join('')}</ul>`) : '');
 
 const faq = d => (!cache(d, 'faq') && (d.faq || []).length ? section('fs-fq', 'faq', th('partage.reponses'), discussion(d.faq, '', 'fs-rv')) : '');
 

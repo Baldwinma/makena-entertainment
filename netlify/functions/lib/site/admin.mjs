@@ -70,7 +70,9 @@ async function parents(base, index, enLigne) {
     const lien = LIEN_PARENT[p.modele](c);
     const parent = typeof lien === 'string' && lien ? parChemin.get(normaliser(lien.replace(SITE, ''))) ?? null : null;
     const date = p.modele === 'evenement' && /^\d{4}-\d{2}-\d{2}$/.test(c.date || '') ? c.date : null;
-    return [p.id, { parent: parent === p.id ? null : parent, date }];
+    /* soirée : la liste affiche le nom publié (une page renommée garde sinon son nom de création) */
+    const nom = p.modele === 'evenement' && enLigne.has(p.id) && typeof c.nom === 'string' && c.nom.trim() ? { titre: c.nom.trim() } : {};
+    return [p.id, { parent: parent === p.id ? null : parent, date, ...nom }];
   }));
   return new Map(paires);
 }
@@ -138,7 +140,9 @@ async function enregistrer(base, purger, qui, corps) {
   /* republier le même contenu ne pousse pas une version identique dans l'historique */
   if (!avant || JSON.stringify(valeur(avant)) !== texte) await garderVersion(base, cle.historique(langue, id), avant ? { contenu: valeur(avant), le: avant.updated_at, par: avant.updated_by } : { contenu: DEFAUTS[id] || null, le: null, par: null }, qui);
   await base.supprimer(garde(cle.brouillon(langue, id)));
-  const enLigne = id !== 'commun' && p.statut !== 'publie' && await mettreEnLigne(base, qui, id);
+  const enLigne = id !== 'commun' && p.statut !== 'publie';
+  const titre = nomPublie(p, langue, contenu);
+  if (enLigne || titre) await majIndex(base, qui, id, titre);
   /* page reprise ailleurs (destination, voyage, soirée, commun) ou nouvelle page : tout le site ; sinon la page seule */
   const purge = await purgerSansEchec(purger, [id === 'commun' || enLigne || ['festival', 'voyage', 'evenement'].includes(p.modele) ? 'site' : `page-${id}`]);
   return json(200, { ok: true, version: r.version, purge });
@@ -210,14 +214,20 @@ async function creer(base, qui, { modele, titre, chemin, depuis, parent, version
   return json(200, { ok: true, id, versionIndex: r.version });
 }
 
-/** Une page publiée qui était en brouillon ou archivée passe « publie » dans l'index (deux essais en cas d'écriture concurrente). */
-async function mettreEnLigne(base, qui, id) {
+/** Nom d'une soirée publiée (version anglaise) quand il diffère de son nom dans l'index ; sinon null. */
+function nomPublie(p, langue, contenu) {
+  const nom = p.modele === 'evenement' && langue === 'en' && typeof contenu.nom === 'string' ? contenu.nom.trim() : '';
+  return nom && nom !== p.titre ? nom.slice(0, 120) : null;
+}
+
+/** Page publiée : passe « publie » dans l'index et, pour une soirée renommée, prend son nouveau nom (deux essais en cas d'écriture concurrente). */
+async function majIndex(base, qui, id, titre) {
   for (let essai = 0; essai < 2; essai++) {
     const { index, version } = await indexAvecVersion(base);
     const p = index.find(x => x.id === id);
-    if (!p || p.statut === 'publie') return false;
-    const r = await base.ecrire(garde(cle.index), JSON.stringify(index.map(x => (x.id === id ? { ...x, statut: 'publie' } : x))), { version, qui });
-    if (!r.conflit) return true;
+    if (!p || (p.statut === 'publie' && (!titre || p.titre === titre))) return;
+    const r = await base.ecrire(garde(cle.index), JSON.stringify(index.map(x => (x.id === id ? { ...x, statut: 'publie', ...(titre ? { titre } : {}) } : x))), { version, qui });
+    if (!r.conflit) return;
   }
   throw new Error('index modifié pendant la publication');
 }

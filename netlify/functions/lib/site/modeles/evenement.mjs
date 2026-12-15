@@ -6,6 +6,7 @@ import { periode, horaire, dateLongue, instant } from '../format.mjs';
 import catalogue from '../../ticket-catalog.js';
 import { faits } from './faits.mjs';
 import { resoudre } from './repertoire.mjs';
+import { tailles } from '../tailles.mjs';
 
 const L = (fr, en) => ({ fr, en });
 const T = (cle, fr, en, o = {}) => ({ cle, type: 'texte', libelle: L(fr, en), ...o });
@@ -120,7 +121,7 @@ function haut(d) {
   const a = action(d), lieu = [d.lieu, d.ville].filter(Boolean).join(' · ');
   const avenir = d.statut !== 'passe';
   return `<section class="fs-hero ev-hero" id="top"><div class="fs-hg">
- <div class="fs-ph ev-ph" style="--ev-img:url(${img(d.photo)})"><img src="${img(d.photo)}" alt="${e(d.photo_alt)}" width="900" height="450" fetchpriority="high" decoding="async"><div class="fs-chp"><span class="fs-chip"><span class="fs-dt" aria-hidden="true"></span>${e(d.age_min)}+</span><span class="fs-chip">${NOM_TYPE[d.type] ? th(NOM_TYPE[d.type]) : ''}</span></div></div>
+ <div class="fs-ph ev-ph" style="--ev-img:url(${img(d.photo)})"><img src="${img(d.photo)}"${tailles(imageSure(d.photo) || '/images/accueil/boat.webp', '(min-width: 1024px) 900px, 100vw')} alt="${e(d.photo_alt)}" width="900" height="450" fetchpriority="high" decoding="async"><div class="fs-chp"><span class="fs-chip"><span class="fs-dt" aria-hidden="true"></span>${e(d.age_min)}+</span><span class="fs-chip">${NOM_TYPE[d.type] ? th(NOM_TYPE[d.type]) : ''}</span></div></div>
  <div class="fs-ht mk-wrap">
   <h1>${e(d.nom)}</h1>
   ${faits([['date', dateLongue(d.date)], ['duree', horaire(d)], ['lieu', d.lieu ? lieu : [tt('evenement.lieu_annonce'), d.ville].filter(Boolean).join(' · ')]])}

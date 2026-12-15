@@ -200,3 +200,29 @@ test('panneau « créer » : page de départ refusée par le serveur → erreur 
   assert.doesNotMatch(await p.textContent('#ad-creer'), /réseau/i);
   assert.equal(await p.evaluate(() => document.activeElement?.id), 'cr-depuis');
 });
+
+test('publier une soirée renommée : son nom dans la liste des pages suit le nouveau nom', async () => {
+  const base = baseMemoire();
+  const p = await lire(await appel(base, null, '?action=page&id=dc-brunch-day-party'));
+  const pub = await lire(await appel(base, { action: 'publier', id: 'dc-brunch-day-party', contenu: { ...p.corps.contenu, nom: 'Sunday Brunch' }, version: p.corps.version ?? null }));
+  assert.equal(pub.statut, 200, JSON.stringify(pub.corps));
+  assert.equal(index(base).find(x => x.id === 'dc-brunch-day-party').titre, 'Sunday Brunch');
+  const liste = await lire(await appel(base, null, '?action=liste'));
+  assert.equal(liste.corps.pages.find(x => x.id === 'dc-brunch-day-party').titre, 'Sunday Brunch');
+});
+
+test('enregistrer un brouillon de soirée renommée ne change pas encore son nom dans la liste', async () => {
+  const base = baseMemoire();
+  const p = await lire(await appel(base, null, '?action=page&id=dc-brunch-day-party'));
+  const avant = (await lire(await appel(base, null, '?action=liste'))).corps.pages.find(x => x.id === 'dc-brunch-day-party').titre;
+  await appel(base, { action: 'brouillon', id: 'dc-brunch-day-party', contenu: { ...p.corps.contenu, nom: 'Sunday Brunch' }, version: null });
+  assert.equal((await lire(await appel(base, null, '?action=liste'))).corps.pages.find(x => x.id === 'dc-brunch-day-party').titre, avant);
+});
+
+test('soirée déjà renommée et publiée avant ce correctif : la liste montre le nom publié', async () => {
+  const base = baseMemoire();
+  const p = await lire(await appel(base, null, '?action=page&id=dc-brunch-day-party'));
+  await base.ecrire('site:page:en:dc-brunch-day-party', JSON.stringify({ ...p.corps.contenu, nom: 'Old Renamed Brunch' }), { version: null, qui: 'lea' });
+  const liste = await lire(await appel(base, null, '?action=liste'));
+  assert.equal(liste.corps.pages.find(x => x.id === 'dc-brunch-day-party').titre, 'Old Renamed Brunch');
+});

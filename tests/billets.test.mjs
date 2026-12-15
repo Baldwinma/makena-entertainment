@@ -142,7 +142,7 @@ test('écran Billets et prix : prix d’un palier modifié en dollars, envoyé e
   await p.goto(srv.url + '/admin#/billets');
   await ouvrirSoiree(p, 'dc_welcome_party');
   await p.waitForSelector('[data-palier="dc_welcome_party:tier_1"]');
-  assert.equal(await p.inputValue('[data-palier="dc_welcome_party:tier_1"] [data-prix]'), '30.00');
+  assert.equal(await p.inputValue('[data-palier="dc_welcome_party:tier_1"] [data-prix]'), '30'); /* 30 plutôt que 30.00 : la ligne de la release tient sur un téléphone */
   assert.match(await p.textContent('[data-palier="dc_welcome_party:tier_1"]'), /25\.00/, 'prix d’origine rappelé');
   await p.fill('[data-palier="dc_welcome_party:tier_1"] [data-prix]', '32.5');
   await p.fill('[data-palier="dc_welcome_party:tier_1"] [data-capacite]', '');

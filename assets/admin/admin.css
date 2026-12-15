@@ -219,7 +219,7 @@ kbd{font:500 var(--t-meta) ui-monospace,monospace;border:1px solid var(--ligne2)
 .ad-tuile-nom{font-size:var(--t-sec);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ad-tuile-date{font-size:var(--t-meta);color:var(--mut)}
 .ad-tuile .ad-bt{margin-top:6px;width:100%}
-@media (max-width:420px){.ad-galerie{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}}
+@media (max-width:767.98px){.ad-galerie{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.ad-tuile{border-radius:10px}.ad-tuile-pied{padding:4px 6px 6px;gap:0}.ad-tuile-nom,.ad-tuile-date{font-size:12px}.ad-tuile .ad-bt{margin-top:4px}}
 @media (hover:hover) and (pointer:fine){.ad-img:hover{border-color:var(--accent)}}
 @media (min-width:1100px){.ad-panneau-corps{grid-template-columns:320px minmax(0,1fr);padding:24px}.ad-img-envoi{position:sticky;top:0;align-self:start}}
 
@@ -761,7 +761,7 @@ button.ad-classement-bt,button.ad-recentes-bt{cursor:pointer}
 .ad-sc-ligne{position:absolute;left:14%;right:14%;top:14%;height:2px;background:var(--ok);opacity:.8;pointer-events:none;animation:ad-sc-balaye 2.2s ease-in-out infinite alternate}
 @keyframes ad-sc-balaye{to{transform:translateY(calc(72cqh - 2px))}}
 .ad-sc-viseur{container-type:size;aspect-ratio:1}
-.ad-sc-liste li>.ad-sc-qui{display:flex;flex-direction:row;align-items:center;gap:10px;min-width:0}
+.ad-sc-liste li>span.ad-sc-qui{display:flex;flex-direction:row;align-items:center;gap:10px;min-width:0}
 .ad-sc-qui-n{display:flex;flex-direction:column;min-width:0;overflow-wrap:anywhere}
 .ad-sc-init{flex:none;display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:var(--accent-f);color:var(--encre);font-size:var(--t-meta);font-weight:600}
 .ad-sc-recent--dernier .ad-sc-init{background:rgba(92,212,154,.18);color:var(--ok)}
@@ -1562,3 +1562,102 @@ button.ad-vd-case[aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--encre)}
 
 /* champs du bloc : 16 px comme tous les champs de l'admin (pas de zoom au focus sur téléphone) */
 .ad-fp input{font-size:16px}
+
+/* Releases : une release = une seule ligne, sans marges, texte réduit (choix du propriétaire 2026-12-15).
+   Champs à 16 px (sinon iOS zoome à la saisie). Téléphone : nom en entier en texte réduit (un toucher ouvre le champ),
+   Enregistrer devient ✓, état de la release = pastille, en-têtes courts alignés sur les colonnes. */
+.ad .ad-table--paliers th,.ad .ad-table--paliers td{padding:4px 6px;font-size:var(--t-sec)}
+.ad .ad-table--paliers thead th{font-size:var(--t-meta);padding-block:2px}
+.ad .ad-table--paliers input{display:block;padding:0 8px;border-radius:8px}
+.ad .ad-table--paliers input[type=number]{-moz-appearance:textfield;appearance:textfield}
+.ad .ad-table--paliers input[type=number]::-webkit-inner-spin-button,.ad .ad-table--paliers input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+.ad .ad-table--paliers .ad-rel-actions{flex-wrap:nowrap;gap:4px}
+.ad .ad-table--paliers .ad-err:empty{display:none}
+.ad .ad-table--paliers .ad-rel-vendues{white-space:nowrap}
+.ad .ad-table--paliers .ad-rel-etat{font-size:var(--t-meta)}
+.ad-rel-ico,.ad-rel-nomvu{display:none}
+@media (max-width:767.98px){
+  body.ad .ad-main.ad-main--billets{padding-inline:4px}
+  body.ad .ad-bp-panneau:has(.ad-table--paliers){padding-inline:4px}
+  .ad .ad-cadre:has(>.ad-table--paliers){padding:0;border:0;background:none;box-shadow:none}
+  .ad .ad-table--paliers{display:block;width:100%}
+  .ad .ad-table--paliers thead,.ad .ad-table--paliers tbody{display:block}
+  .ad .ad-table--paliers tr,.ad .ad-table--paliers thead tr{display:grid;grid-template-columns:minmax(0,1fr) 42px 40px 34px 34px;gap:0 4px;align-items:center;padding:3px 0;border-bottom:1px solid var(--ligne)}
+  .ad .ad-table--vendues tr,.ad .ad-table--vendues thead tr{grid-template-columns:minmax(0,1fr) 42px 40px 30px 34px 34px}
+  .ad .ad-table--paliers thead tr{padding:0 0 2px}
+  .ad .ad-table--paliers thead th{display:block;grid-column:auto;position:static;height:auto;padding:0;border:0;background:none;font-size:var(--t-meta);text-transform:none;letter-spacing:0;white-space:nowrap;overflow:hidden;text-overflow:clip;text-align:center}
+  .ad .ad-table--paliers thead th:first-child{text-align:left}
+  .ad .ad-table--vendues thead th:nth-child(4){font-size:0}
+  .ad .ad-table--paliers thead th:last-child{grid-column:span 2;font-size:0}
+  .ad .ad-table--paliers th,.ad .ad-table--paliers td,.ad .ad-table--paliers td:nth-child(2),.ad .ad-table--paliers td:nth-child(3){display:block;grid-column:auto;min-width:0;height:auto;padding:0;border:0;white-space:nowrap}
+  .ad .ad-table--paliers td:last-child{grid-column:span 2;display:flex;flex-direction:column}
+  .ad .ad-table--paliers .ad-cache{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;margin:0}
+  .ad .ad-table--paliers input{width:100%;min-width:0;padding:0 4px;text-align:center}
+  .ad .ad-table--paliers .ad-rel-champ{display:none;width:100%;min-width:0;max-width:none;padding:0 6px;text-align:left}
+  .ad .ad-table--paliers tr.ad-rel-edite .ad-rel-champ{display:block}
+  .ad .ad-table--paliers tr.ad-rel-edite .ad-rel-nomvu{display:none}
+  .ad-rel-nomvu{display:block;width:100%;min-height:44px;padding:0 2px;border:0;background:none;color:var(--encre);font:inherit;font-size:13px;font-weight:600;line-height:1.2;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-decoration:underline dotted color-mix(in srgb,var(--encre) 35%,transparent);text-underline-offset:3px;cursor:text}
+  .ad .ad-table--paliers [data-enregistrer]{width:auto}
+  .ad .ad-table--paliers .ad-rel-actions{gap:3px}
+  /* Petits boutons (34 px) : la zone de toucher reste de 44 px grâce au ::after invisible. */
+  .ad .ad-table--paliers .ad-rel-actions .ad-bt{position:relative;flex:0 0 34px;width:34px;min-width:34px;height:34px;min-height:34px;padding:0;border-radius:8px;font-size:var(--t-sec)}
+  .ad .ad-table--paliers .ad-rel-actions .ad-bt::after{content:"";position:absolute;inset:-5px}
+  /* Prix et places : 16 px réels (pas de zoom iOS), affichés à 13 px par l'échelle. */
+  .ad .ad-table--paliers input:not(.ad-rel-champ){width:calc(100% / .8125);height:42px;min-height:42px;margin:-4px calc(100% * -.11538);padding:0 2px;border-radius:10px;transform:scale(.8125);transform-origin:center}
+  .ad .ad-table--paliers tr{padding-block:5px}
+  .ad-rel-txt{display:none}.ad-rel-ico{display:inline}
+  .ad .ad-table--paliers .ad-rel-vendues{display:flex!important;align-items:center;justify-content:center;gap:3px;font-size:var(--t-meta)}
+  .ad .ad-table--paliers .ad-rel-etat{width:7px;height:7px;border-radius:50%;background:currentColor;overflow:hidden;color:var(--mut);text-indent:200%;white-space:nowrap}
+  .ad .ad-table--paliers .ad-rel-etat[data-etat=cours]{color:var(--accent)}
+  .ad .ad-table--paliers .ad-rel-etat[data-etat=epuisee]{color:var(--danger)}
+  .ad .ad-table--paliers tr[data-rel-nouvelle] .ad-rel-champ{display:block}
+}
+
+/* Boutons dangereux (supprimer, retirer, archiver, rembourser) : en rouge, bien visibles. */
+.ad-bt--danger,.ad .ad-bt--danger{color:var(--danger);border-color:color-mix(in srgb,var(--danger) 55%,transparent);background:color-mix(in srgb,var(--danger) 12%,transparent)}
+@media (hover:hover) and (pointer:fine){.ad-bt--danger:hover:not(:disabled),.ad .ad-bt--danger:hover:not(:disabled){background:color-mix(in srgb,var(--danger) 22%,transparent)}}
+
+/* Téléphone : place gagnée sur les marges (page 8 px, panneaux 12 px) — tous les écrans. */
+@media (max-width:767.98px){
+  body.ad-avec-nav .ad-main{padding-left:8px;padding-right:8px}
+  body.ad .ad-section,body.ad .ad-rg-section,body.ad .ad-co-carte,body.ad .ad-sc-poste{padding-left:12px;padding-right:12px}
+  body.ad .ad-rg-nav{margin:0 -8px;padding:0 8px 4px}
+  body.ad .ad-som{margin-left:-8px;margin-right:-8px;padding-left:8px;padding-right:8px}
+  /* Ventes, Top ventes : lignes plus basses (nom et destination serrés ; zone de toucher gardée à 44 px) */
+  body.ad .ad-vd-t th,body.ad .ad-vd-t td{height:auto;padding-top:6px;padding-bottom:6px}
+  body.ad .ad-vd-t tbody .ad-vd-lien{margin:-8px 0}
+  body.ad .ad-vd-t tbody .ad-vd-sous{display:block;font-size:12px;line-height:1.3}
+  /* Tableaux empilés (colocations, ambassadeurs…) : deux informations par ligne, sans hauteur forcée */
+  body.ad .ad-table--empile tr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:8px;row-gap:2px;padding:8px 0}
+  body.ad .ad-table--empile th,body.ad .ad-table--empile td{height:auto;min-height:0;padding:2px 8px;font-size:var(--t-sec);overflow-wrap:anywhere}
+  body.ad .ad-table--empile th{grid-column:1/-1;font-weight:600}
+  /* Comptes : actions d'un compte sur une seule ligne */
+  body.ad .ad-co-bas .ad-actions{display:flex;flex-wrap:nowrap;gap:6px;width:100%;margin:0}
+  body.ad .ad-co-bas .ad-actions .ad-bt{flex:1 1 auto;min-width:0;min-height:44px;padding:4px 8px;font-size:13px;line-height:1.2;white-space:normal;text-align:center;justify-content:center}
+}
+
+/* Outils d'un élément de liste (Monter, Descendre, Dupliquer, Masquer, Supprimer) : icônes sur une seule ligne au téléphone,
+   le texte reste le nom du bouton (lecteurs d'écran, info-bulle). */
+.ad-el-outils .ad-bt::before{content:none}
+@media (max-width:767.98px){
+  .ad .ad-el-outils{display:flex;flex-wrap:nowrap;gap:6px}
+  .ad .ad-el-outils .ad-bt{font-size:0;flex:0 0 44px;width:44px;min-width:44px;height:44px;min-height:44px;padding:0;display:inline-flex;align-items:center;justify-content:center;position:relative}
+  .ad .ad-el-outils .ad-bt::before{content:"";display:block;width:18px;height:18px;background:currentColor;-webkit-mask:var(--ico) center/contain no-repeat;mask:var(--ico) center/contain no-repeat}
+  .ad .ad-el-outils [data-element-haut]{--ico:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 19V5M5 12l7-7 7 7'/%3E%3C/svg%3E")}
+  .ad .ad-el-outils [data-element-bas]{--ico:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 5v14M5 12l7 7 7-7'/%3E%3C/svg%3E")}
+  .ad .ad-el-outils [data-element-dupliquer]{--ico:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='9' y='9' width='12' height='12' rx='2'/%3E%3Cpath d='M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1'/%3E%3C/svg%3E")}
+  .ad .ad-el-outils [data-element-masquer][aria-pressed=false]{--ico:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 3l18 18M10.6 10.6a2 2 0 0 0 2.8 2.8M9.9 5.2A10 10 0 0 1 12 5c6 0 10 7 10 7a17 17 0 0 1-3.2 3.9M6.6 6.6C3.9 8.4 2 12 2 12s4 7 10 7a10 10 0 0 0 5.4-1.6'/%3E%3C/svg%3E")}
+  .ad .ad-el-outils [data-element-masquer][aria-pressed=true]{--ico:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z'/%3E%3Ccircle cx='12' cy='12' r='3'/%3E%3C/svg%3E")}
+  .ad .ad-el-outils [data-element-suppr]{--ico:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14'/%3E%3C/svg%3E")}
+  /* champs courts (nombre, date, heure) deux par ligne */
+  .ad .ad-el-champs{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:8px;align-items:end}
+  .ad .ad-el-champs>*{grid-column:1/-1}
+  .ad .ad-el-champs>.ad-champ--court{grid-column:auto}
+}
+
+/* Téléphone : barre « Enregistrer » au-dessus des onglets, plus fine (une ligne, marges réduites). */
+@media (max-width:767.98px){
+  body.ad-avec-nav .ad-barre{flex-wrap:nowrap;align-items:center;gap:8px;padding:4px 8px}
+  body.ad-avec-nav:has(.ad-main--form) .ad-barre{padding:6px 8px calc(6px + env(safe-area-inset-bottom,0px))}
+  body.ad-avec-nav .ad-barre>.ad-bt{min-height:44px}
+}

@@ -5,6 +5,7 @@ import { discussion } from './questions.mjs';
 import { periode, instant } from '../format.mjs';
 import { soireesGuide } from './festival.mjs';
 import { cible as carteProchain } from './formulaire.mjs';
+import { tailles } from '../tailles.mjs';
 
 const L = (fr, en) => ({ fr, en });
 const T = (cle, fr, en, o = {}) => ({ cle, type: 'texte', libelle: L(fr, en), ...o });
@@ -52,7 +53,7 @@ function haut(d) {
 }
 
 const carte = k => {
-  const corps = `${k.photo && imageSure(k.photo) ? `<img src="${img(k.photo)}" alt="" width="480" height="240" loading="lazy" decoding="async">` : ''}<span class="gd-cb"><span class="mk-mono">${TYPE[k.type] ? th(TYPE[k.type]) : ''} · ${e(k.quand)}</span><b>${e(k.nom)}</b>${k.texte ? `<span>${e(k.texte)}</span>` : ''}${k.lien ? `<span class="vs-go">${th('pages.voir_soiree')}</span>` : ''}</span>`;
+  const corps = `${k.photo && imageSure(k.photo) ? `<img src="${img(k.photo)}"${tailles(imageSure(k.photo), '(min-width: 768px) 480px, 100vw')} alt="" width="480" height="240" loading="lazy" decoding="async">` : ''}<span class="gd-cb"><span class="mk-mono">${TYPE[k.type] ? th(TYPE[k.type]) : ''} · ${e(k.quand)}</span><b>${e(k.nom)}</b>${k.texte ? `<span>${e(k.texte)}</span>` : ''}${k.lien ? `<span class="vs-go">${th('pages.voir_soiree')}</span>` : ''}</span>`;
   return `<li>${k.lien ? `<a class="gd-c" href="${href(k.lien)}">${corps}</a>` : `<div class="gd-c">${corps}</div>`}</li>`;
 };
 

@@ -1,0 +1,222 @@
+// Paiement en plusieurs fois, après l'acompte. L'échéancier vit dans les métadonnées du paiement Stripe de l'acompte
+// (fp_etat, fp_plan, fp_email, fp_nom, fp_pm) : aucune table créée. Chaque jour, la fonction planifiée paiement-echeances
+// envoie les rappels (3 jours avant), prélève les échéances dues sur la carte enregistrée (clé anti-doublon par essai),
+// envoie le reçu ; une carte refusée est réessayée 2 jours après, avec un lien signé pour changer de carte ; au-delà
+// des relances choisies dans l'admin, le plan est annulé et les billets ne sont plus valables.
+const crypto = require('crypto');
+const fp = require('./paiement-fois');
+const mails = require('./emails-site');
+const { delai } = require('./delais');
+const { annulerBilletsRembourses } = require('./remboursement');
+
+const JOUR_MS = 86400000;
+const RAPPEL_JOURS = 3;
+const NOUVEL_ESSAI_JOURS = 2;
+const plusJours = (date, n) => new Date(Date.parse(date + 'T00:00:00Z') + n * JOUR_MS).toISOString().slice(0, 10);
+const aujourdhuiUTC = () => new Date().toISOString().slice(0, 10);
+
+/* ---------- e-mails ---------- */
+
+function montant(cents, devise) {
+    const d = String(devise || 'eur').toUpperCase();
+    try { return new Intl.NumberFormat('en-US', { style: 'currency', currency: d, currencyDisplay: 'narrowSymbol' }).format((cents || 0) / 100); }
+    catch { return (cents / 100).toFixed(2) + ' ' + d; }
+}
+const dateLisible = iso => new Date(iso + 'T12:00:00Z').toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
+
+/** Envoi Resend avec clé anti-doublon (le même e-mail n'est pas envoyé deux fois en 24 h). Lève si Resend refuse. */
+async function envoyerResend({ to, subject, html, cle }) {
+    if (!process.env.RESEND_API_KEY || !process.env.TICKET_FROM_EMAIL) throw new Error('Email sending is not configured (RESEND_API_KEY / TICKET_FROM_EMAIL).');
+    const r = await fetch('https://api.resend.com/emails', {
+        signal: delai(),
+        method: 'POST',
+        headers: { Authorization: `Bearer ${process.env.RESEND_API_KEY}`, 'Content-Type': 'application/json', ...(cle ? { 'Idempotency-Key': cle } : {}) },
+        body: JSON.stringify({ from: process.env.TICKET_FROM_EMAIL, to, subject, html })
+    });
+    if (!r.ok) throw new Error(`Resend API error ${r.status}: ${await r.text().catch(() => '')}`);
+}
+
+/** Tableau de l'échéancier (payé / à venir) en HTML. */
+function tableau(plan, devise) {
+    const lignes = [{ date: null, montant: plan.acompte, etat: 'paye' }, ...plan.echeances];
+    return `<table style="width:100%;border-collapse:collapse;margin:20px 0;font-size:14px">${lignes.map((e, i) => `
+        <tr style="border-top:1px solid #e5e7eb">
+            <td style="padding:10px 0;color:#6b7280">${i + 1}/${lignes.length}</td>
+            <td style="padding:10px 8px">${e.date ? mails.echapper(dateLisible(e.date)) : 'Today'}</td>
+            <td style="padding:10px 8px;text-align:right;font-weight:600">${mails.echapper(montant(e.montant, devise))}</td>
+            <td style="padding:10px 0;text-align:right;color:${e.etat === 'paye' ? '#047857' : '#6b7280'}">${e.etat === 'paye' ? 'Paid' : 'Scheduled'}</td>
+        </tr>`).join('')}</table>`;
+}
+
+/** E-mail { subject, html } du modèle `fp_<type>` (Réglages › E-mails). */
+function message(type, v, { plan, devise, bouton } = {}) {
+    const m = mails.emails()['fp_' + type];
+    const G = 'color:inherit';
+    const html = `
+        <div style="font-family:Arial,sans-serif;color:#111827;line-height:1.6;max-width:600px;margin:0 auto">
+            <h1 style="margin-bottom:8px;font-size:22px">${mails.html(m.titre, v, G)}</h1>
+            <p style="margin-top:0">${mails.html(m.intro, v, G)}</p>
+            ${plan ? tableau(plan, devise) : ''}
+            ${bouton ? `<p style="margin:24px 0"><a href="${mails.echapper(bouton)}" style="display:inline-block;background:#111827;color:#fff;padding:12px 20px;border-radius:10px;text-decoration:none;font-weight:600">${mails.html(m.bouton, v, G)}</a></p>` : ''}
+            <p style="font-size:12px;color:#6b7280">${mails.html(mails.emails().pied, v, G)}</p>
+        </div>`;
+    return { subject: mails.texte(m.sujet, v), html };
+}
+
+/* ---------- lien signé « changer de carte » ---------- */
+
+const signer = pi => crypto.createHmac('sha256', String(process.env.ADMIN_SESSION_SECRET || '')).update('fp-carte:' + pi).digest('base64url');
+
+function lienCarte(pi) {
+    const base = (process.env.SITE_URL || process.env.URL || 'https://makenaevents.com').replace(/\/$/, '');
+    return `${base}/.netlify/functions/paiement-carte?pi=${encodeURIComponent(pi)}&s=${signer(pi)}`;
+}
+
+function lienValide(pi, s) {
+    if (!process.env.ADMIN_SESSION_SECRET || !pi || !s) return false;
+    const a = Buffer.from(signer(pi)), b = Buffer.from(String(s));
+    return a.length === b.length && crypto.timingSafeEqual(a, b);
+}
+
+/* ---------- après l'acompte (webhook) ---------- */
+
+const prenom = nom => String(nom || '').trim().split(/\s+/)[0] || 'there';
+
+/** Adresse et soirées gardées sur le paiement, puis e-mail de l'échéancier. Rien si déjà fait (renvoi de Stripe). */
+async function apresAcompte(stripe, session, envoyer = envoyerResend) {
+    const pi = typeof session.payment_intent === 'object' && session.payment_intent ? session.payment_intent : await stripe.paymentIntents.retrieve(session.payment_intent);
+    if (!pi || pi.metadata?.fp_email) return false;
+    const plan = fp.depuisMeta(pi.metadata?.fp_plan);
+    if (!plan) throw new Error('payment plan missing on ' + pi.id);
+    const email = session.customer_details?.email || session.customer_email;
+    const noms = [...new Set((session.line_items?.data || []).map(li => li.description).filter(Boolean))].join(', ').slice(0, 300);
+    const nom = prenom(session.customer_details?.name);
+    await mails.chargerEmails().catch(() => false);
+    if (email && plan.emails.confirmation) {
+        const m = message('confirmation', { event: noms, name: nom, amount: montant(plan.acompte, pi.currency || session.currency) }, { plan, devise: pi.currency || session.currency });
+        await envoyer({ to: email, ...m, cle: `fp-confirmation-${pi.id}` });
+    }
+    await stripe.paymentIntents.update(pi.id, { metadata: { fp_email: email || '', fp_nom: noms, fp_prenom: nom } });
+    return true;
+}
+
+/** Nouvelle carte enregistrée (session Stripe « setup ») : gardée sur le plan, échéance refusée réessayée dès le prochain passage. */
+async function carteMiseAJour(stripe, session) {
+    const parent = session.metadata?.fp_parent;
+    if (!parent) return false;
+    const si = typeof session.setup_intent === 'object' ? session.setup_intent : await stripe.setupIntents.retrieve(session.setup_intent);
+    const pm = typeof si?.payment_method === 'object' ? si.payment_method?.id : si?.payment_method;
+    if (!pm) throw new Error('no payment method on setup ' + session.id);
+    const pi = await stripe.paymentIntents.retrieve(parent);
+    const plan = fp.depuisMeta(pi.metadata?.fp_plan);
+    if (!plan) return false;
+    const jour = aujourdhuiUTC();
+    const echeances = plan.echeances.map(e => (e.etat === 'refuse' ? { ...e, prochain: jour } : e));
+    await stripe.paymentIntents.update(parent, { metadata: { fp_pm: pm, fp_plan: fp.versMeta({ ...plan, echeances }) } });
+    return true;
+}
+
+/** Plan encore actif sur ce paiement (acompte remboursé) : arrêté, plus aucun prélèvement. */
+async function arreterPlan(stripe, piId) {
+    const pi = await stripe.paymentIntents.retrieve(piId);
+    if (pi?.metadata?.fp_etat !== 'actif') return false;
+    await stripe.paymentIntents.update(piId, { metadata: { fp_etat: 'annule' } });
+    return true;
+}
+
+/* ---------- passage quotidien ---------- */
+
+async function tousLesPlansActifs(stripe) {
+    const liste = [];
+    let page;
+    do {
+        const r = await stripe.paymentIntents.search({ query: "metadata['fp_etat']:'actif'", limit: 100, ...(page ? { page } : {}) });
+        liste.push(...(r.data || []));
+        page = r.has_more ? r.next_page : null;
+    } while (page);
+    return liste;
+}
+
+const estRefusCarte = err => err && (err.type === 'StripeCardError' || err.code === 'authentication_required' || err.raw?.type === 'card_error');
+
+/** Traite un plan ; rend { rappels, payes, refuses, annules, soldes } pour ce plan. */
+async function traiterPlan({ stripe, supabase, pi, jour, envoyer }) {
+    const c = { rappels: 0, payes: 0, refuses: 0, annules: 0, soldes: 0 };
+    const plan = fp.depuisMeta(pi.metadata.fp_plan);
+    if (!plan) throw new Error('unreadable plan on ' + pi.id);
+    const devise = pi.currency;
+    const total = plan.echeances.length + 1;
+    const base = { event: pi.metadata.fp_nom || 'your tickets', name: pi.metadata.fp_prenom || 'there' };
+    const email = pi.metadata.fp_email;
+    const echeances = plan.echeances.map(e => ({ ...e }));
+    let etat = 'actif';
+    const mail = async (type, v, cle, extra) => { if (email && plan.emails[type === 'annulation' ? 'echec' : type]) await envoyer({ to: email, ...message(type, { ...base, ...v }, { devise, ...extra }), cle }); };
+
+    for (let i = 0; i < echeances.length; i++) {
+        const e = echeances[i];
+        if (e.etat === 'paye') continue;
+        const du = e.etat === 'refuse' ? (e.prochain || e.date) : e.date;
+        if (du > jour) {
+            if (e.etat === 'a_payer' && plusJours(jour, RAPPEL_JOURS) === e.date) {
+                await mail('rappel', { amount: montant(e.montant, devise), date: dateLisible(e.date), n: i + 2, count: total }, `fp-rappel-${pi.id}-${i}`);
+                c.rappels++;
+            }
+            break;
+        }
+        try {
+            const paye = await stripe.paymentIntents.create({
+                amount: e.montant, currency: devise, customer: pi.customer,
+                payment_method: pi.metadata.fp_pm || pi.payment_method, off_session: true, confirm: true,
+                description: `${base.event} — payment ${i + 2}/${total}`.slice(0, 300),
+                metadata: { fp_parent: pi.id, fp_numero: String(i + 2) }
+            }, { idempotencyKey: `fp-${pi.id}-${i}-${e.essais}` });
+            if (paye.status !== 'succeeded') { const err = new Error('payment ' + paye.status); err.type = 'StripeCardError'; throw err; }
+            echeances[i] = { date: e.date, montant: e.montant, etat: 'paye', essais: e.essais };
+            c.payes++;
+            const fini = echeances.every(x => x.etat === 'paye');
+            if (fini) { etat = 'solde'; c.soldes++; }
+            await mail('recu', { amount: montant(e.montant, devise), n: i + 2, count: total }, `fp-recu-${pi.id}-${i}`, { plan: { ...plan, echeances } })
+                .catch(err => console.error('paiement-echeances: receipt email failed', pi.id, err.message));
+        } catch (err) {
+            if (!estRefusCarte(err)) throw err;
+            const essais = e.essais + 1;
+            if (essais > plan.relances) {
+                echeances[i] = { ...e, etat: 'refuse', essais };
+                etat = 'annule'; c.annules++;
+                if (supabase) await annulerBilletsRembourses(supabase, { paymentIntentId: pi.id });
+                else console.error('paiement-echeances: Supabase not configured, tickets of', pi.id, 'still valid');
+                await mail('annulation', {}, `fp-annulation-${pi.id}`).catch(x => console.error('paiement-echeances: cancel email failed', pi.id, x.message));
+            } else {
+                const prochain = plusJours(jour, NOUVEL_ESSAI_JOURS);
+                echeances[i] = { ...e, etat: 'refuse', essais, prochain };
+                c.refuses++;
+                await mail('echec', { amount: montant(e.montant, devise), retry: dateLisible(prochain) }, `fp-echec-${pi.id}-${i}-${essais}`, { bouton: lienCarte(pi.id) })
+                    .catch(x => console.error('paiement-echeances: declined email failed', pi.id, x.message));
+            }
+            break;
+        }
+    }
+    const changes = c.payes || c.refuses || c.annules;
+    if (changes || etat !== 'actif') {
+        await stripe.paymentIntents.update(pi.id, { metadata: { fp_etat: etat, fp_plan: fp.versMeta({ ...plan, echeances }) } });
+    }
+    return c;
+}
+
+/** Passage quotidien sur tous les plans actifs. Une commande en panne n'arrête pas les autres. */
+async function traiterEcheances({ stripe, supabase = null, aujourdhui = aujourdhuiUTC(), envoyer = envoyerResend }) {
+    await mails.chargerEmails().catch(() => false);
+    const somme = { rappels: 0, payes: 0, refuses: 0, annules: 0, soldes: 0, erreurs: 0 };
+    for (const pi of await tousLesPlansActifs(stripe)) {
+        try {
+            const c = await traiterPlan({ stripe, supabase, pi, jour: String(aujourdhui).slice(0, 10), envoyer });
+            for (const k of Object.keys(c)) somme[k] += c[k];
+        } catch (err) {
+            somme.erreurs++;
+            console.error('paiement-echeances: plan', pi.id, 'not processed:', err && err.message);
+        }
+    }
+    return somme;
+}
+
+module.exports = { apresAcompte, carteMiseAJour, arreterPlan, traiterEcheances, lienCarte, lienValide, envoyerResend };

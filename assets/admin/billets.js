@@ -4,6 +4,8 @@ import { remplir } from './dom.js';
 import { t, etendre } from './i18n.js';
 import { creerFormulaire } from './formulaire.js';
 import { ecranBillets } from './billets-vues.js';
+import { blocFois, pastilleFois } from './billets-fois.js';
+import { etatBillet } from './billets-cartes-calc.js';
 
 function el(tag, attrs = {}, ...enfants) {
   const e = document.createElement(tag);
@@ -145,7 +147,8 @@ export async function afficherBillets(main, ctx) {
   /* fonctions existantes : appel commun (session expirée gérée, refus du serveur lisible dans e.corps.error) */
   const config = corps => ctx.fonction('admin-ticket-config', corps ? { methode: 'POST', corps } : {});
   const reglages = corps => ctx.fonction('admin-settings', corps ? { methode: 'POST', corps } : {});
-  const [cfg, site, regl, contenus] = await Promise.all([config().catch(() => null), api('?action=billets').catch(e => { signaler(e); return null; }), reglages().catch(() => null), ctx.fonction('admin-event-content').catch(() => null)]);
+  /* fois : paiement en plusieurs fois, réglage du propriétaire (refusé aux autres rôles : pas de bloc) */
+  const [cfg, site, regl, contenus, fois] = await Promise.all([config().catch(() => null), api('?action=billets').catch(e => { signaler(e); return null; }), reglages().catch(() => null), ctx.fonction('admin-event-content').catch(() => null), api('?action=reglage&nom=paiement_fois').catch(() => null)]);
   if (!actif()) return;
 
   /* 1. Prix et places des billets en vente */
@@ -211,11 +214,20 @@ export async function afficherBillets(main, ctx) {
     section3 = el('section', { class: 'ad-section', id: 'sec-3' }, el('h2', { texte: t('bi_delai_titre') }), el('p', { class: 'ad-aide', texte: t('bi_delai_aide') }),
       el('div', { class: 'ad-actions ad-actions--bas' }, el('div', { class: 'ad-champ ad-champ--court' }, el('label', { for: 'bi-delai', texte: t('bi_delai') }), champ), enr), err);
   }
+  /* paiement en plusieurs fois (bloc sous les releases et le lieu) */
+  const reglesFois = fois?.contenu?.regles || [];
+  let versionFois = fois?.version ?? null;
+  const blocPaiement = ticket => (fois ? blocFois({
+    ticket, regles: reglesFois, tickets: cfg?.tickets || [], prix: etatBillet(ticket, new Date().toISOString().slice(0, 10)).prix,
+    enregistrer: async regles => { const r = await api('', { action: 'reglage', nom: 'paiement_fois', contenu: { regles }, version: versionFois }); versionFois = r.version; },
+    annoncer, fini: () => rouvrir({ soiree: ticket.id }),
+  }) : null);
   const barre = bouton ? el('div', { class: 'ad-barre' }, bouton) : null;
   if (cfg) {
     ecran = ecranBillets({
       tickets: cfg.tickets || [], rangement: site?.rangement || {}, destinations: site?.destinations || [], cherche, annoncer, ouvert: ouverte,
-      panneau: ticket => el('div', { class: 'ad-bp-corps' }, tableauPaliers(ticket, config, annoncer, () => rouvrir({ soiree: ticket.id })), blocLieu(ticket)),
+      panneau: ticket => el('div', { class: 'ad-bp-corps' }, tableauPaliers(ticket, config, annoncer, () => rouvrir({ soiree: ticket.id })), blocLieu(ticket), blocPaiement(ticket)),
+      marque: tk => pastilleFois(reglesFois.find(r => r.billet === tk.id)),
       envoyerPrix: config, envoyerLieu: corps => ctx.fonction('admin-event-content', { methode: 'POST', corps }),
       ajouter: ajouterBillet, fini: () => rouvrir(),
       apres: [section3, section2, barre].filter(Boolean),

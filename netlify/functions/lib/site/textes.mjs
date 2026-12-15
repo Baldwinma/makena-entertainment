@@ -134,6 +134,7 @@ export const GROUPES = [
     ['chacun', '{price} each', 1], ['retirer', 'Remove {name}', 1], ['moins', 'Decrease', 1], ['plus', 'Increase', 1],
     ['absent', 'This ticket is no longer available', 1], ['absent_texte', 'Remove it to continue.', 1], ['retirer_absent', 'Remove unavailable ticket', 1],
     ['frais', 'Processing fee', 1], ['total', 'Total', 1], ['payer', 'Checkout', 1], ['payer_total', 'Checkout · {total}', 1], ['glisser', 'Slide right or tap to pay', 1], ['code_promo', 'Promo or referral code', 1], ['code_option', 'Optional', 1], ['code_pass', 'Passes are not discounted; a referral code still credits your ambassador.', 1], ['n_billet', '{n} ticket', 1], ['n_billets', '{n} tickets', 1],
+    ['fois_titre', 'How do you want to pay?', 1], ['fois_plein', 'Pay in full', 1], ['fois_n', 'Pay in {n}', 1], ['fois_auj', '{amount} today', 1], ['fois_aujourdhui', 'Today', 1],
   ] },
   { cle: 'commande', fr: 'Paiement réussi et page billet', en: 'Payment success and ticket page', champs: [
     ['aide', 'If you do not receive the QR code, write us a message: {contact}.', 1], ['billet', 'Makena ticket', 1], ['palier', 'Tier', 1],

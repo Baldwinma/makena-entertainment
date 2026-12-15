@@ -4,6 +4,7 @@ const { getTicketDefinition, isPackageTicket, venteFermee } = require('./lib/tic
 const { getSupabase } = require('./lib/supabase');
 const { getAvailabilityForTicket } = require('./lib/tier-availability');
 const codesPromo = require('./lib/codes-promo');
+const paiementFois = require('./lib/paiement-fois');
 
 function json(statusCode, body) {
     return {
@@ -247,7 +248,7 @@ exports.handler = async function(event) {
 
     // Gross-up: add processing fee so Makena receives the full ticket amount after Stripe's cut
     const subtotal = lineItems.reduce((sum, item) => sum + item.price_data.unit_amount * item.quantity, 0) - (promoAdmin ? promoAdmin.remise : 0);
-    const processingFee = Math.ceil((subtotal + 30) / (1 - 0.029)) - subtotal;
+    const processingFee = paiementFois.fraisCarte(subtotal);
     // Frais dans la devise des billets (Stripe refuse une session à deux devises : un panier en euros échouait)
     const deviseFrais = (lineItems[0] && lineItems[0].price_data.currency) || 'usd';
     lineItems.push({
@@ -266,7 +267,14 @@ exports.handler = async function(event) {
        Code inconnu, mal formé ou Stripe indisponible : le client garde la saisie libre, le paiement continue. */
     const code = typeof payload.referralCode === 'string' ? payload.referralCode.trim().toUpperCase() : '';
     let remise = null;
-    if (promoAdmin) {
+    let promoStripe = null;
+    const plusieursFois = payload.plusieursFois === true;
+    if (promoAdmin && plusieursFois) {
+        /* plusieurs fois : la remise entre dans le coupon unique de l'échéancier (plus bas) */
+        sessionMetadata.promo_code = promoAdmin.code;
+        sessionMetadata.promo_remise = String(promoAdmin.remise);
+        delete sessionMetadata.referral_code;
+    } else if (promoAdmin) {
         try {
             const coupon = await stripe.coupons.create({ amount_off: promoAdmin.remise, currency: deviseFrais, duration: 'once', max_redemptions: 1, name: promoAdmin.code });
             remise = [{ coupon: coupon.id }];
@@ -281,10 +289,47 @@ exports.handler = async function(event) {
         try {
             const r = await stripe.promotionCodes.list({ code, active: true, limit: 1 });
             const promo = r && r.data && r.data[0];
-            if (promo && promo.id) { remise = [{ promotion_code: promo.id }]; sessionMetadata.referral_code = code; }
+            if (promo && promo.id) { remise = [{ promotion_code: promo.id }]; promoStripe = promo; sessionMetadata.referral_code = code; }
         } catch (error) {
             console.error('Promotion code lookup failed:', error.message);
         }
+    }
+
+    /* Paiement en plusieurs fois : seul l'acompte est encaissé (coupon = tout le reste, remises comprises), la carte est
+       gardée pour les échéances (fonction planifiée paiement-echeances) et l'échéancier est écrit dans le PaymentIntent. */
+    let paiementIntent = null;
+    if (plusieursFois) {
+        const brut = lineItems.reduce((t, l) => t + l.price_data.unit_amount * l.quantity, 0);
+        let reduction = promoAdmin ? promoAdmin.remise : 0;
+        if (promoStripe) {
+            try {
+                const c = promoStripe.coupon && typeof promoStripe.coupon === 'object' ? promoStripe.coupon : await stripe.coupons.retrieve(promoStripe.coupon || promoStripe.promotion?.coupon);
+                reduction = c.percent_off ? Math.round(brut * c.percent_off / 100) : Math.min(brut, c.amount_off || 0);
+            } catch (error) {
+                console.error('Promotion coupon lookup failed:', error.message);
+                return json(503, { error: 'We couldn’t prepare your installments. Please try again.', champ: 'fois' });
+            }
+        }
+        let plan = null;
+        try {
+            plan = paiementFois.planCommande({
+                articles: validatedItems.map(({ ticketId, ticket, tier, quantity }) => ({ ticketId, quantite: quantity, montant: tier.amount, date: paiementFois.premierJour(ticket.date) })),
+                total: brut - reduction, config: await paiementFois.lireConfig(supabase), aujourdhui: new Date().toISOString().slice(0, 10),
+            });
+        } catch (error) {
+            console.error('Installments config read failed:', error.message);
+            return json(503, { error: 'We couldn’t prepare your installments. Please try again.', champ: 'fois' });
+        }
+        if (!plan) return json(400, { error: 'Pay in installments isn’t available for this order. You can still pay in full.', champ: 'fois' });
+        try {
+            const coupon = await stripe.coupons.create({ amount_off: brut - plan.acompte, currency: deviseFrais, duration: 'once', max_redemptions: 1, name: `Pay in ${plan.fois}: later payments` });
+            remise = [{ coupon: coupon.id }];
+        } catch (error) {
+            console.error('Installments coupon creation failed:', error.message);
+            return json(503, { error: 'We couldn’t prepare your installments. Please try again.', champ: 'fois' });
+        }
+        sessionMetadata.fp_fois = String(plan.fois);
+        paiementIntent = { setup_future_usage: 'off_session', metadata: { fp_etat: 'actif', fp_plan: paiementFois.versMeta(plan) } };
     }
 
     const expiration = (Math.floor(Date.now() / 1000) + 31 * 60) * 1000;
@@ -294,6 +339,7 @@ exports.handler = async function(event) {
             ui_mode: 'embedded',
             line_items: lineItems,
             ...(remise ? { discounts: remise } : { allow_promotion_codes: !hasPackage }),
+            ...(paiementIntent ? { customer_creation: 'always', payment_intent_data: paiementIntent } : {}),
             billing_address_collection: 'auto',
             return_url: `${baseUrl}/checkout-success?session_id={CHECKOUT_SESSION_ID}`,
             // Expire avec la réservation des places (31 min : Stripe exige au moins 30) : jamais de paiement après leur libération.

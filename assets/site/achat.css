@@ -180,3 +180,15 @@ html.mk-menu-fix.mk-cart-on .cart-panel,html.mk-menu-fix.mk-cart-on .cart-panel_
 .cart-of__b{flex:none;min-height:44px;padding:0 14px;border:0;border-radius:99px;background:#1a1410;color:#fbf7ef;font:600 14px var(--body,inherit);cursor:pointer;touch-action:manipulation}
 html.mk[data-theme=dark] .cart-of{background:var(--teal,#2ec4b6);color:#14100d}html.mk[data-theme=dark] .cart-of__b{background:#14100d;color:#F3EBDD}
 @media(prefers-color-scheme:dark){html.mk:not([data-theme=light]) .cart-of{background:var(--teal,#2ec4b6);color:#14100d}html.mk:not([data-theme=light]) .cart-of__b{background:#14100d;color:#F3EBDD}}
+
+/* Paiement en plusieurs fois (panier) : deux choix en cartes, échéancier sous le choix « Pay in N » */
+.cart-fois{margin:0 0 12px;padding:0;border:0;min-width:0}
+.cart-fois__o{display:flex;align-items:center;gap:10px;min-height:48px;padding:10px 14px;margin:0 0 8px;border:1px solid var(--bord,rgba(0,0,0,.2));border-radius:14px;cursor:pointer;font-size:15px;color:var(--ink,#1a1410)}
+.cart-fois__o span{flex:1 0 auto;font-weight:600;white-space:nowrap}
+.cart-fois__o b{font-weight:600;white-space:nowrap;font-size:14px;text-align:right;margin-left:auto}
+.cart-fois__o input{width:20px;height:20px;margin:0;accent-color:var(--rose,#B0306E);flex:none}
+.cart-fois__o:has(input:checked){border-color:var(--rose,#B0306E);box-shadow:inset 0 0 0 1px var(--rose,#B0306E)}
+.cart-fois__o:has(input:focus-visible){outline:2px solid var(--rose,#B0306E);outline-offset:2px}
+.cart-fois__ech{list-style:none;margin:0 0 4px;padding:0 4px;font-size:14px;color:var(--mut,#6B5B4E)}
+.cart-fois__ech li{display:flex;justify-content:space-between;padding:6px 0;border-top:1px solid var(--bord,rgba(0,0,0,.12))}
+.cart-fois__ech li:first-child{border-top:0;color:var(--ink,#1a1410)}

@@ -22,7 +22,7 @@ const aujourdhui = () => new Date().toISOString().slice(0, 10);
 const statutTexte = s => t('bp_s_' + s);
 
 /** Une carte (maquette 1) : nom, date, statut, release en cours, prix, jauge de la release, « Modifier ». */
-function carte(tk, auj, ouvrir) {
+function carte(tk, auj, ouvrir, marque) {
   const e = etatBillet(tk, auj);
   const n = tk.tiers.length;
   const rel = e.release;
@@ -32,7 +32,7 @@ function carte(tk, auj, ouvrir) {
   return el('article', { class: 'ad-bp-carte', 'data-bp-carte': tk.id, 'data-statut': e.statut },
     el('div', { class: 'ad-bp-carte-tete' }, el('span', { 'data-ba-place': true }),
       el('div', { class: 'ad-bp-carte-titre' }, el('h3', {}, el('button', { type: 'button', class: 'ad-bp-ouvrir', 'data-bp-modifier': tk.id, onclick: () => ouvrir(tk.id) }, tk.name)),
-        el('p', { class: 'ad-meta', texte: [tk.date, t(n === 1 ? 'bp_release_1' : 'bp_releases', { n })].filter(Boolean).join(' · ') })),
+        el('p', { class: 'ad-meta', texte: [tk.date, t(n === 1 ? 'bp_release_1' : 'bp_releases', { n })].filter(Boolean).join(' · ') }), marque(tk)),
       el('span', { class: 'ad-bp-statut', 'data-s': e.statut, texte: statutTexte(e.statut) })),
     rel ? el('div', { class: 'ad-bp-rel' },
       el('div', {}, el('p', { class: 'ad-meta', texte: t(e.statut === 'vente' ? 'bp_en_cours' : 'bp_derniere', { r: e.rang, n: e.total }) }), el('p', { class: 'ad-bp-rel-nom', texte: rel.name })),
@@ -46,7 +46,7 @@ function carte(tk, auj, ouvrir) {
  * ouvert : soirée à rouvrir en édition (après un enregistrement) ; apres : sections affichées sous les cartes ;
  * avecVue(v) : prévient l'écran du changement de vue ; le reste va à arbreBillets (changements en masse, ajout).
  */
-export function ecranBillets({ tickets, rangement = {}, destinations = [], panneau, ouvert = null, apres = [], cherche, avecVue = () => {}, ...masse }) {
+export function ecranBillets({ tickets, rangement = {}, destinations = [], panneau, ouvert = null, apres = [], cherche, avecVue = () => {}, marque = () => null, ...masse }) {
   const auj = aujourdhui();
   const archive = new Set(tickets.filter(tk => estArchive(tk, auj)).map(tk => tk.id));
   const etat = { onglet: ouvert && archive.has(ouvert) ? 'archives' : 'avenir', dest: '', q: '' };
@@ -55,7 +55,7 @@ export function ecranBillets({ tickets, rangement = {}, destinations = [], panne
   const cheminDe = new Map(destinations.map(d => [d.id, d.chemin]));
 
   /* — vue cartes — */
-  const cartes = new Map(tickets.map(tk => [tk.id, carte(tk, auj, id => montrer(id))]));
+  const cartes = new Map(tickets.map(tk => [tk.id, carte(tk, auj, id => montrer(id), marque)]));
   const arbre = arbreBillets({ tickets, rangement, destinations, cartes, ...masse });
   const nAvenir = tickets.length - archive.size;
   const onglet = (v, texte) => el('button', { type: 'button', class: 'ad-arbre-filtre', 'data-bp-onglet': v, 'aria-pressed': String(etat.onglet === v), texte, onclick: () => { etat.onglet = v; filtrer(); } });
@@ -83,7 +83,7 @@ export function ecranBillets({ tickets, rangement = {}, destinations = [], panne
     const item = x => {
       const e = etatBillet(x, auj);
       return el('li', {}, el('button', { type: 'button', class: 'ad-bp-item', 'data-bp-item': x.id, 'aria-current': x.id === id ? 'true' : null, 'data-nom': `${x.name} ${x.id}`.toLowerCase(), onclick: () => montrer(x.id) },
-        el('span', { class: 'ad-bp-item-nom' }, el('span', { texte: x.name }), el('span', { class: 'ad-meta', texte: [x.date, statutTexte(e.statut)].filter(Boolean).join(' · ') })),
+        el('span', { class: 'ad-bp-item-nom' }, el('span', { texte: x.name }), el('span', { class: 'ad-meta', texte: [x.date, statutTexte(e.statut)].filter(Boolean).join(' · ') }), marque(x)),
         el('span', { class: 'ad-bp-item-prix', texte: prix(e.prix, x.currency) })));
     };
     const bloc = (cle, titre, liste, ouvrir) => el('details', { class: 'ad-bp-groupe', 'data-bp-groupe': cle, open: ouvrir },

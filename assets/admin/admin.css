@@ -1509,3 +1509,56 @@ button.ad-vd-case[aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--encre)}
   .ad-som-tel-pas{flex:none;font-size:1.25rem}
   .ad-som-tel-pas:disabled{opacity:.4}
 }
+
+/* ═════ Billets et prix : paiement en plusieurs fois (FP) ═════ */
+.ad-fp{display:flex;flex-wrap:wrap;align-items:flex-start;gap:16px;margin-top:16px;padding:16px;border:1px solid color-mix(in srgb,var(--accent) 45%,transparent);border-radius:var(--r);background:var(--papier)}
+.ad-fp-reglage{flex:1 1 540px;min-width:0;container-type:inline-size}
+.ad-fp-apercu{flex:1 1 280px}
+.ad-fp h3{margin:0;font-size:1rem;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ad-fp-tete{display:flex;align-items:center;gap:12px;position:relative}
+.ad-fp-tete h3{flex:1;min-width:0}
+.ad-fp-interrupteur{display:inline-flex;align-items:center;gap:10px;min-height:44px;font-weight:500;font-size:var(--t-sec);cursor:pointer}
+.ad-fp-interrupteur input{appearance:none;width:46px;height:28px;margin:0;border-radius:14px;background:var(--ligne2);position:relative;cursor:pointer;transition:background .2s ease}
+.ad-fp-interrupteur input::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:var(--papier);transition:transform .2s ease}
+.ad-fp-interrupteur input:checked{background:var(--accent)}
+.ad-fp-interrupteur input:checked::after{transform:translateX(18px)}
+.ad-fp-interrupteur input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.ad-fp-reglage>.ad-aide{margin:4px 0 14px}
+.ad-fp-grille{display:grid;gap:14px 22px}
+@container (min-width:520px){.ad-fp-grille{grid-template-columns:1fr 1fr}.ad-fp-emails{grid-column:1/-1}.ad-fp-cases{grid-template-columns:1fr 1fr}}
+.ad-fp .ad-cp-choix-ligne{flex-wrap:nowrap;gap:6px}
+.ad-fp .ad-cp-choix{flex:1 1 0;justify-content:center;padding:0 8px;white-space:nowrap;min-width:0}
+.ad-fp-champ{margin:0;min-width:0;border:0;padding:0}
+.ad-fp-champ legend,.ad-fp-emails legend{font-weight:500;font-size:var(--t-sec);margin-bottom:6px;padding:0}
+.ad-fp-champ select{width:100%}
+.ad-fp-ligne{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.ad-fp-ligne input[type=number]{width:110px;flex:0 0 auto}
+.ad-fp-emails{border:0;padding:0;margin:0;min-width:0}
+.ad-fp-cases{display:grid;gap:0 22px}
+.ad-fp-lien{display:inline-flex;align-items:center;min-height:44px;color:var(--accent);font-weight:500;font-size:var(--t-sec)}
+.ad-fp-aussi{margin-top:14px;border-top:1px solid var(--ligne);padding-top:8px}
+.ad-fp-aussi summary{display:flex;align-items:center;gap:10px;min-height:44px;cursor:pointer;list-style:none}
+.ad-fp-aussi summary::-webkit-details-marker{display:none}
+.ad-fp-aussi-titre{flex:1;font-weight:600}
+.ad-fp-aussi-liste{display:grid;gap:0 16px;max-height:280px;overflow:auto}
+@media (min-width:768px){.ad-fp-aussi-liste{grid-template-columns:1fr 1fr}}
+.ad-fp-actions{justify-content:flex-end;margin-top:12px}
+.ad-fp-apercu{border:1px solid var(--ligne);border-radius:var(--r);padding:14px;min-width:0}
+.ad-fp-apercu>.ad-meta{margin:2px 0 10px}
+.ad-fp-carte{border:1px solid var(--ligne2);border-radius:12px;padding:12px}
+.ad-fp-option{display:flex;justify-content:space-between;gap:8px;align-items:center;font-size:var(--t-sec);font-weight:600;padding:4px 0}
+.ad-fp-option[data-choisie]{margin-top:8px;padding:10px;border:1.5px solid var(--accent);border-radius:10px;background:var(--accent-f)}
+.ad-fp-option[data-choisie] span+span{font-weight:400}
+.ad-fp-echs{list-style:none;margin:6px 0 0;padding:0}
+.ad-fp-ech{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--ligne);font-size:var(--t-sec)}
+.ad-fp-ech:first-child{border-top:0}
+.ad-fp-ech-txt{flex:1;display:flex;flex-direction:column;min-width:0}
+.ad-fp-rond{flex:0 0 26px;height:26px;border-radius:50%;border:1.5px solid var(--ligne2);display:grid;place-items:center;font-size:var(--t-meta)}
+.ad-fp-rond[data-premier]{background:var(--accent);border-color:var(--accent);color:var(--sur-accent,#fff)}
+.ad-fp-pastille{display:inline-block;margin-top:4px;padding:1px 8px;border-radius:6px;font-size:var(--t-meta);font-weight:600;color:var(--rose,#B0306E);background:color-mix(in srgb,var(--rose,#B0306E) 16%,transparent);white-space:nowrap}
+.ad-bp-item-nom .ad-fp-pastille{align-self:flex-start}
+.ad-fp-aussi-titre{white-space:nowrap}
+@container (max-width:420px){.ad-fp-tete h3{font-size:.9375rem}.ad-fp-interrupteur span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}}
+
+/* champs du bloc : 16 px comme tous les champs de l'admin (pas de zoom au focus sur téléphone) */
+.ad-fp input{font-size:16px}

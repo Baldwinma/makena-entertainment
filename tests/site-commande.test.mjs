@@ -72,3 +72,15 @@ test('panne de passerelle (réponse HTML ou texte) : message clair, jamais d’e
   const m2 = await q.textContent('[data-cmd-message]');
   assert.doesNotMatch(m2, /Unexpected token|JSON/); assert.match(m2, /Unable to load ticket/);
 });
+
+test('paiement et billet : le nom de la soirée sur chaque billet est visible (largeur non nulle)', async () => {
+  const billet = { eventName: 'Elite Pass', tierName: 'Release 1', holderName: 'Ama M', qrCode: 'data:image/gif;base64,R0lGODlhAQABAAAAACw=', qrImageUrl: 'data:image/gif;base64,R0lGODlhAQABAAAAACw=', code: 'MK-1', status: 'valid' };
+  const p = await ouvrir('/checkout-success?session_id=cs_test_2', { '**/.netlify/functions/get-checkout-session*': r => r.fulfill({ contentType: 'application/json', body: JSON.stringify({ order: { quantity: 1 }, tickets: [billet] }) }) });
+  await p.waitForSelector('[data-cmd-billets] .cmd-b h2', { state: 'attached' });
+  const q = await ouvrir('/ticket?ticket=MK-1', { '**/.netlify/functions/public-ticket*': r => r.fulfill({ contentType: 'application/json', body: JSON.stringify({ ticket: billet }) }) });
+  await q.waitForSelector('[data-cmd-billets] .cmd-b h2', { state: 'attached' });
+  for (const page of [p, q]) {
+    const w = await page.evaluate(() => document.querySelector('.cmd-b h2').getBoundingClientRect().width);
+    assert.ok(w > 60, `titre du billet large de ${w} px`);
+  }
+});

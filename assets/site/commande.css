@@ -14,7 +14,8 @@
 .cmd .cmd-b{display:grid;gap:12px;justify-items:center;padding:22px 18px;border-radius:24px;background:#fff;color:#1a1410;border:1px solid rgba(0,0,0,.1);text-align:center}
 .cmd .cmd-bt{display:grid;gap:6px;justify-items:center;width:100%}
 .cmd .cmd-bt>.mk-mono{font-size:12px;color:var(--sun,#c93f0a)}
-.cmd .cmd-bt h2{margin:0;font:700 26px/1.1 var(--dsp);letter-spacing:-.01em}
+/* titre sur une ligne (contain:inline-size) : sans largeur posée, un élément centré de la grille vaut 0 px */
+.cmd .cmd-bt h2{margin:0;font:700 26px/1.1 var(--dsp);letter-spacing:-.01em;justify-self:stretch;text-align:center}
 .cmd .cmd-nom{font-weight:600}
 .cmd .cmd-bt p{justify-content:center}
 .cmd .cmd-bt p .mk-mono{min-width:0}

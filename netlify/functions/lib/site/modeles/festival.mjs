@@ -5,6 +5,7 @@ import { discussion } from './questions.mjs';
 import { periode, horaire, jour, MOIS, MOIS_LONG, JOURS, JOURS_LONG, prixBillet, instant } from '../format.mjs';
 import catalogue from '../../ticket-catalog.js';
 import { resoudre } from './repertoire.mjs';
+import { tailles } from '../tailles.mjs';
 
 const L = (fr, en) => ({ fr, en });
 const T = (cle, fr, en, o = {}) => ({ cle, type: 'texte', libelle: L(fr, en), ...o });
@@ -190,7 +191,7 @@ function carte(ev) {
   /* lieu juste après l'horaire, sans libellé ; rien quand il n'est pas connu (jamais de « TBA ») */
   const lieu = [ev.lieu, ev.adresse].filter(Boolean).join(', ');
   const artistes = (ev._artistes || []).map(a => a.nom);
-  return `<article class="fs-ev" id="soiree-${e(ev.id)}" data-id="${e(ev.id)}" data-type="${e(ev.type)}"><img class="fs-th" src="${img(ev.photo)}" alt="" width="480" height="160" loading="lazy" decoding="async">`
+  return `<article class="fs-ev" id="soiree-${e(ev.id)}" data-id="${e(ev.id)}" data-type="${e(ev.type)}"><img class="fs-th" src="${img(ev.photo)}"${tailles(imageSure(ev.photo) || '/images/accueil/boat.webp', '(min-width: 768px) 480px, 100vw')} alt="" width="480" height="160" loading="lazy" decoding="async">`
     + `<div class="fs-eb"><div class="fs-nt"><h4>${e(ev.nom)}</h4><button class="fs-sh" type="button" data-mk-ev="fest_share" aria-label="${e(tt('festival.partager', { name: ev.nom }))}">${LIEN_ICONE}</button></div><p class="fs-m"><i aria-hidden="true"></i><span>${e(NOM_TYPE[ev.type] ? NOM_TYPE[ev.type]() : '')} · ${e(horaire(ev))}</span>${lieu ? `<span class="fs-lieu" title="${e(lieu)}">${e(lieu)}</span>` : ''}</p>`
     + (ev._prog && artistes.length ? `<p class="fs-lu">${th('festival.lineup', { names: artistes.join(' · ') })}</p>` : '') + (ev.tenue ? `<p class="fs-tag">${th('festival.tenue', { dress: ev.tenue })}</p>` : '')
     + `<p class="fs-ds">${e(ev.description)}</p>${achat(ev)}</div></article>`;
@@ -380,7 +381,7 @@ export function soireesGuide(f0, { type = 'tout', passees = 4, repertoire } = {}
 const section = (cls, id, titre, corps) => `<section class="${cls}" id="${id}"><div class="mk-wrap">\n <h2 class="fs-h2 fs-rv">${titre}</h2>\n ${corps}\n</div></section>`;
 
 const galerie = d => (d.galerie.length ? section('fs-gal', 'gal', th('festival.ambiance'),
-  `<div class="fs-strip" tabindex="0" role="group" aria-label="${e(tt('festival.photos'))}">${d.galerie.map(g => `<figure class="fs-gp"><img src="${img(g.photo)}" alt="${e(g.alt)}" width="400" height="500" loading="lazy" decoding="async">${videoMuette(g.video, imageSure(g.photo), g.alt)}</figure>`).join('')}</div>`) : '');
+  `<div class="fs-strip" tabindex="0" role="group" aria-label="${e(tt('festival.photos'))}">${d.galerie.map(g => `<figure class="fs-gp"><img src="${img(g.photo)}"${tailles(imageSure(g.photo) || '/images/accueil/boat.webp', '(min-width: 768px) 400px, 80vw')} alt="${e(g.alt)}" width="400" height="500" loading="lazy" decoding="async">${videoMuette(g.video, imageSure(g.photo), g.alt)}</figure>`).join('')}</div>`) : '');
 
 /* Plan your week (maquette F3) : les infos pratiques en liste compacte, puis les guides en tuiles de couleur.
    Masqué tant que l'admin ne l'active pas. */

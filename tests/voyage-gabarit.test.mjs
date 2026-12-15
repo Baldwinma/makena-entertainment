@@ -21,7 +21,7 @@ test('admin : sections masquables, galerie (photo + vidéo) et liens Instagram',
 test('galerie et Instagram : affichées quand remplies, absentes quand vides', () => {
   assert.doesNotMatch(corps(jam), /id="gal"|id="insta"/);
   const h = corps({ ...jam, galerie: [{ photo: 'images/accueil/wet.webp', alt: 'Pool party' }], instagram: [{ lien: 'https://www.instagram.com/p/DQwv3_WDUqY/', titre: 'Boat day recap' }] });
-  assert.match(h, /<section class="fs-gal" id="gal">[\s\S]*<img src="\/images\/accueil\/wet.webp" alt="Pool party"/);
+  assert.match(h, /<section class="fs-gal" id="gal">[\s\S]*<img src="\/images\/accueil\/wet.webp" srcset="[^"]+" sizes="[^"]+" alt="Pool party"/);
   assert.match(h, /<section class="vo-ig" id="insta">[\s\S]*<a class="vo-igc" href="https:\/\/www.instagram.com\/p\/DQwv3_WDUqY\/" target="_blank" rel="noopener">[\s\S]*Boat day recap/);
 });
 

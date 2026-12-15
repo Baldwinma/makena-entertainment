@@ -13,6 +13,10 @@
   publish = "."
   functions = "netlify/functions"
 
+# Photos chargées depuis l'admin (Supabase Storage) : le service d'images de Netlify peut les réduire (srcset des pages).
+[images]
+  remote_images = ["https://[a-z0-9]+\\.supabase\\.co/storage/v1/object/public/site/.*"]
+
 # Internal files (mockups, docs, tools, tests, Claude skills) are never served.
 [[redirects]]
   from = "/maquettes/*"

@@ -77,7 +77,7 @@ async function tableau(supabase, commandes) {
         await chargerSejours().catch(() => {});
         const [pages, billets, ventesAmb, ambassadeurs, reservations, promoUsages, codesPromo] = await Promise.all([
             pagesPubliees(supabase),
-            toutesLignes(() => supabase.from('event_tickets').select('order_id, ticket_id').order('order_id', { ascending: true }).order('ticket_code', { ascending: true })),
+            toutesLignes(() => supabase.from('event_tickets').select('order_id, ticket_id, ticket_tier_name, ticket_tier_amount, status, checked_in').order('order_id', { ascending: true }).order('ticket_code', { ascending: true })),
             toutesLignes(() => supabase.from('ambassador_sales').select('stripe_session_id, discount_code, discount_amount_cents').order('stripe_session_id', { ascending: true })),
             toutesLignes(() => supabase.from('ambassador_applications').select('id, first_name, last_name, discount_code').order('id', { ascending: true })),
             toutesLignes(() => supabase.from('trip_bookings').select('id, booking_ref, trip_id, price_per_person, guest_count, deposit_total, payment_status, payment_type, balance_paid_total, balance_total, balance_payment_status, primary_first_name, primary_last_name, primary_email, created_at, paid_at').order('created_at', { ascending: false }).order('id', { ascending: true })),
@@ -104,7 +104,7 @@ exports.handler = async function(event) {
     await chargerBilletsSite();
     try {
         const lignes = await toutesLignes(() => supabase.from('event_orders')
-            .select('id, stripe_session_id, customer_name, customer_email, amount_total, currency, quantity, event_name, purchased_at')
+            .select('id, stripe_session_id, stripe_payment_intent_id, customer_name, customer_email, amount_total, currency, quantity, event_name, purchased_at')
             .eq('payment_status', 'paid')
             .order('purchased_at', { ascending: false })
             .order('id', { ascending: true }));

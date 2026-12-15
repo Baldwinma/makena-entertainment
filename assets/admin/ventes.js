@@ -29,7 +29,7 @@ etendre({
   ve_classement_d: ['{c} commandes · {b} billets', '{c} orders · {b} tickets'],
   ve_ouvrir_detail: ['Ouvrir le détail', 'Open the detail'],
   ve_recentes: ['Dernières commandes', 'Latest orders'],
-  ve_detail: ['Détail d’une soirée', 'Event detail'],
+  ve_detail: ['Détail d’une soirée', 'Event detail'], ve_o_soiree: ['Une soirée', 'One event'], ve_o_voyages: ['Voyages', 'Trips'],
   ve_soiree: ['Soirée ou pass', 'Event or pass'], ve_choisir: ['Choisir', 'Choose'],
   ve_chargement: ['Chargement des commandes (lecture des remboursements chez Stripe)…', 'Loading orders (reading refunds from Stripe)…'],
   ve_commandes: ['Commandes payées', 'Paid orders'], ve_partielles: ['Pass complets : remboursement partiel', 'Full passes: partial refund'],
@@ -88,17 +88,22 @@ export async function afficherVentes(main, { fonction, annoncer, signaler }) {
     el('h2', { id: 've-detail-t', texte: t('ve_detail') }),
     el('div', { class: 'ad-champ ad-champ--court' }, el('label', { for: 've-soiree', texte: t('ve_soiree') }), choix), zone);
   choix.addEventListener('change', () => { if (choix.value) charger(choix.value); else zone.replaceChildren(); });
-  const ouvrir = id => {
+  let chercherApres = '';
+  const ouvrir = (id, email = '') => {
     if (!id || ![...choix.options].some(x => x.value === id)) return;
+    chercherApres = email;
     choix.value = id; charger(id);
+    principal?.ouvrirOnglet?.('soiree');
     detail.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
     choix.focus({ preventScroll: true });
   };
   const voyages = el('section', { class: 'ad-ve-voyages', id: 've-voyages', 'data-ve-voyages': true });
-  const voirVoyages = () => voyages.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
-  const vue = r => (r.tableau ? tableauVentes(r.tableau, { ouvrir, voirVoyages }) : apercu(r, ouvrir));
+  const voirVoyages = () => principal?.ouvrirOnglet ? principal.ouvrirOnglet('voyages') : voyages.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+  const vue = r => (r.tableau ? tableauVentes(r.tableau, { ouvrir, extras: [{ cle: 'soiree', nom: t('ve_o_soiree'), noeud: detail }, { cle: 'voyages', nom: t('ve_o_voyages'), noeud: voyages }] }) : apercu(r, ouvrir));
+  const principal = rResume.status === 'fulfilled' ? vue(rResume.value) : apercuErreur();
+  /* le tableau de bord porte le détail d'une soirée et les voyages dans leurs onglets ; sinon ils suivent l'aperçu */
   remplir(main, el('h1', { texte: t('ve_titre') }), el('p', { class: 'ad-sous', texte: t('ve_intro') }),
-    rResume.status === 'fulfilled' ? vue(rResume.value) : apercuErreur(), detail, voyages);
+    principal, principal.matches?.('[data-vt]') ? null : detail, principal.matches?.('[data-vt]') ? null : voyages);
   afficherVoyages(voyages, { fonction, annoncer, signaler }, { integre: true }).then(() => { if (location.hash.startsWith('#/voyages')) voirVoyages(); });
 
   function apercuErreur() {
@@ -137,6 +142,9 @@ export async function afficherVentes(main, { fonction, annoncer, signaler }) {
       el('div', { class: 'ad-entete-section' }, resume, csv),
       recherche?.champ, ...listes.map(l => l.bloc),
       blocEmail(id, acheteurs.buyers || []));
+    /* ouvert depuis une commande : la liste est filtrée sur son client */
+    if (chercherApres && recherche) { const q = zone.querySelector('#ve-chercher'); q.value = chercherApres; q.dispatchEvent(new Event('input')); }
+    chercherApres = '';
   }
 
   function champRecherche() {

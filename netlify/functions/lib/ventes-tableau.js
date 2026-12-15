@@ -82,8 +82,11 @@ function normaliser({ definitions = [], pages = [], commandes = [], billets = []
 
     const emis = new Map();
     for (const b of billets) {
-        const e = emis.get(b.order_id) || { n: 0, ticket: b.ticket_id };
+        const e = emis.get(b.order_id) || { n: 0, ticket: b.ticket_id, releases: new Map(), scannes: 0, annules: 0, rembourse: 0 };
         e.n += 1;
+        if (b.ticket_tier_name) e.releases.set(b.ticket_tier_name, (e.releases.get(b.ticket_tier_name) || 0) + 1);
+        if (b.checked_in) e.scannes += 1;
+        if (b.status === 'cancelled') { e.annules += 1; e.rembourse += Number(b.ticket_tier_amount) || 0; }
         emis.set(b.order_id, e);
     }
     const remises = new Map(ventesAmb.filter(v => v.stripe_session_id).map(v => [v.stripe_session_id, v]));
@@ -104,12 +107,18 @@ function normaliser({ definitions = [], pages = [], commandes = [], billets = []
             evenement, soiree: o.event_name || def?.name || '',
             code: vente?.discount_code ? String(vente.discount_code).toUpperCase() : '',
             remise: Number(vente?.discount_amount_cents) || 0,
+            releases: [...(emis.get(o.id)?.releases || [])].map(([nom, n]) => ({ nom, n })),
+            scannes: emis.get(o.id)?.scannes || 0, annules: emis.get(o.id)?.annules || 0, rembourse: emis.get(o.id)?.rembourse || 0,
+            paiement: o.stripe_payment_intent_id || '',
         };
     });
-    const codes = ambassadeurs.filter(a => a.discount_code).map(a => ({ code: String(a.discount_code).toUpperCase(), ambassadeur: [a.first_name, a.last_name].filter(Boolean).join(' ') }));
+    const codes = ambassadeurs.filter(a => a.discount_code).map(a => ({ code: String(a.discount_code).toUpperCase(), ambassadeur: [a.first_name, a.last_name].filter(Boolean).join(' '), source: 'ambassadeur' }));
     for (const c of codesPromo) {
         const code = String((c && c.code) || '').toUpperCase();
-        if (code && !codes.some(x => x.code === code)) codes.push({ code, ambassadeur: '' });
+        if (code && !codes.some(x => x.code === code)) {
+            codes.push({ code, ambassadeur: '', source: 'admin', type: c.type || '', valeur: Number(c.valeur) || 0,
+                max: Number.isInteger(c.max) && c.max > 0 ? c.max : null, fin: c.fin || '', actif: c.actif !== false });
+        }
     }
 
     const voyages = reservations.map(b => {

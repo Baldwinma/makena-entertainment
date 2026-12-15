@@ -190,7 +190,7 @@ function carte(ev) {
   /* lieu juste après l'horaire, sans libellé ; rien quand il n'est pas connu (jamais de « TBA ») */
   const lieu = [ev.lieu, ev.adresse].filter(Boolean).join(', ');
   const artistes = (ev._artistes || []).map(a => a.nom);
-  return `<article class="fs-ev" id="soiree-${e(ev.id)}" data-id="${e(ev.id)}" data-type="${e(ev.type)}"><img class="fs-th" src="${img(ev.photo)}" alt="" width="480" height="240" loading="lazy" decoding="async">`
+  return `<article class="fs-ev" id="soiree-${e(ev.id)}" data-id="${e(ev.id)}" data-type="${e(ev.type)}"><img class="fs-th" src="${img(ev.photo)}" alt="" width="480" height="160" loading="lazy" decoding="async">`
     + `<div class="fs-eb"><div class="fs-nt"><h4>${e(ev.nom)}</h4><button class="fs-sh" type="button" data-mk-ev="fest_share" aria-label="${e(tt('festival.partager', { name: ev.nom }))}">${LIEN_ICONE}</button></div><p class="fs-m"><i aria-hidden="true"></i><span>${e(NOM_TYPE[ev.type] ? NOM_TYPE[ev.type]() : '')} · ${e(horaire(ev))}</span>${lieu ? `<span class="fs-lieu" title="${e(lieu)}">${e(lieu)}</span>` : ''}</p>`
     + (ev._prog && artistes.length ? `<p class="fs-lu">${th('festival.lineup', { names: artistes.join(' · ') })}</p>` : '') + (ev.tenue ? `<p class="fs-tag">${th('festival.tenue', { dress: ev.tenue })}</p>` : '')
     + `<p class="fs-ds">${e(ev.description)}</p>${achat(ev)}</div></article>`;

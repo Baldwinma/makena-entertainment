@@ -118,7 +118,9 @@ export function creerFormulaire(schema, contenu, { surChangement = () => {}, lie
       } });
     }
     if (apercu) return el('div', { class: 'ad-champ ad-champ--image' }, libelle, aide, el('div', { class: 'ad-image-ligne' }, apercu, el('div', { class: 'ad-image-saisie' }, input, el('div', { class: 'ad-image-boutons' }, choisir, centrer))), err);
-    return el('div', { class: 'ad-champ' + (c.type === 'texte_long' ? ' ad-champ--large' : '') }, libelle, aide, input, err);
+    /* champ court (nombre, date, heure) : deux par ligne sur téléphone */
+    const court = ['nombre', 'date', 'heure'].includes(c.type);
+    return el('div', { class: 'ad-champ' + (c.type === 'texte_long' ? ' ad-champ--large' : '') + (court ? ' ad-champ--court' : '') }, libelle, aide, input, err);
   }
 
   function groupe(c, chemin) {
@@ -148,7 +150,9 @@ export function creerFormulaire(schema, contenu, { surChangement = () => {}, lie
     if (!Array.isArray(lire(etat, chemin))) ecrire(etat, chemin, []);
     const boite = el('div', { class: 'ad-liste', 'data-liste': chemin });
     const ouverts = new WeakSet(); /* éléments ouverts par l'utilisateur, gardés ouverts quand la liste se redessine */
-    const replier = lire(etat, chemin).length >= REPLIER_DES;
+    /* téléphone : dès 2 éléments, chacun replié sous son nom (on ouvre celui à modifier) */
+    const n = lire(etat, chemin).length;
+    const replier = n >= REPLIER_DES || (n >= 2 && window.matchMedia?.('(max-width: 767.98px)').matches);
     const dessiner = () => {
       for (const k of [...champs.keys()]) if (k.startsWith(chemin + '[')) champs.delete(k);
       const items = lire(etat, chemin);
@@ -174,11 +178,11 @@ export function creerFormulaire(schema, contenu, { surChangement = () => {}, lie
             const voisin = boite.querySelector(`[data-element]:nth-child(${Math.min(i + 1, items.length)})`);
             (voisin ? voisin.querySelector(':scope > summary') || voisin.querySelector('input, textarea, select, button') : ajouter)?.focus();
           } }));
-        const champsEl = c.champs.map(s => champ(s, `${chemin}[${i}].${s.cle}`));
+        const champsEl = el('div', { class: 'ad-el-champs' }, ...c.champs.map(s => champ(s, `${chemin}[${i}].${s.cle}`)));
         const cls = 'ad-element' + (masquable(c) && item?.masque ? ' ad-element--masque' : '');
-        if (!replier) return el('fieldset', { class: cls, 'data-element': true }, el('legend', { texte: resumeElement(c, item, i) }), outils, ...champsEl);
+        if (!replier) return el('fieldset', { class: cls, 'data-element': true }, el('legend', { texte: resumeElement(c, item, i) }), outils, champsEl);
         const d = el('details', { class: cls + ' ad-element--replie', 'data-element': true, open: ouverts.has(item) },
-          el('summary', { texte: resumeElement(c, item, i) }), outils, ...champsEl);
+          el('summary', { texte: resumeElement(c, item, i) }), outils, champsEl);
         d.addEventListener('toggle', () => { if (d.open) ouverts.add(item); else ouverts.delete(item); });
         return d;
       }));

@@ -10,12 +10,12 @@ import { compteur, miniCourbe, courbeEncaisse, anneaux as dessinAnneaux, anneauS
 import { serieJour, ouvertures, remplissage, anneaux, choisirEdition, rythme, chaleur, creneau, codesPromo } from './ventes-dash-calc.js';
 
 etendre({
-  vd_t_rembourse: ['Remboursé', 'Refunded'],
+  vd_t_rembourse: ['Remboursé', 'Refunded'], vd_court_billets: ['Billets', 'Tickets'], vd_court_panier: ['Panier moy.', 'Avg. order'],
   vd_vs: ['{p} vs période précédente', '{p} vs previous period'],
   vd_rembourse_part: ['{p} de l’encaissé', '{p} of collected'],
   vd_courbe_aide: ['Glissez sur la courbe pour choisir une période. Repères : ouverture des releases.', 'Drag across the curve to pick a period. Markers: release openings.'],
   vd_fenetre: ['Période : {du} – {au}', 'Period: {du} – {au}'], vd_fenetre_retirer: ['Retirer la période', 'Clear the period'],
-  vd_par_destination: ['Par destination', 'By destination'], vd_par_type: ['Par type', 'By type'], vd_meilleures: ['Meilleures ventes', 'Best sellers'],
+  vd_par_destination: ['Par destination', 'By destination'], vd_par_type: ['Par type', 'By type'], vd_meilleures: ['Top ventes', 'Top sellers'],
   vd_clic_filtre: ['Touchez une destination pour filtrer tout le tableau.', 'Tap a destination to filter the whole board.'],
   vd_total_dest: ['Total : {m} sur {n} destinations', 'Total: {m} across {n} destinations'],
   vd_type_pass: ['Pass', 'Passes'], vd_type_soiree: ['Events', 'Events'], vd_type_voyage: ['Group trips', 'Group trips'],
@@ -23,7 +23,7 @@ etendre({
   vd_remb_detail: ['{n} commandes · {p} de l’encaissé', '{n} orders · {p} of collected'],
   vd_remb_aide: ['D’après les billets annulés après un remboursement.', 'From tickets cancelled after a refund.'],
   vd_c_billet: ['Billet', 'Ticket'], vd_c_vendus: ['Vendus', 'Sold'], vd_c_encaisse: ['Encaissé', 'Collected'],
-  vd_remplissage: ['Remplissage par release', 'Fill by release'],
+  vd_remplissage: ['Remplissage', 'Fill'],
   vd_remplissage_aide: ['Billets vendus depuis l’ouverture, release par release, jusqu’à la capacité. Touchez un event pour son détail.', 'Tickets sold since opening, release by release, up to capacity. Tap an event for its detail.'],
   vd_rempli: ['{p} rempli', '{p} full'], vd_sans_cap: ['capacité libre', 'no cap'],
   vd_epuisee: ['Épuisée', 'Sold out'], vd_en_vente: ['En vente', 'On sale'], vd_a_venir: ['À venir', 'Upcoming'],
@@ -33,12 +33,12 @@ etendre({
   vd_rythme_epuise: ['À ce rythme, épuisée dans {j} jours.', 'At this pace, sold out in {j} days.'],
   vd_ouvrir_commandes: ['Voir les commandes et rembourser', 'See orders and refund'],
   vd_remplissage_vide: ['Aucun event avec des ventes ou à venir pour ces filtres.', 'No event with sales or upcoming for these filters.'],
-  vd_anneaux: ['Où se fait l’encaissé', 'Where the money comes from'],
+  vd_anneaux: ['Répartition', 'Breakdown'],
   vd_anneaux_aide: ['Anneau intérieur : destinations ; puis types ; puis billets. Touchez un arc pour filtrer.', 'Inner ring: destinations; then types; then tickets. Tap an arc to filter.'],
   vd_tout: ['Tout', 'All'], vd_anneaux_vide: ['Aucun encaissement pour ces filtres.', 'Nothing collected for these filters.'],
-  vd_rythme: ['Rythme vs édition précédente', 'Pace vs previous edition'],
+  vd_rythme: ['Rythme', 'Pace'], vd_rythme_vs: ['Rythme vs {a}', 'Pace vs {a}'],
   vd_rythme_titre: ['{d} {a} : billets cumulés avant le 1er jour', '{d} {a}: cumulative tickets before day one'],
-  vd_lire: ['Ce qu’on lit', 'What it says'],
+  vd_lire: ['En bref', 'In short'],
   vd_lire_ecart: ['À J-{j}, {n} billets vendus contre {m} l’an dernier ({e}).', 'At D-{j}, {n} tickets sold versus {m} last year ({e}).'],
   vd_lire_sans_prec: ['À J-{j}, {n} billets vendus. Pas d’édition {a} à comparer.', 'At D-{j}, {n} tickets sold. No {a} edition to compare.'],
   vd_lire_prev: ['Au rythme des 14 derniers jours : environ {n} billets au 1er jour.', 'At the last 14 days’ pace: about {n} tickets by day one.'],
@@ -47,11 +47,11 @@ etendre({
   vd_lire_passe: ['Édition commencée : {n} billets vendus.', 'Edition started: {n} tickets sold.'],
   vd_rythme_vide: ['Pas d’édition datée à suivre pour ces filtres.', 'No dated edition to follow for these filters.'],
   vd_prevision: ['Prévision', 'Forecast'], vd_capacite: ['Capacité', 'Capacity'],
-  vd_chaleur: ['Quand les gens achètent', 'When people buy'],
+  vd_chaleur: ['Heures d’achat', 'Buying hours'],
   vd_chaleur_aide: ['Commandes par jour et par heure (heure de cet appareil). Touchez une case pour ses commandes.', 'Orders by day and hour (this device’s time). Tap a cell for its orders.'],
   vd_creneau: ['{j}, {h} h : {n} commandes', '{j}, {h} h: {n} orders'],
   vd_moins: ['moins', 'fewer'], vd_plus: ['plus', 'more'],
-  vd_codes: ['Ambassadeurs et codes promo', 'Ambassadors and promo codes'],
+  vd_codes: ['Ambassadeurs et codes', 'Ambassadors and codes'],
   vd_codes_aide: ['Classés par encaissé. Touchez une ligne pour ses commandes et sa part par type.', 'Ranked by collected. Tap a row for its orders and split by type.'],
   vd_c_rang: ['#', '#'], vd_c_code: ['Code', 'Code'], vd_c_qui: ['Ambassadeur', 'Ambassador'], vd_c_utilises: ['Utilisés', 'Used'], vd_c_remise: ['Remise', 'Discount'],
   vd_code_promo: ['Code promo', 'Promo code'],
@@ -84,6 +84,7 @@ export function dashboard(ctx) {
     ['codes', () => [vu('bloc.codes') ? blocCodes(ctx) : null]],
     ['recap', () => [vu('bloc.soirees') ? ctx.recap(r) : null]],
   ].map(([cle, f]) => [cle, f().filter(Boolean)]).filter(([, blocs]) => blocs.length);
+  numeroter(vues.flatMap(([, blocs]) => blocs));
   if (!vues.some(([cle]) => cle === etat.vue)) etat.vue = vues[0]?.[0] || 'apercu';
   const bulle = el('span', { class: 'ad-vd-vues-bulle', 'aria-hidden': 'true' });
   const placer = () => {
@@ -110,12 +111,26 @@ export function dashboard(ctx) {
   return el('div', { class: 'ad-vd', 'data-vd': true }, vues.length > 1 ? nav : null, corps);
 }
 
+/* titres numérotés 01, 02… dans l'ordre des vues (la numérotation continue d'une vue à l'autre) */
+function numeroter(blocs) {
+  let n = 0;
+  for (const b of blocs) for (const h of [b, ...b.querySelectorAll('*')].filter(x => x.matches('.ad-vd-bloc, .ad-vt-bloc')).map(x => x.querySelector('h3'))) {
+    if (!h || h.querySelector('.ad-vd-num')) continue;
+    h.prepend(el('span', { class: 'ad-vd-num', 'aria-hidden': 'true', texte: String(++n).padStart(2, '0') }));
+  }
+}
+
 const carte = (cle, titre, aide, ...corps) => el('section', { class: 'ad-carte ad-vd-bloc', ['data-vd-' + cle]: true, 'aria-labelledby': 'vd-' + cle + '-t' },
   el('div', { class: 'ad-vd-tete' }, el('h3', { id: 'vd-' + cle + '-t', texte: titre }), aide ? el('p', { class: 'ad-aide', texte: aide }) : null), ...corps);
 
+/* titres des tuiles sur une seule ligne au téléphone (4 par ligne) : libellés courts, libellé complet au survol */
+const COURT = { billets: 'vd_court_billets', panier: 'vd_court_panier' };
 function tuilesKpi(ctx) {
-  const { r, rPrec, vu, nom, argent } = ctx;
+  const { r, rPrec, vu, nom } = ctx;
   const d = r.devise;
+  /* sur téléphone, 4 tuiles par ligne : montants abrégés (11,7 k €), montant exact au survol / lecteur d'écran */
+  const tel = matchMedia('(max-width: 599.98px)').matches;
+  const argent = tel ? (v, dv) => (Math.abs(v) >= 100000 ? ctx.court : ctx.argent)(v, dv) : ctx.argent;
   const enc = r.totaux.encaisse[d] || 0;
   const rembourse = r.commandes.reduce((a, c) => a + (Number(c.rembourse) || 0), 0);
   const jours = r.parJour.length ? [r.parJour[0].jour, ctx.f.au || r.parJour.at(-1).jour] : ['', ''];
@@ -135,8 +150,8 @@ function tuilesKpi(ctx) {
   ].filter(x => vu('tuile.' + x.cle));
   if (!liste.length) return null;
   return el('div', { class: 'ad-vd-kpis', 'data-vd-kpis': true }, ...liste.map(x => el('div', { class: 'ad-vd-kpi', 'data-tuile': x.cle },
-    el('p', { class: 'ad-stat-l', texte: nom('tuile.' + x.cle, t(x.l)) }),
-    compteur(el('p', { class: 'ad-vd-kpi-v' }), x.v, x.f),
+    el('p', { class: 'ad-stat-l', title: tel ? nom('tuile.' + x.cle, t(x.l)) : null, texte: nom('tuile.' + x.cle, t(tel && COURT[x.cle] ? COURT[x.cle] : x.l)) }),
+    compteur(el('p', { class: 'ad-vd-kpi-v', title: tel && x.f !== nombre ? ctx.argent(x.v, d) : null }), x.v, x.f),
     x.s ? el('p', { class: 'ad-vd-kpi-s', texte: x.s }) : null,
     x.serie ? miniCourbe(x.serie) : null)));
 }
@@ -235,9 +250,9 @@ function blocRemplissage(ctx) {
         el('div', {}, el('p', { class: 'ad-stat-l', texte: t('vd_c_vendus') }), el('p', { class: 'ad-vd-kpi-v', texte: x.capacite ? `${nombre(x.vendus)} / ${nombre(x.capacite)}` : nombre(x.vendus) })),
         el('div', {}, el('p', { class: 'ad-stat-l', texte: t('vd_c_encaisse') }), el('p', { class: 'ad-vd-kpi-v', texte: argent(x.encaisse, ctx.r.devise) }))),
       x.releases.length ? el('div', { class: 'ad-vd-table' }, el('table', { class: 'ad-table ad-vd-t' },
-        el('thead', {}, el('tr', {}, ...['vd_c_release', 'vd_c_prix', 'vd_c_vendus_cap', 'vd_c_etat'].map((k, i) => el('th', { scope: 'col', class: i === 1 || i === 2 ? 'ad-num' : null, texte: t(k) })))),
+        el('thead', {}, el('tr', {}, ...['vd_c_release', 'vd_c_prix', 'vd_c_vendus_cap', 'vd_c_etat'].map((k, i) => el('th', { scope: 'col', class: i === 1 ? 'ad-num ad-vd-hors-tel' : i === 2 ? 'ad-num' : null, texte: t(k) })))),
         el('tbody', {}, ...x.releases.map(rl => el('tr', { 'data-vd-release': rl.nom },
-          el('th', { scope: 'row', texte: rl.nom }), el('td', { class: 'ad-num', texte: argent(rl.prix, ctx.r.devise) }),
+          el('th', { scope: 'row', texte: rl.nom }), el('td', { class: 'ad-num ad-vd-hors-tel', texte: argent(rl.prix, ctx.r.devise) }),
           el('td', { class: 'ad-num', texte: rl.capacite == null ? nombre(rl.vendus) : `${nombre(rl.vendus)} / ${nombre(rl.capacite)}` }),
           el('td', {}, el('span', { class: 'ad-vd-etat ad-vd-etat--' + rl.etat, texte: t('vd_' + rl.etat) }))))))) : null,
       x.enCours ? el('p', { class: 'ad-vd-rythme-l', texte: t('vd_rythme_release', { r: x.enCours.nom, n: x.enCours.parJour.toLocaleString() }) + (x.enCours.joursRestants ? ' ' + t('vd_rythme_epuise', { j: nombre(x.enCours.joursRestants) }) : '') }) : null,
@@ -307,6 +322,7 @@ function blocRythme(ctx) {
   if (!x) return carte('rythme', nom('bloc.rythme', t('vd_rythme')), null, el('p', { class: 'ad-vide', texte: t('vd_rythme_vide') }));
   const nomDest = (ctx.donnees.destinations || []).find(d => d.id === x.destination)?.nom || '';
   const prec = String(Number(edition.annee) - 1);
+  const titre = nom('bloc.rythme', x.precedente ? t('vd_rythme_vs', { a: prec }) : t('vd_rythme'));
   const series = [{ points: x.actuelle.points, classe: 'ad-vd-c1' }, ...(x.precedente ? [{ points: x.precedente.points, classe: 'ad-vd-c2' }] : [])];
   const lire = [];
   if (x.jAujourdhui > 0) {
@@ -320,15 +336,16 @@ function blocRythme(ctx) {
     x.precedente ? el('li', {}, el('span', { class: 'ad-vd-pastille ad-vd-c2', 'aria-hidden': 'true' }), el('span', { texte: prec })) : null,
     x.jAujourdhui > 0 ? el('li', {}, el('span', { class: 'ad-vd-tiret', 'aria-hidden': 'true' }), el('span', { texte: t('vd_prevision') })) : null,
     x.capacite ? el('li', {}, el('span', { class: 'ad-vd-tiret ad-vd-tiret--cap', 'aria-hidden': 'true' }), el('span', { texte: t('vd_capacite') })) : null);
-  return carte('rythme', nom('bloc.rythme', t('vd_rythme')), t('vd_rythme_titre', { d: nomDest, a: edition.annee }),
+  return carte('rythme', titre, t('vd_rythme_titre', { d: nomDest, a: edition.annee }),
     el('div', { class: 'ad-vd-split ad-vd-split--lire' },
       el('div', {}, legende, lignesRythme(series, { capacite: x.capacite, prevision: x.jAujourdhui > 0 ? x.prevision : null, jAujourdhui: x.jAujourdhui, format: nombre, resume: lire.join(' ') })),
       el('aside', { class: 'ad-vd-lire', 'data-vd-lire': true }, el('h4', { texte: t('vd_lire') }), el('ul', { role: 'list' }, ...lire.map(l => el('li', { texte: l }))))));
 }
 
-/* créneaux de deux heures : 7 × 12 cases d'au moins 44 px de haut */
-const CRENEAU_H = 2;
+/* créneaux de deux heures (7 × 12 cases d'au moins 44 px de haut) ; sur téléphone, de quatre heures
+   (7 × 6 cases d'au moins 24 px) pour tenir à côté de la répartition */
 function blocChaleur(ctx) {
+  const CRENEAU_H = matchMedia('(max-width: 599.98px)').matches ? 4 : 2;
   const { r, etat, nom, argent, jourCourt } = ctx;
   const fuseau = Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
   const liste = r.commandes.filter(c => c.date);
@@ -337,6 +354,7 @@ function blocChaleur(ctx) {
   const max = Math.max(0, ...grille.flat());
   const jours = document.documentElement.lang === 'en' ? ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'] : ['lun', 'mar', 'mer', 'jeu', 'ven', 'sam', 'dim'];
   const heures = k => `${k * CRENEAU_H}–${(k + 1) * CRENEAU_H}`;
+  const jourVu = j => (CRENEAU_H === 4 ? jours[j].slice(0, 1).toUpperCase() + jours[j].slice(1, 2) : jours[j]);
   const resultat = el('div', { class: 'ad-vd-creneau', 'aria-live': 'polite', 'data-vd-creneau': true });
   const montrer = (j, k) => {
     etat.creneau = [j, k];
@@ -350,7 +368,7 @@ function blocChaleur(ctx) {
   const niveau = n => (!n || !max ? 0 : Math.min(4, Math.ceil(n / max * 4)));
   const cases = el('div', { class: 'ad-vd-chaleur', role: 'group', 'aria-label': nom('bloc.chaleur', t('vd_chaleur')) },
     el('span'), ...grille[0].map((_, k) => el('span', { class: 'ad-vd-h', 'aria-hidden': 'true', texte: String(k * CRENEAU_H) })),
-    ...grille.flatMap((ligne, j) => [el('span', { class: 'ad-vd-j', texte: jours[j] }), ...ligne.map((n, k) => (n
+    ...grille.flatMap((ligne, j) => [el('span', { class: 'ad-vd-j', title: jours[j], texte: jourVu(j) }), ...ligne.map((n, k) => (n
       ? el('button', { type: 'button', class: 'ad-vd-case ad-vd-case--' + niveau(n), 'data-vd-case': `${j}-${k}`, 'aria-pressed': 'false', 'aria-label': t('vd_creneau', { j: jours[j], h: heures(k), n }), title: t('vd_creneau', { j: jours[j], h: heures(k), n }), onclick: () => montrer(j, k) })
       : el('span', { class: 'ad-vd-case ad-vd-case--0', 'aria-hidden': 'true' })))]));
   const echelle = el('p', { class: 'ad-vd-echelle', 'aria-hidden': 'true' }, el('span', { texte: t('vd_moins') }), ...[0, 1, 2, 3, 4].map(i => el('span', { class: 'ad-vd-case ad-vd-case--' + i })), el('span', { texte: t('vd_plus') }));
@@ -369,7 +387,7 @@ function blocCodes(ctx) {
     const parts = choisi ? choisi.parType : parType, somme = choisi ? choisi.encaisse : total;
     const liees = r.commandes.filter(c => c.code && (!choisi || String(c.code).toUpperCase() === choisi.code));
     zoneDroite.replaceChildren(
-      el('div', { class: 'ad-vd-sous-bloc', 'data-vd-part': true }, el('h4', { texte: `${t('vd_part_type')} · ${choisi ? t('vd_part_de', { c: choisi.code }) : t('vd_tous_codes')}` }),
+      el('div', { class: 'ad-vd-sous-bloc', 'data-vd-part': true }, el('h4', { texte: t('vd_part_type') }), el('p', { class: 'ad-vd-sous', texte: choisi ? t('vd_part_de', { c: choisi.code }) : t('vd_tous_codes') }),
         el('div', { class: 'ad-vd-donut' }, anneauSimple([{ cle: 'pass', valeur: parts.pass, classe: 'ad-vd-c1' }, { cle: 'soiree', valeur: parts.soiree, classe: 'ad-vd-c2' }], { resume: `${t('vd_type_pass')} ${pourcent(parts.pass, somme)}, ${t('vd_type_soiree')} ${pourcent(parts.soiree, somme)}` }),
           el('ul', { class: 'ad-vd-legende ad-vd-legende--col', role: 'list' }, ...['pass', 'soiree'].map(ty => el('li', {}, el('span', { class: 'ad-vd-pastille ' + couleurType(ty), 'aria-hidden': 'true' }), el('span', { texte: `${t('vd_type_' + ty)} · ${argent(parts[ty], r.devise)} · ${pourcent(parts[ty], somme)}` })))))),
       el('div', { class: 'ad-vd-sous-bloc', 'data-vd-liees': true }, el('h4', { texte: `${t('vd_liees')} · ${nombre(liees.length)}` }),
@@ -381,14 +399,14 @@ function blocCodes(ctx) {
   };
   const lignesT = lignes.map((l, i) => {
     const tr = el('tr', { 'data-vt-code': l.code, class: 'ad-vd-ligne-clic', 'aria-selected': String(l.code === etat.code) },
-      el('td', { class: 'ad-num', texte: String(i + 1) }),
+      el('td', { class: 'ad-num ad-vd-hors-tel', texte: String(i + 1) }),
       el('th', { scope: 'row' }, el('button', { type: 'button', class: 'ad-vd-lien', 'aria-pressed': String(l.code === etat.code), texte: l.code, onclick: () => { etat.code = etat.code === l.code ? '' : l.code; tbody.querySelectorAll('tr').forEach(x => { const oui = x.dataset.vtCode === etat.code; x.setAttribute('aria-selected', String(oui)); x.querySelector('button').setAttribute('aria-pressed', String(oui)); }); dessinerCote(); } })),
       el('td', { texte: l.ambassadeur || t('vd_code_promo') }),
       el('td', { class: 'ad-num', texte: l.max ? `${nombre(l.commandes)} / ${nombre(l.max)}` : nombre(l.commandes) }),
-      el('td', { class: 'ad-vd-col-barre' }, el('span', { class: 'ad-vd-barre-fond', 'aria-hidden': 'true' }, el('span', { class: 'ad-vd-barre ad-vd-c1', style: `width:${Math.max(l.encaisse ? 2 : 0, l.encaisse / max * 100)}%` }))),
+      el('td', { class: 'ad-vd-col-barre ad-vd-hors-tel' }, el('span', { class: 'ad-vd-barre-fond', 'aria-hidden': 'true' }, el('span', { class: 'ad-vd-barre ad-vd-c1', style: `width:${Math.max(l.encaisse ? 2 : 0, l.encaisse / max * 100)}%` }))),
       el('td', { class: 'ad-num', texte: argent(l.encaisse, r.devise) }),
-      el('td', { class: 'ad-num', texte: argent(l.remise, r.devise) }),
-      el('td', {}, l.etat ? el('span', { class: 'ad-vd-etat ad-vd-etat--' + l.etat, texte: t('vd_etat_' + l.etat) }) : null));
+      el('td', { class: 'ad-num ad-vd-hors-tel', texte: argent(l.remise, r.devise) }),
+      el('td', { class: 'ad-vd-hors-tel' }, l.etat ? el('span', { class: 'ad-vd-etat ad-vd-etat--' + l.etat, texte: t('vd_etat_' + l.etat) }) : null));
     return tr;
   });
   const tbody = el('tbody', {}, ...lignesT);
@@ -396,7 +414,10 @@ function blocCodes(ctx) {
   return carte('codes', nom('bloc.codes', t('vd_codes')), t('vd_codes_aide'),
     lignes.length ? el('div', { class: 'ad-vd-split ad-vd-split--codes' },
       el('div', { class: 'ad-vd-table', tabindex: '0', role: 'region', 'aria-label': t('vd_codes') }, el('table', { class: 'ad-table ad-vd-t', 'data-vt-t-codes': true },
-        el('thead', {}, el('tr', {}, ...[['vd_c_rang', 1], ['vd_c_code'], ['vd_c_qui'], ['vd_c_utilises', 1], ['vd_c_encaisse'], ['vd_c_encaisse', 1], ['vd_c_remise', 1], ['vd_c_etat']].map(([k, num], i) => (i === 4 ? el('th', { scope: 'col' }, el('span', { class: 'ad-cache', texte: t('vd_part_type') })) : el('th', { scope: 'col', class: num ? 'ad-num' : null, texte: t(k) }))))), tbody)),
+        el('thead', {}, el('tr', {}, ...[['vd_c_rang', 1, 1], ['vd_c_code'], ['vd_c_qui'], ['vd_c_utilises', 1], ['vd_c_encaisse', 0, 1], ['vd_c_encaisse', 1], ['vd_c_remise', 1, 1], ['vd_c_etat', 0, 1]].map(([k, num, horsTel], i) => {
+          const classe = [num ? 'ad-num' : '', horsTel ? 'ad-vd-hors-tel' : ''].join(' ').trim() || null;
+          return i === 4 ? el('th', { scope: 'col', class: classe }, el('span', { class: 'ad-cache', texte: t('vd_part_type') })) : el('th', { scope: 'col', class: classe, texte: t(k) });
+        }))), tbody)),
       zoneDroite)
       : el('p', { class: 'ad-vide', texte: t('vd_codes_vide') }));
 }

@@ -30,6 +30,7 @@ etendre({
 
 const PAR_PAGE = 25;
 const COLONNES = [['numero', 'vc_c_numero'], ['date', 'vc_c_date'], ['nom', 'vc_c_client'], [null, 'vc_c_billets'], [null, 'vc_c_code'], ['montant', 'vc_c_encaisse', 1], [null, 'vc_c_statut'], [null, 'vc_c_scan', 1]];
+const HORS_TEL = [1, 3, 4, 7];
 const numero = c => c.ref || String(c.id || '').slice(-6).toUpperCase();
 const billets = c => ((c.releases || []).length ? c.releases.map(r => `${r.n} × ${r.nom}`).join(', ') : `${nombre(c.quantite)} ×`);
 
@@ -96,6 +97,8 @@ export function vueCommandes(ctx) {
     });
     table.replaceChildren(el('table', { class: 'ad-table ad-vc-t' }, el('thead', {}, entete),
       el('tbody', {}, ...(lignes.length ? lignes : [el('tr', {}, el('td', { colspan: String(COLONNES.length), class: 'ad-vide', texte: t('vc_vide') }))]))));
+    /* téléphone : date, billets, code et scan masqués, le tableau tient en entier ; le détail les montre */
+    table.querySelectorAll('tr').forEach(tr => { if (tr.children.length === COLONNES.length) HORS_TEL.forEach(k => tr.children[k].classList.add('ad-vc-hors-tel')); });
     const a = liste.length ? e.page * PAR_PAGE + 1 : 0, b = Math.min(liste.length, (e.page + 1) * PAR_PAGE);
     pages.replaceChildren(
       el('button', { type: 'button', class: 'ad-bt ad-bt--petit', 'data-vc-prec': true, disabled: e.page === 0, texte: t('vc_prec'), onclick: () => { e.page -= 1; dessiner(); table.focus(); } }),

@@ -36,10 +36,10 @@ etendre({
   vt_afficher: ['Afficher', 'Show'], vt_nom_de: ['Nom de « {n} »', 'Name of “{n}”'], vt_tout_retablir: ['Tout rétablir', 'Reset all'],
   vt_voir_chiffres: ['Voir les chiffres', 'See the figures'],
   vt_histo_nom: ['Encaissé dans le temps', 'Collected over time'],
-  vt_h_jour: ['Encaissé par jour', 'Collected per day'], vt_h_semaine: ['Encaissé par semaine', 'Collected per week'], vt_h_mois: ['Encaissé par mois', 'Collected per month'], vt_reste: ['{m} à encaisser', '{m} to collect'],
+  vt_h_jour: ['Encaissé / jour', 'Collected / day'], vt_h_semaine: ['Encaissé / semaine', 'Collected / week'], vt_h_mois: ['Encaissé / mois', 'Collected / month'], vt_reste: ['{m} à encaisser', '{m} to collect'],
   vt_commandes: ['Commandes payées', 'Paid orders'], vt_commandes_vide: ['Aucune commande pour ces filtres.', 'No orders for these filters.'],
   vt_csv: ['Exporter en CSV', 'Export CSV'],
-  vt_t_soirees: ['Ventes par année et groupe d’events', 'Sales by year and event group'],
+  vt_t_soirees: ['Récap par année', 'Yearly recap'],
   vt_total: ['Total', 'Total'], vt_sans_annee: ['Sans année', 'No year'],
   vt_type_pass: ['Pass', 'Passes'], vt_type_soirees: ['Events', 'Events'],
   vt_c_soiree: ['Soirée', 'Event'], vt_c_date: ['Date', 'Date'], vt_c_prix: ['Prix', 'Price'], vt_c_capacite: ['Capacité', 'Capacity'],
@@ -309,8 +309,11 @@ export function tableauVentes(donnees, { ouvrir, extras = [] } = {}) {
       appliquer();
     }
     appliquer();
+    /* téléphone : date, prix, capacité et quantité réelle sont masquées pour que le tableau tienne en entier */
+    const horsTel = cols.map((c, i) => (['date', 'prix', 'capacite', 'reelle'].includes(c.cle) ? i : -1)).filter(i => i >= 0);
+    bloc.querySelectorAll('tr').forEach(tr => horsTel.forEach(i => tr.children[i]?.classList.add('ad-vd-hors-tel')));
     /* petit écran : les colonnes chiffrées défilent, le total encaissé reste à côté du titre */
-    bloc.querySelector('h3').append(el('span', { class: 'ad-vt-total-court', 'data-vt-total-court': '', texte: `${t('vt_total')} : ${sommes(r.soireesTotal.encaisse)}` }));
+    bloc.querySelector('h3').after(el('p', { class: 'ad-vt-total-court', 'data-vt-total-court': '', texte: `${t('vt_total')} : ${sommes(r.soireesTotal.encaisse)}` }));
     return bloc;
   }
 

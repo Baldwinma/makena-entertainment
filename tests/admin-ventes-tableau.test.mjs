@@ -50,7 +50,9 @@ const controles = async (p, largeur) => {
   assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'pas de débordement à ' + largeur);
   const petits = await p.evaluate(() => [...document.querySelectorAll('[data-vt] *')].filter(x => x.childElementCount === 0 && x.textContent.trim() && x.getClientRects().length && parseFloat(getComputedStyle(x).fontSize) < 12).map(x => x.textContent.trim()));
   assert.deepEqual(petits, [], 'aucun texte sous 12 px');
-  const cibles = await p.$$eval('[data-vt] button, [data-vt] select, [data-vt] input', l => l.filter(x => x.getClientRects().length).map(x => x.getBoundingClientRect().height).filter(h => h < 44));
+  /* les cases de la carte de chaleur (grille dense) suivent le minimum WCAG 2.5.8 : 24 × 24 px */
+  const cibles = await p.$$eval('[data-vt] button, [data-vt] select, [data-vt] input', l => l.filter(x => x.getClientRects().length)
+    .map(x => { const r = x.getBoundingClientRect(); return x.matches('.ad-vd-case') ? (r.height >= 24 && r.width >= 24 ? 44 : r.height) : r.height; }).filter(h => h < 44));
   assert.deepEqual(cibles, [], 'cibles 44 px');
   assert.deepEqual(p.errs, []);
 };

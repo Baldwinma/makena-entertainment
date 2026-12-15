@@ -87,10 +87,13 @@ function compteEnfants(n) {
  * pages : liste de admin-site (id, modele, chemin, titre, statut, brouillon, maj, par, parent, date) ;
  * etat : { q, statut } gardé entre deux visites ; surCreer({ modele, depuis }) ouvre la création.
  */
-export function arbrePages({ pages, heure, etat, surCreer }) {
+export function arbrePages({ pages, heure, etat, surCreer, courante = null }) {
   const ouverts = lireMemo();
   const auj = new Date().toISOString().slice(0, 10);
   const groupes = ranger(pages);
+  /* page courante (tiroir de l'éditeur) : ses dossiers parents ouverts, sans toucher à ce qui est retenu */
+  const parents = (liste, id) => { for (const n of liste) { if (n.page.id === id) return []; const r = parents(n.enfants, id); if (r) return [n.page.id, ...r]; } return null; };
+  for (const id of (courante && parents(Object.values(groupes).flat(), courante)) || []) ouverts.add(id);
   const reelles = pages.filter(p => p.id !== 'commun');
   const comptes = { tout: reelles.length, attente: 0, publie: 0, archive: 0 };
   for (const p of reelles) comptes[statutDe(p)]++;
@@ -112,7 +115,7 @@ export function arbrePages({ pages, heure, etat, surCreer }) {
     const passee = p.date && p.date < auj;
     const lien = p.virtuel
       ? el('span', { class: 'ad-arbre-lien ad-arbre-lien--groupe' }, el('span', { class: 'ad-arbre-titre', texte: p.titre }))
-      : el('a', { class: 'ad-arbre-lien', href: '#/page/' + encodeURIComponent(p.id) },
+      : el('a', { class: 'ad-arbre-lien', href: '#/page/' + encodeURIComponent(p.id), 'aria-current': p.id === courante ? 'page' : null },
         el('span', { class: 'ad-arbre-type ad-arbre-type--' + p.modele, 'aria-hidden': 'true' }),
         el('span', { class: 'ad-arbre-textes' },
           el('span', { class: 'ad-arbre-titre' }, ...surligner(p.titre, q)),

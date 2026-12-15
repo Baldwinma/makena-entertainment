@@ -82,7 +82,9 @@ test('liste des pages : « non publié » sur une page en ligne dont un brouillo
   await p.click('[data-ad-action="brouillon"]');
   await p.waitForSelector('[data-ad-etat]:not(:empty)');
   await p.click('[data-ad-retour]');
-  await p.waitForSelector('#ad-cherche');
+  await p.click('[data-ad-tiroir-pages] [data-ad-liste-complete]');
+  await p.waitForSelector('[data-ad-tiroir-pages]', { state: 'detached' });
+  await p.waitForSelector('.ad-main #ad-cherche');
   await p.fill('#ad-cherche', 'privacy');
   assert.match(await p.textContent('[data-ad-ligne="privacy"]'), /non publiées/);
   await p.fill('#ad-cherche', 'terms');
@@ -204,9 +206,10 @@ test('saisie pendant l’enregistrement : toujours marquée non enregistrée (qu
   } });
   await p.click('[data-ad-action="brouillon"]');
   await p.waitForFunction(() => /enregistr/i.test(document.querySelector('[data-ad-etat]').textContent));
-  let vu = '';
-  p.once('dialog', d => { vu = d.message(); d.dismiss(); });
+  const confirme = p.waitForEvent('dialog').then(async d => { const m = d.message(); await d.dismiss(); return m; });
   await p.click('[data-ad-retour]');
+  await p.click('[data-ad-tiroir-pages] [data-ad-liste-complete]');
+  const vu = await confirme;
   assert.match(vu, /pas enregistr/);
   assert.equal(await p.inputValue('[data-chemin="titre"]'), 'Tapé pendant l’envoi');
 });

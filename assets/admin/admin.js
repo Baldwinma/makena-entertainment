@@ -257,7 +257,7 @@ async function afficherPage(id, { restaurer = null } = {}) {
   if (!restaurer) { try { reprise = JSON.parse(localStorage.getItem(REPRISE + id) || 'null'); } catch { /* copie illisible */ } }
   let changements = 0; /* saisie faite pendant un envoi : reste « non enregistrée » */
   let direct = null;
-  const f = creerFormulaire(d.schema, restaurer || d.contenu, { surChangement: () => { sale = true; changements++; direct?.maj(); }, liens: d.liens || [], references: d.references || {} });
+  const f = creerFormulaire(d.schema, restaurer || d.contenu, { surChangement: () => { sale = true; changements++; direct?.maj(); }, liens: d.liens || [], references: d.references || {}, decouper: true });
   if (restaurer) sale = true;
   formCourant = { id, valeurs: () => f.valeurs() };
   const boutons = {};
@@ -312,12 +312,20 @@ async function afficherPage(id, { restaurer = null } = {}) {
       try { const r = await api('', { action: 'archiver', id, versionIndex }); versionIndex = r.version; sale = false; location.hash = '#/'; annoncer(t('ok_archive'), { ton: 'ok' }); } catch (e) { signaler(e, () => afficherPage(id)); }
     } }));
 
+  f.element.append(el('section', { class: 'ad-section ad-section--plus' }, el('h2', { texte: t('section_plus') }), plus));
+  const retour = el('button', { type: 'button', class: 'ad-retour', 'data-ad-retour': true, 'aria-haspopup': 'dialog', texte: '‹ ' + t('retour'), onclick: () => ouvrirTiroirPages(id, retour) });
+  /* lien vers la page publiée : un bouton bien visible, pas un petit lien */
+  const live = d.page.chemin && d.page.id !== 'commun' ? el('a', { href: d.page.chemin, target: '_blank', rel: 'noopener', class: 'ad-live', 'data-ad-live': true, title: t('voir_en_ligne_aide') },
+    el('span', { class: 'ad-live-t' }, el('span', { texte: t('voir_en_ligne') }), el('span', { 'aria-hidden': 'true', texte: ' ↗' })),
+    el('span', { class: 'ad-live-c ad-mono', texte: d.page.chemin })) : null;
   remplir(main, 
-    el('a', { href: '#/', class: 'ad-retour', 'data-ad-retour': true, texte: '‹ ' + t('retour') }),
-    el('div', { class: 'ad-titre' }, el('h1', { texte: nom })),
-    el('p', { class: 'ad-meta-ligne' }, source, el('span', { class: 'ad-meta', texte: t('modeles.' + d.page.modele) }),
-      d.page.chemin ? el('a', { href: d.page.chemin, target: '_blank', rel: 'noopener', class: 'ad-mono', texte: d.page.chemin + ' ↗' }) : null),
-    el('div', { class: 'ad-edit' }, sommaire(f.element), el('div', { class: 'ad-edit-corps' }, f.element, plus)),
+    retour,
+    el('div', { class: 'ad-edit-tete' },
+      el('div', { class: 'ad-edit-tete-t' },
+        el('div', { class: 'ad-titre' }, el('h1', { texte: nom })),
+        el('p', { class: 'ad-meta-ligne' }, source, el('span', { class: 'ad-meta', texte: t('modeles.' + d.page.modele) }))),
+      live),
+    el('div', { class: 'ad-edit' }, sommaire(f.element), el('div', { class: 'ad-edit-corps' }, f.element)),
     el('div', { class: 'ad-barre' }, ...Object.values(boutons)),
     direct?.panneau,
   );
@@ -328,14 +336,79 @@ async function afficherPage(id, { restaurer = null } = {}) {
   } } });
 }
 
-/** Sommaire des sections du formulaire (colonne de gauche sur grand écran). */
+/** Blocs de l'éditeur : une section à la fois (onglets, précédent/suivant), ou toutes (choix retenu). */
+const MODE_SECTIONS = 'mk-admin-sections';
 function sommaire(form) {
-  const liens = [...form.querySelectorAll(':scope > .ad-section')].map((s, i) => {
+  const secs = [...form.querySelectorAll(':scope > .ad-section')];
+  const titre = s => s.querySelector(':scope > h2, :scope > fieldset > legend')?.textContent || '';
+  let tout = false;
+  try { tout = localStorage.getItem(MODE_SECTIONS) === 'toutes'; } catch { /* stockage bloqué */ }
+  let cour = 0;
+  const onglets = secs.map((s, i) => {
     s.id = 'sec-' + (i + 1);
-    const titre = s.querySelector(':scope > h2, :scope > fieldset > legend')?.textContent || '';
-    return el('li', {}, el('a', { href: '#' + s.id, 'data-som': true, texte: titre, onclick: ev => { ev.preventDefault(); s.scrollIntoView({ block: 'start' }); s.querySelector('input, textarea, select, button')?.focus({ preventScroll: true }); } }));
+    return el('button', { type: 'button', class: 'ad-som-bt', 'data-som': i, 'aria-controls': s.id, texte: titre(s), onclick: () => montrer(i, { vers: 'onglet' }) });
   });
-  return el('nav', { class: 'ad-som', 'aria-label': t('sections') }, el('p', { class: 'ad-som-t', texte: t('sections') }), el('ol', {}, ...liens));
+  secs.forEach((s, i) => {
+    const prec = secs[i - 1], suiv = secs[i + 1];
+    s.append(el('div', { class: 'ad-som-pied' },
+      prec ? el('button', { type: 'button', class: 'ad-bt ad-som-pas', 'data-som-precedent': true, onclick: () => montrer(i - 1, { vers: 'champ' }) },
+        '‹ ' + t('som_precedent'), el('span', { class: 'ad-som-pas-x', texte: ' : ' + titre(prec) })) : el('span'),
+      suiv ? el('button', { type: 'button', class: 'ad-bt ad-som-pas ad-som-pas--suiv', 'data-som-suivant': true, onclick: () => montrer(i + 1, { vers: 'champ' }) },
+        t('som_suivant'), el('span', { class: 'ad-som-pas-x', texte: ' : ' + titre(suiv) }), ' ›') : null));
+  });
+  const bascule = el('button', { type: 'button', class: 'ad-bt ad-bt--petit ad-bt--discret ad-som-tout', 'data-som-tout': true, onclick: () => {
+    tout = !tout;
+    try { localStorage.setItem(MODE_SECTIONS, tout ? 'toutes' : 'une'); } catch { /* stockage bloqué */ }
+    montrer(cour, {});
+  } });
+  const nav = el('nav', { class: 'ad-som', 'aria-label': t('sections') }, el('p', { class: 'ad-som-t', texte: t('sections') }), el('div', { class: 'ad-som-liste' }, ...onglets), bascule);
+  function montrer(i, { vers } = {}) {
+    cour = i;
+    secs.forEach((s, j) => { s.hidden = !tout && j !== i; });
+    onglets.forEach((b, j) => b.setAttribute('aria-current', String(j === i)));
+    form.classList.toggle('ad-form--toutes', tout);
+    bascule.textContent = t(tout ? 'som_une' : 'som_tout');
+    bascule.setAttribute('aria-pressed', String(tout));
+    onglets[i]?.scrollIntoView?.({ block: 'nearest', inline: 'nearest' });
+    if (!vers) return;
+    const s = secs[i];
+    if (tout || nav.getBoundingClientRect().top < 0) (tout ? s : nav).scrollIntoView({ block: 'start' });
+    if (vers === 'champ') (s.querySelector('input, textarea, select, summary, button:not([data-som-precedent])') || onglets[i]).focus({ preventScroll: true });
+  }
+  /* champ en erreur : son bloc s'affiche avant de recevoir le focus */
+  form.addEventListener('ad-montrer', ev => { const i = secs.indexOf(ev.target.closest('.ad-form > .ad-section')); if (i >= 0 && !tout && i !== cour) montrer(i, {}); });
+  montrer(0, {});
+  return nav;
+}
+
+/** « Toutes les pages » depuis l'éditeur : l'arborescence s'ouvre sur place, la page courante en vue. */
+async function ouvrirTiroirPages(courante, declencheur) {
+  if (document.querySelector('[data-ad-tiroir-pages]')) return;
+  const corps = el('div', { class: 'ad-tiroir-corps', 'aria-busy': 'true' }, el('p', { class: 'ad-sous', texte: t('chargement') }));
+  const d = el('dialog', { class: 'ad-tiroir-pages', 'data-ad-tiroir-pages': true, 'aria-labelledby': 'ad-tiroir-t' },
+    el('div', { class: 'ad-tiroir-tete' }, el('h2', { id: 'ad-tiroir-t', texte: t('pages') }),
+      el('button', { type: 'button', class: 'ad-bt ad-bt--petit', 'data-ad-fermer-tiroir': true, texte: t('tiroir_fermer'), onclick: () => d.close() })),
+    corps,
+    el('div', { class: 'ad-tiroir-pied' }, el('a', { href: '#/', class: 'ad-bt', 'data-ad-liste-complete': true, texte: t('tiroir_liste') })));
+  let part = false;
+  d.addEventListener('close', () => { d.remove(); if (!part && declencheur?.isConnected) declencheur.focus(); });
+  d.addEventListener('click', ev => {
+    if (ev.target === d) return d.close();
+    const a = ev.target.closest('a[href^="#"]');
+    if (a) { part = true; d.close(); }
+  });
+  document.body.append(d);
+  d.showModal();
+  try {
+    const r = await api('?action=liste');
+    const pages = r.pages.map(p => ({ ...p, titre: p.id === 'commun' ? t('commun_titre') : p.titre }));
+    remplir(corps, arbrePages({ pages, heure, etat: { q: '', statut: 'tout' }, courante, surCreer: () => { part = true; d.close(); location.hash = '#/'; } }));
+    const ici = corps.querySelector('a[aria-current="page"]');
+    ici?.scrollIntoView({ block: 'center' });
+    ici?.focus({ preventScroll: true });
+  } catch (e) {
+    remplir(corps, el('p', { class: 'ad-err', role: 'alert', texte: t('err_reseau') }));
+  } finally { corps.removeAttribute('aria-busy'); }
 }
 
 /* ───────── Aperçu du brouillon (panneau) ───────── */
@@ -422,7 +495,7 @@ window.addEventListener('hashchange', () => {
   sale = false; hashPrecedent = location.hash; route(); window.scrollTo(0, 0);
 });
 document.addEventListener('click', ev => {
-  const a = ev.target.closest('[data-ad-retour]');
+  const a = ev.target.closest('a[data-ad-retour]');
   if (a && sale && !window.confirm(t('quitter'))) ev.preventDefault();
   else if (a) sale = false;
 });

@@ -48,7 +48,7 @@ export function erreurChamp(c, v) {
   return '';
 }
 
-export function creerFormulaire(schema, contenu, { surChangement = () => {}, liens = [], references = {} } = {}) {
+export function creerFormulaire(schema, contenu, { surChangement = () => {}, liens = [], references = {}, decouper = false } = {}) {
   const etat = structuredClone(contenu);
   const racine = el('div', { class: 'ad-form' });
   const champs = new Map(); // chemin → { c, input }
@@ -203,7 +203,14 @@ export function creerFormulaire(schema, contenu, { surChangement = () => {}, lie
   const simples = schema.filter(c => !seo.includes(c) && c.type !== 'groupe' && c.type !== 'liste');
   const blocs = schema.filter(c => c.type === 'groupe' || c.type === 'liste');
   const section = (titre, ...contenu) => el('section', { class: 'ad-section' }, el('h2', { texte: titre }), ...contenu);
-  if (simples.length) racine.append(section(t('section_page'), ...simples.map(c => champ(c, c.cle))));
+  /* éditeur de page : « Contenu principal » long coupé en blocs plus courts (texte, date et options, médias) */
+  const familles = { image: 'medias', video: 'medias', texte: 'essentiel', texte_long: 'essentiel', lien: 'essentiel' };
+  if (decouper && simples.length >= 6) {
+    for (const f of ['essentiel', 'date', 'medias']) {
+      const liste = simples.filter(c => (familles[c.type] || 'date') === f);
+      if (liste.length) racine.append(section(t('section_' + f), ...liste.map(c => champ(c, c.cle))));
+    }
+  } else if (simples.length) racine.append(section(t('section_page'), ...simples.map(c => champ(c, c.cle))));
   for (const c of blocs) racine.append(el('section', { class: 'ad-section' }, champ(c, c.cle)));
   if (seo.length) racine.append(section(t('section_seo'), ...seo.map(c => champ(c, c.cle))));
 
@@ -227,6 +234,8 @@ export function creerFormulaire(schema, contenu, { surChangement = () => {}, lie
   function ouvrir(input) {
     if (!input) return;
     for (let d = input.closest('details'); d; d = d.parentElement?.closest('details')) d.open = true;
+    /* l'éditeur affiche d'abord la section qui contient le champ */
+    input.dispatchEvent(new CustomEvent('ad-montrer', { bubbles: true }));
     input.focus();
   }
 

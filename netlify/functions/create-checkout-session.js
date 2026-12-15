@@ -354,7 +354,6 @@ exports.handler = async function(event) {
         const session = await stripe.checkout.sessions.create({
             mode: 'payment',
             ui_mode: 'embedded',
-            automatic_payment_methods: { enabled: true, allow_redirects: 'never' },
             line_items: lineItems,
             ...(remise ? { discounts: remise } : { allow_promotion_codes: !hasPackage }),
             ...(paiementIntent ? { customer_creation: 'always', payment_intent_data: paiementIntent } : {}),

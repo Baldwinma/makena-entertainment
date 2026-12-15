@@ -38,7 +38,7 @@ test('commandes : soirée par nom ou par billet, quantité réelle comptée sur 
   assert.deepEqual([o1.evenement, o1.reelle, o1.code, o1.remise, o1.montant], ['pt_vip', 3, 'ANA10', 3000, 30000]);
   assert.deepEqual([o2.evenement, o2.reelle, o2.soiree], ['pt_welcome', 1, 'Ancien nom'], 'billet émis retrouve la soirée');
   assert.equal(o3.reelle, 4, 'sans billet émis : quantité × soirées du pass');
-  assert.deepEqual(d.codes, [{ code: 'ANA10', ambassadeur: 'Ana Lima' }]);
+  assert.deepEqual(d.codes, [{ code: 'ANA10', ambassadeur: 'Ana Lima', source: 'ambassadeur' }]);
 });
 
 test('voyages : séjour, personnes, montants payés et restants', () => {
@@ -57,5 +57,5 @@ test('codes promo admin : remise lue sur les usages, code listé sans ambassadeu
     codesPromo: [{ code: 'SUMMER10' }],
   });
   assert.deepEqual([d.commandes[0].code, d.commandes[0].remise], ['SUMMER10', 150]);
-  assert.deepEqual(d.codes, [{ code: 'SUMMER10', ambassadeur: '' }]);
+  assert.deepEqual(d.codes.map(c => [c.code, c.ambassadeur, c.source]), [['SUMMER10', '', 'admin']]);
 });

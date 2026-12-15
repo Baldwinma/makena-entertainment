@@ -1,6 +1,7 @@
 const { chargerBilletsSite, oublierCache, CLE_PALIERS, paliersValides, lirePaliers } = require('./lib/site-tickets'); // billets ajoutés dans l'admin du site
 const { requireRole } = require('./lib/admin-auth');
 const { getSupabase } = require('./lib/supabase');
+const dispo = require('./lib/tier-availability');
 const { listTicketDefinitions, getTicketDefinition, getTicketTiers, tiersDuCode, setPaliersSite } = require('./lib/ticket-catalog');
 
 function json(statusCode, body) {
@@ -43,6 +44,27 @@ async function enregistrerReleases(supabase, { ticketId, releases }, auteur) {
     setPaliersSite(lirePaliers(suivante));
     oublierCache();
     return json(200, { ok: true });
+}
+
+/** Ventes par release pour les cartes de l'admin ; si la base ne répond pas, les prix restent servis sans ventes. */
+async function avecVentes(supabase, tickets) {
+    let liste;
+    try { liste = await dispo.listAvailability(supabase); } catch (err) { console.error('billets : ventes non lues', err.message); return tickets; }
+    const parBillet = new Map(liste.map(a => [a.ticketId, a]));
+    return tickets.map(t => {
+        const a = parBillet.get(t.id);
+        if (!a) return t;
+        const parRelease = new Map(a.tiers.map(x => [x.id, x]));
+        return {
+            ...t,
+            fermee: !!a.fermee,
+            enVente: !a.fermee && !a.soldOut,
+            tiers: t.tiers.map(x => {
+                const v = parRelease.get(x.id);
+                return v ? { ...x, vendues: a.fermee ? null : v.sold, active: !!v.active, epuisee: !a.fermee && !!v.soldOut } : x;
+            })
+        };
+    });
 }
 
 exports.handler = async function(event) {
@@ -96,7 +118,7 @@ exports.handler = async function(event) {
             })
         }));
 
-        return json(200, { tickets });
+        return json(200, { tickets: await avecVentes(supabase, tickets) });
     }
 
     if (event.httpMethod === 'POST') {

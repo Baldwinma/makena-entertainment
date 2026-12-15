@@ -1,5 +1,5 @@
-// Ventes : tableau de bord détaillé (filtres période / dates choisies / type / destination / soirée / recherche),
-// arbre destination > soirées et commandes dans des blocs qui défilent, tableaux soirées et codes, voyages fusionnés.
+// Ventes : onglets Dashboard (graphes qui se filtrent entre eux, remplissage, codes, récap pliable) et Commandes
+// (table triable + panneau de détail), filtres partagés, devise unique, personnalisation.
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { serveur, chromium } from './aide.mjs';
@@ -20,12 +20,12 @@ const TABLEAU = {
     { id: 'dc_boat', nom: 'All White Boat', date: '2027-09-04', destination: 'dc', type: 'soiree', devise: 'usd', prix: [{ nom: 'GA', montant: 5000, capacite: null }] },
   ],
   commandes: [
-    { id: 'c1', date: ilYa(0), nom: 'Ana', email: 'ana@x.io', montant: 3000, devise: 'eur', quantite: 2, reelle: 2, evenement: 'pt_welcome', soiree: 'Welcome Party', code: 'ANA10', remise: 300 },
-    { id: 'c2', date: ilYa(40), nom: 'Bo', email: 'bo@x.io', montant: 30000, devise: 'eur', quantite: 1, reelle: 13, evenement: 'pt_vip', soiree: 'VIP Infinite', code: '', remise: 0 },
-    { id: 'c3', date: '2025-03-10T10:00:00Z', nom: 'Cy', email: 'cy@x.io', montant: 5000, devise: 'usd', quantite: 1, reelle: 1, evenement: 'dc_boat', soiree: 'All White Boat', code: 'ANA10', remise: 500 },
+    { id: 'c1', date: ilYa(0), nom: 'Ana', email: 'ana@x.io', montant: 3000, devise: 'eur', quantite: 2, reelle: 2, evenement: 'pt_welcome', soiree: 'Welcome Party', code: 'ANA10', remise: 300, releases: [{ nom: 'Early', n: 2 }], scannes: 1, annules: 0, rembourse: 0, paiement: 'pi_1' },
+    { id: 'c2', date: ilYa(40), nom: 'Bo', email: 'bo@x.io', montant: 30000, devise: 'eur', quantite: 1, reelle: 13, evenement: 'pt_vip', soiree: 'VIP Infinite', code: '', remise: 0, releases: [{ nom: 'VIP', n: 1 }], scannes: 0, annules: 0, rembourse: 0, paiement: 'pi_2' },
+    { id: 'c3', date: '2025-03-10T10:00:00Z', nom: 'Cy', email: 'cy@x.io', montant: 5000, devise: 'usd', quantite: 1, reelle: 1, evenement: 'dc_boat', soiree: 'All White Boat', code: 'ANA10', remise: 500, releases: [{ nom: 'GA', n: 1 }], scannes: 1, annules: 0, rembourse: 0, paiement: 'pi_3' },
   ],
   voyages: [{ id: 'v1', ref: 'AS-1', sejour: 'AS2027', nomSejour: 'Afriskii 2027', nom: 'Dee', email: 'dee@x.io', date: ilYa(1), personnes: 3, total: 90000, paye: 30000, devise: 'usd', statut: 'paye' }],
-  codes: [{ code: 'ANA10', ambassadeur: 'Ana Lima' }],
+  codes: [{ code: 'ANA10', ambassadeur: 'Ana Lima', source: 'ambassadeur' }],
   taux: { usd: 1, eur: 0.8 },
 };
 const RESUME = { totaux: { revenu: 0, commandes: 0, billets: 0, panier: 0, acheteurs: 0, devise: 'usd' }, tendance: { revenu30: 0, revenuPrec: 0 }, parJour: [], parSoiree: [], recentes: [], tableau: TABLEAU };
@@ -38,110 +38,174 @@ const routes = {
   '**/.netlify/functions/admin-send-reminder': r => r.fulfill(json(200, { bookings: [] })),
   '**/.netlify/functions/admin-trip-blast': r => r.fulfill(json(200, { contacts: [] })),
 };
-const ids = (p, sel, attr) => p.$$eval(sel, (l, a) => l.map(x => x.getAttribute(a)), attr);
+const ids = (p, sel, attr) => p.$$eval(sel, (l, a) => l.filter(x => x.getClientRects().length).map(x => x.getAttribute(a)), attr);
+const ouvrir = async (b, largeur) => {
+  const p = await ouvrirAdmin(b, srv, { largeur, routes });
+  await p.emulateMedia({ reducedMotion: 'reduce' });
+  await p.goto(srv.url + '/admin#/ventes');
+  await p.waitForSelector('[data-vt] [data-vd] [data-tuile="encaisse"]');
+  return p;
+};
+const controles = async (p, largeur) => {
+  assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'pas de débordement à ' + largeur);
+  const petits = await p.evaluate(() => [...document.querySelectorAll('[data-vt] *')].filter(x => x.childElementCount === 0 && x.textContent.trim() && x.getClientRects().length && parseFloat(getComputedStyle(x).fontSize) < 12).map(x => x.textContent.trim()));
+  assert.deepEqual(petits, [], 'aucun texte sous 12 px');
+  /* les cases de la carte de chaleur (grille dense) suivent le minimum WCAG 2.5.8 : 24 × 24 px */
+  const cibles = await p.$$eval('[data-vt] button, [data-vt] select, [data-vt] input', l => l.filter(x => x.getClientRects().length)
+    .map(x => { const r = x.getBoundingClientRect(); return x.matches('.ad-vd-case') ? (r.height >= 24 && r.width >= 24 ? 44 : r.height) : r.height; }).filter(h => h < 44));
+  assert.deepEqual(cibles, [], 'cibles 44 px');
+  assert.deepEqual(p.errs, []);
+};
 
-test('tableau de bord : chiffres, arbre, commandes, tableaux, filtres et dates choisies', async () => {
+test('dashboard : chiffres, devise, barres et anneaux qui filtrent, remplissage, chaleur, codes, récap pliable', async () => {
   for (const largeur of [375, 1280]) {
-    const p = await ouvrirAdmin(b, srv, { largeur, routes });
-    await p.goto(srv.url + '/admin#/ventes');
-    await p.waitForSelector('[data-vt] [data-tuile="reelle"]');
-    assert.match(await p.textContent('[data-tuile="reelle"]'), /16/);
-    // une seule devise : 300 € + 30 € + (50 $ + 300 $) × 0,8 = 610 €
-    assert.match(await p.textContent('[data-tuile="encaisse"]'), /^Encaissé610,00\s€$|€610\.00$/);
+    const p = await ouvrir(b, largeur);
+    assert.equal(await p.getAttribute('[data-vt-onglet="dashboard"]', 'aria-selected'), 'true');
+    assert.match(await p.textContent('[data-vt-onglet="commandes"] [data-vt-n]'), /4/);
+    // une seule devise : 30 € + 300 € + (50 $ + 300 $) × 0,8 = 610 €
+    assert.match(await p.textContent('[data-tuile="encaisse"]'), /610,00\s€|€610\.00/);
     await p.selectOption('#vt-devise', 'usd');
     assert.match(await p.textContent('[data-tuile="encaisse"]'), /762,50\s\$|\$762\.50/, 'converti en dollars');
-    assert.doesNotMatch(await p.textContent('[data-tuile="encaisse"]'), /€/);
     assert.equal(await p.evaluate(() => localStorage.getItem('mk-ventes-devise')), 'usd', 'devise gardée');
     await p.selectOption('#vt-devise', 'eur');
-    assert.deepEqual(await ids(p, '[data-vt-noeud]', 'data-vt-noeud'), ['portimao', 'dc', 'voyages'], 'destinations puis Group trips');
-    assert.deepEqual(await ids(p, '[data-vt-commande]', 'data-vt-commande'), ['c1', 'v1', 'c2', 'c3']);
-    assert.deepEqual(await ids(p, '[data-vt-ligne]', 'data-vt-ligne'), ['pt_welcome', 'pt_vip', 'dc_boat']);
-    assert.match(await p.textContent('[data-vt-ligne="pt_welcome"]'), /50/, 'capacité totale');
-    assert.match(await p.textContent('[data-vt-ligne="dc_boat"]'), /Illimitée/);
+    // Barre de destination : filtre tout le tableau, un second clic l'enlève
+    await p.click('[data-vd-dest="dc"]');
+    assert.equal(await p.inputValue('#vt-destination'), 'dc');
+    assert.equal(await p.getAttribute('[data-vd-dest="dc"]', 'aria-pressed'), 'true');
+    assert.match(await p.textContent('[data-tuile="encaisse"]'), /40,00\s€|€40\.00/);
+    await p.click('[data-vd-dest="dc"]');
+    assert.equal(await p.inputValue('#vt-destination'), '');
+    // Vues : une vue à la fois, la vue choisie reste après un filtre
+    assert.deepEqual(await ids(p, '[data-vd-vue]', 'data-vd-vue'), ['apercu', 'remplissage', 'ou', 'codes', 'recap']);
+    assert.equal(await p.locator('[data-vd-remplissage]').count(), 0, 'une vue à la fois');
+    await p.click('[data-vd-vue="ou"]');
+    assert.equal(await p.getAttribute('[data-vd-vue="ou"]', 'aria-pressed'), 'true');
+    assert.equal(await p.locator('[data-vd-kpis]').count(), 0);
+    // Anneaux : un arc pose un filtre, le fil d'Ariane l'enlève
+    await p.locator('[data-vd-anneaux] .ad-vd-arc--n1').first().dispatchEvent('click');
+    assert.notEqual(await p.inputValue('#vt-destination'), '');
+    await p.click('[data-vd-fil="tout"]');
+    assert.equal(await p.inputValue('#vt-destination'), '');
+    assert.equal(await p.getAttribute('[data-vd-vue="ou"]', 'aria-pressed'), 'true', 'vue gardée après un filtre');
+    // Chaleur : un créneau liste ses commandes
+    await p.click('button[data-vd-case] >> nth=0');
+    assert.ok(await p.locator('[data-vd-creneau] [data-vd-creneau-cmd]').count() >= 1);
+    await controles(p, largeur);
+    // Remplissage : un event ouvre son détail à droite, releases comprises
+    await p.click('[data-vd-vue="remplissage"]');
+    await p.click('[data-vd-event="pt_welcome"]');
+    assert.match(await p.textContent('[data-vd-detail]'), /Early/);
+    await p.click('[data-vd-ouvrir="pt_welcome"]');
+    assert.equal(await p.getAttribute('[data-vt-onglet="soiree"]', 'aria-selected'), 'true', 'onglet Une soirée');
+    assert.equal(await p.inputValue('#ve-soiree'), 'pt_welcome');
+    assert.equal(await p.isVisible('#vt-periode'), false, 'filtres du tableau cachés');
+    await p.click('[data-vt-onglet="dashboard"]');
+    assert.equal(await p.isVisible('#ve-soiree'), false, 'détail seulement dans son onglet');
+    assert.equal(await p.getAttribute('[data-vd-vue="remplissage"]', 'aria-pressed'), 'true', 'vue gardée');
+    await controles(p, largeur);
+    // Codes : ambassadeur et commandes liées
+    await p.click('[data-vd-vue="codes"]');
     assert.match(await p.textContent('[data-vt-code="ANA10"]'), /Ana Lima/);
-    for (const sel of ['[data-vt-arbre] .ad-vt-defile', '[data-vt-commandes] .ad-vt-defile']) assert.equal(await p.$eval(sel, x => getComputedStyle(x).overflowY), 'auto', 'bloc qui défile');
-
-    // Période : ce mois → c1 et la réservation v1 seulement (si on est en début de mois, v1 peut tomber le mois d'avant)
-    await p.selectOption('#vt-periode', 'annee');
-    const annee = await ids(p, '[data-vt-commande]', 'data-vt-commande');
-    assert.ok(!annee.includes('c3'), 'commande de 2025 hors de l’année');
-    // Dates choisies : début et fin
+    await p.click('[data-vt-code="ANA10"] button');
+    assert.deepEqual(await ids(p, '[data-vd-liees] [data-vd-liee]', 'data-vd-liee'), ['c1', 'c3']);
+    await controles(p, largeur);
+    // Récap année > groupe > Pass/Events, pliable
+    await p.click('[data-vd-vue="recap"]');
+    assert.deepEqual(await ids(p, '[data-vt-ligne]', 'data-vt-ligne'), ['pt_vip', 'pt_welcome', 'dc_boat']);
+    assert.match(await p.textContent('[data-vt-t-soirees] [data-vt-total]'), /Total/);
+    assert.match(await p.textContent('[data-vt-ligne="dc_boat"]'), /Illimitée/);
+    await p.click('[data-vt-plier="a:2027"]');
+    assert.equal(await p.getAttribute('[data-vt-plier="a:2027"]', 'aria-expanded'), 'false');
+    assert.equal(await p.locator('[data-vt-ligne]:visible').count(), 0, 'année repliée');
+    await p.click('[data-vt-plier="a:2027"]');
+    assert.equal(await p.locator('[data-vt-ligne]:visible').count(), 3);
+    await controles(p, largeur);
+    // Période : dates choisies
     await p.selectOption('#vt-periode', 'perso');
-    assert.ok(await p.isVisible('#vt-du') && await p.isVisible('#vt-au'));
     await p.fill('#vt-du', '2025-03-01'); await p.fill('#vt-au', '2025-03-31');
     await p.dispatchEvent('#vt-au', 'change');
-    assert.deepEqual(await ids(p, '[data-vt-commande]', 'data-vt-commande'), ['c3']);
+    assert.match(await p.textContent('[data-vt-onglet="commandes"] [data-vt-n]'), /1/);
     await p.click('[data-vt-effacer]');
-    assert.equal(await p.locator('[data-vt-commande]').count(), 4);
-    // Type, destination, soirée, recherche
-    await p.selectOption('#vt-type', 'pass');
-    assert.deepEqual(await ids(p, '[data-vt-commande]', 'data-vt-commande'), ['c2']);
-    await p.selectOption('#vt-type', '');
-    await p.selectOption('#vt-destination', 'portimao');
-    assert.deepEqual(await p.$$eval('#vt-soiree option', l => l.map(o => o.value)), ['', 'pt_welcome', 'pt_vip'], 'soirées de la destination');
-    await p.selectOption('#vt-soiree', 'pt_welcome');
-    assert.deepEqual(await ids(p, '[data-vt-commande]', 'data-vt-commande'), ['c1']);
-    await p.click('[data-vt-effacer]');
-    await p.fill('#vt-q', 'ana10');
-    assert.deepEqual(await ids(p, '[data-vt-commande]', 'data-vt-commande'), ['c1', 'c3']);
-    await p.click('[data-vt-effacer]');
+    await p.click('[data-vd-vue="apercu"]');
+    await controles(p, largeur);
+    await p.context().close();
+  }
+});
 
-    // Une soirée de l'arbre ouvre son détail ; les réservations de voyages sont dans le même écran
-    assert.equal(await p.isVisible('[data-vt-soiree="dc_boat"]'), false, 'les autres destinations sont repliées');
-    await p.click('[data-vt-noeud="dc"] > summary');
-    assert.ok(await p.isVisible('[data-vt-soiree="dc_boat"]'), 'déplier une destination');
-    await p.click('[data-vt-soiree="pt_vip"]');
-    assert.equal(await p.inputValue('#ve-soiree'), 'pt_vip');
-    await p.waitForSelector('[data-ve-voyages] [data-resa]');
-
-    assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'pas de débordement à ' + largeur);
-    const petits = await p.evaluate(() => [...document.querySelectorAll('[data-vt] *')].filter(x => x.childElementCount === 0 && x.textContent.trim() && x.getClientRects().length && parseFloat(getComputedStyle(x).fontSize) < 12).map(x => x.textContent.trim()));
-    assert.deepEqual(petits, [], 'aucun texte sous 12 px');
-    const cibles = await p.$$eval('[data-vt] button, [data-vt] select, [data-vt] input, [data-vt] summary', l => l.filter(x => x.getClientRects().length).map(x => x.getBoundingClientRect().height).filter(h => h < 44));
-    assert.deepEqual(cibles, [], 'cibles 44 px');
+test('commandes : une ligne par commande, tri, filtres, panneau de détail, rembourser ouvre la soirée', async () => {
+  for (const largeur of [375, 1280]) {
+    const p = await ouvrir(b, largeur);
+    await p.click('[data-vt-onglet="commandes"]');
+    await p.waitForSelector('[data-vc] [data-vc-ligne]');
+    assert.equal(await p.isVisible('#ve-soiree'), false, 'détail de soirée caché sur Commandes');
+    assert.deepEqual(await ids(p, '[data-vc-ligne]', 'data-vc-ligne'), ['c1', 'v1', 'c2', 'c3'], 'plus récentes d’abord');
+    await p.click('[data-vc-tri="montant"]');
+    assert.equal((await ids(p, '[data-vc-ligne]', 'data-vc-ligne'))[0], 'c2', 'plus gros montant');
+    await p.selectOption('#vc-code', 'ANA10');
+    assert.deepEqual((await ids(p, '[data-vc-ligne]', 'data-vc-ligne')).sort(), ['c1', 'c3']);
+    assert.match(await p.textContent('[data-vc-compte]'), /2/);
+    await p.selectOption('#vc-code', '');
+    await p.selectOption('#vc-scan', 'aucun');
+    assert.deepEqual(await ids(p, '[data-vc-ligne]', 'data-vc-ligne'), ['c2']);
+    await p.selectOption('#vc-scan', '');
+    await p.click('[data-vc-ouvrir="c1"]');
+    assert.equal(await p.getAttribute('[data-vc-ligne="c1"]', 'aria-selected'), 'true');
+    const detail = await p.textContent('[data-vc-detail]');
+    assert.match(detail, /ana@x\.io/); assert.match(detail, /Early/); assert.match(detail, /ANA10/);
+    await controles(p, largeur);
+    await p.click('[data-vc-rembourser="c1"]');
+    assert.equal(await p.getAttribute('[data-vt-onglet="soiree"]', 'aria-selected'), 'true');
+    assert.equal(await p.inputValue('#ve-soiree'), 'pt_welcome');
     assert.deepEqual(p.errs, []);
     await p.context().close();
   }
 });
 
-test('#/voyages ouvre Ventes, descendu aux réservations ; plus d’onglet Voyages', async () => {
+test('#/voyages ouvre Ventes sur l’onglet Voyages ; plus de lien Voyages dans le menu', async () => {
   const p = await ouvrirAdmin(b, srv, { routes });
   await p.goto(srv.url + '/admin#/voyages');
   await p.waitForSelector('[data-ve-voyages] [data-resa]');
   assert.equal(await p.locator('.ad-nav a[href="#/voyages"]').count(), 0);
   assert.ok(await p.$('[data-vt]'));
+  assert.equal(await p.getAttribute('[data-vt-onglet="voyages"]', 'aria-selected'), 'true', 'onglet Voyages ouvert');
+  assert.equal(await p.locator('[data-vd]:visible').count(), 0);
   await p.context().close();
 });
 
-test('personnaliser : renommer une colonne, un bloc et une tuile, masquer une tuile et une colonne ; gardé au rechargement', async () => {
+test('personnaliser : renommer une colonne, un bloc et une tuile, masquer une tuile ; gardé au rechargement', async () => {
   for (const largeur of [375, 1280]) {
-    const p = await ouvrirAdmin(b, srv, { largeur, routes });
-    await p.goto(srv.url + '/admin#/ventes');
-    await p.waitForSelector('[data-vt] [data-tuile="panier"]');
+    const p = await ouvrir(b, largeur);
     await p.click('[data-vt-perso-bt]');
     assert.equal(await p.getAttribute('[data-vt-perso-bt]', 'aria-expanded'), 'true');
     await p.fill('[data-vt-nom="col.soirees.billets"]', 'Tickets');
-    await p.fill('[data-vt-nom="bloc.arbre"]', 'Où ça vend');
-    await p.fill('[data-vt-nom="tuile.reelle"]', 'Entrées');
+    await p.fill('[data-vt-nom="bloc.remplissage"]', 'Jauges');
+    await p.fill('[data-vt-nom="tuile.billets"]', 'Entrées');
     await p.uncheck('[data-vt-voir="tuile.panier"]');
-    await p.uncheck('[data-vt-voir="col.codes.remise"]');
+    await p.uncheck('[data-vt-voir="bloc.chaleur"]');
+    await p.click('[data-vd-vue="recap"]');
     assert.match(await p.textContent('[data-vt-t-soirees] thead'), /Tickets/);
-    assert.match(await p.textContent('[data-vt-arbre] h3'), /Où ça vend/);
-    assert.match(await p.textContent('[data-tuile="reelle"]'), /Entrées/);
+    await p.click('[data-vd-vue="remplissage"]');
+    assert.match(await p.textContent('[data-vd-remplissage] h3'), /Jauges/);
+    await p.click('[data-vd-vue="apercu"]');
+    assert.match(await p.textContent('[data-tuile="billets"]'), /Entrées/);
     assert.equal(await p.locator('[data-tuile="panier"]').count(), 0);
-    assert.doesNotMatch(await p.textContent('[data-vt-t-codes] thead'), /Remise/);
-    assert.equal(await p.locator('[data-vt-t-codes] tbody tr:first-child > *').count(), 6, 'une cellule de moins');
+    await p.click('[data-vd-vue="ou"]');
+    assert.equal(await p.locator('[data-vd-chaleur]').count(), 0);
     await p.reload();
-    await p.waitForSelector('[data-vt] [data-tuile="reelle"]');
+    await p.waitForSelector('[data-vt] [data-tuile="billets"]');
+    await p.click('[data-vd-vue="recap"]');
     assert.match(await p.textContent('[data-vt-t-soirees] thead'), /Tickets/, 'gardé au rechargement');
+    await p.click('[data-vd-vue="apercu"]');
     assert.equal(await p.locator('[data-tuile="panier"]').count(), 0);
-    // Rétablir : un nom vidé reprend le nom d'origine ; « Tout rétablir » remet tout
     await p.click('[data-vt-perso-bt]');
+    await p.click('[data-vd-vue="recap"]');
     await p.fill('[data-vt-nom="col.soirees.billets"]', '');
     assert.match(await p.textContent('[data-vt-t-soirees] thead'), /Billets/);
     await p.click('[data-vt-perso-reset]');
+    await p.click('[data-vd-vue="apercu"]');
     assert.equal(await p.locator('[data-tuile="panier"]').count(), 1);
-    assert.match(await p.textContent('[data-vt-arbre] h3'), /Par destination/);
+    await p.click('[data-vd-vue="ou"]');
+    assert.equal(await p.locator('[data-vd-chaleur]').count(), 1);
     assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
     const cibles = await p.$$eval('[data-vt-perso] input, [data-vt-perso] button', l => l.filter(x => x.getClientRects().length).map(x => x.closest('label')?.getBoundingClientRect().height || x.getBoundingClientRect().height).filter(h => h < 44));
     assert.deepEqual(cibles, [], 'cibles 44 px');

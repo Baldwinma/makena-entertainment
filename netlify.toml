@@ -5,6 +5,10 @@
 [build.environment]
   SECRETS_SCAN_OMIT_KEYS = "SITE_URL,TICKET_FROM_EMAIL"
 
+# Paiement en plusieurs fois : rappels et prélèvements des échéances, chaque jour à 9 h 17 UTC.
+[functions."paiement-echeances"]
+  schedule = "17 9 * * *"
+
 [dev]
   publish = "."
   functions = "netlify/functions"

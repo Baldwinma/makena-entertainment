@@ -24,3 +24,10 @@ for (const [chemin, sel] of CAS) test(`${chemin} ${sel} : même format à 375 et
   assert.ok(Math.abs(m - d) / Math.min(m, d) <= 0.06, `375 : ${m.toFixed(2)} · 1280 : ${d.toFixed(2)}`);
 });
 
+
+test('programme : photo des cartes en 3:1 (choix du propriétaire)', async () => {
+  for (const w of [375, 1280]) {
+    const r = await format(w, '/afronation', '.fs-ev .fs-th');
+    assert.ok(Math.abs(r - 3) < 0.1, `${w} px : ${r.toFixed(2)}`);
+  }
+});

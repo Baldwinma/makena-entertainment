@@ -62,6 +62,7 @@ test('éditer puis publier : le titre modifié est envoyé, la page est annoncé
   await p.waitForSelector('[data-ad-ligne]');
   await p.fill('#ad-cherche', 'privacy');
   await p.click('[data-ad-ligne="privacy"] a');
+  await p.click('[data-pg-fiche="privacy"] [data-pg-editer]');
   await p.waitForSelector('[data-chemin="titre"]');
   assert.equal(await p.inputValue('[data-chemin="titre"]'), 'Privacy Policy');
   await p.fill('[data-chemin="titre"]', 'Privacy Policy 2027');
@@ -154,16 +155,17 @@ test('modification non enregistrée : quitter vers la liste demande confirmation
   await p.goto(srv.url + '/admin#/page/terms');
   await p.waitForSelector('[data-chemin="titre"]');
   await p.fill('[data-chemin="titre"]', 'Changé');
-  let vu = '';
-  p.once('dialog', d => { vu = d.message(); d.dismiss(); });
+  const confirme = p.waitForEvent('dialog').then(async d => { const m = d.message(); await d.dismiss(); return m; });
   await p.click('[data-ad-retour]');
+  await p.click('[data-ad-tiroir-pages] [data-ad-liste-complete]');
+  const vu = await confirme;
   assert.match(vu, /pas enregistr/);
-  assert.match(p.url(), /#\/page\/terms$/);
+  assert.equal(await p.evaluate(() => location.hash), '#/page/terms');
 });
 
 for (const largeur of [375, 1280]) test(`aucun débordement à ${largeur}px (liste et éditeur)`, async () => {
   const p = await ouvrir({ largeur });
-  await p.waitForSelector('[data-ad-ligne="accueil"]');
+  await p.waitForSelector(largeur < 768 ? '[data-ad-dossier="site"]' : '[data-ad-ligne="accueil"]');
   const deborde = () => p.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth);
   assert.equal(await deborde(), false, 'liste');
   await p.goto(srv.url + '/admin#/page/portimao');

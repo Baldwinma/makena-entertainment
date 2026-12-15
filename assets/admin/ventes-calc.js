@@ -55,6 +55,35 @@ function enDevise(donnees, vers) {
   };
 }
 
+const ORDRE_TYPES = ['pass', 'soiree'];
+const vide = () => ({ commandes: 0, billets: 0, reelle: 0, encaisse: {} });
+function cumuler(t, l) {
+  t.commandes += l.commandes; t.billets += l.billets; t.reelle += l.reelle;
+  Object.entries(l.encaisse || {}).forEach(([d, m]) => ajouter(t.encaisse, d, m));
+  return t;
+}
+
+/** Lignes du tableau des soirées (déjà triées par destination puis date) : année (récente d'abord) > groupe > Pass puis Soirées, avec totaux. */
+function grouperSoirees(lignes) {
+  const annees = new Map();
+  for (const l of lignes) {
+    if (!annees.has(l.annee)) annees.set(l.annee, { annee: l.annee, total: vide(), groupes: new Map() });
+    const a = annees.get(l.annee);
+    if (!a.groupes.has(l.destinationId)) a.groupes.set(l.destinationId, { id: l.destinationId, nom: l.destination, total: vide(), types: new Map() });
+    const g = a.groupes.get(l.destinationId);
+    if (!g.types.has(l.type)) g.types.set(l.type, { type: l.type, total: vide(), lignes: [] });
+    const t = g.types.get(l.type);
+    t.lignes.push(l);
+    [a.total, g.total, t.total].forEach(x => cumuler(x, l));
+  }
+  const rangType = (t) => { const i = ORDRE_TYPES.indexOf(t); return i < 0 ? ORDRE_TYPES.length : i; };
+  const soireesGroupes = [...annees.values()]
+    .sort((a, b) => (b.annee || '0').localeCompare(a.annee || '0'))
+    .map(a => ({ ...a, groupes: [...a.groupes.values()].map(g => ({ ...g, types: [...g.types.values()].sort((x, y) => rangType(x.type) - rangType(y.type)) })) }));
+  const soireesTotal = lignes.reduce(cumuler, vide());
+  return { soireesGroupes, soireesTotal };
+}
+
 export function tableau(donnees, filtres = {}) {
   const f = filtres || {};
   /* sans taux connus, on ne mélange pas les devises : on garde l'affichage par devise */
@@ -149,6 +178,7 @@ export function tableau(donnees, filtres = {}) {
       const ventes = commandes.filter(c => c.evenement === e.id);
       return {
         id: e.id, nom: e.nom, date: e.date || '', type: e.type || 'soiree', i,
+        annee: String(e.annee || (/\b(20\d\d)\b/.exec(String(e.date || '')) || [])[1] || ''),
         destinationId: e.destination || 'autres', destination: nomDest.get(e.destination) || 'Autres', devise: e.devise || 'eur',
         prixMin: montants.length ? Math.min(...montants) : null,
         prixMax: montants.length ? Math.max(...montants) : null,
@@ -210,5 +240,6 @@ export function tableau(donnees, filtres = {}) {
     }
   }
 
-  return { totaux, devise, parJour, pas, arbre, soirees, codes, commandes: liste };
+  const { soireesGroupes, soireesTotal } = grouperSoirees(soirees);
+  return { totaux, devise, parJour, pas, arbre, soirees, soireesGroupes, soireesTotal, codes, commandes: liste };
 }

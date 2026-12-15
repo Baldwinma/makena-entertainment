@@ -26,7 +26,7 @@ const sansAccents = s => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, ''
 const plur = (n, un, plusieurs) => t(n === 1 ? un : plusieurs, { n });
 const lireMemo = () => { try { return new Set(JSON.parse(localStorage.getItem(MEMO) || '[]')); } catch { return new Set(); } };
 const ecrireMemo = s => { try { localStorage.setItem(MEMO, JSON.stringify([...s])); } catch { /* stockage plein ou bloqué */ } };
-const dateCourte = iso => new Date(iso + 'T12:00:00Z').toLocaleDateString(langue === 'en' ? 'en-GB' : 'fr-FR', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
+export const dateCourte = iso => new Date(iso + 'T12:00:00Z').toLocaleDateString(langue === 'en' ? 'en-GB' : 'fr-FR', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
 
 /** Texte avec la recherche surlignée (<mark>), sans innerHTML. */
 function surligner(texte, q) {
@@ -37,10 +37,10 @@ function surligner(texte, q) {
   return [s.slice(0, i), el('mark', { texte: s.slice(i, i + q.length) }), s.slice(i + q.length)];
 }
 
-const statutDe = p => (p.statut === 'archive' ? 'archive' : p.statut === 'brouillon' || p.brouillon ? 'attente' : 'publie');
+export const statutDe = p => (p.statut === 'archive' ? 'archive' : p.statut === 'brouillon' || p.brouillon ? 'attente' : 'publie');
 
 /** Range les pages : { site, destinations, voyages, autres } ; chaque nœud { page, enfants }. */
-function ranger(pages) {
+export function ranger(pages) {
   const parId = new Map(pages.map(p => [p.id, { page: p, enfants: [] }]));
   const parDate = (a, b) => String(a.page.date || '9999').localeCompare(String(b.page.date || '9999')) || a.page.titre.localeCompare(b.page.titre);
   const g = { site: [], destinations: [], voyages: [], autres: [] };
@@ -73,7 +73,7 @@ function ranger(pages) {
   return g;
 }
 
-function compteEnfants(n) {
+export function compteEnfants(n) {
   const c = m => n.enfants.filter(x => x.page.modele === m).length;
   const parts = [];
   if (c('evenement')) parts.push(plur(c('evenement'), 'ar_soiree_1', 'ar_soirees'));
@@ -87,10 +87,13 @@ function compteEnfants(n) {
  * pages : liste de admin-site (id, modele, chemin, titre, statut, brouillon, maj, par, parent, date) ;
  * etat : { q, statut } gardé entre deux visites ; surCreer({ modele, depuis }) ouvre la création.
  */
-export function arbrePages({ pages, heure, etat, surCreer }) {
+export function arbrePages({ pages, heure, etat, surCreer, courante = null, surChoisir = null }) {
   const ouverts = lireMemo();
   const auj = new Date().toISOString().slice(0, 10);
   const groupes = ranger(pages);
+  /* page courante (tiroir de l'éditeur) : ses dossiers parents ouverts, sans toucher à ce qui est retenu */
+  const parents = (liste, id) => { for (const n of liste) { if (n.page.id === id) return []; const r = parents(n.enfants, id); if (r) return [n.page.id, ...r]; } return null; };
+  for (const id of (courante && parents(Object.values(groupes).flat(), courante)) || []) ouverts.add(id);
   const reelles = pages.filter(p => p.id !== 'commun');
   const comptes = { tout: reelles.length, attente: 0, publie: 0, archive: 0 };
   for (const p of reelles) comptes[statutDe(p)]++;
@@ -112,7 +115,7 @@ export function arbrePages({ pages, heure, etat, surCreer }) {
     const passee = p.date && p.date < auj;
     const lien = p.virtuel
       ? el('span', { class: 'ad-arbre-lien ad-arbre-lien--groupe' }, el('span', { class: 'ad-arbre-titre', texte: p.titre }))
-      : el('a', { class: 'ad-arbre-lien', href: '#/page/' + encodeURIComponent(p.id) },
+      : el('a', { class: 'ad-arbre-lien', href: '#/page/' + encodeURIComponent(p.id), 'aria-current': p.id === courante ? 'page' : null },
         el('span', { class: 'ad-arbre-type ad-arbre-type--' + p.modele, 'aria-hidden': 'true' }),
         el('span', { class: 'ad-arbre-textes' },
           el('span', { class: 'ad-arbre-titre' }, ...surligner(p.titre, q)),
@@ -177,6 +180,16 @@ export function arbrePages({ pages, heure, etat, surCreer }) {
     if (!etat.q && (etat.statut || 'tout') === 'tout') { if (v) ouverts.add(id); else ouverts.delete(id); ecrireMemo(ouverts); }
   };
   cadre.addEventListener('click', ev => { const b = ev.target.closest('[data-ad-basculer]'); if (b) basculer(b.dataset.adBasculer); });
+  /* écran à fiche : un clic simple choisit la page (Ctrl/Cmd-clic garde l'ouverture de l'éditeur) */
+  if (surChoisir) cadre.addEventListener('click', ev => {
+    const a = ev.target.closest('a.ad-arbre-lien');
+    if (!a || ev.ctrlKey || ev.metaKey || ev.shiftKey || ev.button) return;
+    ev.preventDefault();
+    courante = a.closest('[data-ad-ligne]').dataset.adLigne;
+    cadre.querySelectorAll('a.ad-arbre-lien[aria-current]').forEach(x => x.removeAttribute('aria-current'));
+    a.setAttribute('aria-current', 'page');
+    surChoisir(courante);
+  });
 
   /* clavier : les lignes visibles forment une liste ; droite/gauche ouvrent ou ferment la branche */
   const visibles = () => [...cadre.querySelectorAll('[data-ad-ligne] > a.ad-arbre-lien')].filter(a => a.offsetParent);

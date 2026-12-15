@@ -78,6 +78,32 @@ const DEFAUTS_EMAILS = {
         code_titre: 'Your code',
         fin: 'Questions? Reply to this email or contact {contact}.'
     },
+    fp_confirmation: {
+        sujet: 'Your payment plan — {event}',
+        titre: 'Your payment plan is set',
+        intro: 'Hey {name}, your first payment of **{amount}** is done and your tickets are on their way in a separate email.\nThe next payments will be taken from the same card on the dates below.'
+    },
+    fp_rappel: {
+        sujet: 'Reminder: {amount} for {event} on {date}',
+        titre: 'Your next payment is coming up',
+        intro: 'Hey {name}, payment {n} of {count} (**{amount}**) will be taken from your card on **{date}**.'
+    },
+    fp_recu: {
+        sujet: 'Payment received — {event} ({n} of {count})',
+        titre: 'Payment received',
+        intro: 'Hey {name}, we received **{amount}** for {event}. Thank you!'
+    },
+    fp_echec: {
+        sujet: 'Your payment for {event} was declined',
+        titre: 'Your payment didn\'t go through',
+        intro: 'Hey {name}, your card was declined for **{amount}** ({event}). We\'ll try again on **{retry}**. To use another card, tap the button below.',
+        bouton: 'Update my card'
+    },
+    fp_annulation: {
+        sujet: 'Your {event} tickets are cancelled',
+        titre: 'Your tickets are cancelled',
+        intro: 'Hey {name}, your card was declined several times, so your payment plan and your tickets for {event} are cancelled. Questions? Contact {contact}.'
+    },
     candidature: { destinataire: 'admin@makenaevents.com' },
     messages: { destinataire: 'admin@makenaevents.com' },
     pied: '© {year} Makena Entertainment · makenaevents.com'

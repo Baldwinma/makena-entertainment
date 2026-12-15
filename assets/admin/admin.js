@@ -16,6 +16,12 @@ import { afficherReglages } from './reglages.js';
 import { afficherCodesPromo } from './codes-promo.js';
 import { apercuPages } from './pages-apercu.js';
 import { arbrePages } from './pages-arbre.js';
+import { dossiersPages } from './pages-dossiers.js';
+/** Téléphone : dossiers en cascade, éditeur plein écran (même seuil que les onglets du bas). */
+const TEL = '(max-width: 767.98px)';
+const surTel = () => matchMedia(TEL).matches;
+import { ecranPages } from './pages-fiche.js';
+import { demarrerInstallation, blocInstaller } from './installer.js';
 
 const JETON = 'makena_admin_token';
 const API = '/.netlify/functions/admin-site';
@@ -44,7 +50,7 @@ function sessionExpiree() {
 window.addEventListener('ad:session-expiree', () => sessionExpiree());
 /** Quitter l'écran courant sans enregistrer : demande confirmation s'il reste des modifications. */
 const peutQuitter = () => !sale || window.confirm(t('quitter'));
-let filtre = { q: '', statut: 'tout' };
+let filtre = { q: '', statut: 'tout', choisie: null };
 
 const jeton = () => { try { return localStorage.getItem(JETON); } catch { return null; } };
 /** Identité lue dans le jeton (le serveur vérifie chaque droit ; ceci ne sert qu'à montrer les bons écrans). */
@@ -130,12 +136,14 @@ function boutonsLangue() {
 /* ───────── Coque : tiroir à gauche (ordinateur, se replie en rail) ; onglets en bas + « Plus » (mobile) ───────── */
 const ECRANS = ['pages', 'billets', 'ventes', 'scan', 'images', 'ambassadeurs', 'codes', 'reglages', 'comptes'];
 const LIEN = { pages: '#/', images: '#/images', billets: '#/billets', ventes: '#/ventes', scan: '#/scan', ambassadeurs: '#/ambassadeurs', codes: '#/codes', reglages: '#/reglages', comptes: '#/comptes' };
+/** Nom court des onglets du bas (téléphone) quand le nom complet ne tient pas sur une ligne. */
+const COURT = { billets: 'bi_nav_court' };
 const NOM = { pages: 'pages', images: 'images', billets: 'bi_nav', ventes: 'ventes', scan: 'scan', ambassadeurs: 'ambassadeurs', codes: 'codes_nav', reglages: 'reglages', comptes: 'comptes' };
 const RAIL = 'mk-admin-rail';
 const enRail = () => { try { return localStorage.getItem(RAIL) === '1'; } catch { return false; } };
 function deconnecter() { if (!peutQuitter()) return; try { localStorage.removeItem(JETON); } catch { /* rien */ } sale = false; fermerFeuille(); afficherConnexion(); }
 function lienEcran(k, i) {
-  return el('a', { href: LIEN[k], 'data-ad-ecran': k, class: i >= 4 ? 'ad-nav-sup' : null, title: t(NOM[k]), 'aria-current': ecranCourant() === k ? 'page' : null }, icone(k), el('span', { class: 'ad-nav-t', texte: t(NOM[k]) }));
+  return el('a', { href: LIEN[k], 'data-ad-ecran': k, class: i >= 4 ? 'ad-nav-sup' : null, title: t(NOM[k]), 'aria-current': ecranCourant() === k ? 'page' : null }, icone(k), el('span', { class: 'ad-nav-t' }, ...(COURT[k] ? [el('span', { class: 'ad-nav-long', texte: t(NOM[k]) }), el('span', { class: 'ad-nav-court', texte: t(COURT[k]) })] : [t(NOM[k])])));
 }
 function coque() {
   document.documentElement.lang = langue;
@@ -152,14 +160,14 @@ function coque() {
     try { localStorage.setItem(RAIL, r ? '1' : '0'); } catch { /* rien */ }
   } }, icone('replier'));
   remplir(tete,
-    el('div', { class: 'ad-marque' }, el('a', { class: 'ad-logo', href: ACCUEIL[moi().role] || '#/', 'aria-label': 'Makena ' + t('admin') }, el('span', { class: 'ad-logo-m', 'aria-hidden': 'true', texte: 'M' }), el('span', { class: 'ad-logo-t' }, el('span', { texte: 'Makena' }), el('span', { class: 'ad-logo-s', texte: t('admin') }))), replier),
+    el('div', { class: 'ad-marque' }, el('a', { class: 'ad-logo', href: ACCUEIL[moi().role] || '#/', 'aria-label': 'Makena ' + t('admin') }, el('img', { class: 'ad-logo-m', src: '/assets/socle/logo-120.webp', srcset: '/assets/socle/logo-120.webp 120w, /assets/socle/logo.webp 240w', sizes: '40px', width: 40, height: 36, alt: '' }), el('span', { class: 'ad-logo-t' }, el('span', { texte: 'Makena' }), el('span', { class: 'ad-logo-s', texte: t('admin') }))), replier),
     el('nav', { class: 'ad-nav', 'aria-label': t('admin') }, ...ecrans.map(lienEcran),
       el('button', { type: 'button', class: 'ad-nav-plus' + (courantSup ? ' ad-on' : ''), 'data-ad-plus': true, 'aria-haspopup': 'dialog', onclick: ouvrirFeuille }, icone('plus'), el('span', { class: 'ad-nav-t', texte: t('nav_plus') }))),
     el('div', { class: 'ad-tete-pied' }, boutonsLangue(),
       el('button', { type: 'button', class: 'ad-bt ad-bt--discret ad-sortir', 'data-ad-sortir': true, title: t('deconnexion'), onclick: deconnecter }, icone('sortir'), el('span', { class: 'ad-nav-t', texte: t('deconnexion') }))),
   );
 }
-/* Feuille « Plus » (mobile) : écrans restants, langue, déconnexion */
+/* Feuille « Plus » (mobile) : écrans restants, installation de l'appli, langue, déconnexion */
 let retourFeuille = null;
 function ouvrirFeuille() {
   const f = $('#ad-feuille');
@@ -168,6 +176,7 @@ function ouvrirFeuille() {
   remplir(f, el('div', { class: 'ad-feuille-corps' },
     el('div', { class: 'ad-feuille-tete' }, el('h2', { id: 'ad-feuille-t', texte: t('nav_plus') }), el('button', { type: 'button', class: 'ad-bt ad-bt--discret ad-bt--icone', 'aria-label': t('nav_fermer'), onclick: fermerFeuille }, icone('fermer'))),
     ecrans.length ? el('nav', { class: 'ad-feuille-nav', 'aria-label': t('admin') }, ...ecrans.map(k => el('a', { href: LIEN[k], 'aria-current': ecranCourant() === k ? 'page' : null, onclick: fermerFeuille }, icone(k), el('span', { texte: t(NOM[k]) })))) : null,
+    blocInstaller(el, t),
     el('div', { class: 'ad-feuille-pied' }, boutonsLangue(), el('button', { type: 'button', class: 'ad-bt', texte: t('deconnexion'), onclick: deconnecter }))));
   f.hidden = false;
   requestAnimationFrame(() => f.classList.add('ad-ouvert'));
@@ -219,13 +228,14 @@ function afficherConnexion() {
 /* ───────── Liste des pages (index) ───────── */
 async function afficherListe() {
   coque();
-  main.className = 'ad-main';
+  main.className = 'ad-main ad-main--pages';
   main.setAttribute('aria-busy', 'true');
   remplir(main, el('h1', { texte: t('pages') }), el('p', { class: 'ad-sous', texte: t('chargement') }));
   let d;
   try { d = await api('?action=liste'); } catch (e) { main.removeAttribute('aria-busy'); return signaler(e, afficherListe); } finally { main.removeAttribute('aria-busy'); }
   annoncer('');
   const pages = d.pages.map(p => ({ ...p, titre: p.id === 'commun' ? t('commun_titre') : p.titre }));
+  const tel = surTel();
   const creer = async (choix = {}) => {
     const id = await ouvrirCreation({ pages, versionIndex: d.versionIndex, api, ...choix });
     if (id) location.hash = '#/page/' + encodeURIComponent(id);
@@ -233,14 +243,14 @@ async function afficherListe() {
   remplir(main, 
     el('div', { class: 'ad-titre ad-titre--actions' }, el('h1', { texte: t('pages') }),
       el('button', { type: 'button', class: 'ad-bt ad-bt--principal', 'data-ad-creer': true, texte: t('cr_bouton'), onclick: () => creer() })),
-    el('p', { class: 'ad-sous', texte: t('liste_texte') }),
+    tel ? null : el('p', { class: 'ad-sous', texte: t('liste_texte') }),
     apercuPages(pages, heure),
-    arbrePages({ pages, heure, etat: filtre, surCreer: creer }),
+    ecranPages({ pages, api, jeton, etat: filtre, arbre: o => (tel ? dossiersPages : arbrePages)({ pages, heure, etat: filtre, surCreer: creer, ...o }) }),
   );
 }
 
 /* ───────── Éditeur d'une page (formulaire) ───────── */
-async function afficherPage(id, { restaurer = null } = {}) {
+async function afficherPage(id, { restaurer = null, section = 1 } = {}) {
   coque();
   main.className = 'ad-main ad-main--form';
   main.setAttribute('aria-busy', 'true');
@@ -257,7 +267,7 @@ async function afficherPage(id, { restaurer = null } = {}) {
   if (!restaurer) { try { reprise = JSON.parse(localStorage.getItem(REPRISE + id) || 'null'); } catch { /* copie illisible */ } }
   let changements = 0; /* saisie faite pendant un envoi : reste « non enregistrée » */
   let direct = null;
-  const f = creerFormulaire(d.schema, restaurer || d.contenu, { surChangement: () => { sale = true; changements++; direct?.maj(); }, liens: d.liens || [], references: d.references || {} });
+  const f = creerFormulaire(d.schema, restaurer || d.contenu, { surChangement: () => { sale = true; changements++; direct?.maj(); }, liens: d.liens || [], references: d.references || {}, decouper: true });
   if (restaurer) sale = true;
   formCourant = { id, valeurs: () => f.valeurs() };
   const boutons = {};
@@ -283,7 +293,8 @@ async function afficherPage(id, { restaurer = null } = {}) {
     } finally { occupe(false); }
   }
 
-  const bt = (cle, classe, faire) => (boutons[cle] = el('button', { type: 'button', class: 'ad-bt ' + classe, 'data-ad-action': cle, texte: t(cle === 'brouillon' ? 'enregistrer' : cle), onclick: faire }));
+  const bt = (cle, classe, faire) => (boutons[cle] = el('button', { type: 'button', class: 'ad-bt ' + classe, 'data-ad-action': cle, onclick: faire },
+    ...(cle === 'brouillon' ? [el('span', { class: 'ad-bt-long', texte: t('enregistrer') }), el('span', { class: 'ad-bt-court', texte: t('enregistrer_court') })] : [t(cle)])));
   bt('brouillon', '', async () => { if (await envoyer('brouillon')) annoncer(t('ok_brouillon'), { ton: 'ok' }); });
   /* commun (en-tête, menu, pied) : aperçu sur l'accueil */
   const cheminApercu = d.page.id === 'commun' ? '/' : d.page.chemin;
@@ -312,12 +323,23 @@ async function afficherPage(id, { restaurer = null } = {}) {
       try { const r = await api('', { action: 'archiver', id, versionIndex }); versionIndex = r.version; sale = false; location.hash = '#/'; annoncer(t('ok_archive'), { ton: 'ok' }); } catch (e) { signaler(e, () => afficherPage(id)); }
     } }));
 
+  f.element.append(el('section', { class: 'ad-section ad-section--plus' }, el('h2', { texte: t('section_plus') }), plus));
+  /* téléphone : retour au dossier d'où l'on vient ; ailleurs : l'arborescence s'ouvre sur place */
+  const retour = surTel()
+    ? el('button', { type: 'button', class: 'ad-retour', 'data-ad-retour': true, texte: '‹ ' + t('pages'), onclick: () => { location.hash = '#/'; } })
+    : el('button', { type: 'button', class: 'ad-retour', 'data-ad-retour': true, 'aria-haspopup': 'dialog', texte: '‹ ' + t('retour'), onclick: () => ouvrirTiroirPages(id, retour) });
+  /* lien vers la page publiée : un bouton bien visible, pas un petit lien */
+  const live = d.page.chemin && d.page.id !== 'commun' ? el('a', { href: d.page.chemin, target: '_blank', rel: 'noopener', class: 'ad-live', 'data-ad-live': true, title: t('voir_en_ligne_aide'), 'aria-label': t('voir_en_ligne') + ' (' + d.page.chemin + ')' },
+    el('span', { class: 'ad-live-t' }, el('span', { texte: t('voir_en_ligne') }), el('span', { 'aria-hidden': 'true', texte: ' ↗' })),
+    el('span', { class: 'ad-live-c ad-mono', texte: d.page.chemin })) : null;
   remplir(main, 
-    el('a', { href: '#/', class: 'ad-retour', 'data-ad-retour': true, texte: '‹ ' + t('retour') }),
-    el('div', { class: 'ad-titre' }, el('h1', { texte: nom })),
-    el('p', { class: 'ad-meta-ligne' }, source, el('span', { class: 'ad-meta', texte: t('modeles.' + d.page.modele) }),
-      d.page.chemin ? el('a', { href: d.page.chemin, target: '_blank', rel: 'noopener', class: 'ad-mono', texte: d.page.chemin + ' ↗' }) : null),
-    el('div', { class: 'ad-edit' }, sommaire(f.element), el('div', { class: 'ad-edit-corps' }, f.element, plus)),
+    retour,
+    el('div', { class: 'ad-edit-tete' },
+      el('div', { class: 'ad-edit-tete-t' },
+        el('div', { class: 'ad-titre' }, el('h1', { texte: nom })),
+        el('p', { class: 'ad-meta-ligne' }, source, el('span', { class: 'ad-meta', texte: t('modeles.' + d.page.modele) }))),
+      live),
+    el('div', { class: 'ad-edit' }, sommaire(f.element, section - 1), el('div', { class: 'ad-edit-corps' }, f.element)),
     el('div', { class: 'ad-barre' }, ...Object.values(boutons)),
     direct?.panneau,
   );
@@ -328,14 +350,90 @@ async function afficherPage(id, { restaurer = null } = {}) {
   } } });
 }
 
-/** Sommaire des sections du formulaire (colonne de gauche sur grand écran). */
-function sommaire(form) {
-  const liens = [...form.querySelectorAll(':scope > .ad-section')].map((s, i) => {
+/** Blocs de l'éditeur : une section à la fois (onglets, précédent/suivant), ou toutes (choix retenu). */
+const MODE_SECTIONS = 'mk-admin-sections';
+function sommaire(form, depart = 0) {
+  const secs = [...form.querySelectorAll(':scope > .ad-section')];
+  const titre = s => s.querySelector(':scope > h2, :scope > fieldset > legend')?.textContent || '';
+  let tout = false;
+  try { tout = localStorage.getItem(MODE_SECTIONS) === 'toutes'; } catch { /* stockage bloqué */ }
+  let cour = 0;
+  const onglets = secs.map((s, i) => {
     s.id = 'sec-' + (i + 1);
-    const titre = s.querySelector(':scope > h2, :scope > fieldset > legend')?.textContent || '';
-    return el('li', {}, el('a', { href: '#' + s.id, 'data-som': true, texte: titre, onclick: ev => { ev.preventDefault(); s.scrollIntoView({ block: 'start' }); s.querySelector('input, textarea, select, button')?.focus({ preventScroll: true }); } }));
+    return el('button', { type: 'button', class: 'ad-som-bt', 'data-som': i, 'aria-controls': s.id, texte: titre(s), onclick: () => montrer(i, { vers: 'onglet' }) });
   });
-  return el('nav', { class: 'ad-som', 'aria-label': t('sections') }, el('p', { class: 'ad-som-t', texte: t('sections') }), el('ol', {}, ...liens));
+  secs.forEach((s, i) => {
+    const prec = secs[i - 1], suiv = secs[i + 1];
+    s.append(el('div', { class: 'ad-som-pied' },
+      prec ? el('button', { type: 'button', class: 'ad-bt ad-som-pas', 'data-som-precedent': true, onclick: () => montrer(i - 1, { vers: 'champ' }) },
+        '‹ ' + t('som_precedent'), el('span', { class: 'ad-som-pas-x', texte: ' : ' + titre(prec) })) : el('span'),
+      suiv ? el('button', { type: 'button', class: 'ad-bt ad-som-pas ad-som-pas--suiv', 'data-som-suivant': true, onclick: () => montrer(i + 1, { vers: 'champ' }) },
+        t('som_suivant'), el('span', { class: 'ad-som-pas-x', texte: ' : ' + titre(suiv) }), ' ›') : null));
+  });
+  const bascule = el('button', { type: 'button', class: 'ad-bt ad-bt--petit ad-bt--discret ad-som-tout', 'data-som-tout': true, onclick: () => {
+    tout = !tout;
+    try { localStorage.setItem(MODE_SECTIONS, tout ? 'toutes' : 'une'); } catch { /* stockage bloqué */ }
+    montrer(cour, {});
+  } });
+  /* téléphone : ‹ liste des sections › (une section à la fois) */
+  const choix = el('select', { class: 'ad-som-select', 'data-som-select': true, 'aria-label': t('som_choisir') },
+    ...secs.map((s, i) => el('option', { value: String(i), texte: `${i + 1}. ${titre(s)} · ${i + 1}/${secs.length}` })));
+  choix.addEventListener('change', () => montrer(Number(choix.value), { vers: 'onglet' }));
+  const pas = (d, cle, attr) => el('button', { type: 'button', class: 'ad-bt ad-bt--icone ad-som-tel-pas', [attr]: true, 'aria-label': t(cle), onclick: () => { const j = cour + d; if (j >= 0 && j < secs.length) montrer(j, { vers: 'onglet' }); } }, el('span', { 'aria-hidden': 'true', texte: d < 0 ? '‹' : '›' }));
+  const precTel = pas(-1, 'som_precedent', 'data-som-tel-precedent'), suivTel = pas(1, 'som_suivant', 'data-som-tel-suivant');
+  const nav = el('nav', { class: 'ad-som', 'aria-label': t('sections') }, el('p', { class: 'ad-som-t', texte: t('sections') }), el('div', { class: 'ad-som-liste' }, ...onglets), bascule,
+    el('div', { class: 'ad-som-tel' }, precTel, choix, suivTel));
+  function montrer(i, { vers } = {}) {
+    cour = i;
+    const tous = tout;
+    secs.forEach((s, j) => { s.hidden = !tous && j !== i; });
+    choix.value = String(i);
+    precTel.disabled = i === 0;
+    suivTel.disabled = i === secs.length - 1;
+    onglets.forEach((b, j) => b.setAttribute('aria-current', String(j === i)));
+    form.classList.toggle('ad-form--toutes', tous);
+    bascule.textContent = t(tout ? 'som_une' : 'som_tout');
+    bascule.setAttribute('aria-pressed', String(tout));
+    onglets[i]?.scrollIntoView?.({ block: 'nearest', inline: 'nearest' });
+    if (!vers) return;
+    const s = secs[i];
+    if (tous || nav.getBoundingClientRect().top < 0) (tous ? s : nav).scrollIntoView({ block: 'start' });
+    if (vers === 'champ') (s.querySelector('input, textarea, select, summary, button:not([data-som-precedent])') || onglets[i]).focus({ preventScroll: true });
+  }
+  /* champ en erreur : son bloc s'affiche avant de recevoir le focus */
+  form.addEventListener('ad-montrer', ev => { const i = secs.indexOf(ev.target.closest('.ad-form > .ad-section')); if (i >= 0 && !tout && i !== cour) montrer(i, {}); });
+  montrer(Math.min(Math.max(0, depart), secs.length - 1), {});
+  return nav;
+}
+
+/** « Toutes les pages » depuis l'éditeur : l'arborescence s'ouvre sur place, la page courante en vue. */
+async function ouvrirTiroirPages(courante, declencheur) {
+  if (document.querySelector('[data-ad-tiroir-pages]')) return;
+  const corps = el('div', { class: 'ad-tiroir-corps', 'aria-busy': 'true' }, el('p', { class: 'ad-sous', texte: t('chargement') }));
+  const d = el('dialog', { class: 'ad-tiroir-pages', 'data-ad-tiroir-pages': true, 'aria-labelledby': 'ad-tiroir-t' },
+    el('div', { class: 'ad-tiroir-tete' }, el('h2', { id: 'ad-tiroir-t', texte: t('pages') }),
+      el('button', { type: 'button', class: 'ad-bt ad-bt--petit', 'data-ad-fermer-tiroir': true, texte: t('tiroir_fermer'), onclick: () => d.close() })),
+    corps,
+    el('div', { class: 'ad-tiroir-pied' }, el('a', { href: '#/', class: 'ad-bt', 'data-ad-liste-complete': true, texte: t('tiroir_liste') })));
+  let part = false;
+  d.addEventListener('close', () => { d.remove(); if (!part && declencheur?.isConnected) declencheur.focus(); });
+  d.addEventListener('click', ev => {
+    if (ev.target === d) return d.close();
+    const a = ev.target.closest('a[href^="#"]');
+    if (a) { part = true; d.close(); }
+  });
+  document.body.append(d);
+  d.showModal();
+  try {
+    const r = await api('?action=liste');
+    const pages = r.pages.map(p => ({ ...p, titre: p.id === 'commun' ? t('commun_titre') : p.titre }));
+    remplir(corps, arbrePages({ pages, heure, etat: { q: '', statut: 'tout' }, courante, surCreer: () => { part = true; d.close(); location.hash = '#/'; } }));
+    const ici = corps.querySelector('a[aria-current="page"]');
+    ici?.scrollIntoView({ block: 'center' });
+    ici?.focus({ preventScroll: true });
+  } catch (e) {
+    remplir(corps, el('p', { class: 'ad-err', role: 'alert', texte: t('err_reseau') }));
+  } finally { corps.removeAttribute('aria-busy'); }
 }
 
 /* ───────── Aperçu du brouillon (panneau) ───────── */
@@ -404,8 +502,8 @@ function route() {
     main.className = 'ad-main';
     return remplir(main, el('h1', { texte: t('admin') }), el('p', { class: 'ad-sous', 'data-ad-refus': true, texte: t('pas_acces') }));
   }
-  const m = location.hash.match(/^#\/page\/(.+)$/);
-  if (m) return afficherPage(decodeURIComponent(m[1]));
+  const m = location.hash.match(/^#\/page\/([^/]+)(?:\/(\d+))?$/);
+  if (m) return afficherPage(decodeURIComponent(m[1]), { section: Number(m[2]) || 1 });
   if (ecran === 'billets') { coque(); return afficherBillets(main, { api, fonction, actif: gardien(), annoncer, signaler, reprises, surChangement: v => { sale = v !== false; } }); }
   if (ecran === 'scan') return afficherScanAvec('');
   if (ecran === 'ventes') { coque(); annoncer(''); return afficherVentes(main, { fonction, annoncer, signaler }); }
@@ -422,7 +520,7 @@ window.addEventListener('hashchange', () => {
   sale = false; hashPrecedent = location.hash; route(); window.scrollTo(0, 0);
 });
 document.addEventListener('click', ev => {
-  const a = ev.target.closest('[data-ad-retour]');
+  const a = ev.target.closest('a[data-ad-retour]');
   if (a && sale && !window.confirm(t('quitter'))) ev.preventDefault();
   else if (a) sale = false;
 });
@@ -432,4 +530,4 @@ document.addEventListener('keydown', ev => {
   if (ev.key === 'Escape' && !$('#ad-apercu').hidden) fermerApercu();
   if (ev.key === '/' && !ev.target.closest('input, textarea, select') && $('#ad-cherche')) { ev.preventDefault(); $('#ad-cherche').focus(); }
 });
-route();
+if (demarrerInstallation()) route();

@@ -9,6 +9,23 @@ function dateIso(texte) {
     return i < 0 ? '' : `${m[3]}-${String(i + 1).padStart(2, '0')}-${m[2].padStart(2, '0')}`;
 }
 
+const sansAccents = v => String(v || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+
+/**
+ * Pages destination et soirée publiées : l'index de la base (ou celui du dépôt s'il n'y en a pas),
+ * le contenu de la base s'il existe, sinon celui du dépôt (page jamais modifiée dans l'admin).
+ */
+function fusionnerPages({ index, contenus = new Map(), INDEX = [], DEFAUTS = {} } = {}) {
+    const liste = Array.isArray(index) && index.length ? index : INDEX;
+    return liste
+        .filter(p => p && (p.modele === 'festival' || p.modele === 'evenement') && p.statut === 'publie' && /^[a-z0-9_-]{1,80}$/.test(p.id))
+        .map(p => {
+            const c = contenus.get(p.id) || DEFAUTS[p.id];
+            return c && typeof c === 'object' ? { _id: p.id, _modele: p.modele, ...c } : null;
+        })
+        .filter(Boolean);
+}
+
 function billetsDePage(p) {
     const id = x => (x && typeof x.billet_id === 'string' && x.billet_id ? x.billet_id : '');
     const evs = Array.isArray(p.evenements) ? p.evenements : [];
@@ -19,7 +36,7 @@ function billetsDePage(p) {
 
 function normaliser({ definitions = [], pages = [], commandes = [], billets = [], ventesAmb = [], ambassadeurs = [], reservations = [], sejours = {}, promoUsages = [], codesPromo = [] } = {}) {
     const destinations = [], destDe = new Map(), passIds = new Set(), parVille = new Map();
-    const cleVille = v => String(v || '').trim().toLowerCase();
+    const cleVille = v => sansAccents(v).trim();
     /* une page de soirée (modèle evenement) n'est pas une destination : elle se range sous sa ville */
     const estSoiree = p => p._modele === 'evenement' || (!p._modele && !Array.isArray(p.evenements) && !(p.packages && Array.isArray(p.packages.liste)));
     const valides = pages.filter(p => p && typeof p === 'object' && String(p._id || p.id || ''));
@@ -45,10 +62,18 @@ function normaliser({ definitions = [], pages = [], commandes = [], billets = []
         }
         libres.forEach(b => destDe.set(b, did));
     }
+    /* billet vendu par aucune page (anciennes éditions) : le groupe de la ville citée dans son lieu, sa description ou son nom */
+    const villes = [...parVille.entries()].filter(([v]) => v.length >= 3);
+    for (const d of definitions) {
+        if (destDe.has(d.id)) continue;
+        const texte = ` ${sansAccents([d.location, d.description, d.name].join(' ')).replace(/[^a-z0-9]+/g, ' ')} `;
+        const v = villes.find(([cle]) => texte.includes(` ${cle.replace(/[^a-z0-9]+/g, ' ').trim()} `));
+        if (v) destDe.set(d.id, v[1]);
+    }
     const defs = new Map(definitions.map(d => [d.id, d]));
     const parNom = new Map(definitions.map(d => [d.name, d.id]));
     const evenements = definitions.map(d => ({
-        id: d.id, nom: d.name, date: dateIso(d.date), devise: d.currency || 'usd',
+        id: d.id, nom: d.name, date: dateIso(d.date), annee: (/\b(20\d\d)\b/.exec(String(d.date || '')) || [])[1] || '', devise: d.currency || 'usd',
         destination: destDe.get(d.id) || 'autres',
         type: passIds.has(d.id) || (Array.isArray(d.includedEventIds) && d.includedEventIds.length) ? 'pass' : 'soiree',
         prix: (d.tiers || []).map(t => ({ nom: t.name, montant: Number(t.amount) || 0, capacite: Number.isFinite(t.capacity) ? t.capacity : null })),
@@ -57,8 +82,11 @@ function normaliser({ definitions = [], pages = [], commandes = [], billets = []
 
     const emis = new Map();
     for (const b of billets) {
-        const e = emis.get(b.order_id) || { n: 0, ticket: b.ticket_id };
+        const e = emis.get(b.order_id) || { n: 0, ticket: b.ticket_id, releases: new Map(), scannes: 0, annules: 0, rembourse: 0 };
         e.n += 1;
+        if (b.ticket_tier_name) e.releases.set(b.ticket_tier_name, (e.releases.get(b.ticket_tier_name) || 0) + 1);
+        if (b.checked_in) e.scannes += 1;
+        if (b.status === 'cancelled') { e.annules += 1; e.rembourse += Number(b.ticket_tier_amount) || 0; }
         emis.set(b.order_id, e);
     }
     const remises = new Map(ventesAmb.filter(v => v.stripe_session_id).map(v => [v.stripe_session_id, v]));
@@ -79,12 +107,18 @@ function normaliser({ definitions = [], pages = [], commandes = [], billets = []
             evenement, soiree: o.event_name || def?.name || '',
             code: vente?.discount_code ? String(vente.discount_code).toUpperCase() : '',
             remise: Number(vente?.discount_amount_cents) || 0,
+            releases: [...(emis.get(o.id)?.releases || [])].map(([nom, n]) => ({ nom, n })),
+            scannes: emis.get(o.id)?.scannes || 0, annules: emis.get(o.id)?.annules || 0, rembourse: emis.get(o.id)?.rembourse || 0,
+            paiement: o.stripe_payment_intent_id || '',
         };
     });
-    const codes = ambassadeurs.filter(a => a.discount_code).map(a => ({ code: String(a.discount_code).toUpperCase(), ambassadeur: [a.first_name, a.last_name].filter(Boolean).join(' ') }));
+    const codes = ambassadeurs.filter(a => a.discount_code).map(a => ({ code: String(a.discount_code).toUpperCase(), ambassadeur: [a.first_name, a.last_name].filter(Boolean).join(' '), source: 'ambassadeur' }));
     for (const c of codesPromo) {
         const code = String((c && c.code) || '').toUpperCase();
-        if (code && !codes.some(x => x.code === code)) codes.push({ code, ambassadeur: '' });
+        if (code && !codes.some(x => x.code === code)) {
+            codes.push({ code, ambassadeur: '', source: 'admin', type: c.type || '', valeur: Number(c.valeur) || 0,
+                max: Number.isInteger(c.max) && c.max > 0 ? c.max : null, fin: c.fin || '', actif: c.actif !== false });
+        }
     }
 
     const voyages = reservations.map(b => {
@@ -102,4 +136,4 @@ function normaliser({ definitions = [], pages = [], commandes = [], billets = []
     return { destinations, evenements, commandes: lignes, voyages, codes };
 }
 
-module.exports = { normaliser, dateIso, billetsDePage };
+module.exports = { fusionnerPages, normaliser, dateIso, billetsDePage };

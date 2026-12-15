@@ -49,7 +49,7 @@ html.fs-js .fs .fs-rv:not(.in){opacity:0;transform:translateY(26px)}
 .fs-jour h3 .fs-jn{font:500 12px/1 var(--mono);letter-spacing:.04em;text-transform:uppercase;color:var(--mut)}
 .fs-ev{--c:var(--c1);display:grid;grid-template-columns:minmax(0,1fr);gap:10px;align-items:start;padding:10px;border-radius:20px;background:var(--paper);box-shadow:inset 0 0 0 1px var(--line);margin-bottom:8px}
 .fs-ev[data-type=nuit]{--c:var(--pink)}.fs-ev[data-type=bateau]{--c:var(--teal)}
-.fs-th{width:100%;height:auto;aspect-ratio:4/1;object-fit:cover;border-radius:12px;background:var(--sand2)}
+.fs-th{width:100%;height:auto;aspect-ratio:3/1;object-fit:cover;border-radius:12px;background:var(--sand2)}
 .fs-ev h4{font:700 18px/1.15 var(--dsp);letter-spacing:-.015em}
 /* téléphone : la vignette passe en bandeau au-dessus, le nom de la soirée garde toute la largeur pour tenir sur une ligne */
 /* vignette en bandeau 4:1 au-dessus du texte, même format sur mobile et PC */

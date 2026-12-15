@@ -12,6 +12,7 @@
 
 /admin/*
   Content-Security-Policy: default-src 'self'; script-src 'self' https://plausible.io https://js.stripe.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; connect-src 'self' https://plausible.io; media-src 'self' blob: https:; worker-src 'self' blob:; frame-src 'self'; form-action 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'
+  Cache-Control: no-store
 
 # Fichiers du site : chaque page les cite avec ?v=empreinte (outils/site/genere.mjs), donc un an et immuable.
 # Ne jamais citer un de ces fichiers sans empreinte. Images : une semaine. L'admin n'a pas de règle ici : ses modules restent toujours frais.

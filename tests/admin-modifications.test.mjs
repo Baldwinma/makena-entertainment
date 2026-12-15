@@ -82,7 +82,9 @@ test('liste des pages : « non publié » sur une page en ligne dont un brouillo
   await p.click('[data-ad-action="brouillon"]');
   await p.waitForSelector('[data-ad-etat]:not(:empty)');
   await p.click('[data-ad-retour]');
-  await p.waitForSelector('#ad-cherche');
+  await p.click('[data-ad-tiroir-pages] [data-ad-liste-complete]');
+  await p.waitForSelector('[data-ad-tiroir-pages]', { state: 'detached' });
+  await p.waitForSelector('.ad-main #ad-cherche');
   await p.fill('#ad-cherche', 'privacy');
   assert.match(await p.textContent('[data-ad-ligne="privacy"]'), /non publiées/);
   await p.fill('#ad-cherche', 'terms');
@@ -126,12 +128,14 @@ test('éditeur : après une suppression, le focus reste dans la liste (pas perdu
   assert.equal(await p.evaluate(() => !!document.activeElement.closest('[data-liste="faq"]') || document.activeElement.matches('[data-liste-ajout="faq"]')), true);
 });
 
-test('375px : l’en-tête de l’admin défile avec la page (plus de place pour éditer), il reste collant sur grand écran', async () => {
+test('375px : éditeur plein écran (onglets masqués), l’en-tête reste collant sur grand écran', async () => {
   for (const [largeur, colle] of [[375, false], [1280, true]]) {
     const p = await ouvrirAdmin(b, srv, { largeur });
     await p.goto(srv.url + '/admin#/page/portimao');
     await p.waitForSelector('[data-liste="faq"]');
     await p.evaluate(() => scrollTo(0, 1500)); await p.waitForTimeout(50);
+    /* téléphone : éditeur plein écran, les onglets du bas sont masqués */
+    if (!colle) { assert.equal(await p.isVisible('.ad-tete'), false); continue; }
     const haut = await p.$eval('.ad-tete', t => t.getBoundingClientRect().top);
     assert.equal(haut === 0, colle, `${largeur} : top ${haut}`);
   }
@@ -166,6 +170,7 @@ test('en-tête, menu et pied : bouton Aperçu qui ouvre l’accueil avec le brou
     await p.route('**/?apercu=1', r => { vus.push(r.request().url()); r.fulfill({ status: 200, contentType: 'text/html', body: '<!DOCTYPE html><title>a</title><p>ok</p>' }); });
     await p.goto(srv.url + '/admin#/page/commun');
     await p.waitForSelector('[data-ad-action="apercu"]');
+    vus.length = 0; /* l'écran Pages ouvert d'abord a pu demander l'aperçu téléphone de l'accueil */
     await p.click('[data-ad-action="apercu"]');
     await p.waitForFunction(() => document.querySelector('#ad-apercu')?.open || document.querySelector('#ad-apercu iframe'));
     assert.equal(vus.length, 1);
@@ -204,9 +209,10 @@ test('saisie pendant l’enregistrement : toujours marquée non enregistrée (qu
   } });
   await p.click('[data-ad-action="brouillon"]');
   await p.waitForFunction(() => /enregistr/i.test(document.querySelector('[data-ad-etat]').textContent));
-  let vu = '';
-  p.once('dialog', d => { vu = d.message(); d.dismiss(); });
+  const confirme = p.waitForEvent('dialog').then(async d => { const m = d.message(); await d.dismiss(); return m; });
   await p.click('[data-ad-retour]');
+  await p.click('[data-ad-tiroir-pages] [data-ad-liste-complete]');
+  const vu = await confirme;
   assert.match(vu, /pas enregistr/);
   assert.equal(await p.inputValue('[data-chemin="titre"]'), 'Tapé pendant l’envoi');
 });

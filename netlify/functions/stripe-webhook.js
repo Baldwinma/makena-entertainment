@@ -6,6 +6,7 @@ const {
     recordAmbassadorSale
 } = require('./lib/process-checkout-session');
 const { sendTripConfirmationEmail, sendBalanceConfirmationEmail } = require('./lib/trip-emails');
+const echeances = require('./lib/echeances');
 
 exports.handler = async function(event) {
     if (event.httpMethod !== 'POST') {
@@ -45,6 +46,8 @@ exports.handler = async function(event) {
         try {
             const n = await require('./lib/remboursement').annulerBilletsRembourses(supabase, { paymentIntentId: pi });
             console.log('stripe-webhook: refund recorded,', n, 'ticket(s) cancelled');
+            // Acompte d'un paiement en plusieurs fois remboursé : plus aucune échéance prélevée.
+            await echeances.arreterPlan(stripe, pi);
         } catch (err) {
             console.error('stripe-webhook: refund not recorded:', err && err.message);
             return { statusCode: 500, body: 'Failed to cancel refunded tickets' };
@@ -57,6 +60,13 @@ exports.handler = async function(event) {
     }
 
     const sessionSnap = stripeEvent.data.object;
+
+    // Paiement en plusieurs fois : nouvelle carte enregistrée depuis le lien de l'e-mail de carte refusée.
+    if (sessionSnap.mode === 'setup' && sessionSnap.metadata && sessionSnap.metadata.fp_parent) {
+        try { await echeances.carteMiseAJour(stripe, sessionSnap); }
+        catch (err) { console.error('stripe-webhook: new card not saved on the payment plan:', err && err.message); return { statusCode: 500, body: 'Card update failed' }; }
+        return { statusCode: 200, body: JSON.stringify({ received: true }) };
+    }
 
     if (sessionSnap.payment_status !== 'paid') {
         return { statusCode: 200, body: JSON.stringify({ received: true }) };
@@ -232,6 +242,12 @@ exports.handler = async function(event) {
         // Refus définitif (adresse invalide…) : réessayer pendant trois jours ne servirait à rien ; l'erreur est notée sur la commande.
         // Sinon 500 : Stripe réessaie ; envoi réservé de façon atomique et clé anti-doublon par billet.
         if (!emailError.definitif) return { statusCode: 500, body: 'Ticket email failed' };
+    }
+
+    // Paiement en plusieurs fois : échéancier envoyé, adresse gardée pour les prélèvements suivants (une seule fois).
+    if (session.metadata && session.metadata.fp_fois) {
+        try { await echeances.apresAcompte(stripe, session); }
+        catch (err) { console.error('stripe-webhook: payment plan not started:', err && err.message); return { statusCode: 500, body: 'Payment plan not started' }; }
     }
 
     if (venteRatee) return { statusCode: 500, body: 'Ambassador sale not recorded' };

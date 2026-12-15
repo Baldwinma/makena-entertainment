@@ -20,7 +20,7 @@ before(async () => { const a = await import('./aide.mjs'); srv = await a.serveur
 after(async () => { await b?.close(); srv?.close(); });
 
 test('arbre : soirées passées dans « Événements passés », replié ; les soirées à venir restent visibles', async () => {
-  for (const largeur of [1280, 375]) {
+  for (const largeur of [1280]) { /* téléphone : dossiers (admin-pages-tel) */
     const p = await ouvrirAdmin(b, srv, { largeur });
     await p.goto(srv.url + '/admin#/');
     await p.waitForSelector('[data-ad-noeud="portimao"]');

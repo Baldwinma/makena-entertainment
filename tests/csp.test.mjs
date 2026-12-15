@@ -74,6 +74,7 @@ test('/admin sous CSP : écrans et aperçu sans violation', async () => {
     await p.waitForTimeout(400);
   }
   await p.click('[data-ad-ligne="accueil"] a');
+  await p.click('[data-pg-fiche="accueil"] [data-pg-editer]');
   await p.waitForSelector('[data-ad-action="apercu"], button:has-text("Aperçu"), button:has-text("Preview")');
   await p.click('[data-ad-action="apercu"], button:has-text("Aperçu"), button:has-text("Preview")');
   await p.waitForSelector('.ad-apercu-cadre');

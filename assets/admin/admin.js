@@ -16,6 +16,7 @@ import { afficherReglages } from './reglages.js';
 import { afficherCodesPromo } from './codes-promo.js';
 import { apercuPages } from './pages-apercu.js';
 import { arbrePages } from './pages-arbre.js';
+import { ecranPages } from './pages-fiche.js';
 
 const JETON = 'makena_admin_token';
 const API = '/.netlify/functions/admin-site';
@@ -44,7 +45,7 @@ function sessionExpiree() {
 window.addEventListener('ad:session-expiree', () => sessionExpiree());
 /** Quitter l'écran courant sans enregistrer : demande confirmation s'il reste des modifications. */
 const peutQuitter = () => !sale || window.confirm(t('quitter'));
-let filtre = { q: '', statut: 'tout' };
+let filtre = { q: '', statut: 'tout', choisie: null };
 
 const jeton = () => { try { return localStorage.getItem(JETON); } catch { return null; } };
 /** Identité lue dans le jeton (le serveur vérifie chaque droit ; ceci ne sert qu'à montrer les bons écrans). */
@@ -219,7 +220,7 @@ function afficherConnexion() {
 /* ───────── Liste des pages (index) ───────── */
 async function afficherListe() {
   coque();
-  main.className = 'ad-main';
+  main.className = 'ad-main ad-main--pages';
   main.setAttribute('aria-busy', 'true');
   remplir(main, el('h1', { texte: t('pages') }), el('p', { class: 'ad-sous', texte: t('chargement') }));
   let d;
@@ -235,12 +236,12 @@ async function afficherListe() {
       el('button', { type: 'button', class: 'ad-bt ad-bt--principal', 'data-ad-creer': true, texte: t('cr_bouton'), onclick: () => creer() })),
     el('p', { class: 'ad-sous', texte: t('liste_texte') }),
     apercuPages(pages, heure),
-    arbrePages({ pages, heure, etat: filtre, surCreer: creer }),
+    ecranPages({ pages, api, jeton, etat: filtre, arbre: o => arbrePages({ pages, heure, etat: filtre, surCreer: creer, ...o }) }),
   );
 }
 
 /* ───────── Éditeur d'une page (formulaire) ───────── */
-async function afficherPage(id, { restaurer = null } = {}) {
+async function afficherPage(id, { restaurer = null, section = 1 } = {}) {
   coque();
   main.className = 'ad-main ad-main--form';
   main.setAttribute('aria-busy', 'true');
@@ -325,7 +326,7 @@ async function afficherPage(id, { restaurer = null } = {}) {
         el('div', { class: 'ad-titre' }, el('h1', { texte: nom })),
         el('p', { class: 'ad-meta-ligne' }, source, el('span', { class: 'ad-meta', texte: t('modeles.' + d.page.modele) }))),
       live),
-    el('div', { class: 'ad-edit' }, sommaire(f.element), el('div', { class: 'ad-edit-corps' }, f.element)),
+    el('div', { class: 'ad-edit' }, sommaire(f.element, section - 1), el('div', { class: 'ad-edit-corps' }, f.element)),
     el('div', { class: 'ad-barre' }, ...Object.values(boutons)),
     direct?.panneau,
   );
@@ -338,7 +339,7 @@ async function afficherPage(id, { restaurer = null } = {}) {
 
 /** Blocs de l'éditeur : une section à la fois (onglets, précédent/suivant), ou toutes (choix retenu). */
 const MODE_SECTIONS = 'mk-admin-sections';
-function sommaire(form) {
+function sommaire(form, depart = 0) {
   const secs = [...form.querySelectorAll(':scope > .ad-section')];
   const titre = s => s.querySelector(':scope > h2, :scope > fieldset > legend')?.textContent || '';
   let tout = false;
@@ -377,7 +378,7 @@ function sommaire(form) {
   }
   /* champ en erreur : son bloc s'affiche avant de recevoir le focus */
   form.addEventListener('ad-montrer', ev => { const i = secs.indexOf(ev.target.closest('.ad-form > .ad-section')); if (i >= 0 && !tout && i !== cour) montrer(i, {}); });
-  montrer(0, {});
+  montrer(Math.min(Math.max(0, depart), secs.length - 1), {});
   return nav;
 }
 
@@ -477,8 +478,8 @@ function route() {
     main.className = 'ad-main';
     return remplir(main, el('h1', { texte: t('admin') }), el('p', { class: 'ad-sous', 'data-ad-refus': true, texte: t('pas_acces') }));
   }
-  const m = location.hash.match(/^#\/page\/(.+)$/);
-  if (m) return afficherPage(decodeURIComponent(m[1]));
+  const m = location.hash.match(/^#\/page\/([^/]+)(?:\/(\d+))?$/);
+  if (m) return afficherPage(decodeURIComponent(m[1]), { section: Number(m[2]) || 1 });
   if (ecran === 'billets') { coque(); return afficherBillets(main, { api, fonction, actif: gardien(), annoncer, signaler, reprises, surChangement: v => { sale = v !== false; } }); }
   if (ecran === 'scan') return afficherScanAvec('');
   if (ecran === 'ventes') { coque(); annoncer(''); return afficherVentes(main, { fonction, annoncer, signaler }); }

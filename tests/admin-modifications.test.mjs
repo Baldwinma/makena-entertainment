@@ -168,6 +168,7 @@ test('en-tête, menu et pied : bouton Aperçu qui ouvre l’accueil avec le brou
     await p.route('**/?apercu=1', r => { vus.push(r.request().url()); r.fulfill({ status: 200, contentType: 'text/html', body: '<!DOCTYPE html><title>a</title><p>ok</p>' }); });
     await p.goto(srv.url + '/admin#/page/commun');
     await p.waitForSelector('[data-ad-action="apercu"]');
+    vus.length = 0; /* l'écran Pages ouvert d'abord a pu demander l'aperçu téléphone de l'accueil */
     await p.click('[data-ad-action="apercu"]');
     await p.waitForFunction(() => document.querySelector('#ad-apercu')?.open || document.querySelector('#ad-apercu iframe'));
     assert.equal(vus.length, 1);

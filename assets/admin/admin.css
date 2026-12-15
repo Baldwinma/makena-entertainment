@@ -921,6 +921,50 @@ button.ad-classement-bt,button.ad-recentes-bt{cursor:pointer}
 }
 @media (min-width:1100px){.ad-arbre-maj{display:inline}}
 @media (prefers-reduced-motion:reduce){.ad-arbre-enfants--ouvre:not([hidden]){animation:none}}
+/* Pages (maquette 8) : arbre, fiche de la page choisie, aperçu téléphone */
+.ad-main--pages{max-width:1440px}
+.ad-pg{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;margin-top:12px}
+.ad-pg[data-vue=arbre]>.ad-pg-fiche,.ad-pg[data-vue=arbre]>.ad-pg-tel,.ad-pg[data-vue=fiche]>.ad-pg-arbre{display:none}
+.ad-pg[data-tel=non]>.ad-pg-tel{display:none}
+.ad-pg-fiche{display:flex;flex-direction:column;gap:12px;align-self:start;padding:20px;border:1px solid var(--ligne);border-radius:var(--r);background:var(--papier)}
+.ad-pg-retour{align-self:flex-start}
+.ad-pg-titre{margin:0;font-size:1.5rem;line-height:1.2;overflow-wrap:anywhere}
+.ad-pg-chemin{margin:0;color:var(--mut);font-size:var(--t-sec);overflow-wrap:anywhere}
+.ad-pg-meta{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0}
+.ad-pg-secs-t{margin:8px 0 0;font-size:var(--t-meta);font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--mut)}
+.ad-pg-secs{list-style:none;margin:0;padding:0;border-top:1px solid var(--ligne)}
+.ad-pg-secs li{border-bottom:1px solid var(--ligne)}
+.ad-pg-sec{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:52px;padding:6px 12px;border-radius:8px;text-decoration:none;color:var(--encre)}
+.ad-pg-sec-t{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ad-pg-sec-m{flex:none;color:var(--accent2);font-weight:500}
+.ad-pg-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.ad-pg-actions a.ad-bt{text-decoration:none}
+.ad-pg-tel{align-self:start}
+.ad-pg-tel-cadre{width:min(100%,300px);margin:0 auto;padding:10px;border:1px solid var(--ligne2);border-radius:44px;background:#0b0b0b}
+.ad-pg-tel-ecran{position:relative;height:620px;overflow:hidden;border-radius:34px;background:var(--papier2)}
+.ad-pg-tel-ecran iframe{position:absolute;top:0;left:0;border:0;transform-origin:0 0;background:#fff}
+.ad-pg-tel-msg{margin:0;padding:48px 20px;text-align:center;color:var(--mut)}
+.ad-pg-arbre .ad-arbre-maj,.ad-pg-arbre .ad-arbre-voir{display:none}
+.ad-pg-arbre a.ad-arbre-lien[aria-current=page]{background:var(--accent-f);color:var(--accent2)}
+@media (hover:hover) and (pointer:fine){.ad-pg-sec:hover{background:var(--accent-f)}}
+@media (min-width:900px){
+  .ad-pg{grid-template-columns:minmax(300px,360px) minmax(0,1fr)}
+  .ad-pg[data-vue]>.ad-pg-arbre,.ad-pg[data-vue]>.ad-pg-fiche{display:flex}
+  .ad-pg-arbre{display:flex;flex-direction:column;min-width:0}
+  .ad-pg-arbre .ad-arbre-outils{flex-direction:column;align-items:stretch}
+  .ad-pg-arbre .ad-arbre-filtres{width:100%;display:grid;grid-template-columns:1fr 1fr}
+  .ad-pg-arbre .ad-arbre-filtre{justify-content:center}
+  .ad-pg-arbre .ad-arbre-outils .ad-champ--cherche{flex:none}
+  .ad-pg-fiche{position:sticky;top:16px}
+  .ad-pg-retour{display:none}
+  .ad-pg[data-tel=oui]>.ad-pg-tel{display:block;grid-column:2}
+}
+@media (min-width:1440px){.ad-main .ad-pg{grid-template-columns:minmax(300px,360px) minmax(0,1fr) 300px}}
+@media (min-width:1200px){
+  .ad-pg{grid-template-columns:minmax(260px,320px) minmax(0,1fr) 280px}
+  .ad-pg[data-tel]>.ad-pg-tel{display:block;grid-column:auto;position:sticky;top:16px}
+  .ad-pg-btel{display:none}
+}
 /* Billets : arbre destination › soirées, sélection et changements en masse */
 .ad-ba{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;margin-top:12px}
 .ad-ba-groupe{display:grid;gap:10px}

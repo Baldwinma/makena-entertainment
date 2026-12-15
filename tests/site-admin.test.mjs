@@ -62,6 +62,7 @@ test('éditer puis publier : le titre modifié est envoyé, la page est annoncé
   await p.waitForSelector('[data-ad-ligne]');
   await p.fill('#ad-cherche', 'privacy');
   await p.click('[data-ad-ligne="privacy"] a');
+  await p.click('[data-pg-fiche="privacy"] [data-pg-editer]');
   await p.waitForSelector('[data-chemin="titre"]');
   assert.equal(await p.inputValue('[data-chemin="titre"]'), 'Privacy Policy');
   await p.fill('[data-chemin="titre"]', 'Privacy Policy 2027');

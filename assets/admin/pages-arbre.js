@@ -87,7 +87,7 @@ function compteEnfants(n) {
  * pages : liste de admin-site (id, modele, chemin, titre, statut, brouillon, maj, par, parent, date) ;
  * etat : { q, statut } gardé entre deux visites ; surCreer({ modele, depuis }) ouvre la création.
  */
-export function arbrePages({ pages, heure, etat, surCreer, courante = null }) {
+export function arbrePages({ pages, heure, etat, surCreer, courante = null, surChoisir = null }) {
   const ouverts = lireMemo();
   const auj = new Date().toISOString().slice(0, 10);
   const groupes = ranger(pages);
@@ -180,6 +180,16 @@ export function arbrePages({ pages, heure, etat, surCreer, courante = null }) {
     if (!etat.q && (etat.statut || 'tout') === 'tout') { if (v) ouverts.add(id); else ouverts.delete(id); ecrireMemo(ouverts); }
   };
   cadre.addEventListener('click', ev => { const b = ev.target.closest('[data-ad-basculer]'); if (b) basculer(b.dataset.adBasculer); });
+  /* écran à fiche : un clic simple choisit la page (Ctrl/Cmd-clic garde l'ouverture de l'éditeur) */
+  if (surChoisir) cadre.addEventListener('click', ev => {
+    const a = ev.target.closest('a.ad-arbre-lien');
+    if (!a || ev.ctrlKey || ev.metaKey || ev.shiftKey || ev.button) return;
+    ev.preventDefault();
+    courante = a.closest('[data-ad-ligne]').dataset.adLigne;
+    cadre.querySelectorAll('a.ad-arbre-lien[aria-current]').forEach(x => x.removeAttribute('aria-current'));
+    a.setAttribute('aria-current', 'page');
+    surChoisir(courante);
+  });
 
   /* clavier : les lignes visibles forment une liste ; droite/gauche ouvrent ou ferment la branche */
   const visibles = () => [...cadre.querySelectorAll('[data-ad-ligne] > a.ad-arbre-lien')].filter(a => a.offsetParent);

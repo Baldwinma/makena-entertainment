@@ -30,7 +30,7 @@ after(async () => { await b?.close(); srv?.close(); });
 
 test('écran Pages : arbre, filtres, recherche, clavier, + soirée', async () => {
   const { ouvrirAdmin } = await import('./aide-admin.mjs');
-  for (const largeur of [1280, 375]) {
+  for (const largeur of [1280]) { /* téléphone : dossiers en cascade (admin-pages-tel) */
     const p = await ouvrirAdmin(b, srv, { largeur });
     await p.goto(srv.url + '/admin#/');
     await p.waitForSelector('[data-ad-groupe="destinations"]');

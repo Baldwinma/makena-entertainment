@@ -43,22 +43,23 @@ test('PC : arbre, fiche avec sections, téléphone ; Modifier ouvre la bonne sec
   await p.context().close();
 });
 
-test('mobile : arbre puis fiche, retour, aperçu téléphone sur bouton', async () => {
+test('mobile : dossier puis fiche, retour, aperçu téléphone sur bouton', async () => {
   const { ouvrirAdmin } = await import('./aide-admin.mjs');
   const p = await ouvrirAdmin(b, srv, { largeur: 375, routes: apercu });
   await p.goto(srv.url + '/admin#/');
-  await p.waitForSelector('[data-ad-ligne="accueil"]');
+  await p.click('[data-ad-dossier="autres"]');
+  await p.waitForSelector('[data-ad-ligne="privacy"]');
   assert.equal(await p.isVisible('[data-pg-fiche]'), false);
   await p.click('[data-ad-ligne="privacy"] a');
   await p.waitForSelector('[data-pg-fiche="privacy"] [data-pg-section]');
-  assert.equal(await p.isVisible('#ad-cherche'), false, 'la fiche remplace l’arbre');
+  assert.equal(await p.isVisible('[data-ad-dossiers]'), false, 'la fiche remplace les dossiers');
   assert.equal(await p.isVisible('[data-pg-tel] iframe'), false);
   await p.click('[data-pg-tel-bouton]');
   assert.ok(await p.isVisible('[data-pg-tel] iframe'));
   assert.ok(await sansDebord(p));
   await p.screenshot({ path: '/tmp/claude-0/s/696797096593/scratchpad/pg8-375.png', fullPage: true });
   await p.click('[data-pg-retour]');
-  assert.ok(await p.isVisible('#ad-cherche'));
+  assert.ok(await p.isVisible('[data-ad-ligne="privacy"]'), 'retour au dossier');
   assert.equal(await p.isVisible('[data-pg-fiche]'), false);
   assert.deepEqual(p.errs, []);
   await p.context().close();

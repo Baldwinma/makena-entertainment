@@ -40,7 +40,7 @@ test('Pages : seulement ce qui attend d’être publié (brouillons, modifs non 
     assert.deepEqual(liens, ['#/page/boat', '#/page/brunch'], 'archivées et pages publiées exclues, plus récentes d’abord');
     assert.match(await p.textContent('[data-a-publier="boat"]'), /non publi|unpublished/i);
     assert.match(await p.textContent('[data-a-publier="brunch"]'), /Brouillon|Draft/);
-    await verifierRendu(p, largeur, '.ad-arbre');
+    await verifierRendu(p, largeur, largeur < 768 ? '[data-ad-dossiers]' : '.ad-arbre');
     await p.context().close();
   }
 });

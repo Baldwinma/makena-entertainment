@@ -18,7 +18,7 @@ async function ouvrir(largeur) {
 }
 const visibles = p => p.$$eval('.ad-edit-corps .ad-section', l => l.filter(s => !s.hidden && s.offsetParent).map(s => s.querySelector('h2, legend')?.textContent));
 
-for (const largeur of [1280, 375]) test(`${largeur} px : une section à la fois, navigation par blocs, lien live`, async () => {
+for (const largeur of [1280]) test(`${largeur} px : une section à la fois, navigation par blocs, lien live`, async () => {
   const p = await ouvrir(largeur);
   const onglets = p.locator('[data-som]');
   const n = await onglets.count();
@@ -67,7 +67,8 @@ test('erreur à l’enregistrement : le bloc fautif s’affiche, le champ a le f
   await p.context().close();
 });
 
-for (const largeur of [1280, 375]) test(`${largeur} px : « Toutes les pages » ouvre l’arborescence sur place`, async () => {
+/* téléphone : le retour mène aux dossiers (admin-pages-tel) */
+for (const largeur of [1280]) test(`${largeur} px : « Toutes les pages » ouvre l’arborescence sur place`, async () => {
   const p = await ouvrir(largeur);
   await p.click('[data-ad-retour]');
   const tiroir = p.locator('[data-ad-tiroir-pages]');

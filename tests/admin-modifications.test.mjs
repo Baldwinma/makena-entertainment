@@ -128,12 +128,14 @@ test('éditeur : après une suppression, le focus reste dans la liste (pas perdu
   assert.equal(await p.evaluate(() => !!document.activeElement.closest('[data-liste="faq"]') || document.activeElement.matches('[data-liste-ajout="faq"]')), true);
 });
 
-test('375px : l’en-tête de l’admin défile avec la page (plus de place pour éditer), il reste collant sur grand écran', async () => {
+test('375px : éditeur plein écran (onglets masqués), l’en-tête reste collant sur grand écran', async () => {
   for (const [largeur, colle] of [[375, false], [1280, true]]) {
     const p = await ouvrirAdmin(b, srv, { largeur });
     await p.goto(srv.url + '/admin#/page/portimao');
     await p.waitForSelector('[data-liste="faq"]');
     await p.evaluate(() => scrollTo(0, 1500)); await p.waitForTimeout(50);
+    /* téléphone : éditeur plein écran, les onglets du bas sont masqués */
+    if (!colle) { assert.equal(await p.isVisible('.ad-tete'), false); continue; }
     const haut = await p.$eval('.ad-tete', t => t.getBoundingClientRect().top);
     assert.equal(haut === 0, colle, `${largeur} : top ${haut}`);
   }

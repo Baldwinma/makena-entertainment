@@ -26,7 +26,7 @@ const sansAccents = s => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, ''
 const plur = (n, un, plusieurs) => t(n === 1 ? un : plusieurs, { n });
 const lireMemo = () => { try { return new Set(JSON.parse(localStorage.getItem(MEMO) || '[]')); } catch { return new Set(); } };
 const ecrireMemo = s => { try { localStorage.setItem(MEMO, JSON.stringify([...s])); } catch { /* stockage plein ou bloqué */ } };
-const dateCourte = iso => new Date(iso + 'T12:00:00Z').toLocaleDateString(langue === 'en' ? 'en-GB' : 'fr-FR', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
+export const dateCourte = iso => new Date(iso + 'T12:00:00Z').toLocaleDateString(langue === 'en' ? 'en-GB' : 'fr-FR', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
 
 /** Texte avec la recherche surlignée (<mark>), sans innerHTML. */
 function surligner(texte, q) {
@@ -37,10 +37,10 @@ function surligner(texte, q) {
   return [s.slice(0, i), el('mark', { texte: s.slice(i, i + q.length) }), s.slice(i + q.length)];
 }
 
-const statutDe = p => (p.statut === 'archive' ? 'archive' : p.statut === 'brouillon' || p.brouillon ? 'attente' : 'publie');
+export const statutDe = p => (p.statut === 'archive' ? 'archive' : p.statut === 'brouillon' || p.brouillon ? 'attente' : 'publie');
 
 /** Range les pages : { site, destinations, voyages, autres } ; chaque nœud { page, enfants }. */
-function ranger(pages) {
+export function ranger(pages) {
   const parId = new Map(pages.map(p => [p.id, { page: p, enfants: [] }]));
   const parDate = (a, b) => String(a.page.date || '9999').localeCompare(String(b.page.date || '9999')) || a.page.titre.localeCompare(b.page.titre);
   const g = { site: [], destinations: [], voyages: [], autres: [] };
@@ -73,7 +73,7 @@ function ranger(pages) {
   return g;
 }
 
-function compteEnfants(n) {
+export function compteEnfants(n) {
   const c = m => n.enfants.filter(x => x.page.modele === m).length;
   const parts = [];
   if (c('evenement')) parts.push(plur(c('evenement'), 'ar_soiree_1', 'ar_soirees'));

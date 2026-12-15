@@ -165,7 +165,7 @@ test('modification non enregistrée : quitter vers la liste demande confirmation
 
 for (const largeur of [375, 1280]) test(`aucun débordement à ${largeur}px (liste et éditeur)`, async () => {
   const p = await ouvrir({ largeur });
-  await p.waitForSelector('[data-ad-ligne="accueil"]');
+  await p.waitForSelector(largeur < 768 ? '[data-ad-dossier="site"]' : '[data-ad-ligne="accueil"]');
   const deborde = () => p.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth);
   assert.equal(await deborde(), false, 'liste');
   await p.goto(srv.url + '/admin#/page/portimao');

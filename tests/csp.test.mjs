@@ -52,8 +52,11 @@ after(async () => { await b.close(); srv.close(); });
 
 test('/admin sous CSP : écrans et aperçu sans violation', async () => {
   const json = c => r => r.fulfill({ contentType: 'application/json', body: JSON.stringify(c) });
+  /* /admin repart vers /admin/ (appli installable) : les deux adresses reçoivent la CSP */
+  const avecCsp = async r => { const rep = await r.fetch(); r.fulfill({ response: rep, headers: { ...rep.headers(), 'content-security-policy': CSP_ADMIN } }); };
   const p = await ouvrirAdmin(b, srv, { routes: {
-    '**/admin': async r => { const rep = await r.fetch(); r.fulfill({ response: rep, headers: { ...rep.headers(), 'content-security-policy': CSP_ADMIN } }); },
+    '**/admin': avecCsp,
+    '**/admin/': avecCsp,
     '**/.netlify/functions/admin-ticket-config': json({ tickets: [] }),
     '**/.netlify/functions/admin-settings': json({ settings: [] }),
     '**/.netlify/functions/admin-event-content': json({ events: [] }),
@@ -63,6 +66,8 @@ test('/admin sous CSP : écrans et aperçu sans violation', async () => {
     '**/.netlify/functions/admin-trip-blast': json({ contacts: [] }),
     '**/.netlify/functions/admin-ambassadors*': json({ ambassadors: [] }),
   } });
+  /* le service worker de l'admin charge la page lui-même : seule une route du contexte le voit */
+  await p.context().route('**/admin/', avecCsp);
   const violations = [];
   p.on('console', m => { if (/Content Security Policy/i.test(m.text())) violations.push(m.text()); });
   await p.reload();

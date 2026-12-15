@@ -24,9 +24,10 @@ export function baseMemoire() {
 
 
 /** Ouvre /admin (navigateur `b`, serveur `srv`) ; `routes` ajoute des réponses simulées ; `connecte` pose un jeton valide ; `api` remplace la réponse de admin-site si fournie. */
+/* contexte : options du contexte navigateur (userAgent…) ; avant : script lancé avant la page. */
 /* sections : 'toutes' (par défaut, l'éditeur montre toutes ses sections comme avant) ou 'une' (une section à la fois). */
-export async function ouvrirAdmin(b, srv, { largeur = 1280, connecte = true, jeton, base = baseMemoire(), api, langue, routes = {}, sections = 'toutes' } = {}) {
-  const ctx = await b.newContext({ viewport: { width: largeur, height: 900 } }); await horsLigne(ctx);
+export async function ouvrirAdmin(b, srv, { largeur = 1280, connecte = true, jeton, base = baseMemoire(), api, langue, routes = {}, sections = 'toutes', contexte = {}, avant } = {}) {
+  const ctx = await b.newContext({ viewport: { width: largeur, height: 900 }, ...contexte }); await horsLigne(ctx);
   const p = await ctx.newPage(); p.errs = []; p.on('pageerror', e => p.errs.push(e.message)); if (process.env.DBG) { p.on('pageerror', e => console.log('ERR', e.message)); p.on('console', m => console.log('CON', m.text())); }
   p.requetes = [];
   await p.route('**/.netlify/functions/admin-login', r => {
@@ -43,6 +44,7 @@ export async function ouvrirAdmin(b, srv, { largeur = 1280, connecte = true, jet
   });
   for (const [motif, f] of Object.entries(routes)) await p.route(motif, f);
   await p.addInitScript(([j, l, s]) => { try { if (j) localStorage.setItem('makena_admin_token', j); if (l) localStorage.setItem('mk-admin-langue', l); if (s && localStorage.getItem('mk-admin-sections') === null) localStorage.setItem('mk-admin-sections', s); } catch { /* iframe sandbox (aperçu) */ } }, [connecte ? (jeton || createAdminToken('lea')) : '', langue || '', sections]);
+  if (avant) await p.addInitScript(avant);
   await p.goto(srv.url + '/admin');
   return p;
 }

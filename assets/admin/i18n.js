@@ -5,6 +5,8 @@ const T = {
   admin: ['Admin', 'Admin'],
   pages: ['Pages', 'Pages'],
   deconnexion: ['Se déconnecter', 'Log out'],
+  installer: ['Installer l’appli', 'Install the app'],
+  installer_ios: ['Dans Safari, touchez Partager, puis « Sur l’écran d’accueil ». L’admin s’ouvre ensuite comme une appli, à part du site.', 'In Safari, tap Share, then “Add to Home Screen”. The admin then opens as its own app, apart from the site.'],
   nav_replier: ['Replier ou déplier le menu', 'Collapse or expand the menu'],
   nav_plus: ['Plus', 'More'],
   nav_fermer: ['Fermer', 'Close'],

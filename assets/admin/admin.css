@@ -527,6 +527,10 @@ body.ad-rail .ad-tete-pied .ad-langue{display:none}
 .ad-feuille-nav{display:grid;gap:2px;margin:4px 0 12px}
 .ad-feuille-nav a{display:flex;align-items:center;gap:12px;min-height:52px;padding:0 12px;border-radius:12px;text-decoration:none;color:var(--encre);font-weight:500}
 .ad-feuille-nav a[aria-current=page]{background:var(--accent-f);color:var(--accent2)}
+.ad-installer{display:grid;gap:8px;margin:0 0 12px}
+.ad-installer[hidden]{display:none}
+.ad-installer-bt{width:100%;min-height:48px;justify-content:center}
+.ad-installer-aide{margin:0;padding:12px;border:1px solid var(--ligne);border-radius:12px;color:var(--mut);font-size:var(--t-sec,14px);line-height:1.5}
 .ad-feuille-pied{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-top:12px;border-top:1px solid var(--ligne)}
 @keyframes ad-onglet-pastille{from{opacity:0;transform:scaleX(.4)}to{opacity:1;transform:none}}
 @keyframes ad-onglet-trait{from{opacity:0;transform:scaleX(0)}to{opacity:1;transform:none}}

@@ -17,6 +17,7 @@ import { afficherCodesPromo } from './codes-promo.js';
 import { apercuPages } from './pages-apercu.js';
 import { arbrePages } from './pages-arbre.js';
 import { ecranPages } from './pages-fiche.js';
+import { demarrerInstallation, blocInstaller } from './installer.js';
 
 const JETON = 'makena_admin_token';
 const API = '/.netlify/functions/admin-site';
@@ -160,7 +161,7 @@ function coque() {
       el('button', { type: 'button', class: 'ad-bt ad-bt--discret ad-sortir', 'data-ad-sortir': true, title: t('deconnexion'), onclick: deconnecter }, icone('sortir'), el('span', { class: 'ad-nav-t', texte: t('deconnexion') }))),
   );
 }
-/* Feuille « Plus » (mobile) : écrans restants, langue, déconnexion */
+/* Feuille « Plus » (mobile) : écrans restants, installation de l'appli, langue, déconnexion */
 let retourFeuille = null;
 function ouvrirFeuille() {
   const f = $('#ad-feuille');
@@ -169,6 +170,7 @@ function ouvrirFeuille() {
   remplir(f, el('div', { class: 'ad-feuille-corps' },
     el('div', { class: 'ad-feuille-tete' }, el('h2', { id: 'ad-feuille-t', texte: t('nav_plus') }), el('button', { type: 'button', class: 'ad-bt ad-bt--discret ad-bt--icone', 'aria-label': t('nav_fermer'), onclick: fermerFeuille }, icone('fermer'))),
     ecrans.length ? el('nav', { class: 'ad-feuille-nav', 'aria-label': t('admin') }, ...ecrans.map(k => el('a', { href: LIEN[k], 'aria-current': ecranCourant() === k ? 'page' : null, onclick: fermerFeuille }, icone(k), el('span', { texte: t(NOM[k]) })))) : null,
+    blocInstaller(el, t),
     el('div', { class: 'ad-feuille-pied' }, boutonsLangue(), el('button', { type: 'button', class: 'ad-bt', texte: t('deconnexion'), onclick: deconnecter }))));
   f.hidden = false;
   requestAnimationFrame(() => f.classList.add('ad-ouvert'));
@@ -506,4 +508,4 @@ document.addEventListener('keydown', ev => {
   if (ev.key === 'Escape' && !$('#ad-apercu').hidden) fermerApercu();
   if (ev.key === '/' && !ev.target.closest('input, textarea, select') && $('#ad-cherche')) { ev.preventDefault(); $('#ad-cherche').focus(); }
 });
-route();
+if (demarrerInstallation()) route();

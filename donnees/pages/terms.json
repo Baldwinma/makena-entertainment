@@ -1,0 +1,50 @@
+{
+ "etiquette": "Legal",
+ "titre": "Terms & Conditions",
+ "maj": "2026-12-01",
+ "sections": [
+  {
+   "titre": "Acceptance of Terms",
+   "texte": "By purchasing a ticket, booking a group trip, or attending any event organised by Makena Entertainment, you agree to these Terms & Conditions. If you don't agree with any part of them, please don't proceed with a purchase. We want everyone at our events to have a great time — and these terms help make that possible for everyone."
+  },
+  {
+   "titre": "Ticket Purchases",
+   "texte": "All ticket sales are final. Unless Makena Entertainment cancels an event, tickets are non-refundable. We strongly recommend only purchasing tickets when you're certain you can attend.\n\n- Your ticket is personal and non-transferable unless we've explicitly stated otherwise for a specific event.\n- Makena Entertainment reserves the right to refuse entry or remove any guest whose behaviour is deemed disruptive, disrespectful, or in violation of venue rules — without refund.\n- Always bring a valid government-issued ID. If you can't prove your identity or age at the door, we may be unable to let you in."
+  },
+  {
+   "titre": "Event Conduct",
+   "texte": "Our events are a space for the community to come together and have a genuinely good time. To keep it that way:\n\n- All guests must follow the rules of the venue and any instructions given by staff or security.\n- Where stated, a dress code applies. Please check the event page before you arrive — we won't be able to make exceptions at the door.\n- Age restrictions apply where stated (typically 21+ for licensed venues in the US). Valid photo ID is required for entry.\n- Anyone removed from an event due to misconduct, intoxication, or violation of venue rules will not be entitled to a refund."
+  },
+  {
+   "titre": "Group Trips",
+   "texte": "Makena Entertainment organises group travel experiences — we bring the community together, handle the logistics, and make sure the vibe is right. Here's what you need to know:\n\n- Deposits are non-refundable. By paying a deposit, you're securing your spot on the trip.\n- Balance payment schedules are as stated on the individual trip page. Missing a payment deadline may result in your spot being released.\n- Makena Entertainment acts as the trip organiser. We are not the accommodation provider, airline, or transport operator — our liability is limited to our role as organiser.\n- We strongly recommend purchasing comprehensive travel insurance before your trip. It's one of those things you'll be glad you have.\n- In exceptional circumstances, Makena Entertainment may substitute equivalent accommodation if the original property becomes unavailable. We'll always aim for a like-for-like or better option and will notify you as early as possible."
+  },
+  {
+   "titre": "Intellectual Property",
+   "texte": "Everything that makes Makena, Makena — our name, logos, branding, designs, photos, videos, and content — belongs to Makena Entertainment. You're welcome to share content you've been tagged in or posts from our official channels, but please don't reproduce, copy, or use our brand assets for commercial purposes without written permission."
+  },
+  {
+   "titre": "Limitation of Liability",
+   "texte": "We care deeply about every person who comes to our events, but there are limits to what we can be held responsible for:\n\n- Makena Entertainment is not liable for personal injury, theft, or loss of property at our events, beyond what is required by applicable law.\n- In the event of a cancellation caused by circumstances beyond our control — such as extreme weather, venue closure, government restrictions, or other force majeure events — Makena Entertainment will not be liable for resulting losses. However, where required by law, we will offer a credit or refund.\n\nNothing in these terms limits our liability for matters that cannot be legally excluded, including death or personal injury caused by our negligence."
+  },
+  {
+   "titre": "Changes to These Terms",
+   "texte": "We may update these terms from time to time to reflect changes in how we operate or applicable laws. When we do, we'll update the date at the top of this page. Continuing to use our services after any changes have been made means you accept the updated terms."
+  },
+  {
+   "titre": "Contact Us",
+   "texte": "Got a question about these terms or just want to get in touch? We're always happy to help — [write us a message](/contact)."
+  }
+ ],
+ "encart": {
+  "titre": "Questions before you buy?",
+  "texte": "We answer every message. Check the refund policy too: ticket sales are final unless we cancel.",
+  "bouton": "Write us a message",
+  "href": "/contact",
+  "lien_texte": "Read the refund policy",
+  "lien": "/refunds"
+ },
+ "indexer": true,
+ "seo_titre": "Terms & Conditions | Makena Events",
+ "seo_description": "The terms for buying tickets, booking group trips and attending Makena Entertainment events."
+}

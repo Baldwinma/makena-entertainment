@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>MAKENA — Festival AfroPlusFest DC v3</title>
+<meta name="theme-color" content="#F4EDE2">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..700&family=Unbounded:wght@600;700&family=Instrument+Sans:wght@400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/*ASSETS*/
+:root{--sand:#F4EDE2;--sand2:#EADFCF;--paper:#FBF7EF;--ink:#1A1410;--pink:#FF2E93;--org:#FF8A1F;--sun:#C93F0A;--teal:#10B5B0;--tide:#07788A;--mut:#6B5B4E;--line:rgba(26,20,16,.16);
+--dsp:'Bricolage Grotesque',system-ui,sans-serif;--body:'Instrument Sans',system-ui,sans-serif;--mono:'DM Mono',ui-monospace,monospace;--num:'Unbounded',var(--dsp);--e:cubic-bezier(.22,1,.36,1);--pad:clamp(18px,5vw,64px);--sh:clamp(34px,9vw,70px)}
+*{box-sizing:border-box;margin:0}html{background:var(--sand);-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent;scroll-behavior:smooth;scroll-padding-top:70px}
+body{background:var(--sand);color:var(--ink);font:400 16px/1.55 var(--body);overflow-x:clip}
+a{color:inherit}button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation;-webkit-user-select:none;user-select:none;background:none;border:0;padding:0}
+:focus-visible{outline:2.5px solid var(--ink);outline-offset:3px;border-radius:8px}.ps :focus-visible{outline-color:var(--sand)}
+.wrap{padding-inline:var(--pad);max-width:1180px;margin-inline:auto;position:relative;z-index:3}
+.mono{font:500 12px/1.3 var(--mono);letter-spacing:.1em;text-transform:uppercase}
+.h2{font:700 clamp(40px,11vw,100px)/.92 var(--dsp);letter-spacing:-.05em}.h2 em{font-style:normal;color:var(--sun)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:52px;padding:0 24px;border-radius:99px;background:var(--ink);color:var(--sand);font-weight:700;text-decoration:none;white-space:nowrap;transition:transform .3s var(--e)}
+.btn:active{transform:scale(.97)}.btn.r{background:var(--org);color:var(--ink)}.btn.o{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 2px currentColor}.btn.w{background:var(--paper);color:var(--ink)}
+section{position:relative}
+.rv{transition:opacity .8s var(--e),transform .8s var(--e)}.js .rv:not(.in){opacity:0;transform:translateY(26px)}
+.sep{position:absolute;left:0;right:0;bottom:-1px;width:100%;height:var(--sh);display:block;pointer-events:none;z-index:4;overflow:visible}.sep path{fill:var(--f)}
+.sep .ln{fill:none;stroke:var(--l);stroke-width:1.6;vector-effect:non-scaling-stroke}.sep .ec{fill:none;stroke:var(--l);stroke-width:1;opacity:.4;vector-effect:non-scaling-stroke}
+.chip{display:inline-flex;align-items:center;gap:7px;min-height:30px;padding:0 12px;border-radius:99px;background:rgba(251,247,239,.94);font:500 12px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--ink)}
+.chip .dt{width:8px;height:8px;border-radius:50%;background:var(--teal)}
+/* header + menu */
+.top{position:fixed;inset:0 0 auto 0;z-index:100;display:flex;justify-content:space-between;align-items:center;padding:8px var(--pad);transition:background .4s,transform .5s var(--e)}
+.top.sc{background:rgba(244,237,226,.95);box-shadow:0 1px 0 var(--line)}.top.hid{transform:translateY(-100%)}
+.logo{display:block;width:60px;height:50px;border-radius:14px;background:var(--p-logo) center/84% no-repeat}
+.tr{display:flex;gap:8px}.pill{min-height:48px;padding:0 20px;border-radius:99px;font-weight:700;display:inline-flex;align-items:center;background:var(--sand);box-shadow:inset 0 0 0 2px var(--ink);text-decoration:none}.pill.f{background:var(--ink);color:var(--sand);box-shadow:none}
+.menu{position:fixed;inset:0;z-index:90;background:var(--sand);padding:96px var(--pad) 34px;display:flex;flex-direction:column;justify-content:space-between;clip-path:circle(0 at 92% 4%);visibility:hidden;transition:clip-path .7s var(--e),visibility 0s .7s}
+.menu.on{clip-path:circle(150% at 92% 4%);visibility:visible;transition:clip-path .7s var(--e)}
+.menu nav a{display:block;font:700 clamp(38px,11vw,86px)/1.05 var(--dsp);letter-spacing:-.05em;text-decoration:none;border-bottom:1px solid var(--line);padding:6px 0}
+.menu nav a:nth-child(1){color:var(--pink)}.menu nav a:nth-child(2){color:var(--org)}.menu nav a:nth-child(3){color:var(--teal)}
+.menu .ft{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;color:var(--mut);font-size:14px}
+/* hero */
+.hero{padding:70px 0 calc(var(--sh) + 24px);background:var(--sand)}
+.ph{position:relative;margin:0 10px;border-radius:28px 28px 0 0;overflow:hidden;aspect-ratio:4/3.4;max-height:600px;background:var(--sand2)}
+.ph>i{position:absolute;inset:-4%;background:var(--p-hero) center 22%/cover;animation:kb 18s ease-in-out infinite alternate}
+@keyframes kb{to{transform:scale(1.08) translate(-1.5%,-1%)}}
+.ph .chp{position:absolute;left:12px;top:12px;right:12px;display:flex;gap:6px;flex-wrap:wrap}
+.sky{position:absolute;left:-1px;right:-1px;bottom:-1px;width:calc(100% + 2px);height:auto;display:block}.sky path{fill:var(--sand)}
+.sky .mk{fill:none;stroke:var(--sun);stroke-width:1.6;vector-effect:non-scaling-stroke;stroke-linejoin:round}
+.ht .k{color:var(--sun)}
+.ht h1{margin-top:4px;font:700 clamp(50px,15vw,150px)/.88 var(--dsp);letter-spacing:-.055em}.ht h1 span{color:var(--pink)}
+.ht .mt{margin-top:10px;font-size:17px;color:var(--mut)}.ht .mt b{color:var(--ink);font-weight:600}
+.cdn{display:flex;align-items:center;gap:10px;margin-top:14px}
+.cdn .u{display:flex;gap:4px}.cdn .u span{min-width:52px;padding:7px 0 6px;border-radius:12px;background:var(--ink);color:var(--sand);text-align:center;line-height:1}
+.cdn .u b{display:block;font:700 19px var(--num);letter-spacing:-.03em}.cdn .u small{font:500 10px var(--mono);letter-spacing:.1em;text-transform:uppercase;opacity:.75}
+.cdn .l{font-size:14px;color:var(--mut);line-height:1.25}.cdn .l b{display:block;color:var(--ink)}
+.rib{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:16px}
+.rd{padding:9px 8px 8px;border-radius:14px;background:var(--paper);box-shadow:inset 0 0 0 1px var(--line);text-align:left;min-height:44px}
+.rd .dw{font:500 11px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--mut)}.rd .dn{display:block;font:700 20px/1 var(--num);letter-spacing:-.04em;margin-top:3px}
+.pips{display:flex;gap:4px;margin-top:8px}.pip{width:12px;height:12px;border-radius:4px;background:var(--c);transform:scale(.3);opacity:.25;transition:transform .5s var(--e),opacity .5s}.pip.on{transform:none;opacity:1}
+.lgd{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:10px;font-size:14px;color:var(--mut)}.lgd span{display:inline-flex;align-items:center;gap:6px}.lgd i{width:10px;height:10px;border-radius:3px;background:var(--c)}
+.hb{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}.hb .btn{flex:1 1 150px}
+/* line-up */
+.lu{background:var(--sand2);padding:28px 0 calc(var(--sh) + 26px);z-index:2}
+.lu .h2{margin-bottom:14px}
+.seg{position:relative;display:grid;grid-template-columns:repeat(6,1fr);padding:4px;border-radius:99px;background:var(--paper);box-shadow:inset 0 0 0 1px var(--line);max-width:620px}
+.seg .bb{position:absolute;left:4px;top:4px;bottom:4px;width:calc((100% - 8px)/6);border-radius:99px;background:var(--ink);transition:transform .45s var(--e)}
+.seg button{position:relative;z-index:1;min-height:52px;border-radius:99px;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.05;transition:color .3s}
+.seg button b{font:700 17px var(--num);letter-spacing:-.04em}.seg button small{font:500 10px var(--mono);letter-spacing:.1em;text-transform:uppercase}
+.seg button[aria-pressed=true]{color:var(--sand)}
+.view{margin-top:14px}
+.dg{margin-top:6px}.dg+.dg{margin-top:14px}
+.dg h3{display:flex;justify-content:space-between;align-items:baseline;padding:0 2px 6px;font:500 12px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--mut)}
+.row{display:grid;grid-template-columns:60px 1fr auto;gap:12px;align-items:center;min-height:76px;padding:8px 12px 8px 8px;border-radius:20px;background:var(--paper);box-shadow:inset 0 0 0 1px var(--line);text-decoration:none;margin-bottom:8px;animation:ci .5s var(--e) both}
+.row .th{width:60px;height:60px;border-radius:14px;background:var(--sand2) center/cover}
+.row b{display:block;font:700 18px/1.1 var(--dsp);letter-spacing:-.03em}
+.row .m{display:flex;align-items:center;gap:6px;margin-top:4px;font:500 12px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--mut)}.row .m i{width:8px;height:8px;border-radius:2px;background:var(--c)}
+.row .p{text-align:right;font:700 17px var(--num);letter-spacing:-.03em}.row .p small{display:block;font:500 10px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--mut)}
+.row.ft{box-shadow:0 0 10px 1px rgba(255,138,31,.45),0 0 24px 3px rgba(255,138,31,.16);animation:ci .5s var(--e) both,halo 3s ease-in-out infinite .5s}
+@keyframes halo{50%{box-shadow:0 0 18px 3px rgba(255,138,31,.7),0 0 40px 8px rgba(255,138,31,.28)}}
+@keyframes ci{from{opacity:0;transform:translateY(14px)}}
+.tl{position:relative;height:46px}
+.tl .bar{position:absolute;left:0;right:0;top:20px;height:4px;border-radius:2px;background:rgba(26,20,16,.12)}
+.tl .blk{position:absolute;top:14px;height:16px;border-radius:6px;background:var(--c);transform-origin:left;animation:gw .7s var(--e) both}@keyframes gw{from{transform:scaleX(0)}}
+.tl .tk{position:absolute;top:0;white-space:nowrap;font:500 11px var(--mono);letter-spacing:.06em;color:var(--mut);transform:translateX(-50%)}.tl .tk.s{transform:none}.tl .tk.end{transform:translateX(-100%)}
+.cards{display:grid;gap:14px}
+.ev{background:var(--paper);border-radius:24px;overflow:hidden;box-shadow:inset 0 0 0 1px var(--line);animation:ci .6s var(--e) both}.ev:nth-child(2){animation-delay:.08s}
+.ev.ft{box-shadow:0 0 12px 1px rgba(255,138,31,.4),0 0 28px 4px rgba(255,138,31,.14);animation:ci .6s var(--e) both,halo 3s ease-in-out infinite .6s}
+.ev .im{position:relative;aspect-ratio:16/10;background:var(--sand2) center/cover}
+.ev .im .chp{position:absolute;left:10px;top:10px;display:flex;gap:6px}
+.ev .fl{position:absolute;right:10px;bottom:10px;display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 14px;border-radius:99px;background:rgba(251,247,239,.94);font-weight:700;font-size:14px}
+.ev .bd{padding:14px 16px 16px}
+.ev h4{font:700 clamp(25px,7.2vw,34px)/1 var(--dsp);letter-spacing:-.045em}
+.ev .wh{margin-top:6px;color:var(--mut)}.ev p.ds{margin-top:8px;font-size:16px;line-height:1.45;max-width:46ch}
+.ev .tag{display:inline-flex;margin-top:10px;padding:4px 10px;border-radius:8px;background:rgba(16,181,176,.14);color:var(--tide);font-weight:600;font-size:14px}
+.ev .ac{display:flex;gap:8px;margin-top:14px}.ev .ac .btn{flex:1;min-height:48px;padding:0 14px}
+/* recap */
+.rc{background:var(--sand);padding:28px 0 calc(var(--sh) + 20px);z-index:2}
+.rc .lead{margin-top:10px;font-size:17px;color:var(--mut);max-width:38ch}
+.st{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:16px}
+.st div{padding:12px 10px;border-radius:18px;background:var(--c);min-height:96px;display:flex;flex-direction:column;justify-content:space-between}
+.st b{font:700 clamp(26px,8vw,44px)/1 var(--num);letter-spacing:-.05em}.st span{font:500 11px var(--mono);letter-spacing:.08em;text-transform:uppercase}
+.strip{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding:14px var(--pad) 4px;margin-inline:calc(var(--pad)*-1)}.strip::-webkit-scrollbar{display:none}
+.strip i{flex:0 0 62%;aspect-ratio:4/5;border-radius:20px;background:var(--sand2) center/cover;scroll-snap-align:center}
+.qs{display:grid;gap:8px;margin-top:12px}
+.q{padding:14px 16px;border-radius:20px;background:var(--paper);box-shadow:inset 0 0 0 1px var(--line)}
+.q p{font:600 18px/1.35 var(--dsp);letter-spacing:-.02em}.q .by{display:flex;justify-content:space-between;margin-top:8px;color:var(--mut)}
+/* passes */
+.ps{background:var(--tide);color:var(--sand);padding:28px 0 calc(var(--sh) + 26px);z-index:3}
+.ps .h2 em{color:var(--org)}
+.rec{margin-top:16px;padding:16px;border-radius:24px;background:var(--paper);color:var(--ink)}
+.rec .qq{display:flex;justify-content:space-between;align-items:baseline}.rec .qq h3{font:700 22px/1.1 var(--dsp);letter-spacing:-.03em}.rec .qq b{font:700 34px/1 var(--num);letter-spacing:-.05em;color:var(--pink)}
+.rng{width:100%;margin:14px 0 4px;-webkit-appearance:none;appearance:none;height:44px;background:transparent}
+.rng::-webkit-slider-runnable-track{height:8px;border-radius:99px;background:linear-gradient(90deg,var(--pink) var(--v),rgba(26,20,16,.14) var(--v))}
+.rng::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:30px;margin-top:-11px;border-radius:50%;background:var(--ink);box-shadow:0 0 0 5px var(--paper)}
+.rng::-moz-range-track{height:8px;border-radius:99px;background:rgba(26,20,16,.14)}.rng::-moz-range-progress{height:8px;border-radius:99px;background:var(--pink)}.rng::-moz-range-thumb{width:30px;height:30px;border:0;border-radius:50%;background:var(--ink)}
+.rec .sc{display:flex;justify-content:space-between;font:500 11px var(--mono);color:var(--mut)}
+.res{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;margin-top:12px;padding-top:12px;border-top:1px dashed var(--line)}
+.res .n{font:700 22px/1.05 var(--dsp);letter-spacing:-.035em}.res .d{margin-top:3px;font-size:15px;color:var(--mut)}.res .d b{color:var(--sun)}
+.res .btn{min-height:48px;padding:0 18px}
+.trk{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding:20px var(--pad) 24px;margin-inline:calc(var(--pad)*-1)}.trk::-webkit-scrollbar{display:none}
+.pas{flex:0 0 min(84vw,340px);scroll-snap-align:center;display:flex;flex-direction:column;border-radius:26px;background:var(--paper);color:var(--ink);overflow:hidden;position:relative;transition:transform .4s var(--e)}
+.pas.ft{box-shadow:0 0 14px 2px rgba(255,138,31,.55),0 0 34px 6px rgba(255,138,31,.2);animation:hl2 3s ease-in-out infinite}
+@keyframes hl2{50%{box-shadow:0 0 22px 4px rgba(255,138,31,.85),0 0 48px 10px rgba(255,138,31,.32)}}
+.pas .tp{padding:16px 16px 14px}
+.pas .nm{display:flex;justify-content:space-between;gap:8px;color:var(--sun)}
+.pas h3{margin-top:8px;font:700 28px/1 var(--dsp);letter-spacing:-.045em}
+.pas .pr{margin-top:12px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}.pas .pr b{font:700 44px/1 var(--num);letter-spacing:-.05em}
+.sv{display:inline-flex;align-items:center;min-height:28px;padding:0 10px;border-radius:99px;background:var(--pink);color:var(--ink);font:700 13px var(--body)}
+.pas .pp{display:flex;gap:4px;margin-top:12px}.pas .pp i{width:20px;height:20px;border-radius:6px;background:var(--c)}.pas .pp i.no{background:transparent;box-shadow:inset 0 0 0 1.5px rgba(26,20,16,.25)}
+.pk{margin-top:12px}.pk .ct{display:flex;justify-content:space-between;font:500 12px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--mut)}.pk .ct b{color:var(--ink)}
+.pk .cs{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.pk button{min-height:40px;padding:0 12px;border-radius:99px;box-shadow:inset 0 0 0 1.5px rgba(26,20,16,.25);font-size:14px;font-weight:600;display:inline-flex;align-items:center;gap:6px}
+.pk button i{width:8px;height:8px;border-radius:2px;background:var(--c)}
+.pk button[aria-pressed=true]{background:var(--ink);color:var(--sand);box-shadow:none}.pk button:disabled{opacity:.35}
+.pas ul{list-style:none;padding:0;margin:12px 0 0;display:grid;gap:5px;font-size:15px}.pas li{display:flex;gap:8px}.pas li::before{content:"";flex:none;width:6px;height:6px;margin-top:9px;border-radius:50%;background:var(--tide)}
+.tier{margin-top:12px}.tier .tt{display:flex;justify-content:space-between;font:500 12px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--mut)}.tier .tt b{color:var(--sun)}
+.tier .tb{height:6px;border-radius:99px;background:rgba(26,20,16,.12);margin-top:6px;overflow:hidden}.tier .tb u{display:block;height:100%;width:var(--w);background:var(--sun);border-radius:99px}
+.tier .nx{margin-top:5px;font-size:14px;color:var(--mut)}
+.pas .stub{margin-top:auto;position:relative;border-top:2px dashed rgba(26,20,16,.22);padding:14px 16px 16px;background:var(--org)}
+.pas .stub::before,.pas .stub::after{content:"";position:absolute;top:-11px;width:20px;height:20px;border-radius:50%;background:var(--tide)}.pas .stub::before{left:-10px}.pas .stub::after{right:-10px}
+.pas .stub .btn{width:100%;min-height:50px}
+.dts{display:flex;justify-content:center;gap:6px}.dts i{width:8px;height:8px;border-radius:99px;background:rgba(244,237,226,.45);transition:width .4s var(--e),background .4s}.dts i.on{width:24px;background:var(--sand)}
+.crew{display:grid;grid-template-columns:1fr;gap:10px;margin-top:18px;padding:16px;border-radius:24px;background:rgba(251,247,239,.12);box-shadow:inset 0 0 0 1px rgba(244,237,226,.3)}
+.crew h3{font:700 22px/1.1 var(--dsp);letter-spacing:-.03em}.crew p{color:#DDF2F1;font-size:15px;margin-top:2px}
+.crew .cb{display:flex;gap:8px}.crew .cb .btn{flex:1;min-height:48px;padding:0 14px}.crew .btn.o{color:var(--sand)}
+.toast{position:fixed;left:50%;bottom:90px;z-index:120;transform:translate(-50%,20px);opacity:0;padding:12px 18px;border-radius:99px;background:var(--ink);color:var(--sand);font-weight:600;transition:opacity .3s,transform .3s var(--e);pointer-events:none}.toast.on{opacity:1;transform:translate(-50%,0)}
+/* know */
+.gk{background:var(--sand);padding:28px 0 calc(var(--sh) + 20px);z-index:2}
+.map{position:relative;margin-top:16px;border-radius:24px;overflow:hidden;background:#EFE6D6;box-shadow:inset 0 0 0 1px var(--line)}
+.map svg{display:block;width:100%;height:170px}
+.map .ad{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;padding:12px 14px 14px;background:var(--paper)}
+.map .ad b{display:block;font:700 19px/1.1 var(--dsp);letter-spacing:-.03em}.map .ad span{font-size:14px;color:var(--mut)}.map .ad .btn{min-height:46px;padding:0 16px}
+.gl{margin-top:8px}
+.gi{display:grid;grid-template-columns:44px 1fr;gap:14px;align-items:start;padding:14px 0;border-bottom:1px solid var(--line)}
+.gi .ico{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;background:var(--c)}.gi .ico svg{width:22px;height:22px}
+.gi h3{font:700 19px/1.15 var(--dsp);letter-spacing:-.03em}.gi p{margin-top:2px;color:var(--mut);font-size:15px}
+.ht2{margin-top:20px;font:700 22px var(--dsp);letter-spacing:-.03em}
+.hot{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding:10px var(--pad) 4px;margin-inline:calc(var(--pad)*-1)}.hot::-webkit-scrollbar{display:none}
+.hc{flex:0 0 min(74vw,290px);scroll-snap-align:start;padding:14px;border-radius:20px;background:var(--paper);box-shadow:inset 0 0 0 1px var(--line)}
+.hc b{display:block;font:700 18px/1.15 var(--dsp);letter-spacing:-.03em}.hc span{display:block;margin-top:3px;font-size:14px;color:var(--mut)}
+.hc .cd2{display:inline-flex;margin-top:10px;padding:4px 10px;border-radius:8px;background:rgba(255,46,147,.12);color:#B3135F;font:600 14px var(--body)}
+/* faq */
+.fq{background:var(--sand2);padding:28px 0 calc(var(--sh) + 20px);z-index:1}
+.acc{margin-top:14px;border-top:1px solid var(--line)}
+.acc button{width:100%;display:flex;justify-content:space-between;align-items:center;gap:14px;min-height:60px;padding:10px 0;text-align:left;font:700 18px/1.2 var(--dsp);letter-spacing:-.025em;-webkit-user-select:text;user-select:text}
+.acc button::after{content:"";flex:none;width:30px;height:30px;border-radius:50%;background:var(--paper) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 6v12M6 12h12' stroke='%231A1410' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E") center/16px no-repeat;transition:transform .35s var(--e)}
+.acc button[aria-expanded=true]::after{transform:rotate(45deg)}
+.acc .a{display:grid;grid-template-rows:0fr;transition:grid-template-rows .4s var(--e);border-bottom:1px solid var(--line)}.acc .a>div{overflow:hidden}.acc .a p{padding:0 0 14px;color:var(--mut);max-width:56ch}
+.acc .a.on{grid-template-rows:1fr}
+/* next + footer */
+.nxs{background:var(--sand);padding:28px 0 calc(var(--sh) + 20px);z-index:1}
+.nxc{display:grid;grid-template-columns:100px 1fr;gap:14px;align-items:center;margin-top:14px;padding:10px;border-radius:24px;background:var(--paper);box-shadow:inset 0 0 0 1px var(--line);text-decoration:none}
+.nxc .t{aspect-ratio:1;border-radius:16px;background:var(--p-ski) center/cover}
+.nxc h3{font:700 24px/1 var(--dsp);letter-spacing:-.045em}.nxc p{margin-top:4px;color:var(--mut);font-size:15px}
+footer{background:var(--sand2);padding:30px 0 110px}
+.f1{display:flex;justify-content:space-between;align-items:center}.tp2{display:inline-flex;align-items:center;min-height:48px;padding:0 18px;border-radius:99px;box-shadow:inset 0 0 0 1.5px rgba(26,20,16,.25);text-decoration:none;font-weight:700}
+.fc{display:grid;grid-template-columns:1fr 1fr;gap:24px 16px;margin-top:24px}.fc h4{font:500 12px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--sun);margin-bottom:2px}
+.fc a{display:flex;justify-content:space-between;align-items:center;min-height:48px;border-top:1px solid rgba(26,20,16,.2);text-decoration:none;font:700 18px var(--dsp);letter-spacing:-.03em}.fc a::after{content:"↗";font:700 18px var(--mono);color:var(--tide)}
+.fb{margin-top:14px;padding-top:12px;border-top:1px solid rgba(26,20,16,.2);color:var(--mut);font-size:14px;display:grid;gap:2px}.fb a{color:var(--ink);text-underline-offset:4px;display:inline-flex;min-height:44px;align-items:center;margin-right:12px}
+/* sticky bar + flyer viewer */
+.sb{position:fixed;left:10px;right:10px;bottom:max(10px,env(safe-area-inset-bottom));z-index:95;background:var(--paper);border-radius:99px;padding:8px 8px 8px 20px;display:flex;align-items:center;justify-content:space-between;gap:10px;box-shadow:0 14px 40px -12px rgba(26,20,16,.35),inset 0 0 0 1px var(--line);transform:translateY(170%);transition:transform .6s var(--e);max-width:520px;margin-inline:auto}
+.sb.on{transform:none}.sb .l{display:flex;flex-direction:column;line-height:1.15}.sb .l .mono{font-size:11px;color:var(--mut)}.sb .l b{font:700 18px var(--dsp);letter-spacing:-.03em}.sb .btn{min-height:48px;padding:0 20px}
+dialog{margin:auto;border:0;padding:0;background:transparent;max-width:min(94vw,900px);width:100%}dialog::backdrop{background:rgba(26,20,16,.7)}
+dialog .fi{aspect-ratio:2/1;border-radius:18px;background:var(--sand2) center/contain no-repeat}
+dialog .cl{display:flex;margin:12px auto 0;min-height:48px}
+@media(min-width:900px){.hgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:40px;align-items:end;padding-inline:var(--pad);max-width:1180px;margin-inline:auto}.hgrid .ph{margin:0;border-radius:28px;height:min(70vh,580px);aspect-ratio:auto;max-height:none}.ht.wrap{padding-inline:0}.ht h1{font-size:clamp(50px,7.2vw,118px)}
+.cards,.lst{display:grid;grid-template-columns:1fr 1fr;gap:0 18px}.trk{display:grid;grid-template-columns:repeat(4,1fr);overflow:visible;margin-inline:0;padding-inline:0}.dts{display:none}.strip i{flex-basis:24%}.qs{grid-template-columns:1fr 1fr}.crew{grid-template-columns:1fr auto;align-items:center}.gkg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px}.hot{margin-inline:0;padding-inline:0}.strip{margin-inline:0;padding-inline:0}}
+@media(hover:hover){.fc a:hover{color:var(--sun)}.btn:hover{transform:translateY(-2px)}.row:hover{transform:translateY(-2px)}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.js .rv:not(.in){opacity:1;transform:none}.pip{transform:none;opacity:1}}
+.pol{margin-top:8px;font:500 11px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--mut);text-align:center}.pas .pol{color:var(--ink);opacity:.8}
+.note{display:flex;gap:10px;align-items:flex-start;margin-top:14px;padding:12px 14px;border-radius:16px;background:var(--paper);box-shadow:inset 0 0 0 1px var(--line);font-size:15px;line-height:1.4;color:var(--mut)}.note b{color:var(--ink)}
+.note .ni{flex:none;display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--sun);color:var(--paper);font:700 13px var(--body)}
+</style></head><body>
+<header class="top" id="hdr"><a class="logo" href="#" aria-label="Makena home"></a><div class="tr"><a class="pill f" href="#passes">Get a pass</a><button class="pill" id="mb" aria-expanded="false" aria-controls="menu">Menu</button></div></header>
+<div class="menu" id="menu"><nav aria-label="Main"><a href="#lineup">Line-up</a><a href="#passes">Passes</a><a href="#know">Good to know</a><a href="#faq">FAQ</a></nav><div class="ft"><span>admin@makenaevents.com</span><span>@makena_entertainment</span></div></div>
+<main>
+<section class="hero" id="top"><div class="hgrid">
+ <div class="ph"><i aria-hidden="true"></i><div class="chp"><span class="chip"><span class="dt"></span>On sale</span><span class="chip">21+</span></div>
+  <svg class="sky" viewBox="0 0 400 64" preserveAspectRatio="none" aria-hidden="true"><path d="M0 64V50H22V44H46V52H70V46H88V50H112L116 10L118 2L120 10L124 50H140V42H162V48H196V40H220V36C228 34 233 26 237 22V18H240V14H242V8H244V14H246V18H249V22C253 26 258 34 266 36V40H290V46H318V38H340V48H366V42H386V50H400V64Z"/><path class="mk" d="M0 50H22V44H46V52H70V46H88V50H112L116 10L118 2L120 10L124 50H140V42H162V48H196V40H220V36C228 34 233 26 237 22V18H240V14H242V8H244V14H246V18H249V22C253 26 258 34 266 36V40H290V46H318V38H340V48H366V42H386V50H400"/></svg>
+ </div>
+ <div class="wrap ht">
+  <p class="mono k">Makena presents · Washington D.C.</p>
+  <h1>AfroPlusFest <span>D.C.</span></h1>
+  <p class="mt"><b>Sep 2–6, 2027</b> · Spectrum Lounge · 9 events, 5 days</p>
+  <div class="cdn"><span class="u" aria-hidden="true"><span><b id="hD">0</b><small>days</small></span><span><b id="hH">0</b><small>hrs</small></span><span><b id="hM">0</b><small>min</small></span></span><span class="l"><b>Doors open Thu 11 PM</b>Tier 1 passes 78% gone</span></div>
+  <div class="rib" id="rib" aria-label="Nine events across five days: one on Thursday, two each day from Friday to Monday"></div>
+  <div class="lgd" aria-hidden="true"><span><i style="--c:var(--org)"></i>Day party</span><span><i style="--c:var(--pink)"></i>Night party</span><span><i style="--c:var(--teal)"></i>Boat party</span></div>
+  <div class="hb"><a class="btn r" href="#passes">Get a pass →</a><a class="btn o" href="#lineup">See the line-up</a></div>
+ </div></div>SEP1</section>
+
+<section class="lu" id="lineup"><div class="wrap">
+ <h2 class="h2 rv">The <em>line-up.</em></h2>
+ <div class="seg" id="seg" role="group" aria-label="Filter the line-up by day"><span class="bb" id="bb"></span></div>
+ <div class="view" id="view" aria-live="polite"></div>
+ <p class="note"><span class="ni" aria-hidden="true">!</span><span><b>All sales are final.</b> Tickets and passes are non-refundable and can't be resold on Makena.</span></p>
+</div>SEP2</section>
+
+<section class="rc" id="recap"><div class="wrap">
+ <h2 class="h2 rv">Last time in <em>D.C.</em></h2>
+ <p class="lead rv">September 2026, first edition. Here is what you missed.</p>
+ <div class="st rv"><div style="--c:#FFD0E6"><b data-n="3.4" data-s="K">0</b><span>Guests</span></div><div style="--c:#FFE1C2"><b data-n="9" data-s="">0</b><span>Parties</span></div><div style="--c:#C9F0EE"><b data-n="2" data-s="h">0</b><span>Boat sold out in</span></div></div>
+ <div class="strip" aria-label="Photos from the 2026 edition"><i style="background-image:var(--p-boat)"></i><i style="background-image:var(--p-orange)"></i><i style="background-image:var(--p-tall)"></i><i style="background-image:var(--p-red)"></i><i style="background-image:var(--p-kamer)"></i><i style="background-image:var(--p-white)"></i></div>
+ <div class="qs">
+  <figure class="q rv"><p>“Five days, zero bad nights. The boat was the best afternoon of my year.”</p><figcaption class="by"><span>Amara · Baltimore</span><span class="mono">Sample review</span></figcaption></figure>
+  <figure class="q rv"><p>“Came with two friends, left with a group chat of forty.”</p><figcaption class="by"><span>Kwame · New York</span><span class="mono">Sample review</span></figcaption></figure>
+ </div>
+</div>SEP3</section>
+
+<section class="ps" id="passes"><div class="wrap">
+ <h2 class="h2 rv">Go for <em>more.</em></h2>
+ <div class="rec rv" id="rec">
+  <div class="qq"><h3>How many parties?</h3><b id="rn">5</b></div>
+  <input class="rng" id="rng" type="range" min="1" max="9" value="5" aria-label="Number of parties you plan to attend">
+  <div class="sc" aria-hidden="true"><span>1</span><span>9 · all in</span></div>
+  <div class="res"><div><p class="n" id="rp">5-Event Pass</p><p class="d" id="rd"></p></div><button class="btn" id="rgo" type="button">See it</button></div>
+ </div>
+ <div class="trk" id="trk"></div>
+ <div class="dts" id="pdts" aria-hidden="true"></div>
+ <div class="crew rv"><div><h3>Coming with your crew?</h3><p>Groups of 6+ save an extra 10% on any pass.</p></div><div class="cb"><button class="btn w" id="share" type="button">Share with your crew</button><a class="btn o" href="#faq">Group rates</a></div></div>
+</div>SEP4</section>
+
+<section class="gk" id="know"><div class="wrap"><h2 class="h2 rv">Good to <em>know.</em></h2>
+ <div class="gkg"><div>
+ <div class="map rv">
+  <svg viewBox="0 0 360 170" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="360" height="170" fill="#EFE6D6"/><g stroke="#FBF7EF" stroke-width="10" fill="none"><path d="M-10 60H370M-10 128H370M70 -10V180M200 -10V180M300 -10V180"/></g><g stroke="#FBF7EF" stroke-width="5" fill="none"><path d="M-10 96H370M135 -10V180M250 -10V180"/></g><path d="M-10 20 C80 40 150 0 240 14 S330 40 370 30" stroke="#C9F0EE" stroke-width="14" fill="none"/><text x="76" y="56" font-family="DM Mono" font-size="9" fill="#6B5B4E">U ST NW</text><text x="206" y="124" font-family="DM Mono" font-size="9" fill="#6B5B4E">14TH ST NW</text><g transform="translate(142 74)"><circle r="7" fill="#07788A"/><text x="11" y="4" font-family="DM Mono" font-size="9" fill="#07788A">METRO</text></g><g transform="translate(212 98)"><circle r="20" fill="#FF2E93" opacity=".18"/><path d="M0 8s-11-9-11-17a11 11 0 0122 0c0 8-11 17-11 17z" fill="#FF2E93"/><circle cy="-9" r="4" fill="#FBF7EF"/></g></svg>
+  <div class="ad"><div><b>Spectrum Lounge</b><span>1920 14th St NW, Washington D.C.</span></div><a class="btn o" href="#">Open in Maps</a></div>
+ </div></div><div>
+ <div class="gl">
+  <div class="gi rv" style="--c:#C9F0EE"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="#1A1410" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="15" rx="3"/><path d="M8 21l2-3M16 21l-2-3M5 11h14"/></svg></span><div><h3>Metro: U Street</h3><p>Green and Yellow lines, 3 minutes on foot. Rideshare drop-off on 14th St.</p></div></div>
+  <div class="gi rv" style="--c:#FFD0E6"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="#1A1410" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="9" cy="12" r="2"/><path d="M14 10h4M14 14h3"/></svg></span><div><h3>21+ with photo ID</h3><p>Checked at the door for every party, the boat included.</p></div></div>
+  <div class="gi rv" style="--c:#FFFFFF"><span class="ico" style="box-shadow:inset 0 0 0 1px var(--line)"><svg viewBox="0 0 24 24" fill="none" stroke="#1A1410" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3l-4 3 2 4 2-1v12h8V9l2 1 2-4-4-3-2 2h-4z"/></svg></span><div><h3>All white on Monday</h3><p>Dress code for the boat and the closing party.</p></div></div>
+  <div class="gi rv" style="--c:#FFE1C2"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="#1A1410" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l2 3h14l2-3H3zM6 17V9l6-5 6 5v8"/></svg></span><div><h3>Boarding at The Wharf</h3><p>Pier 4, 11:30 AM. Exact berth sent to ticket holders.</p></div></div>
+ </div>
+ </div></div></div>
+</div>SEP5</section>
+
+<section class="fq" id="faq"><div class="wrap"><h2 class="h2 rv">Quick <em>answers.</em></h2>
+ <div class="acc" id="acc"></div>
+</div>SEP6</section>
+
+<section class="nxs"><div class="wrap"><h2 class="h2 rv">Before <em>that.</em></h2>
+ <a class="nxc rv" href="#"><span class="t" aria-hidden="true"></span><span><h3>Afriskii</h3><p>Camelback, Pennsylvania · Feb 4–7, 2027</p></span></a>
+</div>SEP7</section>
+</main>
+<footer><div class="wrap">
+ <div class="f1"><a class="logo" href="#" aria-label="Makena home"></a><a class="tp2" href="#top">Back to top ↑</a></div>
+ <div class="fc"><div><h4>Explore</h4><a href="#lineup">Line-up</a><a href="#passes">Passes</a><a href="#know">Good to know</a><a href="#faq">FAQ</a></div><div><h4>Follow</h4><a href="#">Instagram</a><a href="#">Eventbrite</a><a href="#">WhatsApp</a><a href="mailto:admin@makenaevents.com">Email</a></div></div>
+ <div class="fb"><span>© Makena Entertainment · One Life, Good Vibe, Party Hard</span><span>All sales final · Tickets are non-refundable and can't be resold on Makena.</span><span><a href="#">Privacy</a><a href="#">Terms</a><a href="#">Refunds</a></span></div>
+</div></footer>
+<div class="sb" id="sb"><span class="l"><span class="mono">Sep 2–6 · D.C.</span><b>Passes from $50</b></span><a class="btn r" href="#passes">Get a pass</a></div>
+<dialog id="dlg" aria-label="Event flyer"><div class="fi" id="fi"></div><button class="btn w cl" id="dcl" type="button">Close</button></dialog>
+<div class="toast" id="toast" role="status"></div>
+<script>
+document.documentElement.classList.add('js');
+const $=(s,c=document)=>c.querySelector(s),$$=(s,c=document)=>[...c.querySelectorAll(s)],RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const C={day:'var(--org)',night:'var(--pink)',boat:'var(--teal)'},L={day:'Day',night:'Night',boat:'Boat'};
+const DAYS=[{w:'Thu',n:2},{w:'Fri',n:3},{w:'Sat',n:4},{w:'Sun',n:5},{w:'Mon',n:6}];
+const EV=[
+ {d:2,t:'night',n:'Welcome Party',s:23,e:27.5,h:'11 PM – 3:30 AM',p:'villa',f:'f1',pr:25,v:'Spectrum Lounge',x:'Kick off AfroPlusFest D.C. with the official welcome celebration. The weekend starts here.',sh:'Welcome'},
+ {d:3,t:'day',n:'R&B Day Party',s:12,e:18,h:'12 – 6 PM',p:'roof',f:'f2',pr:20,v:'Spectrum Lounge',x:'Old school R&B, 2000s classics and smooth day-party energy all Friday afternoon.',sh:'R&B Day'},
+ {d:3,t:'night',n:'Amapiano vs Afrobeat',s:23,e:27.5,h:'11 PM – 3:30 AM',p:'kamer',f:'f3',pr:30,v:'Spectrum Lounge',x:'The ultimate sound clash. Two of Africa\'s biggest genres go head to head on Friday night.',sh:'Amapiano vs Afrobeat'},
+ {d:4,t:'day',n:'Brunch Day Party',s:12,e:18,h:'12 – 6 PM',p:'orange',f:'f4',pr:25,v:'Spectrum Lounge',x:'Saturday brunch, great music and an even better crowd. The perfect afternoon reset.',sh:'Brunch'},
+ {d:4,t:'night',n:'Dancehall Soca Reggaeton Kompa',s:23,e:27.5,h:'11 PM – 3:30 AM',p:'wet',f:'f5',pr:30,v:'Spectrum Lounge',x:'Caribbean and Latin sounds collide on Saturday night. Four genres, one floor.',sh:'Dancehall Soca'},
+ {d:5,t:'day',n:'Group Chat Link Up',s:11,e:18,h:'11 AM – 6 PM',p:'tall',f:'f6',pr:20,v:'Spectrum Lounge',x:'Bring the whole squad and finally meet the people you only know online. Seven hours of Sunday energy.',sh:'Link Up'},
+ {d:5,t:'night',n:'Last Last After Party',s:23,e:27.5,h:'11 PM – 3:30 AM',p:'red',f:'f7',pr:25,v:'Spectrum Lounge',x:'One more for the road. The final Sunday send-off before Monday arrives.',sh:'Last Last'},
+ {d:6,t:'boat',n:'All White Boat Party',s:12,e:18,h:'12 – 6 PM',p:'boat',f:'f8',pr:65,v:'The Wharf, Pier 4',x:'The D.C. skyline from the water. DJs on deck, Afrobeats and Amapiano all afternoon.',ft:1,tag:'All white · sells out first',sh:'Boat'},
+ {d:6,t:'night',n:'All White Closing Party',s:23,e:27.5,h:'11 PM – 3:30 AM',p:'white',f:'f9',pr:35,v:'Spectrum Lounge',x:'The grand finale. Come dressed in all white and close out the best weekend of the year.',tag:'All white dress code',sh:'Closing'}];
+const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('on'),2200)};
+/* hero countdown + ribbon */
+(()=>{const T=new Date('2027-09-02T23:00:00'),p=n=>String(n).padStart(2,'0');const f=()=>{let q=Math.max(0,Math.floor((T-new Date())/1000));const d=Math.floor(q/86400);q-=d*86400;const h=Math.floor(q/3600);q-=h*3600;$('#hD').textContent=d;$('#hH').textContent=p(h);$('#hM').textContent=p(Math.floor(q/60))};f();setInterval(f,30000)})();
+$('#rib').innerHTML=DAYS.map((D,i)=>`<button class="rd" type="button" data-i="${i+1}" aria-label="${D.w} ${D.n}, show this day"><span class="dw">${D.w}</span><span class="dn">${D.n}</span><span class="pips">${EV.filter(e=>e.d===D.n).map(e=>`<i class="pip" style="--c:${C[e.t]}"></i>`).join('')}</span></button>`).join('');
+const pips=$$('.pip');if(RM)pips.forEach(p=>p.classList.add('on'));else new IntersectionObserver((es,o)=>{if(!es[0].isIntersecting)return;o.disconnect();pips.forEach((p,i)=>setTimeout(()=>p.classList.add('on'),250+i*140))},{threshold:.4}).observe($('#rib'));
+$('#rib').addEventListener('click',e=>{const b=e.target.closest('.rd');if(!b)return;show(+b.dataset.i);$('#lineup').scrollIntoView({behavior:RM?'auto':'smooth'})});
+/* line-up */
+const seg=$('#seg');seg.insertAdjacentHTML('beforeend',`<button type="button" aria-pressed="true" data-i="0"><small>All</small><b>9</b></button>`+DAYS.map((D,i)=>`<button type="button" aria-pressed="false" data-i="${i+1}"><small>${D.w}</small><b>${D.n}</b></button>`).join(''));
+const T0=10,T1=28,pc=h=>((h-T0)/(T1-T0)*100);
+const row=e=>{const D=DAYS.find(x=>x.n===e.d);return `<a class="row${e.ft?' ft':''}" href="#" style="--c:${C[e.t]}"><span class="th" style="background-image:var(--p-${e.p})"></span><span><b>${e.n}</b><span class="m"><i></i>${L[e.t]} · ${e.h}</span></span><span class="p"><small>from</small>$${e.pr}</span></a>`};
+function show(i){$$('button',seg).forEach((b,k)=>b.setAttribute('aria-pressed',k===i));$('#bb').style.transform=`translateX(${i*100}%)`;const v=$('#view');
+ if(i===0){v.innerHTML=`<div class="lst">`+DAYS.map(D=>`<div class="dg"><h3><span>${D.w} · Sep ${D.n}</span><span>${EV.filter(e=>e.d===D.n).length} ${EV.filter(e=>e.d===D.n).length>1?'parties':'party'}</span></h3>${EV.filter(e=>e.d===D.n).map(row).join('')}</div>`).join('')+`</div>`;return}
+ const D=DAYS[i-1],L2=EV.filter(e=>e.d===D.n);
+ v.innerHTML=`<div class="tl" aria-hidden="true"><span class="bar"></span><span class="tk s" style="left:0">10 AM</span><span class="tk" style="left:${pc(18)}%">6 PM</span><span class="tk" style="left:${pc(23)}%">11 PM</span><span class="tk end" style="left:100%">4 AM</span>${L2.map(e=>`<span class="blk" style="--c:${C[e.t]};left:${pc(e.s)}%;width:${(e.e-e.s)/(T1-T0)*100}%"></span>`).join('')}</div><div class="cards">`+L2.map(e=>`<article class="ev${e.ft?' ft':''}"><div class="im" style="background-image:var(--p-${e.p})" role="img" aria-label="Photo, ${e.n}"><div class="chp"><span class="chip"><span class="dt" style="background:${C[e.t]}"></span>${L[e.t]} party</span><span class="chip">${e.h}</span></div><button class="fl" type="button" data-f="${e.f}">View flyer</button></div><div class="bd"><h4>${e.n}</h4><p class="mono wh">${D.w} Sep ${D.n} · ${e.v}</p><p class="ds">${e.x}</p>${e.tag?`<span class="tag">${e.tag}</span>`:''}<div class="ac"><a class="btn o" href="#">Details</a><a class="btn r" href="#">Tickets · $${e.pr}</a></div><p class="pol">Non-refundable · No resale on Makena</p></div></article>`).join('')+`</div>`}
+seg.addEventListener('click',e=>{const b=e.target.closest('button');if(b)show(+b.dataset.i)});show(0);
+const dlg=$('#dlg');$('#view').addEventListener('click',e=>{const b=e.target.closest('.fl');if(!b)return;$('#fi').style.backgroundImage=`var(--p-${b.dataset.f})`;dlg.showModal()});
+$('#dcl').addEventListener('click',()=>dlg.close());dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close()});
+/* recap count-up */
+const cu=el=>{const n=+el.dataset.n,s=el.dataset.s,dec=n%1?1:0;if(RM){el.textContent=n.toFixed(dec)+s;return}const t0=performance.now();(function f(t){const q=Math.min(1,(t-t0)/1400),v=n*(1-Math.pow(1-q,3));el.textContent=v.toFixed(dec)+s;if(q<1)requestAnimationFrame(f)})(t0)};
+new IntersectionObserver((es,o)=>{if(!es[0].isIntersecting)return;o.disconnect();$$('.st b').forEach(cu)},{threshold:.5}).observe($('.st'));
+/* passes */
+const SNG=EV.filter(e=>e.t!=='boat').reduce((a,e)=>a+e.pr,0),ALL=SNG+65,topk=k=>EV.filter(e=>e.t!=='boat').map(e=>e.pr).sort((a,b)=>b-a).slice(0,k).reduce((a,b)=>a+b,0);
+const P=[
+ {id:0,k:'Trio Pass',h:'Weekend Kickoff',c:'3 parties',f:50,pick:3,li:['Day or night, your call'],tw:78,tn:'Next tier $60'},
+ {id:1,k:'5-Event Pass',h:'The Full Run',c:'5 parties',f:75,pick:5,li:['Mix days and nights'],tw:64,tn:'Next tier $85'},
+ {id:2,k:'Party Pass',h:'The Full Week',c:'8 parties · no boat',f:119,all:8,li:['Every day and night party','8 QR codes on purchase'],tw:81,tn:'Next tier $169'},
+ {id:3,k:'Full Fest Pass',h:'The Complete Takeover',c:'All 9 · boat in',f:179,all:9,li:['Everything in the Party Pass','All White Boat Party','Priority entry everywhere'],tw:70,tn:'Next tier $249',ft:1}];
+P.forEach(p=>p.save=p.pick?topk(p.pick)-p.f:(p.all===8?SNG:ALL)-p.f);
+$('#trk').innerHTML=P.map(p=>`<article class="pas${p.ft?' ft':''}" data-id="${p.id}"><div class="tp"><p class="mono nm"><span>${p.k}</span><span>${p.c}</span></p><h3>${p.h}</h3><div class="pr"><b>$${p.f}</b><span class="sv">Save up to $${p.save}</span></div>`+
+ (p.pick?`<div class="pk" data-max="${p.pick}"><p class="ct"><span>Choose your parties</span><b><span class="cn">0</span> / ${p.pick}</b></p><div class="cs">${EV.filter(e=>e.t!=='boat').map((e,i)=>`<button type="button" aria-pressed="false" style="--c:${C[e.t]}"><i></i>${e.sh}</button>`).join('')}</div></div>`:`<div class="pp" aria-hidden="true">${EV.map(e=>p.all===8&&e.t==='boat'?'<i class="no"></i>':`<i style="--c:${C[e.t]}"></i>`).join('')}</div>`)+
+ `<ul>${p.li.map(l=>`<li>${l}</li>`).join('')}</ul><div class="tier"><p class="tt"><span>Tier 1</span><b>${p.tw}% gone</b></p><div class="tb"><u style="--w:${p.tw}%"></u></div><p class="nx">${p.tn}</p></div></div><div class="stub"><a class="btn" href="#">${p.pick?'Add to cart':'Get the '+p.k} →</a><p class="pol">Non-refundable · No resale on Makena</p></div></article>`).join('');
+$$('.pk').forEach(pk=>{const max=+pk.dataset.max,bs=$$('button',pk);pk.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')!=='true');const n=bs.filter(x=>x.getAttribute('aria-pressed')==='true').length;$('.cn',pk).textContent=n;bs.forEach(x=>{if(x.getAttribute('aria-pressed')!=='true')x.disabled=n>=max})})});
+const trk=$('#trk');$('#pdts').innerHTML=P.map((_,i)=>`<i${i===3?' class="on"':''}></i>`).join('');
+const upd=()=>{const cs=$$('.pas'),m=trk.scrollLeft+trk.clientWidth/2;let b=0,bd=1e9;cs.forEach((c,i)=>{const d=Math.abs(c.offsetLeft+c.offsetWidth/2-m);if(d<bd){bd=d;b=i}});$$('#pdts i').forEach((d,i)=>d.classList.toggle('on',i===b))};
+trk.addEventListener('scroll',()=>requestAnimationFrame(upd),{passive:true});
+const go=i=>{const c=$$('.pas')[i];if(getComputedStyle(trk).display==='grid'){c.animate([{transform:'translateY(0)'},{transform:'translateY(-10px)'},{transform:'translateY(0)'}],{duration:600});return}trk.scrollTo({left:c.offsetLeft-(trk.clientWidth-c.offsetWidth)/2,behavior:RM?'auto':'smooth'})};
+/* recommender */
+const rng=$('#rng');let rec=1;
+function recm(){const n=+rng.value;rng.style.setProperty('--v',((n-1)/8*100)+'%');$('#rn').textContent=n;let p,txt;const avg=Math.round(SNG/8);
+ if(n<=2){rec=-1;$('#rp').textContent='Single tickets';$('#rd').innerHTML=`About $${avg*n} for ${n} part${n>1?'ies':'y'}. A pass starts at 3.`;$('#rgo').textContent='See the line-up';return}
+ p=n===3?P[0]:n<=5?P[1]:n<=8?P[2]:P[3];rec=p.id;const per=(p.f/n).toFixed(0);$('#rp').textContent=p.k;$('#rd').innerHTML=`$${p.f} · about $${per} a party · <b>save up to $${p.save}</b>`;$('#rgo').textContent='See it'}
+rng.addEventListener('input',recm);recm();
+$('#rgo').addEventListener('click',()=>{if(rec<0){$('#lineup').scrollIntoView({behavior:RM?'auto':'smooth'});return}go(rec)});
+new IntersectionObserver((es,o)=>{if(!es[0].isIntersecting)return;o.disconnect();go(3)},{threshold:.3}).observe(trk);
+$('#share').addEventListener('click',async()=>{const d={title:'AfroPlusFest D.C. · Sep 2–6, 2027',text:'9 parties in 5 days. Who is coming?',url:location.href};try{if(navigator.share){await navigator.share(d)}else{await navigator.clipboard.writeText(d.url);toast('Link copied. Drop it in the group chat.')}}catch(e){toast('Link ready to share')}});
+/* faq */
+const FQ=[['Can I buy a single party?','Yes. Every party has its own ticket from the line-up above. Passes are cheaper from three parties.'],['How do group rates work?','Six people or more on the same order get 10% off any pass. Write to us for groups over 15.'],['Can I get a refund?','No. Every ticket and pass is final sale and non-refundable, whatever the reason.'],['Can I resell my ticket?','Not on Makena. The site has no resale or transfer. If you want to pass your ticket on, you arrange it yourself, outside the site.'],['Is the boat included in passes?','Only in the Full Fest Pass. Every other pass covers the eight parties at Spectrum Lounge.'],['Can I get in after midnight?','Yes. Doors close at 1:30 AM for night parties.']];
+$('#acc').innerHTML=FQ.map((q,i)=>`<button type="button" aria-expanded="false" aria-controls="a${i}" id="q${i}">${q[0]}</button><div class="a" id="a${i}" role="region" aria-labelledby="q${i}"><div><p>${q[1]}</p></div></div>`).join('');
+$('#acc').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const o=b.getAttribute('aria-expanded')!=='true';b.setAttribute('aria-expanded',o);b.nextElementSibling.classList.toggle('on',o)});
+/* reveal, header, sticky bar, menu */
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.15});$$('.rv').forEach(r=>io.observe(r));
+let ly=0;const hdr=$('#hdr'),sb=$('#sb'),ps=$('#passes');
+addEventListener('scroll',()=>{const y=scrollY;hdr.classList.toggle('sc',y>30);hdr.classList.toggle('hid',y>ly&&y>300&&!$('#menu').classList.contains('on'));ly=y;const r=ps.getBoundingClientRect();sb.classList.toggle('on',y>innerHeight*.8&&!(r.top<innerHeight&&r.bottom>0))},{passive:true});
+$('#mb').addEventListener('click',()=>{const m=$('#menu'),o=!m.classList.contains('on');m.classList.toggle('on',o);$('#mb').setAttribute('aria-expanded',o);$('#mb').textContent=o?'Close':'Menu'});
+$$('#menu a').forEach(a=>a.addEventListener('click',()=>{$('#menu').classList.remove('on');$('#mb').textContent='Menu';$('#mb').setAttribute('aria-expanded',false)}));
+</script>
+</body></html>

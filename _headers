@@ -3,3 +3,30 @@
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
   Permissions-Policy: geolocation=(), microphone=(), payment=(self "https://js.stripe.com" "https://checkout.stripe.com")
+  Content-Security-Policy: base-uri 'self'; object-src 'none'; frame-ancestors 'none'; upgrade-insecure-requests
+
+# Admin : CSP stricte (aucun script inline). L'aperçu (iframe srcdoc) hérite de cette politique.
+/admin
+  Content-Security-Policy: default-src 'self'; script-src 'self' https://plausible.io https://js.stripe.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; connect-src 'self' https://plausible.io; media-src 'self' blob: https:; worker-src 'self' blob:; frame-src 'self'; form-action 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'
+  Cache-Control: no-store
+
+/admin/*
+  Content-Security-Policy: default-src 'self'; script-src 'self' https://plausible.io https://js.stripe.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; connect-src 'self' https://plausible.io; media-src 'self' blob: https:; worker-src 'self' blob:; frame-src 'self'; form-action 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'
+  Cache-Control: no-store
+
+# Fichiers du site : chaque page les cite avec ?v=empreinte (outils/site/genere.mjs), donc un an et immuable.
+# Ne jamais citer un de ces fichiers sans empreinte. Images : une semaine. L'admin n'a pas de règle ici : ses modules restent toujours frais.
+/assets/socle/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/assets/accueil/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/assets/festival/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/assets/site/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/images/*
+  Cache-Control: public, max-age=604800, stale-while-revalidate=604800

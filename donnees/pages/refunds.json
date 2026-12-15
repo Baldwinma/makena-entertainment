@@ -1,0 +1,42 @@
+{
+ "etiquette": "Legal",
+ "titre": "Refund Policy",
+ "maj": "2026-12-01",
+ "sections": [
+  {
+   "titre": "General Policy",
+   "texte": "All ticket purchases through Makena Entertainment are final. We don't offer refunds for a change of mind, a scheduling conflict that comes up after purchase, or simply deciding not to attend. We get it — life happens — but once a ticket is sold, those funds go directly towards making the event happen.\n\nWe always encourage you to only buy a ticket when you're confident you can make it."
+  },
+  {
+   "titre": "Event Cancellation by Makena",
+   "texte": "If Makena Entertainment cancels an event, you will always be taken care of. Here's what you can expect:\n\n- A full refund to your original payment method, processed within 10 business days of the cancellation announcement.\n- Alternatively, you may choose to receive credit towards a future Makena event — sometimes a great option if something else is coming up soon.\n\nWe'll reach out directly to everyone who purchased a ticket with the details as soon as a decision is made."
+  },
+  {
+   "titre": "Event Postponement",
+   "texte": "If an event is postponed rather than cancelled, your ticket remains valid for the rescheduled date — no action needed on your end.\n\nIf the new date doesn't work for you, we'll honour a refund. Just contact us within 14 days of the postponement announcement and we'll sort it out. After that window, tickets are non-refundable for the rescheduled event."
+  },
+  {
+   "titre": "Group Trips",
+   "texte": "Group trips involve significant upfront costs in accommodation, logistics, and planning, which is why our cancellation policy for trips is structured differently from single-event tickets.\n\n- Deposit: A non-refundable deposit of $250 per person is required to secure your spot. This cannot be refunded under any circumstances once paid.\n- Cancellation more than 60 days before departure: You forfeit your deposit only. Any additional payments made will be refunded.\n- Cancellation 30–60 days before departure: You will be charged 50% of the total trip cost. Any remaining balance beyond that will be refunded.\n- Cancellation less than 30 days before departure: No refund is available. At this stage, costs are fully committed.\n- Cancellation by Makena Entertainment: If we cancel a group trip for any reason, you will receive a full refund within 14 business days. No exceptions.\n\nWe strongly recommend purchasing travel insurance to protect yourself against unexpected situations — it's the best way to cover scenarios outside of our policy."
+  },
+  {
+   "titre": "How to Request a Refund",
+   "texte": "If you believe you're eligible for a refund under this policy, please [write us a message](/contact) with the following information:\n\n- Your full name\n- Your booking reference or order number\n- The reason for your refund request\n\nWe aim to respond to all refund requests within 2 business days. The more detail you include upfront, the faster we can help."
+  },
+  {
+   "titre": "Payment Processing",
+   "texte": "All approved refunds are returned to the original payment method used at the time of purchase — we can't redirect refunds to a different card or account. Processing times vary depending on your bank or card provider, but typically take between 5 and 10 business days from the date we process the refund on our end.\n\nIf you haven't seen the refund after 10 business days, feel free to reach back out and we'll investigate."
+  }
+ ],
+ "encart": {
+  "titre": "Need a refund?",
+  "texte": "Email your full name, order number and reason. We reply within 2 business days.",
+  "bouton": "Request a refund",
+  "href": "/contact",
+  "lien_texte": "See upcoming events",
+  "lien": "/#events"
+ },
+ "indexer": true,
+ "seo_titre": "Refund Policy | Makena Events",
+ "seo_description": "When Makena Entertainment refunds tickets and group trips, and how to ask for a refund."
+}

@@ -481,7 +481,184 @@ const dcBoatPartyTiers = [
     }
 ];
 
+// Portimão 2027 (5–13 juin) : les mêmes 6 releases pour toutes les soirées, 600 places en tout.
+const portimao2027Releases = [
+    { id: 'tier_1', name: 'Community Release', amount: 1500, capacity: 20, lowInventoryThreshold: 5 },
+    { id: 'tier_2', name: 'Early Bird', amount: 2000, capacity: 30, lowInventoryThreshold: 5 },
+    { id: 'tier_3', name: 'First Release', amount: 2500, capacity: 80, lowInventoryThreshold: 10 },
+    { id: 'tier_4', name: 'Second Release', amount: 3000, capacity: 170, lowInventoryThreshold: 10 },
+    { id: 'tier_5', name: 'Third Release', amount: 4000, capacity: 200, lowInventoryThreshold: 10 },
+    { id: 'tier_6', name: 'Final Release', amount: 5000, capacity: 100, lowInventoryThreshold: 10 }
+];
+
+/* Packages Portimão 2027 (grille tarifaire) : identifiants de palier propres aux pass (pass_rN),
+   pour qu'une vente de pass ne consomme jamais les places d'une soirée seule (tier_N). */
+const RELEASES_PASS = ['Community Release', 'Early Bird', 'First Release', 'Second Release', 'Third Release', 'Final Release'];
+const paliersPass = grille => grille.map(([amount, capacity], i) => ({
+    id: `pass_r${i + 1}`, name: RELEASES_PASS[i], amount, capacity, lowInventoryThreshold: Math.max(2, Math.ceil(capacity / 5))
+}));
+
 const ticketCatalog = {
+    pt27_welcome_party: {
+        name: 'Welcome Party',
+        description: 'Makena Afronation Portimao 2027 ticket',
+        amount: 10,
+        currency: 'eur',
+        date: 'June 5, 2027',
+        time: '10 PM - 4 AM',
+        location: 'Portimao, Portugal',
+        tiers: [{ id: 'tier_1', name: 'Test Release', amount: 10, capacity: 999, lowInventoryThreshold: 100 }]
+    },
+    pt27_brunch_day_party_june_6: {
+        name: 'Brunch & Day Party',
+        description: 'Makena Afronation Portimao 2027 ticket',
+        amount: 1500,
+        currency: 'eur',
+        date: 'June 6, 2027',
+        time: '12 PM - 8 PM',
+        location: 'Portimao, Portugal',
+        tiers: portimao2027Releases
+    },
+    pt27_sunday_funday: {
+        name: 'Sunday Funday',
+        description: 'Makena Afronation Portimao 2027 ticket',
+        amount: 1500,
+        currency: 'eur',
+        date: 'June 6, 2027',
+        time: '10 PM - 4 AM',
+        location: 'Portimao, Portugal',
+        tiers: portimao2027Releases
+    },
+    pt27_festival_kick_off: {
+        name: 'Official Festival Kick-Off',
+        description: 'Makena Afronation Portimao 2027 ticket',
+        amount: 1500,
+        currency: 'eur',
+        date: 'June 7, 2027',
+        time: '10 PM - 4 AM',
+        location: 'Portimao, Portugal',
+        tiers: portimao2027Releases
+    },
+    pt27_all_white_day: {
+        name: 'All White Day',
+        description: 'Makena Afronation Portimao 2027 ticket',
+        amount: 1500,
+        currency: 'eur',
+        date: 'June 8, 2027',
+        time: '12 PM - 8 PM',
+        location: 'Portimao, Portugal',
+        tiers: portimao2027Releases
+    },
+    pt27_all_white_night: {
+        name: 'All White Night',
+        description: 'Makena Afronation Portimao 2027 ticket',
+        amount: 1500,
+        currency: 'eur',
+        date: 'June 8, 2027',
+        time: '10 PM - 4 AM',
+        location: 'Portimao, Portugal',
+        tiers: portimao2027Releases
+    },
+    pt27_amapiano_vs_afrobeat: {
+        name: 'Amapiano vs Afrobeat Night',
+        description: 'Makena Afronation Portimao 2027 ticket',
+        amount: 1500,
+        currency: 'eur',
+        date: 'June 9, 2027',
+        time: '10 PM - 4 AM',
+        location: 'Portimao, Portugal',
+        tiers: portimao2027Releases
+    },
+    pt27_soca_dancehall_kompa_reggaeton: {
+        name: 'Soca · Dancehall · Kompa · Reggaeton Night',
+        description: 'Makena Afronation Portimao 2027 ticket',
+        amount: 1500,
+        currency: 'eur',
+        date: 'June 10, 2027',
+        time: '10 PM - 4 AM',
+        location: 'Portimao, Portugal',
+        tiers: portimao2027Releases
+    },
+    pt27_red_flag_party: {
+        name: 'Red Flag Party',
+        description: 'Makena Afronation Portimao 2027 ticket',
+        amount: 1500,
+        currency: 'eur',
+        date: 'June 11, 2027',
+        time: '10 PM - 4 AM',
+        location: 'Portimao, Portugal',
+        tiers: portimao2027Releases
+    },
+    pt27_rnb_day_party: {
+        name: 'RnB Day Party',
+        description: 'Makena Afronation Portimao 2027 ticket',
+        amount: 1500,
+        currency: 'eur',
+        date: 'June 12, 2027',
+        time: '12 PM - 8 PM',
+        location: 'Portimao, Portugal',
+        tiers: portimao2027Releases
+    },
+    pt27_throwback_2000_hits: {
+        name: 'Throwback 2000 Hits',
+        description: 'Makena Afronation Portimao 2027 ticket',
+        amount: 1500,
+        currency: 'eur',
+        date: 'June 12, 2027',
+        time: '10 PM - 4 AM',
+        location: 'Portimao, Portugal',
+        tiers: portimao2027Releases
+    },
+    pt27_brunch_day_party_june_13: {
+        name: 'Brunch & Day Party',
+        description: 'Makena Afronation Portimao 2027 ticket',
+        amount: 1500,
+        currency: 'eur',
+        date: 'June 13, 2027',
+        time: '12 PM - 8 PM',
+        location: 'Portimao, Portugal',
+        tiers: portimao2027Releases
+    },
+    pt27_closing_night: {
+        name: 'Makena Closing Night',
+        description: 'Makena Afronation Portimao 2027 ticket',
+        amount: 1500,
+        currency: 'eur',
+        date: 'June 13, 2027',
+        time: '10 PM - 4 AM',
+        location: 'Portimao, Portugal',
+        tiers: portimao2027Releases
+    },
+    pt27_pass_3: {
+        name: '3X Access Pass · Portimao 2027',
+        description: '3 Makena parties of your choice, day or night (boat party not included). Several tickets for the same party allowed.',
+        amount: 10,
+        currency: 'eur',
+        date: 'June 5 - June 13, 2027',
+        time: 'Makena week',
+        location: 'Portimao, Portugal',
+        tiers: paliersPass([[10, 999]])
+    },
+    pt27_pass_5: {
+        name: 'Elite Pass · Portimao 2027',
+        description: '5 Makena parties of your choice, day or night (boat party not included). Several tickets for the same party allowed.',
+        amount: 5900,
+        currency: 'eur',
+        date: 'June 5 - June 13, 2027',
+        time: 'Makena week',
+        location: 'Portimao, Portugal',
+        tiers: paliersPass([[5900, 10], [7900, 15], [9900, 25], [11900, 50], [15900, 60], [19900, 40]])
+    },
+    pt27_pass_all: {
+        name: 'VIP Infinite Pass · Portimao 2027',
+        description: 'Every Makena party of the week: day, night and boat. One ticket per party.',
+        amount: 14900,
+        currency: 'eur',
+        date: 'June 5 - June 13, 2027',
+        time: 'Makena week',
+        location: 'Portimao, Portugal',
+        tiers: paliersPass([[14900, 5], [19900, 10], [24900, 15], [29900, 20], [34900, 25], [39900, 25]])
+    },
     flex_trio_pass: {
         name: '3X ACCESS PASS | The Flex Trio',
         description: 'Use this pass for 3 different Makena events solo, or for 3 people at 1 Makena event. Boat Party is not included.',
@@ -882,9 +1059,55 @@ const ticketCatalog = {
     }
 };
 
-function getTicketDefinition(ticketId) {
-    return ticketCatalog[ticketId] || null;
+// Billets ajoutés dans l'admin du site (voir site-tickets.js) : lus après ceux du code, jamais à leur place.
+let siteCatalog = {};
+
+function setSiteTickets(list) {
+    siteCatalog = {};
+    (Array.isArray(list) ? list : []).forEach(ticket => {
+        if (ticket && ticket.id && !Object.prototype.hasOwnProperty.call(ticketCatalog, ticket.id)) {
+            const { id, ...definition } = ticket;
+            siteCatalog[id] = definition;
+        }
+    });
 }
+
+function isSiteTicketActive(ticketId) {
+    return Boolean(siteCatalog[ticketId] && siteCatalog[ticketId].siteActive);
+}
+
+/* Releases des billets du code changées dans l'admin (site-tickets.js, clé site:paliers) :
+   { ticketId: [{ id, name } (release du code, renommée) | { id, name, amount, capacity, lowInventoryThreshold } (ajoutée)] } dans l'ordre de vente. */
+let paliersSite = {};
+function setPaliersSite(map) { paliersSite = map && typeof map === 'object' ? map : {}; }
+function avecPaliers(id, def) {
+    const liste = Object.hasOwn(paliersSite, id) ? paliersSite[id] : null;
+    if (!def || !Array.isArray(liste) || !liste.length) return def;
+    const code = new Map(getTicketTiers(def).map(t => [t.id, t]));
+    const tiers = liste.map(p => (code.has(p.id) ? { ...code.get(p.id), name: p.name } : { lowInventoryThreshold: 10, ...p })).map(({ currency, ...t }) => t);
+    return { ...def, amount: tiers[0].amount, tiers };
+}
+/** Releases du code d'un billet du catalogue (avant les changements de l'admin) ; null pour un billet de l'admin ou inconnu. */
+function tiersDuCode(ticketId) {
+    return Object.hasOwn(ticketCatalog, ticketId) ? getTicketTiers(ticketCatalog[ticketId]) : null;
+}
+
+function getTicketDefinition(ticketId) {
+    const a = (c, id) => (Object.hasOwn(c, id) ? c[id] : null);
+    const code = a(ticketCatalog, ticketId);
+    return code ? avecPaliers(ticketId, code) : a(siteCatalog, ticketId) || null;
+}
+
+/* Pass 2027 : soirées tirées du catalogue (toutes les soirées pt27, sauf les pass eux-mêmes et le bateau pour les pass au choix). */
+(() => {
+    const soirees = Object.keys(ticketCatalog).filter(id => id.startsWith('pt27_') && !id.startsWith('pt27_pass_'));
+    const sansBateau = soirees.filter(id => !/boat/.test(id));
+    ticketCatalog.pt27_pass_3.choix = { nombre: 3, soirees: sansBateau };
+    ticketCatalog.pt27_pass_5.choix = { nombre: 5, soirees: sansBateau };
+    ticketCatalog.pt27_pass_all.includedEventIds = soirees;
+    ticketCatalog.pt27_pass_all.toutes = true; // « toutes les soirées » : suit le programme de sa destination
+    ['pt27_pass_3', 'pt27_pass_5', 'pt27_pass_all'].forEach(id => { ticketCatalog[id].compteParReservations = true; });
+})();
 
 function getTicketTiers(ticket) {
     if (!ticket) {
@@ -913,17 +1136,33 @@ function getTierDefinition(ticketId, tierId) {
     return getTicketTiers(ticket).find(tier => tier.id === tierId) || null;
 }
 
+/** Vrai si ce billet vendu (ligne event_tickets) est bien celui de la soirée `ticketId`.
+ *  Plusieurs soirées portent le même nom (2026 et 2027, deux brunchs) : l'identifiant fait foi,
+ *  sinon la date (anciens billets sans identifiant), sinon le nom seul quand il est unique. */
+function memeSoiree(ligne, ticketId) {
+    if (!ligne) return false;
+    if (ligne.ticket_id) return ligne.ticket_id === ticketId;
+    const def = getTicketDefinition(ticketId);
+    if (!def) return false;
+    const nom = String(def.name || '').trim().toLowerCase();
+    const homonymes = listTicketDefinitions().filter(t => t.id !== ticketId && String(t.name || '').trim().toLowerCase() === nom);
+    if (!homonymes.length || !ligne.event_date) return true;
+    return ligne.event_date === def.date;
+}
+
 function getTicketDefinitionByName(name) {
     const normalized = String(name || '').trim().toLowerCase();
     if (!normalized) {
         return null;
     }
 
-    return Object.values(ticketCatalog).find(ticket => ticket.name.trim().toLowerCase() === normalized) || null;
+    const [id] = Object.entries(ticketCatalog).find(([, ticket]) => ticket.name.trim().toLowerCase() === normalized) || [];
+    if (id) return getTicketDefinition(id);
+    return Object.values(siteCatalog).find(ticket => ticket.name.trim().toLowerCase() === normalized) || null;
 }
 
 function listTicketDefinitions() {
-    return Object.entries(ticketCatalog).map(([id, ticket]) => ({
+    return [...Object.entries(ticketCatalog).map(([id, t]) => [id, avecPaliers(id, t)]), ...Object.entries(siteCatalog)].map(([id, ticket]) => ({
         id,
         ...ticket,
         tiers: getTicketTiers(ticket)
@@ -942,12 +1181,31 @@ function summarizePurchasedItems(items) {
     }).join(', ');
 }
 
-function getPackageEventDefinitions(ticketId) {
+/* Programme de la destination de chaque pass (rempli par site-tickets.js depuis les pages publiées) :
+   une soirée ajoutée au programme entre dans les pass au choix et le pass « toutes les soirées » de ce groupe. */
+let groupesPass = {};
+function setGroupesPass(map) { groupesPass = map && typeof map === 'object' ? map : {}; }
+
+/** Soirées du programme qu'un pass peut couvrir : billet connu, même devise, pas un pass, pas le bateau pour un pass au choix. */
+function soireesDuProgramme(pass, programme, auChoix) {
+    if (!Array.isArray(programme)) return [];
+    return programme.filter(ev => ev && typeof ev.billet_id === 'string').filter(ev => {
+        const d = getTicketDefinition(ev.billet_id);
+        return d && !d.choix && !(Array.isArray(d.includedEventIds) && d.includedEventIds.length) && (d.currency || 'usd') === (pass.currency || 'usd')
+            && !(auChoix && (ev.type === 'bateau' || /boat/.test(ev.billet_id)));
+    }).map(ev => ev.billet_id);
+}
+const unir = (a, b) => [...new Set([...a, ...b])];
+
+function soireesIncluses(ticketId, programme = Object.hasOwn(groupesPass, ticketId) ? groupesPass[ticketId] : null) {
     const ticket = getTicketDefinition(ticketId);
-    if (!ticket || !Array.isArray(ticket.includedEventIds)) {
-        return null;
-    }
-    return ticket.includedEventIds.map(id => ({ id, ...getTicketDefinition(id) })).filter(Boolean);
+    if (!ticket || !Array.isArray(ticket.includedEventIds)) return null;
+    return ticket.toutes ? unir(ticket.includedEventIds, soireesDuProgramme(ticket, programme, false)) : ticket.includedEventIds;
+}
+
+function getPackageEventDefinitions(ticketId) {
+    const ids = soireesIncluses(ticketId);
+    return ids ? ids.map(id => ({ id, ...getTicketDefinition(id) })).filter(Boolean) : null;
 }
 
 function isPackageTicket(ticketId) {
@@ -955,13 +1213,47 @@ function isPackageTicket(ticketId) {
     return Boolean(ticket && Array.isArray(ticket.includedEventIds) && ticket.includedEventIds.length > 0);
 }
 
+/** Pass « au choix » déclaré dans le catalogue : { nombre, soirees } ; sinon null.
+ *  Seul le catalogue peut autoriser un choix de soirées ou un groupe : le navigateur n'en décide jamais. */
+function choixDuPass(ticketId, programme = Object.hasOwn(groupesPass, ticketId) ? groupesPass[ticketId] : null) {
+    const t = getTicketDefinition(ticketId), c = t?.choix;
+    if (!(c && Number.isInteger(c.nombre) && c.nombre > 0 && Array.isArray(c.soirees) && c.soirees.length)) return null;
+    return { ...c, soirees: unir(c.soirees, soireesDuProgramme(t, programme, true)) };
+}
+
+/* Vente selon les pages publiées (site-tickets.js) : un billet n'est payable que si une page qui le vend est en vente.
+   Les pages destination priment sur les pages de soirée (archivées). Billet absent des pages : rien ne change. */
+let ventePages = null;
+function setVentePages(liste) { ventePages = Array.isArray(liste) ? liste : null; }
+const ISO_JOUR = /^\d{4}-\d{2}-\d{2}$/;
+function venteFermee(ticketId, auj = new Date().toISOString().slice(0, 10)) {
+    if (!ventePages) return false;
+    const futur = o => ISO_JOUR.test(o || '') && o > auj;
+    const ouverte = p => p.statut === 'en_vente' || ((p.statut === 'annonce' || p.statut === 'annonce_cache') && ISO_JOUR.test(p.ouverture || '') && !futur(p.ouverture));
+    const avec = ventePages.filter(p => p.billets.some(b => b.id === ticketId));
+    const groupes = avec.filter(p => p.groupe);
+    const pages = groupes.length ? groupes : avec;
+    if (!pages.length) return false;
+    return !pages.some(p => ouverte(p) && p.billets.some(b => b.id === ticketId && !futur(b.ouverture || p.ouverture)));
+}
+
 module.exports = {
+    setVentePages,
+    venteFermee,
+    choixDuPass,
+    setGroupesPass,
+    soireesIncluses,
     getTicketDefinition,
     getTicketDefinitionByName,
+    memeSoiree,
     getTicketTiers,
     getTierDefinition,
     listTicketDefinitions,
     summarizePurchasedItems,
     getPackageEventDefinitions,
-    isPackageTicket
+    isPackageTicket,
+    setSiteTickets,
+    isSiteTicketActive,
+    setPaliersSite,
+    tiersDuCode
 };

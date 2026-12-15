@@ -1,7 +1,11 @@
-const Stripe = require('stripe');
-const { getTicketDefinition, isPackageTicket } = require('./lib/ticket-catalog');
+const { chargerBilletsSite } = require('./lib/site-tickets'); // billets ajoutés dans l'admin du site
+const { creerStripe } = require('./lib/stripe');
+const { getTicketDefinition, isPackageTicket, venteFermee } = require('./lib/ticket-catalog');
 const { getSupabase } = require('./lib/supabase');
 const { getAvailabilityForTicket } = require('./lib/tier-availability');
+const codesPromo = require('./lib/codes-promo');
+const paiementFois = require('./lib/paiement-fois');
+const { fetchRates } = require('./lib/currency');
 
 function json(statusCode, body) {
     return {
@@ -13,17 +17,47 @@ function json(statusCode, body) {
     };
 }
 
-function getBaseUrl(event) {
-    if (process.env.SITE_URL) {
-        return process.env.SITE_URL.replace(/\/$/, '');
-    }
+const { getBaseUrl } = require('./lib/url-site');
 
-    const proto = event.headers['x-forwarded-proto'] || 'https';
-    const host = event.headers.host;
-    return host ? `${proto}://${host}` : '';
+/** Soirées choisies pour un pass « au choix » → métadonnées Stripe (500 caractères par valeur).
+ *  Jamais coupé : une liste tronquée serait illisible et donnerait les billets de toutes les soirées. */
+const REFUS_CODE = {
+    inactif: 'This promo code is not valid.',
+    expire: 'This promo code has expired.',
+    epuise: 'This promo code has been used up.',
+    hors_portee: 'This promo code doesn’t apply to the tickets in your cart.',
+};
+
+/** Code promo de l'admin : { promo } à appliquer, { refus } à montrer, ou {} (pas un code de l'admin). Panne → { panne }. */
+async function codeAdmin(supabase, code, items) {
+    if (!codesPromo.FORMAT.test(code)) return {};
+    const def = codesPromo.trouverCode(await codesPromo.lireCodes(supabase), code);
+    if (!def) return {};
+    const lignes = items.map(({ ticketId, tier, quantity }) => ({ id: ticketId, montant: tier.amount * quantity, pass: isPackageTicket(ticketId) }));
+    const r = codesPromo.appliquerCode(def, lignes, {
+        auj: new Date().toISOString().slice(0, 10),
+        destDe: def.portee === 'destinations' ? await codesPromo.destinationsDesBillets(supabase) : {},
+        usages: Number.isInteger(def.max) && def.max > 0 ? await codesPromo.compterUsages(supabase, code) : 0,
+    });
+    return r.erreur ? { refus: REFUS_CODE[r.erreur] } : { promo: { code, remise: r.remise } };
+}
+
+function metaPacks(packageEvents) {
+    const meta = {};
+    if (!packageEvents || typeof packageEvents !== 'object') return { meta };
+    for (const [ticketId, eventIds] of Object.entries(packageEvents)) {
+        if (!Array.isArray(eventIds)) continue;
+        const ids = eventIds.filter(x => typeof x === 'string' && x);
+        if (!ids.length) continue;
+        const valeur = JSON.stringify(ids);
+        if (valeur.length > 500) return { erreur: 'Too many events selected for one pass. Please choose fewer events.' };
+        meta[`pkg_events_${String(ticketId).slice(0, 30)}`] = valeur;
+    }
+    return { meta };
 }
 
 exports.handler = async function(event) {
+    await chargerBilletsSite();
     if (event.httpMethod !== 'POST') {
         return json(405, { error: 'Method not allowed' });
     }
@@ -43,7 +77,7 @@ exports.handler = async function(event) {
         return json(400, { error: 'Invalid request body.' });
     }
 
-    const stripe = new Stripe(process.env.STRIPE_SECRET_KEY);
+    const stripe = creerStripe();
     const baseUrl = getBaseUrl(event);
     const supabase = getSupabase();
 
@@ -59,6 +93,9 @@ exports.handler = async function(event) {
         const ticket = getTicketDefinition(ticketId);
         if (!ticket) {
             return { error: `Unknown ticket: ${ticketId}` };
+        }
+        if (venteFermee(ticketId)) {
+            return { error: `${ticket.name} is not on sale yet.` };
         }
 
         const availability = await getAvailabilityForTicket(supabase, ticketId);
@@ -85,6 +122,18 @@ exports.handler = async function(event) {
 
     if (payload.items && Array.isArray(payload.items) && payload.items.length > 0) {
         // Cart checkout — multiple ticket types
+        // Un même billet réparti sur plusieurs lignes : les places restantes sont vérifiées sur le total.
+        const parBillet = new Map();
+        for (const item of payload.items) {
+            const qty = Number.parseInt(item && item.quantity, 10);
+            const id = item && item.ticketId;
+            if (Number.isInteger(qty) && qty > 0) parBillet.set(id, (parBillet.get(id) || 0) + qty);
+        }
+        for (const [id, total] of parBillet) {
+            if (total > 10) return json(400, { error: `Invalid quantity for ${id}.` });
+            const verif = await validateCheckoutItem(id, total);
+            if (verif.error) return json(409, { error: verif.error });
+        }
         const validated = [];
         for (const item of payload.items) {
             const qty = Number.parseInt(item.quantity, 10);
@@ -134,14 +183,9 @@ exports.handler = async function(event) {
         }
 
         // Attach solo mode selected events for picker passes
-        if (payload.packageEvents && typeof payload.packageEvents === 'object') {
-            for (const [ticketId, eventIds] of Object.entries(payload.packageEvents)) {
-                if (Array.isArray(eventIds) && eventIds.length > 0) {
-                    const safeId = String(ticketId).slice(0, 30);
-                    sessionMetadata[`pkg_events_${safeId}`] = JSON.stringify(eventIds).slice(0, 480);
-                }
-            }
-        }
+        const packs = metaPacks(payload.packageEvents);
+        if (packs.erreur) return json(400, { error: packs.erreur });
+        Object.assign(sessionMetadata, packs.meta);
     } else {
         // Buy Now — single ticket
         const quantity = Number.parseInt(payload.quantity, 10);
@@ -184,38 +228,143 @@ exports.handler = async function(event) {
 
     const hasPackage = validatedItems.some(({ ticketId }) => isPackageTicket(ticketId));
 
+    /* Code promo créé dans l'admin : prioritaire sur les codes d'ambassadeur. Tapé par le client → refus expliqué ;
+       venu d'un lien gardé dans le navigateur → ignoré, le paiement continue sans remise. */
+    const codeClient = typeof payload.referralCode === 'string' ? payload.referralCode.trim().toUpperCase() : '';
+    const saisi = payload.codeSaisi === true;
+    let promoAdmin = null;
+    try {
+        const r = await codeAdmin(supabase, codeClient, validatedItems);
+        if (r.refus && saisi) return json(400, { error: r.refus, champ: 'promo' });
+        if (r.promo) promoAdmin = r.promo;
+    } catch (error) {
+        console.error('Promo code check failed:', error.message);
+        if (saisi) return json(503, { error: 'We couldn’t check this promo code. Please try again.', champ: 'promo' });
+    }
+
     // Record referral code in metadata for package purchases (no Stripe discount applied)
     if (hasPackage && payload.referralCode && typeof payload.referralCode === 'string') {
         sessionMetadata.referral_code = payload.referralCode.toUpperCase().slice(0, 50);
     }
 
+    // Convert EUR → USD for US customers so they see Apple Pay / Cash App / Klarna
+    const paysClient = typeof payload.pays_client === 'string' ? payload.pays_client.toUpperCase().slice(0, 2) : '';
+    const toutEnEur = lineItems.every(l => (l.price_data && l.price_data.currency || '').toLowerCase() === 'eur');
+    if (paysClient === 'US' && toutEnEur && !promoAdmin && !payload.plusieursFois) {
+        try {
+            const taux = await fetchRates();
+            const eurRate = taux.EUR || 0.92;
+            lineItems = lineItems.map(l => ({
+                ...l,
+                price_data: { ...l.price_data, currency: 'usd', unit_amount: Math.round(l.price_data.unit_amount / eurRate) }
+            }));
+        } catch (e) {
+            console.error('USD conversion failed, keeping EUR:', e && e.message);
+        }
+    }
+
     // Gross-up: add processing fee so Makena receives the full ticket amount after Stripe's cut
-    const subtotal = lineItems.reduce((sum, item) => sum + item.price_data.unit_amount * item.quantity, 0);
-    const processingFee = Math.ceil((subtotal + 30) / (1 - 0.029)) - subtotal;
+    const subtotal = lineItems.reduce((sum, item) => sum + item.price_data.unit_amount * item.quantity, 0) - (promoAdmin ? promoAdmin.remise : 0);
+    const processingFee = paiementFois.fraisCarte(subtotal);
+    // Frais dans la devise des billets (Stripe refuse une session à deux devises : un panier en euros échouait)
+    const deviseFrais = (lineItems[0] && lineItems[0].price_data.currency) || 'usd';
     lineItems.push({
         price_data: {
-            currency: 'usd',
+            currency: deviseFrais,
             product_data: {
                 name: 'Processing fee',
-                description: 'Card processing fee (2.9% + $0.30)'
+                description: deviseFrais === 'eur' ? 'Card processing fee (2.9% + €0.30)' : 'Card processing fee (2.9% + $0.30)'
             },
             unit_amount: processingFee
         },
         quantity: 1
     });
 
+    /* Billets seuls + code d'ambassadeur (lien partagé) : le code promo Stripe actif est appliqué d'office.
+       Code inconnu, mal formé ou Stripe indisponible : le client garde la saisie libre, le paiement continue. */
+    const code = typeof payload.referralCode === 'string' ? payload.referralCode.trim().toUpperCase() : '';
+    let remise = null;
+    let promoStripe = null;
+    const plusieursFois = payload.plusieursFois === true;
+    if (promoAdmin && plusieursFois) {
+        /* plusieurs fois : la remise entre dans le coupon unique de l'échéancier (plus bas) */
+        sessionMetadata.promo_code = promoAdmin.code;
+        sessionMetadata.promo_remise = String(promoAdmin.remise);
+        delete sessionMetadata.referral_code;
+    } else if (promoAdmin) {
+        try {
+            const coupon = await stripe.coupons.create({ amount_off: promoAdmin.remise, currency: deviseFrais, duration: 'once', max_redemptions: 1, name: promoAdmin.code });
+            remise = [{ coupon: coupon.id }];
+            sessionMetadata.promo_code = promoAdmin.code;
+            sessionMetadata.promo_remise = String(promoAdmin.remise);
+            delete sessionMetadata.referral_code;
+        } catch (error) {
+            console.error('Promo coupon creation failed:', error.message);
+            if (saisi) return json(503, { error: 'We couldn’t apply this promo code. Please try again.', champ: 'promo' });
+        }
+    } else if (!hasPackage && /^[A-Z0-9_-]{2,30}$/.test(code)) {
+        try {
+            const r = await stripe.promotionCodes.list({ code, active: true, limit: 1 });
+            const promo = r && r.data && r.data[0];
+            if (promo && promo.id) { remise = [{ promotion_code: promo.id }]; promoStripe = promo; sessionMetadata.referral_code = code; }
+        } catch (error) {
+            console.error('Promotion code lookup failed:', error.message);
+        }
+    }
+
+    /* Paiement en plusieurs fois : seul l'acompte est encaissé (coupon = tout le reste, remises comprises), la carte est
+       gardée pour les échéances (fonction planifiée paiement-echeances) et l'échéancier est écrit dans le PaymentIntent. */
+    let paiementIntent = null;
+    if (plusieursFois) {
+        const brut = lineItems.reduce((t, l) => t + l.price_data.unit_amount * l.quantity, 0);
+        let reduction = promoAdmin ? promoAdmin.remise : 0;
+        if (promoStripe) {
+            try {
+                const c = promoStripe.coupon && typeof promoStripe.coupon === 'object' ? promoStripe.coupon : await stripe.coupons.retrieve(promoStripe.coupon || promoStripe.promotion?.coupon);
+                reduction = c.percent_off ? Math.round(brut * c.percent_off / 100) : Math.min(brut, c.amount_off || 0);
+            } catch (error) {
+                console.error('Promotion coupon lookup failed:', error.message);
+                return json(503, { error: 'We couldn’t prepare your installments. Please try again.', champ: 'fois' });
+            }
+        }
+        let plan = null;
+        try {
+            plan = paiementFois.planCommande({
+                articles: validatedItems.map(({ ticketId, ticket, tier, quantity }) => ({ ticketId, quantite: quantity, montant: tier.amount, date: paiementFois.premierJour(ticket.date) })),
+                total: brut - reduction, config: await paiementFois.lireConfig(supabase), aujourdhui: new Date().toISOString().slice(0, 10),
+            });
+        } catch (error) {
+            console.error('Installments config read failed:', error.message);
+            return json(503, { error: 'We couldn’t prepare your installments. Please try again.', champ: 'fois' });
+        }
+        if (!plan) return json(400, { error: 'Pay in installments isn’t available for this order. You can still pay in full.', champ: 'fois' });
+        try {
+            const coupon = await stripe.coupons.create({ amount_off: brut - plan.acompte, currency: deviseFrais, duration: 'once', max_redemptions: 1, name: `Pay in ${plan.fois}: later payments` });
+            remise = [{ coupon: coupon.id }];
+        } catch (error) {
+            console.error('Installments coupon creation failed:', error.message);
+            return json(503, { error: 'We couldn’t prepare your installments. Please try again.', champ: 'fois' });
+        }
+        sessionMetadata.fp_fois = String(plan.fois);
+        paiementIntent = { setup_future_usage: 'off_session', metadata: { fp_etat: 'actif', fp_plan: paiementFois.versMeta(plan) } };
+    }
+
+    const expiration = (Math.floor(Date.now() / 1000) + 31 * 60) * 1000;
     try {
         const session = await stripe.checkout.sessions.create({
             mode: 'payment',
             ui_mode: 'embedded',
             line_items: lineItems,
-            allow_promotion_codes: !hasPackage,
+            ...(remise ? { discounts: remise } : { allow_promotion_codes: !hasPackage }),
+            ...(paiementIntent ? { customer_creation: 'always', payment_intent_data: paiementIntent } : {}),
             billing_address_collection: 'auto',
             return_url: `${baseUrl}/checkout-success?session_id={CHECKOUT_SESSION_ID}`,
+            // Expire avec la réservation des places (31 min : Stripe exige au moins 30) : jamais de paiement après leur libération.
+            expires_at: Math.floor(expiration / 1000),
             metadata: sessionMetadata
         });
 
-        const reservationExpiresAt = new Date(Date.now() + 30 * 60 * 1000).toISOString();
+        const reservationExpiresAt = new Date(expiration).toISOString();
         const reservationPayloads = validatedItems.map(({ ticketId, ticket, tier, quantity }) => ({
             stripe_session_id: session.id,
             ticket_id: ticketId,
@@ -233,9 +382,33 @@ exports.handler = async function(event) {
             .from('event_ticket_reservations')
             .insert(reservationPayloads);
 
+        /* Une session sans places réservées ne doit jamais rester payable. */
+        const fermerSession = async () => {
+            try { await stripe.checkout.sessions.expire(session.id); }
+            catch (e) { console.error('Stripe session expire error:', session.id, e && e.message); }
+        };
+
         if (reservationError) {
             console.error('Ticket reservation error:', reservationError);
+            await fermerSession();
             return json(500, { error: 'Unable to reserve ticket tier.' });
+        }
+
+        /* Deux acheteurs en même temps : places recomptées après l'écriture. Trop de places prises → on rend les nôtres. */
+        let survente = null;
+        for (const { ticketId, ticket, tier } of validatedItems) {
+            const apres = await getAvailabilityForTicket(supabase, ticketId);
+            const palier = apres && apres.tiers.find(t => t.id === tier.id);
+            if (palier && Number.isInteger(palier.capacity) && palier.sold + palier.reserved > palier.capacity) { survente = ticket.name; break; }
+        }
+        if (survente) {
+            const { error: renduErreur } = await supabase
+                .from('event_ticket_reservations')
+                .update({ expires_at: new Date().toISOString(), updated_at: new Date().toISOString() })
+                .eq('stripe_session_id', session.id);
+            if (renduErreur) console.error('Ticket reservation release error:', renduErreur);
+            await fermerSession();
+            return json(409, { error: `The last tickets for ${survente} were just taken. Please try again.` });
         }
 
         return json(200, {
@@ -252,3 +425,5 @@ exports.handler = async function(event) {
         return json(500, { error: 'Unable to start checkout.' });
     }
 };
+
+exports.metaPacks = metaPacks;

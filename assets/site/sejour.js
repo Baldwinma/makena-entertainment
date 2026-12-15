@@ -1,0 +1,244 @@
+// Réservation de séjour : choix de chambre et du nombre de personnes, invités, récapitulatif, paiement Stripe intégré.
+// Envoie à trip-booking-checkout exactement les mêmes champs que l'ancienne page ; montants lus dans data-sejour
+// (calculés côté serveur depuis lib/trips.js). Aucun texte saisi n'est inséré en HTML.
+(function () {
+  var porteur = document.querySelector('[data-sejour]');
+  if (!porteur) return;
+  var cfg = JSON.parse(porteur.getAttribute('data-sejour'));
+  var TX = (function () { try { return JSON.parse(document.getElementById('mk-textes').textContent); } catch (e) { return {}; } })();
+  var T = function (k, d, v) { return String(TX[k] || d).replace(/\{([a-z]+)\}/g, function (m, x) { return v && Object.prototype.hasOwnProperty.call(v, x) ? v[x] : m; }); };
+  var $ = function (s, r) { return (r || document).querySelector(s); };
+  var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+  var usd = function (c) { return '$' + (c / 100).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); };
+  var dlg = $('[data-sj-dialogue]');
+  var bouton = $('[data-sj-reserver]');
+  var choixNombre = $('[data-sj-nombre]');
+  var chambre = null, nombre = 0, paiement = null, forfaits = 0, places = 3;
+  var usd0 = function (c) { return c % 100 ? usd(c) : '$' + (c / 100).toLocaleString('en-US'); };
+  var suite = $('[data-sj-suite]'), crew = $('[data-sj-crew]'), blocSki = $('[data-sj-ski]');
+  var mode = function () { return ($('input[name="sj-mode"]:checked') || {}).value === 'full' ? 'full' : 'deposit'; };
+  /* montants en centimes : séjour (acompte ou prix entier), forfaits ski payés en entier, frais de carte */
+  function montants(type) {
+    var c = cfg.chambres[chambre], n = compte(), k = cfg.ski ? forfaits : 0, complet = (type || mode()) === 'full';
+    var sejour = (complet ? c.prix : c.acompte) * n, ski = k ? cfg.ski.prix * k : 0;
+    var frais = (complet ? c.fraisComplet : c.fraisAcompte) * n + (k ? cfg.ski.frais * k : 0);
+    return { n: n, k: k, complet: complet, sejour: sejour, ski: ski, frais: frais, du: sejour + ski + frais, solde: complet ? 0 : c.solde * n };
+  }
+  function rangee(parent, gauche, droite) { var p = document.createElement('p'), a = document.createElement('span'), b = document.createElement('b'); a.textContent = gauche; b.textContent = droite; p.appendChild(a); p.appendChild(b); parent.appendChild(p); }
+  function majTotal() {
+    var c = cfg.chambres[chambre], pret = !!c && (c.fixe || nombre > 0);
+    if (suite) suite.hidden = !pret;
+    if (!pret) return;
+    var max = compte();
+    if (forfaits > max) forfaits = max;
+    if (blocSki) { $('[data-sj-forfaits]', blocSki).textContent = String(forfaits); $('[data-sj-moins]', blocSki).disabled = forfaits <= 0; $('[data-sj-plus]', blocSki).disabled = forfaits >= max; }
+    if (crew) { $('[data-sj-places]', crew).textContent = String(places); $('[data-sj-moins]', crew).disabled = places <= 3; $('[data-sj-plus]', crew).disabled = places >= c.equipe; }
+    var m = montants(), l = $('[data-sj-lignes]');
+    if (!l) return;
+    l.replaceChildren();
+    rangee(l, T('reservation.ligne_sejour', '{n} × {amount}', { n: m.n, amount: usd0(c.prix) }), usd0(c.prix * m.n));
+    if (m.k) rangee(l, T('reservation.ligne_ski', 'Ski day pass × {n}', { n: m.k }), usd0(m.ski));
+    rangee(l, T('reservation.ligne_frais', 'Card fee'), usd(m.frais));
+    if (!m.complet) rangee(l, T('reservation.ligne_solde', 'Balance by {date}', { date: cfg.solde }), usd0(m.solde));
+    $('[data-sj-du]').textContent = usd(m.du);
+  }
+
+  function ligne(parent, texte, fort) { var p = document.createElement('p'); if (fort) { var b = document.createElement('b'); b.textContent = texte; p.appendChild(b); } else p.textContent = texte; parent.appendChild(p); return p; }
+
+  function majBouton() {
+    var c = cfg.chambres[chambre];
+    if (!c) { bouton.disabled = true; bouton.textContent = T('reservation.choisir_dabord', 'Choose a room first'); return; }
+    if (!c.fixe && !nombre) { bouton.disabled = true; bouton.textContent = T('reservation.combien_court', 'How many people?'); return; }
+    var m = montants();
+    bouton.disabled = false;
+    var simple = !m.complet && !m.k, cle = (m.n === 1 ? 'reservation.reserver_un' : 'reservation.reserver_plus') + (simple ? '' : '_total');
+    bouton.textContent = T(cle, 'Reserve {n} spot' + (m.n === 1 ? '' : 's') + ' · {amount} ' + (simple ? 'deposit' : 'today'), { n: m.n, amount: usd(m.du) });
+  }
+  var majBoutonSeul = majBouton;
+  majBouton = function () { majTotal(); majBoutonSeul(); };
+
+  function choisirChambre(type) {
+    chambre = type; nombre = 0; forfaits = 0;
+    if (crew) crew.hidden = true;
+    var c = cfg.chambres[type];
+    $$('input[name="sj-nombre"]').forEach(function (i) { i.checked = false; i.closest('label').hidden = !c ? false : i.value === 'crew' ? c.equipe < 3 : Number(i.value) > c.max; });
+    if (choixNombre) choixNombre.hidden = !c || c.fixe;
+    var solde = $('[data-sj-solde]');
+    if (solde && c) solde.textContent = T('reservation.solde_du', '{amount}/person due by {date}', { amount: usd(c.solde), date: cfg.solde });
+    majBouton();
+  }
+
+  $$('input[name="sj-chambre"]').forEach(function (i) { i.addEventListener('change', function () { choisirChambre(i.value); }); });
+  function choisirNombre(v) { var equipe = v === 'crew'; if (crew) crew.hidden = !equipe; nombre = equipe ? places : Number(v); majBouton(); }
+  $$('input[name="sj-nombre"]').forEach(function (i) { i.addEventListener('change', function () { choisirNombre(i.value); }); });
+  $$('input[name="sj-mode"]').forEach(function (i) { i.addEventListener('change', majBouton); });
+  function pas(bloc, lire, ecrire) {
+    if (!bloc) return;
+    $('[data-sj-moins]', bloc).addEventListener('click', function () { ecrire(lire() - 1); majBouton(); });
+    $('[data-sj-plus]', bloc).addEventListener('click', function () { ecrire(lire() + 1); majBouton(); });
+  }
+  pas(crew, function () { return places; }, function (v) { var c = cfg.chambres[chambre]; places = Math.max(3, Math.min(c ? c.equipe : 3, v)); nombre = places; });
+  pas(blocSki, function () { return forfaits; }, function (v) { forfaits = Math.max(0, Math.min(compte(), v)); });
+
+  if (!dlg) {
+    /* page du séjour : pas de fenêtre ici, la page de réservation reprend les choix et ouvre la saisie des voyageurs */
+    bouton.addEventListener('click', function () {
+      if (bouton.disabled) return;
+      var m = montants();
+      location.href = cfg.vers + '?room=' + encodeURIComponent(chambre) + '&guests=' + m.n + '&ski=' + m.k + '&pay=' + (m.complet ? 'full' : 'deposit') + '&go=1';
+    });
+    var pre = $('input[name="sj-chambre"]:checked');
+    if (pre) choisirChambre(pre.value);
+    return;
+  }
+
+  function compte() { var c = cfg.chambres[chambre]; return c && c.fixe ? c.max : nombre; }
+
+  function etape(n) {
+    $$('[data-sj-etape]', dlg).forEach(function (s) { s.hidden = Number(s.getAttribute('data-sj-etape')) !== n; });
+    $$('.sj-pts li', dlg).forEach(function (p, i) { p.classList.toggle('is-on', i + 1 === Math.min(n, 4)); });
+    var t = $('[data-sj-etape="' + n + '"] h3', dlg); if (t) { t.setAttribute('tabindex', '-1'); t.focus(); }
+  }
+
+  function resume() {
+    var c = cfg.chambres[chambre], n = compte(), r = $('[data-sj-resume]');
+    r.replaceChildren();
+    ligne(r, c.label, true);
+    ligne(r, cfg.lieu + ' · ' + cfg.dates + ' · ' + cfg.age + '+');
+    ligne(r, (c.fixe ? '' : n + (n === 1 ? ' person · ' : ' people · ')) + usd(c.prix * n) + ' trip cost');
+    var m = montants();
+    if (m.k) ligne(r, T('reservation.recap_ski', 'Ski day pass × {n}: {amount}', { n: m.k, amount: usd0(m.ski) }));
+    ligne(r, m.complet ? T('reservation.aujourdhui_complet', 'Charged today: {today} · No balance due', { today: usd(m.du) })
+      : T('reservation.aujourdhui', 'Charged today: {today} · Balance: about {balance} (+ processing fee when due)', { today: usd(m.du), balance: usd(m.solde) }));
+  }
+
+  function invites() {
+    var n = compte(), boite = $('[data-sj-invites]'), modele = $('template[data-sj-invite]');
+    if (boite.children.length === n) return;
+    boite.replaceChildren();
+    $('[data-sj-invites-sous]').textContent = n === 1 ? T('reservation.invites_un', '{n} person: fill in details for each guest', { n: n }) : T('reservation.invites_plus', '{n} people: fill in details for each guest', { n: n });
+    for (var i = 0; i < n; i++) {
+      var html = modele.innerHTML.replace(/\{i\}/g, String(i));
+      var tmp = document.createElement('template'); tmp.innerHTML = html;
+      var f = tmp.content.firstElementChild;
+      f.querySelector('legend').textContent = i === 0 ? T('reservation.invite_principal', 'Guest {n} (primary contact)', { n: 1 }) : T('reservation.invite', 'Guest {n}', { n: i + 1 });
+      if (i > 0) { var pr = f.querySelector('[data-sj-principal]'); pr.parentNode.removeChild(pr); }
+      boite.appendChild(f);
+    }
+  }
+
+  function lire() {
+    var l = [];
+    for (var i = 0; i < compte(); i++) {
+      var v = function (c) { var x = $('#sj-' + i + '-' + c); return x ? x.value.trim() : ''; };
+      if (!v('firstName') || v('email').indexOf('@') < 1) return { erreur: T('reservation.erreur_invite', 'Guest {n}: enter a first name and a valid email.', { n: i + 1 }) };
+      if (i === 0 && (!v('phone') || !v('country'))) return { erreur: T('reservation.erreur_tel', 'Guest 1: enter a phone number and a country.') };
+      l.push({ firstName: v('firstName'), lastName: v('lastName'), email: v('email'), phone: v('phone'), country: v('country') });
+    }
+    return { invites: l };
+  }
+
+  function recap(g) {
+    var c = cfg.chambres[chambre], n = compte(), r = $('[data-sj-recap]');
+    r.replaceChildren();
+    ligne(r, c.label, true);
+    ligne(r, (n > 1 ? n + ' people · ' : '') + cfg.dates + ' · ' + cfg.lieu);
+    ligne(r, T('reservation.principal', 'Primary: {name} · {email}', { name: (g[0].firstName + ' ' + g[0].lastName).trim(), email: g[0].email }));
+    $('[data-sj-prix-acompte]').textContent = usd(montants('deposit').du);
+    $('[data-sj-prix-complet]').textContent = usd(montants('full').du);
+    var choisi = $('input[name="sj-paiement"][value="' + mode() + '"]'); if (choisi) choisi.checked = true;
+  }
+
+  function ouvrir() { if (!dlg.open) { if (dlg.showModal) dlg.showModal(); else dlg.setAttribute('open', ''); } }
+  function fermer() { if (paiement) { paiement.destroy(); paiement = null; } if (window.MK && window.MK.fermer && dlg.open) window.MK.fermer(dlg); else if (dlg.close) dlg.close(); else dlg.removeAttribute('open'); bouton.focus(); }
+
+  bouton.addEventListener('click', function () {
+    if (bouton.disabled) return;
+    resume(); invites(); etape(1); ouvrir();
+  });
+  $('[data-sj-fermer]').addEventListener('click', fermer);
+  dlg.addEventListener('cancel', function (ev) { ev.preventDefault(); fermer(); });
+
+  $$('[data-sj-aller]', dlg).forEach(function (b) {
+    b.addEventListener('click', function () {
+      var n = Number(b.getAttribute('data-sj-aller'));
+      if (n === 3) {
+        var r = lire();
+        $('#sj-err-2').textContent = r.erreur || '';
+        if (r.erreur) return;
+        recap(r.invites);
+      }
+      etape(n);
+    });
+  });
+  /* délégué : les champs des invités sont créés plus tard depuis un <template> */
+  dlg.addEventListener('input', function (ev) { if (ev.target.closest('[data-sj-invites]')) $('#sj-err-2').textContent = ''; });
+  $$('input[name="sj-paiement"]').forEach(function (i) { i.addEventListener('change', function () { var x = $('input[name="sj-mode"][value="' + i.value + '"]'); if (x) { x.checked = true; majBouton(); } }); });
+  $('#sj-conditions').addEventListener('change', function () { $('#sj-err-3').textContent = ''; });
+
+  function erreur3(m) { $('#sj-err-3').textContent = m; etape(3); }
+
+  $('[data-sj-payer]').addEventListener('click', function () {
+    var b = this;
+    if (!$('#sj-conditions').checked) { $('#sj-err-3').textContent = T('reservation.erreur_conditions', 'Accept the deposit terms to continue.'); $('#sj-conditions').focus(); return; }
+    var r = lire(); if (r.erreur) { $('#sj-err-2').textContent = r.erreur; etape(2); return; }
+    var n = compte();
+    var type = ($('input[name="sj-paiement"]:checked') || {}).value || 'deposit';
+    var m = montants(type);
+    $('[data-sj-paie-sous]').textContent = type === 'deposit'
+      ? T('reservation.paie_acompte', 'Paying {amount} deposit + {fee} processing fee', { amount: usd(m.sejour + m.ski), fee: usd(m.frais) })
+      : T('reservation.paie_complet', 'Paying {amount} in full + {fee} processing fee', { amount: usd(m.sejour + m.ski), fee: usd(m.frais) });
+    var envoi = { tripId: cfg.trip, roomType: chambre, guestCount: n, guests: r.invites, paymentType: type, needsRoommate: false, currency: window.MakenaCurrency ? window.MakenaCurrency.get() : 'USD' };
+    if (m.k) envoi.skiPasses = m.k;
+    b.disabled = true; b.textContent = T('reservation.chargement', 'Loading…');
+    fetch('/.netlify/functions/trip-booking-checkout', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(envoi)
+    }).then(function (rep) {
+      return rep.json().catch(function () { throw new Error(T('reservation.erreur_serveur', 'Server error ({status}). Try again.', { status: rep.status })); });
+    }).then(function (d) {
+      b.disabled = false; b.textContent = T('reservation.payer', 'Proceed to payment');
+      if (d.error) return erreur3(d.error);
+      etape(4); stripe(d.publishableKey, d.clientSecret);
+    }).catch(function (e) {
+      b.disabled = false; b.textContent = T('reservation.payer', 'Proceed to payment');
+      erreur3(e && e.message ? e.message : T('reservation.erreur_connexion', 'Connection error. Try again.'));
+    });
+  });
+
+  function stripe(cle, secret) {
+    var boite = $('[data-sj-stripe]');
+    boite.textContent = T('reservation.stripe_chargement', 'Loading payment form…');
+    function monter() {
+      if (paiement) { paiement.destroy(); paiement = null; }
+      window.Stripe(cle).initEmbeddedCheckout({ clientSecret: secret }).then(function (co) {
+        paiement = co; boite.replaceChildren(); co.mount(boite);
+      }).catch(function (e) { $('#sj-err-4').textContent = (e && e.message) || T('reservation.stripe_erreur', 'The payment form did not load. Try again.'); boite.replaceChildren(); });
+    }
+    if (window.Stripe) return monter();
+    var s = document.createElement('script'); s.src = 'https://js.stripe.com/v3/'; s.onload = monter;
+    s.onerror = function () { $('#sj-err-4').textContent = T('reservation.stripe_reseau', 'The payment form did not load. Check your connection and try again.'); };
+    document.head.appendChild(s);
+  }
+
+  var q = new URLSearchParams(location.search);
+  var demande = q.get('room');
+  /* même format que les codes de chambre du serveur (lettres, chiffres, _) */
+  var radio = demande && /^[a-z0-9_]{1,30}$/.test(demande) && $('input[name="sj-chambre"][value="' + demande + '"]');
+  if (radio) {
+    radio.checked = true; choisirChambre(radio.value);
+    /* choix déjà faits sur la page du séjour : personnes, forfaits ski, façon de payer */
+    var c0 = cfg.chambres[radio.value], g = parseInt(q.get('guests'), 10);
+    if (c0 && !c0.fixe && g >= 1) {
+      var v = g >= 3 && c0.equipe >= 3 ? 'crew' : String(Math.min(g, c0.max));
+      var r0 = $('input[name="sj-nombre"][value="' + v + '"]');
+      if (r0) { if (v === 'crew') places = Math.min(g, c0.equipe); r0.checked = true; choisirNombre(v); }
+    }
+    var k0 = parseInt(q.get('ski'), 10);
+    if (cfg.ski && k0 > 0 && compte() > 0) forfaits = Math.min(k0, compte());
+    var m0 = q.get('pay') === 'full' && $('input[name="sj-mode"][value="full"]'); if (m0) m0.checked = true;
+    majBouton();
+  }
+  if (q.get('go') === '1' && !bouton.disabled) bouton.click();
+  if (q.get('booking') === 'success' && q.get('ref')) { $('[data-sj-ref]').textContent = q.get('ref'); etape(5); ouvrir(); }
+})();

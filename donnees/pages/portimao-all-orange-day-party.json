@@ -1,0 +1,34 @@
+{
+ "slug": "portimao-all-orange-day-party",
+ "nom": "All Orange Day Party",
+ "accroche": "All Orange Brunch Party. Tier 1 sold out, with more tiers still available.",
+ "statut": "passe",
+ "type": "jour",
+ "date": "2026-07-06",
+ "debut": "12:00",
+ "fin": "18:00",
+ "ville": "Portimão",
+ "pays": "Portugal",
+ "code_pays": "PT",
+ "tenue": "All orange",
+ "age_min": 18,
+ "photo": "images/evenements/portimao-all-orange-day-party.webp",
+ "photo_alt": "Makena All Orange Day Party",
+ "festival": {
+  "nom": "Afronation week",
+  "lien": "/afronation"
+ },
+ "titre_section": "The day party.",
+ "texte": "Ooh là là! Get ready for the MAKENA All Orange Brunch Party, July 6th, from 12 PM - 6 PM. ✨ Prepare for a high-energy brunch day party in Portimão’s vibrant sun. This is not just a party; it is a bright, stylish celebration where sophistication blends with day-party energy.",
+ "points": [],
+ "affiche": [],
+ "billet_id": "all_orange_day_party",
+ "inscription": "/sign-up",
+ "suite": {
+  "titre": "Afronation week 2027",
+  "debut": "2027-06-05",
+  "fin": "2027-06-13",
+  "lien": "/afronation"
+ },
+ "seo_titre": "All Orange Day Party Portimão · Afronation week | Makena"
+}

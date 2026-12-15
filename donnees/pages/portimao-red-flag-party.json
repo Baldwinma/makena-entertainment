@@ -1,0 +1,33 @@
+{
+ "slug": "portimao-red-flag-party",
+ "nom": "Red Flag Party",
+ "accroche": "Flag Day finale. Limited crowd, real vibes, from $25.",
+ "statut": "passe",
+ "type": "nuit",
+ "date": "2026-07-05",
+ "debut": "22:00",
+ "ville": "Portimão",
+ "pays": "Portugal",
+ "code_pays": "PT",
+ "tenue": "Red flag",
+ "age_min": 18,
+ "photo": "images/evenements/portimao-red-flag-party.webp",
+ "photo_alt": "Makena Red Flag Party",
+ "festival": {
+  "nom": "Afronation week",
+  "lien": "/afronation"
+ },
+ "titre_section": "The night.",
+ "texte": "Last dance! FLAGS UP! Celebrate the grand finale at Makena Closing Party (Flag Day), July 5th, 10 PM till late. Unforgettable ending. The moment has arrived to celebrate the unforgettable journey we have shared. On July 5th, from 10 PM till late, we gather for the ultimate farewell under the stars. This is a vibrant Flag Day celebration, inviting everyone to represent their heritage and unity on the dance floor.",
+ "points": [],
+ "affiche": [],
+ "billet_id": "red_flag_party",
+ "inscription": "/sign-up",
+ "suite": {
+  "titre": "Afronation week 2027",
+  "debut": "2027-06-05",
+  "fin": "2027-06-13",
+  "lien": "/afronation"
+ },
+ "seo_titre": "Red Flag Party Portimão · Afronation week | Makena"
+}

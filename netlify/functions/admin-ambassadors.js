@@ -1,10 +1,9 @@
-const { requireAdmin } = require('./lib/admin-auth');
+const { requireRole } = require('./lib/admin-auth');
 const { getSupabase } = require('./lib/supabase');
 
-// Scout: 5% of amount paid, Elite: 8% retroactive
-const SCOUT_RATE = 0.05;
-const ELITE_RATE = 0.08;
-const ELITE_THRESHOLD = 25;
+const { creerStripe } = require('./lib/stripe');
+const amb = require('./lib/ambassadeurs-site');
+// Commissions (Scout, Elite rétroactif) et remise des codes promo : Réglages › Ambassadeurs de l'admin.
 
 function json(statusCode, body) {
     return {
@@ -15,17 +14,20 @@ function json(statusCode, body) {
 }
 
 function calcCommission(sales, tier) {
-    const rate = tier === 'elite' ? ELITE_RATE : SCOUT_RATE;
+    const r = amb.reglageAmbassadeurs();
+    const rate = (tier === 'elite' ? r.commission_elite : r.commission_scout) / 100;
     const totalPaid = sales.reduce((s, sale) => s + (sale.amount_paid_cents || 0), 0);
     return Math.round(totalPaid * rate);
 }
 
 exports.handler = async function(event) {
-    const admin = requireAdmin(event);
+    const admin = await requireRole(event, 'gestion');
     if (!admin) return json(401, { error: 'Unauthorized' });
 
     const supabase = getSupabase();
     if (!supabase) return json(500, { error: 'Database not configured.' });
+
+    await amb.chargerAmbassadeurs();
 
     if (event.httpMethod === 'GET') {
         const params = event.queryStringParameters || {};
@@ -65,7 +67,7 @@ exports.handler = async function(event) {
         const result = ambassadors.map(a => {
             const sales = salesByAmbassador[a.id] || [];
             const ticketsSold = sales.reduce((s, sale) => s + (sale.tickets_count || 0), 0);
-            const tier = ticketsSold >= ELITE_THRESHOLD ? 'elite' : 'scout';
+            const tier = ticketsSold >= amb.reglageAmbassadeurs().seuil_elite ? 'elite' : 'scout';
             const commissionCents = calcCommission(sales, tier);
             const totalRevenueCents = sales.reduce((s, sale) => s + (sale.amount_paid_cents || 0), 0);
             const totalDiscountCents = sales.reduce((s, sale) => s + (sale.discount_amount_cents || 0), 0);
@@ -97,11 +99,36 @@ exports.handler = async function(event) {
         if (!action) return json(400, { error: 'action is required.' });
 
         if (action === 'approve') {
+            const { data: candidat, error: lecture } = await supabase
+                .from('ambassador_applications')
+                .select('id, first_name, email, status, discount_code')
+                .eq('id', id)
+                .maybeSingle();
+            if (lecture) return json(500, { error: 'Failed to approve application.' });
+            if (!candidat) return json(404, { error: 'Application not found.' });
+            const code = String(discountCode || candidat.discount_code || amb.codePropose(candidat.first_name)).trim().toUpperCase();
+            if (!amb.FORMAT_CODE.test(code)) return json(400, { error: 'Discount code: 3 to 30 letters, digits, - or _.' });
+            const deja = candidat.status === 'approved' && candidat.discount_code === code;
+            /* code changé pour un ambassadeur déjà approuvé : l'ancien sera désactivé chez Stripe */
+            const ancien = candidat.status === 'approved' && candidat.discount_code && candidat.discount_code !== code ? candidat.discount_code : null;
+
+            // 1. Code promo chez Stripe (réutilisé s'il existe). En cas d'échec, rien n'est approuvé.
+            if (!deja) {
+                if (!process.env.STRIPE_SECRET_KEY) return json(500, { error: 'Stripe is not configured.' });
+                try {
+                    await amb.codePromoStripe(creerStripe(), code, id);
+                } catch (err) {
+                    console.error('ambassador promo code error:', err.message);
+                    if (err.code === 'code_pris') return json(409, { error: err.message });
+                    return json(502, { error: `Stripe refused the discount code: ${err.message}` });
+                }
+            }
+
             const { error } = await supabase
                 .from('ambassador_applications')
                 .update({
                     status: 'approved',
-                    discount_code: discountCode ? discountCode.trim().toUpperCase() : null,
+                    discount_code: code,
                     notes: notes || null,
                     updated_at: new Date().toISOString()
                 })
@@ -111,10 +138,31 @@ exports.handler = async function(event) {
                 console.error('ambassador approve error:', error);
                 return json(500, { error: 'Failed to approve application.' });
             }
-            return json(200, { ok: true });
+
+            // Code changé pour un ambassadeur déjà approuvé : l'ancien code Stripe ne doit plus servir.
+            let oldCodeDisabled;
+            if (ancien) {
+                try { oldCodeDisabled = (await amb.desactiverCode(creerStripe(), ancien, id)) > 0; }
+                catch (err) { oldCodeDisabled = false; console.error('ambassador old code disable error:', err.message); }
+            }
+
+            // 2. E-mail de bienvenue, une seule fois ; un échec d'envoi n'annule pas l'approbation.
+            let emailSent = false;
+            if (!deja && candidat.email) {
+                try { emailSent = await amb.envoyerBienvenue({ email: candidat.email, prenom: candidat.first_name, code }); }
+                catch (err) { console.error('ambassador welcome email error:', err.message); }
+            }
+            return json(200, { ok: true, discountCode: code, emailSent, ...(ancien ? { oldCodeDisabled } : {}) });
         }
 
         if (action === 'reject') {
+            const { data: avant } = await supabase.from('ambassador_applications').select('status, discount_code').eq('id', id).maybeSingle();
+            // Ambassadeur approuvé puis rejeté : son code promo ne doit plus donner de remise.
+            let codeDisabled;
+            if (avant?.status === 'approved' && avant.discount_code && process.env.STRIPE_SECRET_KEY) {
+                try { codeDisabled = (await amb.desactiverCode(creerStripe(), avant.discount_code, id)) > 0; }
+                catch (err) { codeDisabled = false; console.error('ambassador code disable error:', err.message); }
+            }
             const { error } = await supabase
                 .from('ambassador_applications')
                 .update({
@@ -128,7 +176,7 @@ exports.handler = async function(event) {
                 console.error('ambassador reject error:', error);
                 return json(500, { error: 'Failed to reject application.' });
             }
-            return json(200, { ok: true });
+            return json(200, { ok: true, ...(codeDisabled === undefined ? {} : { codeDisabled }) });
         }
 
         // Manually add an offline sale (e.g. cash-at-door tracked manually)

@@ -5,7 +5,8 @@
   "description": "Makena Events static site with Stripe checkout test functions.",
   "scripts": {
     "start": "netlify dev",
-    "serve": "python3 -m http.server 8000"
+    "serve": "python3 -m http.server 8000",
+    "test": "node --test tests/*.test.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.50.0",

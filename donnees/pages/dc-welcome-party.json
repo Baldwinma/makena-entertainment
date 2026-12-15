@@ -1,0 +1,49 @@
+{
+ "slug": "dc-welcome-party",
+ "nom": "Welcome Party",
+ "accroche": "DC, the week starts here. The right way to kick off AfroPlusFest.",
+ "statut": "passe",
+ "type": "nuit",
+ "date": "2026-09-03",
+ "debut": "23:00",
+ "fin": "03:30",
+ "lieu": "Spectrum Lounge",
+ "adresse": "10601 Baltimore Ave, Beltsville, MD 20705",
+ "ville": "Washington D.C.",
+ "pays": "United States",
+ "code_pays": "US",
+ "age_min": 18,
+ "photo": "images/evenements/dc-welcome-party.webp",
+ "photo_alt": "Welcome Party flyer",
+ "festival": {
+  "nom": "AfroPlusFest DC",
+  "lien": "/afro-plus-dc"
+ },
+ "titre_section": "Night one.",
+ "texte": "Makena has sold out events in the Dominican Republic, Paris and Portimão, and brought that energy to Washington D.C. Be in the room from night one: this is not the party you catch on Instagram the next day.",
+ "points": [
+  {
+   "texte": "Top DJs on Afrobeats and Amapiano all night"
+  },
+  {
+   "texte": "A curated crowd"
+  },
+  {
+   "texte": "Limited capacity: entry not guaranteed at the door"
+  },
+  {
+   "texte": "High energy from open to close"
+  }
+ ],
+ "affiche": [],
+ "prix_des": "$20",
+ "billet_id": "dc_welcome_party",
+ "inscription": "/sign-up",
+ "suite": {
+  "titre": "AfroPlusFest DC 2027",
+  "debut": "2027-09-02",
+  "fin": "2027-09-06",
+  "lien": "/afro-plus-dc"
+ },
+ "seo_titre": "Welcome Party · AfroPlusFest DC | Makena Events"
+}

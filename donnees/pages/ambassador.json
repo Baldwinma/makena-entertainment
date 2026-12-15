@@ -1,0 +1,130 @@
+{
+ "type": "ambassadeur",
+ "slug": "ambassador",
+ "etiquette": "Ambassador program",
+ "titre": "Bring Makena to your city.",
+ "intro": "Promote our events, earn a commission on every ticket sold with your code and get exclusive perks. Apply below: we reach out personally to discuss the details.",
+ "ancre": "Apply now",
+ "points": [
+  {
+   "texte": "A commission on every ticket sold with your code"
+  },
+  {
+   "texte": "Free entry to Makena events"
+  },
+  {
+   "texte": "Early access to announcements, before the public"
+  }
+ ],
+ "photos": [
+  {
+   "photo": "images/accueil/white.webp",
+   "alt": "Photo from AfroPlusFest DC"
+  },
+  {
+   "photo": "images/accueil/boat.webp",
+   "alt": "Photo from Afronation Portimão"
+  },
+  {
+   "photo": "images/accueil/kamer.webp",
+   "alt": "Photo from Fête de la Musique"
+  },
+  {
+   "photo": "images/accueil/orange.webp",
+   "alt": "Photo from AfroPlusFest DC"
+  },
+  {
+   "photo": "images/accueil/wet.webp",
+   "alt": "Photo from Afronation Portimão"
+  },
+  {
+   "photo": "images/accueil/night.webp",
+   "alt": "Photo from Fête de la Musique"
+  },
+  {
+   "photo": "images/accueil/red.webp",
+   "alt": "Photo from AfroPlusFest DC"
+  },
+  {
+   "photo": "images/accueil/villa.webp",
+   "alt": "Photo from Afronation Portimão"
+  },
+  {
+   "photo": "images/accueil/allacc.webp",
+   "alt": "Photo from Fête de la Musique"
+  }
+ ],
+ "niveaux_titre": "Two tiers. Grow with us.",
+ "niveaux_texte": "Every ambassador starts as a Scout. As your impact grows, so do your perks. Commission rates and exact terms are discussed personally once you're approved.",
+ "niveaux": [
+  {
+   "badge": "Scout tier",
+   "nom": "Scout",
+   "sous_titre": "Where every ambassador starts",
+   "avantages": "Your own personal discount code to share with friends and followers\nA commission on every ticket sold through your code\nFree entry to Makena events\nEarly access to event announcements before the public\nMilestone rewards as your sales grow",
+   "vedette": false
+  },
+  {
+   "badge": "Elite tier",
+   "nom": "Elite",
+   "sous_titre": "Unlocked when you prove your impact",
+   "avantages": "Everything in Scout, upgraded\nA higher commission rate, applied retroactively across your full sales history\nFree entry and a free +1 to every Makena event\nAn exclusive Makena merch kit sent to you\nFeatured on Makena's social platforms\nTop-tier milestone bonuses",
+   "vedette": true
+  }
+ ],
+ "etapes_titre": "How it works",
+ "etapes": [
+  {
+   "titre": "Apply",
+   "texte": "Fill out the short form. We review every application personally and get back to you within 2–3 business days."
+  },
+  {
+   "titre": "Get your code",
+   "texte": "Once approved, we set you up with a personal discount code. Every purchase through your code earns you a commission."
+  },
+  {
+   "titre": "Earn and level up",
+   "texte": "We track every sale tied to your code and pay you out regularly. The more you sell, the more you unlock."
+  }
+ ],
+ "cible": {
+  "destination": "portimao",
+  "titre": "Makena returns to Portimão",
+  "debut": "2027-06-05",
+  "fin": "2027-06-13",
+  "lieu": "Portimão, Portugal",
+  "texte": "The most iconic parties of Afronation week: 13 day and night parties in Portimão, Algarve.",
+  "photo": "images/accueil/boat.webp",
+  "photo_alt": "Makena boat party in Portimão",
+  "lien": "/afronation",
+  "bouton": "See the week"
+ },
+ "form": {
+  "titre": "Apply to be an ambassador",
+  "texte": "Takes 2 minutes. We reply within 2–3 business days.",
+  "bouton": "Apply now",
+  "note": "By applying you agree to represent Makena honestly and in line with our community standards. We don't sell or share your information.",
+  "succes_titre": "Application received!",
+  "succes_texte": "Thanks! We'll be in touch within 2–3 business days. Questions in the meantime? Write us a message from our Contact page."
+ },
+ "faq": [
+  {
+   "q": "What happens after I apply?",
+   "r": "We review your application and reach out personally within 2–3 business days. If it's a good fit, we have a quick conversation about how the program works, what you can earn, and set you up with your discount code."
+  },
+  {
+   "q": "Do I need to be in D.C. to apply?",
+   "r": "No. You can be based anywhere: if your network buys tickets to Makena events, your code works. Local D.C. ambassadors get extra perks like free entry and free +1s they can use in person."
+  },
+  {
+   "q": "Do I need a large social media following?",
+   "r": "Not at all. We care about your community and how you engage with it, not your follower count. Some of the best ambassadors sell tickets purely through their personal network."
+  },
+  {
+   "q": "How are sales tracked?",
+   "r": "Every ticket bought with your personal code is tracked automatically. You get a clear breakdown of your sales and earnings."
+  }
+ ],
+ "seo_titre": "Makena Ambassador Program: earn on every ticket",
+ "seo_description": "Join the Makena Entertainment ambassador program: your own discount code, a commission on every ticket sold, free entry and exclusive perks."
+}

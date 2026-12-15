@@ -1,0 +1,39 @@
+{
+ "slug": "portimao-2027-sunday-funday",
+ "nom": "Sunday Funday",
+ "accroche": "Sunday is not over. Sunday Funday keeps the weekend going, 10 PM till 4 AM.",
+ "statut": "annonce",
+ "type": "nuit",
+ "date": "2027-06-06",
+ "debut": "22:00",
+ "fin": "04:00",
+ "ville": "Portimão",
+ "pays": "Portugal",
+ "code_pays": "PT",
+ "region": "Faro",
+ "age_min": 18,
+ "photo": "images/festival/portimao-2027/sunday-funday.webp",
+ "photo_alt": "Sunday Funday, Makena Portimão 2027",
+ "festival": {
+  "nom": "Afronation week",
+  "lien": "/afronation"
+ },
+ "titre_section": "The night.",
+ "texte": "The brunch was the warm-up. Sunday Funday takes the weekend into the night, June 6th from 10 PM till 4 AM. Global sounds, high energy and the crowd that came for the full week.",
+ "points": [
+  {
+   "texte": "Sunday night, no early finish"
+  },
+  {
+   "texte": "Global sounds all night"
+  },
+  {
+   "texte": "10 PM till 4 AM"
+  }
+ ],
+ "affiche": [],
+ "prix_des": "€15",
+ "billet_id": "pt27_sunday_funday",
+ "inscription": "/sign-up",
+ "seo_titre": "Sunday Funday · Portimão 2027 | Makena"
+}

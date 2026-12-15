@@ -1,0 +1,606 @@
+{
+ "slug": "portimao",
+ "ville": "Portimão",
+ "pays": "Portugal",
+ "code_pays": "PT",
+ "region": "Faro",
+ "titre": "Makena returns to Portimão",
+ "titre_petit": "returns to",
+ "titre_couleur": "Portimão",
+ "accroche": "The most iconic parties of Afronation week: 13 day and night parties in Portimão, Algarve.",
+ "debut": "2027-06-05",
+ "fin": "2027-06-13",
+ "statut": "annonce",
+ "fomo": {
+  "chiffre": "10K+ people",
+  "texte": "partied with us last year. This year, be in the videos, not watching them."
+ },
+ "age_min": 18,
+ "photo_haut": "images/accueil/boat.webp",
+ "image_partage": "images/partage-portimao.jpg",
+ "inscription": "/sign-up",
+ "packages": {
+  "accroche": "13 parties, one summer. Every release is limited, and the next one always costs more.",
+  "liste": [
+   {
+    "billet_id": "pt27_pass_3",
+    "nom": "3X Access Pass",
+    "accroche": "The Flex Trio",
+    "avantages": "Solo: 3 parties, you choose when\nGroup: 3 friends enter 1 party together\nValid all week, at every venue",
+    "etiquette": ""
+   },
+   {
+    "billet_id": "pt27_pass_5",
+    "nom": "Elite Pass",
+    "accroche": "The Squad or Marathon",
+    "avantages": "Solo: pick any 5 parties across the week\nSquad: 5 friends enter 1 party together\nMaximum nights, minimum spend",
+    "etiquette": "Most chosen",
+    "vedette": true
+   },
+   {
+    "billet_id": "pt27_pass_all",
+    "nom": "VIP Infinite Pass",
+    "accroche": "The God Mode",
+    "avantages": "All 13 parties, zero exceptions\nOne QR code per party, sent by email\nNo picking: just show up",
+    "etiquette": "Golden tier",
+    "palette": "or"
+   }
+  ]
+ },
+ "evenements": [
+  {
+   "id": "welcome-party",
+   "nom": "Welcome Party",
+   "date": "2027-06-05",
+   "debut": "22:00",
+   "fin": "04:00",
+   "type": "nuit",
+   "lieu": null,
+   "adresse": null,
+   "description": "Afronation week starts here. The official Makena welcome night opens Portimão 2027.",
+   "tenue": null,
+   "photo": "images/festival/portimao-2027/welcome-party.webp",
+   "page": "/events/portimao-2027-welcome-party",
+   "billets": null,
+   "billet_id": "pt27_welcome_party"
+  },
+  {
+   "id": "brunch-day-party-june-6",
+   "nom": "Brunch & Day Party",
+   "date": "2027-06-06",
+   "debut": "12:00",
+   "fin": "20:00",
+   "type": "jour",
+   "lieu": null,
+   "adresse": null,
+   "description": "Brunch, cocktails and a day party under the Algarve sun, June 6th from 12 PM to 8 PM.",
+   "tenue": null,
+   "photo": "images/festival/portimao-2027/brunch-day-party-june-6.webp",
+   "page": "/events/portimao-2027-brunch-day-party-june-6",
+   "billets": null,
+   "billet_id": "pt27_brunch_day_party_june_6"
+  },
+  {
+   "id": "sunday-funday",
+   "nom": "Sunday Funday",
+   "date": "2027-06-06",
+   "debut": "22:00",
+   "fin": "04:00",
+   "type": "nuit",
+   "lieu": null,
+   "adresse": null,
+   "description": "Sunday is not over. Sunday Funday keeps the weekend going, 10 PM till 4 AM.",
+   "tenue": null,
+   "photo": "images/festival/portimao-2027/sunday-funday.webp",
+   "page": "/events/portimao-2027-sunday-funday",
+   "billets": null,
+   "billet_id": "pt27_sunday_funday"
+  },
+  {
+   "id": "festival-kick-off",
+   "nom": "Official Festival Kick-Off",
+   "date": "2027-06-07",
+   "debut": "22:00",
+   "fin": "04:00",
+   "type": "nuit",
+   "lieu": null,
+   "adresse": null,
+   "description": "The official Makena kick-off of the festival, June 7th from 10 PM till 4 AM.",
+   "tenue": null,
+   "photo": "images/festival/portimao-2027/festival-kick-off.webp",
+   "page": "/events/portimao-2027-festival-kick-off",
+   "billets": null,
+   "billet_id": "pt27_festival_kick_off"
+  },
+  {
+   "id": "all-white-day",
+   "nom": "All White Day",
+   "date": "2027-06-08",
+   "debut": "12:00",
+   "fin": "20:00",
+   "type": "jour",
+   "lieu": null,
+   "adresse": null,
+   "description": "Pure white, pure elegance, all day. June 8th from 12 PM to 8 PM.",
+   "tenue": "All white",
+   "photo": "images/festival/portimao-2027/all-white-day.webp",
+   "page": "/events/portimao-2027-all-white-day",
+   "billets": null,
+   "billet_id": "pt27_all_white_day"
+  },
+  {
+   "id": "all-white-night",
+   "nom": "All White Night",
+   "date": "2027-06-08",
+   "debut": "22:00",
+   "fin": "04:00",
+   "type": "nuit",
+   "lieu": null,
+   "adresse": null,
+   "description": "The all white night: elegant, elite and unforgettable. June 8th, 10 PM till 4 AM.",
+   "tenue": "All white",
+   "photo": "images/festival/portimao-2027/all-white-night.webp",
+   "page": "/events/portimao-2027-all-white-night",
+   "billets": null,
+   "billet_id": "pt27_all_white_night"
+  },
+  {
+   "id": "amapiano-vs-afrobeat",
+   "nom": "Amapiano vs Afrobeat Night",
+   "date": "2027-06-09",
+   "debut": "22:00",
+   "fin": "04:00",
+   "type": "nuit",
+   "lieu": null,
+   "adresse": null,
+   "description": "Amapiano vs Afrobeats. The ultimate sound clash, June 9th from 10 PM till 4 AM.",
+   "tenue": null,
+   "photo": "images/festival/portimao-2027/amapiano-vs-afrobeat.webp",
+   "page": "/events/portimao-2027-amapiano-vs-afrobeat",
+   "billets": null,
+   "billet_id": "pt27_amapiano_vs_afrobeat"
+  },
+  {
+   "id": "soca-dancehall-kompa-reggaeton",
+   "nom": "Soca · Dancehall · Kompa · Reggaeton Night",
+   "date": "2027-06-10",
+   "debut": "22:00",
+   "fin": "04:00",
+   "type": "nuit",
+   "lieu": null,
+   "adresse": null,
+   "description": "Caribbean energy all night: Soca, Dancehall, Kompa and Reggaeton. June 10th, 10 PM till 4 AM.",
+   "tenue": null,
+   "photo": "images/festival/portimao-2027/soca-dancehall-kompa-reggaeton.webp",
+   "page": "/events/portimao-2027-soca-dancehall-kompa-reggaeton",
+   "billets": null,
+   "billet_id": "pt27_soca_dancehall_kompa_reggaeton"
+  },
+  {
+   "id": "red-flag-party",
+   "nom": "Red Flag Party",
+   "date": "2027-06-11",
+   "debut": "22:00",
+   "fin": "04:00",
+   "type": "nuit",
+   "lieu": null,
+   "adresse": null,
+   "description": "Flags up. Represent your heritage at the Red Flag Party, June 11th from 10 PM till 4 AM.",
+   "tenue": "Red flag",
+   "photo": "images/festival/portimao-2027/red-flag-party.webp",
+   "page": "/events/portimao-2027-red-flag-party",
+   "billets": null,
+   "billet_id": "pt27_red_flag_party"
+  },
+  {
+   "id": "rnb-day-party",
+   "nom": "RnB Day Party",
+   "date": "2027-06-12",
+   "debut": "12:00",
+   "fin": "20:00",
+   "type": "jour",
+   "lieu": null,
+   "adresse": null,
+   "description": "Smooth R&B, slow jams and classics under the sun, June 12th from 12 PM to 8 PM.",
+   "tenue": null,
+   "photo": "images/festival/portimao-2027/rnb-day-party.webp",
+   "page": "/events/portimao-2027-rnb-day-party",
+   "billets": null,
+   "billet_id": "pt27_rnb_day_party"
+  },
+  {
+   "id": "throwback-2000-hits",
+   "nom": "Throwback 2000 Hits",
+   "date": "2027-06-12",
+   "debut": "22:00",
+   "fin": "04:00",
+   "type": "nuit",
+   "lieu": null,
+   "adresse": null,
+   "description": "The hits of the 2000s, all night long. June 12th, 10 PM till 4 AM.",
+   "tenue": null,
+   "photo": "images/festival/portimao-2027/throwback-2000-hits.webp",
+   "page": "/events/portimao-2027-throwback-2000-hits",
+   "billets": null,
+   "billet_id": "pt27_throwback_2000_hits"
+  },
+  {
+   "id": "brunch-day-party-june-13",
+   "nom": "Brunch & Day Party",
+   "date": "2027-06-13",
+   "debut": "12:00",
+   "fin": "20:00",
+   "type": "jour",
+   "lieu": null,
+   "adresse": null,
+   "description": "The last brunch and day party of the week, June 13th from 12 PM to 8 PM.",
+   "tenue": null,
+   "photo": "images/festival/portimao-2027/brunch-day-party-june-13.webp",
+   "page": "/events/portimao-2027-brunch-day-party-june-13",
+   "billets": null,
+   "billet_id": "pt27_brunch_day_party_june_13"
+  },
+  {
+   "id": "closing-night",
+   "nom": "Makena Closing Night",
+   "date": "2027-06-13",
+   "debut": "22:00",
+   "fin": "04:00",
+   "type": "nuit",
+   "lieu": null,
+   "adresse": null,
+   "description": "The last party of Makena Portimão 2027. Dress to kill, vibe to thrill, June 13th at 10 PM.",
+   "tenue": null,
+   "photo": "images/festival/portimao-2027/closing-night.webp",
+   "page": "/events/portimao-2027-closing-night",
+   "billets": null,
+   "billet_id": "pt27_closing_night"
+  }
+ ],
+ "edition_passee": {
+  "annee": 2026,
+  "debut": "2026-06-30",
+  "fin": "2026-07-06",
+  "evenements": [
+   {
+    "id": "welcome-party",
+    "nom": "Welcome Party",
+    "date": "2026-06-30",
+    "debut": "22:00",
+    "fin": null,
+    "type": "nuit",
+    "lieu": null,
+    "adresse": "R. de Areias dos Moinhos 4, 8400 Carvoeiro, Portugal",
+    "description": "Kick off your Afronation experience with our official welcome celebration.",
+    "tenue": null,
+    "photo": "images/festival/portimao/welcome-party.webp",
+    "page": "/events/portimao-welcome-party",
+    "billets": null
+   },
+   {
+    "id": "wet-dreams",
+    "nom": "Wet Dreams Pool Party",
+    "date": "2026-07-01",
+    "debut": "12:00",
+    "fin": "18:00",
+    "type": "jour",
+    "lieu": null,
+    "adresse": null,
+    "description": "Dive into the ultimate pool party experience with summer vibes and great music.",
+    "tenue": null,
+    "photo": "images/festival/portimao/wet-dreams.webp",
+    "page": "/events/portimao-wet-dreams",
+    "billets": null
+   },
+   {
+    "id": "french-connection",
+    "nom": "French Connection",
+    "date": "2026-07-01",
+    "debut": "22:00",
+    "fin": null,
+    "type": "nuit",
+    "lieu": null,
+    "adresse": null,
+    "description": "A late-night French Connection party with global sounds and Portimão energy.",
+    "tenue": null,
+    "photo": "images/festival/portimao/french-connection.webp",
+    "page": "/events/portimao-french-connection",
+    "billets": null
+   },
+   {
+    "id": "festival-kick-off",
+    "nom": "Festival Kick OFF",
+    "date": "2026-07-02",
+    "debut": "12:00",
+    "fin": "18:00",
+    "type": "jour",
+    "lieu": null,
+    "adresse": null,
+    "description": "Start your festival journey right with this energetic day party celebration.",
+    "tenue": null,
+    "photo": "images/festival/portimao/festival-kick-off.webp",
+    "page": "/events/portimao-festival-kick-off",
+    "billets": null
+   },
+   {
+    "id": "makena-boat-party",
+    "nom": "Makena Boat Party",
+    "date": "2026-07-02",
+    "debut": "12:00",
+    "fin": "16:00",
+    "type": "bateau",
+    "lieu": null,
+    "adresse": null,
+    "description": "Set sail for the ultimate party experience on the water with stunning views and amazing vibes.",
+    "tenue": null,
+    "photo": "images/festival/portimao/makena-boat-party.webp",
+    "page": "/events/portimao-makena-boat-party",
+    "billets": null
+   },
+   {
+    "id": "all-white-party",
+    "nom": "All White Party",
+    "date": "2026-07-02",
+    "debut": "22:00",
+    "fin": null,
+    "type": "nuit",
+    "lieu": null,
+    "adresse": null,
+    "description": "Dress to impress in all white for this elegant celebration.",
+    "tenue": "All white",
+    "photo": "images/festival/portimao/all-white-party.webp",
+    "page": "/events/portimao-all-white-party",
+    "billets": null
+   },
+   {
+    "id": "where-tall-people-meet",
+    "nom": "Where Tall People Meet",
+    "date": "2026-07-03",
+    "debut": "12:00",
+    "fin": "18:00",
+    "type": "jour",
+    "lieu": null,
+    "adresse": null,
+    "description": "Brunch and day party for the tall crowd. Food, cocktails, and sunset energy.",
+    "tenue": null,
+    "photo": "images/festival/portimao/where-tall-people-meet.webp",
+    "page": "/events/portimao-where-tall-people-meet",
+    "billets": null
+   },
+   {
+    "id": "afro-beats-vs-amapiano",
+    "nom": "Afro Beats vs Amapiano",
+    "date": "2026-07-03",
+    "debut": "22:00",
+    "fin": null,
+    "type": "nuit",
+    "lieu": null,
+    "adresse": null,
+    "description": "The ultimate sound clash: Afrobeats vs Amapiano, 10 PM till late.",
+    "tenue": null,
+    "photo": "images/festival/portimao/afro-beats-vs-amapiano.webp",
+    "page": "/events/portimao-afro-beats-vs-amapiano",
+    "billets": null
+   },
+   {
+    "id": "rnb-old-school",
+    "nom": "RnB & Old School Day Party",
+    "date": "2026-07-04",
+    "debut": "12:00",
+    "fin": "18:00",
+    "type": "jour",
+    "lieu": null,
+    "adresse": null,
+    "description": "R&B 2000s day party. Old school vibes, limited crowd.",
+    "tenue": null,
+    "photo": "images/festival/portimao/rnb-old-school.webp",
+    "page": "/events/portimao-rnb-old-school",
+    "billets": null
+   },
+   {
+    "id": "soca-reggaeton-kompa",
+    "nom": "Soca X Reggaeton X Kompa Caribbean Energy",
+    "date": "2026-07-04",
+    "debut": "22:00",
+    "fin": null,
+    "type": "nuit",
+    "lieu": null,
+    "adresse": null,
+    "description": "Soca x Reggaeton x Kompa. Limited crowd, real vibes.",
+    "tenue": null,
+    "photo": "images/festival/portimao/soca-reggaeton-kompa.webp",
+    "page": "/events/portimao-soca-reggaeton-kompa",
+    "billets": null
+   },
+   {
+    "id": "sexiest-pre-game",
+    "nom": "SEXIEST PRE GAME",
+    "date": "2026-07-05",
+    "debut": "12:00",
+    "fin": "18:00",
+    "type": "jour",
+    "lieu": null,
+    "adresse": null,
+    "description": "The ultimate warm-up: exclusive pre-party energy before the main event.",
+    "tenue": null,
+    "photo": "images/festival/portimao/sexiest-pre-game.webp",
+    "page": "/events/portimao-sexiest-pre-game",
+    "billets": null
+   },
+   {
+    "id": "red-flag-party",
+    "nom": "Red Flag Party",
+    "date": "2026-07-05",
+    "debut": "22:00",
+    "fin": null,
+    "type": "nuit",
+    "lieu": null,
+    "adresse": null,
+    "description": "Flag Day finale. Limited crowd, real vibes.",
+    "tenue": "Red flag",
+    "photo": "images/festival/portimao/red-flag-party.webp",
+    "page": "/events/portimao-red-flag-party",
+    "billets": null
+   },
+   {
+    "id": "all-orange-day-party",
+    "nom": "All Orange Day Party",
+    "date": "2026-07-06",
+    "debut": "12:00",
+    "fin": "18:00",
+    "type": "jour",
+    "lieu": null,
+    "adresse": null,
+    "description": "All Orange brunch party.",
+    "tenue": "All orange",
+    "photo": "images/festival/portimao/all-orange-day-party.webp",
+    "page": "/events/portimao-all-orange-day-party",
+    "billets": null
+   },
+   {
+    "id": "closing-party",
+    "nom": "Makena Closing Party in Style",
+    "date": "2026-07-06",
+    "debut": "22:00",
+    "fin": null,
+    "type": "nuit",
+    "lieu": null,
+    "adresse": null,
+    "description": "The last Makena party of the week. Dress to kill, vibe to thrill.",
+    "tenue": null,
+    "photo": "images/festival/portimao/closing-party.webp",
+    "page": "/events/portimao-closing-party",
+    "billets": null
+   }
+  ]
+ },
+ "galerie": [
+  {
+   "photo": "images/accueil/villa.webp",
+   "alt": "Welcome party at the villa"
+  },
+  {
+   "photo": "images/accueil/white.webp",
+   "alt": "All White Party crowd"
+  },
+  {
+   "photo": "images/accueil/wet.webp",
+   "alt": "Wet Dreams pool party"
+  },
+  {
+   "photo": "images/accueil/orange.webp",
+   "alt": "All Orange day party"
+  },
+  {
+   "photo": "images/accueil/red.webp",
+   "alt": "Red Flag party"
+  },
+  {
+   "photo": "images/accueil/tall.webp",
+   "alt": "Where Tall People Meet day party"
+  }
+ ],
+ "infos": [
+  {
+   "icone": "calendrier",
+   "titre": "June 5–13, 2027",
+   "texte": "Thirteen Makena parties in Portimão during Afronation week: nine night parties and four day parties."
+  },
+  {
+   "icone": "avion",
+   "titre": "Fly into Faro",
+   "texte": "Faro Airport is the closest airport to Portimão, on the Algarve coast."
+  },
+  {
+   "icone": "horloge",
+   "titre": "Day and night",
+   "texte": "Day parties run from 12 PM to 8 PM. Night parties start at 10 PM and go till 4 AM."
+  },
+  {
+   "icone": "tshirt",
+   "titre": "Dress codes",
+   "texte": "Two dates have a theme: All White on June 8, day and night, and the Red Flag Party on June 11."
+  },
+  {
+   "icone": "carte",
+   "titre": "18+ with photo ID",
+   "texte": "Every party is 18+. Your photo ID is checked at the door, so keep it on you."
+  },
+  {
+   "icone": "billet",
+   "titre": "One night or a pass",
+   "texte": "Buy single parties from the programme, or group several nights with 3X Access, Elite or VIP Infinite."
+  }
+ ],
+ "faq": [
+  {
+   "q": "When is the next edition?",
+   "r": "June 5–13, 2027, in Portimão, during Afronation week. Tap Get notified to hear first when tickets open."
+  },
+  {
+   "q": "How old do I need to be?",
+   "r": "18 or older. Bring a photo ID: it is checked at the door."
+  },
+  {
+   "q": "What happened in 2026?",
+   "r": "14 events in 7 days: pool parties, a boat party, day parties and night parties."
+  },
+  {
+   "q": "Can I get a refund?",
+   "r": "Read our refund policy before you buy.",
+   "lien": {
+    "texte": "Refund policy",
+    "href": "/refunds"
+   }
+  }
+ ],
+ "faq_lien": {
+  "texte": "All Portimão answers",
+  "href": "/afronation-portimao-faq"
+ },
+ "guides": [
+  {
+   "titre": "Afronation after parties",
+   "texte": "Night-by-night after party guide.",
+   "lien": "/afronation-after-parties-portimao"
+  },
+  {
+   "titre": "Best Afronation after party",
+   "texte": "Our top after party picks on one page.",
+   "lien": "/afronation-after-party-portimao"
+  },
+  {
+   "titre": "Pool parties in Portimão",
+   "texte": "Top daytime and pool events during festival week.",
+   "lien": "/pool-parties-portimao"
+  },
+  {
+   "titre": "Boat parties in Portimão",
+   "texte": "Plan your boat day.",
+   "lien": "/boat-parties-portimao"
+  }
+ ],
+ "autres": [
+  {
+   "ville": "Berlin",
+   "dates": "May 14–17",
+   "lien": "/#ev-berlin"
+  },
+  {
+   "ville": "Paris",
+   "dates": "Jun 18–22",
+   "lien": "/fete-de-la-musique"
+  },
+  {
+   "ville": "Washington D.C.",
+   "dates": "Sep 2–6",
+   "lien": "/afro-plus-dc"
+  }
+ ],
+ "carte": {
+  "ville_courte": "",
+  "couleur": "orange",
+  "vedette": true,
+  "bouton": "See the events →"
+ }
+}

@@ -1,0 +1,38 @@
+/* Pages simples (404, mentions légales, guides) : titre, introduction, sections de texte. */
+.pg{padding:calc(96px + env(safe-area-inset-top,0px)) 0 72px}
+.pg h1{font:700 clamp(26px,3vw + 14px,48px)/1.1 var(--dsp);letter-spacing:-.02em}
+.pg .pg-k{color:var(--mut);margin-bottom:14px}
+.pg .pg-in{margin-top:20px;max-width:60ch;font-size:clamp(16px,1vw + 13px,18px);line-height:1.55}
+.pg .pg-maj{margin-top:12px;color:var(--mut)}
+.pg .pg-bt{margin-top:28px;display:flex;flex-wrap:wrap;gap:12px}
+.pg .pg-s{margin-top:48px;max-width:68ch}
+.pg .pg-s h2{font:700 clamp(22px,1.6vw + 16px,32px)/1.1 var(--dsp);letter-spacing:-.015em}
+.pg .pg-s p,.pg .pg-s li{margin-top:12px;line-height:1.6}
+.pg .pg-s ul{padding-left:1.2em;list-style:disc}
+.pg .pg-s a{color:var(--tide);text-underline-offset:3px}
+/* Sommaire et encart d'aide : empilés sur téléphone, trois colonnes alignées sur ordinateur. */
+.pg .pg-g{margin-top:36px;display:grid;gap:28px}
+.pg .pg-txt>.pg-s:first-child{margin-top:0}
+.pg .pg-som{padding:18px 20px;border-radius:20px;background:var(--sand2,#ece3d4)}
+.pg .pg-som .mk-mono{font-size:12px;color:var(--mut)}
+.pg .pg-som ol{margin:10px 0 0;padding-left:1.4em;display:grid;gap:4px}
+.pg .pg-som a{display:inline-flex;align-items:center;min-height:44px;padding:0;color:inherit;text-decoration:none;font-weight:500}
+.pg .pg-som a:focus-visible{outline:2px solid currentColor;outline-offset:2px}
+.pg .pg-aide{display:flex;flex-direction:column;align-items:flex-start;gap:10px;padding:22px 20px;border-radius:22px;background:#1a1410;color:#f4ede2}
+.pg .pg-aide b{font:700 22px/1.15 var(--dsp);letter-spacing:-.01em}
+.pg .pg-aide p{margin:0;line-height:1.55;opacity:.9}
+.pg .pg-aide a:not(.mk-btn){color:#f4ede2}
+.pg .pg-aide .pg-l2{padding:10px 0;font-weight:600;text-underline-offset:3px}
+@media (hover:hover) and (pointer:fine){.pg .pg-som a:hover{text-decoration:underline;text-underline-offset:3px}}
+@media (min-width:1100px){
+ .pg .pg-g{margin-top:56px;column-gap:clamp(32px,4vw,64px);align-items:start}
+ .pg .pg-g--som.pg-g--aide{grid-template-columns:minmax(200px,1fr) minmax(0,68ch) minmax(240px,1fr)}
+ .pg .pg-g--som:not(.pg-g--aide){grid-template-columns:minmax(200px,1fr) minmax(0,68ch)}
+ .pg .pg-g--aide:not(.pg-g--som){grid-template-columns:minmax(0,68ch) minmax(240px,1fr)}
+ .pg .pg-som,.pg .pg-aide{position:sticky;top:96px}
+ .pg .pg-som{background:none;padding:0}
+ .pg .pg-s{max-width:none}
+}
+/* Page introuvable : carte du prochain événement entre l'introduction et le bouton. */
+.pg .pg-ev{max-width:520px}
+.pg .pg-ev .fo-ev{margin-top:24px}

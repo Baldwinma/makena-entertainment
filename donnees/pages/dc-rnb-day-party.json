@@ -1,0 +1,49 @@
+{
+ "slug": "dc-rnb-day-party",
+ "nom": "R&B Day Party",
+ "accroche": "2000s R&B hits, afternoon sun, Spectrum Lounge. The soundtrack to your Friday.",
+ "statut": "passe",
+ "type": "jour",
+ "date": "2026-09-04",
+ "debut": "12:00",
+ "fin": "18:00",
+ "lieu": "Spectrum Lounge",
+ "adresse": "10601 Baltimore Ave, Beltsville, MD 20705",
+ "ville": "Washington D.C.",
+ "pays": "United States",
+ "code_pays": "US",
+ "age_min": 18,
+ "photo": "images/evenements/dc-rnb-day-party.webp",
+ "photo_alt": "R&B Day Party flyer",
+ "festival": {
+  "nom": "AfroPlusFest DC",
+  "lien": "/afro-plus-dc"
+ },
+ "titre_section": "Old school and 2000s.",
+ "texte": "Every song you forgot you knew every word to, played loud in the afternoon sun, with the right crowd around you.",
+ "points": [
+  {
+   "texte": "Old school R&B and 2000s classics all afternoon"
+  },
+  {
+   "texte": "Relaxed day party energy"
+  },
+  {
+   "texte": "Limited crowd, no overcrowding"
+  },
+  {
+   "texte": "Food and drinks available"
+  }
+ ],
+ "affiche": [],
+ "prix_des": "$15",
+ "billet_id": "dc_rnb_day_party",
+ "inscription": "/sign-up",
+ "suite": {
+  "titre": "AfroPlusFest DC 2027",
+  "debut": "2027-09-02",
+  "fin": "2027-09-06",
+  "lien": "/afro-plus-dc"
+ },
+ "seo_titre": "R&B Day Party · AfroPlusFest DC | Makena Events"
+}

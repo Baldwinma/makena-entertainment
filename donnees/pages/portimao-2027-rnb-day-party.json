@@ -1,0 +1,39 @@
+{
+ "slug": "portimao-2027-rnb-day-party",
+ "nom": "RnB Day Party",
+ "accroche": "Smooth R&B, slow jams and classics under the sun, June 12th from 12 PM to 8 PM.",
+ "statut": "annonce",
+ "type": "jour",
+ "date": "2027-06-12",
+ "debut": "12:00",
+ "fin": "20:00",
+ "ville": "Portimão",
+ "pays": "Portugal",
+ "code_pays": "PT",
+ "region": "Faro",
+ "age_min": 18,
+ "photo": "images/festival/portimao-2027/rnb-day-party.webp",
+ "photo_alt": "RnB Day Party, Makena Portimão 2027",
+ "festival": {
+  "nom": "Afronation week",
+  "lien": "/afronation"
+ },
+ "titre_section": "The day party.",
+ "texte": "June 12th, R&B only. Smooth R&B, slow jams, classics you forgot you loved and that feeling you cannot recreate twice. Limited crowd, from noon to 8 PM.",
+ "points": [
+  {
+   "texte": "R&B and slow jams"
+  },
+  {
+   "texte": "Classics you forgot you loved"
+  },
+  {
+   "texte": "12 PM till 8 PM"
+  }
+ ],
+ "affiche": [],
+ "prix_des": "€15",
+ "billet_id": "pt27_rnb_day_party",
+ "inscription": "/sign-up",
+ "seo_titre": "RnB Day Party · Portimão 2027 | Makena"
+}

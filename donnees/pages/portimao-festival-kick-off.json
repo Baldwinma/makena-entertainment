@@ -1,0 +1,34 @@
+{
+ "slug": "portimao-festival-kick-off",
+ "nom": "Festival Kick OFF",
+ "accroche": "Kick off the festival with us at the exclusive rooftop day party in Portimão.",
+ "statut": "passe",
+ "type": "jour",
+ "date": "2026-07-02",
+ "debut": "12:00",
+ "fin": "18:00",
+ "lieu": "Nazar Lounge",
+ "ville": "Portimão",
+ "pays": "Portugal",
+ "code_pays": "PT",
+ "age_min": 18,
+ "photo": "images/evenements/portimao-festival-kick-off.webp",
+ "photo_alt": "Makena Festival Kick Off",
+ "festival": {
+  "nom": "Afronation week",
+  "lien": "/afronation"
+ },
+ "titre_section": "The day party.",
+ "texte": "Perched on a spectacular rooftop with breathtaking views of the ocean and the festival grounds, this is where Portimão’s energy reaches its peak. On July 2nd, as the Algarve sun blazes, this rooftop transforms into the ultimate playground to launch the festivities. Endless horizons, sea breeze, and luxury vibes — Portimão done right.",
+ "points": [],
+ "affiche": [],
+ "billet_id": "festival_kick_off",
+ "inscription": "/sign-up",
+ "suite": {
+  "titre": "Afronation week 2027",
+  "debut": "2027-06-05",
+  "fin": "2027-06-13",
+  "lien": "/afronation"
+ },
+ "seo_titre": "Festival Kick OFF Portimão · Afronation week | Makena"
+}

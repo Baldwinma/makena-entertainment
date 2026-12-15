@@ -1,0 +1,540 @@
+[
+ {
+  "id": "accueil",
+  "modele": "accueil",
+  "chemin": "/",
+  "titre": "Home",
+  "statut": "publie"
+ },
+ {
+  "id": "portimao",
+  "modele": "festival",
+  "chemin": "/afronation",
+  "titre": "Afronation Portimão",
+  "statut": "publie",
+  "anciens": [
+   "/makena-all-packages-portimao",
+   "/makena-all-packages-portimao.html"
+  ]
+ },
+ {
+  "id": "dc",
+  "modele": "festival",
+  "chemin": "/afro-plus-dc",
+  "titre": "AfroPlusFest DC",
+  "statut": "publie",
+  "anciens": [
+   "/dc-packages",
+   "/dc-packages.html"
+  ]
+ },
+ {
+  "id": "paris",
+  "modele": "festival",
+  "chemin": "/fete-de-la-musique",
+  "titre": "Fête de la Musique Paris",
+  "statut": "publie"
+ },
+ {
+  "id": "dc-welcome-party",
+  "modele": "evenement",
+  "chemin": "/events/dc-welcome-party",
+  "titre": "Welcome Party · D.C.",
+  "statut": "publie",
+  "anciens": [
+   "/dc-welcome-party"
+  ]
+ },
+ {
+  "id": "dc-rnb-day-party",
+  "modele": "evenement",
+  "chemin": "/events/dc-rnb-day-party",
+  "titre": "R&B Day Party · D.C.",
+  "statut": "publie",
+  "anciens": [
+   "/dc-rnb-day-party"
+  ]
+ },
+ {
+  "id": "dc-amapiano-vs-afrobeat",
+  "modele": "evenement",
+  "chemin": "/events/dc-amapiano-vs-afrobeat",
+  "titre": "Amapiano vs Afrobeat Party · D.C.",
+  "statut": "publie",
+  "anciens": [
+   "/dc-amapiano-vs-afrobeat"
+  ]
+ },
+ {
+  "id": "dc-brunch-day-party",
+  "modele": "evenement",
+  "chemin": "/events/dc-brunch-day-party",
+  "titre": "Brunch Day Party · D.C.",
+  "statut": "publie",
+  "anciens": [
+   "/dc-brunch-day-party"
+  ]
+ },
+ {
+  "id": "dc-dancehall-soca-kompa",
+  "modele": "evenement",
+  "chemin": "/events/dc-dancehall-soca-kompa",
+  "titre": "Dancehall Soca Reggaeton Kompa · D.C.",
+  "statut": "publie",
+  "anciens": [
+   "/dc-dancehall-soca-kompa"
+  ]
+ },
+ {
+  "id": "dc-group-chat-linkup",
+  "modele": "evenement",
+  "chemin": "/events/dc-group-chat-linkup",
+  "titre": "Group Chat Link Up · D.C.",
+  "statut": "publie",
+  "anciens": [
+   "/dc-group-chat-linkup"
+  ]
+ },
+ {
+  "id": "dc-last-last-after-party",
+  "modele": "evenement",
+  "chemin": "/events/dc-last-last-after-party",
+  "titre": "Last Last After Party · D.C.",
+  "statut": "publie",
+  "anciens": [
+   "/dc-last-last-after-party"
+  ]
+ },
+ {
+  "id": "dc-all-white-boat-party",
+  "modele": "evenement",
+  "chemin": "/events/dc-all-white-boat-party",
+  "titre": "All White Boat Party · D.C.",
+  "statut": "publie",
+  "anciens": [
+   "/dc-all-white-boat-party"
+  ]
+ },
+ {
+  "id": "dc-all-white-closing-party",
+  "modele": "evenement",
+  "chemin": "/events/dc-all-white-closing-party",
+  "titre": "All White Closing Party · D.C.",
+  "statut": "publie",
+  "anciens": [
+   "/dc-all-white-closing-party"
+  ]
+ },
+ {
+  "id": "portimao-welcome-party",
+  "modele": "evenement",
+  "chemin": "/events/portimao-welcome-party",
+  "titre": "Welcome Party · Portimão",
+  "statut": "publie",
+  "anciens": [
+   "/welcome-party-portimao"
+  ]
+ },
+ {
+  "id": "portimao-wet-dreams",
+  "modele": "evenement",
+  "chemin": "/events/portimao-wet-dreams",
+  "titre": "Wet Dreams Pool Party · Portimão",
+  "statut": "publie",
+  "anciens": [
+   "/wet-dreams-pool-party-portimao",
+   "/wet-dreams-pool-party-portimao.html"
+  ]
+ },
+ {
+  "id": "portimao-french-connection",
+  "modele": "evenement",
+  "chemin": "/events/portimao-french-connection",
+  "titre": "French Connection · Portimão",
+  "statut": "publie",
+  "anciens": [
+   "/french-connection-portimao",
+   "/french-connection-portimao.html"
+  ]
+ },
+ {
+  "id": "portimao-festival-kick-off",
+  "modele": "evenement",
+  "chemin": "/events/portimao-festival-kick-off",
+  "titre": "Festival Kick OFF · Portimão",
+  "statut": "publie",
+  "anciens": [
+   "/festival-kick-off-portimao",
+   "/festival-kick-off-portimao.html"
+  ]
+ },
+ {
+  "id": "portimao-makena-boat-party",
+  "modele": "evenement",
+  "chemin": "/events/portimao-makena-boat-party",
+  "titre": "Makena Boat Party · Portimão",
+  "statut": "publie",
+  "anciens": [
+   "/makena-boat-party-portimao",
+   "/makena-boat-party-portimao.html"
+  ]
+ },
+ {
+  "id": "portimao-all-white-party",
+  "modele": "evenement",
+  "chemin": "/events/portimao-all-white-party",
+  "titre": "All White Party · Portimão",
+  "statut": "publie",
+  "anciens": [
+   "/all-white-party-portimao",
+   "/all-white-party-portimao.html"
+  ]
+ },
+ {
+  "id": "portimao-sexiest-pre-game",
+  "modele": "evenement",
+  "chemin": "/events/portimao-sexiest-pre-game",
+  "titre": "SEXIEST PRE GAME · Portimão",
+  "statut": "publie",
+  "anciens": [
+   "/rep-your-flag-portimao",
+   "/rep-your-flag-portimao.html"
+  ]
+ },
+ {
+  "id": "portimao-afro-beats-vs-amapiano",
+  "modele": "evenement",
+  "chemin": "/events/portimao-afro-beats-vs-amapiano",
+  "titre": "Afro Beats vs Amapiano · Portimão",
+  "statut": "publie",
+  "anciens": [
+   "/afro-beats-vs-amapiano-portimao",
+   "/afro-beats-vs-amapiano-portimao.html"
+  ]
+ },
+ {
+  "id": "portimao-rnb-old-school",
+  "modele": "evenement",
+  "chemin": "/events/portimao-rnb-old-school",
+  "titre": "RnB & Old School Day Party · Portimão",
+  "statut": "publie",
+  "anciens": [
+   "/rnb-old-school-day-party-portimao",
+   "/rnb-old-school-day-party-portimao.html"
+  ]
+ },
+ {
+  "id": "portimao-soca-reggaeton-kompa",
+  "modele": "evenement",
+  "chemin": "/events/portimao-soca-reggaeton-kompa",
+  "titre": "Soca X Reggaeton X Kompa Caribbean Energy · Portimão",
+  "statut": "publie",
+  "anciens": [
+   "/caribbean-energy-portimao",
+   "/caribbean-energy-portimao.html"
+  ]
+ },
+ {
+  "id": "portimao-where-tall-people-meet",
+  "modele": "evenement",
+  "chemin": "/events/portimao-where-tall-people-meet",
+  "titre": "Where Tall People Meet · Portimão",
+  "statut": "publie",
+  "anciens": [
+   "/where-tall-people-meet-portimao",
+   "/where-tall-people-meet-portimao.html"
+  ]
+ },
+ {
+  "id": "portimao-red-flag-party",
+  "modele": "evenement",
+  "chemin": "/events/portimao-red-flag-party",
+  "titre": "Red Flag Party · Portimão",
+  "statut": "publie",
+  "anciens": [
+   "/red-flag-party-portimao",
+   "/red-flag-party-portimao.html"
+  ]
+ },
+ {
+  "id": "portimao-all-orange-day-party",
+  "modele": "evenement",
+  "chemin": "/events/portimao-all-orange-day-party",
+  "titre": "All Orange Day Party · Portimão",
+  "statut": "publie",
+  "anciens": [
+   "/all-orange-day-party-portimao",
+   "/all-orange-day-party-portimao.html"
+  ]
+ },
+ {
+  "id": "portimao-closing-party",
+  "modele": "evenement",
+  "chemin": "/events/portimao-closing-party",
+  "titre": "Makena Closing Party in Style · Portimão",
+  "statut": "publie",
+  "anciens": [
+   "/makena-closing-party-portimao",
+   "/makena-closing-party-portimao.html"
+  ]
+ },
+ {
+  "id": "portimao-2027-welcome-party",
+  "modele": "evenement",
+  "chemin": "/events/portimao-2027-welcome-party",
+  "titre": "Welcome Party · Portimão 2027",
+  "statut": "publie"
+ },
+ {
+  "id": "portimao-2027-brunch-day-party-june-6",
+  "modele": "evenement",
+  "chemin": "/events/portimao-2027-brunch-day-party-june-6",
+  "titre": "Brunch & Day Party, June 6 · Portimão 2027",
+  "statut": "publie"
+ },
+ {
+  "id": "portimao-2027-sunday-funday",
+  "modele": "evenement",
+  "chemin": "/events/portimao-2027-sunday-funday",
+  "titre": "Sunday Funday · Portimão 2027",
+  "statut": "publie"
+ },
+ {
+  "id": "portimao-2027-festival-kick-off",
+  "modele": "evenement",
+  "chemin": "/events/portimao-2027-festival-kick-off",
+  "titre": "Official Festival Kick-Off · Portimão 2027",
+  "statut": "publie"
+ },
+ {
+  "id": "portimao-2027-all-white-day",
+  "modele": "evenement",
+  "chemin": "/events/portimao-2027-all-white-day",
+  "titre": "All White Day · Portimão 2027",
+  "statut": "publie"
+ },
+ {
+  "id": "portimao-2027-all-white-night",
+  "modele": "evenement",
+  "chemin": "/events/portimao-2027-all-white-night",
+  "titre": "All White Night · Portimão 2027",
+  "statut": "publie"
+ },
+ {
+  "id": "portimao-2027-amapiano-vs-afrobeat",
+  "modele": "evenement",
+  "chemin": "/events/portimao-2027-amapiano-vs-afrobeat",
+  "titre": "Amapiano vs Afrobeat Night · Portimão 2027",
+  "statut": "publie"
+ },
+ {
+  "id": "portimao-2027-soca-dancehall-kompa-reggaeton",
+  "modele": "evenement",
+  "chemin": "/events/portimao-2027-soca-dancehall-kompa-reggaeton",
+  "titre": "Soca · Dancehall · Kompa · Reggaeton Night · Portimão 2027",
+  "statut": "publie"
+ },
+ {
+  "id": "portimao-2027-red-flag-party",
+  "modele": "evenement",
+  "chemin": "/events/portimao-2027-red-flag-party",
+  "titre": "Red Flag Party · Portimão 2027",
+  "statut": "publie"
+ },
+ {
+  "id": "portimao-2027-rnb-day-party",
+  "modele": "evenement",
+  "chemin": "/events/portimao-2027-rnb-day-party",
+  "titre": "RnB Day Party · Portimão 2027",
+  "statut": "publie"
+ },
+ {
+  "id": "portimao-2027-throwback-2000-hits",
+  "modele": "evenement",
+  "chemin": "/events/portimao-2027-throwback-2000-hits",
+  "titre": "Throwback 2000 Hits · Portimão 2027",
+  "statut": "publie"
+ },
+ {
+  "id": "portimao-2027-brunch-day-party-june-13",
+  "modele": "evenement",
+  "chemin": "/events/portimao-2027-brunch-day-party-june-13",
+  "titre": "Brunch & Day Party, June 13 · Portimão 2027",
+  "statut": "publie"
+ },
+ {
+  "id": "portimao-2027-closing-night",
+  "modele": "evenement",
+  "chemin": "/events/portimao-2027-closing-night",
+  "titre": "Makena Closing Night · Portimão 2027",
+  "statut": "publie"
+ },
+ {
+  "id": "trips",
+  "modele": "voyages",
+  "chemin": "/trips",
+  "titre": "Group trips",
+  "statut": "publie"
+ },
+ {
+  "id": "afriskii",
+  "modele": "voyage",
+  "chemin": "/afriskii",
+  "titre": "Afriskii x Makena",
+  "statut": "publie",
+  "anciens": [
+   "/afriskii.html"
+  ]
+ },
+ {
+  "id": "afriskii-snow-escape",
+  "modele": "reservation",
+  "chemin": "/afriskii-snow-escape",
+  "titre": "Afriskii · Snow Escape booking",
+  "statut": "publie"
+ },
+ {
+  "id": "jamaica",
+  "modele": "voyage",
+  "chemin": "/jamaica",
+  "titre": "Jamaica 2027",
+  "statut": "publie"
+ },
+ {
+  "id": "punta-cana",
+  "modele": "voyage",
+  "chemin": "/punta-cana",
+  "titre": "Punta Cana 2026",
+  "statut": "publie",
+  "anciens": [
+   "/punta-cana-deck",
+   "/punta-cana-flyer"
+  ]
+ },
+ {
+  "id": "afronation-after-parties-portimao",
+  "modele": "guide",
+  "chemin": "/afronation-after-parties-portimao",
+  "titre": "Afronation after parties in Portimão",
+  "statut": "publie"
+ },
+ {
+  "id": "afronation-after-party-portimao",
+  "modele": "guide",
+  "chemin": "/afronation-after-party-portimao",
+  "titre": "The best Afronation after party in Portimão",
+  "statut": "publie"
+ },
+ {
+  "id": "pool-parties-portimao",
+  "modele": "guide",
+  "chemin": "/pool-parties-portimao",
+  "titre": "Best pool parties in Portimão",
+  "statut": "publie"
+ },
+ {
+  "id": "boat-parties-portimao",
+  "modele": "guide",
+  "chemin": "/boat-parties-portimao",
+  "titre": "Boat parties in Portimão",
+  "statut": "publie"
+ },
+ {
+  "id": "afronation-portimao-faq",
+  "modele": "guide",
+  "chemin": "/afronation-portimao-faq",
+  "titre": "Afronation Portimão FAQ",
+  "statut": "publie"
+ },
+ {
+  "id": "privacy",
+  "modele": "simple",
+  "chemin": "/privacy",
+  "titre": "Privacy Policy",
+  "statut": "publie",
+  "anciens": [
+   "/privacy.html"
+  ]
+ },
+ {
+  "id": "terms",
+  "modele": "simple",
+  "chemin": "/terms",
+  "titre": "Terms & Conditions",
+  "statut": "publie",
+  "anciens": [
+   "/terms.html"
+  ]
+ },
+ {
+  "id": "refunds",
+  "modele": "simple",
+  "chemin": "/refunds",
+  "titre": "Refund Policy",
+  "statut": "publie",
+  "anciens": [
+   "/refunds.html"
+  ]
+ },
+ {
+  "id": "faq",
+  "modele": "simple",
+  "chemin": "/faq",
+  "titre": "FAQ",
+  "statut": "publie"
+ },
+ {
+  "id": "sign-up",
+  "modele": "formulaire",
+  "chemin": "/sign-up",
+  "titre": "Guest list",
+  "statut": "publie",
+  "anciens": [
+   "/get-discount"
+  ]
+ },
+ {
+  "id": "ambassador",
+  "modele": "formulaire",
+  "chemin": "/ambassador",
+  "titre": "Ambassador program",
+  "statut": "publie",
+  "anciens": [
+   "/ambassador.html"
+  ]
+ },
+ {
+  "id": "contact",
+  "modele": "formulaire",
+  "chemin": "/contact",
+  "titre": "Contact",
+  "statut": "publie",
+  "anciens": [
+   "/contact.html"
+  ]
+ },
+ {
+  "id": "checkout-success",
+  "modele": "commande",
+  "chemin": "/checkout-success",
+  "titre": "Order confirmed",
+  "statut": "publie",
+  "anciens": [
+   "/checkout-success.html"
+  ]
+ },
+ {
+  "id": "ticket",
+  "modele": "commande",
+  "chemin": "/ticket",
+  "titre": "Ticket",
+  "statut": "publie"
+ },
+ {
+  "id": "404",
+  "modele": "simple",
+  "chemin": "/404",
+  "titre": "Page not found",
+  "statut": "publie"
+ }
+]

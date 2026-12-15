@@ -1,0 +1,49 @@
+{
+ "slug": "dc-amapiano-vs-afrobeat",
+ "nom": "Amapiano vs Afrobeat Party",
+ "accroche": "Two genres. One night. No compromises.",
+ "statut": "passe",
+ "type": "nuit",
+ "date": "2026-09-04",
+ "debut": "23:00",
+ "fin": "03:30",
+ "lieu": "Spectrum Lounge",
+ "adresse": "10601 Baltimore Ave, Beltsville, MD 20705",
+ "ville": "Washington D.C.",
+ "pays": "United States",
+ "code_pays": "US",
+ "age_min": 18,
+ "photo": "images/evenements/dc-amapiano-vs-afrobeat.webp",
+ "photo_alt": "Amapiano vs Afrobeat Party flyer",
+ "festival": {
+  "nom": "AfroPlusFest DC",
+  "lien": "/afro-plus-dc"
+ },
+ "titre_section": "The sound clash.",
+ "texte": "Both sides are ready and the DJs are locked in. The dance floor decides the winner, and you need to be there when it happens.",
+ "points": [
+  {
+   "texte": "Back-to-back DJs fighting for the dance floor"
+  },
+  {
+   "texte": "Amapiano and Afrobeat selectors at their best"
+  },
+  {
+   "texte": "Night party energy, no early exits"
+  },
+  {
+   "texte": "Limited crowd, maximum intensity"
+  }
+ ],
+ "affiche": [],
+ "prix_des": "$20",
+ "billet_id": "dc_amapiano_vs_afrobeat",
+ "inscription": "/sign-up",
+ "suite": {
+  "titre": "AfroPlusFest DC 2027",
+  "debut": "2027-09-02",
+  "fin": "2027-09-06",
+  "lien": "/afro-plus-dc"
+ },
+ "seo_titre": "Amapiano vs Afrobeat Party · AfroPlusFest DC | Makena Events"
+}

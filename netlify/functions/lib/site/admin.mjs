@@ -1,0 +1,475 @@
+// Logique de l'admin du site : lire, enregistrer en brouillon, publier, rétablir, archiver.
+// N'écrit que des clés « site: » de app_settings (jamais de table créée ni modifiée). Base et purge injectables pour les tests.
+import auth from '../admin-auth.js';
+import comptes from '../comptes.js';
+import { MODELES } from './modeles/index.mjs';
+import { DEFAUTS, STATIQUES } from './defauts.gen.mjs';
+import { valider, completer } from './champs.mjs';
+import { cle, lireIndex, normaliser } from './contenu.mjs';
+import { SCHEMA_BILLETS } from './billets.mjs';
+import { REGLAGES } from './reglages.mjs';
+import billetsSite from '../site-tickets.js';
+import catalogue from '../ticket-catalog.js';
+import promo from '../codes-promo.js';
+
+const CLE_BILLETS = 'site:billets';
+
+export const LANGUES = ['en', 'fr'];
+const PROTEGEES = new Set(['accueil', '404', 'commun']);
+const TAILLE_MAX = 512 * 1024;
+const VERSIONS_MAX = 10;
+/** Modèles d'où l'on peut créer une page (les autres sont uniques : accueil, billetterie, commun). */
+export const CREABLES = ['festival', 'evenement', 'voyage', 'guide', 'simple', 'formulaire'];
+const FORMAT_CHEMIN = /^\/[a-z0-9]+(?:-[a-z0-9]+)*(?:\/[a-z0-9]+(?:-[a-z0-9]+)*)*$/;
+const RESERVES = ['/admin', '/assets', '/images', '/maquettes', '/docs', '/outils', '/tests', '/donnees', '/netlify', '/api', '/audit', '/events', '/check-in', '/checkout-test', '/trip-bookings-admin'];
+const COMMUN = { id: 'commun', modele: 'commun', chemin: null, titre: 'Commun : en-tête, menu, pied de page', statut: 'publie' };
+
+const json = (statut, corps) => new Response(JSON.stringify(corps), { status: statut, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' } });
+const garde = k => { if (!k.startsWith('site:')) throw new Error('clé interdite : ' + k); return k; };
+
+/** Lecture d'une valeur JSON ; null si absente ou illisible. */
+const valeur = ligne => { try { return ligne ? JSON.parse(ligne.value) : null; } catch { return null; } };
+
+async function indexAvecVersion(base) {
+  const ligne = await base.lire(cle.index);
+  const index = await lireIndex(async () => ligne?.value ?? null);
+  return { index, version: ligne?.updated_at ?? null };
+}
+
+/** Raison du refus d'une adresse, ou null si elle est libre. */
+export function cheminRefuse(chemin, index) {
+  const c = String(chemin || '');
+  const prises = new Set(index.flatMap(p => [p.chemin, ...(p.anciens || []).map(normaliser)]));
+  if (prises.has(c)) return 'pris';
+  if (c.length > 80 || !FORMAT_CHEMIN.test(c)) return 'format';
+  if (STATIQUES.includes(c) || RESERVES.some(r => c === r || c.startsWith(r + '/') && r !== '/events')) return 'reserve';
+  return null;
+}
+
+async function trouver(base, id) {
+  if (id === 'commun') return COMMUN;
+  const index = await lireIndex(async k => (await base.lire(k))?.value ?? null);
+  return index.find(p => p.id === id) || null;
+}
+
+/* parent de chaque page pour l'arbre de l'admin : la destination d'une soirée ou d'un guide, le voyage d'une
+   réservation (d'après le lien saisi dans la page, version en ligne sinon celle du code), la page Trips d'un voyage */
+const SITE = /^https?:\/\/(www\.)?makenaevents\.com(?=\/|$)/i;
+const LIEN_PARENT = { evenement: c => c?.festival?.lien, guide: c => c?.cible?.lien, reservation: c => c?.retour?.href };
+async function parents(base, index, enLigne) {
+  const parChemin = new Map(index.flatMap(p => [p.chemin, ...(p.anciens || [])].filter(Boolean).map(c => [normaliser(c), p.id])));
+  const trips = index.find(p => p.modele === 'voyages')?.id ?? null;
+  const paires = await Promise.all(index.map(async p => {
+    if (p.modele === 'voyage' || p.modele === 'festival') { /* fin du séjour ou de la semaine : range ce qui est passé */
+      const c = (enLigne.has(p.id) ? valeur(await base.lire(cle.page('en', p.id))) : null) || DEFAUTS[p.id] || {};
+      const fin = [c.fin, c.debut].find(x => /^\d{4}-\d{2}-\d{2}$/.test(x || '')) || null;
+      return [p.id, { ...(p.modele === 'voyage' ? { parent: trips } : {}), fin }];
+    }
+    if (!LIEN_PARENT[p.modele]) return [p.id, {}];
+    const c = (enLigne.has(p.id) ? valeur(await base.lire(cle.page('en', p.id))) : null) || DEFAUTS[p.id] || {};
+    const lien = LIEN_PARENT[p.modele](c);
+    const parent = typeof lien === 'string' && lien ? parChemin.get(normaliser(lien.replace(SITE, ''))) ?? null : null;
+    const date = p.modele === 'evenement' && /^\d{4}-\d{2}-\d{2}$/.test(c.date || '') ? c.date : null;
+    /* soirée : la liste affiche le nom publié (une page renommée garde sinon son nom de création) */
+    const nom = p.modele === 'evenement' && enLigne.has(p.id) && typeof c.nom === 'string' && c.nom.trim() ? { titre: c.nom.trim() } : {};
+    return [p.id, { parent: parent === p.id ? null : parent, date, ...nom }];
+  }));
+  return new Map(paires);
+}
+
+async function liste(base) {
+  const [index, publiees, brouillons, ligneIndex] = await Promise.all([
+    lireIndex(async k => (await base.lire(k))?.value ?? null), base.lister('site:page:en:'), base.lister('site:brouillon:en:'), base.lire(cle.index),
+  ]);
+  const maj = new Map(publiees.map(l => [l.key.slice('site:page:en:'.length), l]));
+  /* brouillon enregistré mais pas publié : signalé dans la liste pour ne pas l'oublier */
+  const enAttente = new Set(brouillons.map(l => l.key.slice('site:brouillon:en:'.length)));
+  const liens = await parents(base, index, new Set(maj.keys()));
+  const pages = [...index, COMMUN].map(p => ({ id: p.id, modele: p.modele, chemin: p.chemin, titre: p.titre, statut: p.statut, brouillon: enAttente.has(p.id), maj: maj.get(p.id)?.updated_at ?? null, par: maj.get(p.id)?.updated_by ?? null, ...liens.get(p.id) }));
+  return json(200, { pages, versionIndex: ligneIndex?.updated_at ?? null });
+}
+
+async function page(base, id, langue) {
+  const p = await trouver(base, id);
+  if (!p || !MODELES[p.modele]) return json(404, { erreur: 'introuvable' });
+  const [brouillon, publie, ligneIndex, index] = await Promise.all([base.lire(cle.brouillon(langue, id)), base.lire(cle.page(langue, id)), base.lire(cle.index), lireIndex(async k => (await base.lire(k))?.value ?? null)]);
+  /* adresses proposées dans les champs « lien » : les pages en ligne */
+  const liens = index.filter(x => x.chemin && x.statut === 'publie').map(x => ({ chemin: x.chemin, titre: x.titre }));
+  const b = valeur(brouillon), pub = valeur(publie);
+  const source = b ? 'brouillon' : pub ? 'publie' : 'defaut';
+  /* choix proposés dans les champs « ref » : le répertoire de Commun (version en ligne) */
+  const c = valeur(await base.lire(cle.page(langue, 'commun'))) || DEFAUTS.commun || {};
+  const references = Object.fromEntries(['lieux', 'artistes'].map(k => [k, (Array.isArray(c[k]) ? c[k] : []).filter(x => x && x.id).map(x => ({ id: x.id, nom: x.nom || x.id, info: x.ville || x.role || '' }))]));
+  /* pages citées par les champs « ref » de page (une seule saisie : la page citée garde ses infos) */
+  for (const m of ['festival', 'voyage', 'evenement']) references['pages_' + m] = index.filter(x => x.modele === m && x.statut !== 'archive').map(x => ({ id: x.id, nom: x.titre || x.id, info: x.chemin }));
+  const schema = MODELES[p.modele].schema;
+  return json(200, {
+    page: p, schema, source, contenu: completer(schema, b || pub || DEFAUTS[id] || {}),
+    versions: { brouillon: brouillon?.updated_at ?? null, publie: publie?.updated_at ?? null }, versionIndex: ligneIndex?.updated_at ?? null, liens, references,
+  });
+}
+
+async function purgerSansEchec(purger, tags) {
+  try { return (await purger(tags)) !== false; } catch { return false; }
+}
+
+const conflit = c => json(409, { erreur: 'conflit', par: c?.updated_by ?? null, maj: c?.updated_at ?? null });
+
+/** Le brouillon a-t-il changé depuis que l'éditeur l'a ouvert ? (autre éditeur) — vérifié avant de le supprimer. */
+async function brouillonChange(base, langue, id, corps) {
+  if (!('versionBrouillon' in corps)) return null;
+  const l = await base.lire(garde(cle.brouillon(langue, id)));
+  return l && (l.updated_at ?? null) !== (corps.versionBrouillon ?? null) ? l : null;
+}
+
+async function enregistrer(base, purger, qui, corps) {
+  const { action, id, langue, contenu, version } = corps;
+  const p = await trouver(base, id);
+  if (!p || !MODELES[p.modele]) return json(404, { erreur: 'introuvable' });
+  if (!contenu || typeof contenu !== 'object' || Array.isArray(contenu)) return json(400, { erreur: 'contenu', erreurs: [] });
+  const schema = MODELES[p.modele].schema;
+  const v = valider(schema, contenu);
+  if (!v.ok) return json(400, { erreur: 'validation', erreurs: v.erreurs });
+  const k = garde(action === 'publier' ? cle.page(langue, id) : cle.brouillon(langue, id));
+  if (action === 'publier') { const autre = await brouillonChange(base, langue, id, corps); if (autre) return conflit(autre); }
+  const avant = action === 'publier' ? await base.lire(k) : null;
+  const texte = JSON.stringify(completer(schema, contenu));
+  const r = await base.ecrire(k, texte, { version: version ?? null, qui });
+  if (r.conflit) return conflit(r.conflit);
+  if (action === 'brouillon') return json(200, { ok: true, version: r.version });
+  /* republier le même contenu ne pousse pas une version identique dans l'historique */
+  if (!avant || JSON.stringify(valeur(avant)) !== texte) await garderVersion(base, cle.historique(langue, id), avant ? { contenu: valeur(avant), le: avant.updated_at, par: avant.updated_by } : { contenu: DEFAUTS[id] || null, le: null, par: null }, qui);
+  await base.supprimer(garde(cle.brouillon(langue, id)));
+  const enLigne = id !== 'commun' && p.statut !== 'publie';
+  const titre = nomPublie(p, langue, contenu);
+  if (enLigne || titre) await majIndex(base, qui, id, titre);
+  /* page reprise ailleurs (destination, voyage, soirée, commun) ou nouvelle page : tout le site ; sinon la page seule */
+  const purge = await purgerSansEchec(purger, [id === 'commun' || enLigne || ['festival', 'voyage', 'evenement'].includes(p.modele) ? 'site' : `page-${id}`]);
+  return json(200, { ok: true, version: r.version, purge });
+}
+
+/** Ajoute la version remplacée en tête de l'historique (10 au plus). Un échec n'empêche pas la publication. */
+async function garderVersion(base, cleHistorique, v, qui) {
+  if (!v.contenu) return;
+  const k = garde(cleHistorique);
+  for (let essai = 0; essai < 2; essai++) {
+    try {
+      const l = await base.lire(k);
+      const liste = [v, ...(valeur(l) || [])].slice(0, VERSIONS_MAX);
+      const r = await base.ecrire(k, JSON.stringify(liste), { version: l?.updated_at ?? null, qui });
+      if (!r.conflit) return;
+    } catch (e) { console.error('historique :', e.message); return; }
+  }
+}
+
+async function historique(base, id, langue) {
+  if (!(await trouver(base, id))) return json(404, { erreur: 'introuvable' });
+  const l = valeur(await base.lire(cle.historique(langue, id))) || [];
+  return json(200, { versions: l.map((v, n) => ({ n, le: v.le, par: v.par, titre: typeof v.contenu?.titre === 'string' ? v.contenu.titre : null })) });
+}
+
+/** Remet la version n de l'historique dans le brouillon (la page en ligne ne change pas). */
+async function restaurer(base, qui, corps) {
+  const { id, langue, n, version, le } = corps;
+  const p = await trouver(base, id);
+  if (!p || !MODELES[p.modele]) return json(404, { erreur: 'introuvable' });
+  const v = (valeur(await base.lire(cle.historique(langue, id))) || [])[Number(n)];
+  if (!Number.isInteger(Number(n)) || !v?.contenu) return json(404, { erreur: 'introuvable' });
+  /* « le » absent : ancien appel ; présent, même à null (version d'origine) : doit correspondre */
+  if ('le' in corps && String(v.le ?? null) !== String(le ?? null)) return json(409, { erreur: 'historique_change' });
+  const r = await base.ecrire(garde(cle.brouillon(langue, id)), JSON.stringify(completer(MODELES[p.modele].schema, v.contenu)), { version: version ?? null, qui });
+  if (r.conflit) return conflit(r.conflit);
+  return json(200, { ok: true, version: r.version });
+}
+
+async function creer(base, qui, { modele, titre, chemin, depuis, parent, versionIndex }, langue) {
+  if (!CREABLES.includes(modele)) return json(400, { erreur: 'modele' });
+  const nom = typeof titre === 'string' ? titre.trim() : '';
+  if (!nom || nom.length > 120) return json(400, { erreur: 'titre' });
+  const { index } = await indexAvecVersion(base);
+  const raison = cheminRefuse(chemin, index);
+  if (raison) return json(400, { erreur: 'chemin', raison });
+  let contenu = {};
+  if (depuis) {
+    const source = index.find(p => p.id === depuis);
+    if (!source || source.modele !== modele) return json(400, { erreur: 'depuis' });
+    const [b, pub] = await Promise.all([base.lire(cle.brouillon(langue, depuis)), base.lire(cle.page(langue, depuis))]);
+    contenu = valeur(b) || valeur(pub) || DEFAUTS[depuis] || {};
+    /* la copie ne reprend ni le référencement de l'original ni son code statistiques */
+    contenu = { ...contenu, seo_titre: '', seo_description: '' };
+  }
+  /* soirée créée sous sa destination : le lien « Destination parente » la range dans le programme */
+  const dest = modele === 'evenement' && typeof parent === 'string' ? index.find(p => p.id === parent && p.modele === 'festival') : null;
+  if (dest) contenu = { ...contenu, festival: { nom: dest.titre || dest.id, lien: dest.chemin } };
+  const racine = chemin.slice(1).replace(/^events\//, '').replace(/\//g, '-').slice(0, 60);
+  const ids = new Set([...index.map(p => p.id), 'commun']);
+  let id = racine, n = 2;
+  while (ids.has(id)) id = `${racine}-${n++}`;
+  if (depuis && 'slug' in contenu) contenu.slug = id.slice(0, 40);
+  const entree = { id, modele, chemin, titre: nom, statut: 'brouillon' };
+  const r = await base.ecrire(garde(cle.index), JSON.stringify([...index, entree]), { version: versionIndex ?? null, qui });
+  if (r.conflit) return conflit(r.conflit);
+  const b = await base.ecrire(garde(cle.brouillon(langue, id)), JSON.stringify(completer(MODELES[modele].schema, contenu)), { version: null, qui });
+  if (b.conflit) await base.ecrire(garde(cle.brouillon(langue, id)), JSON.stringify(completer(MODELES[modele].schema, contenu)), { version: b.conflit.updated_at, qui });
+  return json(200, { ok: true, id, versionIndex: r.version });
+}
+
+/** Nom d'une soirée publiée (version anglaise) quand il diffère de son nom dans l'index ; sinon null. */
+function nomPublie(p, langue, contenu) {
+  const nom = p.modele === 'evenement' && langue === 'en' && typeof contenu.nom === 'string' ? contenu.nom.trim() : '';
+  return nom && nom !== p.titre ? nom.slice(0, 120) : null;
+}
+
+/** Page publiée : passe « publie » dans l'index et, pour une soirée renommée, prend son nouveau nom (deux essais en cas d'écriture concurrente). */
+async function majIndex(base, qui, id, titre) {
+  for (let essai = 0; essai < 2; essai++) {
+    const { index, version } = await indexAvecVersion(base);
+    const p = index.find(x => x.id === id);
+    if (!p || (p.statut === 'publie' && (!titre || p.titre === titre))) return;
+    const r = await base.ecrire(garde(cle.index), JSON.stringify(index.map(x => (x.id === id ? { ...x, statut: 'publie', ...(titre ? { titre } : {}) } : x))), { version, qui });
+    if (!r.conflit) return;
+  }
+  throw new Error('index modifié pendant la publication');
+}
+
+const idBillet = x => (x && typeof x.billet_id === 'string' && x.billet_id ? x.billet_id : '');
+/** Billets vendus par une page destination : soirées du programme (et leurs autres billets), packages. */
+function billetsDeDestination(c) {
+  const evs = Array.isArray(c?.evenements) ? c.evenements : [];
+  return [idBillet(c), ...evs.flatMap(ev => [idBillet(ev), ...(Array.isArray(ev?.autres_billets) ? ev.autres_billets.map(idBillet) : [])]),
+    ...(Array.isArray(c?.packages?.liste) ? c.packages.liste.map(idBillet) : [])].filter(Boolean);
+}
+
+/** Rangement des billets pour l'écran Billets : billet → destination (page festival qui le vend, ou parent de la page soirée). */
+async function rangementBillets(base) {
+  const [index, publiees] = await Promise.all([lireIndex(async k => (await base.lire(k))?.value ?? null), base.lister('site:page:en:')]);
+  const enLigne = new Set(publiees.map(l => l.key.slice('site:page:en:'.length)));
+  const lire = async p => (enLigne.has(p.id) ? valeur(await base.lire(cle.page('en', p.id))) : null) || DEFAUTS[p.id] || {};
+  const festivals = index.filter(p => p.modele === 'festival' && p.statut !== 'archive');
+  const evenements = index.filter(p => p.modele === 'evenement');
+  const [contenus, evs] = await Promise.all([Promise.all(festivals.map(lire)), Promise.all(evenements.map(lire))]);
+  /* page soirée : sa destination est la page festival vers laquelle pointe son lien « festival » */
+  const parChemin = new Map(festivals.flatMap(p => [p.chemin, ...(p.anciens || [])].filter(Boolean).map(c => [normaliser(c), p.id])));
+  const rangement = {};
+  festivals.forEach((p, i) => { for (const b of billetsDeDestination(contenus[i])) rangement[b] ??= p.id; });
+  evenements.forEach((p, i) => {
+    const b = idBillet(evs[i]);
+    const lien = evs[i]?.festival?.lien;
+    const dest = typeof lien === 'string' && lien ? parChemin.get(normaliser(lien.replace(SITE, ''))) : null;
+    if (b && dest) rangement[b] ??= dest;
+  });
+  return { rangement, destinations: festivals.map(p => ({ id: p.id, titre: p.titre || p.id, chemin: p.chemin || null })) };
+}
+
+async function lireBillets(base) {
+  const [l, r] = await Promise.all([base.lire(CLE_BILLETS), rangementBillets(base).catch(err => { console.error('rangement des billets', err); return { rangement: {}, destinations: [] }; })]);
+  const v = valeur(l);
+  return json(200, { schema: SCHEMA_BILLETS, contenu: completer(SCHEMA_BILLETS, { billets: Array.isArray(v) ? v : [] }), version: l?.updated_at ?? null, ...r });
+}
+
+/** Donne un code stable (tier_N) aux paliers qui n'en ont pas ; N n'est jamais réutilisé pour un même billet. */
+function numeroterPaliers(billets, precedents) {
+  const avant = new Map((Array.isArray(precedents) ? precedents : []).map(b => [b?.id, b]));
+  const num = id => Number(/^tier_(\d+)$/.exec(id || '')?.[1] || 0);
+  const sortie = [];
+  for (const b of billets) {
+    const connus = [...(b.paliers || []), ...((avant.get(b.id)?.paliers) || [])].map(p => num(p?.id));
+    let prochain = Math.max(0, ...connus) + 1;
+    const paliers = (b.paliers || []).map(p => (p.id ? p : { ...p, id: `tier_${prochain++}` }));
+    if (new Set(paliers.map(p => p.id)).size !== paliers.length) return null;
+    sortie.push({ ...b, paliers });
+  }
+  return sortie;
+}
+
+/** Soirées d'un pass : billets d'une seule soirée existants (code ou enregistrés ensemble), jamais un autre pass. */
+function erreursPass(billets) {
+  const simples = new Set(catalogue.listTicketDefinitions().filter(d => !String(d.id).startsWith('site_') && !(d.includedEventIds || []).length).map(d => d.id));
+  for (const b of billets) if (b && !(Array.isArray(b.inclut) && b.inclut.length)) simples.add(b.id);
+  return billets.flatMap((b, i) => {
+    const ids = Array.isArray(b?.inclut) ? b.inclut.map(x => x?.billet) : [];
+    if (!ids.length) return [];
+    return ids.length < 2 || ids.some(id => !simples.has(id) || id === b.id)
+      ? [{ champ: `billets[${i}].inclut`, code: 'pass', message: { fr: 'au moins deux billets d’une seule soirée existants', en: 'at least two existing single-party tickets' } }] : [];
+  });
+}
+
+async function enregistrerBillets(base, qui, { contenu, version }) {
+  const c = contenu && typeof contenu === 'object' ? contenu : {};
+  const v = valider(SCHEMA_BILLETS, c);
+  const erreurs = [...v.erreurs];
+  const billets = v.ok ? numeroterPaliers(c.billets || [], valeur(await base.lire(CLE_BILLETS))) : null;
+  if (v.ok && !billets) erreurs.push({ champ: 'billets', code: 'palier', message: { fr: 'code de palier en double', en: 'duplicate tier code' } });
+  if (billets) billets.forEach((b, i) => {
+    if (!billetsSite.versCatalogue(b)) erreurs.push({ champ: `billets[${i}].paliers`, code: 'palier', message: { fr: 'prix positif et places en nombre entier', en: 'positive price and whole number of seats' } });
+  });
+  const nomsCode = new Set(catalogue.listTicketDefinitions().filter(d => !String(d.id).startsWith('site_')).map(d => String(d.name).trim().toLowerCase()));
+  (c.billets || []).forEach((b, i) => {
+    if (nomsCode.has(String(b?.nom || '').trim().toLowerCase())) erreurs.push({ champ: `billets[${i}].nom`, code: 'nom', message: { fr: 'nom déjà utilisé par un billet existant', en: 'name already used by an existing ticket' } });
+  });
+  erreurs.push(...erreursPass(c.billets || []));
+  if (erreurs.length) return json(400, { erreur: 'validation', erreurs });
+  const r = await base.ecrire(garde(CLE_BILLETS), JSON.stringify(billets), { version: version ?? null, qui });
+  if (r.conflit) return conflit(r.conflit);
+  return json(200, { ok: true, version: r.version });
+}
+
+async function archiver(base, purger, qui, { id, versionIndex }) {
+  if (PROTEGEES.has(id)) return json(400, { erreur: 'protegee' });
+  const index = await lireIndex(async k => (await base.lire(k))?.value ?? null);
+  if (!index.some(p => p.id === id)) return json(404, { erreur: 'introuvable' });
+  const nouveau = index.map(p => (p.id === id ? { ...p, statut: 'archive' } : p));
+  const r = await base.ecrire(garde(cle.index), JSON.stringify(nouveau), { version: versionIndex ?? null, qui });
+  if (r.conflit) return conflit(r.conflit);
+  const purge = await purgerSansEchec(purger, ['site']);
+  return json(200, { ok: true, version: r.version, purge });
+}
+
+const reglage = nom => (typeof nom === 'string' && Object.hasOwn(REGLAGES, nom) ? REGLAGES[nom] : null);
+const cleHistoriqueReglage = nom => `site:historique:reglage:${nom}`;
+
+/** Réglage (séjours, e-mails…) : schéma, contenu enregistré ou valeurs du code, version.
+ *  Avec `n` : le contenu de la version n de l'historique, pour la remettre dans le formulaire (rien n'est écrit). */
+async function lireReglageAdmin(base, nom, n = null, le = null) {
+  const r = reglage(nom);
+  if (!r) return json(400, { erreur: 'reglage' });
+  const l = await base.lire(r.cle);
+  if (n !== null) {
+    const h = (valeur(await base.lire(cleHistoriqueReglage(nom))) || [])[Number(n)];
+    if (!/^\d+$/.test(n) || !h?.contenu) return json(404, { erreur: 'introuvable' });
+    /* la liste affichée a pu se décaler (enregistrement depuis) : la date dit si c'est bien la version choisie */
+    if (le !== null && String(h.le) !== le) return json(409, { erreur: 'historique_change' });
+    return json(200, { schema: r.schema, contenu: completer(r.schema, h.contenu), version: l?.updated_at ?? null });
+  }
+  const v = valeur(l);
+  /* codes promo : nombre de paiements par code (une clé par paiement, écrite par le webhook) */
+  const usages = r.usages ? promo.usagesParCode((await base.lister(r.usages)).map(x => x.key)) : undefined;
+  return json(200, { schema: r.schema, contenu: completer(r.schema, v && typeof v === 'object' ? v : r.defauts()), version: l?.updated_at ?? null, usages });
+}
+
+async function historiqueReglage(base, nom) {
+  if (!reglage(nom)) return json(400, { erreur: 'reglage' });
+  const l = valeur(await base.lire(cleHistoriqueReglage(nom))) || [];
+  return json(200, { versions: l.map((v, n) => ({ n, le: v.le, par: v.par, titre: null })) });
+}
+
+async function enregistrerReglage(base, purger, qui, { nom, contenu, version }) {
+  const r = reglage(nom);
+  if (!r) return json(400, { erreur: 'reglage' });
+  const c = contenu && typeof contenu === 'object' && !Array.isArray(contenu) ? contenu : {};
+  const v = valider(r.schema, c);
+  const erreurs = [...v.erreurs, ...(v.ok && r.erreurs ? r.erreurs(c) : [])];
+  if (erreurs.length) return json(400, { erreur: 'validation', erreurs });
+  const avant = await base.lire(r.cle);
+  const e = await base.ecrire(garde(r.cle), JSON.stringify(c), { version: version ?? null, qui });
+  if (e.conflit) return conflit(e.conflit);
+  const ancien = valeur(avant);
+  if (JSON.stringify(ancien) !== JSON.stringify(c)) await garderVersion(base, cleHistoriqueReglage(nom), ancien && typeof ancien === 'object' ? { contenu: ancien, le: avant.updated_at, par: avant.updated_by } : { contenu: r.defauts(), le: null, par: null }, qui);
+  const purge = r.purge ? await purgerSansEchec(purger, r.purge) : null;
+  return json(200, { ok: true, version: e.version, purge });
+}
+
+/** Comptes : ceux de l'environnement (propriétaires, non modifiables ici) puis les comptes stockés, sans empreinte. */
+async function listeComptes(base) {
+  const ligne = await base.lire(comptes.CLE);
+  const env = comptes.comptesEnv().map(c => ({ nom: c.nom, role: 'proprietaire', env: true }));
+  const l = comptes.analyser(ligne?.value).map(({ nom, role, actif, cree, par, depuis }) => ({ nom, role, actif: actif !== false, cree, par, depuis }));
+  return json(200, { comptes: [...env, ...l], version: ligne?.updated_at ?? null });
+}
+
+/** Crée ou modifie un compte (rôle, actif, mot de passe) ; on ne peut ni se retirer ses droits ni se supprimer. */
+async function ecrireCompte(base, admin, corps, supprimer = false) {
+  const nom = String(corps.nom || '').trim();
+  if (!comptes.FORMAT_NOM.test(nom)) return json(400, { erreur: 'nom' });
+  const ligne = await base.lire(comptes.CLE);
+  const l = comptes.analyser(ligne?.value);
+  const i = l.findIndex(c => comptes.memeNom(c.nom, nom));
+  const soi = admin.src === 'compte' && comptes.memeNom(admin.username, nom);
+  let nouvelle;
+  if (supprimer) {
+    if (soi) return json(400, { erreur: 'soi' });
+    if (i < 0) return json(404, { erreur: 'introuvable' });
+    nouvelle = l.filter((_, j) => j !== i);
+  } else {
+    if (!comptes.ROLES.includes(corps.role)) return json(400, { erreur: 'role' });
+    if (comptes.comptesEnv().some(c => comptes.memeNom(c.nom, nom)) || (corps.nouveau && i >= 0)) return json(400, { erreur: 'pris' });
+    /* rogné comme à la connexion (authentifier) : sinon un espace collé rendrait le compte inutilisable */
+    const mdp = String(corps.mdp ?? '').trim() || null;
+    if ((i < 0 && !mdp) || (mdp && (mdp.length < comptes.MDP_MIN || mdp.length > comptes.MDP_MAX))) return json(400, { erreur: 'mdp' });
+    const actif = corps.actif !== false;
+    if (soi && (corps.role !== admin.role || !actif)) return json(400, { erreur: 'soi' });
+    const maintenant = new Date().toISOString();
+    const avant = i >= 0 ? l[i] : { nom, cree: maintenant, par: admin.username };
+    const change = !!mdp || avant.role !== corps.role || (avant.actif !== false) !== actif;
+    const c = { ...avant, role: corps.role, actif, ...(mdp ? { hash: comptes.hacher(mdp) } : {}), ...(i < 0 || change ? { depuis: maintenant } : {}) };
+    nouvelle = i >= 0 ? l.map((x, j) => (j === i ? c : x)) : [...l, c];
+  }
+  const r = await base.ecrire(garde(comptes.CLE), JSON.stringify(nouvelle), { version: corps.version ?? null, qui: admin.username });
+  comptes.viderCache();
+  if (r.conflit) return conflit(r.conflit);
+  return json(200, { ok: true, version: r.version });
+}
+
+/** Permission demandée par une requête de l'admin du site. */
+function permission(methode, action) {
+  if (action === 'moi') return null;
+  if (action === 'billets') return 'billets';
+  if (action === 'reglage') return 'reglages';
+  if (action === 'comptes' || action === 'compte' || action === 'compte-supprimer') return 'comptes';
+  return 'pages';
+}
+
+/** Point d'entrée : (Request, { base, purger }) → Response JSON. */
+export async function traiter(req, { base, purger }) {
+  const admin = auth.requireAdmin({ headers: Object.fromEntries(req.headers) });
+  if (!admin) return json(401, { erreur: 'connexion' });
+  try {
+    if (!(await comptes.jetonToujoursValable(admin, async k => (await base.lire(k))?.value ?? null))) return json(401, { erreur: 'connexion' });
+    const peut = action => { const p = permission(req.method, action); return !p || comptes.autorise(admin.role, p); };
+    if (req.method === 'GET') {
+      const u = new URL(req.url);
+      const langue = u.searchParams.get('langue') || 'en';
+      if (!LANGUES.includes(langue)) return json(400, { erreur: 'langue' });
+      const action = u.searchParams.get('action');
+      if (!peut(action === 'historique' && u.searchParams.has('reglage') ? 'reglage' : action)) return json(403, { erreur: 'droits' });
+      if (action === 'moi') return json(200, { nom: admin.username, role: admin.role });
+      if (action === 'comptes') return await listeComptes(base);
+      if (action === 'liste') return await liste(base);
+      if (action === 'page') return await page(base, u.searchParams.get('id'), langue);
+      if (action === 'billets') return await lireBillets(base);
+      if (action === 'reglage') return await lireReglageAdmin(base, u.searchParams.get('nom'), u.searchParams.get('n'), u.searchParams.get('le'));
+      if (action === 'historique' && u.searchParams.has('reglage')) return await historiqueReglage(base, u.searchParams.get('reglage'));
+      if (action === 'historique') return await historique(base, u.searchParams.get('id'), langue);
+      return json(400, { erreur: 'action' });
+    }
+    if (req.method !== 'POST') return json(405, { erreur: 'methode' });
+    const texte = await req.text();
+    if (texte.length > TAILLE_MAX) return json(413, { erreur: 'taille' });
+    let corps;
+    try { corps = JSON.parse(texte); } catch { return json(400, { erreur: 'json' }); }
+    if (!corps || typeof corps !== 'object' || Array.isArray(corps)) return json(400, { erreur: 'json' });
+    const langue = corps.langue || 'en';
+    if (!peut(corps.action)) return json(403, { erreur: 'droits' });
+    if (corps.action === 'compte') return await ecrireCompte(base, admin, corps);
+    if (corps.action === 'compte-supprimer') return await ecrireCompte(base, admin, corps, true);
+    if (corps.action === 'billets') return await enregistrerBillets(base, admin.username, corps);
+    if (corps.action === 'reglage') return await enregistrerReglage(base, purger, admin.username, corps);
+    if (!LANGUES.includes(langue) || (corps.action !== 'creer' && typeof corps.id !== 'string')) return json(400, { erreur: 'requete' });
+    const args = { ...corps, langue };
+    if (corps.action === 'brouillon' || corps.action === 'publier') return await enregistrer(base, purger, admin.username, args);
+    if (corps.action === 'retablir') {
+      if (!(await trouver(base, corps.id))) return json(404, { erreur: 'introuvable' });
+      const autre = await brouillonChange(base, langue, corps.id, corps);
+      if (autre) return conflit(autre);
+      await base.supprimer(garde(cle.brouillon(langue, corps.id)));
+      return json(200, { ok: true });
+    }
+    if (corps.action === 'archiver') return await archiver(base, purger, admin.username, args);
+    if (corps.action === 'restaurer') return await restaurer(base, admin.username, args);
+    if (corps.action === 'creer') return await creer(base, admin.username, corps, langue);
+    return json(400, { erreur: 'action' });
+  } catch (e) {
+    console.error('admin-site :', e.message);
+    return json(503, { erreur: 'base' });
+  }
+}

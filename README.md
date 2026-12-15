@@ -17,7 +17,6 @@ A modern, responsive entertainment company website built with HTML, CSS, and Jav
 ```
 Makena/
 ├── index.html          # Main HTML structure
-├── styles.css          # All styling and animations
 ├── script.js           # Interactive functionality
 └── README.md           # This file
 ```
@@ -100,7 +99,7 @@ Modify the announcement cards:
 
 ### 6. Customize Colors
 
-In `styles.css`, modify the color variables at the top:
+In `assets/socle/socle.css`, modify the color variables at the top:
 
 ```css
 :root {

@@ -1,0 +1,123 @@
+{
+ "marque": {
+  "nom": "Makena Events",
+  "nom_long": "Makena Entertainment",
+  "logo": "images/logo-makena-2026.png"
+ },
+ "reseaux": {
+  "instagram": "https://www.instagram.com/makena_entertainment",
+  "instagram_nom": "@makena_entertainment",
+  "tiktok": "https://tiktok.com/@makena_entertainment",
+  "whatsapp": "https://chat.whatsapp.com/BiAHKgTKzhQ3KXasjOwDRs",
+  "eventbrite": "https://www.eventbrite.com/o/makena-entertainment-110594774951"
+ },
+ "entete_bouton": {
+  "texte": "Tickets",
+  "href": "/#events"
+ },
+ "menu": [
+  {
+   "texte": "Destinations",
+   "href": "/#events",
+   "auto": true,
+   "sous": [
+    {
+     "texte": "All events",
+     "href": "/#events"
+    }
+   ]
+  },
+  {
+   "texte": "Trips",
+   "href": "/trips",
+   "voyages_auto": true,
+   "sous": [
+    {
+     "texte": "All trips",
+     "href": "/trips"
+    }
+   ]
+  },
+  {
+   "texte": "My tickets",
+   "href": "/ticket"
+  },
+  {
+   "texte": "Ambassadors",
+   "href": "/ambassador"
+  },
+  {
+   "texte": "FAQ",
+   "href": "/faq"
+  }
+ ],
+ "face_a": [
+  {
+   "titre": "Events",
+   "sous": "Portimão · Paris · D.C.",
+   "href": "/#events"
+  },
+  {
+   "titre": "Destinations",
+   "sous": "Portimão · Paris · D.C.",
+   "href": "/#events"
+  },
+  {
+   "titre": "Trips",
+   "sous": "Ski · Jamaica",
+   "href": "/trips"
+  },
+  {
+   "titre": "My tickets",
+   "sous": "Your QR codes",
+   "href": "/ticket"
+  }
+ ],
+ "face_b": [
+  {
+   "texte": "FAQ",
+   "href": "/faq"
+  },
+  {
+   "texte": "Contact us",
+   "href": "/contact"
+  },
+  {
+   "texte": "Ambassadors",
+   "href": "/ambassador"
+  }
+ ],
+ "liste": {
+  "titre": "Get on the guest list:",
+  "accent": "10% off",
+  "fin": "your first party.",
+  "bouton": "Get my code"
+ },
+ "mentions": {
+  "copyright": "© 2026 Makena Entertainment",
+  "liens": [
+   {
+    "texte": "Privacy",
+    "href": "/privacy"
+   },
+   {
+    "texte": "Terms",
+    "href": "/terms"
+   },
+   {
+    "texte": "Refund policy",
+    "href": "/refunds"
+   }
+  ]
+ },
+ "sortie": {
+  "actif": true,
+  "destination": "portimao",
+  "titre_panier": "Your tickets are waiting.",
+  "texte_panier": "You have {n} tickets in your cart. Check out before you go.",
+  "bouton_panier": "Finish checkout",
+  "titre_vide": "Before you go…",
+  "texte_vide": "These are on sale now.",
+  "suggestions": []
+ }
+}

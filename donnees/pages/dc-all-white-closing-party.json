@@ -1,0 +1,50 @@
+{
+ "slug": "dc-all-white-closing-party",
+ "nom": "All White Closing Party",
+ "accroche": "White out. Lights out. The final chapter of AfroPlusFest DC.",
+ "statut": "passe",
+ "type": "nuit",
+ "date": "2026-09-07",
+ "debut": "23:00",
+ "fin": "03:30",
+ "lieu": "Spectrum Lounge",
+ "adresse": "10601 Baltimore Ave, Beltsville, MD 20705",
+ "ville": "Washington D.C.",
+ "pays": "United States",
+ "code_pays": "US",
+ "tenue": "All white",
+ "age_min": 18,
+ "photo": "images/evenements/dc-all-white-closing-party.webp",
+ "photo_alt": "All White Closing Party flyer",
+ "festival": {
+  "nom": "AfroPlusFest DC",
+  "lien": "/afro-plus-dc"
+ },
+ "titre_section": "The grand finale.",
+ "texte": "Five days. Nine events. One city. And it all ends here, dressed in white, with the people who showed up all week.",
+ "points": [
+  {
+   "texte": "All white dress code at the door"
+  },
+  {
+   "texte": "Closing night energy"
+  },
+  {
+   "texte": "Afrobeats and Amapiano from open to close"
+  },
+  {
+   "texte": "Limited crowd"
+  }
+ ],
+ "affiche": [],
+ "prix_des": "$20",
+ "billet_id": "dc_all_white_closing_party",
+ "inscription": "/sign-up",
+ "suite": {
+  "titre": "AfroPlusFest DC 2027",
+  "debut": "2027-09-02",
+  "fin": "2027-09-06",
+  "lien": "/afro-plus-dc"
+ },
+ "seo_titre": "All White Closing Party · AfroPlusFest DC | Makena Events"
+}

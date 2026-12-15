@@ -1,0 +1,132 @@
+{
+ "slug": "afriskii",
+ "titre": "Afriskii x Makena",
+ "etiquette": "Snow weekend · 21+",
+ "accroche": "A full mountain resort weekend at Camelback Resort, Pennsylvania: pool party, bonfire night, two après parties and a Sunday group dinner. No skiing required.",
+ "lieu": "Camelback Resort, Tannersville, PA",
+ "pays": "United States",
+ "code_pays": "US",
+ "debut": "2027-02-04",
+ "fin": "2027-02-08",
+ "duree": "5 days, 4 nights",
+ "statut": "interet",
+ "age_min": 21,
+ "photo": "images/voyages/afriskii.webp",
+ "photo_alt": "Makena group in ski gear in front of snowy mountains",
+ "reserver": {
+  "texte": "Get tickets",
+  "href": "#prix"
+ },
+ "tarifs": {
+  "titre": "Choose your weekend.",
+  "intro": "Four ways to do the weekend. Prices go up tier by tier as spots sell.",
+  "liste": [
+   {
+    "valeur": "all-access",
+    "nom": "Après Ski All Access",
+    "prix": "$255",
+    "unite": "/ person",
+    "details": "Every event of the weekend, no accommodation. No skiing or snowtubing: the après life only.",
+    "points": "Rich All White Party\nIndoor Pool Party\nBonfire Party\nAprès Party, Friday night\nAprès Party, Saturday night\nThe full Makena atmosphere all weekend",
+    "billet_id": "afriskii_all_access_pass",
+    "bouton": "Buy now",
+    "mention": "Tier 1 price: limited spots."
+   },
+   {
+    "valeur": "shared",
+    "nom": "Stay Slay",
+    "prix": "$850",
+    "unite": "/ person · 4 nights",
+    "details": "Shared king room plus every event. Arrive together, leave legendary.",
+    "points": "Shared king bed room, Feb 4–8\nRich All White Party\nIndoor Pool Party\nBonfire Party\nAprès Party, Friday night\nAprès Party, Saturday night\nLegendary Sunday group dinner",
+    "vedette": true,
+    "bouton": "Book Stay Slay",
+    "lien": "/afriskii-snow-escape?room=shared",
+    "mention": "$200 non-refundable deposit today, balance due Jan 1, 2027."
+   },
+   {
+    "valeur": "private",
+    "nom": "Snow Escape (solo)",
+    "prix": "$1,200",
+    "unite": "/ person · 4 nights",
+    "details": "Your own private room and every event.",
+    "points": "Private room, Feb 4–8\nRich All White Party\nIndoor Pool Party\nBonfire Party\nAprès Party, Friday night\nAprès Party, Saturday night\nLegendary Sunday group dinner",
+    "bouton": "Book Snow Escape",
+    "lien": "/afriskii-snow-escape?room=private",
+    "mention": "$200 non-refundable deposit today, balance due Jan 1, 2027."
+   },
+   {
+    "valeur": "ski",
+    "nom": "Ski & Snowboard Day Pass",
+    "prix": "$275",
+    "unite": "/ person · add-on",
+    "details": "One full day on the mountain. Add it to any package.",
+    "points": "Full-day lift ticket\nEquipment rental (skis or snowboard)\nPrivate lesson included",
+    "billet_id": "afriskii_ski_pass",
+    "bouton": "Add the ski pass"
+   }
+  ],
+  "reservation": {
+   "sejour": "AS2027",
+   "page": "/afriskii-snow-escape",
+   "solde_avant": "Jan 1, 2027",
+   "mention": "21+ · Non-refundable deposit · Limited spots"
+  }
+ },
+ "programme": [],
+ "inclus": [
+  {
+   "texte": "Rich All White Party"
+  },
+  {
+   "texte": "Indoor Pool Party"
+  },
+  {
+   "texte": "Bonfire Party"
+  },
+  {
+   "texte": "Après Party, Friday night"
+  },
+  {
+   "texte": "Après Party, Saturday night"
+  },
+  {
+   "texte": "Sunday group dinner (Stay Slay and Snow Escape)"
+  },
+  {
+   "texte": "4 nights at Camelback Resort (Stay Slay and Snow Escape)"
+  }
+ ],
+ "non_inclus": [
+  {
+   "texte": "Skiing and snowtubing (add the day pass)"
+  },
+  {
+   "texte": "Travel to Camelback Resort"
+  }
+ ],
+ "faq": [
+  {
+   "q": "What is the Makena snow weekend?",
+   "r": "Our five-day winter experience at Camelback Resort in Tannersville, Pennsylvania, February 4–8, 2027: pool party, bonfire night, après parties and a Sunday group dinner. No skiing required."
+  },
+  {
+   "q": "Does the All Access pass include skiing?",
+   "r": "No, and that's intentional: it covers every event, not the slopes. Add the Ski & Snowboard Day Pass ($275) to hit the mountain."
+  },
+  {
+   "q": "What's the difference between Stay Slay and Snow Escape?",
+   "r": "Stay Slay ($850 per person) is a shared king room. Snow Escape ($1,200 per person) is a private room. Both include the same events, 4 nights and the Sunday dinner."
+  },
+  {
+   "q": "How do the deposit and balance work?",
+   "r": "A $200 non-refundable deposit secures your spot today. The balance is due by January 1, 2027: we contact you with payment details before then."
+  },
+  {
+   "q": "What is the age requirement?",
+   "r": "21+ only. A valid government-issued photo ID is required for every event."
+  }
+ ],
+ "seo_titre": "Afriskii x Makena: Pennsylvania snow weekend, Feb 2027",
+ "seo_description": "Makena's snow weekend at Camelback Resort, PA, February 4–8, 2027: pool party, bonfire, après parties and group dinner. 21+. Passes from $255."
+}

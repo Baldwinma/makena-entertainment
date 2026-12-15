@@ -1,0 +1,222 @@
+{
+ "slug": "guide-faq",
+ "etiquette": "Portimão",
+ "titre": "Afronation Portimão FAQ",
+ "intro": "Everything about Makena's Afronation week 2027 in Portimão: the 13 parties, ticket releases, prices, entry and refunds.",
+ "sections": [
+  {
+   "titre": "The 2027 night parties",
+   "texte": "Nine nights, from 10 PM till 4 AM.",
+   "cartes": [
+    {
+     "nom": "Welcome Party",
+     "quand": "Jun 5, 2027 · 10 PM – 4 AM",
+     "type": "nuit",
+     "texte": "Afronation week starts here. The official Makena welcome night opens Portimão 2027.",
+     "photo": "images/festival/portimao-2027/welcome-party.webp",
+     "lien": "/events/portimao-2027-welcome-party"
+    },
+    {
+     "nom": "Sunday Funday",
+     "quand": "Jun 6, 2027 · 10 PM – 4 AM",
+     "type": "nuit",
+     "texte": "Sunday is not over. Sunday Funday keeps the weekend going, 10 PM till 4 AM.",
+     "photo": "images/festival/portimao-2027/sunday-funday.webp",
+     "lien": "/events/portimao-2027-sunday-funday"
+    },
+    {
+     "nom": "Official Festival Kick-Off",
+     "quand": "Jun 7, 2027 · 10 PM – 4 AM",
+     "type": "nuit",
+     "texte": "The official Makena kick-off of the festival, June 7th from 10 PM till 4 AM.",
+     "photo": "images/festival/portimao-2027/festival-kick-off.webp",
+     "lien": "/events/portimao-2027-festival-kick-off"
+    },
+    {
+     "nom": "All White Night",
+     "quand": "Jun 8, 2027 · 10 PM – 4 AM",
+     "type": "nuit",
+     "texte": "The all white night: elegant, elite and unforgettable. June 8th, 10 PM till 4 AM.",
+     "photo": "images/festival/portimao-2027/all-white-night.webp",
+     "lien": "/events/portimao-2027-all-white-night"
+    },
+    {
+     "nom": "Amapiano vs Afrobeat Night",
+     "quand": "Jun 9, 2027 · 10 PM – 4 AM",
+     "type": "nuit",
+     "texte": "Amapiano vs Afrobeats. The ultimate sound clash, June 9th from 10 PM till 4 AM.",
+     "photo": "images/festival/portimao-2027/amapiano-vs-afrobeat.webp",
+     "lien": "/events/portimao-2027-amapiano-vs-afrobeat"
+    },
+    {
+     "nom": "Soca · Dancehall · Kompa · Reggaeton Night",
+     "quand": "Jun 10, 2027 · 10 PM – 4 AM",
+     "type": "nuit",
+     "texte": "Caribbean energy all night: Soca, Dancehall, Kompa and Reggaeton. June 10th, 10 PM till 4 AM.",
+     "photo": "images/festival/portimao-2027/soca-dancehall-kompa-reggaeton.webp",
+     "lien": "/events/portimao-2027-soca-dancehall-kompa-reggaeton"
+    },
+    {
+     "nom": "Red Flag Party",
+     "quand": "Jun 11, 2027 · 10 PM – 4 AM",
+     "type": "nuit",
+     "texte": "Flags up. Represent your heritage at the Red Flag Party, June 11th from 10 PM till 4 AM.",
+     "photo": "images/festival/portimao-2027/red-flag-party.webp",
+     "lien": "/events/portimao-2027-red-flag-party"
+    },
+    {
+     "nom": "Throwback 2000 Hits",
+     "quand": "Jun 12, 2027 · 10 PM – 4 AM",
+     "type": "nuit",
+     "texte": "The hits of the 2000s, all night long. June 12th, 10 PM till 4 AM.",
+     "photo": "images/festival/portimao-2027/throwback-2000-hits.webp",
+     "lien": "/events/portimao-2027-throwback-2000-hits"
+    },
+    {
+     "nom": "Makena Closing Night",
+     "quand": "Jun 13, 2027 · 10 PM – 4 AM",
+     "type": "nuit",
+     "texte": "The last party of Makena Portimão 2027. Dress to kill, vibe to thrill, June 13th at 10 PM.",
+     "photo": "images/festival/portimao-2027/closing-night.webp",
+     "lien": "/events/portimao-2027-closing-night"
+    }
+   ]
+  },
+  {
+   "titre": "The 2027 day parties",
+   "texte": "Four day parties under the Algarve sun, from 12 PM till 8 PM.",
+   "cartes": [
+    {
+     "nom": "Brunch & Day Party",
+     "quand": "Jun 6, 2027 · 12 PM – 8 PM",
+     "type": "jour",
+     "texte": "Brunch, cocktails and a day party under the Algarve sun, June 6th from 12 PM to 8 PM.",
+     "photo": "images/festival/portimao-2027/brunch-day-party-june-6.webp",
+     "lien": "/events/portimao-2027-brunch-day-party-june-6"
+    },
+    {
+     "nom": "All White Day",
+     "quand": "Jun 8, 2027 · 12 PM – 8 PM",
+     "type": "jour",
+     "texte": "Pure white, pure elegance, all day. June 8th from 12 PM to 8 PM.",
+     "photo": "images/festival/portimao-2027/all-white-day.webp",
+     "lien": "/events/portimao-2027-all-white-day"
+    },
+    {
+     "nom": "RnB Day Party",
+     "quand": "Jun 12, 2027 · 12 PM – 8 PM",
+     "type": "jour",
+     "texte": "Smooth R&B, slow jams and classics under the sun, June 12th from 12 PM to 8 PM.",
+     "photo": "images/festival/portimao-2027/rnb-day-party.webp",
+     "lien": "/events/portimao-2027-rnb-day-party"
+    },
+    {
+     "nom": "Brunch & Day Party",
+     "quand": "Jun 13, 2027 · 12 PM – 8 PM",
+     "type": "jour",
+     "texte": "The last brunch and day party of the week, June 13th from 12 PM to 8 PM.",
+     "photo": "images/festival/portimao-2027/brunch-day-party-june-13.webp",
+     "lien": "/events/portimao-2027-brunch-day-party-june-13"
+    }
+   ]
+  }
+ ],
+ "faq": [
+  {
+   "q": "When is Afronation week 2027?",
+   "r": "Makena's Afronation week runs June 5–13, 2027 in Portimão, Algarve, Portugal: 13 parties in 9 days."
+  },
+  {
+   "q": "Which parties are on the programme?",
+   "r": "Welcome Party (June 5), Brunch & Day Party and Sunday Funday (June 6), Official Festival Kick-Off (June 7), All White Day and All White Night (June 8), Amapiano vs Afrobeat Night (June 9), Soca · Dancehall · Kompa · Reggaeton Night (June 10), Red Flag Party (June 11), RnB Day Party and Throwback 2000 Hits (June 12), Brunch & Day Party and Makena Closing Night (June 13)."
+  },
+  {
+   "q": "What time do the parties start?",
+   "r": "Night parties run from 10 PM to 4 AM. Day parties run from 12 PM to 8 PM."
+  },
+  {
+   "q": "How much are tickets?",
+   "r": "Every party has the same six releases: Community Release €15, Early Bird €20, First Release €25, Second Release €30, Third Release €40 and Final Release €50."
+  },
+  {
+   "q": "How do the releases work?",
+   "r": "Each release has a set number of tickets (20, 30, 80, 170, 200, then 100: 600 per party). When one sells out, the next one opens at a higher price. The earlier you buy, the less you pay."
+  },
+  {
+   "q": "Where do I buy tickets?",
+   "r": "On each party's page on makenaevents.com, by card, once sales open. Join the list to be told first."
+  },
+  {
+   "q": "How many tickets can I buy at once?",
+   "r": "Up to 10 tickets per order."
+  },
+  {
+   "q": "How do I get my ticket?",
+   "r": "Right after payment, your ticket arrives by email with a QR code. You can also find it anytime under My tickets. Show the QR code at the door, with your screen brightness up."
+  },
+  {
+   "q": "How old do I need to be?",
+   "r": "18 or older, with a valid photo ID checked at the door."
+  },
+  {
+   "q": "Is there a dress code?",
+   "r": "All White Day and All White Night are all white. For the Red Flag Party, bring your flag. Any other dress code is shown on the party's page."
+  },
+  {
+   "q": "Where do the parties take place?",
+   "r": "In and around Portimão. Each venue is shown on the party's page as soon as it is confirmed."
+  },
+  {
+   "q": "Is there an all access pass?",
+   "r": "In 2026 there was a Portimão all access pass covering the week. The 2027 passes, if any, are announced when tickets open."
+  },
+  {
+   "q": "Can I transfer my ticket?",
+   "r": "Tickets are personal and non-transferable unless the party's page says otherwise."
+  },
+  {
+   "q": "Can I get a refund?",
+   "r": "All ticket sales are final. If Makena cancels a party, you get a full refund within 10 business days, or credit for a future Makena event. If a party is postponed, your ticket stays valid for the new date."
+  },
+  {
+   "q": "Is there a discount?",
+   "r": "Join the guest list at the bottom of any page to get 10% off your first party. Ambassadors also share their own code."
+  },
+  {
+   "q": "How do I get to Portimão?",
+   "r": "Faro airport (FAO) is the closest, about an hour's drive. Lisbon is about three hours away by car or train and bus."
+  },
+  {
+   "q": "How do I contact Makena?",
+   "r": "Write us a message from our Contact page, message us on WhatsApp at +1 (202) 766-6056, or on Instagram @makena_entertainment."
+  }
+ ],
+ "liens": [
+  {
+   "titre": "All the parties",
+   "texte": "The full 2027 programme, day by day.",
+   "lien": "/afronation#programme"
+  },
+  {
+   "titre": "After parties",
+   "texte": "Every night party of the week, night by night.",
+   "lien": "/afronation-after-parties-portimao"
+  },
+  {
+   "titre": "Pool and day parties",
+   "texte": "Daytime events: brunch, all white day, R&B.",
+   "lien": "/pool-parties-portimao"
+  }
+ ],
+ "seo_titre": "Afronation Portimão FAQ 2027 | Makena",
+ "seo_description": "Afronation Portimão 2027 FAQ: 13 Makena parties June 5–13, ticket releases from €15, entry, dress codes and refunds.",
+ "cible": {
+  "destination": "portimao",
+  "titre": "Afronation week 2027",
+  "debut": "2027-06-05",
+  "fin": "2027-06-13",
+  "lien": "/afronation",
+  "bouton": "See the week",
+  "inscription": "/sign-up"
+ }
+}

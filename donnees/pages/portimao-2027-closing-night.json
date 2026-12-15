@@ -1,0 +1,39 @@
+{
+ "slug": "portimao-2027-closing-night",
+ "nom": "Makena Closing Night",
+ "accroche": "The last party of Makena Portimão 2027. Dress to kill, vibe to thrill, June 13th at 10 PM.",
+ "statut": "annonce",
+ "type": "nuit",
+ "date": "2027-06-13",
+ "debut": "22:00",
+ "fin": "04:00",
+ "ville": "Portimão",
+ "pays": "Portugal",
+ "code_pays": "PT",
+ "region": "Faro",
+ "age_min": 18,
+ "photo": "images/festival/portimao-2027/closing-night.webp",
+ "photo_alt": "Makena Closing Night, Makena Portimão 2027",
+ "festival": {
+  "nom": "Afronation week",
+  "lien": "/afronation"
+ },
+ "titre_section": "The night.",
+ "texte": "It is going down! The last party of the Makena run in Portimão takes over June 13th, 10 PM till 4 AM. Dress to kill, vibe to thrill: the energy is high, the crowd is ready and the closing chapter starts here.",
+ "points": [
+  {
+   "texte": "The final night of the week"
+  },
+  {
+   "texte": "Dress to kill"
+  },
+  {
+   "texte": "10 PM till 4 AM"
+  }
+ ],
+ "affiche": [],
+ "prix_des": "€15",
+ "billet_id": "pt27_closing_night",
+ "inscription": "/sign-up",
+ "seo_titre": "Makena Closing Night · Portimão 2027 | Makena"
+}

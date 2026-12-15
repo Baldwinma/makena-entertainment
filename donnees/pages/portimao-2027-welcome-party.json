@@ -1,0 +1,42 @@
+{
+ "slug": "portimao-2027-welcome-party",
+ "nom": "Welcome Party",
+ "accroche": "Afronation week starts here. The official Makena welcome night opens Portimão 2027.",
+ "statut": "annonce",
+ "type": "nuit",
+ "date": "2027-06-05",
+ "debut": "22:00",
+ "fin": "04:00",
+ "ville": "Portimão",
+ "pays": "Portugal",
+ "code_pays": "PT",
+ "region": "Faro",
+ "age_min": 18,
+ "photo": "images/festival/portimao-2027/welcome-party.webp",
+ "photo_alt": "Welcome Party, Makena Portimão 2027",
+ "festival": {
+  "nom": "Afronation week",
+  "lien": "/afronation"
+ },
+ "titre_section": "The first night.",
+ "texte": "After sold-out editions in the Dominican Republic, Paris and Portimão, Makena opens Afronation week 2027 with the official welcome experience. June 5th, 10 PM till 4 AM. Find your people, set the tone, start the week right.",
+ "points": [
+  {
+   "texte": "A curated crowd"
+  },
+  {
+   "texte": "Afrobeats, Amapiano and Caribbean sounds"
+  },
+  {
+   "texte": "10 PM till 4 AM"
+  },
+  {
+   "texte": "The week starts here"
+  }
+ ],
+ "affiche": [],
+ "prix_des": "€15",
+ "billet_id": "pt27_welcome_party",
+ "inscription": "/sign-up",
+ "seo_titre": "Welcome Party · Portimão 2027 | Makena"
+}

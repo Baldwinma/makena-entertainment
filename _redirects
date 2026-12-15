@@ -1,28 +1,52 @@
+# Private repository files: the site publishes the repo root (publish = "."), so everything not meant
+# for visitors answers 404. Keep this block first (first matching rule wins).
+/netlify/* /404.html 404!
+/tests/* /404.html 404!
+/docs/* /404.html 404!
+/audit/* /404.html 404!
+/supabase/* /404.html 404!
+/outils/* /404.html 404!
+/donnees/* /404.html 404!
+/maquettes/* /404.html 404!
+/.claude/* /404.html 404!
+/.superpowers/* /404.html 404!
+/.git/* /404.html 404!
+/.gitignore /404.html 404!
+/makena-entertainment-main.zip /404.html 404!
+/Makena_Punta_Cana_Playbook.pptx /404.html 404!
+/generate_pptx.py /404.html 404!
+/google-apps-script-updated.js /404.html 404!
+/package.json /404.html 404!
+/package-lock.json /404.html 404!
+/netlify.toml /404.html 404!
+/CLAUDE.md /404.html 404!
+/README.md /404.html 404!
+/SECURITY.md /404.html 404!
+/SEO_GOOGLE_SETUP.md /404.html 404!
+/DISCOUNT_FORM_SETUP.md /404.html 404!
+
+# Script du thème déplacé (empreinte et cache d'un an) : pages encore en cache
+/theme-init.js /assets/socle/theme-init.js 301
+
+# Old admin tools: everything now lives in /admin (query kept, e.g. /check-in?ticket=…)
+/admin.html /admin 301
+/admin/outils /admin 301
+/admin/outils.html /admin 301
+/check-in /admin 301
+/check-in.html /admin 301
+/checkout-test /admin 301
+/checkout-test.html /admin 301
+/trip-bookings-admin /admin 301
+/trip-bookings-admin.html /admin 301
+
 # Canonical redirects from .html URLs
 /index.html / 301
 /afronation.html /afronation 301
 /afro-plus-dc.html /afro-plus-dc 301
 /fete-de-la-musique.html /fete-de-la-musique 301
 /sign-up.html /sign-up 301
-/checkout-test.html /checkout-test 301
-/check-in.html /check-in 301
-/admin.html /admin 301
 /ticket.html /ticket 301
-/welcome-party-portimao.html /welcome-party-portimao 301
-/makena-all-packages-portimao.html /makena-all-packages-portimao 301
-/wet-dreams-pool-party-portimao.html /wet-dreams-pool-party-portimao 301
-/french-connection-portimao.html /french-connection-portimao 301
-/festival-kick-off-portimao.html /festival-kick-off-portimao 301
-/makena-boat-party-portimao.html /makena-boat-party-portimao 301
-/all-white-party-portimao.html /all-white-party-portimao 301
-/rep-your-flag-portimao.html /rep-your-flag-portimao 301
-/afro-beats-vs-amapiano-portimao.html /afro-beats-vs-amapiano-portimao 301
-/rnb-old-school-day-party-portimao.html /rnb-old-school-day-party-portimao 301
-/caribbean-energy-portimao.html /caribbean-energy-portimao 301
-/where-tall-people-meet-portimao.html /where-tall-people-meet-portimao 301
-/red-flag-party-portimao.html /red-flag-party-portimao 301
-/all-orange-day-party-portimao.html /all-orange-day-party-portimao 301
-/makena-closing-party-portimao.html /makena-closing-party-portimao 301
+/welcome-party-portimao.html /events/portimao-welcome-party 301
 /afronation-after-parties-portimao.html /afronation-after-parties-portimao 301
 /afronation-after-party-portimao.html /afronation-after-party-portimao 301
 /pool-parties-portimao.html /pool-parties-portimao 301
@@ -31,41 +55,33 @@
 /jamaica.html /jamaica 301
 /trips.html /trips 301
 
-# Clean URL rewrites to static HTML files
-/afronation /afronation.html 200
-/afro-plus-dc /afro-plus-dc.html 200
-/fete-de-la-musique /fete-de-la-musique.html 200
-/sign-up /sign-up.html 200
-/checkout-test /checkout-test.html 200
-/check-in /check-in.html 200
-/admin /admin.html 200
-/ticket /ticket.html 200
-/welcome-party-portimao /welcome-party-portimao.html 200
-/makena-all-packages-portimao /makena-all-packages-portimao.html 200
-/wet-dreams-pool-party-portimao /event-detail.html 200
-/french-connection-portimao /event-detail.html 200
-/festival-kick-off-portimao /event-detail.html 200
-/makena-boat-party-portimao /event-detail.html 200
-/all-white-party-portimao /event-detail.html 200
-/rep-your-flag-portimao /event-detail.html 200
-/afro-beats-vs-amapiano-portimao /event-detail.html 200
-/rnb-old-school-day-party-portimao /event-detail.html 200
-/caribbean-energy-portimao /event-detail.html 200
-/where-tall-people-meet-portimao /event-detail.html 200
-/red-flag-party-portimao /event-detail.html 200
-/all-orange-day-party-portimao /event-detail.html 200
-/makena-closing-party-portimao /event-detail.html 200
-/afronation-after-parties-portimao /afronation-after-parties-portimao.html 200
-/afronation-after-party-portimao /afronation-after-party-portimao.html 200
-/pool-parties-portimao /pool-parties-portimao.html 200
-/boat-parties-portimao /boat-parties-portimao.html 200
-/afronation-portimao-faq /afronation-portimao-faq.html 200
-/jamaica /jamaica.html 200
-/trips /trips.html 200
+# Old party pages now rendered from data (the page function also answers these with a 301)
+/welcome-party-portimao /events/portimao-welcome-party 301
+/dc-welcome-party /events/dc-welcome-party 301
+/dc-welcome-party.html /events/dc-welcome-party 301
+/dc-rnb-day-party /events/dc-rnb-day-party 301
+/dc-rnb-day-party.html /events/dc-rnb-day-party 301
+/dc-amapiano-vs-afrobeat /events/dc-amapiano-vs-afrobeat 301
+/dc-amapiano-vs-afrobeat.html /events/dc-amapiano-vs-afrobeat 301
+/dc-brunch-day-party /events/dc-brunch-day-party 301
+/dc-brunch-day-party.html /events/dc-brunch-day-party 301
+/dc-dancehall-soca-kompa /events/dc-dancehall-soca-kompa 301
+/dc-dancehall-soca-kompa.html /events/dc-dancehall-soca-kompa 301
+/dc-group-chat-linkup /events/dc-group-chat-linkup 301
+/dc-group-chat-linkup.html /events/dc-group-chat-linkup 301
+/dc-last-last-after-party /events/dc-last-last-after-party 301
+/dc-last-last-after-party.html /events/dc-last-last-after-party 301
+/dc-all-white-boat-party /events/dc-all-white-boat-party 301
+/dc-all-white-boat-party.html /events/dc-all-white-boat-party 301
+/dc-all-white-closing-party /events/dc-all-white-closing-party 301
+/dc-all-white-closing-party.html /events/dc-all-white-closing-party 301
 
-/privacy /privacy.html 200
-/terms /terms.html 200
-/refunds /refunds.html 200
+/event-detail /#events 301
+/event-detail.html /#events 301
 
-# Custom 404
-/* /404.html 404
+/punta-cana-deck /punta-cana 301
+/punta-cana-deck.html /punta-cana 301
+/punta-cana-flyer /punta-cana 301
+/punta-cana-flyer.html /punta-cana 301
+
+

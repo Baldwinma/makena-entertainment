@@ -1,0 +1,32 @@
+/* Retour de paiement et billet : message et résumé, puis billets lisibles à la porte (QR sur fond blanc). */
+.cmd .cmd-c{padding:calc(96px + env(safe-area-inset-top,0px)) 0 120px;min-height:70svh}
+.cmd .cmd-c .mk-wrap{display:grid;gap:0;align-content:start}
+.cmd .cmd-k{color:var(--sun,#c93f0a);margin:0 0 10px}
+.cmd h1{font:700 clamp(26px,3vw + 14px,48px)/1.1 var(--dsp);letter-spacing:-.02em;margin:0}
+.cmd .cmd-st{margin:14px 0 0;font-size:clamp(16px,1vw + 13px,18px);line-height:1.5;max-width:52ch}
+.cmd .cmd-st:empty,.cmd .cmd-msg:empty{display:none}
+.cmd .cmd-msg{margin:18px 0 0;padding:14px 16px;border-radius:16px;background:var(--paper,#fff);border:1px solid rgba(0,0,0,.08);font-size:16px;line-height:1.55;max-width:60ch}
+.cmd .cmd-res{margin-top:18px;display:grid;gap:8px;max-width:60ch}
+.cmd .cmd-res p,.cmd .cmd-bt p{margin:0;display:flex;flex-wrap:wrap;gap:4px 10px;font-size:16px;line-height:1.45;overflow-wrap:anywhere}
+.cmd .cmd-res .mk-mono,.cmd .cmd-bt p .mk-mono{min-width:96px;font-size:12px;opacity:.7;padding-top:3px}
+.cmd .cmd-g{margin-top:24px;display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
+.cmd .cmd-g:empty{display:none}
+.cmd .cmd-b{display:grid;gap:12px;justify-items:center;padding:22px 18px;border-radius:24px;background:#fff;color:#1a1410;border:1px solid rgba(0,0,0,.1);text-align:center}
+.cmd .cmd-bt{display:grid;gap:6px;justify-items:center;width:100%}
+.cmd .cmd-bt>.mk-mono{font-size:12px;color:var(--sun,#c93f0a)}
+.cmd .cmd-bt h2{margin:0;font:700 26px/1.1 var(--dsp);letter-spacing:-.01em}
+.cmd .cmd-nom{font-weight:600}
+.cmd .cmd-bt p{justify-content:center}
+.cmd .cmd-bt p .mk-mono{min-width:0}
+.cmd .cmd-qr{width:min(220px,70vw);height:auto;aspect-ratio:1;image-rendering:pixelated;background:#fff}
+.cmd .cmd-code{margin:0;font:600 20px/1 ui-monospace,monospace;letter-spacing:.08em;user-select:all}
+.cmd .cmd-etat{margin:0;font-size:14px;text-transform:capitalize;opacity:.75}
+.cmd .cmd-pied{margin-top:28px;display:grid;gap:14px;justify-items:start;max-width:60ch}
+.cmd .cmd-pied p{margin:0;font-size:16px;line-height:1.5}
+@media (min-width:1100px){
+ .cmd .cmd-c{padding-top:132px}
+ .cmd .cmd-c .mk-wrap{grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);column-gap:64px}
+ .cmd .cmd-c .mk-wrap>*{grid-column:1}
+ .cmd .cmd-c .mk-wrap>.cmd-g{grid-column:2;grid-row:1/span 7;margin-top:0;align-self:start}
+}
+@media (max-width:1099.98px){.cmd .cmd-g{order:1}.cmd .cmd-msg,.cmd .cmd-res,.cmd .cmd-pied{order:2}}

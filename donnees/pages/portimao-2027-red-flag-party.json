@@ -1,0 +1,40 @@
+{
+ "slug": "portimao-2027-red-flag-party",
+ "nom": "Red Flag Party",
+ "accroche": "Flags up. Represent your heritage at the Red Flag Party, June 11th from 10 PM till 4 AM.",
+ "statut": "annonce",
+ "type": "nuit",
+ "date": "2027-06-11",
+ "debut": "22:00",
+ "fin": "04:00",
+ "ville": "Portimão",
+ "pays": "Portugal",
+ "code_pays": "PT",
+ "region": "Faro",
+ "age_min": 18,
+ "photo": "images/festival/portimao-2027/red-flag-party.webp",
+ "photo_alt": "Red Flag Party, Makena Portimão 2027",
+ "festival": {
+  "nom": "Afronation week",
+  "lien": "/afronation"
+ },
+ "titre_section": "The night.",
+ "texte": "FLAGS UP! June 11th, from 10 PM till 4 AM, we gather to celebrate where we come from. Bring your flag, represent your heritage and your unity on the dancefloor.",
+ "points": [
+  {
+   "texte": "Bring your flag"
+  },
+  {
+   "texte": "Represent your heritage"
+  },
+  {
+   "texte": "10 PM till 4 AM"
+  }
+ ],
+ "affiche": [],
+ "prix_des": "€15",
+ "billet_id": "pt27_red_flag_party",
+ "inscription": "/sign-up",
+ "seo_titre": "Red Flag Party · Portimão 2027 | Makena",
+ "tenue": "Red flag"
+}

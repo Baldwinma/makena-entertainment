@@ -1,0 +1,149 @@
+{
+ "slug": "jamaica",
+ "titre": "Jamaica",
+ "etiquette": "Next group trip",
+ "accroche": "An all-inclusive resort on the north coast, a boat party, beach days, group dinners and nights you won't forget.",
+ "lieu": "North coast, Jamaica",
+ "pays": "Jamaica",
+ "code_pays": "JM",
+ "debut": "2027-04-21",
+ "fin": "2027-04-27",
+ "duree": "7 days, 6 nights",
+ "statut": "interet",
+ "age_min": 18,
+ "photo": "images/accueil/orange.webp",
+ "photo_alt": "Makena guests in orange at a group trip pool party",
+ "tarifs": {
+  "titre": "Estimated prices.",
+  "intro": "All-inclusive 6-night resort and activities. Final prices are confirmed when we reach the booking threshold: join the list to hold your room preference.",
+  "liste": [
+   {
+    "valeur": "triple",
+    "nom": "Triple share",
+    "prix": "~$850",
+    "details": "3 people · 1 room · 6 nights · all activities"
+   },
+   {
+    "valeur": "double",
+    "nom": "Double share",
+    "prix": "~$1,050",
+    "details": "2 people · 1 room · 6 nights · all activities",
+    "vedette": true
+   },
+   {
+    "valeur": "single",
+    "nom": "Single room",
+    "prix": "~$1,750",
+    "details": "Private room · 6 nights · all activities"
+   }
+  ],
+  "note": "Estimates based on current resort and group rate research. Flights not included (about $280–$380 per person from the US East Coast for these dates).",
+  "par_nuit": true
+ },
+ "programme": [
+  {
+   "quand": "Apr 21",
+   "titre": "Arrival, welcome mixer and all white pool party",
+   "texte": "Airport pickup, check-in, welcome gift bag and drinks, then an all white pool party night."
+  },
+  {
+   "quand": "Apr 22",
+   "titre": "Boat party",
+   "texte": "A full day on the water: open bar, DJ, Jamaican sun. This is the day."
+  },
+  {
+   "quand": "Apr 23",
+   "titre": "Beach day and group dinner",
+   "texte": "A Makena beach day on Jamaica's best stretch of sand, then a private group dinner with Jamaican food."
+  },
+  {
+   "quand": "Apr 24",
+   "titre": "Dunn's River Falls and pool party",
+   "texte": "Climb the falls as a group in the morning, then a pool party at the resort."
+  },
+  {
+   "quand": "Apr 25",
+   "titre": "Free day and neon night",
+   "texte": "Your day: explore, relax, spa, local food. At night, a neon pool party."
+  },
+  {
+   "quand": "Apr 26–27",
+   "titre": "Last morning and goodbye drinks",
+   "texte": "Group breakfast, goodbye drinks, group photo and private transfers to the airport."
+  }
+ ],
+ "inclus": [
+  {
+   "texte": "6-night all-inclusive resort"
+  },
+  {
+   "texte": "Round-trip airport transfers"
+  },
+  {
+   "texte": "Boat party (open bar and DJ)"
+  },
+  {
+   "texte": "All white pool party"
+  },
+  {
+   "texte": "Beach day"
+  },
+  {
+   "texte": "Dunn's River Falls excursion"
+  },
+  {
+   "texte": "Neon pool party"
+  },
+  {
+   "texte": "Makena group dinner"
+  },
+  {
+   "texte": "All meals and drinks at the resort"
+  },
+  {
+   "texte": "Welcome gift bag"
+  }
+ ],
+ "non_inclus": [
+  {
+   "texte": "Flights"
+  },
+  {
+   "texte": "Spa treatments"
+  },
+  {
+   "texte": "Tips"
+  }
+ ],
+ "interet": {
+  "trip": "jamaica-april-2027",
+  "titre": "Join the interest list.",
+  "texte": "No payment now. We confirm the resort, finalise prices and contact this list first when bookings open.",
+  "bouton": "Put me on the list",
+  "note": "No payment required. Spots are limited: first come, first served when deposits open.",
+  "succes_titre": "You're on the list.",
+  "succes_texte": "We'll email you as soon as bookings open for Jamaica 2027. Join the WhatsApp group to stay in the loop.",
+  "whatsapp": "https://chat.whatsapp.com/JNc6URa4lsh5qwROm2Inxn?mode=gi_t",
+  "avantages": "No payment now\nFirst access when bookings open\nYour room preference saved"
+ },
+ "faq": [
+  {
+   "q": "Do I pay anything now?",
+   "r": "No. Joining the list is free. We contact you first when deposits open."
+  },
+  {
+   "q": "Are flights included?",
+   "r": "No. Book your own flight to Montego Bay (MBJ); airport transfers are included."
+  },
+  {
+   "q": "How old do I need to be?",
+   "r": "18 or older, with a photo ID."
+  },
+  {
+   "q": "Can I come alone?",
+   "r": "Yes. Choose a shared room and we match you with roommates, or take a single room."
+  }
+ ],
+ "seo_titre": "Jamaica Group Trip April 2027 | Makena",
+ "seo_description": "All-inclusive Makena group trip to Jamaica, April 21–27, 2027: boat party, pool parties, beach day and group dinners. Join the interest list."
+}

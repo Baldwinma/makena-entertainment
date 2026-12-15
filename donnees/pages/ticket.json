@@ -1,0 +1,11 @@
+{
+ "type": "billet",
+ "etiquette": "Makena ticket",
+ "titre": "Your ticket",
+ "sous_titre": "Show this QR code at the door. Turn your screen brightness up.",
+ "aide": "A problem with your ticket? Write us a message from our Contact page with your ticket code.",
+ "bouton": {
+  "texte": "See upcoming events",
+  "href": "/#events"
+ }
+}

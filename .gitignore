@@ -22,3 +22,4 @@ node_modules/
 videos/
 
 secrets.json
+__pycache__/

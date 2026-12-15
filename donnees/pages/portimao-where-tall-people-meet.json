@@ -1,0 +1,33 @@
+{
+ "slug": "portimao-where-tall-people-meet",
+ "nom": "Where Tall People Meet",
+ "accroche": "A brunch and day party for the tall crowd, with premium food, cocktails, shisha, and sunset energy.",
+ "statut": "passe",
+ "type": "jour",
+ "date": "2026-07-03",
+ "debut": "12:00",
+ "fin": "18:00",
+ "ville": "Portimão",
+ "pays": "Portugal",
+ "code_pays": "PT",
+ "age_min": 18,
+ "photo": "images/evenements/portimao-where-tall-people-meet.webp",
+ "photo_alt": "Makena Where Tall People Meet",
+ "festival": {
+  "nom": "Afronation week",
+  "lien": "/afronation"
+ },
+ "titre_section": "The day party.",
+ "texte": "Finally, a party where you see eye to eye. Level up at Makena: Where Tall People Meet. Elite vibes, high energy, and zero limits. Experience the Makena Brunch & Day Party with great vibes, breathtaking views, local and international cuisine, refreshing cocktails, and premium shisha.",
+ "points": [],
+ "affiche": [],
+ "billet_id": "where_tall_people_meet",
+ "inscription": "/sign-up",
+ "suite": {
+  "titre": "Afronation week 2027",
+  "debut": "2027-06-05",
+  "fin": "2027-06-13",
+  "lien": "/afronation"
+ },
+ "seo_titre": "Where Tall People Meet Portimão · Afronation week | Makena"
+}

@@ -1,0 +1,43 @@
+// Billets d'une commande remboursée : ils ne sont plus valables (contrôle à l'entrée, billet public, stocks).
+// N'écrit que des lignes existantes (statut « refunded ») ; aucune table créée ni modifiée.
+const { memeSoiree } = require('./ticket-catalog');
+
+/** Annule les billets de la commande payée par `paymentIntentId`.
+ *  Avec `ticketId` : seulement ceux de cette soirée (soirée annulée dans un pass). Sans : toute la commande, et ses places.
+ *  Renvoie le nombre de billets annulés ; lève une erreur si la base échoue. */
+async function annulerBilletsRembourses(supabase, { paymentIntentId, ticketId = null }) {
+    if (!supabase || !paymentIntentId) return 0;
+    const { data: commandes, error: lecture } = await supabase
+        .from('event_orders')
+        .select('id, stripe_session_id')
+        .eq('stripe_payment_intent_id', paymentIntentId);
+    if (lecture) throw lecture;
+    let total = 0;
+    for (const commande of commandes || []) {
+        const { data: billets, error: lectureBillets } = await supabase
+            .from('event_tickets')
+            .select('ticket_code, ticket_id, event_name, event_date')
+            .eq('order_id', commande.id)
+            .eq('status', 'valid');
+        if (lectureBillets) throw lectureBillets;
+        const codes = (billets || []).filter(b => !ticketId || memeSoiree(b, ticketId)).map(b => b.ticket_code);
+        if (codes.length) {
+            const { error } = await supabase
+                .from('event_tickets')
+                .update({ status: 'refunded', updated_at: new Date().toISOString() })
+                .in('ticket_code', codes);
+            if (error) throw error;
+            total += codes.length;
+        }
+        if (!ticketId && commande.stripe_session_id) {
+            const { error } = await supabase
+                .from('event_ticket_reservations')
+                .update({ status: 'refunded', updated_at: new Date().toISOString() })
+                .eq('stripe_session_id', commande.stripe_session_id);
+            if (error) throw error;
+        }
+    }
+    return total;
+}
+
+module.exports = { annulerBilletsRembourses };

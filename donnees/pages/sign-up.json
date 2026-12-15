@@ -1,0 +1,94 @@
+{
+ "type": "inscription",
+ "slug": "sign-up",
+ "etiquette": "Guest list",
+ "titre": "Get on the guest list.",
+ "intro": "Be the first to hear about new Makena parties, get early access before tickets go public, and catch the offers we save for first-time buyers.",
+ "points": [
+  {
+   "texte": "New parties announced to the list first"
+  },
+  {
+   "texte": "Early access to tickets, while the lowest price tier is still open"
+  },
+  {
+   "texte": "Offers for first-time buyers"
+  }
+ ],
+ "photos": [
+  {
+   "photo": "images/accueil/roof.webp",
+   "alt": "Photo from Afronation Portimão"
+  },
+  {
+   "photo": "images/accueil/red.webp",
+   "alt": "Photo from AfroPlusFest DC"
+  },
+  {
+   "photo": "images/accueil/night.webp",
+   "alt": "Photo from Fête de la Musique"
+  },
+  {
+   "photo": "images/accueil/villa.webp",
+   "alt": "Photo from Afronation Portimão"
+  },
+  {
+   "photo": "images/accueil/white.webp",
+   "alt": "Photo from AfroPlusFest DC"
+  },
+  {
+   "photo": "images/accueil/kamer.webp",
+   "alt": "Photo from Fête de la Musique"
+  },
+  {
+   "photo": "images/accueil/boat.webp",
+   "alt": "Photo from Afronation Portimão"
+  },
+  {
+   "photo": "images/accueil/tall.webp",
+   "alt": "Photo from AfroPlusFest DC"
+  },
+  {
+   "photo": "images/accueil/allacc.webp",
+   "alt": "Photo from Fête de la Musique"
+  }
+ ],
+ "niveaux": [],
+ "etapes": [],
+ "cible": {
+  "destination": "portimao",
+  "titre": "Makena returns to Portimão",
+  "debut": "2027-06-05",
+  "fin": "2027-06-13",
+  "lieu": "Portimão, Portugal",
+  "texte": "The most iconic parties of Afronation week: 13 day and night parties in Portimão, Algarve.",
+  "photo": "images/accueil/boat.webp",
+  "photo_alt": "Makena boat party in Portimão",
+  "lien": "/afronation",
+  "bouton": "See the week"
+ },
+ "form": {
+  "titre": "Join the list",
+  "texte": "Takes 20 seconds. No spam: only Makena events.",
+  "bouton": "Sign me up",
+  "note": "We never sell your details. Read our privacy policy at makenaevents.com/privacy.",
+  "succes_titre": "You're on the list!",
+  "succes_texte": "We'll tell you first about upcoming events and early-access tickets."
+ },
+ "faq": [
+  {
+   "q": "Is the guest list free?",
+   "r": "Yes. Joining costs nothing and you can ask us to remove you at any time."
+  },
+  {
+   "q": "How will you contact me?",
+   "r": "By email or phone, only about Makena events and offers."
+  },
+  {
+   "q": "Does it guarantee me a ticket?",
+   "r": "No, but you hear about sales before everyone else, which is the best way to get in at the lowest price."
+  }
+ ],
+ "seo_titre": "Join the Makena guest list | Makena Events",
+ "seo_description": "Join the Makena Events guest list: new parties first, early access to tickets and offers for first-time buyers."
+}

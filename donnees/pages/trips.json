@@ -1,0 +1,49 @@
+{
+ "titre": {
+  "debut": "Travel",
+  "accent": "together."
+ },
+ "intro": "All-inclusive group trips built around what you love: boat parties, island days, group dinners and nights out. No planning on your side.",
+ "voyages": [
+  {
+   "titre": "Afriskii ski weekend",
+   "lieu": "Camelback Resort, PA",
+   "debut": "2027-02-04",
+   "fin": "2027-02-08",
+   "statut": "en_vente",
+   "age_min": 21,
+   "prix_des": "$255",
+   "texte": "Pool party, bonfire, après parties and a group dinner at a mountain resort. No skiing required.",
+   "photo": "images/accueil/ski.webp",
+   "photo_alt": "Makena group in ski gear at Camelback",
+   "lien": "/afriskii"
+  },
+  {
+   "titre": "Jamaica",
+   "lieu": "North coast, Jamaica",
+   "debut": "2027-04-21",
+   "fin": "2027-04-27",
+   "statut": "interet",
+   "age_min": 18,
+   "prix_des": "~$850",
+   "texte": "All-inclusive resort, boat party, Dunn's River Falls and pool parties.",
+   "photo": "images/accueil/orange.webp",
+   "photo_alt": "Makena guests in orange at a pool party",
+   "lien": "/jamaica"
+  },
+  {
+   "titre": "Punta Cana",
+   "lieu": "Dominican Republic",
+   "debut": "2026-11-11",
+   "fin": "2026-11-15",
+   "statut": "passe",
+   "age_min": 18,
+   "texte": "Sold out: boat party, three themed pool parties and an adventure day.",
+   "photo": "images/accueil/wet.webp",
+   "photo_alt": "Makena guests at a pool party",
+   "lien": "/punta-cana"
+  }
+ ],
+ "seo_titre": "Group Trips | Makena Events",
+ "seo_description": "Makena group trips: Afriskii ski weekend in February and Jamaica in April 2027. All-inclusive, boat parties, pool parties and group dinners."
+}

@@ -1,0 +1,60 @@
+{
+ "slug": "afriskii-snow-escape",
+ "sejour": "AS2027",
+ "etiquette": "Makena Snow Weekend · Feb 4–8, 2027",
+ "titre": "Stay",
+ "titre_accent": "Slay.",
+ "accroche": "5-star private Airbnb near Camelback Resort plus every event of the weekend. Arrive Thursday, leave Monday. Everything handled. Just show up.",
+ "photo": "images/voyages/afriskii.webp",
+ "photo_alt": "Makena group in ski gear in front of snowy mountains",
+ "lieu": "Private Airbnb · Tannersville, PA",
+ "dates": "Feb 4–8, 2027 · 4 nights",
+ "age_min": 21,
+ "solde_avant": "Jan 1, 2027",
+ "retour": {
+  "texte": "Back to Afriskii",
+  "href": "/afriskii"
+ },
+ "chambres": [
+  {
+   "type": "shared",
+   "nom": "Shared King Room",
+   "inclus": "Shared king bed room\nRich All White Party\nIndoor Pool Party\nBonfire Party\nBoth Après Parties\nSunday Group Dinner\nFull Makena Atmosphere",
+   "personnes_max": 2,
+   "aide_nombre": "Booking for 1? Makena will match you with a roommate."
+  },
+  {
+   "type": "private",
+   "nom": "Private Room · Solo",
+   "inclus": "Private room, just for you\nRich All White Party\nIndoor Pool Party\nBonfire Party\nBoth Après Parties\nSunday Group Dinner\nFull Makena Atmosphere",
+   "personnes_max": 1,
+   "aide_nombre": ""
+  }
+ ],
+ "etapes": [
+  {
+   "titre": "Reserve",
+   "texte": "$200/person deposit locks your spot today"
+  },
+  {
+   "titre": "Coordinate",
+   "texte": "Makena handles room assignments and logistics"
+  },
+  {
+   "titre": "Pay balance",
+   "texte": "Balance due by Jan 1, 2027"
+  },
+  {
+   "titre": "Show up",
+   "texte": "Feb 4, 2027 · Camelback Resort, PA"
+  }
+ ],
+ "mention": "21+ · Non-refundable deposit · Limited spots",
+ "conditions": "$200 non-refundable deposit required.\nBy proceeding, you acknowledge that: (i) this deposit is partial payment toward your total; (ii) the deposit is strictly non-refundable and non-transferable; (iii) the remaining balance is due by January 1, 2027; (iv) failure to pay the balance may result in forfeiture of your reservation. Rooms are assigned and coordinated by Makena Entertainment.",
+ "case": "I have read and agree to the deposit terms and cancellation policy above.",
+ "succes_titre": "You're locked in!",
+ "succes_texte": "We'll be in touch with room coordination and next steps before the trip. Get in the group chat in the meantime.",
+ "groupe": "https://chat.whatsapp.com/JNc6URa4lsh5qwROm2Inxn?mode=gi_t",
+ "seo_titre": "Book Stay Slay: Makena Snow Escape, Feb 2027",
+ "seo_description": "Book your room for Makena's snow weekend near Camelback Resort, PA, February 4–8, 2027. Shared king room from $850, private room $1,200. $200 deposit. 21+."
+}

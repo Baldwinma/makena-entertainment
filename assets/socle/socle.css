@@ -1,0 +1,496 @@
+/* MAKENA socle visuel — partagé par toutes les pages refaites (html.mk).
+   Classes préfixées mk- (pied de page : vy-) pour ne jamais croiser styles.css. */
+
+/* ---------- tokens ----------
+   Menu (--mk-m*) : couleur du logo — cyan #10B5B0 sur les deux thèmes (bouton panier magenta, remplissage orange) ; textes en noir de la charte
+   (contraste ≥ 4,5 sur les deux) ; boutons dans les deux autres couleurs du logo. */
+html.mk{--mk-mbg:#10B5B0;--mk-mfg:#1A1410;--mk-macc:#1A1410;--mk-mn1:#1A1410;--mk-mn2:#1A1410;--mk-mn3:#1A1410;--mk-mn4:#1A1410;--mk-mgo:#FF2E93;--mk-mfill:#FF8A1F;--sand:#F4EDE2;--sand2:#EADFCF;--paper:#FBF7EF;--ink:#1A1410;--pink:#FF2E93;--org:#FF8A1F;--sun:#C93F0A;--teal:#10B5B0;--tide:#06717F;--mut:#6B5B4E;--line:rgba(26,20,16,.16);
+ --dsp:'Unbounded Titres',system-ui,sans-serif;--body:'DM Sans',system-ui,sans-serif;--mono:'DM Mono',ui-monospace,monospace;--num:'Unbounded',system-ui,sans-serif;
+ --e:cubic-bezier(.22,1,.36,1);--pad:clamp(18px,5vw,80px);--mk-max:1680px;--sh:clamp(34px,9vw,70px);
+ color-scheme:light;background:var(--sand);-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent;scroll-behavior:smooth;scroll-padding-top:70px}
+/* thème : clair par défaut, sombre si l'appareil l'est (data-theme="light" ou "dark" force le choix fait dans le menu).
+   Palette sombre de l'audit : fond #14100E, surface #1D1815, puce #2A221E, texte #F3EBDD / #B6A798, accents #FF7A3D #FF4FA3 #33C3D6.
+   --noir et --creme ne changent jamais (texte sur photo ou sur aplat de couleur vive). */
+html.mk{--c1:var(--org);--c2:var(--pink);--c1s:#A83208;--noir:#1A1410;--creme:#F4EDE2;--sunt:#A83208;--inv:#1A1410;--inv-t:#F4EDE2;--champ:#fff;--bord:rgba(26,20,16,.2)}
+html.mk[data-theme=light]{color-scheme:light}
+html.mk[data-theme=dark]{--sand:#000;--sand2:#0B0B0B;--paper:#151515;--ink:#F3EBDD;--mut:#B6A798;--line:rgba(243,235,221,.16);--c1:var(--teal);--c1s:var(--teal);--org:#FF7A3D;--pink:#FF4FA3;--sun:#FF8F5E;--teal:#33C3D6;--tide:#33C3D6;--sunt:#FF8F5E;--inv:#151515;--inv-t:#F3EBDD;--champ:#0B0B0B;--bord:rgba(243,235,221,.28);
+ --mk-mbg:#10B5B0;--mk-mfg:#1A1410;--mk-macc:#1A1410;--mk-mn1:#1A1410;--mk-mn2:#1A1410;--mk-mn3:#1A1410;--mk-mn4:#1A1410;--mk-mgo:#FF2E93;--mk-mfill:#FF8A1F;color-scheme:dark}
+@media(prefers-color-scheme:dark){html.mk:not([data-theme=light]){--sand:#000;--sand2:#0B0B0B;--paper:#151515;--ink:#F3EBDD;--mut:#B6A798;--line:rgba(243,235,221,.16);--c1:var(--teal);--c1s:var(--teal);--org:#FF7A3D;--pink:#FF4FA3;--sun:#FF8F5E;--teal:#33C3D6;--tide:#33C3D6;--sunt:#FF8F5E;--inv:#151515;--inv-t:#F3EBDD;--champ:#0B0B0B;--bord:rgba(243,235,221,.28);
+ --mk-mbg:#10B5B0;--mk-mfg:#1A1410;--mk-macc:#1A1410;--mk-mn1:#1A1410;--mk-mn2:#1A1410;--mk-mn3:#1A1410;--mk-mn4:#1A1410;--mk-mgo:#FF2E93;--mk-mfill:#FF8A1F;color-scheme:dark}}
+
+/* ---------- base ---------- */
+html.mk *,html.mk *::before,html.mk *::after{box-sizing:border-box}
+html.mk body{margin:0;background:var(--sand);color:var(--ink);font:400 16px/1.55 var(--body);overflow-x:clip}
+:where(html.mk) :where(h1,h2,h3,h4,p,figure,blockquote,ol,ul){margin:0}
+:where(html.mk) :where(img,svg){max-width:100%}
+/* Typographie des titres : une seule échelle pour tout le site, plus sobre. Un titre (et un nom d'événement, [data-1l])
+   tient sur une ligne : il ne passe jamais à la ligne ; socle.js réduit sa taille s'il est trop long pour la largeur.
+   Les <br> voulus restent permis. Sans JS : coupé proprement par des points de suspension. */
+:root.mk :is(h1,h2,h3,h4){line-height:1.1}
+:root.mk h1{font-size:clamp(26px,3vw + 14px,48px)}
+:root.mk h2{font-size:clamp(22px,1.8vw + 14px,36px)}
+:root.mk h3{font-size:clamp(17px,.6vw + 14px,22px)}
+:root.mk h4{font-size:clamp(15px,.3vw + 14px,18px)}
+:root.mk :is(h1,h2,h3,h4,[data-1l]){white-space:nowrap;min-width:0;max-width:100%;overflow-x:clip;overflow-clip-margin:.15em;text-overflow:ellipsis}
+/* un titre sur une ligne ne doit pas élargir son conteneur (grille, carte) : sa largeur vient du conteneur, pas du texte */
+:root.mk :is(h1,h2,h3,h4,[data-1l]):where(:not([data-1l=libre])){contain:inline-size}
+:where(html.mk) :where(a){color:inherit}
+:where(html.mk) :where(button){font:inherit;color:inherit;cursor:pointer;touch-action:manipulation;-webkit-user-select:none;user-select:none;background:none;border:0;padding:0}
+:where(html.mk) :where(input,textarea,select){font:inherit;font-size:16px}
+html.mk :focus-visible{outline:2.5px solid var(--ink);outline-offset:3px;border-radius:8px}
+.mk-wrap{padding-inline:var(--pad);max-width:var(--mk-max);margin-inline:auto;position:relative;z-index:3}
+.mk-mono{font:500 12px/1.3 var(--mono);letter-spacing:.1em;text-transform:uppercase}
+.mk-vh{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.mk-skip{position:fixed;left:12px;top:-60px;z-index:200;padding:12px 18px;border-radius:99px;background:var(--ink);color:var(--sand);font-weight:600;text-decoration:none}
+.mk-skip:focus{top:12px}
+
+/* ---------- boutons ---------- */
+.mk-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:0 22px;font-size:15px;border-radius:99px;background:var(--ink);color:var(--sand);font-weight:700;text-decoration:none;white-space:nowrap;touch-action:manipulation;-webkit-user-select:none;user-select:none;transition:transform .3s var(--e)}
+.mk-btn:active{transform:scale(.97)}
+.mk-btn--org{background:var(--c1);color:var(--noir)}
+.mk-btn--line{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 2px currentColor}
+.mk-btn--paper{background:var(--paper);color:var(--ink)}
+@media(hover:hover) and (pointer:fine){.mk-btn:hover{transform:translateY(-2px)}}
+
+/* ---------- puces ---------- */
+.mk-chip{display:inline-flex;align-items:center;gap:7px;min-height:30px;padding:0 12px;border-radius:99px;background:rgba(251,247,239,.94);font:500 12px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--ink)}
+.mk-chip i{width:8px;height:8px;border-radius:50%;background:var(--c,var(--teal))}
+
+/* ---------- séparateur courbe (svg.mk-sep, --f remplissage, --l trait) ---------- */
+.mk-sep{position:absolute;left:0;right:0;bottom:-1px;width:100%;height:var(--sh);display:block;pointer-events:none;z-index:4;overflow:visible}
+.mk-sep path{fill:var(--f)}
+.mk-sep .ln{fill:none;stroke:var(--l);stroke-width:1.6;vector-effect:non-scaling-stroke}
+
+/* ---------- toast ---------- */
+.mk-toast{position:fixed;left:50%;bottom:90px;z-index:120;transform:translate(-50%,20px);opacity:0;max-width:calc(100% - 32px);padding:12px 18px;border-radius:99px;background:var(--ink);color:var(--sand);font-weight:600;text-align:center;transition:opacity .3s,transform .3s var(--e);pointer-events:none}
+.mk-toast.on{opacity:1;transform:translate(-50%,0)}
+
+@media(prefers-reduced-motion:reduce){html.mk{scroll-behavior:auto}.mk-btn,.mk-toast{transition:opacity .2s}}
+
+/* ---------- en-tête ---------- */
+.mk-top{position:fixed;inset:0 0 auto 0;z-index:100;display:flex;justify-content:space-between;align-items:center;padding:8px var(--pad);padding-top:max(8px,env(safe-area-inset-top));transition:background .4s,box-shadow .4s,transform .5s var(--e);background:color-mix(in srgb,var(--sand) 96%,transparent);box-shadow:0 1px 0 var(--line)}
+.mk-top.sc{background:color-mix(in srgb,var(--sand) 98%,transparent)}
+.mk-top.hid{transform:none}
+.mk-logo{display:grid;place-items:center;min-width:48px;min-height:52px;border-radius:14px}
+.mk-logo img{display:block;width:58px;height:52px;object-fit:contain}
+.mk-tr{display:flex;gap:8px}
+.mk-pill{display:inline-flex;align-items:center;min-height:48px;padding:0 20px;border-radius:99px;background:var(--sand);box-shadow:inset 0 0 0 2px var(--ink);color:var(--ink);font-weight:700;text-decoration:none;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+.mk-pill--ink{background:var(--ink);color:var(--sand);box-shadow:none}
+/* ---------- menu ----------
+   Sans JS : panneau plein écran (:target). Avec JS : la page devient une carte qui recule en perspective et glisse
+   à gauche ; le menu occupe la moitié droite (--mk-pw). La page est figée (position fixe, scrollTop = y). */
+html.mk{--mk-pw:50vw}
+.mk-menu{position:fixed;inset:0;z-index:90;background:var(--mk-mbg);color:var(--mk-mfg);padding:max(14px,env(safe-area-inset-top)) clamp(14px,3.2vw,48px) max(20px,env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:clamp(16px,2.4vh,28px);overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;visibility:hidden;isolation:isolate}
+html:not(.mk-js) .mk-menu:target{visibility:visible}
+.mk-menu-hd{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.mk-menu-t{font:500 12px/1 var(--mono);letter-spacing:.18em;text-transform:uppercase;color:color-mix(in srgb,var(--mk-mfg) 74%,transparent)}
+.mk-menu-x{display:grid;place-items:center;width:48px;height:48px;flex:none;border-radius:50%;box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--mk-mfg) 35%,transparent);color:var(--mk-mfg);font-size:24px;line-height:1;text-decoration:none;touch-action:manipulation;transition:background .25s,color .25s,transform .4s var(--e)}
+.mk-menu nav{margin-block:auto;display:flex;flex-direction:column;border-top:1px solid color-mix(in srgb,var(--mk-mfg) 12%,transparent)}
+.mk-menu nav>a,.mk-menu summary{position:relative;display:flex;cursor:pointer;list-style:none;align-items:baseline;gap:clamp(6px,1.2vw,18px);min-height:48px;padding:10px 0;border-bottom:1px solid color-mix(in srgb,var(--mk-mfg) 12%,transparent);color:var(--mk-mfg);text-decoration:none;touch-action:manipulation}
+.mk-menu summary::-webkit-details-marker{display:none}
+.mk-menu-n{flex:none;width:1.9em;font:500 12px/1 var(--mono);letter-spacing:.06em;color:var(--mk-mn1)}
+.mk-menu nav>:nth-child(4n+2) .mk-menu-n{color:var(--mk-mn2)}.mk-menu nav>:nth-child(4n+3) .mk-menu-n{color:var(--mk-mn3)}.mk-menu nav>:nth-child(4n) .mk-menu-n{color:var(--mk-mn4)}
+.mk-menu-l{font:600 clamp(17px,2.35vw,30px)/1.15 var(--dsp);letter-spacing:-.018em;min-width:0;transition:transform .35s var(--e),color .25s}
+.mk-menu summary::after{content:'';margin-left:auto;align-self:center;width:9px;height:9px;border:solid var(--mk-macc);border-width:0 2px 2px 0;transform:translateY(-3px) rotate(45deg);transition:transform .35s var(--e)}
+.mk-menu details:not([open]) summary::after{transform:rotate(-45deg)}
+.mk-menu nav>a::after{content:'↗';margin-left:auto;align-self:center;font-size:clamp(14px,1.4vw,18px);color:var(--mk-macc);opacity:0;transform:translate(-8px,6px);transition:opacity .25s,transform .35s var(--e)}
+.mk-menu nav>a[aria-current=page] .mk-menu-l,.mk-menu-sub a[aria-current=page] .mk-menu-c{color:var(--mk-macc)}
+.mk-menu nav>a[aria-current=page]::after{content:'●';opacity:1;transform:none;font-size:10px}
+/* sous-liens : chaque destination (ville + dates) sur un rail, photo de la ville en fond du panneau au survol */
+.mk-menu-sub{display:flex;flex-direction:column;margin:0 0 12px calc(1.9em + clamp(6px,1.2vw,18px));padding-left:clamp(10px,1vw,16px);border-left:1px solid color-mix(in srgb,var(--mk-mfg) 18%,transparent);font-size:12px}
+.mk-menu-sub a{display:flex;align-items:baseline;justify-content:space-between;gap:10px;min-height:44px;padding:9px 0;color:color-mix(in srgb,var(--mk-mfg) 88%,transparent);text-decoration:none;touch-action:manipulation}
+.mk-menu-c{position:relative;font:500 clamp(15px,1.6vw,20px)/1.2 var(--dsp);letter-spacing:-.01em;transition:transform .35s var(--e),color .25s}
+.mk-menu-c::before{content:'';position:absolute;left:calc(-1 * clamp(10px,1vw,16px) - 4px);top:.55em;width:7px;height:7px;border-radius:50%;background:var(--mk-macc);transform:scale(0);transition:transform .3s var(--e)}
+.mk-menu-sub a[aria-current=page] .mk-menu-c::before{transform:none}
+.mk-menu-i{flex:none;font:500 12px/1 var(--mono);letter-spacing:.04em;text-transform:uppercase;color:color-mix(in srgb,var(--mk-mfg) 74%,transparent)}
+.mk-menu-sub a:last-child .mk-menu-c{font-size:clamp(13px,1.2vw,15px);font-family:var(--body);color:var(--mk-macc)}
+.mk-menu-sub a:last-child .mk-menu-c::after{content:' →'}
+.mk-menu-ph{position:absolute;inset:0;z-index:-1;width:100%;height:100%;object-fit:cover;opacity:0;transform:scale(1.06);transition:opacity .5s,transform 1.2s var(--e);pointer-events:none}
+.mk-menu-sub a:focus-visible .mk-menu-ph{opacity:.3;transform:none}
+@media(hover:none){.mk-menu-ph{display:none}}
+@media(max-width:767.98px){.mk-menu-sub a{flex-direction:column;align-items:flex-start;justify-content:center;gap:4px;padding:7px 0}.mk-menu-sub a .mk-menu-i{font-size:12px}}
+.mk-menu-cta{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:52px;padding:0 20px;border-radius:99px;background:var(--noir);color:var(--creme);font-weight:600;font-size:15px;text-decoration:none;touch-action:manipulation;transition:background .25s}
+.mk-menu-cta span{transition:transform .35s var(--e)}
+.mk-menu-ft{display:flex;flex-direction:column;font-size:clamp(12px,1.1vw,14px);color:color-mix(in srgb,var(--mk-mfg) 74%,transparent)}
+.mk-menu-ft a{display:inline-flex;align-items:center;min-height:44px;text-decoration:none;overflow-wrap:anywhere}
+/* vinyle en coin, même motif que le pied de page */
+.mk-menu-disc{position:absolute;z-index:-1;right:calc(var(--mk-pw) * -.4);bottom:calc(var(--mk-pw) * -.42);width:calc(var(--mk-pw) * .85);aspect-ratio:1;border-radius:50%;pointer-events:none;opacity:.55;z-index:-2;
+ background:radial-gradient(circle,var(--ink) 0 2.5%,#8a1f52 3% 15%,var(--ink) 15.5% 17%,transparent 17.5%),repeating-radial-gradient(circle,#2a221c 0 2px,#1f1915 2px 5px);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--mk-mfg) 8%,transparent)}
+html.mk-js .mk-menu{inset:0 0 0 auto;width:var(--mk-pw);z-index:1;transition:visibility 0s .55s}
+html.mk-js .mk-menu.on{visibility:visible;transition:none}html.mk-js .mk-menu.mk-menu--seul{z-index:110;box-shadow:-20px 0 60px rgba(0,0,0,.35)}
+html.mk-js .mk-menu>:not(.mk-menu-disc),html.mk-js .mk-menu nav>*{opacity:0;transform:translateX(24px);transition:opacity .2s,transform .3s var(--e)}
+html.mk-js .mk-menu-disc{transform:scale(.6) rotate(-90deg);opacity:0;transition:transform .8s var(--e),opacity .4s}
+html.mk-js .mk-menu.on>:not(.mk-menu-disc),html.mk-js .mk-menu.on nav>*{opacity:1;transform:none;transition:opacity .45s .1s,transform .6s .1s var(--e)}
+html.mk-js .mk-menu.on .mk-menu-disc{opacity:.55;transform:none;transition:transform 1s .15s var(--e),opacity .6s .15s}
+html.mk-js .mk-menu.on nav>:nth-child(1){transition-delay:.14s}html.mk-js .mk-menu.on nav>:nth-child(2){transition-delay:.18s}html.mk-js .mk-menu.on nav>:nth-child(3){transition-delay:.22s}
+html.mk-js .mk-menu.on nav>:nth-child(4){transition-delay:.26s}html.mk-js .mk-menu.on nav>:nth-child(5){transition-delay:.3s}html.mk-js .mk-menu.on nav>:nth-child(n+6){transition-delay:.34s}
+html.mk-js .mk-menu.on .mk-menu-cta{transition-delay:.36s}html.mk-js .mk-menu.on .mk-menu-ft{transition-delay:.4s}
+.mk-page{transition:transform .6s var(--e),border-radius .6s var(--e),box-shadow .6s}
+html.mk-menu-on{overflow:hidden}html.mk.mk-menu-fix{background:var(--mk-mbg);overflow:hidden}html.mk.mk-menu-fix body{background:transparent}/* page figée : le body (réduit à la marge de la barre de paiement) ne peint plus un second fond derrière le menu ou le panier */
+.mk-menu-fix .mk-page{position:fixed;inset:0;z-index:2;overflow:hidden;background:var(--sand);transform:translateZ(0)}
+.mk-menu-fix .mk-top{top:var(--mk-y,0px)}
+.mk-menu-fix .mk-sb{bottom:calc(max(10px,env(safe-area-inset-bottom)) - var(--mk-y,0px))}
+.mk-menu-on .mk-page{transform:perspective(1600px) translateX(calc(-1 * var(--mk-pw) + 4vw)) scale(.8) rotateY(10deg);border-radius:26px;box-shadow:0 40px 90px -30px rgba(26,20,16,.45);cursor:pointer}
+@media(hover:hover) and (pointer:fine){.mk-menu nav>a:hover .mk-menu-l,.mk-menu summary:hover .mk-menu-l{transform:translateX(8px);color:var(--mk-macc)}.mk-menu nav>a:hover::after{opacity:1;transform:none}
+ .mk-menu-sub a:hover .mk-menu-c{transform:translateX(6px);color:var(--mk-mfg)}.mk-menu-sub a:hover .mk-menu-c::before{transform:none}.mk-menu-sub a:hover .mk-menu-ph{opacity:.3;transform:none}
+ .mk-menu-x:hover{background:var(--mk-mfg);color:var(--mk-mbg);transform:rotate(90deg)}.mk-menu-cta:hover{background:var(--creme);color:var(--noir)}.mk-menu-cta:hover span{transform:translateX(4px)}.mk-menu-ft a:hover{color:var(--mk-mfg)}.mk-pill:hover{transform:translateY(-1px)}}
+@media(prefers-reduced-motion:no-preference){html.mk-js .mk-menu.on .mk-menu-disc{animation:vyspin 9s linear infinite 1.2s}}
+@media(prefers-reduced-motion:reduce){.mk-top{transition:background .2s}.mk-menu-l,.mk-menu-c,.mk-menu-c::before,.mk-menu-cta span,.vy-tkr b,.vy-soc a{transition:none!important}.mk-menu-x{transition:background .2s,color .2s!important}.mk-menu-ph{transition:opacity .2s!important}.vy-tkr a.vy-cur b{transform:none}html.mk-js .mk-menu,html.mk-js .mk-menu>*,html.mk-js .mk-menu nav>*,.mk-page{transition:none!important;transform:none!important}html.mk-js .mk-menu{z-index:110;box-shadow:-20px 0 60px rgba(0,0,0,.35)}html.mk-js .mk-menu>:not(.mk-menu-disc),html.mk-js .mk-menu nav>*{opacity:1}html.mk-js .mk-menu-disc{opacity:.55}.mk-menu-on .mk-page{border-radius:0;box-shadow:none}}
+
+/* ---------- pied de page « le vinyle » (source : maquettes/_pied) ---------- */
+footer.vy{--vy-sand2:#EADFCF;--vy-paper:#FBF7EF;--vy-pink:#FF2E93;--vy-org:#FF8A1F;--vy-sun:#C93F0A;--vy-teal:#10B5B0;--vy-ink:#1A1410;--vy-mut:#6B5B4E;--vy-line:rgba(26,20,16,.14);--vy-e:cubic-bezier(.22,1,.36,1);--vy-dsp:"Unbounded Titres",system-ui,sans-serif;--vy-body:"DM Sans",system-ui,sans-serif;--vy-mono:"DM Mono",ui-monospace,monospace;
+ position:relative;z-index:4;color:var(--vy-ink);box-shadow:none;font-family:var(--vy-body);text-align:left}
+footer.vy *{box-sizing:border-box}footer.vy p,footer.vy h3,footer.vy ol{margin:0}
+:where(footer.vy) a{min-width:0}
+.vy-vh{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.vy-nogl .vy-gl3{display:none}
+@media(min-width:900px){footer.vy.vy-nogl .vy-rcw{grid-template-areas:"deck np ." "deck a b" "deck a so" "lg lg tp"}}
+/* ---------- footer v3: the record ---------- */
+footer.vy{background:var(--vy-sand2);padding:8px 0 calc(18px + var(--vy-pb,0px) + env(safe-area-inset-bottom));overflow:hidden}
+.vy-rcw{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"np deck" "a a" "b b" "gl gl" "bt bt";column-gap:12px}
+.vy-np{grid-area:np;align-self:center}
+.vy-np .vy-k{font-family:var(--vy-mono);font-weight:500;font-size:12px;letter-spacing:.2em;color:var(--sunt,#a8350a);display:flex;align-items:center;gap:6px}
+.vy-np .vy-k::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--vy-pink)}
+@media(prefers-reduced-motion:no-preference){.vy.vy-on .vy-np .vy-k::before{animation:vyblink 1.2s steps(2) infinite}}
+@keyframes vyblink{50%{opacity:.2}}
+.vy-np b{display:block;margin-top:6px;font:700 clamp(26px,7.4vw,64px)/.92 var(--vy-dsp);letter-spacing:-.025em}
+.vy-np small{display:none;margin-top:4px;font:500 12px var(--vy-mono);letter-spacing:.12em;text-transform:uppercase;color:var(--vy-mut)}
+/* deck */
+.vy-deck{grid-area:deck;position:relative;width:clamp(100px,28vw,330px);aspect-ratio:1;margin:6px -6px 0 0}
+.vy-disc{position:absolute;inset:6% 12% 12% 0;border-radius:50%}
+.vy-disc svg{width:100%;height:100%;display:block}
+@media(prefers-reduced-motion:no-preference){.vy-disc svg{animation:vyspin 5s linear infinite;animation-play-state:paused}.vy.vy-on .vy-disc svg{animation-play-state:running}}
+@keyframes vyspin{to{transform:rotate(360deg)}}
+.vy-arm{position:absolute;right:0;top:0;width:44%;height:86%;transform-origin:72% 9%;transform:rotate(-26deg);transition:transform .9s var(--vy-e);pointer-events:none}
+.vy-arm svg{width:100%;height:100%;display:block;overflow:visible}
+@media(prefers-reduced-motion:reduce){.vy-arm{transition:none}}
+/* sides */
+.vy-sa{grid-area:a;margin-top:4px}
+.vy-sh{display:flex;justify-content:space-between;align-items:baseline;padding:8px 0 6px;border-bottom:1.5px solid var(--vy-ink);font:500 12px var(--vy-mono);letter-spacing:.2em;text-transform:uppercase;color:var(--vy-mut)}
+.vy-tkr{list-style:none;margin:0;padding:0}
+.vy-tkr a{position:relative;display:grid;grid-template-columns:26px 1fr auto;align-items:center;gap:8px;min-height:44px;border-bottom:1px solid rgba(26,20,16,.14);color:var(--vy-ink);text-decoration:none}
+.vy-tkr .vy-tn{font:500 12px var(--vy-mono);color:#a8350a}
+.vy-tkr b{font:700 clamp(20px,5.4vw,28px)/1 var(--vy-dsp);letter-spacing:-.02em;transition:transform .4s var(--vy-e)}
+.vy-tkr small{font:500 12px var(--vy-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--vy-mut);text-align:right}
+.vy-tkr a.vy-cur b{color:var(--vy-ink);text-decoration:underline 3px var(--vy-pink);text-underline-offset:5px;transform:translateX(6px)}
+.vy-tkr a.vy-cur .vy-tn::before{content:"▶";font-size:9px;margin-right:3px}
+.vy-sb2{grid-area:b;display:flex;align-items:center;flex-wrap:wrap;gap:0 4px;padding:6px 0;border-bottom:1px solid rgba(26,20,16,.14)}
+.vy-sb2 span{font:500 12px var(--vy-mono);letter-spacing:.2em;text-transform:uppercase;color:var(--vy-mut);margin-right:2px}
+.vy-sb2 a{display:inline-flex;align-items:center;min-height:44px;min-width:44px;padding:0 8px;border-radius:99px;color:var(--vy-ink);text-decoration:none;font:600 15px var(--vy-dsp);letter-spacing:-.01em}
+.vy-sb2 a.vy-cur{background:var(--vy-paper);color:var(--vy-ink);box-shadow:inset 0 -3px 0 var(--vy-pink)}
+/* guest list */
+.vy-gl3{grid-area:gl;margin-top:14px;display:grid;gap:10px;min-width:0}
+:root.mk .vy-gl3 h2{min-width:0;font:700 clamp(18px,4.8vw,22px)/1.15 var(--vy-dsp);letter-spacing:-.01em}.vy-gl3 h2 em{font-style:normal;color:var(--vy-sun)}
+.vy-cp{position:relative;padding:12px 12px 10px;border-radius:18px;background:var(--vy-paper);border:1.5px dashed color-mix(in srgb,var(--vy-ink) 30%,transparent)}
+.vy-cp h2 em{display:inline-block;padding:1px 8px;border-radius:8px;background:var(--vy-org);color:var(--vy-ink);transform:rotate(-2deg)}
+.vy-cp .vy-glf{box-shadow:inset 0 0 0 1px var(--vy-line);background:var(--vy-sand2)}
+.vy-glf{display:flex;align-items:center;gap:6px;padding:5px 5px 5px 18px;border-radius:99px;background:var(--vy-paper);box-shadow:inset 0 0 0 1.5px var(--vy-ink)}
+.vy-glf input{flex:1;min-width:0;min-height:44px;border:0;background:transparent;font:500 16px var(--vy-body);color:var(--vy-ink);padding:0}
+.vy-glf input:focus-visible{outline:none}.vy-glf:focus-within{box-shadow:inset 0 0 0 2px var(--vy-sun)}
+.vy-glf[data-bad]{box-shadow:inset 0 0 0 2px var(--vy-sun)}
+.vy-glf button{flex:none;min-height:44px;padding:0 16px;border-radius:99px;background:var(--vy-org);color:var(--vy-ink);font-weight:700}
+.vy-gle{font-size:14px;font-weight:600;color:var(--vy-sun)}.vy-gle:empty{display:none}
+/* bottom */
+.vy-bt{grid-area:bt;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 14px;margin-top:12px;padding-top:12px;border-top:1px solid rgba(26,20,16,.2)}
+.vy-soc{display:flex;gap:6px}
+.vy-soc a{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:var(--vy-paper);box-shadow:inset 0 0 0 1px var(--vy-line);color:var(--vy-ink);transition:transform .3s var(--vy-e),background .2s}
+.vy-soc{order:1}.vy-bt .vy-tp{order:2}
+.vy-lg{order:3;width:100%;display:flex;flex-wrap:wrap;align-items:center;gap:0 12px;font-size:13px;color:var(--vy-mut)}
+.vy-lg span{font-size:12px;margin-right:auto}
+.vy-lg a{display:inline-flex;align-items:center;justify-content:center;min-height:44px;min-width:44px;color:var(--vy-ink);text-underline-offset:3px}
+.vy-bt .vy-tp{min-height:44px;padding:0 14px;font-size:14px}
+@media(hover:hover) and (pointer:fine){.vy-soc a:hover{background:var(--vy-org);transform:translateY(-2px)}.vy-lg a:hover{color:var(--vy-sun)}}
+@media(min-width:900px){
+ .vy-rcw{grid-template-columns:220px minmax(0,1fr) minmax(0,.9fr);grid-template-areas:"deck np gl" "deck a b" "bt bt bt";column-gap:44px;row-gap:6px;align-items:start}
+ .vy-deck{width:220px;margin:0}
+ .vy-np b{font-size:40px;min-height:0}
+ .vy-sa{margin-top:0}.vy-sb2{flex-direction:column;align-items:flex-start;border:0;padding:0}.vy-sb2 span{padding:8px 0 6px;width:100%;border-bottom:1.5px solid var(--vy-ink);margin:0 0 4px}
+ .vy-sb2 a{padding:0;font-size:20px}.vy-sb2 a.vy-cur{background:none}
+ .vy-rcw{grid-template-areas:"deck np gl" "deck a b" "deck a so" "lg lg tp"}
+ footer.vy{padding-top:30px}
+ .vy-np small{display:block}
+ .vy-gl3{margin-top:0;align-self:end}
+ .vy-bt{display:contents}
+ .vy-soc{grid-area:so;align-self:end;padding-bottom:6px}
+ .vy-lg,.vy-bt .vy-tp{margin-top:18px;border-top:1px solid rgba(26,20,16,.2);padding-top:10px}
+ .vy-lg{grid-area:lg;width:auto}.vy-lg span{width:auto;padding:0;margin-right:6px}
+ .vy-bt .vy-tp{grid-area:tp;justify-self:end;align-self:start;border-radius:0;border-width:1px 0 0;padding:10px 0 0;min-height:44px;width:100%;text-align:right;justify-content:flex-end;background:none;box-shadow:none}}
+
+.vy-tp{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:99px;box-shadow:inset 0 0 0 1.5px rgba(26,20,16,.25);color:var(--vy-ink);text-decoration:none;font:700 14px var(--vy-body)}
+@media(min-width:900px){.vy-bt .vy-tp{border-radius:0;box-shadow:none}}
+
+/* ---------- barre collante (.mk-sb, contenu propre à chaque page) ---------- */
+.mk-sb{position:fixed;left:10px;right:10px;bottom:max(10px,env(safe-area-inset-bottom));z-index:95;max-width:520px;margin-inline:auto;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 8px 8px 20px;border-radius:99px;background:var(--paper);box-shadow:0 14px 40px -12px rgba(26,20,16,.35),inset 0 0 0 1px var(--line);transform:translateY(170%);transition:transform .6s var(--e)}
+.mk-sb.on{transform:none}
+.mk-sb .mk-sb-l{display:flex;flex-direction:column;min-width:0;line-height:1.15}.mk-sb .mk-sb-l .mk-mono{font-size:12px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mk-sb .mk-sb-l b{font:700 18px var(--dsp);letter-spacing:-.015em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mk-sb .mk-btn{min-height:48px;padding:0 20px;flex:none}
+@media(prefers-reduced-motion:reduce){.mk-sb{transition:none}}
+
+/* ---------- panier de l'en-tête ----------
+   Icône ronde de 48 px entre « Tickets » et « Menu » ; la pastille compte les billets. Sur téléphone, « Tickets »
+   quitte l'en-tête (il reste en tête du menu et dans la barre collante) : logo, panier, menu. */
+.mk-cart{position:relative;display:inline-grid;place-items:center;width:48px;height:48px;padding:0;border:0;border-radius:50%;background:var(--sand);box-shadow:inset 0 0 0 2px var(--ink);color:var(--ink);cursor:pointer;touch-action:manipulation;-webkit-user-select:none;user-select:none;transition:transform .2s var(--e)}
+.mk-cart:active{transform:scale(.94)}
+.mk-cart-n{position:absolute;top:-4px;right:-4px;min-width:20px;height:20px;padding:0 5px;border-radius:99px;background:var(--pink,#FF2E93);color:var(--noir,#1A1410);font:700 12px/20px var(--body,system-ui);text-align:center;box-shadow:0 0 0 2px var(--sand)}
+.mk-cart-n[hidden]{display:none}
+.mk-cart.mk-cart--pop .mk-cart-n{animation:mk-pop .45s var(--e)}
+@keyframes mk-pop{40%{transform:scale(1.35)}}
+@media (max-width:767.98px){.mk-top .mk-pill--ink{display:none}.mk-tr{gap:6px}.mk-pill{padding:0 18px}}
+@media (hover:hover) and (pointer:fine){.mk-cart:hover{transform:translateY(-1px)}}
+@media (prefers-reduced-motion:reduce){.mk-cart,.mk-cart.mk-cart--pop .mk-cart-n,.mk-mcart-go span{transition:none;animation:none}}
+
+/* ---------- panier en tête du menu : lignes, total, finaliser ---------- */
+.mk-mcart{display:flex;flex-direction:column;gap:8px;padding:14px 16px;border-radius:18px;background:color-mix(in srgb,var(--mk-mfg) 6%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--mk-mfg) 14%,transparent)}
+.mk-mcart[hidden]{display:none}
+.mk-mcart-t{margin:0;font:500 12px/1.4 var(--mono,monospace);letter-spacing:.12em;text-transform:uppercase;color:color-mix(in srgb,var(--mk-mfg) 74%,transparent)}
+.mk-mcart-l{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+.mk-mcart-l li{display:flex;flex-direction:column;gap:2px;padding:8px 0;border-bottom:1px solid color-mix(in srgb,var(--mk-mfg) 10%,transparent);font-size:14px}
+.mk-mcart-l li span{min-width:0;overflow-wrap:anywhere}.mk-mcart-l li b{font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.mk-mcart-l li small{color:color-mix(in srgb,var(--mk-mfg) 74%,transparent);font-size:12px;margin-left:6px;white-space:nowrap}
+.mk-mcart-tot{display:flex;justify-content:space-between;margin:2px 0 4px;font-size:15px}.mk-mcart-tot b{font-weight:700;font-variant-numeric:tabular-nums}
+.mk-mcart-go{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:48px;padding:0 20px;border:0;border-radius:99px;background:var(--mk-mgo,#FF2E93);color:var(--noir,#1A1410);font:600 15px var(--body,system-ui);cursor:pointer;touch-action:manipulation}
+.mk-mcart-go span{transition:transform .35s var(--e)}
+@media (hover:hover) and (pointer:fine){.mk-mcart-go:hover span{transform:translateX(4px)}}
+/* groupes du menu : la hauteur est animée par socle.js ; rien ne déborde pendant le pliage */
+.mk-menu-grp .mk-menu-sub{overflow:hidden}
+@media (prefers-reduced-motion:reduce){.mk-mcart-go span{transition:none}}
+
+/* ---------- bordures animées : arc néon (.bd.neon) et bordure pulsante aux couleurs de la charte (.bd.pulse) ----------
+   Un <span class="bd …" aria-hidden="true"> dans un parent positionné ; masque sur l'épaisseur du bord + copie floutée pour la lueur. */
+@property --bd-a{syntax:'<angle>';inherits:false;initial-value:0deg}
+.bd{position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:3}
+.bd::before,.bd::after{content:"";position:absolute;inset:0;border-radius:inherit;padding:var(--bw,2px);
+ -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;
+ mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);animation:bd-tour var(--bt,4s) linear infinite}
+.bd::after{filter:blur(var(--bg,6px));opacity:.85}
+@keyframes bd-tour{to{--bd-a:360deg}}
+/* néon : un arc ambré qui fait le tour (Neon Border), sur fond sombre du héros */
+.bd.neon{--bw:2.5px;--bt:4s;--nc:#FF8A1F}
+.bd.neon::before,.bd.neon::after{background:conic-gradient(from var(--bd-a),transparent 0 50%,color-mix(in srgb,var(--nc) 40%,transparent) 68%,var(--nc) 88%,#FFE2C2 94%,var(--nc) 97%,transparent)}
+.bd.neon::after{--bw:4px;--bg:7px}
+/* pulsante : rose, orange et turquoise de la charte qui tournent et respirent (Pulsing Border) ; la couleur de l'event mène */
+.bd.pulse{--bw:2px;--bt:6s}
+/* deux couleurs du thème, passage court de l'une à l'autre (pas de longue bande de dégradé) */
+.bd.pulse::before,.bd.pulse::after{background:conic-gradient(from var(--bd-a),var(--c1) 0 44%,var(--c2) 50% 94%,var(--c1))}
+.bd.pulse::after{--bw:5px;--bg:9px;animation:bd-tour var(--bt) linear infinite,bd-souffle 2.4s ease-in-out infinite}
+@keyframes bd-souffle{50%{opacity:.35}}
+@media (prefers-reduced-motion:reduce){.bd::before,.bd::after{animation:none}}
+/* sélecteur de thème du menu (visible seulement avec le script) */
+.mk-theme{display:none;margin:0;padding:0;border:0;min-width:0}
+html.mk-js .mk-theme{display:flex;align-items:center;gap:4px;flex-wrap:wrap}
+.mk-theme legend{float:left;margin-right:10px}
+.mk-theme label{position:relative;display:inline-flex;align-items:center;min-height:44px;cursor:pointer;touch-action:manipulation}
+.mk-theme input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}
+.mk-theme span{display:inline-flex;align-items:center;min-height:36px;padding:0 14px;border-radius:99px;font-size:14px;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--mk-mfg) 25%,transparent);transition:background .2s,color .2s}
+.mk-theme input:checked+span{background:var(--mk-mfg);color:var(--mk-mbg)}
+.mk-theme input:focus-visible+span{outline:2px solid var(--mk-macc);outline-offset:2px}
+.mk-menu :focus-visible{outline-color:var(--mk-mfg)}
+@media(prefers-reduced-motion:reduce){.mk-theme span{transition:none}}
+/* pied de page en thème sombre */
+html.mk[data-theme=dark] footer.vy{--vy-sand2:#000;--vy-paper:#151515;--vy-pink:#FF4FA3;--vy-org:#FF7A3D;--vy-sun:#FF8F5E;--vy-teal:#33C3D6;--vy-ink:#F3EBDD;--vy-mut:#B6A798;--vy-line:rgba(243,235,221,.14)}
+@media(prefers-color-scheme:dark){
+ html.mk:not([data-theme=light]) footer.vy{--vy-sand2:#000;--vy-paper:#151515;--vy-pink:#FF4FA3;--vy-org:#FF7A3D;--vy-sun:#FF8F5E;--vy-teal:#33C3D6;--vy-ink:#F3EBDD;--vy-mut:#B6A798;--vy-line:rgba(243,235,221,.14)}
+}
+/* panier du menu : nom (2 lignes au plus) puis quantité et prix sur une ligne */
+.mk-mcart-nm{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow:hidden;font-size:15px;line-height:1.3;font-weight:500}
+.mk-mcart-mt{display:flex;justify-content:space-between;align-items:baseline;gap:12px;font-size:13px;line-height:1.3}
+.mk-mcart-mt small{margin:0;font-size:13px;color:color-mix(in srgb,var(--mk-mfg) 74%,transparent)}
+/* bouton Checkout : une seconde couleur le remplit de gauche à droite, en boucle, pour appeler l'action */
+.mk-mcart-go{position:relative;overflow:hidden;isolation:isolate}
+.mk-mcart-go::before{content:'';position:absolute;inset:0;z-index:-1;background:var(--mk-mfill,#FF8A1F);transform:scaleX(0);transform-origin:left;animation:mk-remplir 2.8s var(--e) infinite}
+@keyframes mk-remplir{0%{transform:scaleX(0);opacity:1}55%{transform:scaleX(1);opacity:1}85%{transform:scaleX(1);opacity:1}100%{transform:scaleX(1);opacity:0}}
+@media (prefers-reduced-motion:reduce){.mk-mcart-go::before{animation:none}}
+@media (max-width:359.98px){.mk-mcart{padding:12px 10px}.mk-mcart-nm{font-size:14px}}
+.mk-mcart-l .mk-mcart-mt small{margin:0;white-space:nowrap}
+/* mobile : le titre « Theme » au-dessus, les trois choix sur une seule ligne (pastilles resserrées, cibles 44 px gardées) */
+@media(max-width:767.98px){.mk-theme legend{float:none;width:100%;margin:0 0 2px}html.mk-js .mk-theme{flex-wrap:nowrap;gap:4px}.mk-theme label{flex:1 1 0;min-width:0}.mk-theme span{width:100%;justify-content:center;padding:0 6px;font-size:13px}}
+/* fenêtre de sortie : feuille en bas sur mobile, carte centrée sur PC */
+.mk-exit{box-sizing:border-box;width:100%;max-width:520px;margin:auto auto 0;border:0;border-radius:22px 22px 0 0;padding:26px 20px calc(20px + env(safe-area-inset-bottom,0px));background:var(--paper);color:var(--ink);box-shadow:inset 0 1px 0 var(--line)}
+.mk-exit::backdrop{background:rgba(20,16,14,.55)}
+.mk-exit h2{margin:0 48px 6px 0;font-size:clamp(22px,6vw,28px);line-height:1.15}
+.mk-exit p{margin:0 0 14px;color:var(--mut);font-size:16px;line-height:1.5}
+.mk-exit-n{color:var(--ink)}
+.mk-exit-x{position:absolute;top:10px;right:10px;width:44px;height:44px;border:0;border-radius:50%;background:transparent;color:var(--ink);font-size:26px;line-height:1;cursor:pointer}
+.mk-exit-go{width:100%;min-height:52px}
+.mk-exit ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.mk-exit-s{display:flex;align-items:center;gap:12px;min-height:56px;padding:8px 12px;border-radius:14px;box-shadow:inset 0 0 0 1px var(--line);color:var(--ink);text-decoration:none}
+.mk-exit-s img{flex:none;width:48px;height:48px;border-radius:10px;object-fit:cover}
+.mk-exit-s span{flex:1;min-width:0;display:flex;flex-direction:column}
+.mk-exit-s b{font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mk-exit-s small{font-size:13px;color:var(--mut)}
+.mk-exit-s i{font-style:normal;color:var(--c1)}
+@media(hover:hover) and (pointer:fine){.mk-exit-s:hover{box-shadow:inset 0 0 0 1px var(--c1)}.mk-exit-x:hover{background:var(--line)}}
+@media(min-width:900px){.mk-exit{margin:auto;border-radius:22px;padding:30px 28px 26px}}
+/* fenêtres qui glissent : montent du bas à l'ouverture, redescendent à la fermeture (classe mk-sort posée par socle.js) */
+@media(prefers-reduced-motion:no-preference){
+dialog.mk-glisse[open]{animation:mk-monte .42s cubic-bezier(.2,.8,.2,1)}
+dialog.mk-glisse[open]::backdrop{animation:mk-voile .3s ease-out}
+dialog.mk-glisse.mk-sort{animation:mk-descend .34s cubic-bezier(.5,0,.9,.4) forwards}
+dialog.mk-glisse.mk-sort::backdrop{animation:mk-voile-out .34s ease-in forwards}
+@keyframes mk-monte{from{transform:translateY(100%);opacity:.6}}
+@keyframes mk-descend{to{transform:translateY(100%);opacity:0}}
+@keyframes mk-voile{from{opacity:0}}
+@keyframes mk-voile-out{to{opacity:0}}
+}
+
+
+/* liens dans le texte (pages légales, surtitre et lieu d'une soirée, titre d'une soirée du programme) : zone de toucher de 44 px.
+   Le remplissage vertical d'un élément en ligne agrandit la zone sans déplacer le texte. */
+:root.mk #mk-page :is(p,li,b,h4)>a:not([class]):not(footer a){padding-block:14px}
+/* Titres de section « affiche » : autocollant d'icône puis titre en majuscules sur la même ligne, dernier mot en couleur. Une ligne : la taille se règle sur la largeur (--w, en em, posée par le moteur). */
+html.mk .mk-tt{margin-bottom:18px}
+.mk-tt{container-type:inline-size;position:relative;margin:0 0 18px;padding-top:5px;text-align:left}
+.mk-tt-l{--ic:38px;--pl:50px;--mx:clamp(28px,1.6vw + 22px,44px);display:flex;align-items:center;gap:12px}
+.mk-tt-ic{flex:none;display:grid;place-items:center;width:var(--ic);height:var(--ic);border-radius:50%;background:var(--c1);color:var(--tt-on,#1A1410);transform:rotate(-8deg);outline:1.5px solid var(--c1);outline-offset:3px}
+.mk-tt-ic svg{width:20px;height:20px}
+:root.mk h2.mk-tt-h{flex:1;min-width:0;margin:0!important;font:600 min(var(--mx),calc((100cqw - var(--pl)) / (var(--w) * 1.04)))/1.08 var(--num)!important;letter-spacing:-.035em!important;text-transform:uppercase;text-align:left}
+:root.mk h2.mk-tt-h em{font-style:normal;color:var(--tt-st,var(--c1s))}
+@container (max-width:520px){
+ .mk-tt--l .mk-tt-l{--ic:30px;--pl:40px;gap:10px}
+ .mk-tt--l .mk-tt-ic{outline-offset:2px}
+ .mk-tt--l .mk-tt-ic svg{width:16px;height:16px}
+}
+/* sur un aplat de couleur (records de l'accueil), l'affiche prend la couleur du texte de la section */
+.ac .arc .mk-tt{--c1:var(--sand);--tt-st:color-mix(in srgb,var(--sand) 55%,var(--org));--tt-on:var(--tide)}
+
+/* Bloc « Questions » commun (discussion) : les questions défilent en hauteur, une flèche invite à descendre */
+.mk-chat{max-width:660px;padding:14px;border-radius:24px;background:var(--paper);box-shadow:inset 0 0 0 1px var(--line);color:var(--ink);text-align:left}
+.mk-chat-m{display:flex;flex-direction:column;gap:8px;max-height:320px;overflow-y:auto;scrollbar-width:none;overscroll-behavior:contain}
+.mk-chat-m::-webkit-scrollbar,.mk-chat-q::-webkit-scrollbar{display:none}
+.mk-bub{max-width:88%;padding:11px 15px;border-radius:18px;font-size:16px;line-height:1.4;animation:mk-bub .45s var(--e)}
+@keyframes mk-bub{from{opacity:0;transform:translateY(10px)}}
+.mk-bub.b{align-self:flex-start;background:var(--sand2);border-bottom-left-radius:6px}
+.mk-bub.u{align-self:flex-end;background:var(--c1);color:#1A1410;border-bottom-right-radius:6px;font-weight:700}
+.mk-bub a{color:inherit;font-weight:600;text-underline-offset:3px}
+.mk-bub.t{display:flex;gap:5px;padding:15px}
+.mk-bub.t i{width:7px;height:7px;border-radius:50%;background:currentColor;opacity:.5;animation:mk-pts 1s infinite}
+.mk-bub.t i:nth-child(2){animation-delay:.15s}.mk-bub.t i:nth-child(3){animation-delay:.3s}
+@keyframes mk-pts{0%,60%,100%{transform:none;opacity:.35}30%{transform:translateY(-4px);opacity:1}}
+.mk-chat-qa{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+.mk-chat-qa details{border-radius:18px;box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--ink) 30%,transparent)}
+.mk-chat-qa summary{display:flex;align-items:center;min-height:44px;padding:10px 16px;font-weight:500;cursor:pointer;list-style:none}
+.mk-chat-qa summary::-webkit-details-marker{display:none}
+.mk-chat-qa summary::after{content:"+";margin-left:auto;padding-left:12px;font-weight:700}
+.mk-chat-qa details[open] summary::after{content:"–"}
+.mk-chat-qa details p{padding:0 16px 14px;line-height:1.5}
+.mk-chat.on .mk-chat-qa,.mk-chat-l[hidden],.mk-chat-dn[hidden]{display:none}
+@media(min-width:900px){.mk-chat{max-width:none;padding:22px}}
+.mk-chat-l{position:relative;margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
+.mk-chat-q{display:flex;flex-direction:column;align-items:flex-start;gap:8px;max-height:222px;overflow-y:auto;scrollbar-width:none;overscroll-behavior:contain;outline-offset:4px}
+.mk-chat-q button{flex:none;min-height:44px;max-width:100%;padding:8px 16px;border:0;border-radius:22px;background:none;color:inherit;font:500 16px/1.3 var(--body);text-align:left;cursor:pointer;box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--ink) 35%,transparent);transition:opacity .3s,background .3s;touch-action:manipulation}
+.mk-chat-q button:disabled{opacity:.3;cursor:default}
+@media(hover:hover) and (pointer:fine){.mk-chat-q button:not(:disabled):hover{background:var(--sand2)}}
+.mk-chat-dn{position:absolute;left:0;right:0;bottom:0;height:58px;display:grid;place-items:end center;padding-bottom:2px;pointer-events:none;color:var(--c1s);background:linear-gradient(transparent,var(--paper) 78%)}
+.mk-chat-dn svg{animation:mk-bas 1.4s ease-in-out infinite}
+@keyframes mk-bas{0%,100%{transform:translateY(-3px)}50%{transform:translateY(4px)}}
+@media(prefers-reduced-motion:reduce){.mk-bub,.mk-bub.t i{animation:none}}
+
+/* Pied de page : rien ne passe à la ligne ; platine de DJ ; logos aux couleurs des plateformes. */
+.vy-tkr a{grid-template-columns:26px auto minmax(0,1fr)}
+.vy-tkr b,.vy-tkr small,.vy-np b,.vy-np small,.vy-sh span,.vy-sb2 a,.vy-sb2 span,.vy-lg a,.vy-lg span,.vy-tp,.vy-glf button{white-space:nowrap}
+.vy-tkr small,.vy-np b,.vy-np small{overflow:hidden;text-overflow:ellipsis}
+.vy-np{min-width:0}
+.vy-lg span{width:100%;margin:0}.vy-lg{flex-wrap:wrap}.vy-lg a{white-space:nowrap}
+@media(min-width:360px){.vy-sb2{flex-wrap:nowrap}}
+@media(min-width:900px){.vy-lg span{width:auto;margin-right:6px}.vy-sb2{flex-wrap:nowrap}}
+.vy-platine .vy-pl{position:absolute;inset:0;width:100%;height:100%;display:block}
+/* contrôleur DJ : deux plateaux qui tournent, table de mixage au centre, pads de couleur ; le gros bouton central suit le morceau pointé */
+.vy-deck.vy-platine{width:clamp(112px,34vw,170px);aspect-ratio:200/106;margin:6px 0 0}
+.vy-pl-s{fill:#121214;stroke:rgba(255,255,255,.24);stroke-width:.8}.vy-pl-p{fill:#1D1D20}.vy-pl-b{fill:#3A3A40}
+.vy-platine .vy-disc{inset:auto;left:5%;top:14.15%;width:27%;aspect-ratio:1}
+.vy-platine .vy-disc2{left:68%}
+.vy-platine .vy-arm{right:auto;left:46.5%;top:10.38%;width:7%;height:auto;aspect-ratio:1;transform-origin:50% 50%}
+@media(prefers-reduced-motion:no-preference){.vy-platine .vy-disc2 svg{animation-duration:6.5s}}
+@media(min-width:900px){.vy-deck.vy-platine{width:170px;margin:0}}
+.vy-soc a{box-shadow:none;color:#fff}
+.vy-soc a[data-s=instagram]{background:radial-gradient(circle at 30% 107%,#fdf497 0%,#fdf497 5%,#fd5949 45%,#d6249f 60%,#285AEB 90%)}
+.vy-soc a[data-s=tiktok]{background:#000;box-shadow:inset 0 0 0 1px rgba(255,255,255,.28)}
+.vy-soc a[data-s=whatsapp]{background:#25D366}
+.vy-soc a[data-s=eventbrite]{background:#F05537}
+@media(hover:hover) and (pointer:fine){.vy-soc a[data-s]:hover{transform:translateY(-2px)}.vy-soc a[data-s=instagram]:hover{background:radial-gradient(circle at 30% 107%,#fdf497 0%,#fdf497 5%,#fd5949 45%,#d6249f 60%,#285AEB 90%)}.vy-soc a[data-s=tiktok]:hover{background:#000}.vy-soc a[data-s=whatsapp]:hover{background:#25D366}.vy-soc a[data-s=eventbrite]:hover{background:#F05537}}
+.vy-gl3 form{min-width:0}.vy-glf input{width:0}
+/* A3 : icônes des titres du menu (couleurs tournantes), thèmes calés tout en bas du panneau */
+.mk-menu-ic{flex:none;width:20px;height:20px;margin-right:.7em;color:var(--mk-mn1)}
+.mk-menu nav>:nth-child(4n+2) .mk-menu-ic{color:var(--mk-mn2)}.mk-menu nav>:nth-child(4n+3) .mk-menu-ic{color:var(--mk-mn3)}.mk-menu nav>:nth-child(4n) .mk-menu-ic{color:var(--mk-mn4)}
+html.mk-js .mk-menu .mk-theme{margin-top:auto}
+/* A3 : panier du menu sans encadré : gros chiffre de quantité à gauche, nom puis prix, lignes en pointillés */
+.mk-mcart{gap:6px;padding:0 0 14px;border-radius:0;background:transparent;box-shadow:none;border-bottom:1px solid color-mix(in srgb,var(--mk-mfg) 14%,transparent)}
+.mk-mcart-t{font:600 18px/1.2 var(--dsp,system-ui);letter-spacing:-.005em;text-transform:none;color:var(--mk-mfg)}
+.mk-mcart-l li{display:grid;grid-template-columns:42px minmax(0,1fr);column-gap:10px;align-items:center;padding:8px 0;border-bottom:1px dashed color-mix(in srgb,var(--mk-mfg) 28%,transparent)}
+.mk-mcart-mt{display:contents}
+.mk-mcart-l li small{grid-column:1;grid-row:1/3;margin:0;font:600 24px/1 var(--dsp,system-ui);letter-spacing:-.015em;color:var(--mk-mfg);text-align:center;border-right:2px dashed color-mix(in srgb,var(--mk-mfg) 28%,transparent);padding-right:8px}
+.mk-mcart-nm{grid-column:2;grid-row:1;-webkit-line-clamp:1;line-clamp:1}
+.mk-mcart-l li b{grid-column:2;grid-row:2;font-size:14px}
+.mk-mcart-tot{margin-top:4px;align-items:baseline}.mk-mcart-tot b{font:600 20px/1 var(--num,inherit)}
+#mk-menu:focus{outline:none}
+
+/* panier du menu : nom entier sur une ligne, quantité × prix unitaire dessous, filets fins, total en vedette */
+.mk-mcart{gap:4px;padding:0 0 16px}
+.mk-mcart-t{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:2px}
+.mk-mcart-nb{font:500 12px/1 var(--mono,monospace);letter-spacing:.08em;text-transform:uppercase;color:color-mix(in srgb,var(--mk-mfg) 70%,transparent);white-space:nowrap}
+.mk-mcart-l li{display:grid;grid-template-columns:minmax(0,1fr) auto;row-gap:3px;column-gap:12px;align-items:baseline;padding:10px 0;border-bottom:1px solid color-mix(in srgb,var(--mk-mfg) 16%,transparent)}
+.mk-mcart-l li .mk-mcart-nm{grid-column:1/-1;grid-row:1;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;-webkit-line-clamp:none;line-clamp:none;font:600 15px/1.3 var(--body,system-ui);color:var(--mk-mfg)}
+.mk-mcart-l li small{grid-column:1;grid-row:2;border:0;padding:0;margin:0;text-align:left;font:400 13px/1.3 var(--body,system-ui);letter-spacing:0;color:color-mix(in srgb,var(--mk-mfg) 72%,transparent);font-variant-numeric:tabular-nums}
+.mk-mcart-l li b{grid-column:2;grid-row:2;justify-self:end;font:600 14px/1.3 var(--body,system-ui);font-variant-numeric:tabular-nums}
+.mk-mcart-tot{margin:8px 0 6px;align-items:baseline}
+.mk-mcart-tot span{font:500 12px/1 var(--mono,monospace);letter-spacing:.12em;text-transform:uppercase;color:color-mix(in srgb,var(--mk-mfg) 74%,transparent)}
+.mk-mcart-tot b{font:600 22px/1 var(--num,inherit);letter-spacing:-.02em}
+.mk-mcart-t>span:first-child{white-space:nowrap}.mk-mcart-nb{font-size:12px;letter-spacing:.06em}
+/* menu : aucun contour de focus (même au clavier) ; le lien actif glisse et prend la couleur d'accent, comme au survol */
+.mk-menu nav a:focus,.mk-menu summary:focus,.mk-menu nav a:focus-visible,.mk-menu summary:focus-visible{outline:none}
+.mk-menu nav>a:focus-visible .mk-menu-l,.mk-menu summary:focus-visible .mk-menu-l,.mk-menu-sub a:focus-visible{transform:translateX(8px);color:var(--mk-macc)}
+/* Petits titres (moins de 17 px) : Unbounded, affichée à 68 %, y devient illisible. Ils gardent la police du texte, en gras. */
+html.mk :is(.mk-menu-c,.ac .cl2,.ac .tl2,.ac .mood .ml,.vy-sb2 a,.fs-bp-d b,.vs-j b,.vo-cmp thead th,.vy-gl3 h2,.fs-t-p,.fs-eb h4 a,.fo-ml-p i){font-family:var(--body);letter-spacing:-.01em}
+
+/* appui : tout bouton s'enfonce un peu (transform seul, 0,1 s) ; rien en mouvement réduit.
+   Spécificité nulle pour les boutons ordinaires : un bouton qui a déjà son propre transform le garde. */
+@media(prefers-reduced-motion:no-preference){
+ :where(button:not(:disabled),[role=button],.mk-btn):active{transform:scale(.97);transition-duration:.1s}
+ .mk-btn:hover:active{transform:scale(.97)}
+}
+@media(prefers-reduced-motion:reduce){.mk-btn:active,.mk-btn:hover:active{transform:none}}
+
+/* ---------- Halo : début (généré) ---------- */
+/* Thème « Halo » : fond du thème uni, cartes avec un léger halo coloré et un trait fin, action principale cyan (sombre) ou orange (clair).
+   :not(#_) donne à ces règles le poids d'un id : elles passent devant les règles des pages sans !important. */
+html.mk{--h-k1:#FF8A1F;--h-k2:#FF2E93;--h-k3:#10B5B0;--h-k4:#5B5FE0;--h-c0:#FFFDF9;--h-c1:#FBF7EF;--h-mix:9%;--h-mix2:20%;--h-bm:34%;--h-act:#FF8A1F;--h-act-t:#1A1410;--h-sec:#D81B7A;--h-txt:#1A1410;--h-mut:#6B5B4E;--h-fond:#F4EDE2;--h-em:#C93F0A}
+html.mk[data-theme=dark]{--h-k1:#2FC6C0;--h-k2:#E0458F;--h-k3:#FF8A1F;--h-k4:#6C7BFF;--h-c0:#121212;--h-c1:#080808;--h-mix:11%;--h-mix2:26%;--h-bm:30%;--h-act:#2FC6C0;--h-act-t:#041214;--h-sec:#E0458F;--h-txt:#F3EBDD;--h-mut:#B6A798;--h-fond:#000;--h-em:#FFC285}
+@media(prefers-color-scheme:dark){html.mk:not([data-theme=light]){--h-k1:#2FC6C0;--h-k2:#E0458F;--h-k3:#FF8A1F;--h-k4:#6C7BFF;--h-c0:#121212;--h-c1:#080808;--h-mix:11%;--h-mix2:26%;--h-bm:30%;--h-act:#2FC6C0;--h-act-t:#041214;--h-sec:#E0458F;--h-txt:#F3EBDD;--h-mut:#B6A798;--h-fond:#000;--h-em:#FFC285}}
+/* cartes : léger halo de couleur en haut, trait fin coloré (cyan en sombre, orange en clair) */
+html.mk:not(#_) :is(.fs-accroche,.fs-jour>.fs-ev,.fs-vue>.fs-ev,.gd-a,a.fs-gd,.fs-seg,.mk-chat,.vo-cmp-w,.vo-okc,.vo-carte,.vy-gl3.vy-cp,.vo-px,.fo-pts>li,.fo-nv>li,.fo-et>li,.mk-sb,.pg-som,.pg-aide){background:linear-gradient(180deg,color-mix(in srgb,var(--h-k,var(--h-k1)) var(--h-mix),var(--h-c0)),var(--h-c1) 80%) var(--h-c1);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--h-k,var(--h-k1)) var(--h-bm),transparent)}
+/* listes : les couleurs tournent (sombre : cyan, rose, orange ; clair : orange, rose, cyan) */
+html.mk:not(#_) :is(.fo-pts,.fo-nv,.fo-et,.vo-pxs,.gd-ag)>:nth-child(3n+2){--h-k:var(--h-k2)}
+html.mk:not(#_) :is(.fo-pts,.fo-nv,.fo-et,.vo-pxs,.gd-ag)>:nth-child(3n+3){--h-k:var(--h-k3)}
+/* carte mise en avant : trait rose plus marqué */
+html.mk:not(#_) :is(.vo-px.is-top,.fo-nv>li.is-top){--h-k:var(--h-k2);--h-bm:60%;color:var(--h-txt)}
+/* aide de page : prévue sur fond noir, prend le texte du thème */
+html.mk:not(#_) .pg .pg-aide,html.mk:not(#_) .pg .pg-aide a:not(.mk-btn){color:var(--h-txt)}
+/* chiffres records : carte teintée de sa couleur, texte du thème */
+html.mk:not(#_) .ac .arc{background:var(--h-fond)}
+html.mk:not(#_) .ac .arc h2{color:var(--h-txt)}html.mk:not(#_) .ac .arc h2 em{color:var(--h-em)}
+html.mk:not(#_) .ac .rc{--ink:var(--h-txt);--sand:var(--h-c1);--mut:var(--h-mut);color:var(--h-txt);background:linear-gradient(160deg,color-mix(in srgb,var(--h-k) var(--h-mix2),var(--h-c0)),var(--h-c1) 70%);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--h-k) 45%,transparent)}
+html.mk:not(#_) .ac .rc.c1{--h-k:var(--h-k2)}html.mk:not(#_) .ac .rc.c2{--h-k:#FF8A1F}html.mk:not(#_) .ac .rc.c3{--h-k:#10B5B0}html.mk:not(#_) .ac .rc.c4{--h-k:var(--h-k4)}
+html.mk:not(#_) .ac .rc :is(.mono,small,p,b,strong,span:not([class*=pin])){color:inherit}
+/* bloc « Get on the list » : carte au contour dégradé des trois couleurs */
+html.mk:not(#_) .ac .wb{--ink:var(--h-txt);--sand:var(--h-c1);--noir:var(--h-txt);color:var(--h-txt);background:linear-gradient(var(--h-c0),var(--h-c0)) padding-box,linear-gradient(120deg,var(--h-k1),var(--h-k2) 55%,var(--h-k3)) border-box;border:1.5px solid transparent}
+html.mk:not(#_) .ac .wb :is(label,legend,.mono,p,span){color:var(--h-txt)}
+html.mk:not(#_) .ac .wb .chips button{background:transparent;color:var(--h-txt);box-shadow:inset 0 0 0 1px var(--line);border-color:transparent}
+html.mk:not(#_) .ac .wb .chips button:is([aria-pressed=true],.on){background:var(--h-sec);color:#fff;box-shadow:none}
+html.mk:not(#_) .ac .wb input{background:var(--h-c1);color:var(--h-txt);border:1px solid color-mix(in srgb,var(--h-txt) 18%,transparent)}
+html.mk:not(#_) .ac .wb .bar{opacity:.35}
+html.mk:not(#_) .ac .wb .btn,html.mk:not(#_) .ac .bt .btn.r,html.mk:not(#_) .ac .rowb[data-vente=ok] .go,html.mk:not(#_) .vy-glf button,html.mk:not(#_) .fo .fo-ev-bt{background:var(--h-act);color:var(--h-act-t)}
+html.mk[data-theme=dark]:not(#_) .ac :is(.cmg.dk,.glr,.join,.arc,.band,.ab),html.mk[data-theme=dark]:not(#_) .fs :is(.fs-rc,.fs-gu,.fs-fq,.fs-gal,.fs-hero,.pk){background:#000}
+html.mk[data-theme=dark]:not(#_) .ac .sep,html.mk[data-theme=dark]:not(#_) .fs .sep{--f:#000!important;--suite:#000!important}
+html.mk[data-theme=dark]:not(#_) .ac .band{box-shadow:inset 0 1px 0 rgba(255,255,255,.08),inset 0 -1px 0 rgba(255,255,255,.08)}
+html.mk[data-theme=dark]:not(#_) .ac .rowb{background:linear-gradient(180deg,#141414,#0A0A0A);box-shadow:inset 0 0 0 1px rgba(47,198,192,.18)}
+html.mk[data-theme=dark]:not(#_) .ac .rowb:not([data-vente=ok]) .go{background:transparent;color:#F3EBDD;box-shadow:inset 0 0 0 1.5px var(--h-sec)}
+html.mk[data-theme=dark]:not(#_) .ac .hero .nx{background-color:rgba(14,14,14,.94)}
+@media(prefers-color-scheme:dark){
+html.mk:not([data-theme=light]):not(#_) .ac :is(.cmg.dk,.glr,.join,.arc,.band,.ab),html.mk:not([data-theme=light]):not(#_) .fs :is(.fs-rc,.fs-gu,.fs-fq,.fs-gal,.fs-hero,.pk){background:#000}
+html.mk:not([data-theme=light]):not(#_) .ac .sep,html.mk:not([data-theme=light]):not(#_) .fs .sep{--f:#000!important;--suite:#000!important}
+html.mk:not([data-theme=light]):not(#_) .ac .band{box-shadow:inset 0 1px 0 rgba(255,255,255,.08),inset 0 -1px 0 rgba(255,255,255,.08)}
+html.mk:not([data-theme=light]):not(#_) .ac .rowb{background:linear-gradient(180deg,#141414,#0A0A0A);box-shadow:inset 0 0 0 1px rgba(47,198,192,.18)}
+html.mk:not([data-theme=light]):not(#_) .ac .rowb:not([data-vente=ok]) .go{background:transparent;color:#F3EBDD;box-shadow:inset 0 0 0 1.5px var(--h-sec)}
+html.mk:not([data-theme=light]):not(#_) .ac .hero .nx{background-color:rgba(14,14,14,.94)}
+}
+/* ---------- Halo : fin ---------- */

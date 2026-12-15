@@ -1,0 +1,61 @@
+{
+ "slug": "portimao-welcome-party",
+ "nom": "Welcome Party",
+ "accroche": "Private mansion, limited access: Afronation week starts here.",
+ "statut": "passe",
+ "type": "nuit",
+ "date": "2026-06-30",
+ "debut": "22:00",
+ "lieu": "Private mansion",
+ "adresse": "R. de Areias dos Moinhos 4, 8400 Carvoeiro, Portugal",
+ "ville": "Portimão",
+ "pays": "Portugal",
+ "code_pays": "PT",
+ "age_min": 18,
+ "photo": "images/evenements/portimao-welcome-party.webp",
+ "photo_alt": "Welcome party at a private mansion in Carvoeiro",
+ "festival": {
+  "nom": "Afronation week",
+  "lien": "/afronation"
+ },
+ "titre_section": "A private mansion.",
+ "texte": "After sold-out editions in the Dominican Republic and Paris with 1,000+ guests, Makena opened Afronation week in Carvoeiro with the official welcome experience.",
+ "points": [
+  {
+   "texte": "Top DJs all night"
+  },
+  {
+   "texte": "A curated crowd"
+  },
+  {
+   "texte": "Sunset to night"
+  },
+  {
+   "texte": "High energy, no random vibe"
+  }
+ ],
+ "affiche": [
+  {
+   "role": "Headliner",
+   "nom": "DJ Dareal General"
+  },
+  {
+   "role": "Headliner",
+   "nom": "DJ Liv"
+  },
+  {
+   "role": "Special guest",
+   "nom": "Jacob Worth"
+  }
+ ],
+ "prix_des": "$50",
+ "billet_id": "welcome_party",
+ "inscription": "/sign-up",
+ "suite": {
+  "titre": "Afronation week 2027",
+  "debut": "2027-06-05",
+  "fin": "2027-06-13",
+  "lien": "/afronation"
+ },
+ "seo_titre": "Welcome Party Portimão · Afronation week | Makena"
+}

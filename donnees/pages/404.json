@@ -1,0 +1,20 @@
+{
+ "etiquette": "Error 404",
+ "titre": "This page left the party.",
+ "intro": "The link may be old or mistyped. The next events are on the home page.",
+ "bouton": { "texte": "Back to the home page", "href": "/" },
+ "cible": {
+  "destination": "portimao",
+  "titre": "Makena returns to Portimão",
+  "debut": "2027-06-05",
+  "fin": "2027-06-13",
+  "lieu": "Portimão, Portugal",
+  "texte": "The most iconic parties of Afronation week: 13 day and night parties in Portimão, Algarve.",
+  "photo": "images/accueil/boat.webp",
+  "photo_alt": "Makena boat party in Portimão",
+  "lien": "/afronation",
+  "bouton": "See the week"
+ },
+ "sections": [],
+ "indexer": false
+}

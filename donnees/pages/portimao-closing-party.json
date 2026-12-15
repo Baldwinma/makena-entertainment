@@ -1,0 +1,32 @@
+{
+ "slug": "portimao-closing-party",
+ "nom": "Makena Closing Party in Style",
+ "accroche": "Last party of Makena. Dress to kill, vibe to thrill, from July 6 at 10 PM.",
+ "statut": "passe",
+ "type": "nuit",
+ "date": "2026-07-06",
+ "debut": "22:00",
+ "ville": "Portimão",
+ "pays": "Portugal",
+ "code_pays": "PT",
+ "age_min": 18,
+ "photo": "images/evenements/portimao-closing-party.webp",
+ "photo_alt": "Makena Closing Party in Style",
+ "festival": {
+  "nom": "Afronation week",
+  "lien": "/afronation"
+ },
+ "titre_section": "The night.",
+ "texte": "It is going down! The last party of Makena takes over July 6th, 10 PM till late. Dress to kill, vibe to thrill. Don’t miss out! This is the final night of the Makena run in Portimão. The energy is high, the crowd is ready, and the closing chapter starts here.",
+ "points": [],
+ "affiche": [],
+ "billet_id": "closing_party_in_style",
+ "inscription": "/sign-up",
+ "suite": {
+  "titre": "Afronation week 2027",
+  "debut": "2027-06-05",
+  "fin": "2027-06-13",
+  "lien": "/afronation"
+ },
+ "seo_titre": "Closing Party in Style · Portimão | Makena"
+}

@@ -1,0 +1,36 @@
+// Plan du site (/sitemap.xml) généré depuis l'index des pages : une page créée et publiée dans l'admin y entre seule.
+import { lireIndex, BASE } from './lib/site/contenu.mjs';
+import { lecteurSupabase, surveiller } from './page.mjs';
+
+const EXCLUS = new Set(['commande', 'evenement']); /* evenement : pages des soirées archivées (renvoi au programme) */
+const EXCLUS_ID = new Set(['404']);
+const PRIORITE = { accueil: '1.0', festival: '0.9', evenement: '0.8', voyage: '0.8', voyages: '0.8', guide: '0.7', formulaire: '0.5', simple: '0.3' };
+const echapper = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
+export function construire(index) {
+  const vus = new Set();
+  const lignes = [];
+  for (const p of index) {
+    if (p.statut && p.statut !== 'publie') continue;
+    if (EXCLUS.has(p.modele) || EXCLUS_ID.has(p.id) || p.noindex || vus.has(p.chemin)) continue;
+    vus.add(p.chemin);
+    const jour = /^\d{4}-\d{2}-\d{2}/.exec(p.maj || '')?.[0];
+    lignes.push(`  <url><loc>${echapper(BASE + p.chemin)}</loc>${jour ? `<lastmod>${jour}</lastmod>` : ''}<priority>${PRIORITE[p.modele] || '0.5'}</priority></url>`);
+  }
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${lignes.join('\n')}\n</urlset>\n`;
+}
+
+export default async function sitemap(_req, _context, lireReglage = lecteurSupabase()) {
+  const base = surveiller(lireReglage);
+  const index = await lireIndex(base.lire);
+  return new Response(construire(index), { status: 200, headers: {
+    'content-type': 'application/xml; charset=utf-8',
+    'cache-control': 'public, max-age=0, must-revalidate',
+    'netlify-vary': 'query=none',
+    /* base en panne : plan du dépôt, gardé une minute seulement */
+    'netlify-cdn-cache-control': base.echec ? 'public, s-maxage=60' : 'public, durable, s-maxage=31536000, stale-while-revalidate=86400',
+    'netlify-cache-tag': 'site,sitemap',
+  } });
+}
+
+export const config = { path: '/sitemap.xml' };

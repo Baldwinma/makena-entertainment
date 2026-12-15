@@ -19,100 +19,109 @@ const montant = (c, devise) => `${(c / 100).toFixed(2)} ${String(devise || 'usd'
 /** Message d'un échec : le refus du serveur s'il en donne un ; rien si la session a expiré (écran de connexion). */
 const refus = e => (e?.statut === 401 ? '' : e?.corps?.error || e?.corps?.message || (e?.statut === 503 ? t('err_base') : t('err_reseau')));
 
-/** Prix et places d'un palier ; `envoyer(corps)` appelle admin-ticket-config. */
-function lignePalier(ticket, tier, envoyer, annoncer) {
+etendre({
+  rel_nom_de: ['Nom de {x}', '{x} name'], rel_retirer: ['Retirer', 'Remove'], rel_retirer_x: ['Retirer {x}', 'Remove {x}'],
+  rel_retirees: ['Retirées :', 'Removed:'], rel_retablir: ['Rétablir {x}', 'Restore {x}'], rel_ajouter: ['+ Ajouter une release', '+ Add a release'],
+  rel_nouvelle: ['Nouvelle release', 'New release'], rel_annuler: ['Annuler', 'Cancel'], rel_ok: ['Releases de {x} enregistrées.', '{x} releases saved.'],
+  rel_err_nom: ['Donnez un nom à la release.', 'Give the release a name.'],
+  rel_confirmer: ['Retirer {x} de la vente ? Les billets déjà vendus restent valables.', 'Remove {x} from sale? Tickets already sold stay valid.'],
+});
+
+/* Releases d'un billet du catalogue (admin-ticket-config, action releases) : la liste complète à envoyer.
+   Release d'origine : { id, nom } ; release ajoutée (plus_N) : { id, nom, prix, capacite } (prix en centimes). */
+const duCode = id => !/^plus_/.test(id);
+const releasesDe = ticket => ticket.tiers.map(x => (duCode(x.id) ? { id: x.id, nom: x.name } : { id: x.id, nom: x.name, prix: x.defaultPrice, capacite: x.defaultCapacity ?? null }));
+
+/** Lit et vérifie prix + places d'une ligne ; null (erreur affichée) si invalide. */
+function lirePrix(prix, places, err) {
+  const c = Math.round(Number(prix.value) * 100);
+  const cap = places.value === '' ? null : Number(places.value);
+  if (prix.value === '' || !Number.isFinite(c) || c < 0) { err.textContent = t('bi_prix_err'); prix.focus(); return null; }
+  if (cap !== null && (!Number.isInteger(cap) || cap < 0)) { err.textContent = t('bi_places_err'); places.focus(); return null; }
+  return { c, cap };
+}
+
+/** Une ligne du tableau : nom (billet du catalogue), prix, places, Enregistrer et Retirer. `rel` = { envoyerReleases } ou null. */
+function lignePalier(ticket, tier, envoyer, annoncer, rel) {
   const id = `${ticket.id}-${tier.id}`;
   const prix = el('input', { id: 'px-' + id, 'data-prix': true, type: 'number', min: 0, step: '0.01', inputmode: 'decimal', value: (tier.effectivePrice / 100).toFixed(2) });
   const places = el('input', { id: 'pl-' + id, 'data-capacite': true, type: 'number', min: 0, step: 1, inputmode: 'numeric', placeholder: t('bi_illimite'), value: tier.effectiveCapacity ?? '' });
   const err = el('p', { class: 'ad-err', id: 'err-' + id, role: 'alert' });
+  const nom = rel ? el('input', { id: 'nm-' + id, class: 'ad-rel-champ', 'data-rel-nom': true, value: tier.name, maxlength: 80, autocomplete: 'off' }) : null;
   const bouton = el('button', { type: 'button', class: 'ad-bt ad-bt--petit', 'data-enregistrer': true, texte: t('bi_enregistrer'), onclick: async () => {
-    const c = Math.round(Number(prix.value) * 100);
-    const cap = places.value === '' ? null : Number(places.value);
-    if (prix.value === '' || !Number.isFinite(c) || c < 0) { err.textContent = t('bi_prix_err'); prix.focus(); return; }
-    if (cap !== null && (!Number.isInteger(cap) || cap < 0)) { err.textContent = t('bi_places_err'); places.focus(); return; }
+    const n = nom ? nom.value.trim() : tier.name;
+    if (!n) { err.textContent = t('rel_err_nom'); nom.focus(); return; }
+    const v = lirePrix(prix, places, err);
+    if (!v) return;
     err.textContent = ''; bouton.disabled = true;
-    try { await envoyer({ ticketId: ticket.id, tierId: tier.id, priceCents: c, capacity: cap }); annoncer(t('bi_ok', { n: `${ticket.name} · ${tier.name}` }), { ton: 'ok' }); } catch (e) { err.textContent = refus(e); } finally { bouton.disabled = false; }
+    try {
+      if (n !== tier.name) await rel.envoyerReleases(releasesDe(ticket).map(r => (r.id === tier.id ? { ...r, nom: n } : r)), false);
+      await envoyer({ ticketId: ticket.id, tierId: tier.id, priceCents: v.c, capacity: v.cap });
+      annoncer(t('bi_ok', { n: `${ticket.name} · ${n}` }), { ton: 'ok' });
+      if (n !== tier.name) rel.fini();
+    } catch (e) { err.textContent = refus(e); } finally { bouton.disabled = false; }
   } });
-  for (const i of [prix, places]) i.addEventListener('input', () => { err.textContent = ''; });
+  const retirer = rel && ticket.tiers.length > 1 ? el('button', { type: 'button', class: 'ad-bt ad-bt--petit', 'data-rel-retirer': true, 'aria-label': t('rel_retirer_x', { x: tier.name }), texte: t('rel_retirer'), onclick: async () => {
+    if (!confirm(t('rel_confirmer', { x: tier.name }))) return;
+    retirer.disabled = true;
+    try { await rel.envoyerReleases(releasesDe(ticket).filter(r => r.id !== tier.id)); } catch (e) { err.textContent = refus(e); } finally { retirer.disabled = false; }
+  } }) : null;
+  for (const i of [nom, prix, places]) i?.addEventListener('input', () => { err.textContent = ''; });
+  const sous = el('span', { class: 'ad-ligne-sous ad-ligne-sous--toujours', texte: `${t('bi_origine')} ${montant(tier.defaultPrice, ticket.currency)} · ${tier.defaultCapacity ?? '∞'}` });
   return el('tr', { 'data-palier': `${ticket.id}:${tier.id}` },
-    el('th', { scope: 'row' }, tier.name, el('span', { class: 'ad-ligne-sous ad-ligne-sous--toujours', texte: `${t('bi_origine')} ${montant(tier.defaultPrice, ticket.currency)} · ${tier.defaultCapacity ?? '∞'}` })),
+    el('th', { scope: 'row' }, nom ? [el('label', { class: 'ad-cache', for: nom.id, texte: t('rel_nom_de', { x: tier.name }) }), nom] : tier.name, sous),
     el('td', {}, el('label', { class: 'ad-cache', for: 'px-' + id, texte: `${t('bi_prix')} ${tier.name}` }), prix),
     el('td', {}, el('label', { class: 'ad-cache', for: 'pl-' + id, texte: `${t('bi_places')} ${tier.name}` }), places),
-    el('td', {}, bouton, err));
+    el('td', {}, el('div', { class: 'ad-rel-actions' }, bouton, retirer), err));
 }
 
-etendre({
-  rel_titre: ['Modifier les releases', 'Edit releases'], rel_nom: ['Nom de la release {n}', 'Release {n} name'],
-  rel_prix: ['Prix', 'Price'], rel_places: ['Places', 'Seats'], rel_illimite: ['Illimité', 'Unlimited'],
-  rel_retirer: ['Retirer', 'Remove'], rel_retirer_x: ['Retirer {x}', 'Remove {x}'], rel_retirees: ['Retirées :', 'Removed:'],
-  rel_retablir: ['Rétablir {x}', 'Restore {x}'], rel_ajouter: ['+ Ajouter une release', '+ Add a release'], rel_nouvelle: ['Nouvelle release', 'New release'],
-  rel_enregistrer: ['Enregistrer les releases', 'Save releases'], rel_ok: ['Releases de {x} enregistrées.', '{x} releases saved.'],
-  rel_err_nom: ['Donnez un nom à chaque release.', 'Give every release a name.'], rel_err_prix: ['Entrez un prix de 0 ou plus.', 'Enter a price of 0 or more.'],
-  rel_err_places: ['Places : un nombre entier, ou vide pour illimité.', 'Seats: a whole number, or empty for unlimited.'], rel_err_vide: ['Gardez au moins une release.', 'Keep at least one release.'],
-  rel_confirmer: ['Retirer {x} de la vente ? Les billets déjà vendus restent valables.', 'Remove {x} from sale? Tickets already sold stay valid.'],
-  rel_aide: ['Dans l’ordre de vente. Le prix et les places des releases existantes se changent dans le tableau au-dessus.', 'In selling order. Change the price and seats of existing releases in the table above.'],
-});
+/** Nouvelle release : une ligne vide ajoutée au bas du tableau. */
+function ligneNouvelle(ticket, rel, annuler) {
+  const id = `${ticket.id}-nouvelle`;
+  const nom = el('input', { id: 'nm-' + id, class: 'ad-rel-champ', 'data-rel-nom': true, maxlength: 80, autocomplete: 'off', placeholder: t('rel_nouvelle') });
+  const prix = el('input', { id: 'px-' + id, 'data-prix': true, type: 'number', min: 0, step: '0.01', inputmode: 'decimal' });
+  const places = el('input', { id: 'pl-' + id, 'data-capacite': true, type: 'number', min: 0, step: 1, inputmode: 'numeric', placeholder: t('bi_illimite') });
+  const err = el('p', { class: 'ad-err', role: 'alert' });
+  const bouton = el('button', { type: 'button', class: 'ad-bt ad-bt--petit', 'data-enregistrer': true, texte: t('bi_enregistrer'), onclick: async () => {
+    const n = nom.value.trim();
+    if (!n) { err.textContent = t('rel_err_nom'); nom.focus(); return; }
+    const v = lirePrix(prix, places, err);
+    if (!v) return;
+    err.textContent = ''; bouton.disabled = true;
+    try { await rel.envoyerReleases([...releasesDe(ticket), { nom: n, prix: v.c, capacite: v.cap }]); } catch (e) { err.textContent = refus(e); } finally { bouton.disabled = false; }
+  } });
+  const annul = el('button', { type: 'button', class: 'ad-bt ad-bt--petit', texte: t('rel_annuler'), onclick: annuler });
+  for (const i of [nom, prix, places]) i.addEventListener('input', () => { err.textContent = ''; });
+  return el('tr', { 'data-rel-nouvelle': true },
+    el('th', { scope: 'row' }, el('label', { class: 'ad-cache', for: nom.id, texte: t('rel_nouvelle') }), nom),
+    el('td', {}, el('label', { class: 'ad-cache', for: prix.id, texte: t('bi_prix') }), prix),
+    el('td', {}, el('label', { class: 'ad-cache', for: places.id, texte: t('bi_places') }), places),
+    el('td', {}, el('div', { class: 'ad-rel-actions' }, bouton, annul), err));
+}
 
-/** Releases d'un billet du catalogue : renommer, retirer, rétablir, ajouter (admin-ticket-config, action releases). */
-function blocReleases(ticket, envoyer, annoncer, fini) {
-  const code = id => !/^plus_/.test(id);
-  let lignes = ticket.tiers.map(x => ({ id: x.id, nom: x.name, prix: code(x.id) ? null : x.defaultPrice / 100, places: code(x.id) ? null : x.defaultCapacity }));
-  let retirees = [...(ticket.retirees || [])];
-  const depart = new Set(lignes.map(l => l.id));
-  const liste = el('ul', { class: 'ad-rel-liste' });
-  const zoneRet = el('div', { class: 'ad-rel-ret' });
-  const err = el('p', { class: 'ad-err', role: 'alert', 'data-rel-err': true });
-  const base = String(ticket.id).replace(/[^a-z0-9_-]/gi, '');
-  const dessiner = () => {
-    liste.replaceChildren(...lignes.map((l, i) => {
-      const id = `rel-${base}-${i}`;
-      const nom = el('input', { id, 'data-rel-nom': true, value: l.nom, maxlength: 80, autocomplete: 'off' });
-      nom.addEventListener('input', () => { l.nom = nom.value; err.textContent = ''; });
-      const champs = [el('div', { class: 'ad-champ ad-rel-nom' }, el('label', { for: id, texte: t('rel_nom', { n: i + 1 }) }), nom)];
-      if (l.prix !== null || !code(l.id || 'plus_')) {
-        const prix = el('input', { id: id + '-p', 'data-rel-prix': true, type: 'number', min: 0, step: '0.01', inputmode: 'decimal', value: l.prix ?? '' });
-        const places = el('input', { id: id + '-c', 'data-rel-places': true, type: 'number', min: 0, step: 1, inputmode: 'numeric', placeholder: t('rel_illimite'), value: l.places ?? '' });
-        prix.addEventListener('input', () => { l.prix = prix.value; err.textContent = ''; });
-        places.addEventListener('input', () => { l.places = places.value; err.textContent = ''; });
-        champs.push(el('div', { class: 'ad-champ ad-rel-court' }, el('label', { for: id + '-p', texte: `${t('rel_prix')} (${String(ticket.currency || 'usd').toUpperCase()})` }), prix),
-          el('div', { class: 'ad-champ ad-rel-court' }, el('label', { for: id + '-c', texte: t('rel_places') }), places));
-      }
-      const retirer = el('button', { type: 'button', class: 'ad-bt ad-bt--petit', 'data-rel-retirer': true, 'aria-label': t('rel_retirer_x', { x: l.nom || t('rel_nouvelle') }), texte: t('rel_retirer'), onclick: () => {
-        lignes = lignes.filter(x => x !== l);
-        if (l.id && code(l.id) && depart.has(l.id)) retirees.push({ id: l.id, name: l.nom });
-        dessiner();
-      } });
-      return el('li', { class: 'ad-rel-ligne', 'data-rel-ligne': l.id || 'nouvelle' }, ...champs, retirer);
-    }));
-    zoneRet.replaceChildren(...(retirees.length ? [el('span', { class: 'ad-meta', texte: t('rel_retirees') }), ...retirees.map(r => el('button', { type: 'button', class: 'ad-bt ad-bt--petit', 'data-rel-retablir': r.id, texte: t('rel_retablir', { x: r.name }), onclick: () => {
-      retirees = retirees.filter(x => x !== r); lignes.push({ id: r.id, nom: r.name, prix: null, places: null }); dessiner();
-    } }))] : []));
-  };
-  const ajouter = el('button', { type: 'button', class: 'ad-bt', 'data-rel-ajouter': true, texte: t('rel_ajouter'), onclick: () => {
-    lignes.push({ id: null, nom: '', prix: '', places: '' }); dessiner(); liste.querySelector('li:last-child [data-rel-nom]')?.focus();
+/** Tableau des releases d'un billet ; pour un billet du catalogue, ajouter et rétablir sont sous le tableau. */
+function tableauPaliers(ticket, envoyer, annoncer, fini) {
+  const rel = ticket.catalogue ? {
+    fini,
+    envoyerReleases: async (releases, recharger = true) => {
+      await envoyer({ action: 'releases', ticketId: ticket.id, releases });
+      if (recharger) { annoncer(t('rel_ok', { x: ticket.name }), { ton: 'ok' }); fini(); }
+    },
+  } : null;
+  const corps = el('tbody', {}, ...ticket.tiers.map(tier => lignePalier(ticket, tier, envoyer, annoncer, rel)));
+  const table = el('table', { class: 'ad-table ad-table--paliers' },
+    el('thead', {}, el('tr', {}, ...['bi_palier', 'bi_prix', 'bi_places', 'bi_action'].map(k => el('th', { scope: 'col', texte: t(k) })))), corps);
+  if (!rel) return el('div', { class: 'ad-cadre' }, table);
+  const ajouter = el('button', { type: 'button', class: 'ad-bt ad-bt--petit', 'data-rel-ajouter': ticket.id, texte: t('rel_ajouter'), onclick: () => {
+    const l = ligneNouvelle(ticket, rel, () => { l.remove(); ajouter.hidden = false; ajouter.focus(); });
+    corps.append(l); ajouter.hidden = true; l.querySelector('[data-rel-nom]').focus();
   } });
-  const enr = el('button', { type: 'button', class: 'ad-bt ad-bt--principal', 'data-rel-enregistrer': true, texte: t('rel_enregistrer'), onclick: async () => {
-    if (!lignes.length) { err.textContent = t('rel_err_vide'); return; }
-    const releases = [];
-    for (const [i, l] of lignes.entries()) {
-      const champ = sel => liste.querySelectorAll('li')[i]?.querySelector(sel);
-      const nom = String(l.nom || '').trim();
-      if (!nom) { err.textContent = t('rel_err_nom'); champ('[data-rel-nom]')?.focus(); return; }
-      if (l.id && code(l.id)) { releases.push({ id: l.id, nom }); continue; }
-      const prix = Math.round(Number(l.prix) * 100);
-      if (l.prix === '' || l.prix === null || !Number.isFinite(prix) || prix < 0) { err.textContent = t('rel_err_prix'); champ('[data-rel-prix]')?.focus(); return; }
-      const places = l.places === '' || l.places === null ? null : Number(l.places);
-      if (places !== null && (!Number.isInteger(places) || places < 0)) { err.textContent = t('rel_err_places'); champ('[data-rel-places]')?.focus(); return; }
-      releases.push({ ...(l.id ? { id: l.id } : {}), nom, prix, capacite: places });
-    }
-    const parties = [...depart].filter(id => !lignes.some(l => l.id === id));
-    if (parties.length && !confirm(t('rel_confirmer', { x: parties.map(id => ticket.tiers.find(x => x.id === id)?.name || id).join(', ') }))) return;
-    err.textContent = ''; enr.disabled = true;
-    try { await envoyer({ action: 'releases', ticketId: ticket.id, releases }); annoncer(t('rel_ok', { x: ticket.name }), { ton: 'ok' }); fini(); } catch (e) { err.textContent = refus(e); } finally { enr.disabled = false; }
-  } });
-  dessiner();
-  return el('details', { class: 'ad-rel', 'data-releases': ticket.id }, el('summary', { texte: t('rel_titre') }),
-    el('p', { class: 'ad-aide', texte: t('rel_aide') }), liste, zoneRet, el('div', { class: 'ad-actions' }, ajouter, enr), err);
+  const retirees = (ticket.retirees || []).map(r => el('button', { type: 'button', class: 'ad-bt ad-bt--petit', 'data-rel-retablir': r.id, texte: t('rel_retablir', { x: r.name }), onclick: async e => {
+    e.currentTarget.disabled = true;
+    try { await rel.envoyerReleases([...releasesDe(ticket), { id: r.id, nom: r.name }]); } catch (er) { const m = refus(er); if (m) annoncer(m, { ton: 'erreur' }); e.target.disabled = false; }
+  } }));
+  return el('div', { class: 'ad-cadre' }, table,
+    el('div', { class: 'ad-rel-pied' }, ajouter, ...(retirees.length ? [el('span', { class: 'ad-meta', texte: t('rel_retirees') }), ...retirees] : [])));
 }
 
 export async function afficherBillets(main, ctx) {
@@ -146,10 +155,7 @@ export async function afficherBillets(main, ctx) {
   };
   const blocs = (cfg?.tickets || []).map((ticket, i) => el('details', { class: 'ad-billet', open: i === 0 || cfg.tickets.length <= 3, 'data-nom': `${ticket.name} ${ticket.id}`.toLowerCase() },
     el('summary', {}, el('span', { texte: ticket.name }), el('span', { class: 'ad-meta', texte: `${ticket.date || ''} · ${ticket.tiers.length} ${t(ticket.tiers.length > 1 ? 'bi_paliers' : 'bi_palier_1')}${ticket.tiers.some(x => x.hasOverride) ? ' · ' + t('bi_modifie') : ''}` })),
-    el('div', { class: 'ad-cadre' }, el('table', { class: 'ad-table ad-table--paliers' },
-      el('thead', {}, el('tr', {}, ...['bi_palier', 'bi_prix', 'bi_places', 'bi_action'].map(k => el('th', { scope: 'col', texte: t(k) })))),
-      el('tbody', {}, ...ticket.tiers.map(tier => lignePalier(ticket, tier, config, annoncer))))), blocLieu(ticket),
-    ticket.catalogue ? blocReleases(ticket, config, annoncer, () => rouvrir()) : null));
+    tableauPaliers(ticket, config, annoncer, () => rouvrir()), blocLieu(ticket)));
   /* soirées rangées sous leur destination ; chaque soirée garde son propre réglage, plusieurs se changent en une fois */
   const arbre = cfg ? arbreBillets({
     tickets: cfg.tickets || [], rangement: site?.rangement || {}, destinations: site?.destinations || [], cherche, annoncer,

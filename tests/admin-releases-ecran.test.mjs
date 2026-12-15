@@ -12,59 +12,73 @@ const palier = (id, name, prix, cap = 100) => ({ id, name, defaultPrice: prix, d
 const TICKETS = [{ id: 'pt27_welcome_party', name: 'Welcome Party', date: 'June 5, 2027', currency: 'eur', catalogue: true,
   retirees: [{ id: 'tier_6', name: 'Final Release' }], tiers: [palier('tier_1', 'Community Release', 1500), palier('tier_2', 'Early Bird', 2000)] }];
 
-for (const largeur of [375, 1280]) test(`${largeur} px : modifier les releases d’un billet du catalogue`, async () => {
+const ROUTES = posts => ({
+  '**/.netlify/functions/admin-ticket-config': r => {
+    if (r.request().method() === 'GET') return r.fulfill(json(200, { tickets: TICKETS }));
+    posts.push(JSON.parse(r.request().postData())); return r.fulfill(json(200, { ok: true }));
+  },
+  '**/.netlify/functions/admin-settings': r => r.fulfill(json(200, { settings: [] })),
+  '**/.netlify/functions/admin-event-content': r => r.fulfill(json(200, { events: [] })),
+});
+const ligne = (p, tier) => p.locator(`tr[data-palier="pt27_welcome_party:${tier}"]`);
+const pause = p => p.waitForTimeout(400);
+
+for (const largeur of [375, 1280]) test(`${largeur} px : releases modifiées directement dans le tableau (pas de bloc à part)`, async () => {
   const posts = [];
-  const p = await ouvrirAdmin(b, srv, { largeur, routes: {
-    '**/.netlify/functions/admin-ticket-config': r => {
-      if (r.request().method() === 'GET') return r.fulfill(json(200, { tickets: TICKETS }));
-      posts.push(JSON.parse(r.request().postData())); return r.fulfill(json(200, { ok: true }));
-    },
-    '**/.netlify/functions/admin-settings': r => r.fulfill(json(200, { settings: [] })),
-    '**/.netlify/functions/admin-event-content': r => r.fulfill(json(200, { events: [] })),
-  } });
+  const p = await ouvrirAdmin(b, srv, { largeur, routes: ROUTES(posts) });
   p.on('dialog', d => d.accept());
   await p.goto(srv.url + '/admin#/billets');
-  const bloc = p.locator('[data-releases="pt27_welcome_party"]');
-  await bloc.locator('summary').first().click();
-  const noms = bloc.locator('[data-rel-nom]');
-  assert.equal(await noms.count(), 2);
-  await noms.nth(0).fill('Community');
-  await bloc.locator('[data-rel-retirer]').nth(1).click();
-  assert.equal(await noms.count(), 1);
-  await bloc.locator('[data-rel-retablir="tier_6"]').click();
-  await bloc.locator('[data-rel-ajouter]').click();
-  const der = bloc.locator('[data-rel-ligne]').last();
-  await der.locator('[data-rel-nom]').fill('Last Call');
-  await der.locator('[data-rel-prix]').fill('60');
-  await der.locator('[data-rel-places]').fill('50');
-  const tailles = await bloc.evaluate(x => [...x.querySelectorAll('input')].map(i => parseFloat(getComputedStyle(i).fontSize)));
-  assert.ok(tailles.every(t => t >= 16), 'champs ≥ 16 px');
-  const petits = await bloc.evaluate(x => [...x.querySelectorAll('button')].filter(c => c.offsetParent && c.getBoundingClientRect().height < 44).length);
+  await ligne(p, 'tier_1').waitFor();
+  assert.equal(await p.locator('[data-releases]').count(), 0, 'plus de bloc « Modifier les releases »');
+
+  /* renommer dans la ligne, puis Enregistrer de la ligne : nom puis prix/places */
+  await ligne(p, 'tier_1').locator('[data-rel-nom]').fill('Community');
+  await ligne(p, 'tier_1').locator('[data-enregistrer]').click(); await pause(p);
+  assert.deepEqual(posts.slice(-2), [
+    { action: 'releases', ticketId: 'pt27_welcome_party', releases: [{ id: 'tier_1', nom: 'Community' }, { id: 'tier_2', nom: 'Early Bird' }] },
+    { ticketId: 'pt27_welcome_party', tierId: 'tier_1', priceCents: 1500, capacity: 100 }]);
+
+  /* Enregistrer sans changer le nom : seulement prix/places */
+  const n = posts.length;
+  await ligne(p, 'tier_2').locator('[data-prix]').fill('22');
+  await ligne(p, 'tier_2').locator('[data-enregistrer]').click(); await pause(p);
+  assert.deepEqual(posts.slice(n), [{ ticketId: 'pt27_welcome_party', tierId: 'tier_2', priceCents: 2200, capacity: 100 }]);
+
+  /* retirer depuis la ligne */
+  await ligne(p, 'tier_2').locator('[data-rel-retirer]').click(); await pause(p);
+  assert.deepEqual(posts.at(-1), { action: 'releases', ticketId: 'pt27_welcome_party', releases: [{ id: 'tier_1', nom: 'Community Release' }] });
+
+  /* rétablir une release retirée, sous le tableau */
+  await p.locator('[data-rel-retablir="tier_6"]').click(); await pause(p);
+  assert.deepEqual(posts.at(-1).releases.at(-1), { id: 'tier_6', nom: 'Final Release' });
+
+  /* ajouter : nouvelle ligne dans le tableau */
+  await p.locator('[data-rel-ajouter="pt27_welcome_party"]').click();
+  const neuve = p.locator('tr[data-rel-nouvelle]');
+  await neuve.locator('[data-rel-nom]').fill('Last Call');
+  await neuve.locator('[data-prix]').fill('60');
+  await neuve.locator('[data-capacite]').fill('50');
+  const table = p.locator('.ad-billet').first();
+  const tailles = await table.evaluate(x => [...x.querySelectorAll('input')].map(i => parseFloat(getComputedStyle(i).fontSize)));
+  assert.ok(tailles.every(t => t >= 16), 'champs ≥ 16 px ' + JSON.stringify(await table.evaluate(x => [...x.querySelectorAll('input')].map(i => [i.id, i.type, getComputedStyle(i).fontSize]))));
+  const petits = await table.evaluate(x => [...x.querySelectorAll('button')].filter(c => c.offsetParent && c.getBoundingClientRect().height < 44).length);
   assert.equal(petits, 0, 'boutons ≥ 44 px');
-  const ov = await p.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
-  assert.equal(ov, 0, 'pas de débordement');
-  if (largeur === 375) await bloc.screenshot({ path: '/tmp/claude-0/s/696797096593/scratchpad/releases-375.png' });
-  await bloc.locator('[data-rel-enregistrer]').click();
-  await p.waitForFunction(() => true); await p.waitForTimeout(400);
+  assert.equal(await p.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), 0, 'pas de débordement');
+  await table.screenshot({ path: `/tmp/claude-0/s/696797096593/scratchpad/releases-${largeur}.png` });
+  await neuve.locator('[data-enregistrer]').click(); await pause(p);
   assert.deepEqual(posts.at(-1), { action: 'releases', ticketId: 'pt27_welcome_party', releases: [
-    { id: 'tier_1', nom: 'Community' }, { id: 'tier_6', nom: 'Final Release' }, { nom: 'Last Call', prix: 6000, capacite: 50 }] });
+    { id: 'tier_1', nom: 'Community Release' }, { id: 'tier_2', nom: 'Early Bird' }, { nom: 'Last Call', prix: 6000, capacite: 50 }] });
   await p.context().close();
 });
 
-test('nom vide : erreur sous le champ, rien envoyé', async () => {
+test('nom vide : erreur dans la ligne, rien envoyé', async () => {
   const posts = [];
-  const p = await ouvrirAdmin(b, srv, { routes: {
-    '**/.netlify/functions/admin-ticket-config': r => { if (r.request().method() === 'GET') return r.fulfill(json(200, { tickets: TICKETS })); posts.push(1); return r.fulfill(json(200, { ok: true })); },
-    '**/.netlify/functions/admin-settings': r => r.fulfill(json(200, { settings: [] })),
-    '**/.netlify/functions/admin-event-content': r => r.fulfill(json(200, { events: [] })),
-  } });
+  const p = await ouvrirAdmin(b, srv, { routes: ROUTES(posts) });
   await p.goto(srv.url + '/admin#/billets');
-  const bloc = p.locator('[data-releases="pt27_welcome_party"]');
-  await bloc.locator('summary').first().click();
-  await bloc.locator('[data-rel-nom]').first().fill('');
-  await bloc.locator('[data-rel-enregistrer]').click();
+  await ligne(p, 'tier_1').locator('[data-rel-nom]').fill('');
+  await ligne(p, 'tier_1').locator('[data-enregistrer]').click();
   await p.waitForTimeout(200);
   assert.equal(posts.length, 0);
-  assert.match(await bloc.locator('[data-rel-err]').textContent(), /nom|name/i);
+  assert.match(await ligne(p, 'tier_1').locator('.ad-err').textContent(), /nom|name/i);
   await p.context().close();
 });

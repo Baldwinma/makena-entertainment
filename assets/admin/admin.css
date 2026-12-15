@@ -247,18 +247,21 @@ kbd{font:500 var(--t-meta) ui-monospace,monospace;border:1px solid var(--ligne2)
 .ad-table--paliers .ad-err{white-space:normal;max-width:220px;margin:4px 0 0}
 @media (max-width:767.98px){
   .ad-table--paliers thead{display:none}
-  .ad-table--paliers tr{display:grid;grid-template-columns:1fr 1fr;gap:8px 12px;padding:12px;border-bottom:1px solid var(--ligne)}
+  .ad-table--paliers tr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px 12px;padding:12px;border-bottom:1px solid var(--ligne)}
   .ad-table--paliers tr:last-child{border-bottom:0}
   .ad-table--paliers th,.ad-table--paliers td,.ad-table--paliers td:nth-child(2),.ad-table--paliers td:nth-child(3){display:block;padding:0;height:auto;border:0;white-space:normal}
   .ad-table--paliers th{grid-column:1/-1}
   .ad-table--paliers td:last-child{grid-column:1/-1}
-  .ad-table--paliers .ad-cache{position:static;width:auto;height:auto;clip:auto;display:block;font-size:var(--t-meta);color:var(--mut);margin-bottom:4px}
+  .ad-table--paliers .ad-cache{position:static;width:auto;height:auto;clip:auto;display:block;font-size:var(--t-meta);color:var(--mut);margin-bottom:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .ad-table--paliers input{width:100%}
   .ad-table--paliers [data-enregistrer]{width:100%}
+  .ad-table--paliers .ad-rel-actions{flex-wrap:nowrap}
+  .ad-table--paliers .ad-rel-actions .ad-bt{flex:1 1 0;width:auto;min-width:0}
+  .ad-table--paliers .ad-rel-champ{max-width:none}
 }
 .ad-main--billets>h1{text-align:left}
 .ad-main--billets .ad-section>.ad-aide{margin-bottom:16px}
-.ad-table--paliers input{padding:0 12px;border:1px solid var(--ligne2);border-radius:10px;background:var(--champ,#fff);color:inherit;font:inherit}
+.ad-table--paliers input{padding:0 12px;border:1px solid var(--ligne2);border-radius:10px;background:var(--champ,#fff);color:inherit;font:inherit;font-size:16px}
 .ad-table--paliers input:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
 
 /* Écrans de données (partenaire, gestion) : chiffres clés et tableaux */
@@ -917,17 +920,10 @@ button.ad-classement-bt,button.ad-recentes-bt{cursor:pointer}
 .ad-cp-vide{padding:24px;text-align:center;color:var(--mut)}
 
 /* Releases d'un billet du catalogue */
-.ad-rel{margin-top:14px;border:1px solid var(--ad-ligne,rgba(255,255,255,.12));border-radius:12px;padding:0 14px}
-.ad-rel>summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:600}
-.ad-rel-liste{list-style:none;margin:8px 0;padding:0;display:grid;gap:10px}
-.ad-rel-ligne{display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px;padding:10px 0;border-top:1px solid var(--ad-ligne,rgba(255,255,255,.12))}
-.ad-rel-ligne .ad-champ{margin:0}
-.ad-rel-nom{flex:1 1 200px}
-.ad-rel-court{flex:0 1 120px}
-.ad-rel-ligne input{font-size:16px}
-.ad-rel-ligne .ad-bt,.ad-rel .ad-bt{min-height:44px}
-.ad-rel-ret{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:6px 0}
-.ad-rel .ad-actions{display:flex;flex-wrap:wrap;gap:10px;margin:8px 0 14px}
-.ad-rel,.ad-rel-ligne .ad-champ{min-width:0}
-.ad-rel-ligne input{width:100%;min-width:0}
-.ad-rel .ad-bt{white-space:normal;max-width:100%}
+/* Releases modifiées dans le tableau des prix (billets du catalogue) */
+.ad-table--paliers .ad-rel-champ{font:inherit;font-size:16px;font-weight:600;width:100%;min-width:0;max-width:260px;min-height:44px;padding:0 12px;border:1px solid var(--ligne2);border-radius:10px;background:var(--champ,#fff);color:inherit}
+.ad-table--paliers .ad-rel-champ:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.ad-rel-actions{display:flex;flex-wrap:wrap;gap:8px}
+.ad-rel-actions .ad-bt{min-height:44px}
+.ad-rel-pied{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 12px;border-top:1px solid var(--ligne)}
+.ad-rel-pied .ad-bt{min-height:44px;white-space:normal}

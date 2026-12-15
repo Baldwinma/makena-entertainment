@@ -55,7 +55,8 @@ test('tableau de bord : chiffres, arbre, commandes, tableaux, filtres et dates c
     await p.selectOption('#vt-devise', 'eur');
     assert.deepEqual(await ids(p, '[data-vt-noeud]', 'data-vt-noeud'), ['portimao', 'dc', 'voyages'], 'destinations puis Group trips');
     assert.deepEqual(await ids(p, '[data-vt-commande]', 'data-vt-commande'), ['c1', 'v1', 'c2', 'c3']);
-    assert.deepEqual(await ids(p, '[data-vt-ligne]', 'data-vt-ligne'), ['pt_welcome', 'pt_vip', 'dc_boat']);
+    assert.deepEqual(await ids(p, '[data-vt-ligne]', 'data-vt-ligne'), ['pt_vip', 'pt_welcome', 'dc_boat'], 'année > groupe > Pass puis Events');
+    assert.match(await p.textContent('[data-vt-t-soirees] [data-vt-total]'), /Total/);
     assert.match(await p.textContent('[data-vt-ligne="pt_welcome"]'), /50/, 'capacité totale');
     assert.match(await p.textContent('[data-vt-ligne="dc_boat"]'), /Illimitée/);
     assert.match(await p.textContent('[data-vt-code="ANA10"]'), /Ana Lima/);

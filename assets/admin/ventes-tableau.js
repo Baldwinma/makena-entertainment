@@ -35,7 +35,9 @@ etendre({
   vt_h_jour: ['Encaissé par jour', 'Collected per day'], vt_h_semaine: ['Encaissé par semaine', 'Collected per week'], vt_h_mois: ['Encaissé par mois', 'Collected per month'], vt_reste: ['{m} à encaisser', '{m} to collect'],
   vt_commandes: ['Commandes payées', 'Paid orders'], vt_commandes_vide: ['Aucune commande pour ces filtres.', 'No orders for these filters.'],
   vt_csv: ['Exporter en CSV', 'Export CSV'],
-  vt_t_soirees: ['Soirées par destination', 'Events by destination'],
+  vt_t_soirees: ['Ventes par année et groupe d’events', 'Sales by year and event group'],
+  vt_total: ['Total', 'Total'], vt_sans_annee: ['Sans année', 'No year'],
+  vt_type_pass: ['Pass', 'Passes'], vt_type_soirees: ['Events', 'Events'],
   vt_c_soiree: ['Soirée', 'Event'], vt_c_date: ['Date', 'Date'], vt_c_prix: ['Prix', 'Price'], vt_c_capacite: ['Capacité', 'Capacity'],
   vt_c_commandes: ['Commandes', 'Orders'], vt_c_billets: ['Billets', 'Tickets'], vt_c_reelle: ['Qté réelle', 'Real qty'], vt_c_encaisse: ['Encaissé', 'Collected'],
   vt_illimitee: ['Illimitée', 'Unlimited'], vt_pass: ['Pass', 'Pass'],
@@ -241,11 +243,11 @@ export function tableauVentes(donnees, { ouvrir, voirVoyages } = {}) {
 
   const th = (texte, num) => el('th', { scope: 'col', class: num ? 'ad-num' : null, texte });
   const td = (texte, num) => el('td', { class: num ? 'ad-num' : null, texte });
-  const table = (titre, attr, tete, corps) => el('section', { class: 'ad-carte ad-vt-bloc', [attr]: true }, el('h3', { id: attr + '-t', texte: titre }),
+  const table = (titre, attr, tete, corps, lignesTete) => el('section', { class: 'ad-carte ad-vt-bloc', [attr]: true }, el('h3', { id: attr + '-t', texte: titre }),
     el('div', { class: 'ad-vt-table', tabindex: '0', role: 'region', 'aria-labelledby': attr + '-t' },
-      el('table', { class: 'ad-table ad-vt-t' }, el('thead', {}, el('tr', {}, ...tete)), ...corps)));
+      el('table', { class: 'ad-table ad-vt-t' }, el('thead', {}, ...(lignesTete || [el('tr', {}, ...tete)])), ...corps)));
   /* colonnes : [cle, libellé d'origine, numérique, cellule(ligne)] ; la 1re cellule visible est l'en-tête de ligne */
-  const visibles = (prefixe, cols) => cols.filter(c => vu(prefixe + c[0])).map(([k, l, num, cellule]) => ({ titre: nom(prefixe + k, t(l)), num, cellule }));
+  const visibles = (prefixe, cols) => cols.filter(c => vu(prefixe + c[0])).map(([k, l, num, cellule]) => ({ cle: k, titre: nom(prefixe + k, t(l)), num, cellule }));
   const ligneDe = (cols, x, attrs) => el('tr', attrs, ...cols.map((c, i) => {
     const v = c.cellule(x);
     if (i) return td(v, c.num);
@@ -256,7 +258,7 @@ export function tableauVentes(donnees, { ouvrir, voirVoyages } = {}) {
     if (!r.soirees.length || !vu('bloc.soirees')) return null;
     const prix = s => s.prixMin == null ? '—' : s.prixMin === s.prixMax ? argent(s.prixMin, s.devise) : `${argent(s.prixMin, s.devise)} – ${argent(s.prixMax, s.devise)}`;
     const cols = visibles('col.soirees.', [
-      ['soiree', 'vt_c_soiree', 0, s => [el('span', { texte: s.nom }), s.type === 'pass' ? el('span', { class: 'ad-statut', texte: t('vt_pass') }) : null].filter(Boolean)],
+      ['soiree', 'vt_c_soiree', 0, s => s.nom],
       ['date', 'vt_c_date', 0, s => (s.date ? jourCourt(s.date) : '—')],
       ['prix', 'vt_c_prix', 1, prix],
       ['capacite', 'vt_c_capacite', 1, s => (s.capacite == null ? t('vt_illimitee') : nombre(s.capacite))],
@@ -266,12 +268,25 @@ export function tableauVentes(donnees, { ouvrir, voirVoyages } = {}) {
       ['encaisse', 'vt_c_encaisse', 1, s => sommes(s.encaisse)],
     ]);
     if (!cols.length) return null;
-    const groupes = new Map();
-    for (const s of r.soirees) { if (!groupes.has(s.destination)) groupes.set(s.destination, []); groupes.get(s.destination).push(s); }
-    return table(nom('bloc.soirees', t('vt_t_soirees')), 'data-vt-t-soirees', cols.map(c => th(c.titre, c.num)),
-      [...groupes].map(([dest, l]) => el('tbody', {},
-        el('tr', { class: 'ad-vt-groupe' }, el('th', { scope: 'colgroup', colspan: String(cols.length), texte: dest })),
-        ...l.map(s => ligneDe(cols, s, { 'data-vt-ligne': s.id })))));
+    /* ligne de total : libellé puis sommes des colonnes cumulables (commandes, billets, réelle, encaissé) */
+    const SOMMES = { commandes: x => nombre(x.commandes), billets: x => nombre(x.billets), reelle: x => nombre(x.reelle), encaisse: x => sommes(x.encaisse) };
+    const ligneTotal = (classe, libelle, x, attrs = {}) => el('tr', { class: classe, ...attrs }, ...cols.map((c, i) => i
+      ? td(SOMMES[c.cle] ? SOMMES[c.cle](x) : '', c.num)
+      : el('th', { scope: 'rowgroup', texte: libelle })));
+    const tete = [el('tr', {}, ...cols.map(c => th(c.titre, c.num))), ligneTotal('ad-vt-total', t('vt_total'), r.soireesTotal, { 'data-vt-total': '' })];
+    const bloc = table(nom('bloc.soirees', t('vt_t_soirees')), 'data-vt-t-soirees', null,
+      r.soireesGroupes.map(a => el('tbody', { 'data-vt-annee': a.annee || 'aucune' },
+        ligneTotal('ad-vt-annee', a.annee || t('vt_sans_annee'), a.total),
+        ...a.groupes.flatMap(g => [
+          ligneTotal('ad-vt-groupe', g.nom, g.total, { 'data-vt-groupe': g.id }),
+          ...g.types.flatMap(ty => [
+            ligneTotal('ad-vt-type', ty.type === 'pass' ? t('vt_type_pass') : t('vt_type_soirees'), ty.total),
+            ...ty.lignes.map(s => ligneDe(cols, s, { 'data-vt-ligne': s.id })),
+          ]),
+        ]))), tete);
+    /* petit écran : les colonnes chiffrées défilent, le total encaissé reste à côté du titre */
+    bloc.querySelector('h3').append(el('span', { class: 'ad-vt-total-court', 'data-vt-total-court': '', texte: `${t('vt_total')} : ${sommes(r.soireesTotal.encaisse)}` }));
+    return bloc;
   }
 
   function tableCodes(r) {

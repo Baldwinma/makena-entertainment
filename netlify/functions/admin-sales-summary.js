@@ -6,7 +6,7 @@ const { requireRole } = require('./lib/admin-auth');
 const { getSupabase } = require('./lib/supabase');
 const { toutesLignes } = require('./lib/lignes');
 const { listTicketDefinitions } = require('./lib/ticket-catalog');
-const { normaliser } = require('./lib/ventes-tableau');
+const { normaliser, fusionnerPages } = require('./lib/ventes-tableau');
 const promo = require('./lib/codes-promo');
 const { TRIP_CONFIGS, chargerSejours } = require('./lib/trips');
 const { fetchRates } = require('./lib/currency');
@@ -53,18 +53,22 @@ function resumer(lignes, { maintenant = Date.now(), ids = {} } = {}) {
     };
 }
 
-/** Pages destination publiées (site:index puis site:page:en:id). */
+/** Pages destination publiées : contenu de la base (site:page:en:id), sinon celui du dépôt (page jamais modifiée). */
 async function pagesPubliees(supabase) {
     const { data: idx, error } = await supabase.from('app_settings').select('value').eq('key', 'site:index').maybeSingle();
     if (error) throw error;
-    const index = JSON.parse(idx?.value || '[]');
-    const ids = (Array.isArray(index) ? index : []).filter(p => p && (p.modele === 'festival' || p.modele === 'evenement') && p.statut === 'publie' && /^[a-z0-9_-]{1,80}$/.test(p.id)).map(p => p.id);
-    if (!ids.length) return [];
-    const { data, error: e2 } = await supabase.from('app_settings').select('key, value').in('key', ids.map(id => `site:page:en:${id}`));
-    if (e2) throw e2;
-    const parCle = new Map((data || []).map(l => [l.key, l.value]));
-    const modeles = new Map(index.map(p => [p && p.id, p && p.modele]));
-    return ids.map(id => { try { return { _id: id, _modele: modeles.get(id), ...JSON.parse(parCle.get(`site:page:en:${id}`)) }; } catch { return null; } }).filter(Boolean);
+    /* pages du dépôt (jamais modifiées dans l'admin) : si le module manque, seules les pages de la base comptent */
+    const { INDEX = [], DEFAUTS = {} } = await import('./lib/site/defauts.gen.mjs').catch(err => { console.error('pages du dépôt non chargées :', err.message); return {}; });
+    let index = null;
+    try { index = JSON.parse(idx?.value || 'null'); } catch { index = null; }
+    const ids = fusionnerPages({ index, INDEX, DEFAUTS: new Proxy({}, { get: () => ({}) }) }).map(p => p._id);
+    const contenus = new Map();
+    if (ids.length) {
+        const { data, error: e2 } = await supabase.from('app_settings').select('key, value').in('key', ids.map(id => `site:page:en:${id}`));
+        if (e2) throw e2;
+        for (const l of data || []) { try { contenus.set(l.key.slice('site:page:en:'.length), JSON.parse(l.value)); } catch { /* contenu illisible : celui du dépôt */ } }
+    }
+    return fusionnerPages({ index, contenus, INDEX, DEFAUTS });
 }
 
 /** Données du tableau de bord (filtres, destinations, codes, voyages) ; null si une lecture échoue (la vue simple reste). */

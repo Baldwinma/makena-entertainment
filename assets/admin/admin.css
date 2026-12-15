@@ -692,7 +692,15 @@ button.ad-classement-bt,button.ad-recentes-bt{cursor:pointer}
 .ad-vt-t .ad-num{text-align:right;font-variant-numeric:tabular-nums}
 .ad-vt-t tbody th{min-width:180px}
 .ad-vt-t tbody th .ad-statut{margin-left:8px}
-.ad-vt-groupe th{background:var(--papier2);font-weight:600;height:40px;text-transform:none;letter-spacing:0;color:var(--encre)}
+.ad-vt-t tr.ad-vt-total>*{background:var(--accent-f);font-weight:600;color:var(--encre);font-size:1rem;text-transform:none;letter-spacing:0;border-top:1px solid var(--ligne)}
+.ad-vt-total-court{display:none}
+@media (max-width:599.98px){.ad-vt-total-court{display:block;margin-top:2px;color:var(--accent);font-weight:600;font-size:1rem}.ad-vt-t tr.ad-vt-total{display:none}}
+.ad-vt-t tr.ad-vt-annee>*{background:var(--papier2);font-weight:600;font-size:1rem;color:var(--encre);height:44px}
+.ad-vt-t tr.ad-vt-groupe>*{font-weight:600;color:var(--encre);height:40px;text-transform:none;letter-spacing:0}
+.ad-vt-t tr.ad-vt-groupe>th{padding-left:16px}
+.ad-vt-t tr.ad-vt-type>*{font-weight:500;color:var(--mut);font-size:.875rem}
+.ad-vt-t tr.ad-vt-type>th{padding-left:28px}
+.ad-vt-t tbody tr[data-vt-ligne]>th{padding-left:40px;font-weight:400}
 .ad-vt-t tbody tr:last-child>*{border-bottom:1px solid var(--ligne)}
 .ad-ve-voyages{margin-top:24px}
 @media (max-width:899.98px){.ad-vt-grille{grid-template-columns:minmax(0,1fr)}.ad-vt-defile{max-height:360px}}

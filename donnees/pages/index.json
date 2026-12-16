@@ -531,6 +531,13 @@
   "statut": "publie"
  },
  {
+  "id": "groupe",
+  "modele": "groupe",
+  "chemin": "/groupe",
+  "titre": "Your group",
+  "statut": "publie"
+ },
+ {
   "id": "404",
   "modele": "simple",
   "chemin": "/404",

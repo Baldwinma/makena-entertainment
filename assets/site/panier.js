@@ -94,6 +94,13 @@ document.addEventListener('keydown', (e) => {
     try { TX = JSON.parse(document.getElementById('mk-textes').textContent) || {}; } catch (e) { /* textes par défaut */ }
     function T(k, d, v) { return String(TX['panier.' + k] || d).replace(/\{([a-z]+)\}/g, function (m, x) { return v && Object.prototype.hasOwnProperty.call(v, x) ? v[x] : m; }); }
 
+    /* Paiement groupé : cette ligne (2 billets ou plus) payée par chacun avec son propre lien. */
+    function lienGroupe(item) {
+        var pe = Array.isArray(item.events) && item.events.length ? item.events : null;
+        if (!pe) { try { pe = JSON.parse(sessionStorage.getItem('makena_pkg_events_' + item.ticketId) || 'null'); } catch (e) { pe = null; } }
+        return '/groupe?nouveau=' + encodeURIComponent(item.ticketId) + '&n=' + Math.min(Number(item.quantity) || 2, 10) + (Array.isArray(pe) && pe.length ? '&pe=' + encodeURIComponent(pe.join(',')) : '');
+    }
+
     function fmt(cents, currency) {
         return new Intl.NumberFormat('en-US', {
             style: 'currency',
@@ -424,6 +431,7 @@ document.addEventListener('keydown', (e) => {
                     '<span class="cart-item__name" title="' + escapeHtml(t.name) + '">' + escapeHtml(t.name) + '</span>' +
                     (item.detail ? '<span class="cart-item__detail">' + escapeHtml(item.detail) + '</span>' : '') +
                     '<span class="cart-item__price">' + escapeHtml(T('chacun', '{price} each', { price: fmt(t.price, t.currency) })) + '</span>' +
+                    (item.quantity >= 2 ? '<a class="cart-item__split" href="' + escapeHtml(lienGroupe(item)) + '">' + escapeHtml(T('partager', 'Split with friends: one link each')) + '</a>' : '') +
                 '</div>' +
                 '<button class="cart-item__remove" data-id="' + id + '" aria-label="' + escapeHtml(T('retirer', 'Remove {name}', { name: t.name })) + '">×</button>' +
                 '<div class="cart-item__controls">' +

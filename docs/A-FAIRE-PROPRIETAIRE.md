@@ -27,6 +27,10 @@ Aucun code à changer.
 
 - Get notified avec l'e-mail seul (Paris) et liste d'attente quand une soirée est complète : les e-mails sont dans Ventes → Listes (copier, exporter en CSV). Ils ne sont pas encore envoyés automatiquement à l'ouverture des ventes : il faut les copier dans un e-mail groupé.
 - Relance des paniers abandonnés : e-mail 31 min après un paiement commencé et pas fini, une seule fois, avec un lien qui rouvre le panier.
+- Paiement groupé : dans le panier, une ligne de 2 billets ou plus propose « Split with friends ». L'organisateur donne le prénom et l'e-mail de chaque ami (10 personnes au plus) ; une place est bloquée par personne pendant 48 h au prix du moment et chacun reçoit son lien pour payer sa part. Rappel 24 h avant la fin. Au délai, les parts payées gardent leur billet, les autres places sont remises en vente, rien n'est remboursé. L'organisateur peut payer à la place d'un ami. Suivi dans Ventes → Listes, bloc Groupes.
+  - [ ] Les 4 e-mails (organisateur, invité, rappel, fin) se modifient dans Réglages → E-mails.
+  - La fonction planifiée `groupes-echeances` tourne toutes les heures : rien à faire, elle part avec la mise en ligne.
+  - Le webhook Stripe doit envoyer `checkout.session.completed` (déjà le cas pour les billets) : c'est lui qui marque une part payée.
 
 ## Décisions à prendre
 
@@ -36,7 +40,7 @@ Aucun code à changer.
 - [ ] Nom du pass VIP : garder « VIP Infinite Pass » ou un autre nom.
 - [x] Frais de service : affichés à part (décidé le 16/12). Les pass montrent aussi le prix par soirée, sans frais.
 - [ ] Pixel Meta (publicité Instagram/Facebook) : le veut-on ? Il faudrait aussi l'ajouter dans la page Privacy.
-- [ ] Paiement groupé des soirées (chaque ami paie sa part par un lien, ou autre) : à choisir avant de le coder.
+- [x] Paiement groupé : un lien par ami, l'argent encaissé reste encaissé (décidé le 16/12, codé).
 - [ ] Pages de soirée : rouvrir les anciennes pages (MK_SOIREES_OUVERTES=1) ou faire des pages d'atterrissage par campagne.
 - [ ] Demander à Baldwin les journaux Netlify et Stripe des derniers achats, pour vérifier qu'aucun paiement n'a échoué en silence.
 

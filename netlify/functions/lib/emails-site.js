@@ -78,6 +78,30 @@ const DEFAUTS_EMAILS = {
         bouton: 'Finish my order →',
         pied: 'You get this email because you agreed to hear from Makena at checkout. Contact {contact} to stop.'
     },
+    groupe_orga: {
+        sujet: 'Your group for {event} is set',
+        titre: '{count} spots saved, {name}',
+        intro: 'Each friend got their own link to pay their share ({amount}). Pay yours now and follow who has paid on your group page. Spots not paid by **{deadline}** go back on sale.',
+        bouton: 'Open my group →'
+    },
+    groupe_invite: {
+        sujet: '{organizer} saved you a spot at {event}',
+        titre: 'Your spot is saved, {name}',
+        intro: '{organizer} is booking {event} for the group. Pay your share of **{amount}** before **{deadline}** to get your ticket. After that, your spot goes back on sale.',
+        bouton: 'Pay my share →'
+    },
+    groupe_rappel: {
+        sujet: '{name}, your spot at {event} is still waiting',
+        titre: 'Pay your share before {deadline}',
+        intro: '{organizer} saved you a spot at {event}. If your share ({amount}) isn’t paid by **{deadline}**, your spot goes back on sale.',
+        bouton: 'Pay my share →'
+    },
+    groupe_fin: {
+        sujet: 'Your group for {event}: final list',
+        titre: '{paid} of {count} spots paid',
+        intro: 'The payment window is closed. Paid tickets are confirmed and sent to each person. Unpaid spots went back on sale.',
+        bouton: 'See my group →'
+    },
     ambassadeur: {
         sujet: 'Welcome to the Makena Ambassadors, {name} 🎉',
         titre: 'You\'re in, {name}!',

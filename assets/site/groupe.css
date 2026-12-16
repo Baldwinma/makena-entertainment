@@ -1,0 +1,29 @@
+/* Paiement groupé : formulaire de création puis suivi « qui a payé ». Panneau standard, cibles de 44 px, champs à 16 px. */
+.grp .grp-c{padding:calc(96px + env(safe-area-inset-top,0px)) 0 120px;min-height:70svh}
+.grp .grp-w{display:grid;gap:0;align-content:start;max-width:640px}
+.grp .grp-h{font:700 clamp(24px,3vw + 12px,44px)/1.1 var(--dsp);letter-spacing:-.02em;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.grp .grp-p{margin:14px 0 0;font-size:16px;line-height:1.5;max-width:52ch}
+.grp .grp-p:empty,.grp .grp-msg:empty,.grp .grp-err:empty{display:none}
+.grp .grp-msg{margin:18px 0 0;padding:14px 16px;border-radius:16px;background:var(--paper,#fff);border:1px solid rgba(0,0,0,.08);font-size:16px;line-height:1.55}
+.grp .grp-z{margin-top:24px;display:grid;gap:16px}
+.grp .grp-f{display:grid;gap:14px}
+.grp .grp-p1{margin:0;padding:16px;border-radius:18px;background:var(--paper,#fff);border:1px solid rgba(0,0,0,.1);display:grid;gap:12px;min-width:0}
+.grp .grp-p1 legend{padding:0 6px;font-weight:600;font-size:16px}
+.grp .grp-ch{display:grid;gap:6px}
+.grp .grp-ch label{font-size:14px;font-weight:600}
+.grp .grp-ch input{min-height:44px;font-size:16px;padding:10px 12px;border-radius:12px;border:1px solid rgba(0,0,0,.22);background:#fff;color:#1a1410;width:100%;box-sizing:border-box}
+.grp .grp-ch input[aria-invalid="true"]{border-color:#b42318}
+.grp .grp-err{margin:0;font-size:14px;color:#b42318}
+.grp .grp-b{min-height:44px;justify-self:start}
+.grp .grp-part{margin:0;font-size:16px;font-weight:600}
+.grp .grp-ls{list-style:none;margin:0;padding:0;border-radius:18px;background:var(--paper,#fff);border:1px solid rgba(0,0,0,.1)}
+.grp .grp-l{padding:14px 16px;display:grid;gap:10px}
+.grp .grp-l+.grp-l{border-top:1px solid rgba(0,0,0,.08)}
+.grp .grp-li{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 12px;font-size:16px;line-height:1.4}
+.grp .grp-nom{font-weight:600;overflow-wrap:anywhere}
+.grp .grp-moi{font-weight:400;opacity:.7}
+.grp .grp-st{font-size:14px;opacity:.75}
+.grp [data-statut="paye"] .grp-st{opacity:1;color:#13693a}
+.grp .grp-ac{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center}
+.grp .grp-lien{min-height:44px;padding:0;border:0;background:none;color:inherit;font:600 14px/1.2 inherit;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+@media (min-width:1100px){.grp .grp-c{padding-top:132px}}

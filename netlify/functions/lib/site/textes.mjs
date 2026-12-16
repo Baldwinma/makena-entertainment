@@ -58,6 +58,16 @@ export const GROUPES = [
     ['email', 'Email', 1], ['envoyer', 'Notify me', 1], ['envoi', 'Sending…', 1], ['ok', 'You’re on the list.', 1],
     ['invalide', 'Enter a valid email address.', 1], ['erreur', 'We could not save your email. Please try again.', 1],
   ] },
+  { cle: 'groupe', fr: 'Paiement groupé (un lien par ami)', en: 'Group payment (one link per friend)', champs: [
+    ['nouveau_t', 'Split it with your friends', 1], ['nouveau_p', 'Each friend gets their own link and pays their share. We hold the spots for 48 hours at today’s price.', 1],
+    ['vous', 'You', 1], ['ami', 'Friend {n}', 1], ['prenom', 'First name', 1], ['email', 'Email', 1],
+    ['creer', 'Hold our spots', 1], ['envoi', 'Saving…', 1], ['prenom_requis', 'Enter a first name.', 1], ['email_invalide', 'Enter a valid email address.', 1],
+    ['titre', 'Your group', 1], ['delai', 'Unpaid spots go back on sale on {deadline}.', 1], ['part', 'Your share: {amount} + card fee', 1],
+    ['payer', 'Pay my share', 1], ['payer_pour', 'Pay for {name}', 1], ['copier', 'Copy {name}’s link', 1], ['copie', 'Link copied', 1], ['partager', 'Share {name}’s link', 1],
+    ['paye', 'Paid', 1], ['attente', 'Waiting', 1], ['libere', 'Back on sale', 1], ['moi', 'you', 1],
+    ['tout_paye', 'Everyone has paid. Tickets are on their way by email.', 1], ['fini', 'The payment window is closed.', 1],
+    ['ouvre', 'Opening payment…', 1], ['erreur', 'Something went wrong. Please try again.', 1], ['lien_mort', 'This group link doesn’t work. Ask your friend to send it again.', 1],
+  ] },
   { cle: 'voyage', fr: 'Page d’un voyage et liste des voyages', en: 'Trip page and trips list', champs: [
     ['fini_statut', 'Done'], ['interet_statut', 'Interest list open'], ['etiquette', 'Makena group trip'], ['avant', 'until we fly'],
     ['voir_suite', 'See {title}'], ['fini', 'This trip is over.'], ['complet', 'Sold out.'], ['prochain', 'Next: {title},'],
@@ -140,6 +150,7 @@ export const GROUPES = [
     ['chacun', '{price} each', 1], ['retirer', 'Remove {name}', 1], ['moins', 'Decrease', 1], ['plus', 'Increase', 1],
     ['absent', 'This ticket is no longer available', 1], ['absent_texte', 'Remove it to continue.', 1], ['retirer_absent', 'Remove unavailable ticket', 1],
     ['frais', 'Processing fee', 1], ['total', 'Total', 1], ['payer', 'Checkout', 1], ['payer_total', 'Checkout · {total}', 1], ['glisser', 'Slide right or tap to pay', 1], ['code_promo', 'Promo or referral code', 1], ['code_option', 'Optional', 1], ['code_pass', 'Passes are not discounted; a referral code still credits your ambassador.', 1], ['n_billet', '{n} ticket', 1], ['n_billets', '{n} tickets', 1],
+    ['partager', 'Split with friends: one link each', 1],
     ['fois_titre', 'How do you want to pay?', 1], ['fois_plein', 'Pay in full', 1], ['fois_n', 'Pay in {n}', 1], ['fois_auj', '{amount} today', 1], ['fois_aujourdhui', 'Today', 1],
   ] },
   { cle: 'commande', fr: 'Paiement réussi et page billet', en: 'Payment success and ticket page', champs: [
@@ -197,7 +208,7 @@ export function th(chemin, v) {
 const GROUPES_SCRIPTS = {
   '/assets/festival/passes.js': ['passes'], '/assets/accueil/accueil.js': ['accueil'], '/assets/site/paliers.js': ['evenement', 'partage'],
   '/assets/site/voyage.js': ['voyage', 'formulaires'], '/assets/site/commande.js': ['commande'], '/assets/site/sejour.js': ['reservation'],
-  '/assets/site/billets-soiree.js': ['evenement'], '/assets/festival/programme.js': ['festival', 'evenement', 'liste'], '/assets/festival/liste.js': ['liste'], '/assets/site/formulaire.js': ['formulaires'], '/assets/festival/notif.js': ['formulaires'],
+  '/assets/site/billets-soiree.js': ['evenement'], '/assets/festival/programme.js': ['festival', 'evenement', 'liste'], '/assets/festival/liste.js': ['liste'], '/assets/site/groupe.js': ['groupe'], '/assets/site/formulaire.js': ['formulaires'], '/assets/festival/notif.js': ['formulaires'],
 };
 /** Groupes de textes utiles à une page, d'après les scripts qu'elle cite. */
 export function groupesDeLaPage(html) {

@@ -20,6 +20,15 @@ function buildTicketCode(sessionId, index) {
 /** Ligne de frais de paiement ajoutée par le site : ce n'est jamais un billet. */
 const isProcessingFee = li => /^processing\s+fee$/i.test((li.description || '').trim());
 
+/** Paiement groupé : la place bloquée de cette part (« grp_<groupe>_<n> », dans les métadonnées) passe à « paid ». Rejouable. */
+async function marquerPartGroupe(supabase, session) {
+    const id = session && session.metadata && session.metadata.groupe_resa;
+    if (!id || !/^grp_[a-f0-9]{12}_\d{1,2}$/.test(id)) return;
+    const { error } = await supabase.from('event_ticket_reservations').update({ status: 'paid', updated_at: new Date().toISOString() })
+        .eq('stripe_session_id', id).neq('status', 'refunded');
+    if (error) throw error;
+}
+
 async function saveTicketsToSupabase(session, lineItems) {
     await chargerBilletsSite();
     const supabase = getSupabase();
@@ -225,6 +234,7 @@ async function saveTicketsToSupabase(session, lineItems) {
         .eq('stripe_session_id', session.id)
         .neq('status', 'refunded');
     if (placesErreur) throw placesErreur;
+    await marquerPartGroupe(supabase, session);
 
     const { data: tickets, error: readError } = await supabase
         .from('event_tickets')
@@ -418,5 +428,6 @@ module.exports = {
     saveTicketsToSupabase,
     markOrderEmailStatus,
     sendTicketsAutomatically,
-    recordAmbassadorSale
+    recordAmbassadorSale,
+    marquerPartGroupe
 };

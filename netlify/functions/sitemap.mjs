@@ -2,7 +2,7 @@
 import { lireIndex, BASE } from './lib/site/contenu.mjs';
 import { lecteurSupabase, surveiller } from './page.mjs';
 
-const EXCLUS = new Set(['commande', 'evenement']); /* evenement : pages des soirées archivées (renvoi au programme) */
+const EXCLUS = new Set(['commande', 'groupe', 'evenement']); /* evenement : pages des soirées archivées (renvoi au programme) */
 const EXCLUS_ID = new Set(['404']);
 const PRIORITE = { accueil: '1.0', festival: '0.9', evenement: '0.8', voyage: '0.8', voyages: '0.8', guide: '0.7', formulaire: '0.5', simple: '0.3' };
 const echapper = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');

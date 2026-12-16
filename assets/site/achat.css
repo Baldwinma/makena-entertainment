@@ -73,6 +73,7 @@ body.checkout-modal-open{overflow:hidden}
 @media (prefers-reduced-motion:no-preference){.checkout-modal--open .checkout-modal__dialog{animation:mk-monte .42s cubic-bezier(.2,.8,.2,1)}.checkout-modal--open .checkout-modal__backdrop{animation:mk-voile .3s ease-out}.checkout-modal--sort .checkout-modal__dialog{animation:mk-descend .34s cubic-bezier(.5,0,.9,.4) forwards}.checkout-modal--sort .checkout-modal__backdrop{animation:mk-voile-out .34s ease-in forwards}}
 @media (prefers-reduced-motion:reduce){.cart-panel,.cart-panel--open,.cart-overlay{transition:none}.cart-item__qty-btn:active,.cart-item__remove:active,.cart-panel__checkout-btn:active{transform:none}}
 .cart-item__detail{display:block;margin-top:2px;font-size:13px;line-height:1.35;color:var(--mut,#6B5B4E)}
+.cart-item__split{display:inline-flex;align-items:center;min-height:44px;font-size:14px;font-weight:600;color:var(--ink,#1E1611);text-decoration:underline;text-underline-offset:3px}
 /* ---------- A2 : le panier s'ouvre comme le menu (la page recule en carte), ses couleurs gardées ---------- */
 html.mk{--mk-cw:min(70vw,420px)}/* panneau du panier : 70 % de l'écran au plus */
 html.mk.mk-menu-fix.mk-cart-on{background:var(--sand2,#eadfcf)}

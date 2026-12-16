@@ -42,6 +42,10 @@ const routes = {
     { liste: 'attente:dc_boat', type: 'attente', id: 'dc_boat', nom: 'All White Boat', inscrits: [{ email: 'cy@x.io', t: '2026-12-03T10:00:00Z' }] },
   ] })),
 };
+routes['**/.netlify/functions/admin-groupes'] = r => r.fulfill(json(200, { groupes: [
+  { id: 'aaaaaaaaaaaa', ticketId: 'pt_welcome', nomSoiree: 'Welcome Party', tierName: 'Early', montant: 1500, devise: 'eur', cree: '2026-12-01T10:00:00Z', expire: '2026-12-03T10:00:00Z', clos: false, payees: 1,
+    parts: [{ nom: 'Lio', email: 'lio@x.io', statut: 'attente' }, { nom: 'Ana', email: 'ana@x.io', statut: 'paye' }, { nom: 'Bob', email: 'bob@x.io', statut: 'libere' }] },
+] }));
 const ids = (p, sel, attr) => p.$$eval(sel, (l, a) => l.filter(x => x.getClientRects().length).map(x => x.getAttribute(a)), attr);
 const ouvrir = async (b, largeur) => {
   const p = await ouvrirAdmin(b, srv, { largeur, routes });
@@ -230,6 +234,24 @@ test('onglet Listes : Get notified et listes d’attente, nombre d’inscrits, e
     assert.match(await p.$eval('[data-ls-liste="notif:paris"]', x => x.textContent), /ana@x\.io[\s\S]*bo@x\.io/);
     const [dl] = await Promise.all([p.waitForEvent('download'), p.click('[data-ls-liste="notif:paris"] [data-ls-csv]')]);
     assert.match(dl.suggestedFilename(), /\.csv$/);
+    await controles(p, largeur);
+    await p.context().close();
+  }
+});
+
+test('onglet Listes → Groupes : chaque paiement groupé, parts payées, personnes avec e-mail et statut ; 375 et 1280', async () => {
+  for (const largeur of [1280, 375]) {
+    const p = await ouvrir(b, largeur);
+    await p.click('[data-vt-onglet="listes"]');
+    await p.waitForSelector('[data-gr-groupe="aaaaaaaaaaaa"]');
+    const tete = await p.$eval('[data-gr-groupe="aaaaaaaaaaaa"] summary', x => x.textContent);
+    assert.match(tete, /Welcome Party/); assert.match(tete, /1\s*\/\s*3/);
+    await p.click('[data-gr-groupe="aaaaaaaaaaaa"] summary');
+    const lignes = await p.$$eval('[data-gr-groupe="aaaaaaaaaaaa"] li', l => l.map(x => x.textContent));
+    assert.equal(lignes.length, 3);
+    assert.match(lignes[0], /Lio[\s\S]*lio@x\.io[\s\S]*(En attente|Waiting)/);
+    assert.match(lignes[1], /Ana[\s\S]*(Payé|Paid)/);
+    assert.match(lignes[2], /Bob[\s\S]*(Remise en vente|Back on sale)/);
     await controles(p, largeur);
     await p.context().close();
   }

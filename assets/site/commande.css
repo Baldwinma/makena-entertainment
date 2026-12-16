@@ -86,7 +86,8 @@
 }
 /* Lien d'invitation : billet cadeau (maquette 3) avec le lien à copier */
 .cmd .cmd-iv{margin:18px 0 0;display:grid;grid-template-columns:minmax(0,1fr) 76px;max-width:560px;border-radius:18px;overflow:hidden;background:var(--inv,#1a1410);color:var(--inv-t,#f4ede2)}
-.cmd .cmd-iv-l{padding:16px;display:grid;gap:10px;min-width:0}
+.cmd .cmd-iv-l{padding:16px;display:grid;gap:10px;min-width:0;container-type:inline-size}
+.cmd .cmd-iv-rg{display:flex;align-items:center;gap:8px;min-width:0}.cmd .cmd-iv-rg .cmd-iv-ln{flex:1 1 0;min-width:0}
 .cmd .cmd-iv-k{margin:0;font-size:12px;letter-spacing:.1em;text-transform:uppercase;opacity:.75}
 .cmd .cmd-iv h2{margin:0;font:700 clamp(17px,1vw + 13px,20px)/1.2 var(--dsp,inherit);letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .cmd .cmd-iv-s{margin:0;font-size:14px;line-height:1.45;opacity:.85}
@@ -97,8 +98,9 @@
 .cmd .cmd-iv-ln{display:flex;align-items:center;gap:4px;min-height:48px;padding:0 2px 0 12px;border-radius:12px;border:1px solid color-mix(in srgb,currentColor 25%,transparent);background:color-mix(in srgb,currentColor 6%,transparent)}
 .cmd .cmd-iv-ln span{flex:1 1 0;width:0;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:14px/1 var(--mono,ui-monospace,monospace)}
 .cmd .cmd-iv-ln button{flex:none;width:44px;height:44px;border:0;border-radius:10px;background:none;color:inherit;display:grid;place-items:center;cursor:pointer}
+@container (max-width:340px){.cmd .cmd-iv-b{padding:0;width:48px}.cmd .cmd-iv-b span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}}
 .cmd .cmd-iv-etat{margin:-4px 0 0;font-size:13px;min-height:0}.cmd .cmd-iv-etat:empty{display:none}
-.cmd .cmd-iv-b{justify-self:start;display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:0 20px;border-radius:999px;border:0;background:var(--h-act,#FF8A1F);color:var(--h-act-t,#1A1410);font:600 15px/1 var(--txt,inherit);cursor:pointer;white-space:nowrap}
+.cmd .cmd-iv-b{flex:none;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;min-width:48px;padding:0 18px;border-radius:999px;border:0;background:var(--h-act,#FF8A1F);color:var(--h-act-t,#1A1410);font:600 15px/1 var(--txt,inherit);cursor:pointer;white-space:nowrap}
 .cmd .cmd-iv-r{position:relative;border-left:2px dashed color-mix(in srgb,var(--inv-t,#f4ede2) 30%,transparent);display:grid;place-items:center;background:var(--h-act,#FF8A1F);color:var(--h-act-t,#1A1410)}
 .cmd .cmd-iv-r b{writing-mode:vertical-rl;transform:rotate(180deg);font:700 14px/1 var(--dsp,inherit);letter-spacing:.08em;text-transform:uppercase;white-space:nowrap}
 .cmd .cmd-iv-r::before,.cmd .cmd-iv-r::after{content:"";position:absolute;left:-11px;width:20px;height:20px;border-radius:50%;background:var(--sand,#f4ede2)}

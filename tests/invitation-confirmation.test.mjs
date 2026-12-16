@@ -59,18 +59,21 @@ test('invitation coupée : aucun bloc', async () => {
   assert.equal(await p.locator('[data-cmd-invit]').count(), 0);
 });
 
-test('375 et 1280 px : pas de débordement, titres sur une ligne, cibles ≥ 44 px, texte ≥ 12 px', async () => {
+test('375 et 1280 px : pas de débordement, titres sur une ligne, lien et bouton Send sur une ligne, cibles ≥ 44 px, texte ≥ 12 px', async () => {
   for (const l of [375, 1280]) {
     const p = await ouvrir({ code: 'k3v9q2ma', seuil: 4, faites: 0 }, l);
     const r = await p.evaluate(() => {
       const bl = document.querySelector('[data-cmd-invit]');
       const h = bl.querySelector('h2'), lh = parseFloat(getComputedStyle(h).lineHeight) || 20;
       return { of: document.documentElement.scrollWidth > innerWidth, deux: h.getBoundingClientRect().height > lh * 1.5,
+        ligne: (() => { const a = bl.querySelector('.cmd-iv-ln').getBoundingClientRect(), b = bl.querySelector('[data-cmd-invit-partage]').getBoundingClientRect(); return Math.abs((a.top + a.bottom) / 2 - (b.top + b.bottom) / 2) < 2 && b.left >= a.right; })(),
+        nom: bl.querySelector('[data-cmd-invit-partage]').getAttribute('aria-label') || bl.querySelector('[data-cmd-invit-partage]').textContent.trim(),
         cibles: [...bl.querySelectorAll('button')].map(x => Math.round(Math.min(x.getBoundingClientRect().width, x.getBoundingClientRect().height))),
         petit: [...bl.querySelectorAll('*')].filter(e => e.childElementCount === 0 && e.textContent.trim() && parseFloat(getComputedStyle(e).fontSize) < 12).map(e => e.textContent) };
     });
     assert.equal(r.of, false, l + ' déborde'); assert.equal(r.deux, false, l + ' titre sur 2 lignes');
     assert.ok(r.cibles.every(c => c >= 44), l + ' ' + r.cibles); assert.deepEqual(r.petit, []);
+    assert.ok(r.ligne, l + ' : lien et bouton Send sur une seule ligne'); assert.match(r.nom, /Send my link/);
   }
 });
 

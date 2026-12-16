@@ -194,9 +194,9 @@
    <h2 id="cmd-iv-t">${x(T('commande.invit_titre', 'Bring {n}, party free', { n: seuil }))}</h2>
    <p class="cmd-iv-s">${x(T('commande.invit_texte', 'Friends book {n} nights with your link: your next night is on us.', { n: seuil }))}</p>
    <span class="cmd-iv-pts" role="img" aria-label="${x(T('commande.invit_progres', '{done} of {n} nights booked by friends', { done: faites, n: seuil }))}">${pts}</span>
-   <div class="cmd-iv-ln"><span data-cmd-invit-lien>${x(court)}</span><button type="button" data-cmd-invit-copier aria-label="${x(T('commande.invit_copier', 'Copy my link'))}">${COPIE}</button></div>
+   <div class="cmd-iv-rg"><div class="cmd-iv-ln"><span data-cmd-invit-lien>${x(court)}</span><button type="button" data-cmd-invit-copier aria-label="${x(T('commande.invit_copier', 'Copy my link'))}">${COPIE}</button></div>
+   <button class="cmd-iv-b" type="button" data-cmd-invit-partage aria-label="${x(T('commande.invit_envoyer', 'Send my link'))}">${PART}<span>${x(T('commande.invit_envoyer', 'Send my link'))}</span></button></div>
    <p class="cmd-iv-etat" data-cmd-invit-etat role="status" aria-live="polite"></p>
-   <button class="cmd-iv-b" type="button" data-cmd-invit-partage>${PART}<span>${x(T('commande.invit_envoyer', 'Send my link'))}</span></button>
   </div><div class="cmd-iv-r" aria-hidden="true"><b>${x(T('commande.invit_talon', '1 free night'))}</b></div></section>`;
   const etat = zone.querySelector('[data-cmd-invit-etat]');
   const copier = async () => { try { await navigator.clipboard.writeText(lien); etat.textContent = T('commande.copie', 'Link copied.'); } catch (e) { etat.textContent = lien; } };

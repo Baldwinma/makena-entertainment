@@ -13,9 +13,22 @@ const {
     isPackageTicket
 } = require('./ticket-catalog');
 
-function buildTicketCode(sessionId, index) {
+/* Ancien format (déductible de la session Stripe) : encore reconnu pour les commandes déjà enregistrées. */
+function legacyTicketCode(sessionId, index) {
     const suffix = sessionId.slice(-8).toUpperCase();
     return `MKN-${suffix}-${String(index + 1).padStart(2, '0')}`;
+}
+
+/* Code impossible à deviner sans le secret serveur, mais stable : le webhook et la page de succès
+   écrivent les mêmes billets (upsert sur ticket_code). Alphabet sans 0/O, 1/I/L ni U. */
+const ALPHABET_CODE = '23456789ABCDEFGHJKMNPQRSTVWXYZ';
+function buildTicketCode(sessionId, index) {
+    const secret = process.env.TICKET_CODE_SECRET || process.env.STRIPE_SECRET_KEY;
+    if (!secret) return legacyTicketCode(sessionId, index);
+    const octets = require('crypto').createHmac('sha256', secret).update(`${sessionId}:${index}`).digest();
+    let corps = '';
+    for (let i = 0; i < 10; i++) corps += ALPHABET_CODE[octets[i] % ALPHABET_CODE.length];
+    return `MKN-${corps}-${String(index + 1).padStart(2, '0')}`;
 }
 
 /** Ligne de frais de paiement ajoutée par le site : ce n'est jamais un billet. */
@@ -212,12 +225,16 @@ async function saveTicketsToSupabase(session, lineItems) {
         }));
     })());
 
-    /* Un billet remboursé ou annulé ne redevient jamais valable (Stripe renvoie le webhook, la page de succès repasse ici). */
+    /* Un billet remboursé ou annulé ne redevient jamais valable (Stripe renvoie le webhook, la page de succès repasse ici).
+       Commande déjà enregistrée avec l'ancien format de code : on garde ces billets (pas de doublon). */
+    const anciens = ticketPayloads.map((t, i) => legacyTicketCode(session.id, i));
     const { data: existants, error: existantsErreur } = await supabase
         .from('event_tickets')
         .select('ticket_code, status')
-        .in('ticket_code', ticketPayloads.map(t => t.ticket_code));
+        .in('ticket_code', ticketPayloads.map(t => t.ticket_code).concat(anciens));
     if (existantsErreur) throw existantsErreur;
+    const dejaAncien = new Set((existants || []).map(t => t.ticket_code));
+    ticketPayloads.forEach((t, i) => { if (dejaAncien.has(anciens[i])) t.ticket_code = anciens[i]; });
     const figes = new Set((existants || []).filter(t => t.status && t.status !== 'valid').map(t => t.ticket_code));
     const aEcrire = ticketPayloads.filter(t => !figes.has(t.ticket_code));
 
@@ -438,6 +455,7 @@ async function recordAmbassadorSale(stripe, session, storage) {
 
 module.exports = {
     buildTicketCode,
+    legacyTicketCode,
     isProcessingFee,
     saveTicketsToSupabase,
     markOrderEmailStatus,

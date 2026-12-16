@@ -10,7 +10,7 @@ etendre({
   sc_intro: ['Choisissez la soirée, puis scannez chaque billet à l’entrée.', 'Choose the event, then scan each ticket at the door.'],
   sc_soiree: ['Soirée', 'Event'], sc_choisir: ['Choisir la soirée', 'Choose the event'],
   sc_entres: ['{n} entrés sur {t}', '{n} in of {t}'],
-  sc_code: ['Code du billet', 'Ticket code'], sc_code_aide: ['Ex. MKN-AB12CD34-01, ou le lien du QR code.', 'E.g. MKN-AB12CD34-01, or the QR code link.'],
+  sc_code: ['Code du billet', 'Ticket code'], sc_code_aide: ['Ex. MKN-7KQ2XW9RTD-01, ou le lien du QR code.', 'E.g. MKN-7KQ2XW9RTD-01, or the QR code link.'],
   sc_entrer: ['Faire entrer', 'Check in'], sc_verifier: ['Vérifier sans faire entrer', 'Check without letting in'],
   sc_camera: ['Scanner avec la caméra', 'Scan with the camera'], sc_camera_stop: ['Arrêter la caméra', 'Stop the camera'],
   sc_camera_err: ['Caméra indisponible. Autorisez la caméra dans le navigateur, ou tapez le code.', 'Camera unavailable. Allow the camera in the browser, or type the code.'],

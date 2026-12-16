@@ -7,6 +7,7 @@ import catalogue from '../../ticket-catalog.js';
 import { faits } from './faits.mjs';
 import { resoudre } from './repertoire.mjs';
 import { tailles } from '../tailles.mjs';
+import { landing } from './landing.mjs';
 
 const L = (fr, en) => ({ fr, en });
 const T = (cle, fr, en, o = {}) => ({ cle, type: 'texte', libelle: L(fr, en), ...o });
@@ -52,6 +53,13 @@ export const schema = [
   { cle: 'suite', type: 'groupe', libelle: L('Prochaine édition (soirée passée)', 'Next edition (past party)'), champs: [
     T('titre', 'Titre', 'Title', { requis: true }), { cle: 'debut', type: 'date', libelle: L('Premier jour', 'First day'), requis: true },
     { cle: 'fin', type: 'date', libelle: L('Dernier jour', 'Last day') }, LIEN('lien', 'Lien', 'Link', { requis: true })] },
+  { cle: 'landing', type: 'booleen', libelle: L('Page ouverte (landing de campagne)', 'Page open (campaign landing)'),
+    aide: L('Allumé : /events/… s’ouvre en page d’atterrissage (billet, releases, ambiance, infos, semaine, amis). Éteint : renvoi vers la destination, sur cette soirée.', 'On: /events/… opens as a landing page (ticket, releases, vibe, info, week, friends). Off: redirects to the destination, on this party.') },
+  ...[['ld_qui', 'Landing : bloc « Who is Makena? » (chiffres de l’accueil)', 'Landing: “Who is Makena?” block (home numbers)'],
+    ['ld_vibe', 'Landing : bloc « The vibe » (photos de la destination)', 'Landing: “The vibe” block (destination photos)'],
+    ['ld_semaine', 'Landing : bloc « Make it a week » (autres soirées)', 'Landing: “Make it a week” block (other parties)'],
+    ['ld_amis', 'Landing : bloc « Coming with friends? »', 'Landing: “Coming with friends?” block']]
+    .map(([cle, fr, en]) => ({ cle, type: 'booleen', defaut: true, libelle: L(fr, en) })),
   TL('regles', 'Règles affichées en bas', 'Rules shown at the bottom', { defaut: 'By attending, you agree to respect the venue, staff and guests. Any inappropriate behaviour means immediate removal.' }),
 ];
 
@@ -167,6 +175,7 @@ const regles = d => (d.regles ? `<p class="mk-wrap ev-rg">${e(d.regles)}</p>` : 
 /* paliers en direct (lecture seule, montants en centimes) : prix du palier actif, prix suivant, complet (jamais de quantités) — uniquement ce que renvoie ticket-availability */
 const SCRIPT_PALIERS = '<script src="/assets/site/paliers.js" defer></script>';
 const SCRIPT_BILLETS = '<script src="/assets/site/billets-soiree.js" defer></script>';
+const SCRIPT_LANDING = '<script src="/assets/site/landing-soiree.js" defer></script>';
 
 /** Jour suivant (AAAA-MM-JJ) : une soirée qui finit après minuit. */
 const lendemain = j => { const t = new Date(j + 'T12:00:00Z'); t.setUTCDate(t.getUTCDate() + 1); return t.toISOString().slice(0, 10); };
@@ -187,6 +196,7 @@ export function rendre(d0, ctx) {
   if (d.festival && d.festival.lien) ld.superEvent = { '@type': 'Event', name: d.festival.nom, url: ctx.base + (lienSur(d.festival.lien) || '') };
   if (enLigne(d)) { const b = catalogue.getTicketDefinition(d.billet_id); ld.offers = { '@type': 'Offer', url: ctx.url, price: (b.amount / 100).toFixed(2), priceCurrency: (b.currency || 'eur').toUpperCase(), availability: 'https://schema.org/InStock' }; }
   if (d.statut === 'en_vente' && d.billets) ld.offers = { '@type': 'Offer', url: /^https?:/.test(d.billets) ? d.billets : ctx.base + d.billets, availability: 'https://schema.org/InStock' };
+  const ld1 = d.landing === true ? landing(d, { vente: enLigne(d) }) : null;
   return {
     titre: `${d.nom} · ${d.ville} · ${quand} | ${ctx.marque.nom}`,
     description: `${d.accroche} ${quand}, ${horaire(d)}${d.lieu ? ', ' + d.lieu : ''}.`.slice(0, 300),
@@ -194,8 +204,10 @@ export function rendre(d0, ctx) {
     image_alt: d.photo_alt,
     ld,
     tete: `<link rel="preload" as="image" href="${img(d.photo)}" fetchpriority="high">\n<link rel="stylesheet" href="/assets/festival/festival.css">\n<link rel="stylesheet" href="/assets/site/evenement.css">\n<script src="/assets/festival/festival.js" defer></script>`, /* panier.js et achat.css : chargés au premier clic (MK.chargerPanier dans billets-soiree.js) */
-    classe: 'fs ev',
-    corps: [haut, billets, texte, regles].map(f => f(d)).filter(Boolean).join('\n') + (enLigne(d) ? SCRIPT_BILLETS : d.statut === 'en_vente' && d.billet_id ? SCRIPT_PALIERS : ''),
-    barre: `<div class="mk-sb"><span class="mk-sb-l"><span class="mk-mono">${e(quand)}</span><b>${e(d.nom)}</b></span>${enLigne(d) ? lienBillets(d, ' ev-sbb') : `<a class="mk-btn mk-btn--org" href="${href(a.lien)}" data-mk-ev="${a.ev}" data-s="${e(d.slug)}">${e(a.texte)}</a>`}</div>`,
+    classe: ld1 ? 'fs ev ld-page' : 'fs ev',
+    ...(ld1 ? { tete: `<link rel="preload" as="image" href="${img(d.photo)}" fetchpriority="high">\n<link rel="stylesheet" href="/assets/site/landing.css">`,
+      corps: ld1.corps + regles(d) + SCRIPT_LANDING, barre: ld1.barre } : {}),
+    ...(ld1 ? {} : { corps: [haut, billets, texte, regles].map(f => f(d)).filter(Boolean).join('\n') + (enLigne(d) ? SCRIPT_BILLETS : d.statut === 'en_vente' && d.billet_id ? SCRIPT_PALIERS : '') }),
+    ...(ld1 ? {} : { barre: `<div class="mk-sb"><span class="mk-sb-l"><span class="mk-mono">${e(quand)}</span><b>${e(d.nom)}</b></span>${enLigne(d) ? lienBillets(d, ' ev-sbb') : `<a class="mk-btn mk-btn--org" href="${href(a.lien)}" data-mk-ev="${a.ev}" data-s="${e(d.slug)}">${e(a.texte)}</a>`}</div>` }),
   };
 }

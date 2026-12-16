@@ -126,3 +126,16 @@ Confirmation selon la maquette 3.
   - Pages › checkout-success : le bloc d'invitation s'affiche ou se masque.
   - Réglages › E-mails : l'e-mail du cadeau se modifie.
 - Aucune nouvelle table : tout est rangé dans `app_settings` (clés `site:invit…`). Si la lecture échoue, la page et le paiement continuent sans le bloc.
+
+## 11. Landing par soirée (maquette LE1)
+
+- Dans l'admin, chaque soirée a un interrupteur « Page ouverte (landing) ». Allumé, la soirée a sa propre page (`/events/<soirée>`), même si les autres soirées restent fermées.
+- Haut de page en billet : photo 3:1, nom, accroche, 4 faits (date, portes, ville, âge), « From €… + fee », bouton « Get tickets » qui descend aux releases, ligne « Secure payment · Apple Pay · Google Pay · Tickets by email » sur une seule ligne.
+- Releases empilées : la release ouverte porte la quantité (− / +) et le bouton « Checkout · total ». La dernière s'appelle « Last ». Pas de « Door price ». Le stock n'est jamais affiché.
+- Checkout ouvre directement le paiement Stripe avec seulement ce qui a été choisi sur la page : la quantité de cette soirée et les soirées ajoutées dans « Make it a week ». Le panier n'est ni lu ni modifié.
+- Sections activables dans l'admin (allumées par défaut) : Who is Makena (« Join 20,000+ people… », sans photos, chiffres de l'accueil), The vibe (photos de la destination qui défilent), Make it a week (autres soirées en vente de la même semaine, ajout en un clic), Coming with friends (partager, réserver ensemble).
+- Know before you go : entrée, portes, lieu (lien carte si adresse), line-up, dress code, billets par e-mail.
+- Bande du bas quand les releases quittent l'écran : release, total, − / +, Checkout.
+- PC : billet en deux colonnes, releases à gauche, Know before you go et Coming with friends à droite, The vibe en deux bandes horizontales, Make it a week en 4 cartes.
+- Thème sombre : couleur d'action du thème (cyan) sur la release ouverte, les ajouts et la bande du bas.
+- Textes modifiables dans Réglages › Textes (groupe evenement, clés `ld_…`).

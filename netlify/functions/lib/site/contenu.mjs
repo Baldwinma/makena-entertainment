@@ -71,6 +71,7 @@ export async function chargerPage({ chemin, id, langue = 'en', apercu = false, l
     const soirees = await pagesLiees(lireReglage, ['evenement'], { index }).catch(() => ({}));
     return { page, contenu: { ...complet, evenements: programmeAuto(complet, [page.chemin, ...(page.anciens || [])], soirees) } };
   }
+  if (page.modele === 'evenement' && complet.landing === true) return { page, contenu: await landingLiee(complet, lireReglage, index) };
   if (page.modele === 'voyages') {
     /* /trips (et le menu Trips) : dates et statut repris des pages voyage publiées, voyages absents ajoutés */
     const voyages = await pagesLiees(lireReglage, ['voyage'], { index }).catch(() => ({}));
@@ -144,6 +145,28 @@ export function venteLiee(carte, page, auj = new Date().toISOString().slice(0, 1
   const o = /^\d{4}-\d{2}-\d{2}$/.test(page.ouverture || '') ? page.ouverture : '';
   const statut_lie = (page.statut === 'annonce' || page.statut === 'annonce_cache') && o && o <= auj ? 'en_vente' : page.statut || '';
   return o && !carte.ouverture ? { statut_lie, ouverture: o } : { statut_lie };
+}
+
+/** Landing d'une soirée : chiffres de l'accueil, photos et programme de sa destination. Une lecture en échec retire seulement son bloc. */
+async function landingLiee(contenu, lireReglage, index) {
+  const out = { ...contenu };
+  try {
+    const a = await chargerPage({ id: 'accueil', lireReglage, sansLiens: true });
+    if (a?.contenu?.records) out._records = (await chiffresAuto(a.contenu, index, lireReglage)).records;
+  } catch { /* pas de chiffres : bloc « Who is Makena? » absent */ }
+  const lien = typeof contenu.festival?.lien === 'string' ? contenu.festival.lien.split('#')[0] : '';
+  if (lien.startsWith('/') && !lien.startsWith('//')) {
+    try {
+      const f = await chargerPage({ chemin: lien, lireReglage });
+      if (f?.page?.modele === 'festival') {
+        out.galerie = f.contenu.galerie || []; /* étendue par la médiathèque au rendu (même étiquette que la destination) */
+        out.galerie_etiquette = f.contenu.galerie_etiquette || '';
+        out._programme = f.contenu.evenements || [];
+        out._dest_statut = f.contenu.statut || ''; /* « Make it a week » : seulement si la destination est en vente */
+      }
+    } catch { /* destination illisible : ni ambiance ni semaine */ }
+  }
+  return out;
 }
 
 /** Chiffres clés de l'accueil marqués « auto » : comptés depuis les pages publiées (une page illisible est ignorée). */

@@ -1,0 +1,183 @@
+// Landing par soirée (maquette LE1) : une soirée dont l'interrupteur « Page ouverte (landing) » est allumé dans l'admin
+// est servie (plus de renvoi 302) avec un billet en haut, les releases et la quantité (Checkout direct), Who is Makena
+// (sans photos), The vibe en deux colonnes qui défilent, Know before you go, Make it a week, Coming with friends et une
+// bande en bas (− / + et Checkout) qui apparaît quand les releases quittent l'écran. Sections activables.
+import { test, before, after } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { chromium, serveur, horsLigne, enVente, rendu } from './aide.mjs';
+
+const PAGE = '/events/portimao-2027-welcome-party';
+const BRUT = JSON.parse(readFileSync(new URL('../donnees/pages/portimao-2027-welcome-party.json', import.meta.url), 'utf8'));
+/** lecteur : la Welcome Party en vente, landing allumée (options en plus), le reste comme dans le dépôt (en vente) */
+const lecteur = (extra = {}) => async k => (k === 'site:page:en:portimao-2027-welcome-party'
+  ? JSON.stringify({ ...BRUT, statut: 'en_vente', ouverture: '', landing: true, ...extra }) : enVente(k));
+
+let srv, b;
+before(async () => { delete process.env.MK_SOIREES_OUVERTES; srv = await serveur(lecteur()); b = await chromium.launch(); });
+after(async () => { await b.close(); srv.close(); });
+
+const DISPO = { events: [{ ticketId: 'pt27_welcome_party', soldOut: false, tiers: [
+  { id: 'tier_1', name: 'Community Release', amount: 1500, currency: 'eur', reste: 40, soldOut: false, active: true },
+  { id: 'tier_2', name: 'Early Bird', amount: 2000, currency: 'eur', reste: 100, soldOut: false, active: false },
+  { id: 'tier_3', name: 'First Release', amount: 2500, currency: 'eur', reste: 100, soldOut: false, active: false }] }] };
+
+async function ouvrir(w = 375, { schema = 'light', reduit = false } = {}) {
+  const ctx = await b.newContext({ viewport: { width: w, height: 900 }, colorScheme: schema, reducedMotion: reduit ? 'reduce' : 'no-preference' });
+  await horsLigne(ctx);
+  await ctx.route('**/.netlify/functions/ticket-availability', r => r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(DISPO) }));
+  const p = await ctx.newPage(); await p.goto(srv.url + PAGE);
+  return { ctx, p };
+}
+
+test('landing allumée : la page est servie (pas de renvoi) ; éteinte : renvoi vers la destination', async () => {
+  const { default: page } = await import('../netlify/functions/page.mjs');
+  const on = await page(new Request('https://makenaevents.com' + PAGE), {}, lecteur());
+  assert.equal(on.status, 200);
+  const off = await page(new Request('https://makenaevents.com' + PAGE), {}, lecteur({ landing: false }));
+  assert.equal(off.status, 302);
+});
+
+test('HTML : billet en haut, releases avec quantité, sections et barre ; textes sans stock', async () => {
+  const h = await rendu(PAGE, lecteur());
+  assert.match(h, /class="[^"]*ld-hero[^"]*" id="top"/);
+  assert.match(h, /<h1[^>]*>Welcome Party<\/h1>/);
+  assert.match(h, /href="#tickets"[^>]*>[^<]*Get tickets/);
+  for (const id of ['tickets', 'qui', 'vibe', 'infos', 'semaine', 'amis']) assert.match(h, new RegExp(`id="${id}"`), `section ${id}`);
+  assert.match(h, /20,000\+/); assert.match(h, /class="mk-sb/);
+  assert.match(h, /Apple Pay · Google Pay/);
+  assert.doesNotMatch(h, /Door price/i);
+  assert.match(h, /\/groupe\?nouveau=pt27_welcome_party&amp;n=2/);
+  assert.doesNotMatch(h, /\b\d+ (left|remaining)\b/i);
+  assert.doesNotMatch(h, /class="ev-bil"/, 'plus de billet « What to expect » sur la landing');
+});
+
+test('sections éteintes dans l’admin : absentes', async () => {
+  const h = await rendu(PAGE, lecteur({ ld_qui: false, ld_vibe: false, ld_semaine: false, ld_amis: false }));
+  for (const id of ['qui', 'vibe', 'semaine', 'amis']) assert.doesNotMatch(h, new RegExp(`id="${id}"`), `section ${id} absente`);
+  assert.match(h, /id="tickets"/); assert.match(h, /id="infos"/);
+});
+
+test('Make it a week : les autres soirées de la destination, sans celle-ci', async () => {
+  const h = await rendu(PAGE, lecteur());
+  const sem = h.slice(h.indexOf('id="semaine"'), h.indexOf('id="amis"'));
+  assert.doesNotMatch(sem, /data-ticket-id="pt27_welcome_party"/);
+  assert.match(sem, /data-ticket-id="pt27_closing_night"/);
+  assert.match(sem, /href="\/afronation#programme"/);
+});
+
+for (const w of [375, 1280]) for (const schema of ['light', 'dark']) test(`${w} px ${schema} : mise en page LE1, sans débordement, textes ≥ 12 px, cibles 44 px`, async () => {
+  const { ctx, p } = await ouvrir(w, { schema });
+  await p.waitForSelector('#tickets .ev-rl li.now .ev-stp');
+  const r = await p.evaluate(() => {
+    const ph = document.querySelector('#top .ld-ph img').getBoundingClientRect();
+    const lis = [...document.querySelectorAll('#tickets .ev-rl li')].filter(x => !x.hidden);
+    const txt = [...document.querySelectorAll('main *')].filter(x => x.offsetParent && [...x.childNodes].some(n => n.nodeType === 3 && n.textContent.trim()));
+    const cibles = [...document.querySelectorAll('#tickets button, #semaine button, #amis a, #amis button, #top a.ld-cta, .mk-sb button')].filter(x => x.offsetParent);
+    return {
+      ratio: ph.width / ph.height,
+      faits: [...document.querySelectorAll('#top .ld-f > div')].map(x => x.textContent.trim()),
+      vertical: lis.length >= 2 && lis[1].getBoundingClientRect().top > lis[0].getBoundingClientRect().bottom - 1,
+      cols: document.querySelectorAll('#vibe .ld-col').length,
+      stats: [...document.querySelectorAll('#qui .ld-st b')].map(x => x.textContent),
+      photosQui: document.querySelectorAll('#qui img').length,
+      mini: Math.min(...txt.map(x => parseFloat(getComputedStyle(x).fontSize))),
+      petite: cibles.filter(x => x.getBoundingClientRect().height < 44).map(x => x.className + ' ' + x.textContent.trim()),
+      ov: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      confiance: (t => [t.getBoundingClientRect().height, t.scrollWidth - t.clientWidth])(document.querySelector('#top .ld-trust span')),
+      infosADroite: document.querySelector('#infos').getBoundingClientRect().left > document.querySelector('#tickets').getBoundingClientRect().right,
+      actionSombre: getComputedStyle(document.querySelector('#tickets li.now')).backgroundColor,
+      bandeAction: getComputedStyle(document.querySelector('.mk-sb .ld-go')).backgroundColor,
+    };
+  });
+  assert.ok(Math.abs(r.ratio - 3) < 0.05, `image 3:1 comme dans le programme (${r.ratio.toFixed(2)})`);
+  assert.equal(r.faits.length, 4, `4 faits : ${r.faits}`);
+  assert.ok(r.vertical, 'releases empilées verticalement');
+  assert.equal(r.cols, 2, 'The vibe : deux colonnes');
+  assert.deepEqual(r.stats, ['20+', '5+', '3+', '2027']);
+  assert.equal(r.photosQui, 0, 'Who is Makena sans photos');
+  assert.ok(r.mini >= 12, `texte ≥ 12 px (${r.mini})`);
+  assert.deepEqual(r.petite, [], 'cibles de 44 px');
+  assert.equal(r.ov, 0);
+  assert.ok(r.confiance[0] < 24 && r.confiance[1] <= 0, `ligne de confiance sur une ligne, entière (${r.confiance})`);
+  assert.equal(r.infosADroite, w >= 1000, 'PC : Know before you go à droite des releases');
+  assert.equal(r.bandeAction, r.actionSombre, 'bande du bas : même couleur d\'action que la release ouverte');
+  if (schema === 'dark') assert.equal(r.actionSombre, 'rgb(47, 198, 192)', 'thème sombre : couleur d\'action du thème (cyan)');
+  await ctx.close();
+});
+
+/** demande de paiement envoyée au serveur (lignes ticketId × quantité) */
+async function paiement(ctx) {
+  let res; const vu = new Promise(r => { res = r; });
+  await ctx.route('**/.netlify/functions/create-checkout-session', r => { res(JSON.parse(r.request().postData() || '{}')); r.fulfill({ status: 500, body: '{}' }); });
+  return vu;
+}
+const lignes = body => (body.items || [{ ticketId: body.ticketId, quantity: body.quantity }]).map(l => [l.ticketId, l.quantity]);
+
+test('quantité dans la release en cours : + deux fois, « Checkout · €30 » paie ces 2 billets seulement (panier existant non ajouté)', async () => {
+  const { ctx, p } = await ouvrir(375, { reduit: true });
+  await p.evaluate(() => localStorage.setItem('makena_cart', JSON.stringify([{ ticketId: 'pt27_closing_night', name: 'Closing Night', price: 1500, currency: 'eur', quantity: 1 }])));
+  const demande = paiement(ctx);
+  await p.waitForSelector('#tickets .ev-rl li.now .ev-stp');
+  assert.equal(await p.$eval('#tickets .ev-co', x => x.disabled), true, 'quantité à 0 : Checkout grisé');
+  await p.click('#tickets .ev-pl'); await p.click('#tickets .ev-pl');
+  assert.equal(await p.$eval('#tickets output', x => x.textContent), '2');
+  assert.match(await p.$eval('#tickets .ev-co', x => x.textContent), /Checkout · €30/);
+  await p.click('#tickets .ev-co');
+  assert.deepEqual(lignes(await demande), [['pt27_welcome_party', 2]]);
+  const panier = await p.evaluate(() => JSON.parse(localStorage.getItem('makena_cart')));
+  assert.deepEqual(panier.map(l => l.ticketId), ['pt27_closing_night'], 'panier laissé tel quel');
+  await ctx.close();
+});
+
+test('Get tickets du haut mène aux releases', async () => {
+  const { ctx, p } = await ouvrir(375, { reduit: true });
+  assert.equal(await p.$eval('#top .ld-cta', a => a.getAttribute('href')), '#tickets');
+  await ctx.close();
+});
+
+test('bande du bas : cachée sur les releases, visible quand elles quittent l’écran, quantité partagée', async () => {
+  const { ctx, p } = await ouvrir(375, { reduit: true });
+  await p.waitForSelector('#tickets .ev-rl li.now .ev-stp');
+  await p.$eval('#tickets', x => x.scrollIntoView({ block: 'center' }));
+  await p.waitForTimeout(200);
+  assert.equal(await p.$eval('.mk-sb', x => x.classList.contains('on')), false, 'releases à l’écran : pas de bande');
+  await p.$eval('#infos', x => x.scrollIntoView({ block: 'start' }));
+  await p.waitForFunction(() => document.querySelector('.mk-sb').classList.contains('on'));
+  await p.click('.mk-sb .ev-pl'); await p.click('.mk-sb .ev-pl');
+  assert.equal(await p.$eval('.mk-sb output', x => x.textContent), '2');
+  assert.equal(await p.$eval('#tickets output', x => x.textContent), '2', 'même quantité dans la release');
+  assert.match(await p.$eval('.mk-sb .ld-go', x => x.textContent), /Checkout/);
+  await ctx.close();
+});
+
+test('Make it a week : « Add » choisit l’autre soirée, payée avec la soirée dans le même Checkout', async () => {
+  const { ctx, p } = await ouvrir(375, { reduit: true });
+  const demande = paiement(ctx);
+  await p.waitForSelector('#tickets .ev-rl li.now .ev-stp');
+  await p.click('#semaine [data-ticket-id="pt27_closing_night"] button');
+  assert.equal(await p.$eval('#semaine [data-ticket-id="pt27_closing_night"] button', x => x.getAttribute('aria-pressed')), 'true');
+  await p.click('#tickets .ev-pl');
+  await p.click('#tickets .ev-co');
+  assert.deepEqual(lignes(await demande), [['pt27_welcome_party', 1], ['pt27_closing_night', 1]]);
+  await ctx.close();
+});
+
+test('Make it a week : un second clic retire la soirée choisie', async () => {
+  const { ctx, p } = await ouvrir(375, { reduit: true });
+  const demande = paiement(ctx);
+  await p.waitForSelector('#tickets .ev-rl li.now .ev-stp');
+  const bt = '#semaine [data-ticket-id="pt27_closing_night"] button';
+  await p.click(bt); await p.click(bt);
+  assert.equal(await p.$eval(bt, x => x.getAttribute('aria-pressed')), 'false');
+  await p.click('#tickets .ev-pl'); await p.click('#tickets .ev-co');
+  assert.deepEqual(lignes(await demande), [['pt27_welcome_party', 1]]);
+  await ctx.close();
+});
+
+test('mouvement réduit : The vibe ne défile pas', async () => {
+  const { ctx, p } = await ouvrir(375, { reduit: true });
+  const anim = await p.$eval('#vibe .ld-col > div', x => getComputedStyle(x).animationName);
+  assert.equal(anim, 'none');
+  await ctx.close();
+});

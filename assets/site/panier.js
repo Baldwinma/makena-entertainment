@@ -951,6 +951,15 @@ document.addEventListener('keydown', (e) => {
         quantite: setQty,
         add: addTicket,
         buy: buyTicket,
+        /* paiement direct de lignes choisies sur la page (landing d'une soirée) : le panier n'est ni lu ni complété */
+        payer: function (lignes) {
+            var items = (lignes || []).filter(function (l) { return l && l.ticketId && !(ticketAvailability[l.ticketId] && ticketAvailability[l.ticketId].soldOut); })
+                .map(function (l) {
+                    if (!TICKETS[l.ticketId]) TICKETS[l.ticketId] = { name: String(l.name || l.ticketId).slice(0, 120), price: Number(l.price) || 0, currency: l.currency || 'eur' };
+                    return { ticketId: l.ticketId, quantity: Math.max(1, Math.min(Number(l.quantity) || 1, 10)), name: l.name, price: Number(l.price) || 0, currency: l.currency || 'eur' };
+                });
+            if (items.length) openCheckout(null, null, items);
+        },
         sync: syncCartUI,
         count: cartCount,
         /* lignes du panier (copie) : la barre du programme s'en sert pour ses totaux */

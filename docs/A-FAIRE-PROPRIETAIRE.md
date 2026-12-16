@@ -71,3 +71,8 @@ Aucun code à changer.
 
 - Allumer la fonction dans Admin › Réglages › Invitations (coupée par défaut), et choisir le nombre de soirées (4 par défaut).
 - Si la page « checkout-success » a déjà été enregistrée dans l'admin, vider ses champs « Aide » et « Bouton » : le texte « Save the QR codes » et le bouton « See upcoming events » disparaissent alors aussi en ligne.
+
+## Landing par soirée
+
+- Pour ouvrir la page d'une soirée : Admin › Pages › la soirée › « Page ouverte (landing) ». Les sections Who is Makena, The vibe, Make it a week et Coming with friends se coupent une par une.
+- The vibe reprend les photos de la galerie de la destination : en ajouter au moins 2 pour que le bloc s'affiche.

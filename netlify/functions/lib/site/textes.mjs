@@ -31,6 +31,16 @@ export const GROUPES = [
     ['vendu', '{pct}% sold', 1], ['ensuite', ' · {name} next', 1], ['peu', 'A few left at this price', 1], ['max', '{max} max per order', 1],
     ['total', 'Total'], ['vide', 'Add a ticket to start', 1], ['billet_1', '1 ticket', 1], ['billets_n', '{n} tickets', 1],
     ['ajouter', 'Add to cart'], ['payer', 'Checkout', 1], ['plus', 'Add one, {name}'], ['moins', 'Remove one, {name}'],
+    ['ld_kicker', 'Makena · {city} {year}'], ['ld_date', 'Date'], ['ld_portes', 'Doors'], ['ld_ville', 'City'], ['ld_entree', 'Entry'],
+    ['ld_des', 'From'], ['ld_frais', '+ fee', 1], ['ld_confiance', 'Secure payment · Apple Pay · Google Pay · Tickets by email'],
+    ['ld_releases', 'Prices *go up.*'], ['ld_choisir', 'Pick how many in the open release.'], ['ld_payer', 'Checkout · {total}', 1], ['ld_ouvert', 'Now', 1],
+    ['ld_qui', 'Who is Makena?'], ['ld_qui_titre', 'Join *{n}* people who party with Makena.'], ['ld_qui_texte', 'Afrobeats & Caribbean parties and group trips, from {from} to {city}.'],
+    ['ld_evenements', 'events'], ['ld_villes', 'cities'], ['ld_voyages', 'group trips'], ['ld_encore', '{city} again'],
+    ['ld_vibe', 'The *vibe.*'], ['ld_vibe_texte', 'Photos from past Makena nights.'],
+    ['ld_infos', 'Know before *you go.*'], ['ld_ou', 'Where'], ['ld_billets', 'Tickets'], ['ld_billets_texte', 'QR code by email'],
+    ['ld_semaine', 'Make it a *week.*'], ['ld_semaine_texte', 'Same week, same crew. Add a night in one tap.'], ['ld_ajout', 'Add · {price}'], ['ld_ajoute', 'Added', 1], ['ld_programme', 'See the programme'],
+    ['ld_amis', 'Coming with friends?'], ['ld_amis_texte', 'Send the party to your crew, or book together and everyone pays their own share.'],
+    ['ld_envoyer', 'Send to friends'], ['ld_copie', 'Link copied', 1], ['ld_ensemble', 'Book together'],
   ] },
   { cle: 'festival', fr: 'Page d’une destination', en: 'Destination page', champs: [
     ['presente', 'Makena presents · {country}'], ['photo', 'Makena party in {city}'], ['avant', 'until the first party'], ['bp_debut', 'First party'], ['bp_fin', 'Last party'], ['bp_jour', 'One day only'], ['bp_jours', '{n} days'], ['bp_jour1', '1 day'],
@@ -219,7 +229,7 @@ export function th(chemin, v) {
 const GROUPES_SCRIPTS = {
   '/assets/festival/passes.js': ['passes'], '/assets/accueil/accueil.js': ['accueil'], '/assets/site/paliers.js': ['evenement', 'partage'],
   '/assets/site/voyage.js': ['voyage', 'formulaires'], '/assets/site/commande.js': ['commande'], '/assets/site/sejour.js': ['reservation'],
-  '/assets/site/billets-soiree.js': ['evenement'], '/assets/festival/programme.js': ['festival', 'evenement', 'liste'], '/assets/festival/liste.js': ['liste'], '/assets/site/groupe.js': ['groupe'], '/assets/site/formulaire.js': ['formulaires'], '/assets/festival/notif.js': ['formulaires'],
+  '/assets/site/billets-soiree.js': ['evenement'], '/assets/site/landing-soiree.js': ['evenement'], '/assets/festival/programme.js': ['festival', 'evenement', 'liste'], '/assets/festival/liste.js': ['liste'], '/assets/site/groupe.js': ['groupe'], '/assets/site/formulaire.js': ['formulaires'], '/assets/festival/notif.js': ['formulaires'],
 };
 /** Groupes de textes utiles à une page, d'après les scripts qu'elle cite. */
 export function groupesDeLaPage(html) {

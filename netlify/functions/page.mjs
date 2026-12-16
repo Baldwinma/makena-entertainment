@@ -115,8 +115,9 @@ export default async function page(req, _context, lireReglage = lecteurSupabase(
   if (trouve) {
     /* Pages des soirées archivées (2026-12-13) : les billets se prennent dans le programme de la destination.
        302 (temporaire) : le modèle et les contenus restent, pour les rouvrir plus tard. Aperçu admin toujours possible.
-       Variable d'environnement MK_SOIREES_OUVERTES=1 : les pages reviennent sans changer le code. */
-    if (trouve.page.modele === 'evenement' && !apercu && process.env.MK_SOIREES_OUVERTES !== '1') {
+       Variable d'environnement MK_SOIREES_OUVERTES=1 : les pages reviennent sans changer le code.
+       Interrupteur « Page ouverte (landing) » d'une soirée dans l'admin : cette soirée seule est servie en landing de campagne. */
+    if (trouve.page.modele === 'evenement' && !apercu && trouve.contenu?.landing !== true && process.env.MK_SOIREES_OUVERTES !== '1') {
       const vers = await ancreSoiree(trouve, base.lire);
       return new Response(null, { status: 302, headers: { location: vers, 'cache-control': 'public, max-age=0, must-revalidate', 'netlify-vary': 'query=apercu', 'netlify-cdn-cache-control': CDN.court, 'netlify-cache-tag': `site,page-${trouve.page.id}` } });
     }

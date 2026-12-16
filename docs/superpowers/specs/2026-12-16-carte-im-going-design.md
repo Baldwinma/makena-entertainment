@@ -1,0 +1,40 @@
+# Carte « I'm going » (page de confirmation) — maquette retenue A4
+
+Statut : **validée par le propriétaire le 2026-12-16, pas encore développée** (ne pas coder sans son feu vert).
+
+Planche : `maquettes/2026-12-16-im-going-a4.png` (colonne « A4 Deux cases »).
+Script de rendu : `maquettes/2026-12-16-im-going.mjs` (variable `S4`, rendu `CARTE(1, S4)`).
+
+## Format
+- Story 9:16 (export 1080 x 1920), billet sombre posé sur la couleur choisie, encoches et pointillés.
+
+## De haut en bas
+1. **Couverture de l'event en 3:1** (même recadrage que sur le site).
+2. **Photo de la galerie**, collée sous la couverture, jusqu'au pointillé :
+   - en haut, sur la photo : nom de l'event + `date · horaire · lieu` ;
+   - en bas, sur la photo : nom surligné (étiquette de la couleur choisie, légèrement penchée) puis `IS GOING` ;
+     nom masqué → `I'M GOING`.
+3. **Pointillé** avec deux encoches de la couleur choisie.
+4. **Talon crème en deux cases** (A4) :
+   - case gauche : logo `images/logo-makena-2026.png`, ~46 px sur la carte de 270 px, peu de marge ;
+   - pointillé vertical ;
+   - case droite, textes calés en bas : `@makena_entertainment` (icône Instagram) puis `makenaevents.com`.
+   - Pas de texte « MAKENA ENTERTAINMENT » : il est déjà dans le logo.
+
+## Réglages sous la carte
+- Interrupteur « Show my name » (activé par défaut).
+- 5 couleurs : #219c9a, #e02c69, #f58423 (logo) ; #FBF7EF, #151515 (fonds du site).
+- Bouton rond « New photo » : autre photo tirée au hasard dans la galerie.
+- « Share to story » (partage natif image + lien), « Copy event link ».
+
+## Admin (à prévoir)
+- Interrupteur pour afficher ou masquer la carte.
+- Galerie : choix de plusieurs photos (3:4 conseillé, sinon recadrage centré).
+
+## Interdits
+- Pas de QR code, pas de nom de famille, jamais de stock ni de quantité.
+
+## Place dans la page de confirmation (demandée le 2026-12-16)
+Ordre : merci + billet compact › propositions › Coming with friends? › **carte I'm going** › lien d'invitation.
+La carte remplace la ligne « Share the event ». Petit titre « Your story », titre « Show you're going » (proposés, à valider).
+Captures mobile : `maquettes/2026-12-16-confirmation-im-going-clair.png` et `…-sombre.png`.

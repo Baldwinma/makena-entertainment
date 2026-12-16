@@ -38,3 +38,19 @@ Script de rendu : `maquettes/2026-12-16-im-going.mjs` (variable `S4`, rendu `CAR
 Ordre : merci + billet compact › propositions › Coming with friends? › **carte I'm going** › lien d'invitation.
 La carte remplace la ligne « Share the event ». Petit titre « Your story », titre « Show you're going » (proposés, à valider).
 Captures mobile : `maquettes/2026-12-16-confirmation-im-going-clair.png` et `…-sombre.png`.
+
+## Page de confirmation : maquette 4 retenue (2026-12-16)
+Remplace l'ordre ci-dessus. Planches : `maquettes/2026-12-16-confirmation-5-clair.png` / `-sombre.png` (colonne 4).
+1. Merci : « Order confirmed », « Thank you, {prénom}! », phrase ville + e-mail.
+2. **Billet avec talon** (une seule carte) :
+   - haut : couverture 3:1, nom de la soirée, `date · horaire` puis `lieu · N tickets` sur 2 lignes (rien de coupé) ;
+   - boutons contour « QR codes » et « Calendar » (nouveau : ajout au calendrier, fichier .ics) ;
+   - pointillé avec encoches ;
+   - talon : miniature de la carte I'm going (clic → fenêtre du bas, réglages de la carte), titre « Bring 4, party free » (proposé),
+     4 points de progression « 1 of 4 friends booked », bouton plein « Share to story » ;
+   - lien d'invitation `?i=code` + bouton copier.
+   - La story porte le lien d'invitation : story et invitation fusionnées. Invitation coupée dans l'admin → talon sans points ni lien.
+3. « Complete your {ville} week » : offres qui défilent, boutons « + Add » en contour.
+4. « Coming with friends? » en ligne.
+Règles : un seul bouton plein par écran, tous les titres même taille sur une ligne, bloc noir d'invitation supprimé.
+Statut : **codée** (2026-12-16) avec la carte I’m going : `assets/site/carte-story.js`, talon dans `assets/site/commande.js`, tests `tests/confirmation-talon.test.mjs`. Réglages : Pages › checkout-success (carte, photos de la carte, invitation).

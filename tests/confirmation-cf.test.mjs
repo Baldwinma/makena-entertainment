@@ -82,12 +82,12 @@ test('plus rien dans la destination : la destination suivante est proposée (aut
   assert.match(await p.textContent('[data-cmd-rail]'), /Paris Opening/);
 });
 
-test('rien à proposer : pas de bloc vide ; partage et groupe présents', async () => {
+test('rien à proposer : pas de bloc vide ; ligne groupe présente (le partage est dans le talon du billet)', async () => {
   const p = await ouvrir({ offres: { soirees: [OFFRES.soirees[0]], passes: [] } });
   await p.waitForSelector('[data-cmd-amis] li');
   await p.waitForTimeout(400);
   assert.equal(await p.isVisible('[data-cmd-offres]'), false);
-  assert.match(await p.textContent('[data-cmd-amis]'), /Share the event/);
+  assert.doesNotMatch(await p.textContent('[data-cmd-amis]'), /Share the event/);
   assert.ok(await p.$('[data-cmd-amis] a[href="/portimao#programme"]'), 'lien groupe vers la destination');
 });
 

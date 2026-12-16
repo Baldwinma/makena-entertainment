@@ -188,7 +188,12 @@ export const GROUPES = [
     ['o_jours', '{city} starts in {n} days', 1], ['o_demain', '{city} starts tomorrow', 1], ['o_jours_fl', 'Book your other nights before the week starts.', 1],
     ['o_suivant', 'Your next stop: {city}', 1], ['o_suivant_fl', 'Tickets are on sale now.', 1],
     ['voir_tout', 'See all', 1], ['ajouter', '+ Add · {price}', 1], ['ajoute', 'Added', 1], ['ajouter_aria', 'Add {name} to cart, {price}', 1],
-    ['partager', 'Share the event', 1], ['partager_d', 'Send {name} to your friends', 1], ['copie', 'Link copied.', 1],
+    ['copie', 'Link copied.', 1], ['qr_court', 'QR codes', 1], ['calendrier', 'Calendar', 1],
+    ['invit_titre', 'Bring {n}, party free', 1], ['invit_progres', '{done} of {n} nights booked by friends', 1], ['invit_progres_c', '{done} of {n} nights booked', 1],
+    ['invit_copier', 'Copy my link', 1], ['invit_envoyer', 'Send my link', 1],
+    ['story_titre', 'Show you’re going', 1], ['story_partager', 'Share to story', 1], ['story_modifier', 'Edit my story card', 1], ['story_fenetre', 'Your story card', 1],
+    ['story_nom', 'Show my name', 1], ['story_couleur', 'Colour', 1], ['story_photo', 'New photo', 1], ['story_lien', 'Copy event link', 1],
+    ['story_va', 'is going', 1], ['story_seul', 'I’m going', 1], ['story_enregistree', 'Image saved. Link copied: paste it on your story.', 1], ['fermer', 'Close', 1],
     ['groupe', 'Coming with friends?', 1], ['groupe_d', 'Book together: each friend pays their part', 1],
   ] },
 ];
@@ -232,7 +237,7 @@ export function th(chemin, v) {
 /** Groupes de textes lus par chaque script du site. commun (socle) et panier (chargé à la demande partout) vont sur toutes les pages. */
 const GROUPES_SCRIPTS = {
   '/assets/festival/passes.js': ['passes'], '/assets/accueil/accueil.js': ['accueil'], '/assets/site/paliers.js': ['evenement', 'partage'],
-  '/assets/site/voyage.js': ['voyage', 'formulaires'], '/assets/site/commande.js': ['commande'], '/assets/site/sejour.js': ['reservation'],
+  '/assets/site/voyage.js': ['voyage', 'formulaires'], '/assets/site/commande.js': ['commande'], '/assets/site/carte-story.js': [], '/assets/site/sejour.js': ['reservation'],
   '/assets/site/billets-soiree.js': ['evenement'], '/assets/site/landing-soiree.js': ['evenement'], '/assets/festival/programme.js': ['festival', 'evenement', 'liste'], '/assets/festival/liste.js': ['liste'], '/assets/site/groupe.js': ['groupe'], '/assets/site/formulaire.js': ['formulaires'], '/assets/festival/notif.js': ['formulaires'],
 };
 /** Groupes de textes utiles à une page, d'après les scripts qu'elle cite. */

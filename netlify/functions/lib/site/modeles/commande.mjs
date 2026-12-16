@@ -13,7 +13,9 @@ export const schema = [
   TL('sous_titre', 'Texte sous le titre', 'Text under the title', { max: 200 }),
   TL('aide', 'Aide (sous les billets)', 'Help (under the tickets)', { max: 300 }),
   { cle: 'propositions', type: 'booleen', defaut: true, libelle: L('Après le paiement : soirées à ajouter (même destination, sinon la suivante)', 'After payment: nights to add (same destination, else the next one)') },
-  { cle: 'partage', type: 'booleen', defaut: true, libelle: L('Après le paiement : partager l’event et venir entre amis', 'After payment: share the event and come with friends') },
+  { cle: 'partage', type: 'booleen', defaut: true, libelle: L('Après le paiement : ligne « Coming with friends? » (paiement groupé)', 'After payment: “Coming with friends?” row (group checkout)') },
+  { cle: 'carte', type: 'booleen', defaut: true, libelle: L('Après le paiement : carte « I’m going » à partager en story (talon du billet)', 'After payment: “I’m going” story card (ticket stub)') },
+  { cle: 'carte_photos', type: 'liste', libelle: L('Carte « I’m going » : photos tirées au hasard (3:4 conseillé)', '“I’m going” card: photos picked at random (3:4 recommended)'), champs: [{ cle: 'photo', type: 'image', requis: true, libelle: L('Photo', 'Photo') }] },
   { cle: 'invitation', type: 'booleen', defaut: true, libelle: L('Après le paiement : lien d’invitation (soirée offerte, réglée dans Réglages › Invitations)', 'After payment: invite link (free night, set in Settings › Invitations)') },
   { cle: 'bouton', type: 'groupe', libelle: L('Bouton', 'Button'), champs: [T('texte', 'Texte', 'Text', { requis: true, max: 40 }), { cle: 'href', type: 'lien', requis: true, libelle: L('Lien', 'Link') }] },
 ];
@@ -25,17 +27,17 @@ export function rendre(d, ctx) {
     titre: `${d.titre} | ${ctx.marque.nom}`,
     description: d.sous_titre || d.titre,
     noindex: true,
-    tete: '<link rel="stylesheet" href="/assets/site/commande.css"><script src="/assets/site/commande.js" defer></script>',
+    tete: '<link rel="stylesheet" href="/assets/site/commande.css"><script src="/assets/site/carte-story.js" defer></script><script src="/assets/site/commande.js" defer></script>',
     classe: 'cmd',
     corps: d.type === 'merci' ? `<section class="cmd-c" data-commande="merci"><div class="mk-wrap">
  <div class="cmd-gauche">${d.etiquette ? `<p class="mk-mono cmd-k">${e(d.etiquette)}</p>` : ''}<h1 data-cmd-titre>${e(d.titre)}</h1>
  <p class="cmd-st" data-cmd-sous>${e(d.sous_titre || '')}</p>
  <p class="cmd-msg" data-cmd-message role="status" aria-live="polite"></p>
- <div class="cmd-tk" data-cmd-ticket hidden></div>
+ <div class="cmd-tk" data-cmd-ticket hidden${d.invitation !== false ? ' data-cmd-invit-zone' : ''}${d.carte !== false ? ` data-cmd-carte="${e(JSON.stringify((d.carte_photos || []).map(x => x && x.photo).filter(Boolean)))}"` : ''}></div>
  <div class="cmd-g" id="cmd-billets" data-cmd-billets hidden></div></div>
  <div class="cmd-plus">${d.propositions !== false ? `<section class="cmd-of" data-cmd-offres aria-labelledby="cmd-of-t" hidden><div class="cmd-of-t"><h2 id="cmd-of-t" data-cmd-offre-titre></h2><a data-cmd-tout hidden></a></div><p class="cmd-fl" data-cmd-offre-fomo></p><ul class="cmd-rail" role="list" data-cmd-rail></ul></section>` : ''}
  ${d.partage !== false ? `<ul class="cmd-amis" role="list" data-cmd-amis hidden></ul>` : ''}
- ${d.invitation !== false ? '<div data-cmd-invit-zone></div>' : ''}</div>
+</div>
  ${pied(d)}
 </div></section>` : `<section class="cmd-c" data-commande="${e(d.type)}"><div class="mk-wrap">
  ${d.etiquette ? `<p class="mk-mono cmd-k">${e(d.etiquette)}</p>` : ''}<h1 data-cmd-titre>${e(d.titre)}</h1>

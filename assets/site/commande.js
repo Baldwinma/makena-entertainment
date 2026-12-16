@@ -48,7 +48,7 @@
    };
    ecrire('');
    msg.textContent = o.emailDelivery && !o.emailDelivery.sent ? [o.emailDelivery.reason, AIDE].filter(Boolean).join(' ') : '';
-   compact(tickets, o);
+   racine.__tickets = tickets; compact(tickets, o);
    grille.innerHTML = tickets.map(t => carte(t, t.qrCode, t.ticketPageUrl)).join('');
    suite.then(([offres, dispo]) => apres(o, offres, dispo, ecrire)).catch(() => apres(o, null, null, ecrire));
   } catch (e) {
@@ -64,18 +64,24 @@
  const PART = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg>';
  const AMIS = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M15 14.5c3 0 6 1.8 6 5"/></svg>';
 
- /* billet compact : 1er QR en vignette, soirée et porteurs ; les QR complets se déplient à la demande */
+ const CALI = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>';
+
+ /* billet (maquette 4) : couverture, nom, 2 lignes d'infos sans coupe, QR codes à la demande, Calendar ; talon rempli ensuite */
  function compact(tickets, o) {
   const zone = $('[data-cmd-ticket]');
   if (!zone || !tickets.length) { grille.hidden = false; return; }
   const evs = [...new Set(tickets.map(t => t.eventName).filter(Boolean))];
   const ev = evs.length > 1 ? T('commande.et_autres', '{name} + {n} more', { name: evs[0], n: evs.length - 1 }) : evs[0] || o.itemsPurchasedSummary || '';
-  const date = evs.length === 1 ? tickets[0].eventDate : '';
+  const t0 = evs.length === 1 ? tickets[0] : {};
   const gens = [...new Set(tickets.map(t => t.holderName).filter(Boolean))];
   const noms = gens.length > 3 ? T('commande.et_autres', '{name} + {n} more', { name: gens.slice(0, 2).join(', '), n: gens.length - 2 }) : gens.join(', ');
   const n = tickets.length;
-  zone.innerHTML = `<div class="cmd-tk-h"><img class="cmd-tk-q" src="${x(tickets[0].qrCode)}" alt="" width="68" height="68"><div class="cmd-tk-i"><p class="mk-mono cmd-tk-k" data-cmd-ligne>${x([ev, date].filter(Boolean).join(' · '))}</p><b>${x(`${n} ${n === 1 ? T('commande.un_billet', 'ticket') : T('commande.plusieurs_billets', 'tickets')}`)}${noms ? ' · ' + x(noms) : ''}</b></div></div>
-  <button class="cmd-tk-b" type="button" data-cmd-qr aria-expanded="false" aria-controls="cmd-billets">${QRI}<span>${x(n === 1 ? T('commande.voir_qr_un', 'Show QR code') : T('commande.voir_qr', 'Show QR codes'))}</span>${CH}</button>`;
+  const l1 = [t0.eventDate, t0.eventTime].filter(Boolean).join(' · ');
+  const l2 = [t0.eventLocation, `${n} ${n === 1 ? T('commande.un_billet', 'ticket') : T('commande.plusieurs_billets', 'tickets')}`].filter(Boolean).join(' · ');
+  const ics = calendrier(tickets, o);
+  zone.innerHTML = `<div class="cmd-tk-h"><img class="cmd-tk-cv" alt="" width="300" height="100" hidden><div class="cmd-tk-i"><p class="cmd-tk-n">${x(ev)}</p>${l1 ? `<p class="cmd-tk-d" data-cmd-ligne>${x(l1)}</p>` : ''}<p class="cmd-tk-d">${x(l2)}</p>${noms ? `<p class="cmd-tk-d cmd-tk-p">${x(noms)}</p>` : ''}</div></div>
+  <div class="cmd-tk-a"><button class="cmd-tk-b" type="button" data-cmd-qr aria-expanded="false" aria-controls="cmd-billets">${QRI}<span>${x(T('commande.qr_court', 'QR codes'))}</span></button>${ics ? `<button class="cmd-tk-b" type="button" data-cmd-cal>${CALI}<span>${x(T('commande.calendrier', 'Calendar'))}</span></button>` : ''}</div>
+  <div class="cmd-tal" data-cmd-talon hidden></div>`;
   zone.hidden = false;
   const b = zone.querySelector('[data-cmd-qr]'), lib = b.querySelector('span'), voir = lib.textContent;
   b.addEventListener('click', () => {
@@ -84,6 +90,35 @@
    lib.textContent = ouvert ? T('commande.masquer_qr', 'Hide QR codes') : voir;
    if (ouvert) grille.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'nearest' });
   });
+  const c = zone.querySelector('[data-cmd-cal]');
+  if (c) c.addEventListener('click', () => {
+   const a = document.createElement('a'), u = URL.createObjectURL(new Blob([ics], { type: 'text/calendar;charset=utf-8' }));
+   a.href = u; a.download = 'makena-' + (String(ev).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'event') + '.ics';
+   document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 4000);
+   if (window.mkMesure) window.mkMesure('calendar_add', {});
+  });
+ }
+
+ /* .ics : une soirée par date achetée ; heure de début (et de fin) lue dans l'horaire du billet, sinon journée entière */
+ function calendrier(tickets, o) {
+  const items = (o.itemsPurchased || []).filter(i => /^\d{4}-\d{2}-\d{2}$/.test(i.date || ''));
+  if (!items.length) return '';
+  const esc = v => String(v || '').replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\r?\n/g, '\\n');
+  const pad = v => String(v).padStart(2, '0');
+  const heures = t => [...String(t || '').matchAll(/(\d{1,2})(?::(\d{2}))?\s*(AM|PM)/gi)].map(m => ((Number(m[1]) % 12) + (/pm/i.test(m[3]) ? 12 : 0)) * 60 + Number(m[2] || 0));
+  const stamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d+/, '');
+  const ev = items.map((i, k) => {
+   const t = tickets.find(z => z.eventName === i.name) || (items.length === 1 ? tickets[0] : {}) || {};
+   const j = i.date.replace(/-/g, ''), h = heures(t.eventTime);
+   let quand;
+   if (h.length) {
+    const fin = h[1] != null ? h[1] : h[0] + 240, d2 = new Date(Date.UTC(+j.slice(0, 4), +j.slice(4, 6) - 1, +j.slice(6, 8) + (fin <= h[0] ? 1 : 0)));
+    const jf = d2.getUTCFullYear() + pad(d2.getUTCMonth() + 1) + pad(d2.getUTCDate()), hm = m => pad(Math.floor(m / 60) % 24) + pad(m % 60) + '00';
+    quand = `DTSTART:${j}T${hm(h[0])}\r\nDTEND:${jf}T${hm(fin)}`;
+   } else quand = `DTSTART;VALUE=DATE:${j}`;
+   return ['BEGIN:VEVENT', `UID:${esc((o.id || 'mk') + '-' + k)}@makenaevents.com`, `DTSTAMP:${stamp}`, quand, `SUMMARY:${esc(i.name || t.eventName)}`, t.eventLocation ? `LOCATION:${esc(t.eventLocation)}` : '', 'END:VEVENT'].filter(Boolean).join('\r\n');
+  });
+  return ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Makena//Tickets//EN', ...ev, 'END:VCALENDAR'].join('\r\n') + '\r\n';
  }
 
  /* Après l'achat : destination de la commande, puis ce qu'on y ajoute (sinon la destination suivante) avec le message
@@ -110,8 +145,10 @@
   const vivant = s => { const a = parId[s.id] && parId[s.id].activeTier; return a && Number.isFinite(a.amount) ? a.amount : s.prix; };
   if (!etat && liste.length) etat = fomo(liste, parId, miennes, o, ville || villeDe(groupe), vivant) || { titre: T('commande.o_semaine', 'Complete your {city} week', { city: ville || liste[0].nom }), fl: T('commande.o_semaine_fl', 'Lock today’s price before the next release.') };
   offrir(liste, etat, vivant, groupe);
+  const cv = racine.querySelector('.cmd-tk-cv'), img = (miennes[0] || {}).image;
+  if (cv && img) { cv.src = img; cv.hidden = false; }
   amis(groupe || (etat && etat.g) || '', o);
-  invit(groupe || (etat && etat.g) || '', o);
+  talon(groupe, o, miennes[0] || {});
  }
 
  function fomo(liste, parId, miennes, o, ville, vivant) {
@@ -165,47 +202,116 @@
 
  function amis(groupe, o) {
   const ul = $('[data-cmd-amis]');
-  if (!ul) return;
-  const nom = ((o.itemsPurchased || [])[0] || {}).name || o.itemsPurchasedSummary || '';
-  const lien = location.origin + (groupe || '/');
-  ul.innerHTML = `<li><button type="button" data-cmd-partage><span class="cmd-ai">${PART}</span><span class="cmd-at"><b>${x(T('commande.partager', 'Share the event'))}</b><span>${x(T('commande.partager_d', 'Send {name} to your friends', { name: nom }))}</span></span>${CH}</button></li>`
-   + (groupe ? `<li><a href="${x(groupe + '#programme')}"><span class="cmd-ai">${AMIS}</span><span class="cmd-at"><b>${x(T('commande.groupe', 'Coming with friends?'))}</b><span>${x(T('commande.groupe_d', 'Book together: each friend pays their part'))}</span></span>${CH}</a></li>` : '');
+  if (!ul || !groupe) return;
+  ul.innerHTML = `<li><a href="${x(groupe + '#programme')}"><span class="cmd-ai">${AMIS}</span><span class="cmd-at"><b>${x(T('commande.groupe', 'Coming with friends?'))}</b><span>${x(T('commande.groupe_d', 'Book together: each friend pays their part'))}</span></span>${CH}</a></li>`;
   ul.hidden = false;
-  ul.querySelector('[data-cmd-partage]').addEventListener('click', async () => {
-   try {
-    if (navigator.share) { await navigator.share({ title: nom, url: lien }); return; }
-    await navigator.clipboard.writeText(lien); msg.textContent = T('commande.copie', 'Link copied.');
-   } catch (e) { /* partage annulé : rien à signaler */ }
-  });
  }
 
  /* Lien d'invitation (Réglages › Invitations) : billet cadeau, lien personnel à copier ou envoyer ; absent si coupé. */
  const GIFT = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11h16v10H4zM2 7h20v4H2zM12 7v14M12 7c-1.5-3-5-3-5-1s3 1 5 1c2 0 5 1 5-1s-3.5-2-5 1"/></svg>';
  const COPIE = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg>';
- function invit(groupe, o) {
-  const zone = $('[data-cmd-invit-zone]'), v = o.invitation;
-  if (!zone || !v || !/^[a-z0-9]{8}$/.test(v.code || '')) return;
-  const seuil = Number.isInteger(v.seuil) && v.seuil > 1 ? v.seuil : 4, faites = Math.max(0, Math.min(seuil - 1, Number(v.faites) || 0));
-  const url = new URL((groupe || '/').split('#')[0], location.origin); url.search = 'i=' + v.code;
+ const ZOOM = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>';
+ const FERME = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+ const MELANGE = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M16 3h5v5M4 20L21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg>';
+ const NOMS_C = { '#219c9a': 'Teal', '#e02c69': 'Pink', '#f58423': 'Orange', '#FBF7EF': 'Cream', '#151515': 'Black' };
+
+ /* Talon du billet : carte « I'm going » (Admin › Pages › carte) fusionnée avec le lien d'invitation (Réglages › Invitations).
+    La story porte le lien d'invitation ; carte coupée → talon d'invitation seul ; les deux coupés → pas de talon. */
+ function talon(groupe, o, soiree) {
+  const zone = $('[data-cmd-ticket]'), tal = $('[data-cmd-talon]');
+  if (!zone || !tal) return;
+  const v = o.invitation;
+  const inv = zone.hasAttribute('data-cmd-invit-zone') && v && /^[a-z0-9]{8}$/.test(v.code || '');
+  const S = window.MKStory, carte = zone.hasAttribute('data-cmd-carte') && S;
+  if (!inv && !carte) return;
+  const seuil = inv && Number.isInteger(v.seuil) && v.seuil > 1 ? v.seuil : 4, faites = inv ? Math.max(0, Math.min(seuil - 1, Number(v.faites) || 0)) : 0;
+  const url = new URL((groupe || '/').split('#')[0], location.origin); if (inv) url.search = 'i=' + v.code;
   const lien = url.href, court = url.host + url.pathname.replace(/\/$/, '') + url.search;
-  const pts = Array.from({ length: seuil }, (_, i) => `<i class="cmd-iv-pt${i < faites ? ' on' : ''}${i === seuil - 1 ? ' g' : ''}">${i === seuil - 1 ? GIFT : ''}</i>`).join('');
-  zone.innerHTML = `<section class="cmd-iv" data-cmd-invit aria-labelledby="cmd-iv-t"><div class="cmd-iv-l">
-   <p class="mk-mono cmd-iv-k">${x(T('commande.invit_k', 'Your invite link'))}</p>
-   <h2 id="cmd-iv-t">${x(T('commande.invit_titre', 'Bring {n}, party free', { n: seuil }))}</h2>
-   <p class="cmd-iv-s">${x(T('commande.invit_texte', 'Friends book {n} nights with your link: your next night is on us.', { n: seuil }))}</p>
-   <span class="cmd-iv-pts" role="img" aria-label="${x(T('commande.invit_progres', '{done} of {n} nights booked by friends', { done: faites, n: seuil }))}">${pts}</span>
-   <div class="cmd-iv-rg"><div class="cmd-iv-ln"><span data-cmd-invit-lien>${x(court)}</span><button type="button" data-cmd-invit-copier aria-label="${x(T('commande.invit_copier', 'Copy my link'))}">${COPIE}</button></div>
-   <button class="cmd-iv-b" type="button" data-cmd-invit-partage aria-label="${x(T('commande.invit_envoyer', 'Send my link'))}">${PART}<span>${x(T('commande.invit_envoyer', 'Send my link'))}</span></button></div>
-   <p class="cmd-iv-etat" data-cmd-invit-etat role="status" aria-live="polite"></p>
-  </div><div class="cmd-iv-r" aria-hidden="true"><b>${x(T('commande.invit_talon', '1 free night'))}</b></div></section>`;
-  const etat = zone.querySelector('[data-cmd-invit-etat]');
+  const titreT = inv ? T('commande.invit_titre', 'Bring {n}, party free', { n: seuil }) : T('commande.story_titre', 'Show you’re going');
+  const pts = inv ? `<span class="cmd-iv-pts" role="img" aria-label="${x(T('commande.invit_progres', '{done} of {n} nights booked by friends', { done: faites, n: seuil }))}">${Array.from({ length: seuil }, (_, i) => `<i class="cmd-iv-pt${i < faites ? ' on' : ''}"></i>`).join('')}<span aria-hidden="true">${x(T('commande.invit_progres_c', '{done} of {n} nights booked', { done: faites, n: seuil }))}</span></span>` : '';
+  const bouton = carte ? `<button class="cmd-pl" type="button" data-cmd-story-partage>${PART}<span>${x(T('commande.story_partager', 'Share to story'))}</span></button>`
+   : `<button class="cmd-pl" type="button" data-cmd-invit-partage aria-label="${x(T('commande.invit_envoyer', 'Send my link'))}">${PART}<span>${x(T('commande.invit_envoyer', 'Send my link'))}</span></button>`;
+  tal.innerHTML = `<div class="cmd-cut" aria-hidden="true"></div><section class="cmd-tal-in"${inv ? ' data-cmd-invit' : ''} aria-labelledby="cmd-iv-t">
+   ${carte ? `<button class="cmd-st-mini" type="button" data-cmd-story-mini aria-label="${x(T('commande.story_modifier', 'Edit my story card'))}"><canvas width="1080" height="1920"></canvas><span class="cmd-st-zm">${ZOOM}</span></button>` : ''}
+   <div class="cmd-tal-t"><p class="cmd-iv-t" id="cmd-iv-t">${x(titreT)}</p>${pts}${bouton}</div></section>
+   ${inv ? `<div class="cmd-iv-ln"><span data-cmd-invit-lien>${x(court)}</span><button type="button" data-cmd-invit-copier aria-label="${x(T('commande.invit_copier', 'Copy my link'))}">${COPIE}</button></div>` : ''}
+   <p class="cmd-iv-etat" data-cmd-invit-etat role="status" aria-live="polite"></p>`;
+  tal.hidden = false;
+  const etat = tal.querySelector('[data-cmd-invit-etat]');
   const copier = async () => { try { await navigator.clipboard.writeText(lien); etat.textContent = T('commande.copie', 'Link copied.'); } catch (e) { etat.textContent = lien; } };
-  zone.querySelector('[data-cmd-invit-copier]').addEventListener('click', copier);
-  zone.querySelector('[data-cmd-invit-partage]').addEventListener('click', async () => {
+  const cp = tal.querySelector('[data-cmd-invit-copier]'); if (cp) cp.addEventListener('click', copier);
+  const env = tal.querySelector('[data-cmd-invit-partage]');
+  if (env) env.addEventListener('click', async () => {
    if (window.mkMesure) window.mkMesure('invite_share', {});
    if (!navigator.share) return copier();
-   try { await navigator.share({ title: T('commande.invit_titre', 'Bring {n}, party free', { n: seuil }), url: lien }); } catch (e) { /* partage annulé */ }
+   try { await navigator.share({ title: titreT, url: lien }); } catch (e) { /* partage annulé */ }
   });
+  if (carte) story(tal, o, soiree, lien, etat, copier);
+ }
+
+ /* Carte « I'm going » : une image (canvas) pour la miniature, la fenêtre de réglages et le partage ; fichier préparé
+    d'avance pour que le partage parte dans le geste de l'utilisateur (Safari). */
+ function story(tal, o, soiree, lien, etat, copier) {
+  const S = window.MKStory, zone = $('[data-cmd-ticket]');
+  let photos = []; try { photos = JSON.parse(zone.getAttribute('data-cmd-carte') || '[]').filter(p => typeof p === 'string'); } catch (e) { photos = []; }
+  if (!photos.length) photos = ['/images/background-picture.jpg'];
+  const t0 = (o.tickets || [])[0] || {};
+  const tk = racine.__tickets || [];
+  const t = tk[0] || t0;
+  const etatC = { nom: true, couleur: '#e02c69', photo: Math.floor(Math.random() * photos.length) };
+  const evNom = soiree.nom || t.eventName || ((o.itemsPurchased || [])[0] || {}).name || '';
+  const donnees = () => ({ couverture: soiree.image || '', photo: photos[etatC.photo], logo: '/images/logo-makena-2026.png', event: evNom,
+   infos: [t.eventDate, t.eventTime, t.eventLocation || soiree.ville].filter(Boolean).join(' · '),
+   prenom: String(o.customerName || '').trim().split(/\s+/)[0], nom: etatC.nom, couleur: etatC.couleur,
+   suite: T('commande.story_va', 'is going'), seul: T('commande.story_seul', 'I’m going') });
+  const mini = tal.querySelector('[data-cmd-story-mini] canvas');
+  let fichier = null, dlg = null, tour = 0, enCours = null;
+  const rendre = () => (enCours = dessinerTout());
+  const dessinerTout = async () => {
+   const n = ++tour, cibles = [mini, dlg && dlg.querySelector('canvas')].filter(Boolean);
+   cibles.forEach(c => { c.dataset.pret = '0'; });
+   const d = donnees();
+   for (const c of cibles) await S.dessiner(c, d);
+   if (n !== tour) return;
+   cibles.forEach(c => { c.dataset.pret = '1'; });
+   try { fichier = await S.fichier(mini); } catch (e) { fichier = null; }
+  };
+  const texte = `${evNom} · ${lien}`;
+  const partager = async () => {
+   if (window.mkMesure) window.mkMesure('story_share', {});
+   if (!fichier && enCours) { try { await enCours; } catch (e) { /* image pas prête : lien seul */ } }
+   const f = fichier;
+   if (f && navigator.canShare && navigator.share && navigator.canShare({ files: [f] })) {
+    try { await navigator.share({ files: [f], text: texte, title: evNom }); return; } catch (e) { if (e && e.name === 'AbortError') return; /* geste expiré : on enregistre l'image */ }
+   }
+   if (f) { const a = document.createElement('a'), u = URL.createObjectURL(f); a.href = u; a.download = f.name; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 4000); }
+   try { await navigator.clipboard.writeText(lien); etat.textContent = T('commande.story_enregistree', 'Image saved. Link copied: paste it on your story.'); } catch (e) { etat.textContent = lien; }
+  };
+  tal.querySelector('[data-cmd-story-partage]').addEventListener('click', partager);
+  const ouvrir = () => {
+   if (!dlg) {
+    dlg = document.createElement('dialog'); dlg.className = 'cmd-dlg'; dlg.setAttribute('data-cmd-story', ''); dlg.setAttribute('aria-labelledby', 'cmd-dlg-t');
+    dlg.innerHTML = `<div class="cmd-dlg-s"><div class="cmd-dlg-h"><p class="cmd-dlg-tt" id="cmd-dlg-t">${x(T('commande.story_fenetre', 'Your story card'))}</p><button class="cmd-dlg-x" type="button" data-cmd-story-fermer aria-label="${x(T('commande.fermer', 'Close'))}">${FERME}</button></div>
+     <canvas class="cmd-dlg-c" width="1080" height="1920"></canvas>
+     <div class="cmd-dlg-r"><div class="cmd-dlg-l"><span id="cmd-dlg-nom">${x(T('commande.story_nom', 'Show my name'))}</span><button class="cmd-sw" type="button" role="switch" aria-checked="true" aria-labelledby="cmd-dlg-nom" data-cmd-story-nom></button></div>
+     <div class="cmd-dlg-l" role="group" aria-label="${x(T('commande.story_couleur', 'Colour'))}">${S.COULEURS.map(c => `<button class="cmd-pt" type="button" data-couleur="${c}" aria-pressed="${c === etatC.couleur}" aria-label="${x(NOMS_C[c] || c)}" style="--c:${c}"></button>`).join('')}<button class="cmd-dlg-ph" type="button" data-cmd-story-photo aria-label="${x(T('commande.story_photo', 'New photo'))}">${MELANGE}</button></div>
+     <div class="cmd-dlg-b"><button class="cmd-bo" type="button" data-cmd-story-lien>${x(T('commande.story_lien', 'Copy event link'))}</button><button class="cmd-pl" type="button" data-cmd-story-partage>${PART}<span>${x(T('commande.story_partager', 'Share to story'))}</span></button></div></div></div>`;
+    document.body.append(dlg);
+    const sw = dlg.querySelector('[data-cmd-story-nom]');
+    sw.addEventListener('click', () => { etatC.nom = !etatC.nom; sw.setAttribute('aria-checked', String(etatC.nom)); rendre(); });
+    dlg.querySelectorAll('[data-couleur]').forEach(b => b.addEventListener('click', () => {
+     etatC.couleur = b.dataset.couleur; dlg.querySelectorAll('[data-couleur]').forEach(z => z.setAttribute('aria-pressed', String(z === b))); rendre();
+    }));
+    dlg.querySelector('[data-cmd-story-photo]').addEventListener('click', () => { etatC.photo = (etatC.photo + 1) % photos.length; rendre(); });
+    dlg.querySelector('[data-cmd-story-lien]').addEventListener('click', copier);
+    dlg.querySelector('[data-cmd-story-partage]').addEventListener('click', partager);
+    dlg.querySelector('[data-cmd-story-fermer]').addEventListener('click', () => dlg.close());
+    dlg.addEventListener('click', ev => { if (ev.target === dlg) dlg.close(); });
+   }
+   dlg.showModal(); rendre();
+  };
+  tal.querySelector('[data-cmd-story-mini]').addEventListener('click', ouvrir);
+  rendre();
  }
 
  /* tunnel d'achat (PostHog) : un seul événement « purchase » par commande, même si la page est rechargée */

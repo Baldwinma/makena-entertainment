@@ -20,6 +20,17 @@ async function nomsSoirees({ lire = lireTexte } = {}) {
     }
 }
 
+/** Map billet_id → lien de la soirée sur le site ; vide si les pages ne se lisent pas. */
+async function liensSoirees({ lire = lireTexte } = {}) {
+    try {
+        const { liensSoirees: liens } = await import('./site/contenu.mjs');
+        return await liens(lire);
+    } catch (e) {
+        console.error('liens des soirées non chargés :', e.message);
+        return new Map();
+    }
+}
+
 function nomAffiche(noms, billetId, repli) {
     return (noms && billetId && noms.get(billetId)) || repli;
 }
@@ -29,4 +40,4 @@ function avecNomsAffiches(billets, noms) {
     return (billets || []).map(b => ({ ...b, event_name: nomAffiche(noms, b.ticket_id, b.event_name) }));
 }
 
-module.exports = { nomsSoirees, nomAffiche, avecNomsAffiches };
+module.exports = { nomsSoirees, liensSoirees, nomAffiche, avecNomsAffiches };

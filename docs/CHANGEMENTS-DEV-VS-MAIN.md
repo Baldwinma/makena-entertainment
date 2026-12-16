@@ -149,3 +149,12 @@ Confirmation selon la maquette 3.
 - 5 demandes au plus par adresse IP en 10 minutes, ensuite « Too many tries ».
 - E-mail modifiable dans Réglages › E-mails (« Find my tickets »). Textes de la page dans Réglages › Textes (groupe commande, clés `rt_…`).
 - Aucune nouvelle table.
+
+## 13. Liste d'attente : alerte quand une place revient
+
+- Nouvelle fonction planifiée `attente-alerte`, chaque heure (minute 41, `netlify.toml`).
+- Elle regarde chaque soirée qui a des inscrits sur liste d'attente. Si la soirée a de nouveau une release en vente (remboursement, part de groupe non payée, stock augmenté dans l'admin), chaque inscrit pas encore prévenu reçoit un e-mail avec un bouton vers la soirée (programme de la destination, `#soiree-…`, sinon sa page).
+- Un inscrit n'est prévenu qu'une fois : la date d'envoi est notée sur son inscription (`alerte`). Un envoi raté repart à l'heure suivante.
+- Admin Ventes › Listes : « prévenu le … » à côté de l'inscrit, colonne `alerted` dans l'export CSV.
+- E-mail modifiable dans Réglages › E-mails (« Liste d'attente : une place est revenue »).
+- Aucune nouvelle table : les inscriptions restent dans `app_settings`.

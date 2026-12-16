@@ -295,6 +295,21 @@ export async function chargerOffres(lireReglage, { maintenant = new Date() } = {
 
 /** Nom affiché de chaque billet (soirée ou pass), lu dans les pages publiées : Map billet_id → nom.
  *  Le programme de la destination l'emporte (les pages soirée renvoient vers lui) ; la page de la soirée complète. Base en panne ou page illisible : ignorée. */
+/** Map billet_id → lien de la soirée : programme de la destination (#soiree-id), sinon sa propre page. Pages publiées seules. */
+export async function liensSoirees(lireReglage) {
+  const liens = new Map(), propres = new Map();
+  const index = (await lireIndex(lireReglage)).filter(p => ['evenement', 'festival'].includes(p.modele) && p.statut === 'publie');
+  const pages = (await Promise.all(index.map(p => chargerPage({ id: p.id, lireReglage, sansLiens: p.modele === 'evenement' }).catch(() => null)))).filter(Boolean);
+  const ok = id => typeof id === 'string' && id;
+  for (const { page, contenu: d } of pages) {
+    if (typeof page.chemin !== 'string' || !page.chemin.startsWith('/')) continue;
+    if (page.modele === 'evenement') { if (ok(d.billet_id)) propres.set(d.billet_id, page.chemin); continue; }
+    for (const ev of d.evenements || []) if (ok(ev.billet_id) && /^[\w-]+$/.test(String(ev.id || '')) && !liens.has(ev.billet_id)) liens.set(ev.billet_id, `${page.chemin}#soiree-${ev.id}`);
+  }
+  for (const [id, chemin] of propres) if (!liens.has(id)) liens.set(id, chemin);
+  return liens;
+}
+
 export async function nomsAffiches(lireReglage) {
   const noms = new Map(), deSoiree = new Map();
   const index = (await lireIndex(lireReglage)).filter(p => ['evenement', 'festival'].includes(p.modele) && p.statut === 'publie');

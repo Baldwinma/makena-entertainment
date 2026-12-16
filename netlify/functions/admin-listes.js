@@ -16,7 +16,7 @@ function regrouper(lignes) {
         if (!v || typeof v.email !== 'string' || typeof v.liste !== 'string') continue;
         if (!parListe.has(v.liste)) parListe.set(v.liste, []);
         const i = { email: v.email, t: String(v.t || '') };
-        for (const k of ['prenom', 'nom', 'tel']) if (typeof v[k] === 'string') i[k] = v[k];
+        for (const k of ['prenom', 'nom', 'tel', 'alerte']) if (typeof v[k] === 'string') i[k] = v[k];
         parListe.get(v.liste).push(i);
     }
     return [...parListe].map(([liste, inscrits]) => {
@@ -40,3 +40,5 @@ exports.handler = async function (event) {
         return json(500, { error: 'Could not load the lists.' });
     }
 };
+
+exports.regrouper = regrouper;

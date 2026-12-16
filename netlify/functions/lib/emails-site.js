@@ -149,6 +149,12 @@ const DEFAUTS_EMAILS = {
         intro: 'You asked for your tickets. Open one to show its QR code at the door.',
         fin: 'You did not ask for this? You can ignore this email. Questions? Contact {contact}.'
     },
+    attente: {
+        sujet: 'A spot just opened for {event}',
+        titre: 'Good news: {event} has tickets again',
+        intro: 'You joined the waitlist for {event}. A spot just came back on sale. It goes to whoever books first.',
+        bouton: 'Get my ticket →'
+    },
     candidature: { destinataire: 'admin@makenaevents.com' },
     messages: { destinataire: 'admin@makenaevents.com' },
     pied: '© {year} Makena Entertainment · makenaevents.com'

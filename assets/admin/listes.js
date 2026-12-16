@@ -8,6 +8,7 @@ etendre({
   ls_intro: ['Inscrits de la page Sign up, de Get notified (e-mail seul) et des listes d’attente des soirées complètes.', 'Sign up page, Get notified (email only) and waitlist sign-ups for sold-out parties.'],
   ls_notif: ['Get notified', 'Get notified'], ls_attente: ['Liste d’attente', 'Waitlist'], ls_membres: ['Page Sign up', 'Sign up page'],
   ls_n: ['{n} inscrits', '{n} sign-ups'], ls_1: ['1 inscrit', '1 sign-up'],
+  ls_prevenu: ['prévenu le {d}', 'alerted {d}'],
   ls_copier: ['Copier les e-mails', 'Copy emails'], ls_copie: ['E-mails copiés', 'Emails copied'], ls_csv: ['Exporter CSV', 'Export CSV'],
   ls_vide: ['Aucun inscrit pour l’instant. Les e-mails laissés sur le site apparaîtront ici.', 'No sign-ups yet. Emails left on the site will show here.'],
 });
@@ -24,14 +25,14 @@ function bloc(l, { annoncer }) {
   const csv = el('button', { type: 'button', class: 'ad-bt ad-bt--petit', 'data-ls-csv': true, texte: t('ls_csv'),
     onclick: () => telechargerCsv(`liste-${l.liste.replace(/[^a-z0-9_-]+/gi, '-')}.csv`, membres
       ? [['first_name', 'last_name', 'email', 'phone', 'date'], ...l.inscrits.map(i => [i.prenom || '', i.nom || '', i.email, i.tel || '', i.t])]
-      : [['email', 'date'], ...l.inscrits.map(i => [i.email, i.t])]) });
+      : [['email', 'date', 'alerted'], ...l.inscrits.map(i => [i.email, i.t, i.alerte || ''])]) });
   return el('details', { class: 'ad-ls', 'data-ls-liste': l.liste },
     el('summary', { class: 'ad-ls-tete' },
       el('span', { class: 'ad-ls-type', texte: t(l.type === 'attente' ? 'ls_attente' : membres ? 'ls_membres' : 'ls_notif') }),
       el('b', { class: 'ad-ls-nom', texte: l.nom }),
       el('span', { class: 'ad-ls-n', texte: n === 1 ? t('ls_1') : t('ls_n', { n }) })),
     el('div', { class: 'ad-ls-actions' }, copier, csv),
-    el('ul', { class: 'ad-ls-emails' }, ...l.inscrits.map(i => el('li', {}, el('span', { texte: membres ? `${i.prenom || ''} ${i.nom || ''} · ${i.email}${i.tel ? ' · ' + i.tel : ''}`.trim() : i.email }), el('small', { texte: date(i.t) })))));
+    el('ul', { class: 'ad-ls-emails' }, ...l.inscrits.map(i => el('li', {}, el('span', { texte: membres ? `${i.prenom || ''} ${i.nom || ''} · ${i.email}${i.tel ? ' · ' + i.tel : ''}`.trim() : i.email }), el('small', { texte: i.alerte ? `${date(i.t)} · ${t('ls_prevenu', { d: date(i.alerte) })}` : date(i.t) })))));
 }
 
 export async function afficherListes(zone, { fonction, annoncer, signaler }) {

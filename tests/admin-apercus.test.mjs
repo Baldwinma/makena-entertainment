@@ -134,9 +134,9 @@ test('Scan : un seul compteur « entrés sur billets » dans le poste de scan, a
   for (const largeur of LARGEURS) {
     const p = await ouvrirAdmin(b, srv, { largeur, routes: { '**/.netlify/functions/admin-events': r => r.fulfill(json(200, EVENTS)) } });
     await p.goto(srv.url + '/admin#/scan');
-    await p.waitForSelector('#sc-soiree option[value="Welcome Party"]', { state: 'attached' });
+    await p.waitForSelector('#sc-soiree option[value="e1"]', { state: 'attached' });
     assert.equal(await p.isVisible('[data-sc-compte]'), false, 'rien à montrer sans soirée choisie');
-    await p.selectOption('#sc-soiree', 'Welcome Party');
+    await p.selectOption('#sc-soiree', 'e1');
     await p.waitForSelector('[data-sc-compte] .ad-sc-n');
     assert.equal(await p.locator('[data-apercu], [data-tuile]').count(), 0, 'pas de rangée de tuiles');
     assert.equal(await p.textContent('[data-sc-compte] .ad-sc-n'), '12');

@@ -2,7 +2,17 @@ const { getSupabase } = require('./lib/supabase');
 const { toutesLignes } = require('./lib/lignes');
 const { chargerBilletsSite } = require('./lib/site-tickets');
 const { requireRole } = require('./lib/admin-auth');
-const { listTicketDefinitions } = require('./lib/ticket-catalog');
+const { listTicketDefinitions, isPackageTicket } = require('./lib/ticket-catalog');
+const { nomsSoirees, nomAffiche } = require('./lib/noms-soirees');
+
+const UN_JOUR_MS = 24 * 60 * 60 * 1000;
+
+/** Soirées scannables : D.C. et soirées ajoutées dans l'admin (comme avant), plus toute soirée à venir du catalogue (Portimão…) ; jamais un pass. */
+function soireesScannables(maintenant = Date.now()) {
+    const estPass = t => t.choix || isPackageTicket(t.id) || /(^|_)pass(_|$)/.test(t.id);
+    const aVenir = t => { const d = Date.parse(String(t.date || '').split(' - ').pop()); return Number.isFinite(d) && d >= maintenant - UN_JOUR_MS; };
+    return listTicketDefinitions().filter(t => !estPass(t) && (t.id.startsWith('dc_') || t.id.startsWith('site_') || aVenir(t)));
+}
 
 function json(statusCode, body) {
     return {
@@ -38,13 +48,13 @@ exports.handler = async function(event) {
     const [lus, { data: recentScans, error: recentError }, { data: ebImports, error: ebError }] = await Promise.all([
         toutesLignes(() => supabase
             .from('event_tickets')
-            .select('ticket_code, event_name, holder_name, holder_email, ticket_tier_name, ticket_tier_amount, status, checked_in, checked_in_at, created_at')
+            .select('ticket_code, ticket_id, event_name, holder_name, holder_email, ticket_tier_name, ticket_tier_amount, status, checked_in, checked_in_at, created_at')
             .order('created_at', { ascending: false })
             .order('ticket_code', { ascending: true }))
             .then(data => ({ data, error: null }), error => ({ data: null, error })),
         supabase
             .from('event_tickets')
-            .select('ticket_code, event_name, holder_name, holder_email, checked_in_at, checked_in_by')
+            .select('ticket_code, ticket_id, event_name, holder_name, holder_email, checked_in_at, checked_in_by')
             .eq('checked_in', true)
             .order('checked_in_at', { ascending: false })
             .limit(25),
@@ -67,9 +77,15 @@ exports.handler = async function(event) {
     // Imports Eventbrite illisibles : tableau servi sans eux, la panne est journalisée.
     if (ebError) console.error('Admin eventbrite imports error:', ebError);
 
+    // Billets comptés par soirée : identifiant du billet d'abord ; ancien billet sans identifiant → première soirée de ce nom.
+    const soirees = soireesScannables();
+    const ids = new Set(soirees.map(t => t.id));
+    const parNom = new Map();
+    soirees.forEach(t => { const k = normalizeEventName(t.name); if (!parNom.has(k)) parNom.set(k, t.id); });
+    const soireeDe = ticket => (ticket.ticket_id && ids.has(ticket.ticket_id) ? ticket.ticket_id : (!ticket.ticket_id && parNom.get(normalizeEventName(ticket.event_name))) || null);
     const counts = new Map();
     (tickets || []).forEach(ticket => {
-        const key = normalizeEventName(ticket.event_name);
+        const key = soireeDe(ticket);
         if (!key) {
             return;
         }
@@ -88,6 +104,7 @@ exports.handler = async function(event) {
         }
         counts.set(key, current);
     });
+    const noms = await nomsSoirees(); // nom affiché sur le site (renommé dans l'admin)
 
     // Build a lookup from event_id → internal ticket name
     const ticketNameById = new Map(
@@ -102,8 +119,8 @@ exports.handler = async function(event) {
         ebCounts.set(row.event_id, current + qty);
     });
 
-    const events = listTicketDefinitions().filter(ticket => (ticket.id.startsWith('dc_') && !ticket.id.endsWith('_pass')) || ticket.id.startsWith('site_')).map(ticket => {
-        const eventCounts = counts.get(normalizeEventName(ticket.name)) || {
+    const events = soirees.map(ticket => {
+        const eventCounts = counts.get(ticket.id) || {
             totalTickets: 0,
             validTickets: 0,
             checkedInTickets: 0
@@ -112,7 +129,7 @@ exports.handler = async function(event) {
 
         return {
             id: ticket.id,
-            name: ticket.name,
+            name: nomAffiche(noms, ticket.id, ticket.name),
             date: ticket.date,
             time: ticket.time,
             location: ticket.location,
@@ -125,6 +142,7 @@ exports.handler = async function(event) {
 
     const ebAttendees = (ebImports || []).map(row => ({
         ticketCode: null,
+        eventId: row.event_id || null,
         eventName: ticketNameById.get(row.event_id) || row.event_name,
         holderName: row.holder_name || 'Guest',
         holderEmail: row.holder_email || '',
@@ -146,6 +164,7 @@ exports.handler = async function(event) {
         attendees: [
             ...(tickets || []).map(ticket => ({
                 ticketCode: ticket.ticket_code,
+                eventId: soireeDe(ticket),
                 eventName: ticket.event_name,
                 holderName: ticket.holder_name || 'Guest',
                 holderEmail: ticket.holder_email || '',
@@ -160,6 +179,6 @@ exports.handler = async function(event) {
             })),
             ...ebAttendees
         ],
-        recentScans: recentScans || []
+        recentScans: (recentScans || []).map(x => ({ ...x, event_id: soireeDe(x) }))
     });
 };

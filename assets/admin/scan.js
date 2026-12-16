@@ -106,8 +106,10 @@ export async function afficherScan(main, { fonction, signaler, heure, actif = ()
   const cherche = el('input', { id: 'sc-cherche', type: 'search', autocomplete: 'off', placeholder: t('sc_cherche_aide') });
   const acheteurs = el('ul', { class: 'ad-sc-liste', 'data-sc-acheteurs': true });
 
-  const soiree = () => donnees.events.find(e => e.name === choisi) || null;
-  const memeSoiree = n => String(n || '').trim().toLowerCase() === String(choisi || '').trim().toLowerCase();
+  /* soirée choisie par son identifiant (deux soirées peuvent porter le même nom) ; un ancien choix enregistré par nom est retrouvé */
+  const soiree = () => donnees.events.find(e => e.id === choisi) || donnees.events.find(e => e.name === choisi) || null;
+  const norme = n => String(n || '').trim().toLowerCase();
+  const memeSoiree = (id, nom) => { const e = soiree(); return id ? id === (e ? e.id : choisi) : !!e && norme(nom) === norme(e.name); };
 
   function montrer(ton, titre, lignes = []) {
     resultat.hidden = false;
@@ -120,7 +122,7 @@ export async function afficherScan(main, { fonction, signaler, heure, actif = ()
 
   function dessiner() {
     const e = soiree();
-    remplir(choix, el('option', { value: '', texte: t('sc_choisir') }), ...donnees.events.map(x => el('option', { value: x.name, selected: x.name === choisi, texte: [x.name, x.date].filter(Boolean).join(' · ') })));
+    remplir(choix, el('option', { value: '', texte: t('sc_choisir') }), ...donnees.events.map(x => el('option', { value: x.id, selected: !!e && x.id === e.id, texte: [x.name, x.date].filter(Boolean).join(' · ') })));
     compteur.hidden = !e;
     const cle = e ? `${e.name}:${e.checkedInTickets}:${e.totalTickets}` : '';
     if (cle !== dejaVu) {
@@ -134,7 +136,7 @@ export async function afficherScan(main, { fonction, signaler, heure, actif = ()
         el('span', { texte: t('sc_c_sur', { t: nombre(e.totalTickets) }) }),
         el('span', { class: 'ad-meta', texte: t('sc_c_reste', { r: nombre(Math.max(0, e.totalTickets - e.checkedInTickets)) }) }))] : null);
     }
-    const r = donnees.recentScans.filter(x => memeSoiree(x.event_name)).sort((a, b) => String(b.checked_in_at).localeCompare(String(a.checked_in_at)));
+    const r = donnees.recentScans.filter(x => memeSoiree(x.event_id, x.event_name)).sort((a, b) => String(b.checked_in_at).localeCompare(String(a.checked_in_at)));
     const n15 = r.filter(x => Date.now() - new Date(x.checked_in_at).getTime() <= QUART_HEURE).length;
     rythme.hidden = !e;
     remplir(rythme, el('span', { class: 'ad-sc-pouls' + (n15 ? ' ad-sc-pouls--actif' : ''), 'aria-hidden': 'true' }),
@@ -147,7 +149,7 @@ export async function afficherScan(main, { fonction, signaler, heure, actif = ()
   }
   function filtrer() {
     const q = cherche.value.trim().toLowerCase();
-    const l = donnees.attendees.filter(a => memeSoiree(a.eventName) && (!q || [a.holderName, a.holderEmail, a.ticketCode].some(v => String(v || '').toLowerCase().includes(q))));
+    const l = donnees.attendees.filter(a => memeSoiree(a.eventId, a.eventName) && (!q || [a.holderName, a.holderEmail, a.ticketCode].some(v => String(v || '').toLowerCase().includes(q))));
     remplir(acheteurs, ...(l.length ? l.slice(0, 200).map(a => el('li', {},
       el('span', {}, el('span', { texte: a.holderName || a.holderEmail || '—' }), el('span', { class: 'ad-meta', texte: [a.holderEmail, a.ticketCode].filter(Boolean).join(' · ') })),
       el('span', { class: 'ad-statut ad-statut--' + (a.source === 'eventbrite' ? 'brouillon' : a.checkedIn ? 'publie' : 'archive'), texte: a.source === 'eventbrite' ? t('sc_eventbrite') : a.checkedIn ? t('sc_entre') : t('sc_pas_entre') }))) : [el('li', { class: 'ad-meta', texte: t('sc_aucun') })]));
@@ -155,7 +157,8 @@ export async function afficherScan(main, { fonction, signaler, heure, actif = ()
 
   async function charger(silencieux) {
     try { donnees = await fonction('admin-events'); } catch (e) { if (!silencieux) signaler(e, () => charger(false)); return; }
-    if (!soiree()) choisi = donnees.events.length === 1 ? donnees.events[0].name : null;
+    const e = soiree();
+    choisi = e ? e.id : donnees.events.length === 1 ? donnees.events[0].id : null;
     dessiner();
   }
 
@@ -179,7 +182,7 @@ export async function afficherScan(main, { fonction, signaler, heure, actif = ()
     const v = pret(); if (!v || enCours) return;
     enCours = true; btEntrer.disabled = true;
     try {
-      const d = await fonction('check-in-ticket', { methode: 'POST', corps: { ticket: v, eventName: choisi } });
+      const d = await fonction('check-in-ticket', { methode: 'POST', corps: { ticket: v, eventId: choisi, eventName: soiree()?.name || '' } });
       montrer('ok', t('sc_ok'), billet(d.ticket)); son(true);
       const e = soiree(); if (e) e.checkedInTickets += 1;
       code.value = '';
@@ -192,7 +195,7 @@ export async function afficherScan(main, { fonction, signaler, heure, actif = ()
   async function verifier() {
     const v = pret(); if (!v) return;
     try {
-      const d = await fonction('validate-ticket', { query: `?ticket=${encodeURIComponent(v)}&eventName=${encodeURIComponent(choisi)}` });
+      const d = await fonction('validate-ticket', { query: `?ticket=${encodeURIComponent(v)}&eventId=${encodeURIComponent(choisi)}&eventName=${encodeURIComponent(soiree()?.name || '')}` });
       if (d.status === 'already_checked_in') return reponseRefus({ corps: d });
       if (d.valid) return montrer('info', t('sc_valide'), billet(d.ticket));
       return reponseRefus({ corps: d });

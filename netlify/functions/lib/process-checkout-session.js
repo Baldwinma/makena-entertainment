@@ -2,6 +2,7 @@ const { chargerBilletsSite } = require('./site-tickets'); // billets ajoutés da
 const { getSupabase } = require('./supabase');
 const { noterUsage } = require('./codes-promo');
 const { sendTicketEmail, sendBundleTicketEmail } = require('../send-ticket-email');
+const { nomsSoirees, avecNomsAffiches } = require('./noms-soirees');
 const {
     choixDuPass,
     getTicketDefinition,
@@ -227,7 +228,7 @@ async function saveTicketsToSupabase(session, lineItems) {
 
     const { data: tickets, error: readError } = await supabase
         .from('event_tickets')
-        .select('ticket_code, event_name, event_date, event_time, event_location, ticket_tier_name, ticket_tier_amount, holder_name, holder_email, status, checked_in, checked_in_at')
+        .select('ticket_code, ticket_id, event_name, event_date, event_time, event_location, ticket_tier_name, ticket_tier_amount, holder_name, holder_email, status, checked_in, checked_in_at')
         .eq('order_id', order.id)
         .order('ticket_code', { ascending: true });
 
@@ -262,7 +263,8 @@ async function reserverEnvoi(orderId) {
     return Boolean(data && data.length);
 }
 
-async function sendTicketsAutomatically(netlifyEvent, order, tickets) {
+async function sendTicketsAutomatically(netlifyEvent, order, billets) {
+    const tickets = avecNomsAffiches(billets, await nomsSoirees()); // nom affiché sur le site, pas celui du catalogue
     if (!order || !order.id) {
         return { sent: false, reason: 'Ticket records are not available for automatic delivery.' };
     }

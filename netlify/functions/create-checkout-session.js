@@ -6,6 +6,7 @@ const { getAvailabilityForTicket } = require('./lib/tier-availability');
 const codesPromo = require('./lib/codes-promo');
 const paiementFois = require('./lib/paiement-fois');
 const { fetchRates } = require('./lib/currency');
+const { nomsSoirees, nomAffiche } = require('./lib/noms-soirees');
 
 function json(statusCode, body) {
     return {
@@ -148,11 +149,12 @@ exports.handler = async function(event) {
             validated.push(validatedItem);
         }
         validatedItems = validated;
+        const noms = await nomsSoirees(); // nom affiché sur le site (renommé dans l'admin), pas celui du catalogue
         lineItems = validated.map(({ ticketId, ticket, tier, quantity }) => ({
             price_data: {
                 currency: tier.currency || ticket.currency,
                 product_data: {
-                    name: ticket.name,
+                    name: nomAffiche(noms, ticketId, ticket.name),
                     description: `${ticket.description} - ${tier.name}`,
                     metadata: {
                         ticket_id: ticketId,
@@ -200,11 +202,12 @@ exports.handler = async function(event) {
 
         const { ticket, tier } = validatedItem;
         validatedItems = [validatedItem];
+        const noms = await nomsSoirees();
         lineItems = [{
             price_data: {
                 currency: tier.currency || ticket.currency,
                 product_data: {
-                    name: ticket.name,
+                    name: nomAffiche(noms, payload.ticketId, ticket.name),
                     description: `${ticket.description} - ${tier.name}`,
                     metadata: {
                         ticket_id: payload.ticketId,

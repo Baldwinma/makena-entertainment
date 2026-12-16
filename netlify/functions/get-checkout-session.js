@@ -10,6 +10,7 @@ const {
     sendTicketsAutomatically,
     recordAmbassadorSale
 } = require('./lib/process-checkout-session');
+const { nomsSoirees, avecNomsAffiches } = require('./lib/noms-soirees');
 
 function json(statusCode, body) {
     return {
@@ -100,7 +101,8 @@ exports.handler = async function(event) {
             emailDelivery = { sent: false, reason: emailError.message || 'Unable to send ticket email.' };
         }
 
-        const tickets = await Promise.all(sourceTickets.map(async ticket => {
+        const affiches = avecNomsAffiches(sourceTickets, await nomsSoirees());
+        const tickets = await Promise.all(affiches.map(async ticket => {
             const checkInUrl = `${baseUrl}/admin?ticket=${encodeURIComponent(ticket.ticket_code)}`;
             const ticketPageUrl = `${baseUrl}/ticket?ticket=${encodeURIComponent(ticket.ticket_code)}`;
             return {

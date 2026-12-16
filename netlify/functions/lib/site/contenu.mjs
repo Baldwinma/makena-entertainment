@@ -254,3 +254,19 @@ export async function chargerOffres(lireReglage, { maintenant = new Date() } = {
   uniques.sort((a, b) => a.date.localeCompare(b.date) || a.nom.localeCompare(b.nom));
   return { soirees: uniques, passes };
 }
+
+/** Nom affiché de chaque billet (soirée ou pass), lu dans les pages publiées : Map billet_id → nom.
+ *  Le programme de la destination l'emporte (les pages soirée renvoient vers lui) ; la page de la soirée complète. Base en panne ou page illisible : ignorée. */
+export async function nomsAffiches(lireReglage) {
+  const noms = new Map(), deSoiree = new Map();
+  const index = (await lireIndex(lireReglage)).filter(p => ['evenement', 'festival'].includes(p.modele) && p.statut === 'publie');
+  const pages = (await Promise.all(index.map(p => chargerPage({ id: p.id, lireReglage, sansLiens: true }).catch(() => null)))).filter(Boolean);
+  const noter = (carte, id, nom) => { if (typeof id === 'string' && id && typeof nom === 'string' && nom.trim()) carte.set(id, nom.trim()); };
+  for (const { page, contenu: d } of pages) {
+    if (page.modele === 'evenement') { noter(deSoiree, d.billet_id, d.nom); continue; }
+    for (const ev of d.evenements || []) noter(noms, ev.billet_id, ev.nom);
+    for (const p of (d.packages && d.packages.liste) || []) noter(noms, p.billet_id, p.nom);
+  }
+  for (const [id, nom] of deSoiree) if (!noms.has(id)) noms.set(id, nom);
+  return noms;
+}

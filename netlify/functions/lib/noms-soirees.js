@@ -1,0 +1,32 @@
+// Nom affiché d'une soirée (renommée dans l'admin) pour le billet, l'e-mail, Stripe et le scan.
+// Le nom du catalogue reste la clé en base (stocks, listes, remboursements) : seul l'affichage change.
+const { lireReglage } = require('./reglages-site');
+
+/** Lecteur des réglages au format des pages (texte JSON) ; base indisponible = erreur, la page est alors ignorée. */
+async function lireTexte(cle) {
+    const r = await lireReglage(cle);
+    if (!r.ok && r.valeur == null) throw new Error('reglage indisponible : ' + cle);
+    return r.valeur == null ? null : JSON.stringify(r.valeur);
+}
+
+/** Map billet_id → nom affiché ; vide si les pages ne se lisent pas (le nom du catalogue sert alors). */
+async function nomsSoirees({ lire = lireTexte } = {}) {
+    try {
+        const { nomsAffiches } = await import('./site/contenu.mjs');
+        return await nomsAffiches(lire);
+    } catch (e) {
+        console.error('noms des soirées non chargés :', e.message);
+        return new Map();
+    }
+}
+
+function nomAffiche(noms, billetId, repli) {
+    return (noms && billetId && noms.get(billetId)) || repli;
+}
+
+/** Copies des billets avec event_name = nom affiché (selon ticket_id) ; les lignes reçues ne changent pas. */
+function avecNomsAffiches(billets, noms) {
+    return (billets || []).map(b => ({ ...b, event_name: nomAffiche(noms, b.ticket_id, b.event_name) }));
+}
+
+module.exports = { nomsSoirees, nomAffiche, avecNomsAffiches };

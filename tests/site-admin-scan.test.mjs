@@ -41,12 +41,12 @@ test('accueil : arrive sur le scan, seul menu « Scan » ; fait entrer un billet
     assert.deepEqual(await p.$$eval('.ad-nav a', l => l.map(a => a.getAttribute('href'))), ['#/scan']);
     await p.click('[data-sc-entrer]');
     assert.match(await p.textContent('[data-sc-resultat]'), /soirée|event/i);
-    await p.selectOption('#sc-soiree', 'AfroPlusFest DC - Welcome Party');
+    await p.selectOption('#sc-soiree', 'dc_welcome_party');
     assert.match(await p.textContent('[data-sc-compte]'), /12/);
     await p.fill('#sc-code', 'https://makenaevents.com/ticket?ticket=mkn-aaa-01');
     await p.click('[data-sc-entrer]');
     await p.waitForSelector('.ad-sc-res--ok');
-    assert.deepEqual(envoyes[0], { ticket: 'MKN-AAA-01', eventName: 'AfroPlusFest DC - Welcome Party' });
+    assert.deepEqual(envoyes[0], { ticket: 'MKN-AAA-01', eventId: 'dc_welcome_party', eventName: 'AfroPlusFest DC - Welcome Party' });
     assert.match(await p.textContent('[data-sc-resultat]'), /<b>Ama<\/b>/, 'nom affiché en texte');
     assert.match(await p.textContent('[data-sc-compte]'), /13/);
     await p.fill('#sc-code', 'MKN-USE-01'); await p.press('#sc-code', 'Enter');

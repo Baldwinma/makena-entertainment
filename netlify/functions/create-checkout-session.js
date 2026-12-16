@@ -5,6 +5,7 @@ const { getSupabase } = require('./lib/supabase');
 const { getAvailabilityForTicket } = require('./lib/tier-availability');
 const codesPromo = require('./lib/codes-promo');
 const paiementFois = require('./lib/paiement-fois');
+const { fetchRates } = require('./lib/currency');
 
 function json(statusCode, body) {
     return {
@@ -244,6 +245,22 @@ exports.handler = async function(event) {
     // Record referral code in metadata for package purchases (no Stripe discount applied)
     if (hasPackage && payload.referralCode && typeof payload.referralCode === 'string') {
         sessionMetadata.referral_code = payload.referralCode.toUpperCase().slice(0, 50);
+    }
+
+    // Convert EUR → USD for US customers so they see Apple Pay / Cash App / Klarna
+    const paysClient = typeof payload.pays_client === 'string' ? payload.pays_client.toUpperCase().slice(0, 2) : '';
+    const toutEnEur = lineItems.every(l => (l.price_data && l.price_data.currency || '').toLowerCase() === 'eur');
+    if (paysClient === 'US' && toutEnEur && !promoAdmin && !payload.plusieursFois) {
+        try {
+            const taux = await fetchRates();
+            const eurRate = taux.EUR || 0.92;
+            lineItems = lineItems.map(l => ({
+                ...l,
+                price_data: { ...l.price_data, currency: 'usd', unit_amount: Math.round(l.price_data.unit_amount / eurRate) }
+            }));
+        } catch (e) {
+            console.error('USD conversion failed, keeping EUR:', e && e.message);
+        }
     }
 
     // Gross-up: add processing fee so Makena receives the full ticket amount after Stripe's cut

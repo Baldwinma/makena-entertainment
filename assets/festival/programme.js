@@ -67,6 +67,14 @@
         q = 1; maj(); suivre();
       }).catch(() => {}).finally(() => { aj.disabled = false; });
     });
+    const bn = t.querySelector('.fs-buy');
+    if (bn) bn.addEventListener('click', () => {
+      if (t.classList.contains('is-out')) return;
+      bn.disabled = true;
+      charger().then(c => {
+        c.buy(t.dataset.ticketId, q, { name: t.dataset.nom, price: +t.dataset.prix, currency: t.dataset.devise });
+      }).catch(() => {}).finally(() => { bn.disabled = false; });
+    });
     maj();
   });
 
@@ -243,6 +251,7 @@
       if (v.soldOut) {
         t.classList.add('is-out');
         const aj = t.querySelector('.fs-add'); aj.disabled = true; aj.textContent = T('evenement.r_fini', 'Sold out');
+        const bn = t.querySelector('.fs-buy'); if (bn) bn.disabled = true;
         lis.forEach(li => { li.className = 'done'; li.querySelector('small').textContent = T('evenement.r_fini', 'Sold out'); });
         return;
       }

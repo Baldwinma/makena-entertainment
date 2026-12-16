@@ -766,6 +766,7 @@ document.addEventListener('keydown', (e) => {
 
         try {
             var body = items ? { items: items } : { ticketId: ticketId, quantity: quantity };
+            try { var _tz = Intl && Intl.DateTimeFormat && Intl.DateTimeFormat().resolvedOptions().timeZone; if (_tz && _tz.startsWith('America/')) body.pays_client = 'US'; } catch (e) {}
             if (items && foisChoisi()) body.plusieursFois = true;
 
             // Include referral code from cart panel input (package purchases only)

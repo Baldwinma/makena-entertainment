@@ -5,7 +5,7 @@
  const TX = (() => { try { return JSON.parse(document.getElementById('mk-textes').textContent); } catch (e) { return {}; } })();
  const T = (k, d, v) => String(TX[k] || d).replace(/\{([a-z]+)\}/g, (m, x) => (v && Object.hasOwn(v, x) ? v[x] : m));
  const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
- const track = (name, props) => { try { if (typeof window.plausible === 'function') window.plausible(name, props ? { props } : undefined); } catch (e) { /* analytics never breaks the page */ } };
+ const track = (name, props) => { try { if (typeof window.plausible === 'function') window.plausible(name, props ? { props } : undefined); if (window.mkMesure) window.mkMesure(name, props); } catch (e) { /* analytics never breaks the page */ } };
  /* titres sur une ligne : un titre trop long pour sa largeur est réduit jusqu'à tenir (12 px au plus petit).
     Recalculé quand sa largeur change (rotation, onglet affiché, police chargée). */
  const UNE_LIGNE = 'h1,h2,h3,h4,[data-1l]', largeurs = new WeakMap();
@@ -249,7 +249,7 @@
    une flèche animée invite à descendre tant qu'il en reste dessous. */
 (() => {
  const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
- const suivre = (nom, props) => { try { if (typeof window.plausible === 'function') window.plausible(nom, { props }); } catch (e) { /* la mesure ne casse jamais la page */ } };
+ const suivre = (nom, props) => { try { if (typeof window.plausible === 'function') window.plausible(nom, { props }); if (window.mkMesure) window.mkMesure(nom, props); } catch (e) { /* la mesure ne casse jamais la page */ } };
  document.querySelectorAll('[data-mk-chat]').forEach(c => {
   const m = c.querySelector('.mk-chat-m'), l = c.querySelector('.mk-chat-l'), q = c.querySelector('.mk-chat-q'), dn = c.querySelector('.mk-chat-dn');
   const QA = [...c.querySelectorAll('.mk-chat-qa details')].map(x => [x.querySelector('summary').textContent, x.querySelector('p').innerHTML]);

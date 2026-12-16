@@ -129,7 +129,7 @@
   try {
    await envoyer();
    f.hidden = true; ok.hidden = false; ok.focus();
-   try { if (typeof window.plausible === 'function') window.plausible(type === 'inscription' ? 'signup_sent' : type === 'contact' ? 'contact_sent' : 'ambassador_sent', { props: { page: f.dataset.s } }); } catch (e) { /* les statistiques ne bloquent jamais */ }
+   try { const nom = type === 'inscription' ? 'signup_sent' : type === 'contact' ? 'contact_sent' : 'ambassador_sent'; if (typeof window.plausible === 'function') window.plausible(nom, { props: { page: f.dataset.s } }); if (window.mkMesure) window.mkMesure(nom, { page: f.dataset.s }); } catch (e) { /* les statistiques ne bloquent jamais */ }
   } catch (e) {
    errG.textContent = e && e.message && !/fetch|network/i.test(e.message) ? e.message : T('formulaires.erreur_reseau', 'We could not send this. Check your connection and try again.');
    btn.disabled = false; btn.textContent = texte;

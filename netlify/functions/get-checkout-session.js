@@ -127,6 +127,8 @@ exports.handler = async function(event) {
                 customerName: session.customer_details && session.customer_details.name,
                 customerEmail: session.customer_details && session.customer_details.email,
                 amountPaid: formatAmount(session.amount_total, session.currency),
+                amountTotal: session.amount_total,
+                currency: session.currency,
                 quantity: tickets.length, /* billets réellement émis : jamais la ligne de frais */
                 purchasedAt: new Date(session.created * 1000).toISOString(),
                 storedInSupabase: storage.stored,

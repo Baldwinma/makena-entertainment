@@ -15,6 +15,12 @@ const SOCLE_HEAD = `<link rel="preload" as="font" type="font/woff2" href="/asset
 <link rel="stylesheet" href="/assets/socle/socle.css">
 <script src="/assets/socle/socle.js" defer data-achat="/assets/site/achat.css" data-panier="/assets/site/panier.js"></script>`;
 
+/* Mesure PostHog : seulement si la variable Netlify POSTHOG_KEY porte une clé de projet valide (publique, phc_…). */
+const mesure = () => {
+  const cle = (globalThis.process && process.env.POSTHOG_KEY || '').trim();
+  return /^phc_[A-Za-z0-9]{6,80}$/.test(cle) ? `    <script src="/assets/socle/mesure.js" defer data-cle="${cle}" data-lib="/assets/socle/posthog.js"></script>\n` : '';
+};
+
 /* Empreintes des fichiers du site et polices : celles du dépôt, remplaçables par l'outil qui les calcule. */
 let versions = VERSIONS, polices = POLICES;
 export const definirFichiers = (v, p) => { versions = v; polices = p; };
@@ -63,7 +69,7 @@ ${grande ? '    <meta property="og:image:width" content="1200">\n    <meta prope
     <meta name="twitter:image" content="${e(image)}">
 ${[...(r.organisation ? [organisation(c, BASE)] : []), ...[].concat(r.ld || [])].map(o => `<script type="application/ld+json">${ld(o)}</script>`).join('\n')}
     <script src="/assets/socle/theme-init.js"></script>
-    <script defer data-domain="makenaevents.com" src="https://plausible.io/js/script.js"></script>
+${mesure()}    <script defer data-domain="makenaevents.com" src="https://plausible.io/js/script.js"></script>
 <style id="mk-polices">${polices}</style>
 ${SOCLE_HEAD}
 ${r.tete || ''}

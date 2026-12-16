@@ -141,6 +141,12 @@ document.addEventListener('keydown', (e) => {
         document.dispatchEvent(new CustomEvent('makena:cart'));
     }
 
+    /* tunnel d'achat (PostHog) : prix des billets en centimes, envoyés en unités de la devise */
+    function mesurer(nom, props) { try { if (window.mkMesure) window.mkMesure(nom, props); } catch (e) { /* la mesure ne casse jamais le panier */ } }
+    function mesurerAjout(id, n, t) {
+        mesurer('add_to_cart', { ticket: id, quantity: n, value: t && t.price ? Math.round(t.price * n) / 100 : 0, currency: (t && t.currency) || 'eur' });
+    }
+
     var dernierAjout = null;
     function addToCart(ticketId, n, discret) {
         n = Math.max(1, Math.min(Number(n) || 1, 10));
@@ -162,6 +168,7 @@ document.addEventListener('keydown', (e) => {
         if (existing) { existing.quantity = Math.min(existing.quantity + n, 10); }
         else { cart.push(ticket ? { ticketId: ticketId, quantity: n, name: ticket.name, price: ticket.price, currency: ticket.currency } : { ticketId: ticketId, quantity: n }); }
         saveCart(cart);
+        mesurerAjout(ticketId, n, ticket);
         if (!discret) openCartPanel(); /* discret : la page montre sa propre barre (programme d'une destination) */
         return true;
     }
@@ -203,6 +210,7 @@ document.addEventListener('keydown', (e) => {
         }
         if (!existing) cart.push(line);
         saveCart(cart);
+        mesurerAjout(p.id, 1, TICKETS[p.id]);
         openCartPanel();
         return true;
     }
@@ -807,6 +815,13 @@ document.addEventListener('keydown', (e) => {
             var data = await response.json().catch(function () { return {}; });
             if (data.champ === 'promo') montrerErreurCode(data.error);
             if (!response.ok || !data.clientSecret) throw new Error(data.error || 'Unable to start checkout. Please try again in a moment.');
+            var lignes = items || [{ ticketId: ticketId, quantity: quantity }];
+            mesurer('checkout_start', {
+                tickets: lignes.reduce(function (t, l) { return t + (Number(l.quantity) || 1); }, 0),
+                value: Math.round(lignes.reduce(function (t, l) { var x = TICKETS[l.ticketId] || l; return t + (Number(x.price) || 0) * (Number(l.quantity) || 1); }, 0)) / 100,
+                currency: (TICKETS[lignes[0].ticketId] || lignes[0]).currency || 'eur',
+                installments: !!body.plusieursFois
+            });
 
             await loadStripeJs();
             if (!stripeInstance) stripeInstance = window.Stripe(data.publishableKey);

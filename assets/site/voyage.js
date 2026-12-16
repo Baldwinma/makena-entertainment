@@ -46,7 +46,7 @@
    const d = await r.json().catch(() => ({}));
    if (!r.ok || d.error) throw new Error(d.error || 'send');
    f.hidden = true; ok.hidden = false; ok.focus();
-   try { if (typeof window.plausible === 'function') window.plausible('trip_interest_sent', { props: { trip: f.dataset.trip } }); } catch (e) { /* les statistiques ne bloquent jamais */ }
+   try { if (typeof window.plausible === 'function') window.plausible('trip_interest_sent', { props: { trip: f.dataset.trip } }); if (window.mkMesure) window.mkMesure('trip_interest_sent', { trip: f.dataset.trip }); } catch (e) { /* les statistiques ne bloquent jamais */ }
   } catch (e) {
    errG.textContent = T('voyage.erreur_envoi', 'We could not save your details. Check your connection and try again.');
    btn.disabled = false; btn.textContent = texte;

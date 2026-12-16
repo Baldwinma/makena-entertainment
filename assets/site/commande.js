@@ -37,6 +37,7 @@
    titre.textContent = T('commande.reussi', 'Payment successful');
    sous.textContent = T('commande.pret', 'Your tickets are ready. See you at the event!');
    const o = d.order || {};
+   achat(o, id);
    resume.innerHTML = ligne(T('commande.evenement', 'Event'), o.itemsPurchasedSummary || 'Makena Event') + ligne(T('commande.nom', 'Name'), o.customerName || T('commande.invite', 'Guest')) + ligne(T('commande.email', 'Email'), o.customerEmail || '-') + ligne(T('commande.montant', 'Amount paid'), o.amountPaid) + ligne(T('commande.billets', 'Tickets'), o.quantity);
    resume.hidden = false;
    grille.innerHTML = (d.tickets || []).map(t => carte(t, t.qrCode, t.ticketPageUrl)).join('');
@@ -52,6 +53,16 @@
    titre.textContent = T('commande.probleme', 'Something went wrong'); sous.textContent = '';
    msg.textContent = `${T('commande.bientot', '{error} — if you completed payment, your tickets will arrive by email shortly.', { error: e.message })} ${AIDE}`;
   }
+ }
+
+ /* tunnel d'achat (PostHog) : un seul événement « purchase » par commande, même si la page est rechargée */
+ function achat(o, id) {
+  try {
+   const cle = 'mk_achat_' + String(o.id || id).slice(0, 80);
+   if (!window.mkMesure || localStorage.getItem(cle)) return;
+   localStorage.setItem(cle, '1');
+   window.mkMesure('purchase', { order: String(o.id || id), value: Math.round(Number(o.amountTotal) || 0) / 100, currency: String(o.currency || 'eur').toLowerCase(), quantity: Number(o.quantity) || 0 });
+  } catch (e) { /* la mesure ne casse jamais la page */ }
  }
 
  async function billet() {

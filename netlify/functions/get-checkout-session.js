@@ -4,6 +4,7 @@ const QRCode = require('qrcode');
 const { summarizePurchasedItems } = require('./lib/ticket-catalog');
 const {
     buildTicketCode,
+    isProcessingFee,
     saveTicketsToSupabase,
     markOrderEmailStatus,
     sendTicketsAutomatically,
@@ -57,7 +58,6 @@ exports.handler = async function(event) {
         }
 
         const lineItems = session.line_items.data;
-        const totalQuantity = lineItems.reduce((s, li) => s + li.quantity, 0);
         const storage = await saveTicketsToSupabase(session, lineItems);
 
         try { await recordAmbassadorSale(stripe, session, storage); } catch (e) {
@@ -71,7 +71,7 @@ exports.handler = async function(event) {
         };
 
         let fallbackIndex = 0;
-        const sourceTickets = storage.stored ? storage.tickets : lineItems.flatMap(lineItem =>
+        const sourceTickets = storage.stored ? storage.tickets : lineItems.filter(li => !isProcessingFee(li)).flatMap(lineItem =>
             Array.from({ length: lineItem.quantity }, () => ({
                 ticket_code: buildTicketCode(session.id, fallbackIndex++),
                 holder_name: (session.customer_details && session.customer_details.name) || 'Guest',
@@ -127,7 +127,7 @@ exports.handler = async function(event) {
                 customerName: session.customer_details && session.customer_details.name,
                 customerEmail: session.customer_details && session.customer_details.email,
                 amountPaid: formatAmount(session.amount_total, session.currency),
-                quantity: totalQuantity,
+                quantity: tickets.length, /* billets réellement émis : jamais la ligne de frais */
                 purchasedAt: new Date(session.created * 1000).toISOString(),
                 storedInSupabase: storage.stored,
                 storageNote: storage.reason,

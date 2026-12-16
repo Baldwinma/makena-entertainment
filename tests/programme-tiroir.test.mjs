@@ -155,7 +155,7 @@ test('thème sombre : cyan d’abord (release en cours, +, boutons), barre plus 
     return {
       now: g('#programme .fs-ev[data-id="welcome-party"] .fs-rl li.now', 'backgroundColor'),
       pl: g('#programme .fs-ev[data-id="welcome-party"] .fs-qp', 'backgroundColor'),
-      add: g('#programme .fs-ev[data-id="brunch-day-party-june-6"] .fs-add', 'backgroundColor'), /* pas encore au panier */
+      add: g('#programme .fs-ev[data-id="brunch-day-party-june-6"] .fs-buy', 'backgroundColor'), /* bouton principal (Book now) ; Add to cart est secondaire, en contour */
       go: g('.fs-cb .fs-cb-go', 'backgroundColor'),
       bar: g('.fs-cb', 'backgroundColor'),
       body: getComputedStyle(document.body).backgroundColor,

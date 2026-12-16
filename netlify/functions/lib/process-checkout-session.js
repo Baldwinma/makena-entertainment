@@ -16,12 +16,14 @@ function buildTicketCode(sessionId, index) {
     return `MKN-${suffix}-${String(index + 1).padStart(2, '0')}`;
 }
 
+/** Ligne de frais de paiement ajoutée par le site : ce n'est jamais un billet. */
+const isProcessingFee = li => /^processing\s+fee$/i.test((li.description || '').trim());
+
 async function saveTicketsToSupabase(session, lineItems) {
     await chargerBilletsSite();
     const supabase = getSupabase();
     if (!supabase) return { stored: false, reason: 'Supabase is not configured.' };
 
-    const isProcessingFee = li => /^processing\s+fee$/i.test((li.description || '').trim());
     const realLineItems = lineItems.filter(li => !isProcessingFee(li));
 
     const totalQuantity = realLineItems.reduce((s, li) => s + li.quantity, 0);
@@ -410,6 +412,7 @@ async function recordAmbassadorSale(stripe, session, storage) {
 
 module.exports = {
     buildTicketCode,
+    isProcessingFee,
     saveTicketsToSupabase,
     markOrderEmailStatus,
     sendTicketsAutomatically,

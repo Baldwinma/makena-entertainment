@@ -71,6 +71,19 @@ async function lireTextes(lire) {
 
 const APERCU_MAX = 600_000; /* octets : une page complète tient largement */
 
+/** Lien d'une page soirée archivée : sa destination, ouverte sur cette soirée (#soiree-…) ; sinon le haut du programme. */
+async function ancreSoiree(trouve, lire) {
+  const dest = lienSur(trouve.contenu?.festival?.lien);
+  if (!dest) return '/';
+  try {
+    const f = await chargerPage({ chemin: normaliser(dest.split('#')[0]), lireReglage: lire });
+    const c = trouve.page.chemin, id = trouve.contenu?.billet_id;
+    const ligne = (f?.contenu?.evenements || []).find(x => (x.page && normaliser(x.page) === c) || (id && x.billet_id === id));
+    if (ligne && /^[\w-]+$/.test(String(ligne.id))) return `${dest.split('#')[0]}#soiree-${ligne.id}`;
+  } catch { /* base en panne : le haut du programme */ }
+  return `${dest.split('#')[0]}#programme`;
+}
+
 export default async function page(req, _context, lireReglage = lecteurSupabase()) {
   const u = new URL(req.url);
   const apercu = u.searchParams.get('apercu') === '1';
@@ -94,7 +107,7 @@ export default async function page(req, _context, lireReglage = lecteurSupabase(
        302 (temporaire) : le modèle et les contenus restent, pour les rouvrir plus tard. Aperçu admin toujours possible.
        Variable d'environnement MK_SOIREES_OUVERTES=1 : les pages reviennent sans changer le code. */
     if (trouve.page.modele === 'evenement' && !apercu && process.env.MK_SOIREES_OUVERTES !== '1') {
-      const vers = `${lienSur(trouve.contenu?.festival?.lien) || '/'}#programme`;
+      const vers = await ancreSoiree(trouve, base.lire);
       return new Response(null, { status: 302, headers: { location: vers, 'cache-control': 'public, max-age=0, must-revalidate', 'netlify-vary': 'query=apercu', 'netlify-cdn-cache-control': CDN.court, 'netlify-cache-tag': `site,page-${trouve.page.id}` } });
     }
     if (trouve.page.modele === 'reservation') {

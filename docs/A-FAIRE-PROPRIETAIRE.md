@@ -27,3 +27,19 @@ Aucun code à changer.
 
 - [ ] Paiement en dollars de Baldwin : tous les fuseaux « America/ » (Canada, Brésil, Mexique…) paient en USD. Garder ou limiter aux États-Unis ?
 - [ ] Mise en ligne : donner ton accord pour le squash de DEV dans migrate, puis dans main (rien n'y va sans accord). Partir de main pour garder les vrais prix.
+- [ ] Capacité de chaque soirée et de chaque release : la confirmer dans l'admin (Billets et prix). Le pass est refusé quand une soirée choisie est complète.
+- [ ] Nom du pass VIP : garder « VIP Infinite Pass » ou un autre nom.
+- [ ] Frais de service : affichés à part (comme aujourd'hui) ou inclus dans le prix.
+- [ ] Pixel Meta (publicité Instagram/Facebook) : le veut-on ? Il faudrait aussi l'ajouter dans la page Privacy.
+- [ ] Demander à Baldwin les journaux Netlify et Stripe des derniers achats, pour vérifier qu'aucun paiement n'a échoué en silence.
+
+## Contenus à corriger dans l'admin
+
+- [ ] FAQ de Portimão : relire les réponses (dates, âges : 18+, sauf Afriskii 21+).
+- [ ] Descriptions des soirées : relire celles qui sont vides ou trop courtes.
+- [ ] Le 6 juin s'appelle « RNB Day Party » sur le site, mais son billet s'appelle « Brunch & Day Party » dans le catalogue : choisir un seul nom.
+- [ ] « Five Elite » : vérifier le texte du pass Elite (5 soirées au choix).
+
+## Limite connue
+
+- Un paiement de pass commencé mais pas payé ne bloque pas les places des soirées choisies. Si deux personnes ouvrent le paiement en même temps pour la dernière place, les deux peuvent payer : il faut alors en rembourser une (Ventes → Commandes).

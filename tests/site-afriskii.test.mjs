@@ -47,7 +47,8 @@ test('achat Afriskii : prix du palier en direct, vraie rareté, ouverture du pai
   await bouton.scrollIntoViewIfNeeded();
   await bouton.click();
   await p.waitForSelector('.checkout-modal--open');
-  await p.waitForFunction(() => /checkout stopped/.test(document.querySelector('#makena-checkout-container').textContent));
+  /* une panne serveur (500) donne le message clair du paiement, jamais le texte technique (C4) */
+  await p.waitForFunction(() => /couldn.t start the payment/.test(document.querySelector('#makena-checkout-container').textContent));
   assert.match(corps[0], /afriskii_all_access_pass/);
   assert.ok(await p.locator('.checkout-modal__dialog').isVisible());
   assert.deepEqual(errs, []);
@@ -110,7 +111,8 @@ test('paiement Afriskii : un double-clic sur « Buy Now » ne referme pas la fen
   assert.ok(await p.locator('.checkout-modal--open').count(), 'fenêtre de paiement restée ouverte');
   const msg = await p.textContent('.checkout-modal__error');
   assert.doesNotMatch(msg, /Unexpected token|JSON/);
-  assert.match(msg, /checkout/i);
+  assert.match(msg, /couldn.t start the payment/i);
+  assert.ok(await p.locator('[data-checkout-reessayer]').isVisible(), 'Try again proposé');
   await ctx.close();
 });
 

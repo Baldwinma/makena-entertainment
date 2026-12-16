@@ -187,9 +187,19 @@ test('375 et 1280 px : pas de débordement, barre lisible (textes ≥ 12 px)', a
 test('pages des soirées archivées : redirection 302 vers le programme, hors du plan du site', async () => {
   const rep = await page(new Request('http://x/events/portimao-2027-welcome-party'), {}, async () => null);
   assert.equal(rep.status, 302);
-  assert.equal(rep.headers.get('location'), '/afronation#programme');
+  assert.equal(rep.headers.get('location'), '/afronation#soiree-welcome-party', 'la soirée elle-même, pas le haut du programme');
   const plan = construire(await lireIndex(async () => null));
   assert.doesNotMatch(plan, /\/events\//);
+});
+
+test('anciennes adresses des soirées : arrivent sur la soirée dans le programme (C5)', async () => {
+  const suivre = async chemin => { let r = await page(new Request('http://x' + chemin), {}, async () => null); const pas = [r.status];
+    while (r.status === 301 && r.headers.get('location').startsWith('/') && !r.headers.get('location').includes('#')) { r = await page(new Request('http://x' + r.headers.get('location')), {}, async () => null); pas.push(r.status); }
+    return { loc: r.headers.get('location'), pas }; };
+  const a = await suivre('/events/portimao-2027-brunch-day-party-june-6');
+  assert.equal(a.loc, '/afronation#soiree-brunch-day-party-june-6');
+  const dc = await suivre('/dc-welcome-party');
+  assert.equal(dc.loc, '/afro-plus-dc#programme', 'soirée d\'une édition passée, absente du programme : le haut du programme');
 });
 
 test('pages des soirées : MK_SOIREES_OUVERTES=1 les rouvre sans changer le code', async () => {

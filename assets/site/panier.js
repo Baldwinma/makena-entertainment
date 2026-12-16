@@ -403,7 +403,7 @@ document.addEventListener('keydown', (e) => {
         if (compte) compte.textContent = nombre ? T(nombre > 1 ? 'n_articles' : 'un_article', nombre > 1 ? '{n} items' : '1 item', { n: nombre }) : '';
 
         if (cart.length === 0) {
-            list.innerHTML = '<p class="cart-panel__empty">' + escapeHtml(T('vide', 'Your night starts here.')) + '<br>' + escapeHtml(T('vide_texte', 'Each release sells out, and the next one costs more.')) + '</p>' +
+            list.innerHTML = htmlAvisRetrait() + '<p class="cart-panel__empty">' + escapeHtml(T('vide', 'Your night starts here.')) + '<br>' + escapeHtml(T('vide_texte', 'Each release sells out, and the next one costs more.')) + '</p>' +
                 htmlPropositions(cart) +
                 '<a class="btn btn-primary cart-panel__checkout-btn cart-panel__voir" href="/#events">' + escapeHtml(T('voir', 'See events on sale')) + '</a>';
             if (footer) footer.hidden = true;
@@ -411,7 +411,7 @@ document.addEventListener('keydown', (e) => {
         }
         if (footer) footer.hidden = false;
 
-        list.innerHTML = cart.map(function (item) {
+        list.innerHTML = htmlAvisRetrait() + cart.map(function (item) {
             var t = TICKETS[item.ticketId];
             var id = escapeHtml(item.ticketId);
             /* billet retiré de la vente ou inconnu : la ligne reste visible pour pouvoir l'enlever, elle ne compte pas dans le total */
@@ -563,9 +563,25 @@ document.addEventListener('keydown', (e) => {
                 ticketAvailability[eventAvailability.ticketId] = eventAvailability;
             });
             applyAvailabilityToButtons();
+            retirerComplets();
         } catch (error) {
             console.warn('Ticket availability unavailable:', error.message || error);
         }
+    }
+
+    /* Billet devenu complet : retiré du panier tout seul, et le panier dit lequel (message lu jusqu'à sa fermeture). */
+    var avisRetrait = '';
+    function retirerComplets() {
+        var cart = getCart();
+        var restants = cart.filter(function (i) { return !complet(i.ticketId); });
+        if (restants.length === cart.length) return;
+        var noms = cart.filter(function (i) { return complet(i.ticketId); }).map(function (i) { return (TICKETS[i.ticketId] && TICKETS[i.ticketId].name) || i.name || i.ticketId; });
+        avisRetrait = T('retire_complet', '{names} sold out and was removed from your cart.', { names: noms.join(', ') });
+        saveCart(restants);
+        renderCartItems();
+    }
+    function htmlAvisRetrait() {
+        return avisRetrait ? '<p class="cart-panel__retire" role="status" data-panier-retire>' + escapeHtml(avisRetrait) + '</p>' : '';
     }
 
     function buildCartPanel() {
@@ -670,6 +686,7 @@ document.addEventListener('keydown', (e) => {
     }
 
     function closeCartPanel() {
+        avisRetrait = '';
         var p = document.getElementById('makena-cart-panel');
         var o = document.getElementById('makena-cart-overlay');
         if (!p || !p.classList.contains('cart-panel--open')) return;
@@ -814,7 +831,9 @@ document.addEventListener('keydown', (e) => {
             /* une panne (page HTML 502/504) ne doit pas montrer une erreur d'analyse JSON */
             var data = await response.json().catch(function () { return {}; });
             if (data.champ === 'promo') montrerErreurCode(data.error);
-            if (!response.ok || !data.clientSecret) throw new Error(data.error || 'Unable to start checkout. Please try again in a moment.');
+            /* refus explicite (4xx : soirée complète, code expiré…) : le message du serveur ; panne (5xx, réponse vide) : message générique */
+            if (response.status >= 400 && response.status < 500 && data.error) { var refus = new Error(data.error); refus.refus = true; throw refus; }
+            if (!response.ok || !data.clientSecret) throw new Error('panne');
             var lignes = items || [{ ticketId: ticketId, quantity: quantity }];
             mesurer('checkout_start', {
                 tickets: lignes.reduce(function (t, l) { return t + (Number(l.quantity) || 1); }, 0),
@@ -832,8 +851,34 @@ document.addEventListener('keydown', (e) => {
             embeddedCheckout = await stripeInstance.initEmbeddedCheckout({ clientSecret: data.clientSecret });
             embeddedCheckout.mount('#makena-checkout-container');
         } catch (error) {
-            container.innerHTML = '<p class="checkout-modal__error">' + escapeHtml(error.message) + '</p>';
+            montrerEchecPaiement(container, error && error.refus ? error.message : '', function () { openCheckout(ticketId, quantity, items); });
         }
+    }
+
+    /* Échec du paiement : le panier reste tel quel. Refus → message du serveur + retour au panier ;
+       panne (serveur, réseau, Stripe injoignable) → message clair + « Try again » qui relance le même paiement. */
+    function montrerEchecPaiement(container, refus, relancer) {
+        container.innerHTML = '';
+        var boite = document.createElement('div');
+        boite.className = 'checkout-modal__error';
+        boite.setAttribute('role', 'alert');
+        var texte = document.createElement('p');
+        texte.textContent = refus || "We couldn't start the payment. Your cart is saved, nothing was charged.";
+        var bouton = document.createElement('button');
+        bouton.type = 'button';
+        bouton.className = 'checkout-modal__retry';
+        if (refus) {
+            bouton.textContent = 'Back to cart';
+            bouton.setAttribute('data-checkout-panier', '');
+            bouton.addEventListener('click', function () { closeCheckoutModal(); openCartPanel(); loadTicketAvailability(); }); /* complet entre-temps : retiré du panier rouvert */
+        } else {
+            bouton.textContent = 'Try again';
+            bouton.setAttribute('data-checkout-reessayer', '');
+            bouton.addEventListener('click', relancer);
+        }
+        boite.append(texte, bouton);
+        container.appendChild(boite);
+        bouton.focus();
     }
 
     // ── Global Escape handler ─────────────────────────────────────────────────

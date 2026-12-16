@@ -1,0 +1,29 @@
+# À faire de ton côté
+
+Liste des tâches qui ne peuvent pas se faire dans le code. Cocher quand c'est fait.
+Mise à jour : 16 décembre 2026.
+
+## PostHog (mesure des visiteurs jusqu'à l'achat)
+
+Le code est prêt sur DEV/vente-billets. Il ne mesure rien tant que la clé n'est pas dans Netlify.
+
+- [ ] Créer un compte sur posthog.com, en choisissant la région **EU**.
+- [ ] Dans Project settings, activer le mode sans cookies (« cookieless server hash mode »). Sans lui, les événements risquent d'être refusés.
+- [ ] Dans Netlify (Site configuration → Environment variables), ajouter `POSTHOG_KEY` avec la clé du projet (commence par `phc_`, elle est publique). Portée : Functions.
+- [ ] Dans PostHog, créer le tunnel : `$pageview` → `add_to_cart` → `checkout_start` → `purchase`.
+- [ ] Donner le texte à ajouter dans la page Privacy pour mentionner PostHog (la page ne parle que de Plausible).
+- [ ] Décider si on garde Plausible une fois PostHog en marche (demander à Baldwin s'il a un compte Plausible actif).
+
+## Apple Pay et Google Pay (Stripe, mode réel)
+
+Aucun code à changer.
+
+- [ ] Stripe → Settings → Payments → Payment methods : activer Apple Pay et Google Pay.
+- [ ] Stripe → Settings → Payment method domains : ajouter `makenaevents.com` et `www.makenaevents.com` (et `makenawebsite.netlify.app` si des clients y paient).
+- [ ] Si Stripe demande un fichier de vérification : me l'envoyer, je le mets en ligne.
+- [ ] Tester : Apple Pay dans Safari avec une carte dans Wallet ; Google Pay dans Chrome avec une carte enregistrée.
+
+## Décisions à prendre
+
+- [ ] Paiement en dollars de Baldwin : tous les fuseaux « America/ » (Canada, Brésil, Mexique…) paient en USD. Garder ou limiter aux États-Unis ?
+- [ ] Mise en ligne : donner ton accord pour le squash de DEV dans migrate, puis dans main (rien n'y va sans accord). Partir de main pour garder les vrais prix.

@@ -2,7 +2,7 @@ const { creerStripe } = require('./lib/stripe');
 const { chargerBilletsSite } = require('./lib/site-tickets');
 const { requireRole } = require('./lib/admin-auth');
 const { getSupabase } = require('./lib/supabase');
-const { listTicketDefinitions, memeSoiree, soireesIncluses } = require('./lib/ticket-catalog');
+const { listTicketDefinitions, memeSoiree, soireesIncluses, choixDuPass } = require('./lib/ticket-catalog');
 
 function json(statusCode, body) {
     return {
@@ -114,6 +114,33 @@ exports.handler = async function(event) {
         return json(500, { error: 'Failed to load package orders.' });
     }
 
+    /* Pass « au choix » (3X, Elite) : seulement les commandes qui ont choisi cette soirée ; part = prix ÷ (soirées × quantité) × billets de la soirée. */
+    const auChoix = listTicketDefinitions().filter(t => !passes.includes(t) && (choixDuPass(t.id)?.soirees || []).includes(ticketId));
+    let rawChoix = [];
+    if (auChoix.length) {
+        const { data: cmdChoix, error: errChoix } = await supabase
+            .from('event_orders')
+            .select('id, stripe_payment_intent_id, customer_name, customer_email, amount_total, currency, quantity, ticket_tier_summary, event_name, payment_status, purchased_at')
+            .in('event_name', auChoix.map(p => p.name))
+            .eq('payment_status', 'paid')
+            .order('purchased_at', { ascending: false });
+        const { data: billetsChoix, error: errBillets } = (cmdChoix || []).length ? await supabase
+            .from('event_tickets')
+            .select('order_id, ticket_id')
+            .in('order_id', cmdChoix.map(o => o.id)) : { data: [], error: null };
+        if (errChoix || errBillets) {
+            console.error('admin-event-orders choice-pass error:', errChoix || errBillets);
+            return json(500, { error: 'Failed to load package orders.' });
+        }
+        const parCommande = new Map();
+        for (const b of billetsChoix || []) if (b.ticket_id === ticketId) parCommande.set(b.order_id, (parCommande.get(b.order_id) || 0) + 1);
+        rawChoix = (cmdChoix || []).filter(o => parCommande.has(o.id)).map(o => {
+            const pass = auChoix.find(p => p.name === o.event_name);
+            const unites = choixDuPass(pass.id).nombre * Math.max(Number(o.quantity) || 1, 1);
+            return { ...o, refundType: 'partial', refundAmount: Math.round((o.amount_total || 0) / unites) * parCommande.get(o.id), packageName: o.event_name };
+        });
+    }
+
     const rawFull = commandesDirectes.map(o => ({
         ...o, refundType: 'full', refundAmount: o.amount_total, packageName: null
     }));
@@ -125,7 +152,7 @@ exports.handler = async function(event) {
             refundAmount: partDuPass(ticketId, pass, o.amount_total),
             packageName: o.event_name
         };
-    });
+    }).concat(rawChoix);
 
     // Remboursé réel chez Stripe, 5 commandes à la fois (limite de débit Stripe)
     const tout = await enrichWithRefundStatus([...rawFull, ...rawPartial], stripe);

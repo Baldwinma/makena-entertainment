@@ -80,13 +80,31 @@ function normaliser({ definitions = [], pages = [], commandes = [], billets = []
     }));
     if (evenements.some(e => e.destination === 'autres')) destinations.push({ id: 'autres', nom: 'Autres' });
 
+    /* Billet émis par un pass (même soirée, prix du pass) : il vaut sa part du pass, pas le prix entier. */
+    const nomsCommande = new Map(commandes.map(o => [o.id, new Set(String(o.event_name || '').split(', '))]));
+    const partDuBillet = b => {
+        const montant = Number(b.ticket_tier_amount) || 0;
+        const noms = nomsCommande.get(b.order_id);
+        const pass = noms && definitions.find(d => noms.has(d.name)
+            && ((d.choix && d.choix.soirees.includes(b.ticket_id)) || (Array.isArray(d.includedEventIds) && d.includedEventIds.includes(b.ticket_id)))
+            && (d.tiers || []).some(t => Number(t.amount) === montant || t.name === b.ticket_tier_name));
+        /* même release et même prix qu'un billet simple de la soirée : c'est un billet simple */
+        const simple = (defs.get(b.ticket_id)?.tiers || []).some(t => Number(t.amount) === montant && t.name === b.ticket_tier_name);
+        const parts = pass && !simple ? (pass.choix ? pass.choix.nombre : pass.includedEventIds.length) : 1;
+        return Math.round(montant / Math.max(parts, 1));
+    };
     const emis = new Map();
     for (const b of billets) {
-        const e = emis.get(b.order_id) || { n: 0, ticket: b.ticket_id, releases: new Map(), scannes: 0, annules: 0, rembourse: 0 };
+        const e = emis.get(b.order_id) || { n: 0, ticket: b.ticket_id, releases: new Map(), soirees: new Map(), scannes: 0, annules: 0, rembourse: 0 };
         e.n += 1;
         if (b.ticket_tier_name) e.releases.set(b.ticket_tier_name, (e.releases.get(b.ticket_tier_name) || 0) + 1);
         if (b.checked_in) e.scannes += 1;
-        if (b.status === 'cancelled') { e.annules += 1; e.rembourse += Number(b.ticket_tier_amount) || 0; }
+        if (b.ticket_id) {
+            const so = e.soirees.get(b.ticket_id) || { n: 0, scannes: 0 };
+            so.n += 1; if (b.checked_in) so.scannes += 1;
+            e.soirees.set(b.ticket_id, so);
+        }
+        if (b.status === 'cancelled') { e.annules += 1; e.rembourse += partDuBillet(b); }
         emis.set(b.order_id, e);
     }
     const remises = new Map(ventesAmb.filter(v => v.stripe_session_id).map(v => [v.stripe_session_id, v]));
@@ -110,6 +128,9 @@ function normaliser({ definitions = [], pages = [], commandes = [], billets = []
             releases: [...(emis.get(o.id)?.releases || [])].map(([nom, n]) => ({ nom, n })),
             scannes: emis.get(o.id)?.scannes || 0, annules: emis.get(o.id)?.annules || 0, rembourse: emis.get(o.id)?.rembourse || 0,
             paiement: o.stripe_payment_intent_id || '',
+            /* soirées de la commande (billets émis) : celles qu'un pass a choisies, dans l'ordre du programme */
+            soirees: [...(emis.get(o.id)?.soirees || [])].map(([id, v]) => ({ id, nom: defs.get(id)?.name || id, date: dateIso(defs.get(id)?.date), n: v.n, scannes: v.scannes }))
+                .sort((a, z) => (a.date || '9').localeCompare(z.date || '9')),
         };
     });
     const codes = ambassadeurs.filter(a => a.discount_code).map(a => ({ code: String(a.discount_code).toUpperCase(), ambassadeur: [a.first_name, a.last_name].filter(Boolean).join(' '), source: 'ambassadeur' }));

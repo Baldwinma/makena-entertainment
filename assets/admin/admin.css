@@ -1661,3 +1661,8 @@ button.ad-vd-case[aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--encre)}
   body.ad-avec-nav:has(.ad-main--form) .ad-barre{padding:6px 8px calc(6px + env(safe-area-inset-bottom,0px))}
   body.ad-avec-nav .ad-barre>.ad-bt{min-height:44px}
 }
+/* Détail commande : soirées choisies d'un pass (nom + date à gauche, billets · scannés à droite) */
+.ad-vc-soirees li{align-items:center}
+.ad-vc-so-nom{display:flex;flex-direction:column;min-width:0}
+.ad-vc-so-nom>span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ad-vc-soirees .ad-num{white-space:nowrap}

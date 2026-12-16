@@ -14,6 +14,7 @@ export const schema = [
   TL('aide', 'Aide (sous les billets)', 'Help (under the tickets)', { max: 300 }),
   { cle: 'propositions', type: 'booleen', defaut: true, libelle: L('Après le paiement : soirées à ajouter (même destination, sinon la suivante)', 'After payment: nights to add (same destination, else the next one)') },
   { cle: 'partage', type: 'booleen', defaut: true, libelle: L('Après le paiement : partager l’event et venir entre amis', 'After payment: share the event and come with friends') },
+  { cle: 'invitation', type: 'booleen', defaut: true, libelle: L('Après le paiement : lien d’invitation (soirée offerte, réglée dans Réglages › Invitations)', 'After payment: invite link (free night, set in Settings › Invitations)') },
   { cle: 'bouton', type: 'groupe', libelle: L('Bouton', 'Button'), champs: [T('texte', 'Texte', 'Text', { requis: true, max: 40 }), { cle: 'href', type: 'lien', requis: true, libelle: L('Lien', 'Link') }] },
 ];
 
@@ -33,7 +34,8 @@ export function rendre(d, ctx) {
  <div class="cmd-tk" data-cmd-ticket hidden></div>
  <div class="cmd-g" id="cmd-billets" data-cmd-billets hidden></div></div>
  <div class="cmd-plus">${d.propositions !== false ? `<section class="cmd-of" data-cmd-offres aria-labelledby="cmd-of-t" hidden><div class="cmd-of-t"><h2 id="cmd-of-t" data-cmd-offre-titre></h2><a data-cmd-tout hidden></a></div><p class="cmd-fl" data-cmd-offre-fomo></p><ul class="cmd-rail" role="list" data-cmd-rail></ul></section>` : ''}
- ${d.partage !== false ? `<ul class="cmd-amis" role="list" data-cmd-amis hidden></ul>` : ''}</div>
+ ${d.partage !== false ? `<ul class="cmd-amis" role="list" data-cmd-amis hidden></ul>` : ''}
+ ${d.invitation !== false ? '<div data-cmd-invit-zone></div>' : ''}</div>
  ${pied(d)}
 </div></section>` : `<section class="cmd-c" data-commande="${e(d.type)}"><div class="mk-wrap">
  ${d.etiquette ? `<p class="mk-mono cmd-k">${e(d.etiquette)}</p>` : ''}<h1 data-cmd-titre>${e(d.titre)}</h1>

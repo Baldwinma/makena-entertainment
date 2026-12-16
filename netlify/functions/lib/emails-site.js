@@ -135,6 +135,14 @@ const DEFAUTS_EMAILS = {
         titre: 'Your tickets are cancelled',
         intro: 'Hey {name}, your card was declined several times, so your payment plan and your tickets for {event} are cancelled. Questions? Contact {contact}.'
     },
+    invitation_cadeau: {
+        sujet: 'Your next Makena night is on us, {name}',
+        titre: 'You earned a free night',
+        intro: 'Your friends booked **{count} nights** with your invite link. Thank you! Here is one Makena night on us: type this code in your cart at checkout.',
+        code_titre: 'Your code (one party, one use)',
+        bouton: 'Pick my free night',
+        fin: 'Questions? Contact {contact}.'
+    },
     candidature: { destinataire: 'admin@makenaevents.com' },
     messages: { destinataire: 'admin@makenaevents.com' },
     pied: '© {year} Makena Entertainment · makenaevents.com'

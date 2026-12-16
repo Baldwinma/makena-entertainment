@@ -836,6 +836,10 @@ document.addEventListener('keydown', (e) => {
                 var src = JSON.parse(localStorage.getItem('mk-src') || 'null');
                 if (src && src.source && Date.now() - Number(src.t) < 30 * 864e5) body.source = { source: src.source, medium: src.medium || '', campagne: src.campagne || '' };
             } catch (e) { /* source illisible : paiement sans source */ }
+            try {
+                var inv = JSON.parse(localStorage.getItem('mk-invit') || 'null');
+                if (inv && /^[a-z0-9]{8}$/.test(inv.c || '') && Date.now() - Number(inv.t) < 30 * 864e5) body.invit = inv.c;
+            } catch (e) { /* lien illisible : paiement sans parrain */ }
 
             var response = await fetch('/.netlify/functions/create-checkout-session', {
                 method: 'POST',

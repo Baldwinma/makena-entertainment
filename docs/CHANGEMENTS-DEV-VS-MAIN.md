@@ -94,9 +94,9 @@ Autres :
 
 ---
 
-## En cours, pas encore poussé sur DEV
+## 9. Page de confirmation (aca5815, ca35855)
 
-Confirmation selon la maquette 3. Les tests sont verts, la suite complète est en cours.
+Confirmation selon la maquette 3.
 
 - Message de remerciement au prénom du client (« Thank you, Keisha! »). Une seule phrase dit où il va, que ses billets sont prêts et qu'une copie est partie par e-mail.
 - Billet compact (vignette QR, soirée, porteurs). Le bouton « Show QR codes » déplie les QR complets.
@@ -110,3 +110,19 @@ Confirmation selon la maquette 3. Les tests sont verts, la suite complète est e
   4. sinon « Complete your {ville} week ».
 - « Share the event » et « Coming with friends? » mènent vers le programme pour réserver à plusieurs.
 - Dans l'admin, les propositions et le partage s'activent et se désactivent. Tous les textes se modifient dans Réglages › Textes.
+
+## 10. Lien d'invitation : 4 soirées achetées par les amis = 1 soirée offerte
+
+- Chaque acheteur a un lien personnel : la page de sa destination avec `?i=<code>` (code tiré de son e-mail, 8 caractères).
+- Un visiteur qui arrive par ce lien garde le code 30 jours. Le code part avec son paiement.
+- Quand les amis ont acheté le nombre de soirées réglé (4 par défaut, de 2 à 20), le parrain reçoit par e-mail un code « FREE-XXXXXX ».
+  - Ce code offre une soirée (la plus chère du panier), une seule fois. Les pass ne sont jamais offerts.
+  - Les frais de carte restent dus sur le reste.
+  - Une commande passée avec son propre lien ne compte pas. Un remboursement ne reprend pas le cadeau.
+- Sur la page de confirmation, un billet sombre « Bring 4, party free » montre l'avancée (ronds), le lien avec un bouton copier et « Send my link ».
+- La page de confirmation n'a plus le texte « Save the QR codes… » ni le bouton « See upcoming events ».
+- Admin :
+  - Réglages › Invitations : interrupteur (coupé par défaut) et nombre de soirées pour 1 offerte.
+  - Pages › checkout-success : le bloc d'invitation s'affiche ou se masque.
+  - Réglages › E-mails : l'e-mail du cadeau se modifie.
+- Aucune nouvelle table : tout est rangé dans `app_settings` (clés `site:invit…`). Si la lecture échoue, la page et le paiement continuent sans le bloc.

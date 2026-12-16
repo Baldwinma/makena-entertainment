@@ -33,3 +33,21 @@ for (const stockage of [true, false]) {
     assert.ok(corps.tickets.every(t => !/processing fee/i.test(t.eventName || '')));
   });
 }
+
+async function avecInvitations(reglage) {
+  Object.assign(process.env, { STRIPE_SECRET_KEY: 'sk_test', SUPABASE_URL: 'https://base.test', SUPABASE_SERVICE_ROLE_KEY: 'cle', ADMIN_SESSION_SECRET: 'secret-de-test' });
+  utiliserBase(fausseBase({ event_orders: [], event_tickets: [], event_ticket_reservations: [], ambassador_sales: [], app_settings: reglage ? [{ key: 'site:invitations', value: JSON.stringify(reglage) }] : [] }, { reel: true }));
+  SESSION = { id: 'cs_test_INV', payment_status: 'paid', created: 1760000000, amount_total: 1500, currency: 'eur', metadata: {},
+    customer_details: { email: 'ada@example.com', name: 'Ada' }, line_items: { data: [ligne('Welcome Party', 1, 'pt27_welcome_party')] } };
+  const l = console.log, e = console.error; console.log = () => {}; console.error = () => {};
+  try { return JSON.parse((await require('../netlify/functions/get-checkout-session.js').handler({ httpMethod: 'GET', headers: {}, queryStringParameters: { session_id: SESSION.id } })).body); }
+  finally { console.log = l; console.error = e; }
+}
+
+test('lien d’invitation actif : la commande renvoie le code personnel de l’acheteur et le seuil ; coupé : rien', async () => {
+  const inv = require('../netlify/functions/lib/invitations.js');
+  const on = await avecInvitations({ actif: true, seuil: 4 });
+  assert.deepEqual(on.order.invitation, { code: inv.codeDe('ada@example.com'), seuil: 4, faites: 0 });
+  const off = await avecInvitations({ actif: false, seuil: 4 });
+  assert.equal(off.order.invitation, undefined);
+});

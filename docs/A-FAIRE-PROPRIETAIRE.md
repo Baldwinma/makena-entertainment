@@ -66,3 +66,8 @@ Aucun code à changer.
 ## Limite connue
 
 - Un paiement de pass commencé mais pas payé ne bloque pas les places des soirées choisies. Si deux personnes ouvrent le paiement en même temps pour la dernière place, les deux peuvent payer : il faut alors en rembourser une (Ventes → Commandes).
+
+## Lien d'invitation (soirée offerte)
+
+- Allumer la fonction dans Admin › Réglages › Invitations (coupée par défaut), et choisir le nombre de soirées (4 par défaut).
+- Si la page « checkout-success » a déjà été enregistrée dans l'admin, vider ses champs « Aide » et « Bouton » : le texte « Save the QR codes » et le bouton « See upcoming events » disparaissent alors aussi en ligne.

@@ -16,6 +16,9 @@ etendre({
   rg_emails_aide: ['Sujets et textes des e-mails envoyés aux clients. Les mots entre accolades sont remplacés à l’envoi.', 'Subjects and texts of the emails sent to customers. Words in braces are replaced when sending.'],
   rg_ambassadeurs: ['Ambassadeurs', 'Ambassadors'],
   rg_ambassadeurs_aide: ['Remise des codes promo créés à l’approbation et commissions.', 'Discount of the codes created on approval, and commissions.'],
+  rg_invitations: ['Invitations', 'Invites'],
+  rg_invitations_aide: ['Chaque acheteur reçoit un lien personnel sur sa page de confirmation. Quand ses amis achètent assez de soirées avec ce lien, il reçoit par e-mail un code pour une soirée offerte. Texte de l’e-mail : onglet E-mails.', 'Every buyer gets a personal link on their confirmation page. When friends buy enough nights with it, they get an email with a code for a free night. Email text: Emails tab.'],
+  rg_invitations_court: ['Soirées offertes aux parrains', 'Free nights for referrers'],
   rg_textes: ['Textes du site', 'Site texts'],
   rg_textes_aide: ['Boutons, titres de section, libellés et messages des formulaires de toutes les pages. Laissez un champ vide pour garder le texte d’origine (en titre du champ).', 'Buttons, section titles, labels and form messages of every page. Leave a field empty to keep the original text (the field title).'],
   rg_enregistrer: ['Enregistrer les réglages', 'Save settings'],
@@ -33,13 +36,14 @@ etendre({
   rg_ok: ['Réglages enregistrés. Le site les utilise d’ici une minute.', 'Settings saved. The site uses them within a minute.'],
 });
 
-export const ONGLETS = ['sejours', 'emails', 'ambassadeurs', 'textes'];
+export const ONGLETS = ['sejours', 'emails', 'ambassadeurs', 'invitations', 'textes'];
 
 /* icônes au trait (24×24), une par réglage */
 const ICONES = {
   sejours: 'M3 17h18M5 17l-1-4 5 1 4-7 2 1-2 7 5 1 2 2M7 21h10',
   emails: 'M3 6h18v12H3zM3 6l9 7 9-7',
   ambassadeurs: 'M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21a7 7 0 0 1 14 0M17 3l1 2 2 .3-1.5 1.5.4 2.2-1.9-1-1.9 1 .4-2.2L14 5.3l2-.3z',
+  invitations: 'M4 11h16v10H4zM2 7h20v4H2zM12 7v14M12 7c-1.5-3-5-3-5-1s3 1 5 1c2 0 5 1 5-1s-3.5-2-5 1',
   textes: 'M4 6V4h16v2M12 4v16M9 20h6',
 };
 const SVG = 'http://www.w3.org/2000/svg';

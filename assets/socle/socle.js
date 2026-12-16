@@ -10,6 +10,9 @@
   const q = new URLSearchParams(location.search), propre = v => String(v || '').trim().toLowerCase().replace(/\s+/g, '-').replace(/[^a-z0-9._-]/g, '').slice(0, 60);
   const source = propre(q.get('utm_source')) || (q.get('fbclid') ? 'meta' : q.get('ttclid') ? 'tiktok' : q.get('gclid') ? 'google' : '');
   if (source) localStorage.setItem('mk-src', JSON.stringify({ source, medium: propre(q.get('utm_medium')), campagne: propre(q.get('utm_campaign')), t: Date.now() }));
+  /* lien d'invitation d'un ami (?i=<code>) : le dernier lien valide vu est gardé 30 jours pour le paiement */
+  const invit = String(q.get('i') || '').trim().toLowerCase();
+  if (/^[a-z0-9]{8}$/.test(invit)) localStorage.setItem('mk-invit', JSON.stringify({ c: invit, t: Date.now() }));
  } catch (e) { /* stockage refusé : pas de source */ }
  const track = (name, props) => { try { if (typeof window.plausible === 'function') window.plausible(name, props ? { props } : undefined); if (window.mkMesure) window.mkMesure(name, props); } catch (e) { /* analytics never breaks the page */ } };
  /* titres sur une ligne : un titre trop long pour sa largeur est réduit jusqu'à tenir (12 px au plus petit).

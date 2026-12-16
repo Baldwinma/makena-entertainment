@@ -247,6 +247,17 @@ async function saveTicketsToSupabase(session, lineItems) {
 
     if (readError) throw readError;
 
+    /* lien d'invitation (Réglages › Invitations) : lien de l'acheteur + soirées comptées pour l'ami qui l'a invité.
+       Jamais bloquant : une panne ici ne doit ni empêcher les billets ni faire rejouer le webhook. */
+    try {
+        const { envoyerResend } = require('./echeances');
+        const { getBaseUrl } = require('./url-site');
+        const valides = (tickets || []).filter(t => !t.status || t.status === 'valid').length;
+        await require('./invitations').apresPaiement(supabase, session, valides, { envoyer: envoyerResend, base: getBaseUrl({ headers: {} }) });
+    } catch (e) {
+        console.error('invitations : vente non notée pour', session.id, e.message);
+    }
+
     return { stored: true, order, tickets, purchasedItems };
 }
 

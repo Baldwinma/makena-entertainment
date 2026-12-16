@@ -111,6 +111,7 @@
   if (!etat && liste.length) etat = fomo(liste, parId, miennes, o, ville || villeDe(groupe), vivant) || { titre: T('commande.o_semaine', 'Complete your {city} week', { city: ville || liste[0].nom }), fl: T('commande.o_semaine_fl', 'Lock today’s price before the next release.') };
   offrir(liste, etat, vivant, groupe);
   amis(groupe || (etat && etat.g) || '', o);
+  invit(groupe || (etat && etat.g) || '', o);
  }
 
  function fomo(liste, parId, miennes, o, ville, vivant) {
@@ -175,6 +176,35 @@
     if (navigator.share) { await navigator.share({ title: nom, url: lien }); return; }
     await navigator.clipboard.writeText(lien); msg.textContent = T('commande.copie', 'Link copied.');
    } catch (e) { /* partage annulé : rien à signaler */ }
+  });
+ }
+
+ /* Lien d'invitation (Réglages › Invitations) : billet cadeau, lien personnel à copier ou envoyer ; absent si coupé. */
+ const GIFT = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11h16v10H4zM2 7h20v4H2zM12 7v14M12 7c-1.5-3-5-3-5-1s3 1 5 1c2 0 5 1 5-1s-3.5-2-5 1"/></svg>';
+ const COPIE = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg>';
+ function invit(groupe, o) {
+  const zone = $('[data-cmd-invit-zone]'), v = o.invitation;
+  if (!zone || !v || !/^[a-z0-9]{8}$/.test(v.code || '')) return;
+  const seuil = Number.isInteger(v.seuil) && v.seuil > 1 ? v.seuil : 4, faites = Math.max(0, Math.min(seuil - 1, Number(v.faites) || 0));
+  const url = new URL((groupe || '/').split('#')[0], location.origin); url.search = 'i=' + v.code;
+  const lien = url.href, court = url.host + url.pathname.replace(/\/$/, '') + url.search;
+  const pts = Array.from({ length: seuil }, (_, i) => `<i class="cmd-iv-pt${i < faites ? ' on' : ''}${i === seuil - 1 ? ' g' : ''}">${i === seuil - 1 ? GIFT : ''}</i>`).join('');
+  zone.innerHTML = `<section class="cmd-iv" data-cmd-invit aria-labelledby="cmd-iv-t"><div class="cmd-iv-l">
+   <p class="mk-mono cmd-iv-k">${x(T('commande.invit_k', 'Your invite link'))}</p>
+   <h2 id="cmd-iv-t">${x(T('commande.invit_titre', 'Bring {n}, party free', { n: seuil }))}</h2>
+   <p class="cmd-iv-s">${x(T('commande.invit_texte', 'Friends book {n} nights with your link: your next night is on us.', { n: seuil }))}</p>
+   <span class="cmd-iv-pts" role="img" aria-label="${x(T('commande.invit_progres', '{done} of {n} nights booked by friends', { done: faites, n: seuil }))}">${pts}</span>
+   <div class="cmd-iv-ln"><span data-cmd-invit-lien>${x(court)}</span><button type="button" data-cmd-invit-copier aria-label="${x(T('commande.invit_copier', 'Copy my link'))}">${COPIE}</button></div>
+   <p class="cmd-iv-etat" data-cmd-invit-etat role="status" aria-live="polite"></p>
+   <button class="cmd-iv-b" type="button" data-cmd-invit-partage>${PART}<span>${x(T('commande.invit_envoyer', 'Send my link'))}</span></button>
+  </div><div class="cmd-iv-r" aria-hidden="true"><b>${x(T('commande.invit_talon', '1 free night'))}</b></div></section>`;
+  const etat = zone.querySelector('[data-cmd-invit-etat]');
+  const copier = async () => { try { await navigator.clipboard.writeText(lien); etat.textContent = T('commande.copie', 'Link copied.'); } catch (e) { etat.textContent = lien; } };
+  zone.querySelector('[data-cmd-invit-copier]').addEventListener('click', copier);
+  zone.querySelector('[data-cmd-invit-partage]').addEventListener('click', async () => {
+   if (window.mkMesure) window.mkMesure('invite_share', {});
+   if (!navigator.share) return copier();
+   try { await navigator.share({ title: T('commande.invit_titre', 'Bring {n}, party free', { n: seuil }), url: lien }); } catch (e) { /* partage annulé */ }
   });
  }
 

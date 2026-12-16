@@ -13,10 +13,10 @@ test('Réglages : navigation à cartes, recherche qui filtre et ouvre les groupe
       const p = await ouvrirAdmin(nav, srv, { base, largeur });
       await p.goto(srv.url + '/admin#/reglages/textes');
       await p.waitForSelector('[data-rg="textes"] [data-rg-chercher]');
-      /* 4 entrées de navigation, chacune avec icône + nom + résumé */
-      assert.equal(await p.locator('[data-rg-onglet]').count(), 4);
-      assert.equal(await p.locator('[data-rg-onglet] svg').count(), 4);
-      assert.equal(await p.locator('[data-rg-onglet] .ad-rg-resume').count(), 4);
+      /* 5 entrées de navigation (séjours, e-mails, ambassadeurs, invitations, textes), chacune avec icône + nom + résumé */
+      assert.equal(await p.locator('[data-rg-onglet]').count(), 5);
+      assert.equal(await p.locator('[data-rg-onglet] svg').count(), 5);
+      assert.equal(await p.locator('[data-rg-onglet] .ad-rg-resume').count(), 5);
       assert.equal(await p.getAttribute('[data-rg-onglet="textes"]', 'aria-current'), 'page');
       /* état d'enregistrement */
       assert.match(await p.textContent('[data-rg-etat]'), /tout est enregistré/i);

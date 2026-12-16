@@ -41,11 +41,14 @@ function concerne(def, ligne, destDe) {
  */
 function appliquerCode(def, lignes, { auj, destDe = {}, usages = 0 }) {
     const valeur = Number(def.valeur);
-    if (def.actif === false || !Number.isFinite(valeur) || valeur <= 0 || !['pourcentage', 'montant'].includes(def.type)) return { erreur: 'inactif' };
+    if (def.actif === false || !Number.isFinite(valeur) || valeur <= 0 || !['pourcentage', 'montant', 'soiree'].includes(def.type)) return { erreur: 'inactif' };
     if (def.fin && auj > def.fin) return { erreur: 'expire' };
     if (Number.isInteger(def.max) && def.max > 0 && usages >= def.max) return { erreur: 'epuise' };
-    const eligible = lignes.filter(l => concerne(def, l, destDe)).reduce((s, l) => s + (Number(l.montant) || 0), 0);
+    const concernees = lignes.filter(l => concerne(def, l, destDe));
+    const eligible = concernees.reduce((s, l) => s + (Number(l.montant) || 0), 0);
     if (eligible <= 0) return { erreur: 'hors_portee' };
+    /* « une soirée offerte » (cadeau d'invitation) : le prix d'une entrée, la plus chère des soirées concernées */
+    if (def.type === 'soiree') return { remise: Math.min(Math.max(...concernees.map(l => Number(l.unite) || 0)), eligible), eligible };
     const brute = def.type === 'pourcentage' ? Math.round(eligible * Math.min(valeur, REMISE_MAX) / 100) : Math.round(valeur * 100);
     return { remise: Math.min(brute, eligible), eligible };
 }

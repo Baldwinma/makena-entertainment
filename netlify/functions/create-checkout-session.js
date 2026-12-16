@@ -21,6 +21,7 @@ function json(statusCode, body) {
 
 const { getBaseUrl } = require('./lib/url-site');
 const { versMeta } = require('./lib/source-pub');
+const invitations = require('./lib/invitations');
 
 /** Soirées choisies pour un pass « au choix » → métadonnées Stripe (500 caractères par valeur).
  *  Jamais coupé : une liste tronquée serait illisible et donnerait les billets de toutes les soirées. */
@@ -34,9 +35,10 @@ const REFUS_CODE = {
 /** Code promo de l'admin : { promo } à appliquer, { refus } à montrer, ou {} (pas un code de l'admin). Panne → { panne }. */
 async function codeAdmin(supabase, code, items) {
     if (!codesPromo.FORMAT.test(code)) return {};
-    const def = codesPromo.trouverCode(await codesPromo.lireCodes(supabase), code);
+    /* code de l'admin, sinon cadeau du lien d'invitation (FREE-… : une soirée offerte) */
+    const def = codesPromo.trouverCode(await codesPromo.lireCodes(supabase), code) || await invitations.trouverCadeau(supabase, code);
     if (!def) return {};
-    const lignes = items.map(({ ticketId, tier, quantity }) => ({ id: ticketId, montant: tier.amount * quantity, pass: isPackageTicket(ticketId) }));
+    const lignes = items.map(({ ticketId, tier, quantity }) => ({ id: ticketId, montant: tier.amount * quantity, unite: tier.amount, pass: isPackageTicket(ticketId) }));
     const r = codesPromo.appliquerCode(def, lignes, {
         auj: new Date().toISOString().slice(0, 10),
         destDe: def.portee === 'destinations' ? await codesPromo.destinationsDesBillets(supabase) : {},
@@ -265,6 +267,9 @@ exports.handler = async function(event) {
 
     // Source de la pub (UTM du dernier clic), lue par l'admin Ventes après paiement
     Object.assign(sessionMetadata, versMeta(payload.source));
+
+    // Lien d'invitation d'un ami (?i=<code>, gardé par le site) : compté après paiement s'il est actif dans l'admin
+    if (typeof payload.invit === 'string' && invitations.FORMAT.test(payload.invit)) sessionMetadata.invit = payload.invit;
 
     // Convert EUR → USD for US customers so they see Apple Pay / Cash App / Klarna
     const paysClient = typeof payload.pays_client === 'string' ? payload.pays_client.toUpperCase().slice(0, 2) : '';

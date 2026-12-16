@@ -122,6 +122,14 @@ exports.handler = async function(event) {
             };
         }));
 
+        let invitation = null;
+        try {
+            const supabase = require('./lib/supabase').getSupabase();
+            if (supabase) invitation = await require('./lib/invitations').pourCommande(supabase, session.customer_details && session.customer_details.email);
+        } catch (e) {
+            console.error('invitations : lien non lu pour', session.id, e.message); /* jamais bloquant : la page reste sans bloc */
+        }
+
         return json(200, {
             order: {
                 id: session.id,
@@ -137,7 +145,8 @@ exports.handler = async function(event) {
                 storageNote: storage.reason,
                 emailDelivery,
                 itemsPurchased: storage.purchasedItems || [],
-                itemsPurchasedSummary: summarizePurchasedItems(storage.purchasedItems || [])
+                itemsPurchasedSummary: summarizePurchasedItems(storage.purchasedItems || []),
+                ...(invitation ? { invitation } : {})
             },
             tickets
         });

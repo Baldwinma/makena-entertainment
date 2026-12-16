@@ -6,6 +6,7 @@ import amb from '../ambassadeurs-site.js';
 import * as textes from './textes.mjs';
 import promo from '../codes-promo.js';
 import fp from '../paiement-fois.js';
+import inv from '../invitations.js';
 
 const L = (fr, en) => ({ fr, en });
 const T = (cle, fr, en, o = {}) => ({ cle, type: 'texte', libelle: L(fr, en), ...o });
@@ -90,6 +91,7 @@ const SCHEMA_EMAILS = [
   groupeMail('fp_recu', 'Paiement en plusieurs fois : paiement reçu', 'Pay in installments: payment received', '{event}, {name}, {amount}, {n}, {count}', [SUJET, TITRE, INTRO]),
   groupeMail('fp_echec', 'Paiement en plusieurs fois : carte refusée', 'Pay in installments: card declined', '{event}, {name}, {amount}, {retry}', [SUJET, TITRE, INTRO, T('bouton', 'Bouton', 'Button', { max: 60 })]),
   groupeMail('fp_annulation', 'Paiement en plusieurs fois : billets annulés', 'Pay in installments: tickets cancelled', '{event}, {name}, {contact}', [SUJET, TITRE, INTRO]),
+  groupeMail('invitation_cadeau', 'Lien d’invitation : soirée offerte gagnée', 'Invite link: free night earned', '{name}, {code}, {count}, {contact}', [SUJET, TITRE, INTRO, T('code_titre', 'Titre au-dessus du code', 'Heading above the code', { max: 60 }), T('bouton', 'Bouton', 'Button', { max: 60 }), T('fin', 'Dernière ligne', 'Last line', { max: 300 })]),
   { cle: 'candidature', type: 'groupe', libelle: L('Candidatures d’ambassadeurs', 'Ambassador applications'), champs: [
     T('destinataire', 'Adresse qui reçoit les candidatures', 'Address that receives applications', { requis: true, max: 120, motif: MAIL })] },
   { cle: 'messages', type: 'groupe', libelle: L('Messages de la page Contact', 'Contact page messages'), champs: [
@@ -165,6 +167,12 @@ function erreursPaiementFois(c) {
   ]);
 }
 
+/* Lien d'invitation : chaque acheteur a un lien ; N soirées achetées par ses amis avec ce lien = 1 soirée offerte. */
+const SCHEMA_INVITATIONS = [
+  B('actif', 'Lien d’invitation actif', 'Invite link on', { aide: L('Affiche le lien personnel sur la page de confirmation et compte les soirées achetées avec. Coupé : plus aucun lien affiché ni compté ; les codes déjà gagnés restent valables.', 'Shows the personal link on the confirmation page and counts the nights bought with it. Off: no link shown or counted; codes already earned stay valid.') }),
+  N('seuil', 'Soirées achetées par les amis pour 1 soirée offerte', 'Nights bought by friends for 1 free night', { requis: true, aide: L(`De ${inv.SEUIL_MIN} à ${inv.SEUIL_MAX}. Un pass compte pour ses soirées. Le code gagné (FREE-…) est envoyé par e-mail et offre une soirée, une fois.`, `${inv.SEUIL_MIN} to ${inv.SEUIL_MAX}. A pass counts as its nights. The earned code (FREE-…) is emailed and gives one night, once.`) }),
+];
+
 export const REGLAGES = {
   sejours: { cle: trips.CLE, schema: SCHEMA_SEJOURS, defauts: () => ({ sejours: structuredClone(trips.DEFAUTS_SEJOURS) }), erreurs: erreursSejours, purge: ['site'] },
   emails: { cle: mails.CLE, schema: SCHEMA_EMAILS, defauts: () => structuredClone(mails.DEFAUTS_EMAILS) },
@@ -172,5 +180,7 @@ export const REGLAGES = {
     erreurs: c => bornes(c, [['pourcentage', 1, amb.REMISE_MAX], ['commission_scout', 0, 100], ['commission_elite', 0, 100], ['seuil_elite', 1, 100000]]) },
   codes_promo: { cle: promo.CLE, schema: SCHEMA_CODES_PROMO, defauts: () => ({ codes: [] }), erreurs: erreursCodes, usages: promo.PREFIXE_USAGE },
   paiement_fois: { cle: fp.CLE, schema: SCHEMA_PAIEMENT_FOIS, defauts: () => ({ regles: [] }), erreurs: erreursPaiementFois },
+  invitations: { cle: inv.CLE, schema: SCHEMA_INVITATIONS, defauts: () => ({ actif: false, seuil: inv.SEUIL_DEFAUT }),
+    erreurs: c => [...bornes(c, [['seuil', inv.SEUIL_MIN, inv.SEUIL_MAX]]), ...(Number.isInteger(c.seuil) ? [] : [{ champ: 'seuil', code: 'bornes', message: L('nombre entier', 'whole number') }])] },
   textes: { cle: textes.CLE, schema: textes.SCHEMA_TEXTES, defauts: () => structuredClone(textes.DEFAUTS_TEXTES), purge: ['site'] },
 };

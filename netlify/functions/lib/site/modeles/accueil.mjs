@@ -177,7 +177,7 @@ function passes(d) {
 function galerie(d) {
   if (!d.galerie.length) return '';
   const n = d.galerie.length;
-  const cartes = d.galerie.map((g, i) => `<button type="button" class="cf-c" data-i="${i}" aria-current="${i === 0}" aria-label="${e(tt('accueil.photo_n', { n: i + 1, total: n }))}"><img src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" data-src="${e(reduite(img(g.photo)))}" alt="${e(g.alt)}" decoding="async" draggable="false">${videoMuette(g.video, reduite(img(g.photo)), g.alt)}<noscript><img src="${e(reduite(img(g.photo)))}" alt="" loading="lazy"></noscript></button>`).join('');
+  const cartes = d.galerie.map((g, i) => `<button type="button" class="cf-c" data-i="${i}" aria-current="${i === 0}" aria-label="${e(tt('accueil.photo_n', { n: i + 1, total: n }))}"><img src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" data-src="${e(reduite(img(g.photo)))}" alt="${e(g.alt)}" width="600" height="800" decoding="async" draggable="false">${videoMuette(g.video, reduite(img(g.photo)), g.alt)}<noscript><img src="${e(reduite(img(g.photo)))}" alt="" width="600" height="800" loading="lazy"></noscript></button>`).join('');
   return `<section class="glr" id="galerie"><div class="wrap"><h2 class="d h2 rv">${titre2(d.galerie_titre, 'it', ' style="color:#C93F0A"')}</h2>
  <div class="cf" id="ac-cf" tabindex="0" role="group" aria-roledescription="carousel" aria-label="${e(tt('accueil.galerie'))}"><div class="cf-st">${cartes}</div></div>
 </div></section>`;

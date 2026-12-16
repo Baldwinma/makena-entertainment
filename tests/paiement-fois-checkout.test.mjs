@@ -64,6 +64,8 @@ test('paiement normal inchangé (pas de coupon, pas de carte gardée)', async ()
   assert.equal(r.statusCode, 200, r.body);
   assert.equal(sessions[0].payment_intent_data, undefined);
   assert.equal(coupons.length, 0);
+  /* L5 : Stripe demande l'accord e-mails promotionnels (relance du panier abandonné seulement si accepté) */
+  assert.deepEqual(sessions[0].consent_collection, { promotions: 'auto' });
 });
 
 test('code promo admin + plusieurs fois : remise déduite du total étalé, un seul coupon', async () => {

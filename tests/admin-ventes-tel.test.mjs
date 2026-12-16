@@ -66,10 +66,10 @@ const controles = async p => {
   assert.deepEqual(p.errs, []);
 };
 
-test('téléphone : 4 onglets visibles, filtres sur 2 lignes qui défilent, 4 chiffres clés par ligne aux couleurs du logo, titres numérotés', async () => {
+test('téléphone : 5 onglets visibles, filtres sur 2 lignes qui défilent, 4 chiffres clés par ligne aux couleurs du logo, titres numérotés', async () => {
   const p = await ouvrir();
   const onglets = await p.$eval('.ad-vt-onglets', z => { const r = z.getBoundingClientRect(); return [...z.querySelectorAll('[data-vt-onglet]')].map(o => o.getBoundingClientRect()).every(o => o.left >= r.left - 1 && o.right <= r.right + 1); });
-  assert.ok(onglets, 'les 4 onglets tiennent sur la largeur');
+  assert.ok(onglets, 'les 5 onglets tiennent sur la largeur');
   const lignes = await p.$$eval('.ad-vt-filtres > .ad-champ', l => new Set(l.filter(x => x.getClientRects().length).map(x => Math.round(x.getBoundingClientRect().top))).size);
   assert.equal(lignes, 2, 'filtres sur deux lignes');
   assert.ok(await p.$eval('.ad-vt-filtres', x => x.scrollWidth > x.clientWidth && getComputedStyle(x).overflowX === 'auto'), 'filtres qui défilent à l’horizontale');

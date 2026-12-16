@@ -2,11 +2,11 @@
  "slug": "guide-faq",
  "etiquette": "Portimão",
  "titre": "Afronation Portimão FAQ",
- "intro": "Everything about Makena's Afronation week 2027 in Portimão: the 13 parties, ticket releases, prices, entry and refunds.",
+ "intro": "Everything about Makena's Afronation week 2027 in Portimão: the {nombre} parties, ticket releases, prices, entry and refunds.",
  "sections": [
   {
    "titre": "The 2027 night parties",
-   "texte": "Nine nights, from 10 PM till 4 AM.",
+   "texte": "{nuits} nights, from 10 PM till 4 AM.",
    "cartes": [
     {
      "nom": "Welcome Party",
@@ -80,11 +80,12 @@
      "photo": "images/festival/portimao-2027/closing-night.webp",
      "lien": "/events/portimao-2027-closing-night"
     }
-   ]
+   ],
+   "auto": "nuit"
   },
   {
    "titre": "The 2027 day parties",
-   "texte": "Four day parties under the Algarve sun, from 12 PM till 8 PM.",
+   "texte": "{jours} day parties under the Algarve sun, from 12 PM till 8 PM.",
    "cartes": [
     {
      "nom": "Brunch & Day Party",
@@ -118,17 +119,18 @@
      "photo": "images/festival/portimao-2027/brunch-day-party-june-13.webp",
      "lien": "/events/portimao-2027-brunch-day-party-june-13"
     }
-   ]
+   ],
+   "auto": "jour"
   }
  ],
  "faq": [
   {
    "q": "When is Afronation week 2027?",
-   "r": "Makena's Afronation week runs June 5–13, 2027 in Portimão, Algarve, Portugal: 13 parties in 9 days."
+   "r": "Makena's Afronation week runs June 5–13, 2027 in Portimão, Algarve, Portugal: {nombre} parties in 9 days."
   },
   {
    "q": "Which parties are on the programme?",
-   "r": "Welcome Party (June 5), Brunch & Day Party and Sunday Funday (June 6), Official Festival Kick-Off (June 7), All White Day and All White Night (June 8), Amapiano vs Afrobeat Night (June 9), Soca · Dancehall · Kompa · Reggaeton Night (June 10), Red Flag Party (June 11), RnB Day Party and Throwback 2000 Hits (June 12), Brunch & Day Party and Makena Closing Night (June 13)."
+   "r": "{soirees}."
   },
   {
    "q": "What time do the parties start?",
@@ -144,7 +146,7 @@
   },
   {
    "q": "Where do I buy tickets?",
-   "r": "On each party's page on makenaevents.com, by card, once sales open. Join the list to be told first."
+   "r": "In the programme on the Afronation Portimão page of makenaevents.com, by card, once sales open. Join the list to be told first."
   },
   {
    "q": "How many tickets can I buy at once?",

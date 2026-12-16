@@ -373,6 +373,8 @@ exports.handler = async function(event) {
             ...(remise ? { discounts: remise } : { allow_promotion_codes: !hasPackage }),
             ...(paiementIntent ? { customer_creation: 'always', payment_intent_data: paiementIntent } : {}),
             billing_address_collection: 'auto',
+            // Accord e-mails promotionnels (case de Stripe) : seule condition pour la relance d'un panier abandonné.
+            consent_collection: { promotions: 'auto' },
             return_url: `${baseUrl}/checkout-success?session_id={CHECKOUT_SESSION_ID}`,
             // Expire avec la réservation des places (31 min : Stripe exige au moins 30) : jamais de paiement après leur libération.
             expires_at: Math.floor(expiration / 1000),

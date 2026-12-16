@@ -60,6 +60,9 @@
   addEventListener('storage', e => { if (e.key === 'makena_cart') majPastille(); });
   d.addEventListener('makena:cart', majPastille);
   cartBtn.addEventListener('click', () => { track('header_cart', { n: String(nbBillets()) }); chargerPanier().then(c => c.open(), () => location.assign('/#events')); });
+
+  /* lien de l'e-mail de relance (/#panier) : le panier gardé sur cet appareil s'ouvre ; vide, la page reste telle quelle */
+  if (location.hash === '#panier' && nbBillets()) chargerPanier().then(c => c.open(), () => {});
  }
  /* fenêtres qui glissent (mk-glisse) : elles redescendent avant de se fermer, Échap compris ; sans glissement en mouvement réduit */
  const fermer = dlg => {

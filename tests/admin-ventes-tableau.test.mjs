@@ -37,6 +37,10 @@ const routes = {
   '**/.netlify/functions/admin-trip-bookings': r => r.fulfill(json(200, { bookings: [{ id: 'b1', booking_ref: 'AS-1', trip_id: 'AS2027', payment_status: 'paid', guest_count: 3, price_per_person: 30000, deposit_total: 30000, primary_first_name: 'Dee', primary_email: 'dee@x.io', guests: [] }] })),
   '**/.netlify/functions/admin-send-reminder': r => r.fulfill(json(200, { bookings: [] })),
   '**/.netlify/functions/admin-trip-blast': r => r.fulfill(json(200, { contacts: [] })),
+  '**/.netlify/functions/admin-listes': r => r.fulfill(json(200, { listes: [
+    { liste: 'notif:paris', type: 'notif', id: 'paris', nom: 'paris', inscrits: [{ email: 'ana@x.io', t: '2026-12-02T10:00:00Z' }, { email: 'bo@x.io', t: '2026-12-01T10:00:00Z' }] },
+    { liste: 'attente:dc_boat', type: 'attente', id: 'dc_boat', nom: 'All White Boat', inscrits: [{ email: 'cy@x.io', t: '2026-12-03T10:00:00Z' }] },
+  ] })),
 };
 const ids = (p, sel, attr) => p.$$eval(sel, (l, a) => l.filter(x => x.getClientRects().length).map(x => x.getAttribute(a)), attr);
 const ouvrir = async (b, largeur) => {
@@ -210,6 +214,23 @@ test('personnaliser : renommer une colonne, un bloc et une tuile, masquer une tu
     const cibles = await p.$$eval('[data-vt-perso] input, [data-vt-perso] button', l => l.filter(x => x.getClientRects().length).map(x => x.closest('label')?.getBoundingClientRect().height || x.getBoundingClientRect().height).filter(h => h < 44));
     assert.deepEqual(cibles, [], 'cibles 44 px');
     assert.deepEqual(p.errs, []);
+    await p.context().close();
+  }
+});
+
+test('onglet Listes : Get notified et listes d’attente, nombre d’inscrits, e-mails, export CSV ; 375 et 1280', async () => {
+  for (const largeur of [1280, 375]) {
+    const p = await ouvrir(b, largeur);
+    await p.click('[data-vt-onglet="listes"]');
+    await p.waitForSelector('[data-ls-liste="notif:paris"]');
+    const t = await p.$eval('[data-ls-liste="notif:paris"]', x => x.textContent);
+    assert.match(t, /paris/); assert.match(t, /2/);
+    assert.match(await p.$eval('[data-ls-liste="attente:dc_boat"]', x => x.textContent), /All White Boat/);
+    await p.click('[data-ls-liste="notif:paris"] summary');
+    assert.match(await p.$eval('[data-ls-liste="notif:paris"]', x => x.textContent), /ana@x\.io[\s\S]*bo@x\.io/);
+    const [dl] = await Promise.all([p.waitForEvent('download'), p.click('[data-ls-liste="notif:paris"] [data-ls-csv]')]);
+    assert.match(dl.suggestedFilename(), /\.csv$/);
+    await controles(p, largeur);
     await p.context().close();
   }
 });

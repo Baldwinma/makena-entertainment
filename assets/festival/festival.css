@@ -233,6 +233,7 @@ html.mk[data-theme=dark] .fs-dr{--q:var(--teal)}html.mk[data-theme=dark] .fs-cb{
 .pk-prix{margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}
 .pk-rel:empty{display:none}.pk-rel{display:flex;align-items:center;gap:7px;margin-top:6px;font:600 13px/1.35 var(--body);letter-spacing:0;white-space:nowrap;color:var(--c1s)}.pk-rel::before{content:"";flex:none;width:7px;height:7px;border-radius:50%;background:var(--c1)}
 .pk-px{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 12px}.pk-px b{font:700 clamp(36px,2vw + 26px,48px)/1 var(--dsp);letter-spacing:-.015em}
+.pk-pe{flex-basis:100%;font-size:14px;line-height:1.3;font-weight:600;color:var(--ink);white-space:nowrap}
 .pk-cmp{font-size:14px;line-height:1.3;color:var(--mut);white-space:nowrap}.pk-cmp s{margin-right:3px;font-weight:600;color:var(--ink);text-decoration-thickness:1.5px}.pk-cmp[hidden]{display:none}
 .pk-in{list-style:none;display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:14px;padding:0}
 .pk-in li{display:flex;align-items:center;gap:6px;font-size:14px}
@@ -493,6 +494,7 @@ html.nt-bloque{overflow:hidden}
 .nt-bd{overflow-y:auto;overscroll-behavior:contain;padding:0 20px max(20px,env(safe-area-inset-bottom))}
 .nt-sh .nt-bd .fo-carte,html.mk:not(#_) .nt-sh .nt-bd .fo-carte{margin:0;padding:0;border:0;box-shadow:none;background:none;max-width:none}
 html.mk[data-theme=dark] .nt-in{border-top:1px solid rgba(243,235,221,.14)}
+.ls-h{margin:4px 0 6px;font-size:22px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ls-p{margin:0 0 16px;font-size:15px;line-height:1.5;color:var(--mut)}.ls-f{display:grid;gap:8px}.ls-f[hidden]{display:none}.ls-l{font-size:14px;font-weight:600}.ls-f input{min-height:48px;padding:0 14px;font-size:16px;border:1px solid var(--line);border-radius:12px;background:var(--paper);color:var(--ink)}.ls-f input[aria-invalid=true]{border-color:#c4302b}.ls-err{margin:0;font-size:14px;color:#c4302b}.ls-b{min-height:48px;margin-top:4px}.ls-ok{margin:0 0 8px;font-size:16px;font-weight:600}.fs-att{min-height:44px;margin-top:10px;width:100%}
 @media(min-width:900px){.nt-sh{margin:auto}.nt-in{border-radius:24px;max-height:86vh}}
 @media(prefers-reduced-motion:reduce){.pk-nt-i{animation:none}.nt-in{transition:none}}
 @media(hover:hover) and (pointer:fine){.pk-nt-b:hover{background:#fff}}

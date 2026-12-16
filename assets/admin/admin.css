@@ -1361,7 +1361,7 @@ button.ad-vd-case[aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--encre)}
   body.ad :is(input,select,textarea){font-size:16px}
   .ad-vd-hors-tel,.ad-vc-hors-tel{display:none}
   .ad-vt-onglets{gap:0;margin-bottom:12px}
-  .ad-vt-onglet{flex:1 1 auto;justify-content:center;gap:4px;padding:0 4px;font-size:.8125rem}
+  .ad-vt-onglet{flex:1 1 auto;justify-content:center;gap:3px;padding:0 3px;font-size:.75rem}
   .ad-vt-onglet::after{left:4px;right:4px}
   .ad-vt-onglet-n{min-width:0;padding:1px 5px}
   .ad-vt-filtres,.ad-vc-filtres{display:grid;grid-auto-flow:column;grid-template-rows:auto auto;grid-auto-columns:max-content;align-items:start;gap:8px;padding:8px;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none}
@@ -1666,3 +1666,17 @@ button.ad-vd-case[aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--encre)}
 .ad-vc-so-nom{display:flex;flex-direction:column;min-width:0}
 .ad-vc-so-nom>span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ad-vc-soirees .ad-num{white-space:nowrap}
+
+/* Ventes → Listes (Get notified e-mail seul, listes d'attente) */
+.ad-ls-cadre{padding:4px 0}
+.ad-ls{border-top:1px solid var(--ligne)}.ad-ls:first-child{border-top:0}
+.ad-ls-tete{display:flex;align-items:center;gap:10px;min-height:48px;padding:6px 14px;cursor:pointer;list-style:none;white-space:nowrap}
+.ad-ls-tete::-webkit-details-marker{display:none}
+.ad-ls-type{font-size:12px;color:var(--mut);flex:none}
+.ad-ls-nom{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;font-size:15px}
+.ad-ls-n{font-size:14px;color:var(--mut);flex:none}
+.ad-ls-actions{display:flex;flex-wrap:wrap;gap:8px;padding:0 14px 8px}
+.ad-ls-emails{list-style:none;margin:0;padding:0 14px 12px;display:grid;gap:4px}
+.ad-ls-emails li{display:flex;justify-content:space-between;gap:12px;font-size:14px;min-width:0}
+.ad-ls-emails li span{overflow:hidden;text-overflow:ellipsis}
+.ad-ls-emails small{font-size:12px;color:var(--mut);flex:none}

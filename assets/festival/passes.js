@@ -33,6 +33,9 @@
     const part = a && a.reste != null ? a.reste : 100; /* arrondie à 5 % par le serveur */
     rel.textContent = a && a.lowInventory ? T('peu', 'A few tickets left at this price') : part <= 80 ? T('pct', '{pct}% left at this price', { pct: Math.max(5, Math.round(part / 5) * 5) }) : '';
     c.querySelector('.pk-px b').textContent = fmt(p, cur);
+    /* prix par entrée (sans frais), arrondi à l'unité comme le serveur */
+    const pe = c.querySelector('.pk-pe'), ne = n || ids.length;
+    if (pe && ne) pe.textContent = T('par_entree', '{price} per party', { price: fmt(Math.round(p / ne / 100) * 100, cur) });
     /* échelle : toutes les releases passées, l'en-cours, les deux suivantes, puis « More to come » s'il en reste plus */
     const t = v && v.tiers ? v.tiers : [], i = t.findIndex(x => x.active);
     const lis = [...c.querySelectorAll('.pk-ph li[data-t]')], ph = c.querySelector('.pk-ph'), mtc = c.querySelector('.pk-mtc');

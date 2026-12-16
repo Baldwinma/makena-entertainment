@@ -79,6 +79,7 @@ const SCHEMA_EMAILS = [
     T('whatsapp_bouton', 'Bouton WhatsApp', 'WhatsApp button', { max: 60 }), { cle: 'whatsapp', type: 'lien', libelle: L('Lien WhatsApp', 'WhatsApp link') },
     T('pied', 'Raison de l’envoi (bas de l’e-mail)', 'Why they get it (bottom of the email)', { max: 200 }),
   ]),
+  groupeMail('panier', 'Panier abandonné (relance)', 'Abandoned cart (reminder)', '{name}, {contact}', [SUJET, TITRE, INTRO, T('bouton', 'Bouton', 'Button', { max: 60 }), T('pied', 'Raison de l’envoi (bas de l’e-mail)', 'Why they get it (bottom of the email)', { max: 200 })]),
   groupeMail('ambassadeur', 'Ambassadeur approuvé (bienvenue)', 'Ambassador approved (welcome)', '{name}, {code}, {percent}, {contact}', [SUJET, TITRE, INTRO, T('code_titre', 'Titre au-dessus du code', 'Heading above the code', { max: 60 }), T('fin', 'Dernière ligne', 'Last line', { max: 300 })]),
   groupeMail('fp_confirmation', 'Paiement en plusieurs fois : échéancier', 'Pay in installments: schedule', '{event}, {name}, {amount}', [SUJET, TITRE, INTRO]),
   groupeMail('fp_rappel', 'Paiement en plusieurs fois : rappel 3 jours avant', 'Pay in installments: reminder 3 days before', '{event}, {name}, {amount}, {date}, {n}, {count}', [SUJET, TITRE, INTRO]),

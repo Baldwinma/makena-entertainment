@@ -49,8 +49,14 @@ export const GROUPES = [
     ['feuille', 'Choose {n} parties', 1], ['aide', 'One party or several: all different, the same night with your crew, or a mix.'],
     ['reste', '{n} left to place', 1], ['plein', 'All {n} placed. Remove one to swap it.', 1], ['pret', 'All set', 1],
     ['valider', 'Add to cart', 1], ['reserver', 'Book your spot', 1], ['vos_n', 'Your {n} parties', 1], ['pret_c', 'Ready', 1], ['moins', 'Remove one ticket, {name}', 1], ['plus', 'Add one ticket, {name}', 1],
-    ['puis', 'Next release: {price}', 1], ['epargne', 'Save {price} vs single tickets', 1], ['peu', 'A few tickets left at this price', 1], ['pct', '{pct}% left at this price', 1], ['seuls', 'in single tickets'], ['suite', 'More to come'],
+    ['puis', 'Next release: {price}', 1], ['epargne', 'Save {price} vs single tickets', 1], ['peu', 'A few tickets left at this price', 1], ['pct', '{pct}% left at this price', 1], ['seuls', 'in single tickets'], ['par_entree', '{price} per party', 1], ['suite', 'More to come'],
     ['complet', 'Sold out', 1], ['barre', 'Passes from {price}'], ['cta', 'Get a pass'], ['fomo', 'Prices rise each release. Lock yours now.'], ['nt_k', 'Early access'], ['nt_t', 'Hear first, before tickets go public.'], ['phases', 'Price releases'], ['devise', 'Please checkout tickets in one currency at a time.', 1],
+  ] },
+  { cle: 'liste', fr: 'Get notified (e-mail seul) et liste d’attente', en: 'Get notified (email only) and waitlist', champs: [
+    ['notif_t', 'Get notified', 1], ['notif_p', 'Leave your email. You hear first when tickets go on sale.', 1],
+    ['attente', 'Join the waitlist', 1], ['attente_p', 'This party is sold out. Leave your email: if places open up, you hear first.', 1],
+    ['email', 'Email', 1], ['envoyer', 'Notify me', 1], ['envoi', 'Sending…', 1], ['ok', 'You’re on the list.', 1],
+    ['invalide', 'Enter a valid email address.', 1], ['erreur', 'We could not save your email. Please try again.', 1],
   ] },
   { cle: 'voyage', fr: 'Page d’un voyage et liste des voyages', en: 'Trip page and trips list', champs: [
     ['fini_statut', 'Done'], ['interet_statut', 'Interest list open'], ['etiquette', 'Makena group trip'], ['avant', 'until we fly'],
@@ -191,7 +197,7 @@ export function th(chemin, v) {
 const GROUPES_SCRIPTS = {
   '/assets/festival/passes.js': ['passes'], '/assets/accueil/accueil.js': ['accueil'], '/assets/site/paliers.js': ['evenement', 'partage'],
   '/assets/site/voyage.js': ['voyage', 'formulaires'], '/assets/site/commande.js': ['commande'], '/assets/site/sejour.js': ['reservation'],
-  '/assets/site/billets-soiree.js': ['evenement'], '/assets/festival/programme.js': ['festival', 'evenement'], '/assets/site/formulaire.js': ['formulaires'], '/assets/festival/notif.js': ['formulaires'],
+  '/assets/site/billets-soiree.js': ['evenement'], '/assets/festival/programme.js': ['festival', 'evenement', 'liste'], '/assets/festival/liste.js': ['liste'], '/assets/site/formulaire.js': ['formulaires'], '/assets/festival/notif.js': ['formulaires'],
 };
 /** Groupes de textes utiles à une page, d'après les scripts qu'elle cite. */
 export function groupesDeLaPage(html) {

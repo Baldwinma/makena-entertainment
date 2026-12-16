@@ -71,6 +71,13 @@ const DEFAUTS_EMAILS = {
         whatsapp: 'https://chat.whatsapp.com/JNc6URa4lsh5qwROm2Inxn?mode=gi_t',
         pied: 'You\'re receiving this because you expressed interest in a Makena group trip.'
     },
+    panier: {
+        sujet: '{name}, your Makena tickets are still in your cart',
+        titre: 'Your tickets are waiting, {name}',
+        intro: 'You started an order but didn\'t finish it. Nothing is reserved until you pay, and prices go up with each release.',
+        bouton: 'Finish my order →',
+        pied: 'You get this email because you agreed to hear from Makena at checkout. Contact {contact} to stop.'
+    },
     ambassadeur: {
         sujet: 'Welcome to the Makena Ambassadors, {name} 🎉',
         titre: 'You\'re in, {name}!',

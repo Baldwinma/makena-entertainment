@@ -7,6 +7,7 @@ import { periodeCourte } from './format.mjs';
 import { imageSure } from './echappe.mjs';
 import catalogue from '../ticket-catalog.js';
 import { programmeAuto } from './programme-auto.mjs';
+import { guideAuto, besoinProgramme } from './guide-auto.mjs';
 import { voyagesAuto } from './voyages-auto.mjs';
 import { voyagesAccueil } from './voyages-accueil.mjs';
 import { cibleAuto, suggestionDe } from './cible-auto.mjs';
@@ -101,9 +102,11 @@ export const lier = (pages, id) => (typeof id === 'string' && id && pages && Obj
  *  (une seule saisie des soirées et des billets). Page illisible ou autre modèle : le guide reste sans soirées. */
 async function festivalLie(contenu, lireReglage) {
   const lien = normaliser(String(contenu?.cible?.lien || '').replace(SITE, '/'));
-  if (!contenu.filtre || !lien.startsWith('/')) return contenu;
+  if (!(contenu.filtre || besoinProgramme(contenu)) || !lien.startsWith('/')) return contenu;
   const r = await chargerPage({ chemin: lien, lireReglage }).catch(() => null);
-  return r && r.page.modele === 'festival' ? { ...contenu, _festival: { ...r.contenu, page_lien: lien } } : contenu;
+  if (!r || r.page.modele !== 'festival') return contenu;
+  const f = { ...r.contenu, page_lien: lien };
+  return { ...guideAuto(contenu, f), _festival: f }; /* FAQ automatique : soirées et chiffres tirés du programme */
 }
 
 /** Une seule saisie des dates : une carte de l'accueil dont le bouton mène à une page destination ou voyage

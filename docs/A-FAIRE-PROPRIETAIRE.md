@@ -23,14 +23,21 @@ Aucun code à changer.
 - [ ] Si Stripe demande un fichier de vérification : me l'envoyer, je le mets en ligne.
 - [ ] Tester : Apple Pay dans Safari avec une carte dans Wallet ; Google Pay dans Chrome avec une carte enregistrée.
 
+## Nouveau (16/12)
+
+- Get notified avec l'e-mail seul (Paris) et liste d'attente quand une soirée est complète : les e-mails sont dans Ventes → Listes (copier, exporter en CSV). Ils ne sont pas encore envoyés automatiquement à l'ouverture des ventes : il faut les copier dans un e-mail groupé.
+- Relance des paniers abandonnés : e-mail 31 min après un paiement commencé et pas fini, une seule fois, avec un lien qui rouvre le panier.
+
 ## Décisions à prendre
 
 - [ ] Paiement en dollars de Baldwin : tous les fuseaux « America/ » (Canada, Brésil, Mexique…) paient en USD. Garder ou limiter aux États-Unis ?
 - [ ] Mise en ligne : donner ton accord pour le squash de DEV dans migrate, puis dans main (rien n'y va sans accord). Partir de main pour garder les vrais prix.
 - [ ] Capacité de chaque soirée et de chaque release : la confirmer dans l'admin (Billets et prix). Le pass est refusé quand une soirée choisie est complète.
 - [ ] Nom du pass VIP : garder « VIP Infinite Pass » ou un autre nom.
-- [ ] Frais de service : affichés à part (comme aujourd'hui) ou inclus dans le prix.
+- [x] Frais de service : affichés à part (décidé le 16/12). Les pass montrent aussi le prix par soirée, sans frais.
 - [ ] Pixel Meta (publicité Instagram/Facebook) : le veut-on ? Il faudrait aussi l'ajouter dans la page Privacy.
+- [ ] Paiement groupé des soirées (chaque ami paie sa part par un lien, ou autre) : à choisir avant de le coder.
+- [ ] Pages de soirée : rouvrir les anciennes pages (MK_SOIREES_OUVERTES=1) ou faire des pages d'atterrissage par campagne.
 - [ ] Demander à Baldwin les journaux Netlify et Stripe des derniers achats, pour vérifier qu'aucun paiement n'a échoué en silence.
 
 ## Contenus à corriger dans l'admin
@@ -38,6 +45,9 @@ Aucun code à changer.
 - [ ] FAQ de Portimão : relire les réponses (dates, âges : 18+, sauf Afriskii 21+).
 - [ ] Descriptions des soirées : relire celles qui sont vides ou trop courtes.
 - [ ] Le 6 juin s'appelle « RNB Day Party » sur le site, mais son billet s'appelle « Brunch & Day Party » dans le catalogue : choisir un seul nom.
+- [ ] FAQ de Portimão dans l'admin (contenu enregistré en ligne) : pour la liste automatique des soirées, cocher « Soirées tirées du programme » (nuit / jour) dans les sections, et écrire {nombre}, {nuits}, {jours} ou {soirees} dans les textes à la place des chiffres. Sans ça, l'ancien texte enregistré reste affiché.
+- [ ] Paris : vérifier dans l'admin que « Get notified : e-mail seul » est coché (page Fête de la Musique). Les inscrits arrivent dans Ventes → Listes.
+- [ ] Stripe : rien à faire pour la case d'accord e-mails, elle s'affiche toute seule au paiement. Les relances de panier partent seulement si la case est cochée. Texte modifiable dans Réglages › E-mails › Panier abandonné.
 - [ ] « Five Elite » : vérifier le texte du pass Elite (5 soirées au choix).
 
 ## Limite connue

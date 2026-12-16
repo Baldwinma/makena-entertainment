@@ -55,6 +55,15 @@ exports.handler = async function(event) {
         return { statusCode: 200, body: JSON.stringify({ received: true }) };
     }
 
+    // Panier abandonné : session de billets expirée → une relance par e-mail (accord promotions donné dans Stripe).
+    if (stripeEvent.type === 'checkout.session.expired') {
+        const supabase = require('./lib/supabase').getSupabase();
+        if (!supabase) return { statusCode: 200, body: JSON.stringify({ received: true }) };
+        try { await require('./lib/relance-panier').relancerPanier(supabase, stripeEvent.data.object); }
+        catch (err) { console.error('stripe-webhook: cart reminder not sent:', err && err.message); return { statusCode: 500, body: 'Cart reminder failed' }; }
+        return { statusCode: 200, body: JSON.stringify({ received: true }) };
+    }
+
     if (stripeEvent.type !== 'checkout.session.completed') {
         return { statusCode: 200, body: JSON.stringify({ received: true }) };
     }

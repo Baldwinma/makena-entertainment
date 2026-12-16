@@ -252,6 +252,12 @@
         t.classList.add('is-out');
         const aj = t.querySelector('.fs-add'); aj.disabled = true; aj.textContent = T('evenement.r_fini', 'Sold out');
         const bn = t.querySelector('.fs-buy'); if (bn) bn.disabled = true;
+        /* liste d'attente : l'e-mail seul, dans la feuille de liste.js */
+        const zone = aj.closest('.fs-dab') || aj.parentNode;
+        if (!zone.querySelector('.fs-att')) {
+          const w = document.createElement('button'); w.type = 'button'; w.className = 'mk-btn mk-btn--org fs-att';
+          w.dataset.liste = 'attente:' + v.ticketId; w.textContent = T('liste.attente', 'Join the waitlist'); zone.append(w);
+        }
         lis.forEach(li => { li.className = 'done'; li.querySelector('small').textContent = T('evenement.r_fini', 'Sold out'); });
         return;
       }

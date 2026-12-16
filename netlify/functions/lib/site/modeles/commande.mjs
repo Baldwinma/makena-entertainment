@@ -42,6 +42,7 @@ export function rendre(d, ctx) {
  <p class="cmd-st" data-cmd-sous>${e(d.sous_titre || '')}</p>
  <p class="cmd-msg" data-cmd-message role="status" aria-live="polite"></p>
  <div class="cmd-g" data-cmd-billets></div>
+ ${d.type === 'billet' ? `<form class="cmd-rt" data-cmd-retrouver hidden novalidate><label for="cmd-rt-m" data-rt-label>Your email</label><div class="cmd-rt-l"><input id="cmd-rt-m" type="email" inputmode="email" autocomplete="email" spellcheck="false" autocapitalize="none" enterkeyhint="send" maxlength="254" required aria-describedby="cmd-rt-a"><button class="mk-btn mk-btn--org" type="submit" data-rt-bouton>Email me my tickets</button></div><p class="cmd-rt-a" id="cmd-rt-a" data-rt-aide>We send a link to each of your upcoming tickets to the email used at checkout.</p></form>` : ''}
  ${pied(d)}
 </div></section>`,
   };

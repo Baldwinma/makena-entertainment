@@ -44,6 +44,7 @@ test('HTML : billet en haut, releases avec quantité, sections et barre ; textes
   assert.match(h, /<h1[^>]*>Welcome Party<\/h1>/);
   assert.match(h, /href="#tickets"[^>]*>[^<]*Get tickets/);
   for (const id of ['tickets', 'qui', 'vibe', 'infos', 'semaine', 'amis']) assert.match(h, new RegExp(`id="${id}"`), `section ${id}`);
+  assert.ok(h.indexOf('id="vibe"') < h.indexOf('id="tickets"'), 'The vibe avant Prices go up');
   assert.match(h, /20,000\+/); assert.match(h, /class="mk-sb/);
   assert.match(h, /Apple Pay · Google Pay/);
   assert.doesNotMatch(h, /Door price/i);
@@ -180,4 +181,14 @@ test('mouvement réduit : The vibe ne défile pas', async () => {
   const anim = await p.$eval('#vibe .ld-col > div', x => getComputedStyle(x).animationName);
   assert.equal(anim, 'none');
   await ctx.close();
+});
+
+test('The vibe : vidéos muettes de la galerie de la destination (médiathèque comprise)', async () => {
+  const DEST = JSON.parse(readFileSync(new URL('../donnees/pages/portimao.json', import.meta.url), 'utf8'));
+  const galerie = [{ photo: 'images/accueil/boat.webp', alt: 'Bateau', video: 'images/videos/clip.mp4' }, { photo: 'images/accueil/wet.webp', alt: 'Piscine' }];
+  const lire = async k => (k === 'site:page:en:portimao' ? JSON.stringify({ ...DEST, statut: 'en_vente', galerie, galerie_etiquette: '' }) : lecteur()(k));
+  const h = await rendu(PAGE, lire);
+  const vibe = h.slice(h.indexOf('id="vibe"'), h.indexOf('id="tickets"'));
+  assert.match(vibe, /<video class="mk-vd" data-muet src="\/images\/videos\/clip\.mp4" poster="\/images\/accueil\/boat\.webp"/);
+  assert.equal((vibe.match(/<video [^>]*aria-label="Bateau"/g) || []).length, 1, 'une seule vidéo lisible, les copies de la boucle sont muettes pour les lecteurs');
 });

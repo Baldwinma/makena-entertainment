@@ -104,3 +104,14 @@
 .cmd .cmd-iv-r::before,.cmd .cmd-iv-r::after{content:"";position:absolute;left:-11px;width:20px;height:20px;border-radius:50%;background:var(--sand,#f4ede2)}
 .cmd .cmd-iv-r::before{top:-10px}.cmd .cmd-iv-r::after{bottom:-10px}
 @media (hover:hover) and (pointer:fine){.cmd .cmd-iv-ln button:hover{background:color-mix(in srgb,currentColor 12%,transparent)}}
+
+/* Find my tickets (/ticket sans code) */
+.cmd .cmd-rt{margin-top:22px;display:grid;gap:8px;max-width:52ch}
+.cmd .cmd-rt[hidden]{display:none}
+.cmd .cmd-rt label{font-size:14px;font-weight:600}
+.cmd .cmd-rt-l{display:flex;flex-wrap:wrap;gap:10px}
+.cmd .cmd-rt input{flex:1 1 220px;min-width:0;min-height:48px;padding:0 14px;font-size:16px;border-radius:12px;border:1px solid color-mix(in srgb,currentColor 22%,transparent);background:var(--paper,#fff);color:inherit}
+.cmd .cmd-rt input:focus-visible{outline:2px solid var(--h-act,currentColor);outline-offset:2px}
+.cmd .cmd-rt input[aria-invalid=true]{border-color:#C2410C}
+.cmd .cmd-rt button{min-height:48px;white-space:nowrap}
+.cmd .cmd-rt-a{margin:0;font-size:14px;line-height:1.45;opacity:.8}

@@ -220,13 +220,40 @@
 
  async function billet() {
   const code = params.get('ticket');
-  if (!code) { msg.textContent = T('commande.sans_code', 'Missing ticket code.'); return; }
+  if (!code) { retrouver(); return; }
   try {
    const r = await fetch(`/.netlify/functions/public-ticket?ticket=${encodeURIComponent(code)}`);
    const d = await r.json().catch(() => ({}));
    if (!r.ok) throw new Error(d.error || T('commande.erreur_billet', 'Unable to load ticket.'));
    grille.innerHTML = carte(d.ticket, d.ticket.qrImageUrl, null);
   } catch (e) { msg.textContent = e.message; }
+ }
+
+ /* Find my tickets : /ticket sans code → formulaire e-mail ; la réponse ne dit jamais si l'e-mail a des billets. */
+ function retrouver() {
+  const f = $('[data-cmd-retrouver]');
+  if (!f) { msg.textContent = T('commande.sans_code', 'Missing ticket code.'); return; }
+  titre.textContent = T('commande.rt_titre', 'Find my tickets');
+  sous.textContent = T('commande.rt_sous', 'Lost the email with your tickets? We send it again.');
+  f.querySelector('[data-rt-label]').textContent = T('commande.rt_label', 'Your email');
+  f.querySelector('[data-rt-aide]').textContent = T('commande.rt_aide', 'We send a link to each of your upcoming tickets to the email used at checkout.');
+  const champ = f.querySelector('input'), btn = f.querySelector('[data-rt-bouton]');
+  btn.textContent = T('commande.rt_bouton', 'Email me my tickets');
+  f.hidden = false; f.after(msg);
+  const valide = () => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(champ.value.trim());
+  champ.addEventListener('blur', () => { if (champ.value.trim() && !valide()) { champ.setAttribute('aria-invalid', 'true'); msg.textContent = T('commande.rt_invalide', 'Enter a valid email address.'); } });
+  champ.addEventListener('input', () => { champ.removeAttribute('aria-invalid'); msg.textContent = ''; });
+  f.addEventListener('submit', async ev => {
+   ev.preventDefault();
+   if (!valide()) { champ.setAttribute('aria-invalid', 'true'); msg.textContent = T('commande.rt_invalide', 'Enter a valid email address.'); champ.focus(); return; }
+   btn.disabled = true; msg.textContent = T('commande.rt_envoi', 'Sending…');
+   try {
+    const r = await fetch('/.netlify/functions/retrouver-billets', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: champ.value.trim() }) });
+    if (r.status === 429) throw new Error(T('commande.rt_trop', 'Too many tries. Wait a few minutes, then try again.'));
+    if (!r.ok) throw new Error(T('commande.rt_erreur', 'We could not send the email. Try again.'));
+    msg.textContent = T('commande.rt_ok', 'If tickets match {email}, they are in your inbox in a minute. Check your spam folder too.', { email: champ.value.trim() });
+   } catch (e) { msg.textContent = e.message; } finally { btn.disabled = false; }
+  });
  }
 
  (type === 'merci' ? merci : billet)();

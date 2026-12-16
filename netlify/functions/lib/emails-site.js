@@ -143,6 +143,12 @@ const DEFAUTS_EMAILS = {
         bouton: 'Pick my free night',
         fin: 'Questions? Contact {contact}.'
     },
+    retrouver: {
+        sujet: 'Your Makena tickets',
+        titre: 'Here are your tickets',
+        intro: 'You asked for your tickets. Open one to show its QR code at the door.',
+        fin: 'You did not ask for this? You can ignore this email. Questions? Contact {contact}.'
+    },
     candidature: { destinataire: 'admin@makenaevents.com' },
     messages: { destinataire: 'admin@makenaevents.com' },
     pied: '© {year} Makena Entertainment · makenaevents.com'

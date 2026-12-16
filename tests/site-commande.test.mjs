@@ -53,14 +53,15 @@ test('paiement : erreur du serveur → les billets arrivent par e-mail', async (
   assert.match(await p.textContent('[data-cmd-message]'), /Session not found\..*arrive by email/);
 });
 
-test('billet : QR, code et détails ; code manquant signalé', async () => {
+test('billet : QR, code et détails ; sans code, formulaire Find my tickets', async () => {
   const p = await ouvrir('/ticket?ticket=MK-123', { '**/.netlify/functions/public-ticket*': r => r.fulfill({ contentType: 'application/json', body: JSON.stringify({ ticket: { eventName: 'Afriskii', holderName: HOSTILE, tierName: 'Tier 2', eventDate: 'Feb 4, 2027', eventTime: '10 PM', eventLocation: 'Camelback', qrImageUrl: 'data:image/gif;base64,R0lGODlhAQABAAAAACw=', code: 'MK-123', status: 'valid' } }) }) });
   await p.waitForSelector('[data-cmd-billets] .cmd-b');
   const t = await p.textContent('[data-cmd-billets]');
   assert.match(t, /MK-123/); assert.match(t, /Camelback/); assert.match(t, /Tier 2/);
   assert.equal(await p.evaluate(() => window.__xss), undefined);
   const q = await ouvrir('/ticket');
-  await q.waitForFunction(() => /Missing ticket code/.test(document.querySelector('[data-cmd-message]').textContent));
+  await q.waitForSelector('[data-cmd-retrouver]:not([hidden])');
+  assert.equal(await q.textContent('[data-cmd-titre]'), 'Find my tickets');
   assert.deepEqual([...p.errs, ...q.errs], []);
 });
 

@@ -91,6 +91,7 @@ const SCHEMA_EMAILS = [
   groupeMail('fp_recu', 'Paiement en plusieurs fois : paiement reçu', 'Pay in installments: payment received', '{event}, {name}, {amount}, {n}, {count}', [SUJET, TITRE, INTRO]),
   groupeMail('fp_echec', 'Paiement en plusieurs fois : carte refusée', 'Pay in installments: card declined', '{event}, {name}, {amount}, {retry}', [SUJET, TITRE, INTRO, T('bouton', 'Bouton', 'Button', { max: 60 })]),
   groupeMail('fp_annulation', 'Paiement en plusieurs fois : billets annulés', 'Pay in installments: tickets cancelled', '{event}, {name}, {contact}', [SUJET, TITRE, INTRO]),
+  groupeMail('retrouver', 'Find my tickets : liens vers les billets', 'Find my tickets: links to the tickets', '{count}, {contact}', [SUJET, TITRE, INTRO, T('fin', 'Dernière ligne', 'Last line', { max: 300 })]),
   groupeMail('invitation_cadeau', 'Lien d’invitation : soirée offerte gagnée', 'Invite link: free night earned', '{name}, {code}, {count}, {contact}', [SUJET, TITRE, INTRO, T('code_titre', 'Titre au-dessus du code', 'Heading above the code', { max: 60 }), T('bouton', 'Bouton', 'Button', { max: 60 }), T('fin', 'Dernière ligne', 'Last line', { max: 300 })]),
   { cle: 'candidature', type: 'groupe', libelle: L('Candidatures d’ambassadeurs', 'Ambassador applications'), champs: [
     T('destinataire', 'Adresse qui reçoit les candidatures', 'Address that receives applications', { requis: true, max: 120, motif: MAIL })] },

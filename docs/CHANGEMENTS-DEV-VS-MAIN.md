@@ -138,4 +138,14 @@ Confirmation selon la maquette 3.
 - Bande du bas quand les releases quittent l'écran : release, total, − / +, Checkout.
 - PC : billet en deux colonnes, releases à gauche, Know before you go et Coming with friends à droite, The vibe en deux bandes horizontales, Make it a week en 4 cartes.
 - Thème sombre : couleur d'action du thème (cyan) sur la release ouverte, les ajouts et la bande du bas.
+- The vibe passe avant les releases (Prices go up). Il montre la galerie de la destination, médiathèque comprise (même étiquette que la destination). Une photo qui a une vidéo courte dans la galerie joue la vidéo, muette, seulement à l'écran, jamais en mouvement réduit.
 - Textes modifiables dans Réglages › Textes (groupe evenement, clés `ld_…`).
+
+## 12. Find my tickets (/ticket sans code)
+
+- `/ticket` sans code n'affiche plus « Missing ticket code. » mais un formulaire : e-mail et bouton « Email me my tickets ».
+- La fonction `retrouver-billets` cherche les billets valides et à venir de cet e-mail (majuscules ignorées) et envoie un seul e-mail avec un lien vers chaque billet (`/ticket?ticket=CODE`, QR code).
+- L'e-mail part seulement à cette adresse. La réponse est toujours la même, avec ou sans billets, et même si l'envoi échoue : la page ne dit jamais qui a acheté.
+- 5 demandes au plus par adresse IP en 10 minutes, ensuite « Too many tries ».
+- E-mail modifiable dans Réglages › E-mails (« Find my tickets »). Textes de la page dans Réglages › Textes (groupe commande, clés `rt_…`).
+- Aucune nouvelle table.

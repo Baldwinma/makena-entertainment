@@ -2,7 +2,7 @@
 // Billet en haut, releases avec quantité et Checkout direct, Who is Makena (chiffres de l'accueil), The vibe (photos de
 // la destination), Know before you go, Make it a week (autres soirées en vente), Coming with friends, bande du bas.
 // Chaque bloc a son interrupteur ; une donnée liée absente retire seulement son bloc. Jamais de quantités restantes.
-import { echappe as e, lienSur, imageSure } from '../echappe.mjs';
+import { echappe as e, lienSur, imageSure, videoMuette } from '../echappe.mjs';
 import { tt, th } from '../textes.mjs';
 import { horaire, heure, jour, JOURS, MOIS } from '../format.mjs';
 import catalogue from '../../ticket-catalog.js';
@@ -82,15 +82,16 @@ function qui(d) {
 }
 
 function vibe(d) {
-  const ph = (d.galerie || []).map(g => ({ src: imageSure(g.photo), alt: g.alt || '' })).filter(g => g.src);
+  const ph = (d.galerie || []).map(g => ({ src: imageSure(g.photo), alt: g.alt || '', video: g.video || '' })).filter(g => g.src);
   if (!on(d, 'ld_vibe') || ph.length < 2) return '';
   const m = Math.ceil(ph.length / 2), cols = [ph.slice(0, m), ph.slice(m)];
-  const img = (g, cache) => `<img src="${e(g.src)}"${tailles(g.src, '(min-width: 900px) 400px, 50vw')} alt="${cache ? '' : e(g.alt)}"${cache ? ' aria-hidden="true"' : ''} width="300" height="400" loading="lazy" decoding="async">`;
-  /* chaque colonne est doublée (et complétée jusqu'à 6 photos) : le défilement boucle sans fin, même avec peu de photos,
-     y compris en bandes horizontales sur PC */
-  const plein = c => { let r = c.map(g => img(g)).join(''), n = c.length; while (n < 6) { r += c.map(g => img(g, 1)).join(''); n += c.length; } return r; };
+  /* une photo (affiche) et, si la galerie en a une, sa vidéo courte et muette par-dessus, lue seulement à l'écran (socle.js) */
+  const item = (g, cache) => `<figure class="ld-vm"${cache ? ' aria-hidden="true"' : ''}><img src="${e(g.src)}"${tailles(g.src, '(min-width: 900px) 400px, 50vw')} alt="${cache ? '' : e(g.alt)}" width="300" height="400" loading="lazy" decoding="async">${videoMuette(g.video, g.src, cache ? '' : g.alt)}</figure>`;
+  /* chaque colonne est doublée (et complétée jusqu'à 6 médias) : le défilement boucle sans fin, même avec peu de photos,
+     y compris en bandes horizontales sur PC ; les copies sont cachées aux lecteurs d'écran */
+  const plein = (c, cache) => { let r = c.map(g => item(g, cache)).join(''), n = c.length; while (n < 6) { r += c.map(g => item(g, 1)).join(''); n += c.length; } return r; };
   return bloc('vibe', th('evenement.ld_vibe'), th('evenement.ld_vibe_texte'),
-    `<div class="ld-vd">${cols.map((c, k) => { const h = plein(c); return `<div class="ld-col${k ? ' up' : ''}"><div>${h}${h.replace(/ alt="[^"]*"(?! aria-hidden)/g, ' alt="" aria-hidden="true"')}</div></div>`; }).join('')}</div>`);
+    `<div class="ld-vd">${cols.map((c, k) => `<div class="ld-col${k ? ' up' : ''}"><div>${plein(c)}${plein(c, 1)}</div></div>`).join('')}</div>`);
 }
 
 function infos(d) {
@@ -125,7 +126,7 @@ function amis(d, vente) {
 /** Corps de la landing et sa bande du bas. b = billet du catalogue (ou null), vente = achat sur la page. */
 export function landing(d, { vente }) {
   const b = d.billet_id ? catalogue.getTicketDefinition(d.billet_id) || null : null;
-  const corps = `<article class="ld">${[haut(d, b), releases(d, b, vente), qui(d), vibe(d), infos(d), semaine(d), amis(d, vente)].filter(Boolean).join('\n')}</article>`;
+  const corps = `<article class="ld">${[haut(d, b), vibe(d), releases(d, b, vente), qui(d), infos(d), semaine(d), amis(d, vente)].filter(Boolean).join('\n')}</article>`;
   const cur = b ? b.currency || 'eur' : 'eur', nom = d.billet_nom || tt('evenement.entree');
   const barre = vente
     ? `<div class="mk-sb ld-sb"><span class="mk-sb-l"><span class="mk-mono ld-sbn">${e(court((b.tiers || []).find(t => t.amount === b.amount)?.name || nom))} · <span class="ev-tp">${e(montant(b.amount, cur))}</span></span><b class="ld-sbt"><span class="ld-sbv">${th('evenement.ld_des')} ${e(montant(b.amount, cur))}</span> <span class="ld-fee">${th('evenement.ld_frais')}</span></b></span>${stepper(nom)}<button class="mk-btn ld-go" type="button" disabled>${th('evenement.payer')}</button></div>`

@@ -75,4 +75,4 @@ Aucun code à changer.
 ## Landing par soirée
 
 - Pour ouvrir la page d'une soirée : Admin › Pages › la soirée › « Page ouverte (landing) ». Les sections Who is Makena, The vibe, Make it a week et Coming with friends se coupent une par une.
-- The vibe reprend les photos de la galerie de la destination : en ajouter au moins 2 pour que le bloc s'affiche.
+- The vibe reprend les photos de la galerie de la destination (et celles de la médiathèque avec l'étiquette de la destination) : en ajouter au moins 2 pour que le bloc s'affiche. Pour une vidéo : Admin › Pages › la destination › galerie › « Vidéo courte et muette » à côté de la photo, ou une vidéo dans la médiathèque avec l'étiquette.

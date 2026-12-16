@@ -82,7 +82,7 @@ test('retour de paiement : le panier n’est vidé que si le paiement est confir
   await echec.waitForFunction(() => /Session not found/i.test(document.body.textContent));
   assert.equal((await panierStocke(echec)).length, 1, 'commande introuvable : panier gardé');
   const ok = await page('/checkout-success?session_id=cs_ok', { panier: BON, routes: { '**/.netlify/functions/get-checkout-session*': r => r.fulfill({ contentType: 'application/json', body: JSON.stringify({ order: { quantity: 1 }, tickets: [] }) }) } });
-  await ok.waitForFunction(() => /Payment successful/i.test(document.body.textContent));
+  await ok.waitForFunction(() => /Thank you/i.test(document.body.textContent));
   assert.equal((await panierStocke(ok)).length, 0, 'paiement confirmé : panier vidé');
 });
 

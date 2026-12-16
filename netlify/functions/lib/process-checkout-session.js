@@ -62,6 +62,7 @@ async function saveTicketsToSupabase(session, lineItems) {
         const eventName = (ticketDefinition && ticketDefinition.name) || lineItem.description || 'Event';
         const tierName = metadata.tier_name || (tierDefinition && tierDefinition.name) || 'General Admission';
         return [{
+            ticketId: metadata.ticket_id || (ticketDefinition && ticketDefinition.id) || null,
             name: eventName,
             tierName,
             tierId: metadata.tier_id || (tierDefinition && tierDefinition.id) || null,

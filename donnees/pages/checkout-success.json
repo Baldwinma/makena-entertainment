@@ -3,7 +3,9 @@
  "etiquette": "Your order",
  "titre": "Your tickets",
  "sous_titre": "Thank you for your purchase!",
- "aide": "Save the QR codes: you'll need them at the door. A copy is sent to your email. No email? Write us a message from our Contact page.",
+ "aide": "Save the QR codes: you'll need them at the door. No email? Write us a message from our Contact page.",
+ "propositions": true,
+ "partage": true,
  "bouton": {
   "texte": "See upcoming events",
   "href": "/#events"

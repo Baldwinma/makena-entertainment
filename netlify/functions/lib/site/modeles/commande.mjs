@@ -12,8 +12,12 @@ export const schema = [
   T('titre', 'Titre pendant le chargement', 'Title while loading', { requis: true, max: 60 }),
   TL('sous_titre', 'Texte sous le titre', 'Text under the title', { max: 200 }),
   TL('aide', 'Aide (sous les billets)', 'Help (under the tickets)', { max: 300 }),
+  { cle: 'propositions', type: 'booleen', defaut: true, libelle: L('Après le paiement : soirées à ajouter (même destination, sinon la suivante)', 'After payment: nights to add (same destination, else the next one)') },
+  { cle: 'partage', type: 'booleen', defaut: true, libelle: L('Après le paiement : partager l’event et venir entre amis', 'After payment: share the event and come with friends') },
   { cle: 'bouton', type: 'groupe', libelle: L('Bouton', 'Button'), champs: [T('texte', 'Texte', 'Text', { requis: true, max: 40 }), { cle: 'href', type: 'lien', requis: true, libelle: L('Lien', 'Link') }] },
 ];
+
+const pied = d => `<div class="cmd-pied">${d.aide ? `<p>${e(d.aide)}</p>` : ''}${d.bouton && d.bouton.href ? `<a class="mk-btn mk-btn--org" href="${e(lienSur(d.bouton.href) || '/')}">${e(d.bouton.texte)}</a>` : ''}</div>`;
 
 export function rendre(d, ctx) {
   return { sans_sortie: true,
@@ -22,13 +26,21 @@ export function rendre(d, ctx) {
     noindex: true,
     tete: '<link rel="stylesheet" href="/assets/site/commande.css"><script src="/assets/site/commande.js" defer></script>',
     classe: 'cmd',
-    corps: `<section class="cmd-c" data-commande="${e(d.type)}"><div class="mk-wrap">
+    corps: d.type === 'merci' ? `<section class="cmd-c" data-commande="merci"><div class="mk-wrap">
+ <div class="cmd-gauche">${d.etiquette ? `<p class="mk-mono cmd-k">${e(d.etiquette)}</p>` : ''}<h1 data-cmd-titre>${e(d.titre)}</h1>
+ <p class="cmd-st" data-cmd-sous>${e(d.sous_titre || '')}</p>
+ <p class="cmd-msg" data-cmd-message role="status" aria-live="polite"></p>
+ <div class="cmd-tk" data-cmd-ticket hidden></div>
+ <div class="cmd-g" id="cmd-billets" data-cmd-billets hidden></div></div>
+ <div class="cmd-plus">${d.propositions !== false ? `<section class="cmd-of" data-cmd-offres aria-labelledby="cmd-of-t" hidden><div class="cmd-of-t"><h2 id="cmd-of-t" data-cmd-offre-titre></h2><a data-cmd-tout hidden></a></div><p class="cmd-fl" data-cmd-offre-fomo></p><ul class="cmd-rail" role="list" data-cmd-rail></ul></section>` : ''}
+ ${d.partage !== false ? `<ul class="cmd-amis" role="list" data-cmd-amis hidden></ul>` : ''}</div>
+ ${pied(d)}
+</div></section>` : `<section class="cmd-c" data-commande="${e(d.type)}"><div class="mk-wrap">
  ${d.etiquette ? `<p class="mk-mono cmd-k">${e(d.etiquette)}</p>` : ''}<h1 data-cmd-titre>${e(d.titre)}</h1>
  <p class="cmd-st" data-cmd-sous>${e(d.sous_titre || '')}</p>
  <p class="cmd-msg" data-cmd-message role="status" aria-live="polite"></p>
- <div class="cmd-res" data-cmd-resume hidden></div>
- <div class="cmd-g" data-cmd-billets${d.type === 'merci' ? ' hidden' : ''}></div>
- <div class="cmd-pied">${d.aide ? `<p>${e(d.aide)}</p>` : ''}${d.bouton && d.bouton.href ? `<a class="mk-btn mk-btn--org" href="${e(lienSur(d.bouton.href) || '/')}">${e(d.bouton.texte)}</a>` : ''}</div>
+ <div class="cmd-g" data-cmd-billets></div>
+ ${pied(d)}
 </div></section>`,
   };
 }

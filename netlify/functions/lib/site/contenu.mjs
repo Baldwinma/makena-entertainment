@@ -245,7 +245,7 @@ export async function chargerOffres(lireReglage, { maintenant = new Date() } = {
       const b = d.statut === 'en_vente' && !d.billets && d.billet_id && catalogue.getTicketDefinition(d.billet_id);
       if (!b || !jour.test(d.date || '') || d.date < auj) continue;
       soirees.push({ id: d.billet_id, nom: String(d.nom || b.name), date: d.date, quand: periodeCourte(d.date), href: page.chemin, image: imageSure(d.photo) || '',
-        groupe: (d.festival && d.festival.lien) || '', prix: b.amount, devise: b.currency || 'eur' });
+        groupe: (d.festival && d.festival.lien) || '', ville: String(d.ville || ''), prix: b.amount, devise: b.currency || 'eur' });
     } else if (d.statut === 'en_vente' && jour.test(d.debut || '') && (d.fin || d.debut) >= auj) {
       for (const p of (d.packages && d.packages.liste) || []) {
         const b = catalogue.getTicketDefinition(p.billet_id), choix = catalogue.choixDuPass(p.billet_id, d.evenements);
@@ -260,7 +260,7 @@ export async function chargerOffres(lireReglage, { maintenant = new Date() } = {
         const o = [ev.ouverture, d.ouverture].find(x => jour.test(x || ''));
         if (!b || !jour.test(ev.date || '') || ev.date < auj || (o && o > auj)) continue;
         soirees.push({ id: ev.billet_id, nom: String(ev.nom || b.name), date: ev.date, quand: periodeCourte(ev.date), href: ev.page || page.chemin + '#programme',
-          image: imageSure(ev.photo) || '', groupe: page.chemin, prix: b.amount, devise: b.currency || 'eur' });
+          image: imageSure(ev.photo) || '', groupe: page.chemin, ville: String(d.ville || ''), prix: b.amount, devise: b.currency || 'eur' });
       }
     }
   }

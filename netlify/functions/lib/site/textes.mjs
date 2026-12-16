@@ -165,6 +165,17 @@ export const GROUPES = [
     ['un_billet', 'ticket', 1], ['plusieurs_billets', 'tickets', 1], ['envoye', 'Your ticket email has been sent automatically.', 1],
     ['probleme', 'Something went wrong', 1], ['bientot', '{error} — if you completed payment, your tickets will arrive by email shortly.', 1],
     ['sans_code', 'Missing ticket code.', 1], ['erreur_billet', 'Unable to load ticket.', 1],
+    ['merci_nom', 'Thank you, {name}!', 1], ['merci_sans', 'Thank you!', 1], ['en_route', 'You’re going to {city}.', 1], ['reserve', 'Your night is booked.', 1],
+    ['prets', 'Your {n} tickets are ready.', 1], ['pret_un', 'Your ticket is ready.', 1], ['envoye_a', 'Also sent to {email}.', 1],
+    ['voir_qr', 'Show QR codes', 1], ['voir_qr_un', 'Show QR code', 1], ['masquer_qr', 'Hide QR codes', 1], ['et_autres', '{name} + {n} more', 1],
+    ['o_semaine', 'Complete your {city} week', 1], ['o_semaine_fl', 'Lock today’s price before the next release.', 1],
+    ['o_release', '{release} is almost gone', 1], ['o_release_fl', 'Next release: {next} a night. Lock {now} now.', 1], ['o_release_fl_court', 'Lock {now} before it goes.', 1],
+    ['o_vite', '{name} is selling fast', 1], ['o_vite_fl', 'Add it before it sells out.', 1],
+    ['o_jours', '{city} starts in {n} days', 1], ['o_demain', '{city} starts tomorrow', 1], ['o_jours_fl', 'Book your other nights before the week starts.', 1],
+    ['o_suivant', 'Your next stop: {city}', 1], ['o_suivant_fl', 'Tickets are on sale now.', 1],
+    ['voir_tout', 'See all', 1], ['ajouter', '+ Add · {price}', 1], ['ajoute', 'Added', 1], ['ajouter_aria', 'Add {name} to cart, {price}', 1],
+    ['partager', 'Share the event', 1], ['partager_d', 'Send {name} to your friends', 1], ['copie', 'Link copied.', 1],
+    ['groupe', 'Coming with friends?', 1], ['groupe_d', 'Book together: each friend pays their part', 1],
   ] },
 ];
 

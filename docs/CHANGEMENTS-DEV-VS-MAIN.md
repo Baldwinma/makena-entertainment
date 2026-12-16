@@ -1,0 +1,112 @@
+# Changements de DEV/vente-billets par rapport à main
+
+Mis à jour le 16/12/2026.
+
+- `main` : `13a274e`
+- `DEV/vente-billets` : `6d76c1a`
+
+Le commit `b71747e` (« DEV aligné sur main ») a le même contenu que `main`. Les 60 et quelques commits plus anciens qui le précèdent sont déjà dans `main`, par la fusion de migrate. Tout ce qui suit n'existe que sur DEV : **10 commits, 136 fichiers, +4 044 / −191 lignes**.
+
+À la fin, la section « En cours » liste le travail pas encore poussé.
+
+---
+
+## 1. Page de confirmation et billets (836724e, 617807d)
+
+- La page « paiement réussi » compte seulement les billets émis. La ligne de frais n'est plus comptée : avant, 2 billets affichaient « 3 ».
+- Le nom de la soirée s'affiche sur chaque billet, sur la page de confirmation et sur la page billet.
+- Le bouton « Book now » prend la couleur principale. « Add to cart » reste en contour.
+- Le billet, l'e-mail, la page billet et la ligne Stripe portent le nom affiché sur le site, celui qu'on renomme dans l'admin. La base garde le nom du catalogue, pour les stocks et les remboursements.
+- Le scan reconnaît la soirée par son identifiant. Les deux « Brunch & Day Party » (6 et 13 juin) ne se confondent plus. Les anciens billets sont toujours reconnus par leur nom.
+- Les soirées Portimão 2027 apparaissent maintenant dans la liste du scan.
+
+## 2. Mesure d'audience PostHog (0b7c8a3)
+
+- Le script PostHog est hébergé sur le site, sans cookies, sur les serveurs européens. Il n'enregistre ni les sessions ni les clics automatiques.
+- Il ne s'active que si la variable Netlify `POSTHOG_KEY` contient une clé de projet (`phc_…`).
+- Le tunnel suivi : pages vues, `add_to_cart`, `checkout_start`, puis `purchase` (une seule fois par commande, avec montant et devise).
+
+## 3. Paiement et stocks (e94caba, c6089ab)
+
+- Un pass est refusé avant Stripe si une des soirées choisies est complète. Le message donne le nom de la soirée.
+- Quand le paiement échoue, le message est clair et le panier est gardé. Le client voit « Try again » (panne) ou « Back to cart » (refus).
+- Un billet devenu complet est retiré tout seul du panier, avec un avis.
+- Les anciennes pages soirée archivées redirigent vers la destination, ouverte sur la bonne soirée (`#soiree-…`).
+
+## 4. Admin : pass et remboursements (516335b)
+
+- Un billet de pass annulé compte pour sa part du pass (prix ÷ nombre de soirées), et non pour le prix entier.
+- Le détail d'une commande liste ses soirées : date, billets, billets scannés.
+- La vue « une soirée » montre les commandes 3X Access et Elite qui l'ont choisie, avec la part de cette soirée.
+
+## 5. Conversion (bc733d5)
+
+- La FAQ liste les soirées, reprises automatiquement du programme.
+- Les pass affichent le prix par entrée (sans frais) sous leur prix.
+- Paris : « Get notified » ne demande que l'e-mail. Les inscrits sont dans Admin › Ventes › Listes.
+- Pour une soirée complète, le client peut rejoindre une liste d'attente.
+- Panier abandonné : un e-mail de relance part quand la session Stripe expire, seulement si le client a accepté les promotions.
+
+## 6. Paiement groupé, un lien par ami (fdf79da)
+
+- La page `/groupe` se crée depuis le panier, à partir de 2 billets. On y suit les parts. Chacun peut payer sa part ou celle d'un ami, et copier ou partager son lien.
+- Les places sont bloquées 48 h au prix du moment, avec un rappel à 24 h.
+- À la fin du délai, les parts payées gardent leur billet. Les autres places reviennent en vente. Aucun remboursement automatique.
+- Une même place ne peut jamais avoir deux paiements ouverts en même temps.
+- Admin › Ventes › Listes a un bloc « Groupes » (personnes, e-mail, statut).
+- Il y a 4 e-mails modifiables dans Réglages, et les textes se changent dans Réglages › Textes.
+
+## 7. Audit BeaverCheck et lots divers (6d76c1a)
+
+Sécurité :
+
+- Nouveaux en-têtes de page : Permissions-Policy, COOP, HSTS avec sous-domaines, Content-Language, et `form-action` dans la CSP.
+- Le script du thème est écrit dans la page et autorisé par son empreinte. La CSP n'a aucun `unsafe-inline`.
+- Plausible est servi depuis notre domaine (`/stats/`). La CSP n'a plus de script tiers.
+- Le site a un `security.txt`. `favicon.ico` et l'icône iPhone utilisent le nouveau logo.
+
+Référencement :
+
+- Ajout de `og:site_name`.
+- La description Google est coupée à 160 caractères.
+- Chaque adresse du plan du site a sa date de mise à jour.
+
+Vitesse :
+
+- Les photos chargées dans l'admin sont réduites (800 px, et 1 600 px pour le haut de l'accueil).
+
+Accessibilité :
+
+- Le lecteur d'écran lit le même nom que le texte visible (carte Next, chiffres clés).
+- Le site a une feuille d'impression.
+
+Autres :
+
+- Thème sombre : les cartes des guides, du groupe et de la FAQ (sur PC) sont corrigées.
+- La bande défilante de l'accueil est oblique et suit le thème.
+- Corrections demandées par le validateur.
+- La source des pubs (UTM) est gardée sur la commande, et l'admin affiche les ventes par source.
+- `/sign-up` passe par notre serveur. Apps Script n'est plus utilisé.
+
+## 8. Docs (4991290)
+
+- `docs/A-FAIRE-PROPRIETAIRE.md` liste ce que le propriétaire doit faire : PostHog, Apple/Google Pay, décisions à prendre, et les points de l'audit (renouvellement du domaine urgent, DMARC…).
+
+---
+
+## En cours, pas encore poussé sur DEV
+
+Confirmation selon la maquette 3. Les tests sont verts, la suite complète est en cours.
+
+- Message de remerciement au prénom du client (« Thank you, Keisha! »). Une seule phrase dit où il va, que ses billets sont prêts et qu'une copie est partie par e-mail.
+- Billet compact (vignette QR, soirée, porteurs). Le bouton « Show QR codes » déplie les QR complets.
+- Soirées à ajouter en défilement horizontal, avec un bouton « + Add · prix » aux couleurs du thème.
+  - Elles viennent automatiquement de la même destination.
+  - Quand la destination n'a plus rien à proposer, la page passe à la suivante (« Your next stop: Paris »).
+- Le titre FOMO change selon l'état du site, dans cet ordre :
+  1. release presque épuisée, avec le prix de la suivante ;
+  2. soirée la plus vendue ;
+  3. nombre de jours avant le départ ;
+  4. sinon « Complete your {ville} week ».
+- « Share the event » et « Coming with friends? » mènent vers le programme pour réserver à plusieurs.
+- Dans l'admin, les propositions et le partage s'activent et se désactivent. Tous les textes se modifient dans Réglages › Textes.

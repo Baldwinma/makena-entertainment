@@ -29,11 +29,13 @@ test('paiement réussi : billets, QR, panier vidé, textes jamais interprétés'
   const p = await ouvrir('/checkout-success?session_id=cs_test_1', {
     '**/.netlify/functions/get-checkout-session*': r => r.fulfill({ contentType: 'application/json', body: JSON.stringify({ order: { itemsPurchasedSummary: 'Après Ski All Access', customerName: HOSTILE, customerEmail: 'k@mail.com', amountPaid: '$285.00', quantity: 1, emailDelivery: { sent: true } }, tickets: [{ eventName: 'Afriskii', tierName: 'Tier 2', holderName: 'Keisha B', qrCode: 'data:image/gif;base64,R0lGODlhAQABAAAAACw=', code: 'MK-123', ticketPageUrl: '/ticket?ticket=MK-123', status: 'valid' }] }) }),
   });
+  await p.waitForSelector('[data-cmd-ticket]');
+  await p.click('[data-cmd-qr]');
   await p.waitForSelector('[data-cmd-billets]:not([hidden])');
-  assert.match(await p.textContent('h1'), /Payment successful/i);
+  assert.match(await p.textContent('h1'), /Thank you/i);
   assert.match(await p.textContent('[data-cmd-billets]'), /MK-123/);
   assert.equal(await p.getAttribute('[data-cmd-billets] img', 'alt'), 'QR code for MK-123');
-  assert.match(await p.textContent('[data-cmd-message]'), /email has been sent/);
+  assert.match(await p.textContent('[data-cmd-sous]'), /Also sent to k@mail\.com/);
   assert.equal(await p.evaluate(() => localStorage.getItem('makena_cart')), null);
   assert.equal(await p.evaluate(() => window.__xss), undefined);
   assert.deepEqual(p.errs, []);
@@ -77,6 +79,7 @@ test('paiement et billet : le nom de la soirée sur chaque billet est visible (l
   const billet = { eventName: 'Elite Pass', tierName: 'Release 1', holderName: 'Ama M', qrCode: 'data:image/gif;base64,R0lGODlhAQABAAAAACw=', qrImageUrl: 'data:image/gif;base64,R0lGODlhAQABAAAAACw=', code: 'MK-1', status: 'valid' };
   const p = await ouvrir('/checkout-success?session_id=cs_test_2', { '**/.netlify/functions/get-checkout-session*': r => r.fulfill({ contentType: 'application/json', body: JSON.stringify({ order: { quantity: 1 }, tickets: [billet] }) }) });
   await p.waitForSelector('[data-cmd-billets] .cmd-b h2', { state: 'attached' });
+  await p.click('[data-cmd-qr]');
   const q = await ouvrir('/ticket?ticket=MK-1', { '**/.netlify/functions/public-ticket*': r => r.fulfill({ contentType: 'application/json', body: JSON.stringify({ ticket: billet }) }) });
   await q.waitForSelector('[data-cmd-billets] .cmd-b h2', { state: 'attached' });
   for (const page of [p, q]) {

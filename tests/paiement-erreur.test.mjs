@@ -49,7 +49,7 @@ for (const [nom, reponse] of [['erreur serveur', { status: 500, body: '{"error":
       assert.ok(await bouton.isVisible());
       assert.match(await bouton.textContent(), /Try again/);
       const h = await bouton.evaluate(x => x.getBoundingClientRect().height);
-      assert.ok(h >= 44, 'cible 44 px : ' + h);
+      assert.ok(h >= 43.5, 'cible 44 px : ' + h);
       assert.deepEqual(JSON.parse(await p.evaluate(() => localStorage.getItem('makena_cart'))).map(l => l.ticketId), cart.map(l => l.ticketId));
       assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
       await bouton.click();

@@ -7,6 +7,7 @@ const codesPromo = require('./lib/codes-promo');
 const paiementFois = require('./lib/paiement-fois');
 const { fetchRates } = require('./lib/currency');
 const { nomsSoirees, nomAffiche } = require('./lib/noms-soirees');
+const { placesParSoiree, soireeManquante } = require('./lib/places-pass');
 
 function json(statusCode, body) {
     return {
@@ -227,6 +228,17 @@ exports.handler = async function(event) {
             tierName: tier.name,
             quantity: String(quantity)
         };
+    }
+
+    /* Un pass crée un billet par soirée choisie : chaque soirée doit encore avoir la place
+       (billets simples du panier + billets des pass), sinon le paiement est refusé avant Stripe. */
+    const besoins = placesParSoiree(validatedItems, { packageEvents: payload.packageEvents, packageMeta: payload.packageMeta });
+    const manque = await soireeManquante(supabase, besoins);
+    if (manque) {
+        const nom = nomAffiche(await nomsSoirees(), manque.id, getTicketDefinition(manque.id).name);
+        return json(409, { error: manque.reste > 0
+            ? `Only ${manque.reste} ${manque.reste === 1 ? 'place' : 'places'} left for ${nom}. Lower the quantity or pick another party.`
+            : `${nom} is sold out. Pick another party for your pass.` });
     }
 
     const hasPackage = validatedItems.some(({ ticketId }) => isPackageTicket(ticketId));

@@ -24,7 +24,7 @@
   intro.textContent = T('nouveau_p', 'Each friend gets their own link and pays their share.');
   const ligne = k => `<fieldset class="grp-p1"><legend>${x(k ? T('ami', 'Friend {n}', { n: k }) : T('vous', 'You'))}</legend>
    <div class="grp-ch"><label for="gp-n${k}">${x(T('prenom', 'First name'))}</label><input id="gp-n${k}" name="nom" autocomplete="${k ? 'off' : 'given-name'}" maxlength="60" required aria-describedby="gp-n${k}-e"><p class="grp-err" id="gp-n${k}-e"></p></div>
-   <div class="grp-ch"><label for="gp-e${k}">${x(T('email', 'Email'))}</label><input id="gp-e${k}" name="email" type="email" inputmode="email" autocapitalize="none" autocomplete="${k ? 'off' : 'email'}" maxlength="254" required aria-describedby="gp-e${k}-e"><p class="grp-err" id="gp-e${k}-e"></p></div>
+   <div class="grp-ch"><label for="gp-e${k}">${x(T('email', 'Email'))}</label><input id="gp-e${k}" name="email" type="email" inputmode="email" autocomplete="${k ? 'off' : 'email'}" maxlength="254" required aria-describedby="gp-e${k}-e"><p class="grp-err" id="gp-e${k}-e"></p></div>
   </fieldset>`;
   zone.innerHTML = `<form class="grp-f" novalidate>${Array.from({ length: n }, (_, k) => ligne(k)).join('')}<button class="mk-btn mk-btn--org grp-b" type="submit">${x(T('creer', 'Hold our spots'))}</button></form>`;
   const form = zone.querySelector('form'), bouton = form.querySelector('button');

@@ -8,6 +8,7 @@ const { toutesLignes } = require('./lib/lignes');
 const { listTicketDefinitions } = require('./lib/ticket-catalog');
 const { normaliser, fusionnerPages } = require('./lib/ventes-tableau');
 const promo = require('./lib/codes-promo');
+const sourcePub = require('./lib/source-pub');
 const { TRIP_CONFIGS, chargerSejours } = require('./lib/trips');
 const { fetchRates } = require('./lib/currency');
 
@@ -75,7 +76,7 @@ async function pagesPubliees(supabase) {
 async function tableau(supabase, commandes) {
     try {
         await chargerSejours().catch(() => {});
-        const [pages, billets, ventesAmb, ambassadeurs, reservations, promoUsages, codesPromo] = await Promise.all([
+        const [pages, billets, ventesAmb, ambassadeurs, reservations, promoUsages, codesPromo, sources] = await Promise.all([
             pagesPubliees(supabase),
             toutesLignes(() => supabase.from('event_tickets').select('order_id, ticket_id, ticket_tier_name, ticket_tier_amount, status, checked_in').order('order_id', { ascending: true }).order('ticket_code', { ascending: true })),
             toutesLignes(() => supabase.from('ambassador_sales').select('stripe_session_id, discount_code, discount_amount_cents').order('stripe_session_id', { ascending: true })),
@@ -83,12 +84,13 @@ async function tableau(supabase, commandes) {
             toutesLignes(() => supabase.from('trip_bookings').select('id, booking_ref, trip_id, price_per_person, guest_count, deposit_total, payment_status, payment_type, balance_paid_total, balance_total, balance_payment_status, primary_first_name, primary_last_name, primary_email, created_at, paid_at').order('created_at', { ascending: false }).order('id', { ascending: true })),
             toutesLignes(() => supabase.from('app_settings').select('key, value').like('key', `${promo.PREFIXE_USAGE}%`).order('key', { ascending: true })),
             promo.lireCodes(supabase),
+            toutesLignes(() => supabase.from('app_settings').select('key, value').like('key', `${sourcePub.PREFIXE}%`).order('key', { ascending: true })),
         ]);
         const sejours = Object.fromEntries(Object.entries(TRIP_CONFIGS).map(([k, c]) => [k, (c && c.nom) || k]));
         /* taux du jour (repli fixe si le service ne répond pas) : l'écran affiche tout dans une seule devise */
         const r = await fetchRates();
         const taux = { usd: 1, eur: Number(r.EUR) || 0.92 };
-        return { ...normaliser({ definitions: listTicketDefinitions(), pages, commandes, billets, ventesAmb, ambassadeurs, reservations, sejours, promoUsages, codesPromo }), taux };
+        return { ...normaliser({ definitions: listTicketDefinitions(), pages, commandes, billets, ventesAmb, ambassadeurs, reservations, sejours, promoUsages, codesPromo, sources }), taux };
     } catch (err) {
         console.error('admin-sales-summary: tableau de bord incomplet', err.message);
         return null;

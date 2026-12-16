@@ -7,14 +7,18 @@ const EXCLUS_ID = new Set(['404']);
 const PRIORITE = { accueil: '1.0', festival: '0.9', evenement: '0.8', voyage: '0.8', voyages: '0.8', guide: '0.7', formulaire: '0.5', simple: '0.3' };
 const echapper = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
+const jourDe = m => /^\d{4}-\d{2}-\d{2}/.exec(m || '')?.[0];
+
 export function construire(index) {
   const vus = new Set();
+  /* page jamais modifiée dans l'admin (contenu du dépôt) : date de la dernière modification du site */
+  const repli = index.map(p => jourDe(p.maj)).filter(Boolean).sort().pop();
   const lignes = [];
   for (const p of index) {
     if (p.statut && p.statut !== 'publie') continue;
     if (EXCLUS.has(p.modele) || EXCLUS_ID.has(p.id) || p.noindex || vus.has(p.chemin)) continue;
     vus.add(p.chemin);
-    const jour = /^\d{4}-\d{2}-\d{2}/.exec(p.maj || '')?.[0];
+    const jour = jourDe(p.maj) || repli;
     lignes.push(`  <url><loc>${echapper(BASE + p.chemin)}</loc>${jour ? `<lastmod>${jour}</lastmod>` : ''}<priority>${PRIORITE[p.modele] || '0.5'}</priority></url>`);
   }
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${lignes.join('\n')}\n</urlset>\n`;

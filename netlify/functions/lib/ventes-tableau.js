@@ -1,4 +1,5 @@
 // Tableau de bord des ventes : met en forme les lignes de la base pour assets/admin/ventes-calc.js.
+const { parSession } = require('./source-pub');
 // Destination d'une soirée = page destination publiée qui la vend (billet, autres billets, packages) ; sinon « autres ».
 const MOIS = ['january', 'february', 'march', 'april', 'may', 'june', 'july', 'august', 'september', 'october', 'november', 'december'];
 
@@ -34,7 +35,7 @@ function billetsDePage(p) {
     return { soirees: id(p) ? [id(p), ...soirees] : soirees, pass };
 }
 
-function normaliser({ definitions = [], pages = [], commandes = [], billets = [], ventesAmb = [], ambassadeurs = [], reservations = [], sejours = {}, promoUsages = [], codesPromo = [] } = {}) {
+function normaliser({ definitions = [], pages = [], commandes = [], billets = [], ventesAmb = [], ambassadeurs = [], reservations = [], sejours = {}, promoUsages = [], codesPromo = [], sources = [] } = {}) {
     const destinations = [], destDe = new Map(), passIds = new Set(), parVille = new Map();
     const cleVille = v => sansAccents(v).trim();
     /* une page de soirée (modèle evenement) n'est pas une destination : elle se range sous sa ville */
@@ -113,6 +114,7 @@ function normaliser({ definitions = [], pages = [], commandes = [], billets = []
         let v; try { v = JSON.parse(u && u.value); } catch { continue; }
         if (v && v.session && v.code && !remises.has(v.session)) remises.set(v.session, { discount_code: v.code, discount_amount_cents: Number(v.remise) || 0 });
     }
+    const srcs = parSession(sources);
     const lignes = commandes.map(o => {
         const evenement = parNom.get(o.event_name) || emis.get(o.id)?.ticket || '';
         const def = defs.get(evenement);
@@ -128,6 +130,7 @@ function normaliser({ definitions = [], pages = [], commandes = [], billets = []
             releases: [...(emis.get(o.id)?.releases || [])].map(([nom, n]) => ({ nom, n })),
             scannes: emis.get(o.id)?.scannes || 0, annules: emis.get(o.id)?.annules || 0, rembourse: emis.get(o.id)?.rembourse || 0,
             paiement: o.stripe_payment_intent_id || '',
+            source: srcs.get(o.stripe_session_id)?.source || '', campagne: srcs.get(o.stripe_session_id)?.campagne || '',
             /* soirées de la commande (billets émis) : celles qu'un pass a choisies, dans l'ordre du programme */
             soirees: [...(emis.get(o.id)?.soirees || [])].map(([id, v]) => ({ id, nom: defs.get(id)?.name || id, date: dateIso(defs.get(id)?.date), n: v.n, scannes: v.scannes }))
                 .sort((a, z) => (a.date || '9').localeCompare(z.date || '9')),

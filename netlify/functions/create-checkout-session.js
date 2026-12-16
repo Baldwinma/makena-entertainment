@@ -20,6 +20,7 @@ function json(statusCode, body) {
 }
 
 const { getBaseUrl } = require('./lib/url-site');
+const { versMeta } = require('./lib/source-pub');
 
 /** Soirées choisies pour un pass « au choix » → métadonnées Stripe (500 caractères par valeur).
  *  Jamais coupé : une liste tronquée serait illisible et donnerait les billets de toutes les soirées. */
@@ -261,6 +262,9 @@ exports.handler = async function(event) {
     if (hasPackage && payload.referralCode && typeof payload.referralCode === 'string') {
         sessionMetadata.referral_code = payload.referralCode.toUpperCase().slice(0, 50);
     }
+
+    // Source de la pub (UTM du dernier clic), lue par l'admin Ventes après paiement
+    Object.assign(sessionMetadata, versMeta(payload.source));
 
     // Convert EUR → USD for US customers so they see Apple Pay / Cash App / Klarna
     const paysClient = typeof payload.pays_client === 'string' ? payload.pays_client.toUpperCase().slice(0, 2) : '';

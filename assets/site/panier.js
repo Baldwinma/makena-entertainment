@@ -831,6 +831,12 @@ document.addEventListener('keydown', (e) => {
                 if (Object.keys(packageEvents).length) body.packageEvents = packageEvents;
             }
 
+            /* source des pubs gardée par le socle (30 jours au plus) */
+            try {
+                var src = JSON.parse(localStorage.getItem('mk-src') || 'null');
+                if (src && src.source && Date.now() - Number(src.t) < 30 * 864e5) body.source = { source: src.source, medium: src.medium || '', campagne: src.campagne || '' };
+            } catch (e) { /* source illisible : paiement sans source */ }
+
             var response = await fetch('/.netlify/functions/create-checkout-session', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },

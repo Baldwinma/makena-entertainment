@@ -32,6 +32,15 @@ Aucun code à changer.
   - La fonction planifiée `groupes-echeances` tourne toutes les heures : rien à faire, elle part avec la mise en ligne.
   - Le webhook Stripe doit envoyer `checkout.session.completed` (déjà le cas pour les billets) : c'est lui qui marque une part payée.
 
+## Audit BeaverCheck du 16/12 : ce qui se fait chez toi (pas dans le code)
+
+- [ ] URGENT : renouveler le nom de domaine makenaevents.com (il expire dans environ 33 jours, vers la mi-janvier 2027). Activer le renouvellement automatique chez le registraire.
+- [ ] Activer le verrou du domaine (« registrar lock » / « transfer lock ») chez le registraire.
+- [ ] DMARC : passer l'enregistrement DNS `_dmarc` de `p=none` à `p=quarantine` et ajouter `rua=mailto:` vers une adresse qui reçoit les rapports. Vérifier d'abord que Resend (SPF/DKIM) est bien en place.
+- [ ] Facultatif : DNSSEC et un enregistrement CAA (autoriser seulement Let's Encrypt, utilisé par Netlify).
+- [ ] Facultatif : HSTS « preload » (hstspreload.org) une fois sûr que tous les sous-domaines sont en HTTPS.
+- [ ] Pages légales à écrire (texte du propriétaire, rien n'est inventé dans le code) : déclaration d'accessibilité, politique de cookies (le site n'utilise pas de cookies de mesure : Plausible et PostHog sans cookies).
+
 ## Décisions à prendre
 
 - [ ] Paiement en dollars de Baldwin : tous les fuseaux « America/ » (Canada, Brésil, Mexique…) paient en USD. Garder ou limiter aux États-Unis ?

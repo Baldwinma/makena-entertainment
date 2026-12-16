@@ -10,7 +10,7 @@ let pendant = null;
 fauxModule('stripe', function Stripe() { return { checkout: { sessions: { create: async s => { sessions.push(s); if (pendant) pendant(); return { id: 'cs_' + sessions.length, client_secret: 'sec' }; }, expire: async id => { expirees.push(id); return { id, status: 'expired' }; } } } }; });
 const require = createRequire(import.meta.url);
 
-async function payer(items, vendus = 0, { erreurs = {}, concurrent = null } = {}) {
+async function payer(items, vendus = 0, { erreurs = {}, concurrent = null, extra = {} } = {}) {
   Object.assign(process.env, { STRIPE_SECRET_KEY: 'sk', STRIPE_PUBLISHABLE_KEY: 'pk', SUPABASE_URL: 'https://base.test', SUPABASE_SERVICE_ROLE_KEY: 'cle', SITE_URL: 'https://makenaevents.com' });
   sessions.length = 0; expirees.length = 0;
   mock.timers.enable({ apis: ['Date'], now: Date.parse('2026-06-01T12:00:00Z') }); // avant les soirées : billets en vente
@@ -18,7 +18,7 @@ async function payer(items, vendus = 0, { erreurs = {}, concurrent = null } = {}
   pendant = concurrent ? () => base.tables.event_ticket_reservations.push(concurrent) : null;
   const vrai = globalThis.fetch; globalThis.fetch = async () => new Response('[]');
   const err = console.error; console.error = () => {};
-  try { return { r: await require('../netlify/functions/create-checkout-session.js').handler({ httpMethod: 'POST', headers: {}, body: JSON.stringify({ items }) }), base }; }
+  try { return { r: await require('../netlify/functions/create-checkout-session.js').handler({ httpMethod: 'POST', headers: {}, body: JSON.stringify({ items, ...extra }) }), base }; }
   finally { pendant = null; globalThis.fetch = vrai; console.error = err; mock.timers.reset(); }
 }
 
@@ -59,4 +59,13 @@ test('deux acheteurs en même temps pour les dernières places : pas de survente
   assert.deepEqual(expirees, ['cs_1']);
   const mienne = base.tables.event_ticket_reservations.find(x => x.stripe_session_id === 'cs_1');
   assert.ok(Date.parse(mienne.expires_at) <= Date.parse('2026-06-01T12:00:00Z'), 'la réservation refusée ne bloque plus de places');
+});
+
+test('source de la pub envoyée par le site : nettoyée et posée sur la session Stripe', async () => {
+  const { r } = await payer([{ ticketId: 'dc_five_event_pass', quantity: 1 }], 0, { extra: { source: { source: 'Insta<gram>', medium: 'paid', campagne: 'W 26' } } });
+  assert.equal(r.statusCode, 200, r.body);
+  assert.deepEqual([sessions[0].metadata.src, sessions[0].metadata.src_medium, sessions[0].metadata.src_campagne], ['instagram', 'paid', 'w-26']);
+  const sans = await payer([{ ticketId: 'dc_five_event_pass', quantity: 1 }], 0, { extra: { source: 'nope' } });
+  assert.equal(sans.r.statusCode, 200);
+  assert.equal(sessions[0].metadata.src, undefined);
 });

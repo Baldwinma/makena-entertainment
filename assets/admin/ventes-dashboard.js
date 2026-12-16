@@ -52,6 +52,8 @@ etendre({
   vd_creneau: ['{j}, {h} h : {n} commandes', '{j}, {h} h: {n} orders'],
   vd_moins: ['moins', 'fewer'], vd_plus: ['plus', 'more'],
   vd_codes: ['Ambassadeurs et codes', 'Ambassadors and codes'],
+  vd_sources: ['Par source', 'By source'], vd_sources_aide: ['Encaissé selon la pub ou le lien qui a amené l\'acheteur (utm_source). Direct : aucune source connue.', 'Revenue by the ad or link that brought the buyer (utm_source). Direct: no known source.'],
+  vd_source_direct: ['Direct', 'Direct'], vd_sources_vide: ['Aucune commande sur cette période.', 'No orders in this period.'],
   vd_codes_aide: ['Classés par encaissé. Touchez une ligne pour ses commandes et sa part par type.', 'Ranked by collected. Tap a row for its orders and split by type.'],
   vd_c_rang: ['#', '#'], vd_c_code: ['Code', 'Code'], vd_c_qui: ['Ambassadeur', 'Ambassador'], vd_c_utilises: ['Utilisés', 'Used'], vd_c_remise: ['Remise', 'Discount'],
   vd_code_promo: ['Code promo', 'Promo code'],
@@ -81,7 +83,7 @@ export function dashboard(ctx) {
     ['apercu', () => [tuilesKpi(ctx), vu('bloc.courbe') ? blocCourbe(ctx) : null, grille3(ctx)]],
     ['remplissage', () => [vu('bloc.remplissage') ? blocRemplissage(ctx) : null, vu('bloc.rythme') ? blocRythme(ctx) : null]],
     ['ou', () => [vu('bloc.anneaux') ? blocAnneaux(ctx) : null, vu('bloc.chaleur') ? blocChaleur(ctx) : null]],
-    ['codes', () => [vu('bloc.codes') ? blocCodes(ctx) : null]],
+    ['codes', () => [vu('bloc.codes') ? blocCodes(ctx) : null, vu('bloc.sources') ? blocSources(ctx) : null]],
     ['recap', () => [vu('bloc.soirees') ? ctx.recap(r) : null]],
   ].map(([cle, f]) => [cle, f().filter(Boolean)]).filter(([, blocs]) => blocs.length);
   numeroter(vues.flatMap(([, blocs]) => blocs));
@@ -374,6 +376,27 @@ function blocChaleur(ctx) {
   const echelle = el('p', { class: 'ad-vd-echelle', 'aria-hidden': 'true' }, el('span', { texte: t('vd_moins') }), ...[0, 1, 2, 3, 4].map(i => el('span', { class: 'ad-vd-case ad-vd-case--' + i })), el('span', { texte: t('vd_plus') }));
   if (etat.creneau && grille[etat.creneau[0]]?.[etat.creneau[1]]) queueMicrotask(() => montrer(...etat.creneau));
   return carte('chaleur', nom('bloc.chaleur', t('vd_chaleur')), t('vd_chaleur_aide'), el('div', { class: 'ad-vd-chaleur-cadre', tabindex: '0', role: 'region', 'aria-label': t('vd_chaleur') }, cases), echelle, resultat);
+}
+
+/* Encaissé par source de pub (utm_source gardée sur la commande) ; « Direct » toujours en dernier. */
+function blocSources(ctx) {
+  const { r, nom, argent } = ctx;
+  const parSource = new Map();
+  for (const c of r.commandes) {
+    const id = c.source || 'direct';
+    const x = parSource.get(id) || { id, encaisse: 0, commandes: 0, campagnes: new Set() };
+    x.encaisse += Number(c.montant) || 0; x.commandes += 1;
+    if (c.campagne) x.campagnes.add(c.campagne);
+    parSource.set(id, x);
+  }
+  const lignes = [...parSource.values()].sort((a, b) => (a.id === 'direct') - (b.id === 'direct') || b.encaisse - a.encaisse);
+  const max = Math.max(1, ...lignes.map(l => l.encaisse));
+  return carte('sources', nom('bloc.sources', t('vd_sources')), t('vd_sources_aide'),
+    lignes.length ? el('ul', { class: 'ad-vd-barres', role: 'list', 'data-vd-sources': true }, ...lignes.map(l => el('li', { 'data-vd-source': l.id },
+      el('span', { class: 'ad-vd-barre-n' }, el('span', { texte: l.id === 'direct' ? t('vd_source_direct') : l.id }), el('span', { class: 'ad-num', texte: `${argent(l.encaisse, r.devise)} · ${nombre(l.commandes)}` })),
+      l.campagnes.size ? el('span', { class: 'ad-vd-sous', texte: [...l.campagnes].slice(0, 3).join(' · ') }) : null,
+      el('span', { class: 'ad-vd-barre-fond', 'aria-hidden': 'true' }, el('span', { class: 'ad-vd-barre ' + (l.id === 'direct' ? 'ad-vd-c0' : 'ad-vd-c1'), style: `width:${Math.max(2, l.encaisse / max * 100)}%` })))))
+      : el('p', { class: 'ad-vide', texte: t('vd_sources_vide') }));
 }
 
 function blocCodes(ctx) {

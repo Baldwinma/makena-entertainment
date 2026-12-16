@@ -74,10 +74,10 @@ test('polices variables limitées aux graisses utilisées (400 à 700) : fichier
   assert.ok(taille('unbounded-500-700-latin.woff2') < 40000, 'Unbounded ' + taille('unbounded-500-700-latin.woff2'));
 });
 
-test('thème : le petit script du <head> a une empreinte (cache d’un an), plus de /theme-init.js revalidé à chaque page', async () => {
+test('thème : le petit script du <head> est écrit dans les pages (aucune requête), page 404 statique comprise', async () => {
   for (const html of [await rendu('/'), readFileSync(join(RACINE, '404.html'), 'utf8')]) {
-    assert.match(html, /<script src="\/assets\/socle\/theme-init\.js\?v=[0-9a-f]{10}"><\/script>/);
-    assert.doesNotMatch(html, /src="\/theme-init\.js"/);
+    assert.match(html, /<script>try\{var t=localStorage\.getItem\('makena-theme'\)/);
+    assert.doesNotMatch(html, /theme-init\.js/);
   }
   assert.match(readFileSync(join(RACINE, '_redirects'), 'utf8'), /^\/theme-init\.js\s+\/assets\/socle\/theme-init\.js\s+301/m, 'anciennes pages en cache : redirection');
 });

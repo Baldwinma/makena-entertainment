@@ -70,7 +70,7 @@ async function ouvrir(chemin, w = 375) {
 test('sign-up : erreurs au départ du champ, effacées à la saisie, envoi du même contenu', async () => {
   const p = await ouvrir('/sign-up');
   const envois = [];
-  await p.route('https://script.google.com/**', r => { envois.push(r.request().postData()); r.fulfill({ status: 200, body: 'ok' }); });
+  await p.route('**/.netlify/functions/liste-courte', r => { envois.push(r.request().postData()); r.fulfill({ status: 200, contentType: 'application/json', body: '{"ok":true}' }); });
   await p.click('#email'); await p.fill('#email', 'a@b'); await p.locator('#email').blur();
   assert.match(await p.textContent('#email-err'), /email/i);
   await p.fill('#email', 'Keisha@Mail.com');
@@ -80,14 +80,25 @@ test('sign-up : erreurs au départ du champ, effacées à la saisie, envoi du m�
   await p.click('[data-formulaire] button[type="submit"]');
   await p.waitForSelector('[data-formulaire-ok]:not([hidden])');
   const d = JSON.parse(envois[0]);
-  assert.deepEqual({ ...d, timestamp: undefined }, { firstName: 'Keisha', lastName: 'B', email: 'keisha@mail.com', phone: '+447123456789', timestamp: undefined });
+  assert.deepEqual(d, { liste: 'membres:site', firstName: 'Keisha', lastName: 'B', email: 'keisha@mail.com', phone: '+447123456789' });
   assert.deepEqual(p.errs, []);
+});
+
+test('sign-up : erreur du serveur affichée, le formulaire reste rempli', async () => {
+  const p = await ouvrir('/sign-up');
+  await p.route('**/.netlify/functions/liste-courte', r => r.fulfill({ status: 400, contentType: 'application/json', body: JSON.stringify({ error: 'Enter a valid phone number.' }) }));
+  await p.fill('#email', 'k@mail.com'); await p.fill('#firstName', 'Keisha'); await p.fill('#lastName', 'B');
+  await p.selectOption('#countryCode', '+44'); await p.fill('#phone', '7123 456789');
+  await p.click('[data-formulaire] button[type="submit"]');
+  await p.waitForFunction(() => /phone/i.test(document.querySelector('[data-formulaire-err]').textContent));
+  assert.equal(await p.isHidden('[data-formulaire-ok]'), true);
+  assert.equal(await p.inputValue('#email'), 'k@mail.com');
 });
 
 test('sign-up : envoi vide → chaque champ obligatoire signalé, rien n’est envoyé', async () => {
   const p = await ouvrir('/sign-up');
   let envoye = false;
-  await p.route('https://script.google.com/**', r => { envoye = true; r.fulfill({ status: 200 }); });
+  await p.route('**/.netlify/functions/liste-courte', r => { envoye = true; r.fulfill({ status: 200 }); });
   await p.click('[data-formulaire] button[type="submit"]');
   for (const id of ['firstName', 'lastName', 'email', 'phone']) assert.equal(await p.getAttribute('#' + id, 'aria-invalid'), 'true', id);
   assert.equal(envoye, false);

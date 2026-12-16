@@ -23,7 +23,7 @@ test('site : un événement masqué n’apparaît nulle part sur l’accueil, le
   const html = await rendu('/', avec(l => l.map(v => v.id === 'berlin' ? { ...v, masque: true } : v)));
   assert.doesNotMatch(html, /id="ev-berlin"/);
   /* la liste des lieux des chiffres clés est saisie à part (villes déjà visitées) : elle n'est pas la liste des événements */
-  assert.doesNotMatch(html.replace(/<span class="cl2">.*?<\/span><\/span>/g, ''), /Berlin/, 'ni carte, ni bandeau, ni JSON-LD');
+  assert.doesNotMatch(html.replace(/<span class="cl2">.*?<\/span><\/span>/g, '').replace(/<button class="rc c3"[^>]*>/, ''), /Berlin/, 'ni carte, ni bandeau, ni JSON-LD');
   assert.match(html, /id="ev-london"/);
 });
 

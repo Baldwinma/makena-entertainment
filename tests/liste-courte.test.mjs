@@ -53,3 +53,27 @@ test('panne de la base : 500, pas de faux succès', async () => {
   utiliserBase(fausseBase({ app_settings: [] }, { erreurs: { 'app_settings:upsert': { message: 'down' } } }));
   assert.equal((await envoi({ email: 'c@exemple.com', liste: 'notif:paris' })).statusCode, 500);
 });
+
+test('sign-up : liste membres:site avec prénom, nom, téléphone ; renvoi = une seule ligne', async () => {
+  const base = fausseBase({ app_settings: [] }, { reel: true });
+  utiliserBase(base);
+  const corps = { email: 'Keisha@Mail.com', liste: 'membres:site', firstName: ' Keisha ', lastName: 'B', phone: '+447123456789' };
+  assert.equal((await envoi(corps)).statusCode, 200);
+  assert.equal((await envoi(corps)).statusCode, 200);
+  const lignes = base.tables.app_settings;
+  assert.equal(lignes.length, 1);
+  assert.match(lignes[0].key, /^site:liste:membres:site:[0-9a-f]{16}$/);
+  const v = JSON.parse(lignes[0].value);
+  assert.deepEqual({ email: v.email, liste: v.liste, prenom: v.prenom, nom: v.nom, tel: v.tel }, { email: 'keisha@mail.com', liste: 'membres:site', prenom: 'Keisha', nom: 'B', tel: '+447123456789' });
+});
+
+test('sign-up : prénom, nom ou téléphone manquant ou faux → 400, rien d’écrit', async () => {
+  const base = fausseBase({ app_settings: [] }, { reel: true });
+  utiliserBase(base);
+  const bon = { email: 'a@b.co', liste: 'membres:site', firstName: 'A', lastName: 'B', phone: '+33612345678' };
+  for (const faux of [{ firstName: '' }, { lastName: '' }, { phone: '0612' }, { phone: '+33 6 12' }, { firstName: 'x'.repeat(81) }]) {
+    assert.equal((await envoi({ ...bon, ...faux })).statusCode, 400, JSON.stringify(faux));
+  }
+  assert.equal((await envoi({ ...bon, liste: 'membres:autre' })).statusCode, 400);
+  assert.equal(base.tables.app_settings.length, 0);
+});

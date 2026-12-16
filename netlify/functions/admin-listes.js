@@ -1,4 +1,4 @@
-// Admin Ventes → Listes : inscrits des listes courtes (liste-courte.js), regroupés par liste, plus récents d'abord.
+// Admin Ventes → Listes : inscrits des listes courtes (liste-courte.js, dont la page Sign up), regroupés par liste, plus récents d'abord.
 const { requireRole } = require('./lib/admin-auth');
 const { getSupabase } = require('./lib/supabase');
 const { toutesLignes } = require('./lib/lignes');
@@ -15,11 +15,13 @@ function regrouper(lignes) {
         try { v = JSON.parse(l.value); } catch { continue; }
         if (!v || typeof v.email !== 'string' || typeof v.liste !== 'string') continue;
         if (!parListe.has(v.liste)) parListe.set(v.liste, []);
-        parListe.get(v.liste).push({ email: v.email, t: String(v.t || '') });
+        const i = { email: v.email, t: String(v.t || '') };
+        for (const k of ['prenom', 'nom', 'tel']) if (typeof v[k] === 'string') i[k] = v[k];
+        parListe.get(v.liste).push(i);
     }
     return [...parListe].map(([liste, inscrits]) => {
         const [type, id] = liste.split(':');
-        const nom = type === 'attente' ? (getTicketDefinition(id)?.name || id) : id;
+        const nom = type === 'attente' ? (getTicketDefinition(id)?.name || id) : type === 'membres' ? 'Sign up' : id;
         return { liste, type, id, nom, inscrits: inscrits.sort((a, b) => b.t.localeCompare(a.t)) };
     }).sort((a, b) => (b.inscrits[0]?.t || '').localeCompare(a.inscrits[0]?.t || ''));
 }

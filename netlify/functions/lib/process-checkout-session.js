@@ -1,4 +1,5 @@
 const { chargerBilletsSite } = require('./site-tickets'); // billets ajoutés dans l'admin du site
+const sourcePub = require('./source-pub');
 const { getSupabase } = require('./supabase');
 const { noterUsage } = require('./codes-promo');
 const { sendTicketEmail, sendBundleTicketEmail } = require('../send-ticket-email');
@@ -235,6 +236,7 @@ async function saveTicketsToSupabase(session, lineItems) {
         .neq('status', 'refunded');
     if (placesErreur) throw placesErreur;
     await marquerPartGroupe(supabase, session);
+    await sourcePub.noter(supabase, session); /* source de la pub (UTM) : jamais bloquante */
 
     const { data: tickets, error: readError } = await supabase
         .from('event_tickets')

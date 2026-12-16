@@ -38,3 +38,13 @@ test('regroupe par liste, nomme le billet, plus récents d’abord ; ignore les 
 test('sans jeton : 401', async () => {
   assert.equal((await appel({})).statusCode, 401);
 });
+
+test('sign-up : liste membres:site nommée « Sign up », prénom, nom et téléphone rendus', async () => {
+  utiliserBase(fausseBase({ app_settings: [
+    { key: 'site:liste:membres:site:00000000000000aa', value: JSON.stringify({ email: 'k@x.co', liste: 'membres:site', prenom: 'Keisha', nom: 'B', tel: '+447123456789', t: '2026-12-04T10:00:00Z' }) },
+  ] }));
+  const { listes } = JSON.parse((await appel()).body);
+  assert.equal(listes[0].type, 'membres');
+  assert.equal(listes[0].nom, 'Sign up');
+  assert.deepEqual(listes[0].inscrits[0], { email: 'k@x.co', t: '2026-12-04T10:00:00Z', prenom: 'Keisha', nom: 'B', tel: '+447123456789' });
+});

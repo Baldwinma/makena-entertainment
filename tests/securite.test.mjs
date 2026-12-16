@@ -101,9 +101,12 @@ test('pages du site : la CSP n’autorise que les scripts du site, de Stripe et 
     const csp = r.headers.get('content-security-policy') || '';
     const d = Object.fromEntries(csp.split(';').map(x => x.trim().split(/\s+/)).map(([k, ...v]) => [k, v]));
     assert.ok(d['script-src'], `${chemin} : script-src présent (${csp})`);
-    assert.deepEqual([...d['script-src']].sort(), ["'self'", 'https://js.stripe.com', 'https://plausible.io'].sort());
+    /* Plausible passe par notre domaine (/stats/) : seuls le site, l'empreinte du script du thème et Stripe */
+    assert.deepEqual(d['script-src'].filter(x => !x.startsWith("'sha256-")).sort(), ["'self'", 'https://js.stripe.com'].sort());
+    assert.equal(d['script-src'].filter(x => x.startsWith("'sha256-")).length, 1);
+    assert.deepEqual(d['form-action'], ["'self'", 'https://checkout.stripe.com']);
     const html = await r.text();
-    for (const m of html.matchAll(/<script[^>]*\bsrc="(https?:[^"]+)"/g)) assert.ok(/^https:\/\/(js\.stripe\.com|plausible\.io)\//.test(m[1]), `${chemin} : ${m[1]} hors CSP`);
+    for (const m of html.matchAll(/<script[^>]*\bsrc="(https?:[^"]+)"/g)) assert.ok(/^https:\/\/js\.stripe\.com\//.test(m[1]), `${chemin} : ${m[1]} hors CSP`);
     assert.ok(!/\son[a-z]+="/.test(html.replace(/<script[\s\S]*?<\/script>/g, '')), `${chemin} : aucun gestionnaire inline`);
   }
 });

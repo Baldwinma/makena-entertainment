@@ -62,8 +62,8 @@ test('accueil : head conservé', async () => {
   await ouvrir(p);
   assert.match(await p.title(), /Makena Entertainment/);
   assert.equal(await p.getAttribute('link[rel="canonical"]', 'href'), 'https://makenaevents.com/');
-  assert.equal(await p.locator('script[type="application/ld+json"]').count(), 2, 'Organization + événements');
-  assert.equal(await p.locator('script[src*="plausible.io"]').count(), 1);
+  assert.equal(await p.locator('script[type="application/ld+json"]').count(), 3, 'Organization + WebSite + événements');
+  assert.equal(await p.locator('script[src="/stats/js/script.js"][data-api="/stats/api/event"]').count(), 1, 'Plausible servi depuis notre domaine');
   assert.equal(await p.locator('link[href*="styles.css"]').count(), 0, 'ancien CSS retiré');
 });
 

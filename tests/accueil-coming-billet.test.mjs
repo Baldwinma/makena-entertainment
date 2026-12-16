@@ -77,3 +77,25 @@ test('Coming up : la barre du bas reprend l’event visé par l’adresse', asyn
   const t = await p.$eval('.mk-sb[data-mk-manual] b', e => e.textContent).catch(() => '');
   if (t) assert.match(t, /Paris/);
 });
+
+test('Coming up : prix « From … » sur la carte en vente quand la destination a un prix, rien sinon', async () => {
+  const p = await page();
+  const r = await p.$$eval('#ac-board .rowb', l => l.map(e => [e.id, e.getAttribute('data-vente'), e.querySelector('.ev-pr')?.textContent.trim() ?? null]));
+  const pt = r.find(([id]) => id === 'ev-portimao');
+  assert.match(pt[2] || '', /^From €\d+/, JSON.stringify(r));
+  for (const [, v, px] of r) if (v !== 'ok') assert.equal(px, null, 'pas de prix hors vente');
+});
+
+test('Coming up (dark) : la carte se voit sur le fond noir (contraste + liseré), encoches de la couleur du fond', async () => {
+  const p = await page(375, 'dark');
+  const r = await p.$eval('#ev-portimao', row => {
+    const lum = c => { const [r, g, b] = c.match(/[\d.]+/g).slice(0, 3).map(Number).map(v => { v /= 255; return v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; }); return .2126 * r + .7152 * g + .0722 * b; };
+    const fond = e => { while (e) { const c = getComputedStyle(e).backgroundColor; if (!/rgba\(0, 0, 0, 0\)/.test(c)) return c; e = e.parentElement; } };
+    const cs = getComputedStyle(row), a = lum(cs.backgroundColor), b = lum(fond(row.parentElement));
+    return { ratio: (Math.max(a, b) + .05) / (Math.min(a, b) + .05), bord: parseFloat(cs.borderTopWidth), bordC: cs.borderTopColor,
+      encoche: getComputedStyle(row.querySelector('.ev-bn'), '::before').backgroundColor, page: fond(row.parentElement) };
+  });
+  assert.ok(r.ratio >= 1.2, 'contraste carte/fond : ' + r.ratio);
+  assert.ok(r.bord >= 1 && !/rgba\(0, 0, 0, 0\)/.test(r.bordC), 'liseré visible');
+  assert.equal(r.encoche, r.page, 'encoches = fond');
+});

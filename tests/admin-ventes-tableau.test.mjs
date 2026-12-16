@@ -20,7 +20,7 @@ const TABLEAU = {
     { id: 'dc_boat', nom: 'All White Boat', date: '2027-09-04', destination: 'dc', type: 'soiree', devise: 'usd', prix: [{ nom: 'GA', montant: 5000, capacite: null }] },
   ],
   commandes: [
-    { id: 'c1', date: ilYa(0), nom: 'Ana', email: 'ana@x.io', montant: 3000, devise: 'eur', quantite: 2, reelle: 2, evenement: 'pt_welcome', soiree: 'Welcome Party', code: 'ANA10', remise: 300, releases: [{ nom: 'Early', n: 2 }], scannes: 1, annules: 0, rembourse: 0, paiement: 'pi_1' },
+    { id: 'c1', date: ilYa(0), nom: 'Ana', email: 'ana@x.io', montant: 3000, devise: 'eur', quantite: 2, reelle: 2, evenement: 'pt_welcome', soiree: 'Welcome Party', code: 'ANA10', remise: 300, releases: [{ nom: 'Early', n: 2 }], scannes: 1, annules: 0, rembourse: 0, paiement: 'pi_1', source: 'instagram', campagne: 'welcome' },
     { id: 'c2', date: ilYa(40), nom: 'Bo', email: 'bo@x.io', montant: 30000, devise: 'eur', quantite: 1, reelle: 13, evenement: 'pt_vip', soiree: 'VIP Infinite', code: '', remise: 0, releases: [{ nom: 'VIP', n: 1 }], scannes: 0, annules: 0, rembourse: 0, paiement: 'pi_2' },
     { id: 'c3', date: '2025-03-10T10:00:00Z', nom: 'Cy', email: 'cy@x.io', montant: 5000, devise: 'usd', quantite: 1, reelle: 1, evenement: 'dc_boat', soiree: 'All White Boat', code: 'ANA10', remise: 500, releases: [{ nom: 'GA', n: 1 }], scannes: 1, annules: 0, rembourse: 0, paiement: 'pi_3' },
   ],
@@ -116,6 +116,10 @@ test('dashboard : chiffres, devise, barres et anneaux qui filtrent, remplissage,
     assert.match(await p.textContent('[data-vt-code="ANA10"]'), /Ana Lima/);
     await p.click('[data-vt-code="ANA10"] button');
     assert.deepEqual(await ids(p, '[data-vd-liees] [data-vd-liee]', 'data-vd-liee'), ['c1', 'c3']);
+    // Sources des pubs : encaissé par source, « Direct » sans source
+    assert.deepEqual(await ids(p, '[data-vd-sources] [data-vd-source]', 'data-vd-source'), ['instagram', 'direct']);
+    assert.match(await p.textContent('[data-vd-source="instagram"]'), /instagram/i);
+    assert.match(await p.textContent('[data-vd-source="direct"]'), /Direct/);
     await controles(p, largeur);
     // Récap année > groupe > Pass/Events, pliable
     await p.click('[data-vd-vue="recap"]');

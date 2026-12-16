@@ -3,7 +3,7 @@ import { INDEX, DEFAUTS } from './defauts.gen.mjs';
 import { accueilAuto } from './accueil-auto.mjs';
 import { MODELES } from './modeles/index.mjs';
 import { completer, sansMasques } from './champs.mjs';
-import { periodeCourte } from './format.mjs';
+import { periodeCourte, prixBillet } from './format.mjs';
 import { imageSure } from './echappe.mjs';
 import catalogue from '../ticket-catalog.js';
 import { programmeAuto } from './programme-auto.mjs';
@@ -122,8 +122,20 @@ async function datesLiees(contenu, index, lireReglage) {
     return d && /^\d{4}-\d{2}-\d{2}$/.test(d.debut || '') ? [p.chemin, d] : null;
   }))).filter(Boolean));
   if (!dates.size) return contenu;
-  const relier = l => (Array.isArray(l) ? l.map(e => { const d = dates.get(normaliser(String(e?.bouton?.href || '').replace(SITE, '/'))); return d ? { ...e, debut: d.debut, fin: d.fin || null, ...venteLiee(e, d) } : e; }) : l);
+  const relier = l => (Array.isArray(l) ? l.map(e => { const d = dates.get(normaliser(String(e?.bouton?.href || '').replace(SITE, '/'))); return d ? { ...e, debut: d.debut, fin: d.fin || null, ...venteLiee(e, d), ...prixDes(d) } : e; }) : l);
   return { ...contenu, evenements: relier(contenu.evenements), voyages: relier(contenu.voyages) };
+}
+
+/** Plus petit prix des billets d'une destination (soirées du programme et autres billets), pour « From … » : { prix_des } ou rien. */
+export function prixDes(page) {
+  const ids = (page.evenements || []).flatMap(ev => [ev.billet_id, ...(ev.autres_billets || []).map(x => x.billet_id)]).filter(Boolean);
+  let min = null;
+  for (const id of ids) {
+    const b = catalogue.getTicketDefinition(id);
+    if (!b) continue;
+    for (const t of catalogue.getTicketTiers(b)) if (Number.isFinite(t.amount) && (!min || t.amount < min.a)) min = { a: t.amount, c: b.currency || 'eur' };
+  }
+  return min ? { prix_des: prixBillet(min.a, min.c) } : {};
 }
 
 /** Vente d'une carte de l'accueil liée à une page : statut de la page (en vente dès sa date d'ouverture atteinte)

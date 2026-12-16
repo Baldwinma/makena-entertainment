@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 // Politique de sécurité du contenu (CSP) : stricte sur /admin (aucun script inline), socle sûr sur les pages du site.
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
@@ -39,8 +40,11 @@ test('pages du site : socle CSP sur chaque réponse, aucun script inline exécut
     const csp = r.headers.get('content-security-policy') || '';
     for (const x of ["frame-ancestors 'none'", "object-src 'none'", "base-uri 'self'"]) assert.ok(csp.includes(x), `${chemin} : ${x}`);
     const html = await r.text();
-    const inline = [...html.matchAll(/<script(?![^>]*\bsrc=)(?![^>]*application\/(?:ld\+)?json)[^>]*>/g)];
-    assert.deepEqual(inline.map(m => m[0]), [], `${chemin} : script inline`);
+    /* seul script inline permis : celui du thème, autorisé par son empreinte exacte dans la CSP */
+    const inline = [...html.matchAll(/<script(?![^>]*\bsrc=)(?![^>]*application\/(?:ld\+)?json)[^>]*>([^<]*)<\/script>/g)];
+    for (const m of inline) assert.ok(csp.includes(`'sha256-${createHash('sha256').update(m[1]).digest('base64')}'`), `${chemin} : script inline sans empreinte`);
+    assert.ok(inline.length <= 1, `${chemin} : un seul script inline`);
+    assert.doesNotMatch(csp, /unsafe-inline/);
   }
   const s = entetes('/n-importe');
   assert.match(s['content-security-policy'] || '', /frame-ancestors 'none'/);

@@ -7,7 +7,6 @@
  const T = (k, d, v) => String(TX[k] || d).replace(/\{([a-z]+)\}/g, (m, x) => (v && Object.hasOwn(v, x) ? v[x] : m));
  const type = f.dataset.formulaire;
  const ok = document.querySelector('[data-formulaire-ok]'), errG = f.querySelector('[data-formulaire-err]'), btn = f.querySelector('button[type="submit"]');
- const SHEET = 'https://script.google.com/macros/s/AKfycbx_OtILjzBuiIfS9UXeMK03KIgNYgyjyy2LxJSx5xjJapjGZyNzqZiPKHvYqv0bF8FH/exec';
  const val = n => (f.elements[n] ? String(f.elements[n].value || '').trim() : '');
  const courriel = v => (!v ? T('formulaires.erreur_email_vide', 'Enter your email.') : /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v) ? '' : T('formulaires.erreur_email', 'Enter an email like name@example.com.'));
  const REGLES = {
@@ -98,8 +97,10 @@
    const h = await empreinte(email);
    if (h && lire().includes(h)) throw new Error(T('formulaires.deja_inscrit', 'This email is already on the list. Use another email to sign up a friend.'));
    const indicatif = f.elements.countryCode.value === 'other' ? val('customCountryCode') : f.elements.countryCode.value;
-   const corps = { firstName: val('firstName'), lastName: val('lastName'), email, phone: indicatif + val('phone').replace(/[\s.-]/g, ''), timestamp: new Date().toISOString() };
-   await fetch(SHEET, { method: 'POST', mode: 'no-cors', body: JSON.stringify(corps) });
+   const corps = { liste: 'membres:site', firstName: val('firstName'), lastName: val('lastName'), email, phone: indicatif + val('phone').replace(/[\s.-]/g, '') };
+   const r = await fetch('/.netlify/functions/liste-courte', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(corps) });
+   const d = await r.json().catch(() => ({}));
+   if (!r.ok) throw new Error(d.error || T('formulaires.erreur_inscription', 'We could not sign you up. Try again in a minute.'));
    try {
     localStorage.setItem('makenaSignedUp', 'true');
     if (h) localStorage.setItem('makenaSubmittedHashes', JSON.stringify([...lire(), h]));

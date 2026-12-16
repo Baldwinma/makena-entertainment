@@ -59,3 +59,14 @@ test('codes promo admin : remise lue sur les usages, code listé sans ambassadeu
   assert.deepEqual([d.commandes[0].code, d.commandes[0].remise], ['SUMMER10', 150]);
   assert.deepEqual(d.codes.map(c => [c.code, c.ambassadeur, c.source]), [['SUMMER10', '', 'admin']]);
 });
+
+test('commandes : source de la pub lue par session, vide sans source', () => {
+  const d = normaliser({ definitions, pages,
+    commandes: [
+      { id: 'o1', stripe_session_id: 'cs_1', amount_total: 1500, currency: 'eur', quantity: 1, event_name: 'Welcome Party', purchased_at: '2026-12-01T10:00:00Z' },
+      { id: 'o2', stripe_session_id: 'cs_2', amount_total: 1500, currency: 'eur', quantity: 1, event_name: 'Welcome Party', purchased_at: '2026-12-01T10:00:00Z' },
+    ],
+    sources: [{ key: 'site:source:cs_1', value: JSON.stringify({ source: 'instagram', medium: 'paid', campagne: 'welcome' }) }] });
+  assert.deepEqual([d.commandes[0].source, d.commandes[0].campagne], ['instagram', 'welcome']);
+  assert.deepEqual([d.commandes[1].source, d.commandes[1].campagne], ['', '']);
+});

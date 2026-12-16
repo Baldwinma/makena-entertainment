@@ -1,0 +1,87 @@
+// AU8a dans le navigateur : champ du code à la connexion, écran « Sécurité » (chaque compte, tout rôle),
+// réinitialisation par un propriétaire depuis « Comptes ».
+import { test, before, after } from 'node:test';
+import assert from 'node:assert/strict';
+import { serveur, chromium } from './aide.mjs';
+import { ouvrirAdmin, baseMemoire, createAdminToken } from './aide-admin.mjs';
+
+let srv, b;
+before(async () => { srv = await serveur(); b = await chromium.launch(); });
+after(async () => { await b.close(); srv.close(); });
+const QR = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=';
+
+test('connexion : le code à 6 chiffres est demandé après le mot de passe, puis on entre', async () => {
+  const envois = [];
+  const p = await ouvrirAdmin(b, srv, { connecte: false });
+  await p.unroute('**/.netlify/functions/admin-login');
+  await p.route('**/.netlify/functions/admin-login', r => {
+    const d = JSON.parse(r.request().postData()); envois.push(d);
+    if (!d.code) return r.fulfill({ status: 401, contentType: 'application/json', body: JSON.stringify({ error: 'Enter the 6-digit code.', deuxFacteurs: true }) });
+    if (d.code !== '123456') return r.fulfill({ status: 401, contentType: 'application/json', body: JSON.stringify({ error: 'Invalid code.', deuxFacteurs: true }) });
+    r.fulfill({ contentType: 'application/json', body: JSON.stringify({ token: createAdminToken('lea') }) });
+  });
+  await p.waitForSelector('#ad-login');
+  await p.fill('#ad-user', 'lea'); await p.fill('#ad-pass', 'mot-de-passe-long');
+  await p.click('#ad-login [type=submit]');
+  await p.waitForSelector('#ad-code:visible');
+  assert.equal(await p.evaluate(() => document.activeElement.id), 'ad-code');
+  assert.equal(await p.getAttribute('#ad-code', 'inputmode'), 'numeric');
+  assert.equal(await p.getAttribute('#ad-code', 'autocomplete'), 'one-time-code');
+  await p.fill('#ad-code', '000000'); await p.click('#ad-login [type=submit]');
+  await p.waitForFunction(() => document.querySelector('#ad-login-err').textContent.trim().length > 0);
+  await p.fill('#ad-code', '123 456'); await p.click('#ad-login [type=submit]');
+  await p.waitForSelector('.ad-nav');
+  assert.equal(envois.at(-1).code, '123456');
+  assert.deepEqual(p.errs, []);
+  await p.context().close();
+});
+
+for (const role of ['proprietaire', 'accueil']) test(`écran Sécurité (${role}) : activer la double vérification puis la couper`, async () => {
+  let actif = false; const envois = [];
+  const routes = { '**/.netlify/functions/admin-2fa': r => {
+    const q = r.request();
+    if (q.method() === 'GET') return r.fulfill({ contentType: 'application/json', body: JSON.stringify({ actif }) });
+    const d = JSON.parse(q.postData()); envois.push(d);
+    if (d.action === 'preparer') return r.fulfill({ contentType: 'application/json', body: JSON.stringify({ secret: 'JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP', uri: 'otpauth://totp/x', qr: QR, attente: 'jeton-attente' }) });
+    if (d.code !== '654321') return r.fulfill({ status: 400, contentType: 'application/json', body: '{"erreur":"code"}' });
+    actif = d.action === 'activer';
+    r.fulfill({ contentType: 'application/json', body: JSON.stringify({ actif }) });
+  } };
+  for (const largeur of [375, 1280]) {
+    const p = await ouvrirAdmin(b, srv, { largeur, jeton: createAdminToken('lea', { role, src: 'env' }), routes });
+    if (largeur === 1280) { await p.waitForSelector('[data-ad-securite]'); await p.click('[data-ad-securite]'); }
+    else await p.goto(srv.url + '/admin#/securite');
+    await p.waitForSelector('[data-2fa-activer]');
+    assert.equal(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, 'pas de débordement à ' + largeur);
+    if (largeur === 375) { await p.context().close(); continue; }
+    await p.click('[data-2fa-activer]');
+    await p.waitForSelector('[data-2fa-qr]');
+    assert.equal(await p.getAttribute('[data-2fa-qr]', 'src'), QR);
+    assert.match(await p.textContent('[data-2fa-cle]'), /JBSW Y3DP/);
+    await p.fill('#ad-2fa-code', '111111'); await p.click('[data-2fa-confirmer]');
+    await p.waitForFunction(() => document.querySelector('#ad-2fa-err').textContent.trim().length > 0);
+    await p.fill('#ad-2fa-code', '654321'); await p.click('[data-2fa-confirmer]');
+    await p.waitForSelector('[data-2fa-couper]');
+    assert.deepEqual(envois.at(-1), { action: 'activer', attente: 'jeton-attente', code: '654321' });
+    await p.click('[data-2fa-couper]');
+    await p.fill('#ad-2fa-code', '654321'); await p.click('[data-2fa-confirmer]');
+    await p.waitForSelector('[data-2fa-activer]');
+    assert.equal(envois.at(-1).action, 'desactiver');
+    assert.deepEqual(p.errs, []);
+    await p.context().close();
+  }
+});
+
+test('Comptes : un propriétaire réinitialise la double vérification d’un autre compte (téléphone perdu)', async () => {
+  const base = baseMemoire();
+  base.m.set('site:comptes', { value: JSON.stringify([{ nom: 'ama', role: 'editeur', hash: 'scrypt$x$y', actif: true }]), updated_at: '2026-12-10T10:00:00+00:00' });
+  const envois = [];
+  const p = await ouvrirAdmin(b, srv, { base, routes: { '**/.netlify/functions/admin-2fa': r => { envois.push(JSON.parse(r.request().postData() || '{}')); r.fulfill({ contentType: 'application/json', body: '{"ok":true}' }); } } });
+  p.on('dialog', d => d.accept());
+  await p.goto(srv.url + '/admin#/comptes');
+  await p.waitForSelector('[data-2fa-reinit="ama"]');
+  await p.click('[data-2fa-reinit="ama"]');
+  await p.waitForFunction(() => document.querySelector('.ad-etat')?.textContent.includes('ama'));
+  assert.deepEqual(envois, [{ action: 'reinitialiser', nom: 'ama' }]);
+  await p.context().close();
+});

@@ -29,7 +29,7 @@ test('destination : ni « Last time » ni « More with Makena », Quick answers 
   assert.ok(!ids.includes('recap'), 'plus de bloc des anciens events');
   assert.ok(!ids.includes('more'), 'plus de More with Makena');
   assert.equal(ids.at(-1), 'faq', 'Quick answers en dernier : ' + ids.join(','));
-  assert.deepEqual(ids, ['top', 'passes', 'programme', 'gal', 'faq']);
+  assert.deepEqual(ids, ['top', 'passes', 'programme', 'gal', 'avis', 'faq']);
   const html = await p.evaluate(() => document.querySelector('main').outerHTML);
   assert.ok(!html.includes('#recap'), 'aucun lien vers l’ancien bloc');
   assert.deepEqual(p.errs, []);
@@ -64,7 +64,7 @@ test('Plan your week activé (F3) : liste des infos, puis tuiles des guides, ava
   for (const w of [390, 1280]) {
     const p = await page(srvPlan, { viewport: { width: w, height: 900 } });
     const ids = await sections(p);
-    assert.deepEqual(ids, ['top', 'passes', 'programme', 'gal', 'plan', 'faq']);
+    assert.deepEqual(ids, ['top', 'passes', 'programme', 'gal', 'plan', 'avis', 'faq']);
     const r = await p.evaluate(() => {
       const s = document.getElementById('plan');
       return {

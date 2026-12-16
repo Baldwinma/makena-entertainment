@@ -30,7 +30,7 @@ test('se déconnecter avec une modification en cours demande confirmation ; refu
   const p = await editer();
   let vu = '';
   p.once('dialog', d => { vu = d.message(); d.dismiss(); });
-  await p.click('.ad-tete .ad-bt--discret');
+  await p.click('.ad-tete [data-ad-sortir]');
   assert.match(vu, /pas enregistr/);
   assert.equal(await p.inputValue('[data-chemin="titre"]'), 'Changé');
   assert.equal(await p.$('#ad-login'), null);

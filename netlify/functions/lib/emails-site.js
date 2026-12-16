@@ -155,6 +155,28 @@ const DEFAUTS_EMAILS = {
         intro: 'You joined the waitlist for {event}. A spot just came back on sale. It goes to whoever books first.',
         bouton: 'Get my ticket →'
     },
+    soiree_veille: {
+        actif: true,
+        sujet: 'See you tomorrow at {event}',
+        titre: '{event} is tomorrow',
+        intro: 'Hey {name}, your ticket is ready in your inbox. Keep it handy: we scan the QR code at the door.',
+        bouton: 'See the event'
+    },
+    soiree_jour: {
+        actif: true,
+        sujet: '{event} is tonight',
+        titre: 'Tonight: {event}',
+        intro: 'Hey {name}, see you tonight. Have your QR code ready at the door, and bring a photo ID.',
+        bouton: 'See the event'
+    },
+    soiree_lendemain: {
+        actif: true,
+        sujet: 'How was {event}?',
+        titre: 'How was {event}?',
+        intro: 'Thanks for coming, {name}. Tap a star to rate the night: it takes 10 seconds and helps the next guests.',
+        bouton: 'Leave my review',
+        seuil_avis: 4
+    },
     candidature: { destinataire: 'admin@makenaevents.com' },
     messages: { destinataire: 'admin@makenaevents.com' },
     pied: '© {year} Makena Entertainment · makenaevents.com'

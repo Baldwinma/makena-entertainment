@@ -94,6 +94,7 @@ export const schema = [
   { cle: 'galerie_etiquette', type: 'texte', libelle: L('Ajouter les photos de la médiathèque qui ont l’étiquette…', 'Add media library items tagged…'), max: 40, aide: L('Ex. portimao. Elles s’ajoutent après les photos de cette galerie.', 'E.g. portimao. They come after this gallery’s own photos.') },
   { cle: 'galerie', type: 'liste', libelle: L('Galerie', 'Gallery'), champs: [
     { cle: 'photo', type: 'image', libelle: L('Photo', 'Photo'), requis: true }, T('alt', 'Description de la photo', 'Photo description', { requis: true }), { cle: 'video', type: 'video', libelle: L('Vidéo courte et muette (facultative, remplace la photo ; MP4 ou WebM, 4 Mo max)', 'Short muted video (optional, replaces the photo; MP4 or WebM, 4 MB max)') }] },
+  { cle: 'avis_actif', type: 'booleen', defaut: true, libelle: L('Afficher les avis des clients (« Guest reviews ») sur la page', 'Show guest reviews on the page'), aide: L('Le bloc apparaît dès 3 avis publiés (Admin › Avis). Les clients notent la soirée depuis l’e-mail du lendemain.', 'The block shows once 3 reviews are published (Admin › Reviews). Guests rate the night from the day-after email.') },
   { cle: 'plan_actif', type: 'booleen', libelle: L('Afficher « Plan your week » (bon à savoir + guides) sur la page', 'Show “Plan your week” (good to know + guides) on the page'), aide: L('Éteint : le bloc est masqué.', 'Off: the block is hidden.') },
   { cle: 'infos', type: 'liste', libelle: L('Bon à savoir', 'Good to know'), champs: [
     { cle: 'icone', type: 'choix', libelle: L('Icône', 'Icon'), requis: true, valeurs: ['avion', 'carte', 'tshirt', 'lune', 'calendrier', 'horloge', 'billet', 'soleil'] },
@@ -406,6 +407,14 @@ function faq(d) {
   return section('fs-fq', 'faq', th('partage.reponses'), `${qs}\n ${plus}`);
 }
 
+/* Avis (AU6) : bloc vide rendu masqué, rempli par avis.js (dès 3 avis publiés, ou formulaire si l'adresse porte ?avis=). */
+function avisSoirees(d) {
+  if (d.avis_actif === false) return '';
+  const ids = [...new Set((d.evenements || []).flatMap(ev => [ev.billet_id, ...(ev.autres_billets || []).map(x => x.billet_id)]).filter(Boolean))];
+  if (!ids.length) return '';
+  return `<section class="fs-av" id="avis" data-avis="${e(ids.join(','))}" hidden><div class="mk-wrap">\n <h2 class="fs-h2">${th('avis.titre')}</h2>\n <div class="fs-av-in" aria-live="polite"></div>\n</div></section>`;
+}
+
 export function rendre(d0, ctx) {
   const d1 = avecOuverture(d0);
   const d = { ...d1, evenements: (d1.evenements || []).map(ev => resoudre(ev, ctx.repertoire)) };
@@ -425,9 +434,9 @@ export function rendre(d0, ctx) {
       location: { '@type': 'Place', name: `${d.ville}, ${d.pays}`, address: { '@type': 'PostalAddress', addressLocality: d.ville, addressRegion: d.region || '', addressCountry: d.code_pays || '' } },
       organizer: { '@type': 'Organization', name: ctx.marque.nom_long, url: ctx.base + '/' },
     },
-    tete: `<link rel="preload" as="image" href="${img(d.photo_haut)}" fetchpriority="high">\n<link rel="stylesheet" href="/assets/festival/festival.css">\n<script src="/assets/festival/festival.js" defer></script>\n<script src="/assets/festival/programme.js" defer></script>${!apercu && ps.length ? '\n<script src="/assets/festival/passes.js" defer></script>' : '\n<script src="/assets/festival/notif.js" defer></script>'}\n<script src="/assets/festival/liste.js" defer></script>`,
+    tete: `<link rel="preload" as="image" href="${img(d.photo_haut)}" fetchpriority="high">\n<link rel="stylesheet" href="/assets/festival/festival.css">\n<script src="/assets/festival/festival.js" defer></script>\n<script src="/assets/festival/programme.js" defer></script>${!apercu && ps.length ? '\n<script src="/assets/festival/passes.js" defer></script>' : '\n<script src="/assets/festival/notif.js" defer></script>'}\n<script src="/assets/festival/liste.js" defer></script>${d.avis_actif === false ? '' : '\n<script src="/assets/festival/avis.js" defer></script>'}`,
     classe: 'fs',
-    corps: [haut, passes, programme, galerie, plan, faq].map(f => f(d)).filter(Boolean).join('\n'),
+    corps: [haut, passes, programme, galerie, plan, avisSoirees, faq].map(f => f(d)).filter(Boolean).join('\n'),
     barre: !apercu && ps.length
       ? `<div class="mk-sb"><span class="mk-sb-l"><span class="mk-mono">${e(quand)}</span><b>${th('passes.barre', { price: desPass(ps) })}</b></span><a class="mk-btn mk-btn--org" href="#passes" data-mk-ev="fest_passes" data-s="${e(d.slug)}">${th('passes.cta')}</a></div>`
       : `<div class="mk-sb"><span class="mk-sb-l"><span class="mk-mono">${e(quand)}</span><b>${e(d.ville)}</b></span><a class="mk-btn mk-btn--org" href="${href(d.inscription)}" ${attrNotif(d)} data-mk-ev="fest_notify" data-s="${e(d.slug)}">${th('partage.inscrire')}</a></div>`,

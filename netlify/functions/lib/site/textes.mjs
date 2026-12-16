@@ -68,6 +68,12 @@ export const GROUPES = [
     ['email', 'Email', 1], ['envoyer', 'Notify me', 1], ['envoi', 'Sending…', 1], ['ok', 'You’re on the list.', 1],
     ['invalide', 'Enter a valid email address.', 1], ['erreur', 'We could not save your email. Please try again.', 1],
   ] },
+  { cle: 'avis', fr: 'Avis des clients (page destination)', en: 'Guest reviews (destination page)', champs: [
+    ['titre', 'Guest *reviews.*'], ['moyenne', '{avg} out of 5 · {n} reviews', 1], ['form_t', 'How was your night?', 1], ['form_p', 'Your review helps the next guests pick their nights.', 1],
+    ['note', 'Your rating', 1], ['etoile', '{n} stars', 1], ['prenom', 'First name (shown with your review)', 1], ['texte', 'Your review (optional)', 1],
+    ['envoyer', 'Post my review', 1], ['envoi', 'Sending…', 1], ['merci', 'Thank you! Your review is saved.', 1], ['choisir', 'Pick 1 to 5 stars.', 1],
+    ['erreur', 'We could not save your review. Please try again.', 1], ['lien', 'This review link is not valid.', 1],
+  ] },
   { cle: 'groupe', fr: 'Paiement groupé (un lien par ami)', en: 'Group payment (one link per friend)', champs: [
     ['nouveau_t', 'Split it with your friends', 1], ['nouveau_p', 'Each friend gets their own link and pays their share. We hold the spots for 48 hours at today’s price.', 1],
     ['vous', 'You', 1], ['ami', 'Friend {n}', 1], ['prenom', 'First name', 1], ['email', 'Email', 1],
@@ -238,7 +244,7 @@ export function th(chemin, v) {
 const GROUPES_SCRIPTS = {
   '/assets/festival/passes.js': ['passes'], '/assets/accueil/accueil.js': ['accueil'], '/assets/site/paliers.js': ['evenement', 'partage'],
   '/assets/site/voyage.js': ['voyage', 'formulaires'], '/assets/site/commande.js': ['commande'], '/assets/site/carte-story.js': [], '/assets/site/sejour.js': ['reservation'],
-  '/assets/site/billets-soiree.js': ['evenement'], '/assets/site/landing-soiree.js': ['evenement'], '/assets/festival/programme.js': ['festival', 'evenement', 'liste'], '/assets/festival/liste.js': ['liste'], '/assets/site/groupe.js': ['groupe'], '/assets/site/formulaire.js': ['formulaires'], '/assets/festival/notif.js': ['formulaires'],
+  '/assets/site/billets-soiree.js': ['evenement'], '/assets/site/landing-soiree.js': ['evenement'], '/assets/festival/programme.js': ['festival', 'evenement', 'liste'], '/assets/festival/liste.js': ['liste'], '/assets/festival/avis.js': ['avis'], '/assets/site/groupe.js': ['groupe'], '/assets/site/formulaire.js': ['formulaires'], '/assets/festival/notif.js': ['formulaires'],
 };
 /** Groupes de textes utiles à une page, d'après les scripts qu'elle cite. */
 export function groupesDeLaPage(html) {

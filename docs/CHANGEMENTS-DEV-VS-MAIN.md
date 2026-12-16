@@ -3,7 +3,7 @@
 Mis à jour le 16/12/2026.
 
 - `main` : `13a274e`
-- `DEV/vente-billets` : `6d76c1a`
+- `DEV/vente-billets` : voir `git log` (sections 14 à 17 ajoutées)
 
 Le commit `b71747e` (« DEV aligné sur main ») a le même contenu que `main`. Les 60 et quelques commits plus anciens qui le précèdent sont déjà dans `main`, par la fusion de migrate. Tout ce qui suit n'existe que sur DEV : **10 commits, 136 fichiers, +4 044 / −191 lignes**.
 
@@ -158,3 +158,35 @@ Confirmation selon la maquette 3.
 - Admin Ventes › Listes : « prévenu le … » à côté de l'inscrit, colonne `alerted` dans l'export CSV.
 - E-mail modifiable dans Réglages › E-mails (« Liste d'attente : une place est revenue »).
 - Aucune nouvelle table : les inscriptions restent dans `app_settings`.
+
+## 14. Confirmation en billet + talon, carte I'm going (daf84b9)
+
+- Chaque commande s'affiche comme un billet avec un talon détachable (maquette 4) : soirée, date, porteurs, QR caché derrière « Show QR codes ».
+- La carte « I'm going » est une miniature. Un clic ouvre une fenêtre avec la story en grand (photo de la soirée en 3:1, infos, prénom en surbrillance, talon Makena avec logo et @makena_entertainment).
+- Le client choisit d'afficher son prénom ou non (« Keisha is going » / « I'm going ») et une couleur parmi 5 (les 3 du logo, les 2 du fond du site). Un bouton passe à la photo suivante de la galerie.
+- La carte s'enregistre en image (format story) ou se partage avec le partage du téléphone.
+- La carte passe avant le lien d'invitation. Textes modifiables dans Réglages › Textes.
+
+## 15. Codes de billet tirés d'un secret (6263a3b)
+
+- Les nouveaux codes de billet ne se devinent plus : ils sont calculés avec un secret serveur (`TICKET_CODE_SECRET`, sinon la clé Stripe).
+- Les anciens codes restent valables au scan et sur la page billet.
+
+## 16. Double vérification (2FA) par compte admin
+
+- Admin › Sécurité : chaque compte active ou coupe sa propre double vérification (appli d'authentification, code à 6 chiffres, QR à scanner).
+- À la connexion, après le mot de passe, l'admin demande le code si le compte l'a activée.
+- Le secret est chiffré et rangé dans `app_settings` (`site:2fa:<nom>`). Aucune nouvelle table.
+- Admin › Comptes : le propriétaire peut réinitialiser la 2FA d'un autre compte (téléphone perdu).
+
+## 17. E-mails veille / jour J / lendemain et avis sur le site
+
+- Nouvelle fonction planifiée `rappels-soirees`, chaque jour à 10 h 17 UTC.
+  - Veille : « See you tomorrow at … ». Jour J : « … is tonight » (avec rappel de la pièce d'identité). Lendemain : « How was … ? » avec 5 étoiles cliquables.
+  - Un seul e-mail par adresse et par billet, jamais deux fois (trace dans `app_settings`). Un envoi raté repart le lendemain.
+  - Chaque e-mail s'allume, se coupe et se modifie dans Réglages › E-mails.
+- Avis : le lien du lendemain ouvre la page de la destination sur un petit formulaire (étoiles, prénom, texte). Le lien est chiffré : aucune adresse e-mail dans l'URL.
+  - Un avis de 4 étoiles ou plus est publié tout de suite (seuil réglable). En dessous, il attend la modération.
+  - La page destination affiche note moyenne et avis dès 3 avis publiés. L'interrupteur « Avis » de la page les masque.
+  - Admin › Avis (propriétaire) : filtres En attente / Publiés / Masqués, boutons Publier et Masquer.
+- Aucune nouvelle table : avis rangés dans `app_settings` (`site:avis:…`).

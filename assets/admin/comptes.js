@@ -6,8 +6,8 @@ import { el, remplir } from './dom.js';
 const ROLES = ['proprietaire', 'editeur', 'accueil'];
 const ERREURS = { nom: 'co_err_nom', role: 'co_err_role', mdp: 'co_err_mdp', pris: 'co_err_pris', soi: 'co_err_soi' };
 
-export async function afficherComptes(main, { api, annoncer, signaler, moi }) {
-  const recharger = () => afficherComptes(main, { api, annoncer, signaler, moi });
+export async function afficherComptes(main, { api, annoncer, signaler, moi, jeton = () => '' }) {
+  const recharger = () => afficherComptes(main, { api, annoncer, signaler, moi, jeton });
   main.className = 'ad-main';
   main.setAttribute('aria-busy', 'true');
   remplir(main, el('h1', { texte: t('co_titre') }), el('p', { class: 'ad-sous', texte: t('chargement') }));
@@ -63,13 +63,24 @@ export async function afficherComptes(main, { api, annoncer, signaler, moi }) {
         envoyer({ action: 'compte-supprimer', nom: c.nom }, err, ev.currentTarget, t('co_ok_supprime', { n: c.nom }));
       } }),
     ];
+    /* Double vérification : réinitialiser celle d'un autre compte (téléphone perdu), sur sa propre ligne */
+    const deuxF = c.nom === moi ? null : el('div', { class: 'ad-co-2fa' },
+      el('button', { type: 'button', class: 'ad-bt ad-bt--petit', 'data-2fa-reinit': c.nom, texte: t('co_2fa_reinit'), onclick: async ev => {
+        if (!window.confirm(t('co_2fa_confirmer', { n: c.nom }))) return;
+        const bt = ev.currentTarget; bt.disabled = true;
+        try {
+          const r = await fetch('/.netlify/functions/admin-2fa', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + jeton() }, body: JSON.stringify({ action: 'reinitialiser', nom: c.nom }) });
+          if (!r.ok) throw Object.assign(new Error('2fa ' + r.status), { statut: r.status });
+          annoncer(t('co_2fa_ok', { n: c.nom }), { ton: 'ok' });
+        } catch (e) { signaler(e, recharger); } finally { bt.disabled = false; }
+      } }));
     const sous = c.nom === moi ? t('co_vous') : t('co_cree', { p: c.par || '—' });
     return el('li', { class: 'ad-co-carte' + (c.actif ? '' : ' ad-inactif'), 'data-compte': c.nom },
       el('div', { class: 'ad-co-haut' }, tete(c, sous, c.role), statut(c.actif)),
       el('div', { class: 'ad-co-bas' },
         el('div', { class: 'ad-co-role' }, el('label', { class: 'ad-cache', for: id + '-role', texte: t('co_role_de', { n: c.nom }) }), role),
         el('div', { class: 'ad-actions' }, ...actions)),
-      zoneMdp, err);
+      deuxF, zoneMdp, err);
   }
 
   const tableau = el('ul', { class: 'ad-co-liste', 'aria-label': t('co_titre') }, ...d.comptes.map(ligne));

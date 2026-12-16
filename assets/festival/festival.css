@@ -500,3 +500,22 @@ html.mk[data-theme=dark] .nt-in{border-top:1px solid rgba(243,235,221,.14)}
 @media(hover:hover) and (pointer:fine){.pk-nt-b:hover{background:#fff}}
 @media(min-width:1100px){html.mk[data-theme=dark] .fs-acc details{background:#1C1A18;box-shadow:inset 0 0 0 1px rgba(244,237,226,.16),inset 0 1px 0 rgba(255,255,255,.07)}}
 @media(min-width:1100px) and (prefers-color-scheme:dark){html.mk:not([data-theme=light]) .fs-acc details{background:#1C1A18;box-shadow:inset 0 0 0 1px rgba(244,237,226,.16),inset 0 1px 0 rgba(255,255,255,.07)}}
+/* Avis des clients (AU6) */
+.fs .fs-av{background:var(--paper)}
+.fs-av-moy{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 16px;font-size:16px}
+.fs-av-st{color:var(--sun);letter-spacing:2px;font-size:18px;white-space:nowrap}.fs-av-st i{font-style:normal;color:var(--line)}
+.fs-av-l{list-style:none;margin:0;padding:0;display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr))}
+.fs-av-l li{padding:16px;border:1px solid var(--line);border-radius:18px;background:var(--sand)}
+.fs-av-l p{margin:6px 0 8px;font-size:15px;line-height:1.55;color:var(--ink)}
+.fs-av-qui{font-size:14px;font-weight:600;color:var(--mut)}
+.fs-av-f{display:grid;gap:8px;max-width:520px;padding:20px;border:1px solid var(--line);border-radius:20px;background:var(--sand)}
+.fs-av-ft{margin:0;font-size:20px;font-weight:600}.fs-av-fp{margin:0 0 8px;font-size:15px;color:var(--mut)}
+.fs-av-n{display:flex;gap:4px;margin:0 0 8px;padding:0;border:0}.fs-av-n legend{font-size:14px;font-weight:600;margin-bottom:6px}
+.fs-av-n input{position:absolute;opacity:0;width:1px;height:1px}
+.fs-av-n label{display:grid;place-items:center;min-width:44px;min-height:44px;font-size:30px;line-height:1;color:var(--line);cursor:pointer;transition:transform .12s ease-out,color .12s}
+.fs-av-n:has(input:checked) label{color:var(--sun)}.fs-av-n input:checked~input+label{color:var(--line)}
+.fs-av-n input:focus-visible+label{outline:2px solid var(--teal);outline-offset:2px;border-radius:10px}
+.fs-av-n label:active{transform:scale(.92)}
+.fs-av-f input:not([type=radio]),.fs-av-f textarea{min-height:48px;padding:12px 14px;font:inherit;font-size:16px;border:1px solid var(--line);border-radius:12px;background:var(--paper);color:var(--ink)}
+.fs-av-ok{margin:0;font-size:16px;font-weight:600;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+@media (prefers-reduced-motion:reduce){.fs-av-n label{transition:none}}

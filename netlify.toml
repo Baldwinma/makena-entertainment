@@ -16,6 +16,9 @@
 [functions."attente-alerte"]
   schedule = "41 * * * *"
 
+[functions."rappels-soirees"]
+  schedule = "17 10 * * *"
+
 [dev]
   publish = "."
   functions = "netlify/functions"

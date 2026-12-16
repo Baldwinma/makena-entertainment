@@ -18,7 +18,7 @@ test('ordinateur : tiroir à gauche, 9 écrans avec icône et nom, contenu à dr
   assert.equal(r.tete.left, 0); assert.equal(r.tete.top, 0);
   assert.ok(r.tete.width >= 220 && r.tete.width <= 280, 'largeur ' + r.tete.width);
   assert.equal(Math.round(r.tete.height), 900);
-  assert.deepEqual(r.liens.map(l => l.k), ['pages', 'billets', 'ventes', 'scan', 'images', 'ambassadeurs', 'codes', 'reglages', 'comptes']);
+  assert.deepEqual(r.liens.map(l => l.k), ['pages', 'billets', 'ventes', 'scan', 'images', 'ambassadeurs', 'codes', 'avis', 'reglages', 'comptes']);
   assert.ok(r.liens.every(l => l.ico && l.nom > 0 && l.h >= 44));
   assert.ok(r.main.left >= r.tete.right - 1, 'contenu à droite du tiroir');
   assert.equal(await p.locator('[data-ad-plus]').isVisible(), false);
@@ -56,7 +56,7 @@ test('mobile : onglets en bas (4 + Plus), feuille Plus avec le reste, Échap la 
   await p.click('[data-ad-plus]');
   await p.waitForSelector('#ad-feuille:not([hidden])');
   assert.equal(await p.getAttribute('#ad-feuille', 'role'), 'dialog');
-  assert.deepEqual(await p.$$eval('#ad-feuille nav a', l => l.map(a => a.getAttribute('href'))), ['#/images', '#/ambassadeurs', '#/codes', '#/reglages', '#/comptes']);
+  assert.deepEqual(await p.$$eval('#ad-feuille nav a', l => l.map(a => a.getAttribute('href'))), ['#/images', '#/ambassadeurs', '#/codes', '#/avis', '#/reglages', '#/comptes']);
   assert.equal(await p.locator('#ad-feuille [data-ad-langue="en"]').count(), 1);
   await p.keyboard.press('Escape');
   await p.waitForSelector('#ad-feuille', { state: 'hidden' });

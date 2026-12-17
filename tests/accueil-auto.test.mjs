@@ -41,3 +41,16 @@ test('destination passée : plus dans Coming up', () => {
   const r = accueilAuto({ prochain: { destination: 'dc', libelle: 'Next' }, evenements: [] }, pages, '2026-12-14');
   assert.equal(r.evenements.length, 0);
 });
+
+test('annonces : une ligne qui mène à l’ancienne adresse d’une destination ne fait pas de seconde carte', () => {
+  const pages = { portimao: dest('portimao', '/portimao'), paris: dest('paris', '/paris', { ville: 'Paris', debut: '2027-06-18', fin: '2027-06-22', _anciens: ['/fete-de-la-musique'] }) };
+  const anciennes = [
+    { id: 'portimao', ville: 'Portimão', debut: '2027-06-05', bouton: { texte: 'See the events →', href: '/afronation' } },
+    { id: 'paris', ville: 'Paris', debut: '2027-06-18', bouton: { texte: 'See the week →', href: '/fete-de-la-musique' } },
+    { id: 'berlin', ville: 'Berlin', debut: '2027-05-14', bouton: { texte: 'Get notified →', href: '/sign-up' } },
+  ];
+  const r = accueilAuto({ prochain: { libelle: 'Next' }, evenements: anciennes }, pages, '2027-01-01');
+  assert.deepEqual(r.evenements.map(e => e.id), ['berlin', 'portimao', 'paris']);
+  assert.deepEqual(r.evenements.map(e => e.bouton.href), ['/sign-up', '/portimao', '/paris']);
+  assert.equal(r.evenements[1].bouton.texte, 'See the events →', 'les réglages de l’ancienne ligne restent repris');
+});

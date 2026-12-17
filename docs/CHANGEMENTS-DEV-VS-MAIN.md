@@ -246,3 +246,8 @@ Confirmation selon la maquette 3.
 - Les anciennes adresses (et leur .html) redirigent en 301 vers les nouvelles ; tous les liens internes suivent.
 - Ensuite, l'adresse reste modifiable dans Admin → Pages → la page → « Changer l'adresse ».
 - Test : tests/adresse-portimao.test.mjs.
+
+## 24. Balise ChatGPT et /llms.txt (17/12)
+
+- Balise `business-profile-verification` (vérification ChatGPT) : nouvelle valeur `BuaBKWuUTDFFqgwpEjYEjrciFgAwYoEppPl4tmQkqNI` sur toutes les pages et la 404.
+- `/llms.txt` (format llmstxt.org) : résumé du site pour les assistants IA (Claude, ChatGPT…). Fonction `netlify/functions/llms.mjs`, générée depuis les pages publiées : titre de la page, description SEO saisie dans l'admin, sinon celle du modèle. Sections Destinations, Group trips, Guides, Join and contact, Optional. Mêmes exclusions que le plan du site. Purgé quand l'admin publie une page. Aucun réglage à faire.

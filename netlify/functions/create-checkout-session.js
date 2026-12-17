@@ -21,6 +21,7 @@ function json(statusCode, body) {
 
 const { getBaseUrl } = require('./lib/url-site');
 const { versMeta } = require('./lib/source-pub');
+const metaCapi = require('./lib/meta-capi');
 const invitations = require('./lib/invitations');
 
 /** Soirées choisies pour un pass « au choix » → métadonnées Stripe (500 caractères par valeur).
@@ -267,6 +268,8 @@ exports.handler = async function(event) {
 
     // Source de la pub (UTM du dernier clic), lue par l'admin Ventes après paiement
     Object.assign(sessionMetadata, versMeta(payload.source));
+    // Pixel Meta accepté par le visiteur : de quoi envoyer l'achat à Meta par le serveur (API Conversions)
+    Object.assign(sessionMetadata, metaCapi.versMeta(payload.meta, event.headers || {}));
 
     // Lien d'invitation d'un ami (?i=<code>, gardé par le site) : compté après paiement s'il est actif dans l'admin
     if (typeof payload.invit === 'string' && invitations.FORMAT.test(payload.invit)) sessionMetadata.invit = payload.invit;

@@ -10,7 +10,7 @@ let pendant = null;
 fauxModule('stripe', function Stripe() { return { checkout: { sessions: { create: async s => { sessions.push(s); if (pendant) pendant(); return { id: 'cs_' + sessions.length, client_secret: 'sec' }; }, expire: async id => { expirees.push(id); return { id, status: 'expired' }; } } } }; });
 const require = createRequire(import.meta.url);
 
-async function payer(items, vendus = 0, { erreurs = {}, concurrent = null, extra = {} } = {}) {
+async function payer(items, vendus = 0, { erreurs = {}, concurrent = null, extra = {}, entetes = {} } = {}) {
   Object.assign(process.env, { STRIPE_SECRET_KEY: 'sk', STRIPE_PUBLISHABLE_KEY: 'pk', SUPABASE_URL: 'https://base.test', SUPABASE_SERVICE_ROLE_KEY: 'cle', SITE_URL: 'https://makenaevents.com' });
   sessions.length = 0; expirees.length = 0;
   mock.timers.enable({ apis: ['Date'], now: Date.parse('2026-06-01T12:00:00Z') }); // avant les soirées : billets en vente
@@ -18,7 +18,7 @@ async function payer(items, vendus = 0, { erreurs = {}, concurrent = null, extra
   pendant = concurrent ? () => base.tables.event_ticket_reservations.push(concurrent) : null;
   const vrai = globalThis.fetch; globalThis.fetch = async () => new Response('[]');
   const err = console.error; console.error = () => {};
-  try { return { r: await require('../netlify/functions/create-checkout-session.js').handler({ httpMethod: 'POST', headers: {}, body: JSON.stringify({ items, ...extra }) }), base }; }
+  try { return { r: await require('../netlify/functions/create-checkout-session.js').handler({ httpMethod: 'POST', headers: entetes, body: JSON.stringify({ items, ...extra }) }), base }; }
   finally { pendant = null; globalThis.fetch = vrai; console.error = err; mock.timers.reset(); }
 }
 
@@ -68,4 +68,12 @@ test('source de la pub envoyée par le site : nettoyée et posée sur la session
   const sans = await payer([{ ticketId: 'dc_five_event_pass', quantity: 1 }], 0, { extra: { source: 'nope' } });
   assert.equal(sans.r.statusCode, 200);
   assert.equal(sessions[0].metadata.src, undefined);
+});
+
+test('pixel Meta accepté : accord, cookies du pixel, IP et navigateur posés sur la session (API Conversions) ; sans accord, rien', async () => {
+  await payer([{ ticketId: 'dc_five_event_pass', quantity: 1 }], 0, { extra: { meta: { accord: true, fbp: 'fb.1.1700000000000.42', page: 'https://makenaevents.com/portimao' } }, entetes: { 'x-nf-client-connection-ip': '203.0.113.9', 'user-agent': 'Test UA' } });
+  const m = sessions[0].metadata;
+  assert.deepEqual([m.mk_meta, m.mk_fbp, m.mk_ip, m.mk_ua, m.mk_url], ['1', 'fb.1.1700000000000.42', '203.0.113.9', 'Test UA', 'https://makenaevents.com/portimao']);
+  await payer([{ ticketId: 'dc_five_event_pass', quantity: 1 }], 0, { extra: { meta: { accord: 'oui', fbp: 'fb.1.1700000000000.42' } }, entetes: { 'user-agent': 'Test UA' } });
+  assert.equal(Object.keys(sessions[0].metadata).some(k => k.startsWith('mk_')), false);
 });

@@ -1,10 +1,13 @@
 /* Mesure d'audience PostHog, sans cookies (identifiant calculé par le serveur de PostHog, jamais stocké chez le visiteur).
    Chargée après la page, quand le navigateur est libre : elle ne ralentit ni ne casse jamais rien.
-   window.mkMesure(nom, props) : un événement du tunnel ; gardé en file tant que PostHog n'a pas démarré. */
+   window.mkMesure(nom, props) : un événement du tunnel ; gardé en file tant que PostHog n'a pas démarré, relayé tout de suite à window.mkRelais. */
 (() => {
  const s = document.currentScript, cle = s && s.dataset.cle, lib = s && s.dataset.lib;
  const file = [];
- window.mkMesure = (nom, props) => { if (typeof nom === 'string' && file.length < 50) file.push([nom, props || {}]); };
+ /* relais : le pixel Meta (meta.js) s'y inscrit et reçoit chaque étape du tunnel, avec ou sans PostHog */
+ const relayer = (nom, props) => (window.mkRelais || []).forEach(f => { try { f(nom, props || {}); } catch (e) { /* un relais ne casse jamais la page */ } });
+ let posthog = (nom, props) => { if (file.length < 50) file.push([nom, props || {}]); };
+ window.mkMesure = (nom, props) => { if (typeof nom !== 'string') return; relayer(nom, props); posthog(nom, props); };
  if (!cle || !lib) return;
  const demarrer = () => {
   const sc = document.createElement('script');
@@ -20,8 +23,8 @@
      disable_session_recording: true, disable_surveys: true, advanced_disable_flags: true, disable_external_dependency_loading: true
     });
    } catch (e) { return; /* la mesure ne casse jamais la page */ }
-   window.mkMesure = (nom, props) => { try { if (typeof nom === 'string') ph.capture(nom, props || {}); } catch (e) { /* idem */ } };
-   file.splice(0).forEach(([n, p]) => window.mkMesure(n, p));
+   posthog = (nom, props) => { try { ph.capture(nom, props || {}); } catch (e) { /* idem */ } };
+   file.splice(0).forEach(([n, p]) => posthog(n, p));
   };
   document.head.appendChild(sc);
  };

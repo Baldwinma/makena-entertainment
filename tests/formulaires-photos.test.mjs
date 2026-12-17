@@ -62,6 +62,8 @@ test('mouvement réduit : photos fixes, aucune animation', async () => {
 
 for (const [nom, o] of [['toucher', { hasTouch: true, viewport: { width: 375, height: 900 } }], ['souris, mouvement réduit', { viewport: { width: 1280, height: 900 }, reducedMotion: 'reduce' }]]) test(`mur de photos : un clic ou un toucher montre la photo suivante (${nom})`, async () => {
   const ctx = await b.newContext(o); await horsLigne(ctx);
+  /* choix cookies déjà fait : le bandeau du bas ne recouvre pas la photo touchée */
+  await ctx.addInitScript(() => localStorage.setItem('mk-cookies', JSON.stringify({ c: 'non', t: Date.now() })));
   const p = await ctx.newPage(); await p.goto(srv.url + '/sign-up');
   const src = () => p.$eval('.fo-ph:nth-child(2) img.is-on', i => i.getAttribute('src'));
   const avant = await src();

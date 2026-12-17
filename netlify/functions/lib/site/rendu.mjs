@@ -15,11 +15,32 @@ const SOCLE_HEAD = `<link rel="preload" as="font" type="font/woff2" href="/asset
 <link rel="stylesheet" href="/assets/socle/socle.css">
 <script src="/assets/socle/socle.js" defer data-achat="/assets/site/achat.css" data-panier="/assets/site/panier.js"></script>`;
 
-/* Mesure PostHog : seulement si la variable Netlify POSTHOG_KEY porte une clé de projet valide (publique, phc_…). */
-const mesure = () => {
+/* Mesure PostHog : seulement si la variable Netlify POSTHOG_KEY porte une clé de projet valide (publique, phc_…).
+   Sans PostHog, le script reste chargé si le pixel Meta en a besoin : il relaie le tunnel d'achat (window.mkRelais). */
+const mesure = (relais = false) => {
   const cle = (globalThis.process && process.env.POSTHOG_KEY || '').trim();
-  return /^phc_[A-Za-z0-9]{6,80}$/.test(cle) ? `    <script src="/assets/socle/mesure.js" defer data-cle="${cle}" data-lib="/assets/socle/posthog.js"></script>\n` : '';
+  if (/^phc_[A-Za-z0-9]{6,80}$/.test(cle)) return `    <script src="/assets/socle/mesure.js" defer data-cle="${cle}" data-lib="/assets/socle/posthog.js"></script>\n`;
+  return relais ? '    <script src="/assets/socle/mesure.js" defer></script>\n' : '';
 };
+
+/* Pixel Meta (Admin › Commun › Meta) : numéro et code de vérification vérifiés, jamais recopiés s'ils sont douteux.
+   Le script ne charge Meta qu'après « Accepter » dans le bandeau ; les pages à billets portent la page vue (ViewContent). */
+const PAGES_VUES = new Set(['festival', 'evenement', 'voyage']);
+const metaActif = c => Boolean(c.meta && c.meta.actif !== false && /^[0-9]{6,20}$/.test(String(c.meta.pixel || '')));
+const metaVerif = c => {
+  const v = String(c.meta?.verification || '');
+  return metaActif(c) && /^[A-Za-z0-9]{10,60}$/.test(v) ? `    <meta name="facebook-domain-verification" content="${v}">\n` : '';
+};
+const metaScript = (c, page, titre) => {
+  if (!metaActif(c)) return '';
+  const vue = PAGES_VUES.has(page.modele) && page.id ? ` data-vue="${e(page.id)}" data-vue-nom="${e(String(titre).split('|')[0].trim())}"` : '';
+  return `    <script src="/assets/socle/meta.js" defer data-pixel="${c.meta.pixel}"${vue}></script>\n`;
+};
+const bandeauCookies = c => (metaActif(c) ? `<div class="mk-ck" id="mk-cookies" role="region" aria-label="${e(c.meta.lien || 'Cookies')}" hidden>
+ <p class="mk-ck-t">${e(c.meta.bandeau_texte || '')} <a href="/cookies">${e(c.meta.lien || 'Cookie policy')}</a></p>
+ <div class="mk-ck-a"><button type="button" class="mk-pill mk-ck-b" data-mk-ck="non">${e(c.meta.refuser || 'Decline')}</button><button type="button" class="mk-pill mk-ck-b" data-mk-ck="oui">${e(c.meta.accepter || 'Accept')}</button></div>
+</div>
+` : '');
 
 /* Empreintes des fichiers du site et polices : celles du dépôt, remplaçables par l'outil qui les calcule. */
 let versions = VERSIONS, polices = POLICES;
@@ -63,7 +84,7 @@ export function rendrePage(page, contenu, { apercu = false, commun, textes = nul
 <head>
     <meta charset="UTF-8">
     <meta name="business-profile-verification" content="BuaBKWuUTDFFqgwpEjYEjrciFgAwYoEppPl4tmQkqNI">
-    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+${apercu ? '' : metaVerif(c)}    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="theme-color" content="#F4EDE2" media="(prefers-color-scheme: light)">
     <meta name="theme-color" content="#14100E" media="(prefers-color-scheme: dark)">
 ${icones(imageSure(c.marque?.icone))}
@@ -81,7 +102,7 @@ ${grande ? '    <meta property="og:image:width" content="1200">\n    <meta prope
     <meta name="twitter:image" content="${e(image)}">
 ${[...(r.organisation ? [organisation(c, BASE)] : []), ...[].concat(r.ld || [])].map(o => `<script type="application/ld+json">${ld(o)}</script>`).join('\n')}
     <script>${THEME_INIT}</script>
-${mesure()}    <script defer data-domain="makenaevents.com" data-api="/stats/api/event" src="/stats/js/script.js"></script>
+${mesure(!apercu && metaActif(c))}${apercu ? '' : metaScript(c, page, titre)}    <script defer data-domain="makenaevents.com" data-api="/stats/api/event" src="/stats/js/script.js"></script>
 <style id="mk-polices">${polices}</style>
 ${SOCLE_HEAD}
 ${r.tete || ''}
@@ -101,7 +122,7 @@ ${r.barre}
 ${pied(c, r.sans_liste)}
 </div>
 ${r.sans_sortie || apercu ? '' : sortie(c)}
-</body>
+${apercu ? '' : bandeauCookies(c)}</body>
 </html>
 `;
   /* centre des photos choisi dans l'admin */

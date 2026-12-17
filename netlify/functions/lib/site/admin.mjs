@@ -423,6 +423,24 @@ async function enregistrerReglage(base, purger, qui, { nom, contenu, version }) 
   return json(200, { ok: true, version: e.version, purge });
 }
 
+/** Jeton de l'API Conversions de Meta (Réglages › Meta) : écrit seulement. La lecture dit s'il existe, jamais sa valeur. */
+const CLE_META = 'site:secret:meta-capi';
+const JETON_META = /^[A-Za-z0-9_-]{20,500}$/;
+async function lireJetonMeta(base) {
+  const l = await base.lire(CLE_META);
+  return json(200, l ? { enregistre: true, le: l.updated_at, par: l.updated_by } : { enregistre: false });
+}
+async function ecrireJetonMeta(base, qui, { jeton }) {
+  if (typeof jeton !== 'string') return json(400, { erreur: 'jeton' });
+  const j = jeton.trim();
+  if (!j) { await base.supprimer(CLE_META); return json(200, { ok: true, enregistre: false }); }
+  if (!JETON_META.test(j)) return json(400, { erreur: 'jeton' });
+  const avant = await base.lire(CLE_META);
+  const e = await base.ecrire(CLE_META, JSON.stringify({ jeton: j }), { version: avant?.updated_at ?? null, qui });
+  if (e.conflit) return json(409, { erreur: 'conflit' });
+  return json(200, { ok: true, enregistre: true });
+}
+
 /** Comptes : ceux de l'environnement (propriétaires, non modifiables ici) puis les comptes stockés, sans empreinte. */
 async function listeComptes(base) {
   const ligne = await base.lire(comptes.CLE);
@@ -468,7 +486,7 @@ async function ecrireCompte(base, admin, corps, supprimer = false) {
 function permission(methode, action) {
   if (action === 'moi') return null;
   if (action === 'billets') return 'billets';
-  if (action === 'reglage') return 'reglages';
+  if (action === 'reglage' || action === 'meta-jeton') return 'reglages';
   if (action === 'comptes' || action === 'compte' || action === 'compte-supprimer') return 'comptes';
   return 'pages';
 }
@@ -491,6 +509,7 @@ export async function traiter(req, { base, purger }) {
       if (action === 'liste') return await liste(base);
       if (action === 'page') return await page(base, u.searchParams.get('id'), langue);
       if (action === 'billets') return await lireBillets(base);
+      if (action === 'meta-jeton') return await lireJetonMeta(base);
       if (action === 'reglage') return await lireReglageAdmin(base, u.searchParams.get('nom'), u.searchParams.get('n'), u.searchParams.get('le'));
       if (action === 'historique' && u.searchParams.has('reglage')) return await historiqueReglage(base, u.searchParams.get('reglage'));
       if (action === 'historique') return await historique(base, u.searchParams.get('id'), langue);
@@ -507,6 +526,7 @@ export async function traiter(req, { base, purger }) {
     if (corps.action === 'compte') return await ecrireCompte(base, admin, corps);
     if (corps.action === 'compte-supprimer') return await ecrireCompte(base, admin, corps, true);
     if (corps.action === 'billets') return await enregistrerBillets(base, admin.username, corps);
+    if (corps.action === 'meta-jeton') return await ecrireJetonMeta(base, admin.username, corps);
     if (corps.action === 'reglage') return await enregistrerReglage(base, purger, admin.username, corps);
     if (!LANGUES.includes(langue) || (corps.action !== 'creer' && typeof corps.id !== 'string')) return json(400, { erreur: 'requete' });
     const args = { ...corps, langue };

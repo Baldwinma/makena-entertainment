@@ -132,3 +132,25 @@ test('séjour sans paiement (« no_payment_required ») : jamais marqué payé',
     assert.equal(base.tables.trip_bookings[0].payment_status, 'pending');
   });
 });
+
+test('pixel Meta accepté : l’achat payé part aussi vers Meta par le serveur (même identifiant que le pixel), jamais sans accord', async () => {
+  for (const [id, meta, attendu] of [['cs_meta_oui', { mk_meta: '1', mk_ip: '203.0.113.9', mk_ua: 'UA' }, 1], ['cs_meta_non', {}, 0]]) {
+    const base = fausseBase(TABLES(), { reel: true }); utiliserBase(base);
+    env(); process.env.META_CAPI_TOKEN = 'jeton';
+    const vrai = globalThis.fetch, meta_ = [];
+    globalThis.fetch = async (u, o) => {
+      if (String(u).startsWith('https://graph.facebook.com/')) { meta_.push(JSON.parse(o.body)); return new Response('{}', { status: 200 }); }
+      return new Response(String(u).includes('resend') ? '{"id":"e"}' : '[]', { status: 200 });
+    };
+    try {
+      const [r] = await muet(() => webhook(evenement(COMMANDE(id, { metadata: meta }))));
+      assert.equal(r.statusCode, 200);
+      assert.equal(meta_.length, attendu, id);
+      if (attendu) {
+        assert.equal(meta_[0].data[0].event_id, id);
+        assert.equal(meta_[0].data[0].custom_data.num_items, 2);
+        assert.equal(meta_[0].data[0].custom_data.value, 60);
+      }
+    } finally { globalThis.fetch = vrai; nettoyer(); delete process.env.META_CAPI_TOKEN; }
+  }
+});

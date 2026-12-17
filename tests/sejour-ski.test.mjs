@@ -124,3 +124,38 @@ test('webhook : séjour sans forfait → aucune commande de billets', async () =
     assert.equal(b.tables.event_tickets.length, 0);
   } finally { nettoyer(); }
 });
+
+test('pixel Meta accepté : la réservation de séjour le note sur le paiement (jamais sans accord)', async () => {
+  const avec = await reserver({ tripId: 'AS2027', roomType: 'shared', guestCount: 3, guests: [1, 2, 3].map(invite), skiPasses: 0, meta: { accord: true, fbp: 'fb.1.1700000000000.42', page: 'https://makenaevents.com/afriskii' } });
+  assert.equal(avec.statusCode, 200, avec.body);
+  assert.equal(creees[0].metadata.mk_meta, '1');
+  assert.equal(creees[0].metadata.mk_fbp, 'fb.1.1700000000000.42');
+  await reserver({ tripId: 'AS2027', roomType: 'shared', guestCount: 3, guests: [1, 2, 3].map(invite), skiPasses: 0 });
+  assert.equal(creees[0].metadata.mk_meta, undefined);
+});
+
+test('pixel Meta accepté : séjour payé → un seul Purchase vers Meta, montant de ce paiement (acompte + forfaits, pas le total du séjour) ; solde jamais envoyé', async () => {
+  env(); process.env.META_CAPI_TOKEN = 'jeton-test'; const b = tables(); utiliserBase(b);
+  const vrai = globalThis.fetch, envois = [];
+  globalThis.fetch = async (u, o) => { if (String(u).startsWith('https://graph.facebook.com/')) { envois.push(JSON.parse(o.body)); return new Response('{}', { status: 200 }); } return new Response('[]', { status: 200 }); };
+  try {
+    const s = { ...PAYEE, id: 'cs_ski_meta', payment_intent: 'pi_meta', metadata: { ...PAYEE.metadata, mk_meta: '1' } };
+    assert.equal((await muet(() => require('../netlify/functions/stripe-webhook.js').handler(evenement(s)))).statusCode, 200);
+    assert.equal(envois.length, 1, 'un seul envoi (pas un second pour les forfaits)');
+    const ev = envois[0].data[0];
+    assert.equal(ev.event_name, 'Purchase');
+    assert.equal(ev.event_id, 'cs_ski_meta');
+    assert.equal(ev.custom_data.value, 1189);
+    assert.notEqual(ev.custom_data.value, 2550 + 550, 'pas le prix total du séjour');
+    assert.equal(ev.custom_data.num_items, 3);
+    /* sans accord : rien */
+    b.tables.trip_bookings[0].payment_status = 'pending';
+    const sans = { ...PAYEE, id: 'cs_ski_sans', payment_intent: 'pi_sans' };
+    await muet(() => require('../netlify/functions/stripe-webhook.js').handler(evenement(sans)));
+    assert.equal(envois.length, 1);
+    /* solde payé plus tard (lien e-mail), même avec accord : rien */
+    const solde = { ...PAYEE, id: 'cs_ski_solde', payment_intent: 'pi_solde', amount_total: 190000, metadata: { ...PAYEE.metadata, booking_type: 'trip_balance', mk_meta: '1' } };
+    await muet(() => require('../netlify/functions/stripe-webhook.js').handler(evenement(solde)));
+    assert.equal(envois.length, 1, 'solde jamais envoyé à Meta');
+  } finally { globalThis.fetch = vrai; delete process.env.META_CAPI_TOKEN; nettoyer(); }
+});

@@ -99,6 +99,23 @@ test('suivi ami : payer sa part envoie son propre jeton ; aucun bouton pour les 
   await ctx.close();
 });
 
+test('pixel Meta accepté : la part payée part avec l’accord (le serveur enverra l’achat à Meta)', async () => {
+  const vue = { ...VUE, moi: 2, organisateur: false, parts: VUE.parts.map(({ t, ...p }) => p) };
+  const { p, ctx, appels } = await page(375, { 'groupe-etat': { body: vue }, 'groupe-payer': { body: { url: '/fin-test' } } });
+  await ctx.route('https://connect.facebook.net/**', r => r.fulfill({ contentType: 'text/javascript', body: 'window.fbq=window.fbq||function(){}' }));
+  await ctx.addInitScript(() => localStorage.setItem('mk-cookies', JSON.stringify({ c: 'oui', t: Date.now() })));
+  await ctx.addCookies([{ name: '_fbp', value: 'fb.1.123.456', url: srv.url }]);
+  await p.goto(`${srv.url}/groupe?g=a1b2c3d4e5f6&t=jetonBrunoAAAAAAAAAA`);
+  await p.waitForSelector('[data-payer]');
+  await Promise.all([p.waitForURL('**/fin-test'), p.click('[data-payer]')]);
+  const corps = appels.find(a => a.nom === 'groupe-payer').corps;
+  assert.equal(corps.t, 'jetonBrunoAAAAAAAAAA');
+  assert.equal(corps.meta.accord, true);
+  assert.equal(corps.meta.fbp, 'fb.1.123.456');
+  assert.match(corps.meta.page, /\/groupe\?g=/);
+  await ctx.close();
+});
+
 test('tout le monde a payé : message de fin, pas de bouton de paiement', async () => {
   const vue = { ...VUE, parts: VUE.parts.map(p => ({ nom: p.nom, statut: 'paye' })) };
   const { p, ctx } = await page(375, { 'groupe-etat': { body: vue } });

@@ -190,6 +190,8 @@
       : T('reservation.paie_complet', 'Paying {amount} in full + {fee} processing fee', { amount: usd(m.sejour + m.ski), fee: usd(m.frais) });
     var envoi = { tripId: cfg.trip, roomType: chambre, guestCount: n, guests: r.invites, paymentType: type, needsRoommate: false, currency: window.MakenaCurrency ? window.MakenaCurrency.get() : 'USD' };
     if (m.k) envoi.skiPasses = m.k;
+    /* pixel Meta accepté : le serveur enverra la réservation payée à Meta */
+    try { var corpsMeta = window.mkMetaCorps && window.mkMetaCorps(); if (corpsMeta) envoi.meta = corpsMeta; } catch (e) { /* sans accord lisible : rien */ }
     b.disabled = true; b.textContent = T('reservation.chargement', 'Loading…');
     fetch('/.netlify/functions/trip-booking-checkout', {
       method: 'POST', headers: { 'Content-Type': 'application/json' },

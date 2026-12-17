@@ -1,16 +1,16 @@
 {
  "etiquette": "Legal",
  "titre": "Cookies",
- "intro": "Short version: our site sets no tracking cookies.",
+ "intro": "Short version: advertising cookies only run if you click Accept.",
  "maj": "2026-12-17",
  "sections": [
   {
-   "titre": "No cookies on makenaevents.com",
-   "texte": "Our pages do not set cookies, so there is no consent banner. Our two audience tools, [Plausible](https://plausible.io) and [PostHog](https://posthog.com), both run in cookie-free mode: nothing is stored on your device to recognise you."
+   "titre": "The Meta Pixel, only with your consent",
+   "texte": "We use the Meta Pixel to measure our Facebook and Instagram ads and to show our events to people who visited the site. It only runs after you click Accept in the banner shown on your first visit. If you click Decline, nothing is sent to Meta.\n\nWhen it runs, the pixel sets Meta's cookies (_fbp, and _fbc when you arrive from an ad) for up to 90 days, and tells Meta which pages you view, the tickets you add to your cart, when you start checkout and when you buy. When you buy, our server also sends Meta the order (amount, tickets, your email scrambled with SHA-256, your IP address and browser) so the sale is counted once, even if an ad blocker stops the pixel.\n\nYour choice is kept for 6 months, then we ask again. [Change my choice](#mk-cookies) at any time: Decline removes Meta's cookies from this site.\n\nOur two audience tools, [Plausible](https://plausible.io) and [PostHog](https://posthog.com), run in cookie-free mode: nothing is stored on your device to recognise you."
   },
   {
    "titre": "What your browser keeps",
-   "texte": "To make the site work, we save a few small items in your browser's own storage. They stay on your device and are never used for advertising.\n\nKept until you clear your browser data:\n\n- Your cart, so it is still there when you come back.\n- Your light or dark theme choice.\n- An ambassador or invite code from a link you opened, used at checkout for 30 days.\n- The campaign that brought you to the site (for example an Instagram ad), sent with your order for 30 days so we know which ads work.\n- A note that you already signed up to our list, so we do not ask you again. It stores a scrambled version of your email, not the email itself.\n\nKept only until you close the tab:\n\n- Small reminders such as \"this pop-up was already shown\" and the nights you picked in a pass."
+   "texte": "To make the site work, we save a few small items in your browser's own storage. They stay on your device and are never used for advertising.\n\nKept until you clear your browser data:\n\n- Your cart, so it is still there when you come back.\n- Your light or dark theme choice.\n- An ambassador or invite code from a link you opened, used at checkout for 30 days.\n- The campaign that brought you to the site (for example an Instagram ad), sent with your order for 30 days so we know which ads work.\n- Your cookie choice (Accept or Decline), for 6 months.\n- A note that you already signed up to our list, so we do not ask you again. It stores a scrambled version of your email, not the email itself.\n\nKept only until you close the tab:\n\n- Small reminders such as \"this pop-up was already shown\" and the nights you picked in a pass."
   },
   {
    "titre": "Stripe checkout",
@@ -31,5 +31,5 @@
  },
  "indexer": true,
  "seo_titre": "Cookies | Makena Events",
- "seo_description": "Makena Entertainment sets no tracking cookies. What the site keeps in your browser and why."
+ "seo_description": "Makena Entertainment only uses advertising cookies (Meta Pixel) if you accept. What the site keeps in your browser and why."
 }

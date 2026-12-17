@@ -59,7 +59,9 @@
  async function payer(g, t, bouton) {
   bouton.disabled = true; dire(T('ouvre', 'Opening payment…'));
   try {
-   const { ok, d } = await poster('groupe-payer', { g, t });
+   /* pixel Meta accepté : le serveur enverra l'achat de cette part à Meta */
+   let meta = null; try { meta = window.mkMetaCorps ? window.mkMetaCorps() : null; } catch (e) { meta = null; }
+   const { ok, d } = await poster('groupe-payer', meta ? { g, t, meta } : { g, t });
    if (!ok || !d.url) throw new Error(d.error || T('erreur', 'Something went wrong. Please try again.'));
    location.href = d.url;
   } catch (e) { dire(e.message); bouton.disabled = false; }

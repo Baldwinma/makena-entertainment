@@ -211,6 +211,8 @@ exports.handler = async function(event) {
                 if (!emailError.definitif) return { statusCode: 500, body: 'Ticket email failed' };
             }
         }
+        /* pixel Meta accepté : réservation envoyée à Meta (montant de ce paiement seulement, acompte ou totalité ; le solde n'est jamais envoyé ; même identifiant à chaque renvoi : Meta la compte une fois) */
+        await require('./lib/meta-capi').envoyerAchat(session, { quantite: Number(session.metadata.guest_count) || 1, ids: [String(session.metadata.booking_ref || '').split('-')[0]].filter(Boolean) });
         return { statusCode: 200, body: JSON.stringify({ received: true, ...(dejaPaye ? { duplicate: true } : {}) }) };
     }
 

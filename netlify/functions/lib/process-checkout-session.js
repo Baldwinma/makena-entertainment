@@ -2,6 +2,7 @@ const { chargerBilletsSite } = require('./site-tickets'); // billets ajoutés da
 const sourcePub = require('./source-pub');
 const { getSupabase } = require('./supabase');
 const { noterUsage } = require('./codes-promo');
+const metaCapi = require('./meta-capi');
 const { sendTicketEmail, sendBundleTicketEmail } = require('../send-ticket-email');
 const { nomsSoirees, avecNomsAffiches } = require('./noms-soirees');
 const {
@@ -273,6 +274,13 @@ async function saveTicketsToSupabase(session, lineItems) {
         await require('./invitations').apresPaiement(supabase, session, billetsValides.length, { envoyer: envoyerResend, base: getBaseUrl({ headers: {} }), billets: billetsValides.map(t => t.ticket_id).filter(Boolean) });
     } catch (e) {
         console.error('invitations : vente non notée pour', session.id, e.message);
+    }
+
+    /* pixel Meta accepté par l'acheteur : achat envoyé aussi par le serveur (API Conversions). Jamais bloquant, ne lève jamais. */
+    {
+        const valides = (tickets || []).filter(t => !t.status || t.status === 'valid');
+        /* forfaits payés avec un séjour : le webhook du séjour envoie l'achat entier, une seule fois */
+        if (!(session.metadata && session.metadata.booking_type === 'trip')) await metaCapi.envoyerAchat(session, { quantite: valides.length, ids: valides.map(t => t.ticket_id).filter(Boolean) });
     }
 
     return { stored: true, order, tickets, purchasedItems };

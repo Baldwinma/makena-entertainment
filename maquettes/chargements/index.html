@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Makena — maquettes : appui et chargements des boutons</title>
+<style>
+@font-face{font-family:'DM Sans',system-ui,sans-serif;src:url(../../assets/socle/polices/dm-sans-400-700-latin.woff2) format('woff2');font-weight:400 700;font-display:swap}
+@font-face{font-family:'DM Mono';src:url(../../assets/socle/polices/dm-mono-500-latin.woff2) format('woff2');font-weight:500;font-display:swap}
+@font-face{font-family:'Unbounded Titres';src:url(../../assets/socle/polices/unbounded-500-700-latin.woff2) format('woff2');font-weight:400 700;font-display:swap}
+</style>
+<style>
+:root{--fond:#F4EDE2;--carte:#FBF6EE;--txt:#1A1410;--mut:#6B5B4E;--ligne:rgba(26,20,16,.12);--act:#FF8A1F;--act-t:#1A1410;--act-bas:#B85A08;--sec:#D81B7A;--ok:#0B6A75;--err:#C93F0A;--e:cubic-bezier(.22,1,.36,1);--ressort:cubic-bezier(.34,1.56,.64,1)}
+html[data-t=sombre]{--fond:#000;--carte:#111;--txt:#F3EBDD;--mut:#B6A798;--ligne:rgba(243,235,221,.14);--act:#2FC6C0;--act-t:#041214;--act-bas:#137A76;--sec:#E0458F;--ok:#2FC6C0;--err:#FFC285}
+*{box-sizing:border-box}
+body{margin:0;background:var(--fond);color:var(--txt);font:400 16px/1.55 'DM Sans',system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+main{max-width:1180px;margin:0 auto;padding:24px 16px 80px}
+h1{font:600 clamp(24px,5vw,34px)/1.15 'Unbounded Titres','Unbounded',system-ui,sans-serif;margin:0 0 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+h2{font:600 20px/1.2 'Unbounded Titres','Unbounded',system-ui,sans-serif;margin:40px 0 4px}
+p.i{color:var(--mut);margin:0 0 16px;max-width:70ch}
+.barre{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:16px 0 8px}
+.barre button{min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--ligne);background:transparent;color:var(--txt);font:500 14px 'DM Sans',system-ui,sans-serif;cursor:pointer}
+.barre button[aria-pressed=true]{background:var(--txt);color:var(--fond)}
+.grille{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(300px,1fr))}
+.carte{background:var(--carte);border:1px solid var(--ligne);border-radius:18px;padding:18px}
+.carte h3{font:600 16px/1.25 'DM Sans',system-ui,sans-serif;margin:0 0 2px;display:flex;gap:8px;align-items:baseline}
+.carte h3 b{font:500 12px 'DM Mono',ui-monospace,monospace;color:var(--mut)}
+.carte p{margin:0 0 14px;color:var(--mut);font-size:14px}
+.ctx{font:500 12px 'DM Mono',ui-monospace,monospace;color:var(--mut);text-transform:uppercase;letter-spacing:.06em;margin:14px 0 6px}
+.ligne{display:flex;gap:8px}
+.ligne input{flex:1;min-width:0;min-height:48px;border-radius:14px;border:1px solid var(--ligne);background:transparent;color:var(--txt);font:500 16px 'DM Mono',ui-monospace,monospace;padding:0 14px}
+
+/* ---------- bouton commun ---------- */
+.b{position:relative;isolation:isolate;overflow:hidden;min-height:48px;min-width:96px;padding:0 22px;border:0;border-radius:999px;background:var(--act);color:var(--act-t);font:600 16px 'DM Sans',system-ui,sans-serif;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;user-select:none;-webkit-user-select:none;touch-action:manipulation;transition:transform .18s var(--e),box-shadow .18s var(--e),width .45s var(--e),min-width .45s var(--e),padding .45s var(--e),background .3s}
+.b.large{width:100%}
+.b .t{position:relative;z-index:2;display:inline-flex;align-items:center;gap:8px;white-space:nowrap;transition:opacity .2s}
+.b:focus-visible{outline:3px solid var(--txt);outline-offset:3px}
+.b[aria-busy=true]{cursor:progress}
+.b svg{width:18px;height:18px;flex:none}
+.coche path{stroke-dasharray:24;stroke-dashoffset:24;animation:trace .4s .05s var(--e) forwards}
+@keyframes trace{to{stroke-dashoffset:0}}
+.b.err{animation:non .42s var(--e)}
+@keyframes non{20%{transform:translateX(-7px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(2px)}}
+.msg{min-height:22px;font-size:14px;margin:8px 0 0;color:var(--mut)}
+.msg.ok{color:var(--ok)}.msg.err{color:var(--err)}
+
+/* ---------- APPUI ---------- */
+/* P1 Enfoncé : une vraie épaisseur sous le bouton, qui disparaît à l'appui */
+.p1{box-shadow:0 5px 0 var(--act-bas),0 8px 16px rgba(0,0,0,.12);transform:translateY(-2px)}
+.p1:active,.p1.appui{transform:translateY(3px);box-shadow:0 0 0 var(--act-bas),0 2px 4px rgba(0,0,0,.12);transition-duration:.06s}
+/* P2 Ressort : se tasse puis rebondit en relâchant */
+.p2:active,.p2.appui{transform:scale(.93);transition:transform .08s ease-out}
+.p2{transition:transform .5s var(--ressort)}
+/* P3 Onde : vague qui part du doigt + léger tassement */
+.p3 .onde{position:absolute;z-index:1;border-radius:50%;background:rgba(255,255,255,.55);transform:scale(0);animation:onde .6s var(--e) forwards;pointer-events:none}
+html[data-t=sombre] .p3 .onde{background:rgba(255,255,255,.4)}
+@keyframes onde{to{transform:scale(1);opacity:0}}
+.p3:active,.p3.appui{transform:scale(.97)}
+/* P4 Gel : s'écrase comme une touche souple */
+.p4:active,.p4.appui{transform:scale(1.05,.9);transition:transform .09s ease-out}
+.p4{transition:transform .55s var(--ressort)}
+/* P5 Halo : s'assombrit dedans, anneau qui s'ouvre dehors */
+.p5::after{content:"";position:absolute;inset:0;border-radius:inherit;background:rgba(0,0,0,0);transition:background .12s}
+.p5:active::after,.p5.appui::after{background:rgba(0,0,0,.16)}
+.p5:active,.p5.appui{transform:scale(.97);box-shadow:0 0 0 6px color-mix(in srgb,var(--act) 35%,transparent)}
+.p5{box-shadow:0 0 0 0 color-mix(in srgb,var(--act) 0%,transparent);transition:transform .2s var(--e),box-shadow .45s var(--e)}
+
+/* ---------- CHARGEMENTS ---------- */
+/* L1 Jauge : le bouton se remplit d'une teinte plus foncée, puis termine d'un coup au succès */
+.l1::before{content:"";position:absolute;inset:0;z-index:1;background:rgba(0,0,0,.2);transform:scaleX(0);transform-origin:left}
+html[data-t=sombre] .l1::before{background:rgba(255,255,255,.35)}
+.l1[aria-busy=true]::before{animation:jauge 2.4s cubic-bezier(.1,.7,.2,1) forwards}
+.l1.fini::before{transform:scaleX(1);transition:transform .25s var(--e)}
+@keyframes jauge{from{transform:scaleX(0)}to{transform:scaleX(.9)}}
+
+/* L2 Billet scanné : un petit billet traverse le bouton sous un trait de scanner */
+.l2 .billet{position:absolute;z-index:1;top:50%;left:-30px;width:26px;height:16px;margin-top:-8px;border-radius:3px;background:var(--act-t);opacity:1;}
+.l2 .billet::before,.l2 .billet::after{content:"";position:absolute;top:50%;width:6px;height:6px;margin-top:-3px;border-radius:50%;background:var(--act)}.l2 .billet::before{left:-3px}.l2 .billet::after{right:-3px}
+.l2 .scan{position:absolute;z-index:1;top:8px;bottom:8px;left:50%;width:2px;border-radius:2px;background:var(--act-t);opacity:0}
+.l2[aria-busy=true] .billet{animation:passe 1.4s cubic-bezier(.45,0,.55,1) infinite}
+.l2[aria-busy=true] .scan{opacity:.5;animation:bip 1.4s infinite}
+.l2[aria-busy=true] .t{opacity:0}
+@keyframes passe{0%{left:-30px}100%{left:calc(100% + 4px)}}
+@keyframes bip{45%,55%{opacity:1;box-shadow:0 0 10px var(--act-t)}}
+
+/* L3 Vague : les lettres du libellé ondulent, une à une */
+.l3 .t{gap:0}.l3 .t span{display:inline-block}
+.l3[aria-busy=true] .t span{animation:vague 1s var(--e) infinite}
+@keyframes vague{0%,60%,100%{transform:translateY(0)}30%{transform:translateY(-5px)}}
+
+/* L4 Bordure lumineuse : une lumière fait le tour du bouton */
+.l4[aria-busy=true]{background:color-mix(in srgb,var(--act) 55%,var(--fond))}
+.l4::before{content:"";position:absolute;z-index:0;inset:-60%;background:conic-gradient(from 0deg,transparent 0 62%,var(--act) 78%,#fff 86%,var(--act) 92%,transparent 100%);opacity:0;transition:opacity .2s}
+.l4::after{content:"";position:absolute;z-index:1;inset:2.5px;border-radius:inherit;background:inherit;opacity:0}
+.l4[aria-busy=true]::before{opacity:1;animation:tour 1.2s linear infinite}
+.l4[aria-busy=true]::after{opacity:1;background:var(--carte)}
+.l4[aria-busy=true] .t{color:var(--txt)}
+@keyframes tour{to{transform:rotate(1turn)}}
+
+/* L5 Morph : le bouton se resserre en bulle, trois points tournent, puis il se rouvre sur la coche */
+.l5 .pts{position:absolute;z-index:2;inset:0;display:grid;place-items:center;opacity:0;transition:opacity .2s}
+.l5 .pts i{position:absolute;width:7px;height:7px;border-radius:50%;background:currentColor}
+.l5[aria-busy=true]{min-width:48px!important;width:48px!important;padding:0!important}
+.l5[aria-busy=true] .t{opacity:0}
+.l5[aria-busy=true] .pts{opacity:1;animation:tour .9s var(--e) infinite}
+.l5 .pts i:nth-child(1){transform:translateY(-10px)}.l5 .pts i:nth-child(2){transform:rotate(120deg) translateY(-10px)}.l5 .pts i:nth-child(3){transform:rotate(240deg) translateY(-10px)}
+
+/* succès commun : fond qui vire à la couleur « ok », coche tracée */
+.b.fini{background:var(--ok);color:#fff}
+html[data-t=sombre] .b.fini{color:#041214}
+
+@media (prefers-reduced-motion:reduce){
+  .b,.b *, .b::before,.b::after{animation:none!important;transition:none!important}
+  .b[aria-busy=true]{opacity:.75}
+  .b[aria-busy=true] .t{opacity:1!important;color:inherit}
+  .l5[aria-busy=true]{width:auto!important;min-width:96px!important;padding:0 22px!important}
+  .l5 .pts{display:none}
+}
+.notes{margin-top:40px;border-top:1px solid var(--ligne);padding-top:16px;color:var(--mut);font-size:14px}
+.notes li{margin:4px 0}
+</style>
+</head>
+<body>
+<main>
+<h1>Appui et chargements</h1>
+<p class="i">Deux choix à faire : comment le bouton réagit sous le doigt (5 appuis), et ce qu’il montre pendant qu’il travaille (5 chargements). Chaque chargement est essayé sur trois vrais boutons du site. Appuyez pour voir. Le chargement dure ici 1,6 s pour qu’on le voie bien.</p>
+<div class="barre" role="group" aria-label="Affichage">
+  <button type="button" data-theme="clair" aria-pressed="true">Thème clair</button>
+  <button type="button" data-theme="sombre" aria-pressed="false">Thème sombre</button>
+  <button type="button" id="echec" aria-pressed="false">Simuler un refus</button>
+</div>
+
+<h2>1. L’appui</h2>
+<p class="i">Ce qui se passe à l’instant où le doigt touche le bouton, avant tout chargement. Il s’applique à tous les boutons du site.</p>
+<div class="grille" id="appuis"></div>
+
+<h2>2. Le chargement</h2>
+<p class="i">Ce que le bouton montre pendant la vérification ou l’envoi, puis la réussite (coche tracée) ou le refus (le bouton secoue la tête). Rien ne s’affiche si la réponse arrive en moins d’un dixième de seconde.</p>
+<div class="grille" id="chargements"></div>
+
+<div class="notes">
+<strong>Boutons concernés</strong> (le choix s’applique à tous) :
+<ul>
+<li>Panier : Apply (code promo), Checkout</li>
+<li>Find my tickets : Send my tickets</li>
+<li>Sign up, Contact, Ambassador : envoi du formulaire</li>
+<li>Get notified / Join the waitlist : Notify me</li>
+<li>Avis : Post my review</li>
+<li>Paiement groupé : Hold our spots</li>
+<li>Voyages : réservation et liste d’intérêt</li>
+</ul>
+Mouvement réduit (réglage du téléphone) : pas d’animation, le bouton s’estompe et garde son texte.
+</div>
+</main>
+
+<script>
+const APPUIS = [
+  ['P1', 'Enfoncé', 'Le bouton a une épaisseur ; il descend d’un cran sous le doigt, comme une vraie touche.', 'p1'],
+  ['P2', 'Ressort', 'Il se tasse et rebondit au relâchement.', 'p2'],
+  ['P3', 'Onde', 'Une vague part de l’endroit touché, le bouton se tasse un peu.', 'p3'],
+  ['P4', 'Gel', 'Il s’écrase en largeur comme une touche souple, puis reprend sa forme.', 'p4'],
+  ['P5', 'Halo', 'Il s’assombrit dedans et un anneau de couleur s’ouvre autour.', 'p5'],
+];
+const CHARGES = [
+  ['L1', 'Jauge', 'Le bouton se remplit d’une teinte plus foncée pendant l’attente, puis finit d’un coup.', 'l1'],
+  ['L2', 'Billet scanné', 'Un petit billet traverse le bouton sous un trait de scanner : l’univers billetterie.', 'l2'],
+  ['L3', 'Vague', 'Les lettres du libellé ondulent une à une.', 'l3'],
+  ['L4', 'Bordure lumineuse', 'Le bouton s’éclaircit et une lumière fait le tour de sa bordure.', 'l4'],
+  ['L5', 'Bulle', 'Le bouton se resserre en bulle avec trois points qui tournent, puis se rouvre sur la coche.', 'l5'],
+];
+const COCHE = '<svg class="coche" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+const CTX = [
+  { titre: 'Panier · code promo', champ: 'AMB10', libelle: 'Apply', verbe: 'Checking', ok: 'Applied', msgOk: 'Code AMB10 · −€4.90', msgErr: 'This promo code is not valid.' },
+  { titre: 'Find my tickets', large: true, libelle: 'Send my tickets', verbe: 'Sending', ok: 'Sent', msgOk: 'Check your inbox: your tickets are on their way.', msgErr: 'Too many tries. Wait a few minutes.' },
+  { titre: 'Get notified', large: true, libelle: 'Notify me', verbe: 'Sending', ok: 'You’re on the list', msgOk: '', msgErr: 'Enter an email like name@example.com.' },
+];
+let echec = false;
+function vague(s) { let i = 0; return [...s].map(c => c === ' ' ? '&nbsp;' : `<span style="animation-delay:${(i++) * 60}ms">${c}</span>`).join(''); }
+
+function bouton(cls, libelle, extra = '') {
+  return `<button type="button" class="b ${cls}" ${extra}><span class="t">${libelle}</span></button>`;
+}
+document.getElementById('appuis').innerHTML = APPUIS.map(([n, nom, d, c]) =>
+  `<div class="carte"><h3>${nom} <b>${n}</b></h3><p>${d}</p>${bouton(c + ' large', 'Checkout · €41.56')}</div>`).join('');
+document.getElementById('chargements').innerHTML = CHARGES.map(([n, nom, d, c]) =>
+  `<div class="carte"><h3>${nom} <b>${n}</b></h3><p>${d}</p>` + CTX.map((x, k) =>
+    `<div class="ctx">${x.titre}</div>` + (x.champ ? `<div class="ligne"><input value="${x.champ}" aria-label="Promo code">${bouton(c + ' p1', x.libelle, `data-k="${k}"`)}</div>` : bouton(c + ' p1 large', x.libelle, `data-k="${k}"`)) + `<p class="msg" role="status"></p>`).join('') + `</div>`).join('');
+
+/* décor du chargement selon le modèle */
+document.querySelectorAll('.l2').forEach(b => b.insertAdjacentHTML('afterbegin', '<i class="billet"></i><i class="scan"></i>'));
+document.querySelectorAll('.l5').forEach(b => b.insertAdjacentHTML('beforeend', '<span class="pts" aria-hidden="true"><i></i><i></i><i></i></span>'));
+
+/* appui au clavier et onde */
+document.addEventListener('pointerdown', e => {
+  const b = e.target.closest('.p3'); if (!b) return;
+  const r = b.getBoundingClientRect(), d = Math.max(r.width, r.height) * 2.2;
+  const o = document.createElement('i'); o.className = 'onde';
+  Object.assign(o.style, { width: d + 'px', height: d + 'px', left: (e.clientX - r.left - d / 2) + 'px', top: (e.clientY - r.top - d / 2) + 'px' });
+  b.appendChild(o); setTimeout(() => o.remove(), 650);
+});
+document.addEventListener('keydown', e => { const b = e.target.closest && e.target.closest('.b'); if (b && (e.key === ' ' || e.key === 'Enter')) b.classList.add('appui'); });
+document.addEventListener('keyup', e => { document.querySelectorAll('.b.appui').forEach(b => b.classList.remove('appui')); });
+
+/* chargement simulé */
+document.addEventListener('click', e => {
+  const b = e.target.closest('.b[data-k]'); if (!b || b.getAttribute('aria-busy') === 'true') return;
+  const x = CTX[+b.dataset.k], t = b.querySelector('.t'), msg = b.closest('.ligne') ? b.closest('.ligne').nextElementSibling : b.nextElementSibling;
+  const largeur = b.offsetWidth; b.style.width = largeur + 'px';
+  msg.textContent = ''; msg.className = 'msg';
+  b.setAttribute('aria-busy', 'true');
+  t.innerHTML = b.classList.contains('l3') ? vague(x.verbe + '…') : x.verbe + '…';
+  setTimeout(() => {
+    b.removeAttribute('aria-busy');
+    if (echec) {
+      t.textContent = x.libelle; b.classList.add('err'); msg.textContent = x.msgErr; msg.className = 'msg err';
+      setTimeout(() => { b.classList.remove('err'); b.style.width = ''; }, 450);
+      return;
+    }
+    b.style.width = '';
+    b.classList.add('fini'); t.innerHTML = COCHE + x.ok;
+    if (x.msgOk) { msg.textContent = x.msgOk; msg.className = 'msg ok'; }
+    setTimeout(() => { b.classList.remove('fini'); t.textContent = x.libelle; msg.textContent = ''; }, 2200);
+  }, 1600);
+});
+
+document.querySelectorAll('[data-theme]').forEach(x => x.addEventListener('click', () => {
+  document.documentElement.dataset.t = x.dataset.theme;
+  document.querySelectorAll('[data-theme]').forEach(y => y.setAttribute('aria-pressed', String(y === x)));
+}));
+document.getElementById('echec').addEventListener('click', e => { echec = !echec; e.currentTarget.setAttribute('aria-pressed', String(echec)); });
+</script>
+</body>
+</html>

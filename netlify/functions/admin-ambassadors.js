@@ -3,6 +3,8 @@ const { getSupabase } = require('./lib/supabase');
 
 const { creerStripe } = require('./lib/stripe');
 const amb = require('./lib/ambassadeurs-site');
+const { nomsSoirees, nomAffiche } = require('./lib/noms-soirees');
+const { getTicketDefinition } = require('./lib/ticket-catalog');
 // Commissions (Scout, Elite rétroactif) et remise des codes promo : Réglages › Ambassadeurs de l'admin.
 
 function json(statusCode, body) {
@@ -18,6 +20,29 @@ function calcCommission(sales, tier) {
     const rate = (tier === 'elite' ? r.commission_elite : r.commission_scout) / 100;
     const totalPaid = sales.reduce((s, sale) => s + (sale.amount_paid_cents || 0), 0);
     return Math.round(totalPaid * rate);
+}
+
+/** Session Stripe → noms actuels des soirées achetées (retrouvées par la commande et ses billets) ;
+ *  ventes manuelles ou commande introuvable : absentes (le texte enregistré reste affiché). */
+async function nomsActuelsDesVentes(supabase, ventes) {
+    const sessions = [...new Set(ventes.map(v => v.stripe_session_id).filter(s => s && !/^manual_/.test(s)))];
+    const resultat = new Map();
+    if (!sessions.length) return resultat;
+    try {
+        const { data: commandes, error } = await supabase.from('event_orders').select('id, stripe_session_id').in('stripe_session_id', sessions);
+        if (error || !commandes?.length) return resultat;
+        const { data: billets, error: e2 } = await supabase.from('event_tickets').select('order_id, ticket_id').in('order_id', commandes.map(c => c.id));
+        if (e2 || !billets?.length) return resultat;
+        const noms = await nomsSoirees();
+        for (const c of commandes) {
+            const liste = [...new Set(billets.filter(b => b.order_id === c.id && b.ticket_id)
+                .map(b => nomAffiche(noms, b.ticket_id, getTicketDefinition(b.ticket_id)?.name)).filter(Boolean))];
+            if (liste.length) resultat.set(c.stripe_session_id, liste.join(', '));
+        }
+    } catch (e) {
+        console.error('ambassadeurs : noms actuels non chargés', e.message);
+    }
+    return resultat;
 }
 
 exports.handler = async function(event) {
@@ -58,7 +83,9 @@ exports.handler = async function(event) {
                 .in('ambassador_id', ids)
                 .order('purchased_at', { ascending: false });
 
+            const noms = await nomsActuelsDesVentes(supabase, allSales || []);
             (allSales || []).forEach(sale => {
+                if (noms.has(sale.stripe_session_id)) sale = { ...sale, event_names: noms.get(sale.stripe_session_id) };
                 if (!salesByAmbassador[sale.ambassador_id]) salesByAmbassador[sale.ambassador_id] = [];
                 salesByAmbassador[sale.ambassador_id].push(sale);
             });

@@ -42,6 +42,8 @@ for (const largeur of [375, 1280]) test(`${largeur} px : cartes, archives à par
   assert.match(vendues[0], /20.*(Épuisée|Sold out)/);
   assert.match(vendues[1], /10.*(En cours|Current)/);
   assert.match(vendues[2], /0.*(À venir|Upcoming)/);
+  assert.match(await p.getAttribute('[data-bp-renommer]', 'href'), /#\/page\/portimao$/, 'nom changé dans la page de la destination');
+  assert.ok((await p.$eval('[data-bp-renommer]', a => a.getBoundingClientRect().height)) >= 44);
   if (largeur >= 900) {
     await p.click('[data-bp-item="pt27_boat_party"]');
     await p.waitForSelector('[data-bp-panneau="pt27_boat_party"]');

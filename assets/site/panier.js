@@ -292,9 +292,21 @@ document.addEventListener('keydown', (e) => {
     var offres = null, offresP = null;
     function chargerOffres() {
         if (!offresP) offresP = fetch('/.netlify/functions/offres').then(function (r) { return r.ok ? r.json() : null; })
-            .then(function (o) { offres = o && Array.isArray(o.soirees) ? o : { soirees: [], passes: [] }; })
+            .then(function (o) { offres = o && Array.isArray(o.soirees) ? o : { soirees: [], passes: [] }; nomsActuels(); })
             .catch(function () { offres = { soirees: [], passes: [] }; });
         return offresP;
+    }
+    /* soirée ou pass renommés après l'ajout : la ligne du panier prend le nom actuel du site */
+    function nomsActuels() {
+        var nomDe = {};
+        offres.soirees.concat(offres.passes || []).forEach(function (o) { if (o && o.id && o.nom) nomDe[o.id] = String(o.nom).slice(0, 120); });
+        var cart = getCart(), change = false;
+        cart.forEach(function (l) {
+            var n = l && nomDe[l.ticketId];
+            if (n && l.name !== n) { l.name = n; change = true; }
+            if (n && TICKETS[l.ticketId]) TICKETS[l.ticketId].name = n;
+        });
+        if (change) saveCart(cart);
     }
     /* prix de la release en cours quand il est connu, sinon celui du catalogue */
     function prixVivant(o) {

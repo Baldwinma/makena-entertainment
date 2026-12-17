@@ -60,3 +60,13 @@ test('rien de complet : rien retiré, aucun message', async () => {
   assert.equal(await p.locator('[data-panier-retire]').count(), 0);
   await p.ctx.close();
 });
+
+test('soirée renommée après l’ajout : le panier prend le nom actuel', async () => {
+  const actuel = ligne('pt27_welcome_party');
+  const p = await page({ w: 375, cart: [{ ...actuel, name: 'Ancien nom' }] });
+  await p.waitForFunction(n => JSON.parse(localStorage.getItem('makena_cart'))[0].name === n, actuel.name, { timeout: 3000 });
+  await p.waitForFunction(n => document.querySelector('.cart-item[data-id="pt27_welcome_party"]')?.textContent.includes(n), actuel.name, { timeout: 3000 });
+  assert.ok(!(await p.locator('.cart-panel').textContent()).includes('Ancien nom'));
+  assert.deepEqual(p.errs, []);
+  await p.ctx.close();
+});

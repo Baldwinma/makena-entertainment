@@ -222,3 +222,13 @@ Confirmation selon la maquette 3.
 - Scan réussi ou déjà fait : la réponse montre le nom actuel de la soirée.
 - Aide dans l'éditeur de destination : si l'event a sa page soirée, c'est elle qui donne le nom.
 - Partage d'une soirée (icône lien) : sa landing quand elle est ouverte, sinon sa place dans The Programme. Le code ambassadeur suit.
+
+## 21. Renommage partout + adresse des soirées (17/12)
+
+- Admin : Ventes (tableau de bord, commandes, résumé), remboursements, Billets et prix, Groupes et ventes des ambassadeurs montrent le nom actuel d'une soirée, d'un pass ou d'une release. Les commandes gardent l'ancien nom en base : c'est leur clé, rien ne casse.
+- Billets et prix : lien « Changer le nom » qui ouvre la page de la destination (le nom d'une soirée ou d'un pass s'y change).
+- Paiement groupé : page /groupe, paiement Stripe et e-mails prennent le nom actuel, même si la soirée est renommée après la création du groupe.
+- Panier : une ligne ajoutée avant le renommage prend le nom actuel à l'ouverture du panier.
+- Soirée renommée (page publiée) : nouvelle adresse tirée du nom (ex. `/events/dc-sunset-welcome`), l'ancienne redirige en 301. Adresse déjà prise : `-2`, `-3`… Revenir à l'ancien nom rend l'ancienne adresse.
+- Fiche d'une page (Admin › Pages) : bouton « Changer l'adresse » ; l'ancienne adresse redirige vers la nouvelle.
+- Tests : `adresse-renommage`, `admin-pages-adresse`, `noms-ventes`, `billets-noms-admin`, `groupes-noms`, `panier-complet-retire`, `admin-billets-cartes`.

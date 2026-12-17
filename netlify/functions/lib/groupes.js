@@ -6,6 +6,7 @@
 const crypto = require('crypto');
 const mails = require('./emails-site');
 const { envoyerResend } = require('./echeances');
+const { nomsSoirees, nomAffiche } = require('./noms-soirees');
 
 const PREFIXE = 'site:groupe:';
 const DELAI_H = 48;
@@ -24,7 +25,14 @@ async function lire(supabase, id) {
     const { data, error } = await supabase.from('app_settings').select('value').eq('key', PREFIXE + id).maybeSingle();
     if (error) throw new Error('app_settings: ' + error.message);
     if (!data) return null;
-    try { return JSON.parse(data.value); } catch { return null; }
+    let g;
+    try { g = JSON.parse(data.value); } catch { return null; }
+    return avecNomActuel(g, await nomsSoirees());
+}
+
+/** Copie du groupe avec le nom actuel de la soirée (renommée sur le site après la création du groupe). */
+function avecNomActuel(g, noms) {
+    return g && typeof g === 'object' ? { ...g, nomSoiree: nomAffiche(noms, g.ticketId, g.nomSoiree) } : g;
 }
 
 async function ecrire(supabase, g) {
@@ -88,4 +96,4 @@ async function inviter(g, base, envoyer = envoyerResend) {
     return rates;
 }
 
-module.exports = { PREFIXE, DELAI_H, RAPPEL_H, MAX_PERSONNES, ID, JETON, nouvelId, nouveauJeton, resaId, lienPart, lire, ecrire, statuts, vuePublique, message, valeurs, inviter, prix, dateLimite };
+module.exports = { PREFIXE, DELAI_H, RAPPEL_H, MAX_PERSONNES, ID, JETON, nouvelId, nouveauJeton, resaId, lienPart, lire, avecNomActuel, ecrire, statuts, vuePublique, message, valeurs, inviter, prix, dateLimite };

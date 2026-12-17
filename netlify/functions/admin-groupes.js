@@ -4,6 +4,7 @@ const { requireRole } = require('./lib/admin-auth');
 const { getSupabase } = require('./lib/supabase');
 const { toutesLignes } = require('./lib/lignes');
 const G = require('./lib/groupes');
+const { nomsSoirees } = require('./lib/noms-soirees');
 
 const STATUT = { paid: 'paye', pending: 'attente', libre: 'libere' };
 const json = (statusCode, body) => ({ statusCode, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }, body: JSON.stringify(body) });
@@ -22,7 +23,8 @@ exports.handler = async function (event) {
     if (!supabase) return json(500, { error: 'Database not configured.' });
     try {
         const lignes = await toutesLignes(() => supabase.from('app_settings').select('key, value').like('key', `${G.PREFIXE}%`).order('key', { ascending: true }));
-        const liste = lignes.map(lireGroupe).filter(Boolean).sort((a, b) => String(b.cree).localeCompare(String(a.cree)));
+        const noms = await nomsSoirees();
+        const liste = lignes.map(lireGroupe).filter(Boolean).map(g => G.avecNomActuel(g, noms)).sort((a, b) => String(b.cree).localeCompare(String(a.cree)));
         const maintenant = new Date().toISOString();
         const groupes = await Promise.all(liste.map(async g => {
             const etats = await G.statuts(supabase, g, maintenant);

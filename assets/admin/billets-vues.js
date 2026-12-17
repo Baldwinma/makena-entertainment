@@ -14,7 +14,7 @@ etendre({
   bp_pct: ['{p} % de la release vendue', '{p}% of the release sold'], bp_illimite: ['Places illimitées', 'Unlimited seats'], bp_ventes_inconnues: ['Ventes indisponibles', 'Sales unavailable'],
   bp_modifier: ['Modifier', 'Edit'], bp_modifier_x: ['Modifier {x}', 'Edit {x}'],
   bp_retour: ['Toutes les soirées', 'All events'], bp_liste: ['Soirées', 'Events'], bp_cherche: ['Chercher', 'Search'],
-  bp_voir: ['Voir la page', 'View the page'], bp_archives_liste: ['Archivés', 'Archived'], bp_sans_dest: ['Sans destination', 'No destination'],
+  bp_voir: ['Voir la page', 'View the page'], bp_renommer: ['Changer le nom', 'Rename'], bp_archives_liste: ['Archivés', 'Archived'], bp_sans_dest: ['Sans destination', 'No destination'],
 });
 
 const prix = (c, devise) => (c == null ? '' : new Intl.NumberFormat(langue === 'en' ? 'en-US' : 'fr-FR', { style: 'currency', currency: String(devise || 'usd').toUpperCase(), maximumFractionDigits: c % 100 ? 2 : 0 }).format(c / 100));
@@ -106,7 +106,9 @@ export function ecranBillets({ tickets, rangement = {}, destinations = [], panne
       el('nav', { class: 'ad-bp-liste', 'aria-label': t('bp_liste') }, el('div', { class: 'ad-champ' }, el('label', { for: 'bp-liste-q', class: 'ad-cache', texte: t('bp_cherche') }), q), ...blocs),
       el('section', { class: 'ad-bp-panneau', 'data-bp-panneau': id, 'aria-labelledby': 'bp-titre' },
         el('h2', { id: 'bp-titre', tabindex: '-1', texte: tk.name }),
-        el('p', { class: 'ad-meta ad-bp-meta' }, meta, chemin ? [meta ? ' · ' : '', el('a', { href: chemin, target: '_blank', rel: 'noopener', class: 'ad-bp-voir', 'data-bp-voir': true }, t('bp_voir') + ' ↗')] : null),
+        el('p', { class: 'ad-meta ad-bp-meta' }, meta, chemin ? [meta ? ' · ' : '', el('a', { href: chemin, target: '_blank', rel: 'noopener', class: 'ad-bp-voir', 'data-bp-voir': true }, t('bp_voir') + ' ↗')] : null,
+          /* le nom affiché d'une soirée ou d'un pass vit dans la page de sa destination (programme, packages) */
+          g?.id ? [' · ', el('a', { href: '#/page/' + encodeURIComponent(g.id), class: 'ad-bp-voir', 'data-bp-renommer': true }, t('bp_renommer'))] : null),
         panneau(tk))));
     vueCartes.hidden = true; vueEdition.hidden = false; avecVue('edition');
     vueEdition.querySelector('#bp-titre').focus({ preventScroll: true });

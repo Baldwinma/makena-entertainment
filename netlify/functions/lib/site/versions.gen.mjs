@@ -24,7 +24,7 @@ export const VERSIONS = {
  "/assets/site/landing.css": "11c80dd418",
  "/assets/site/page.css": "3d3fbb8821",
  "/assets/site/paliers.js": "8a1df18789",
- "/assets/site/panier.js": "c90aa6f16a",
+ "/assets/site/panier.js": "1fea26eedd",
  "/assets/site/sejour.css": "3044c87cb0",
  "/assets/site/sejour.js": "b2bd869adc",
  "/assets/site/voyage.css": "e88b275f5c",

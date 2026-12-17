@@ -35,9 +35,23 @@ etendre({
   rg_etat_ok: ['Tout est enregistré', 'Everything is saved'],
   rg_etat_sale: ['Modifications non enregistrées', 'Unsaved changes'],
   rg_ok: ['Réglages enregistrés. Le site les utilise d’ici une minute.', 'Settings saved. The site uses them within a minute.'],
+  rg_meta: ['Meta', 'Meta'],
+  rg_meta_court: ['Jeton de l’API Conversions', 'Conversions API token'],
+  rg_meta_aide: ['Avec ce jeton, le serveur envoie aussi chaque achat à Meta (Facebook, Instagram), même si un bloqueur de pub arrête le pixel. Seulement pour les visiteurs qui ont cliqué sur Accept. Numéro du pixel et code de test : Pages › Commun › Pixel Meta.', 'With this token the server also sends each purchase to Meta (Facebook, Instagram), even when an ad blocker stops the pixel. Only for visitors who clicked Accept. Pixel number and test code: Pages › Common › Meta Pixel.'],
+  rg_meta_ou: ['Où le trouver : Meta Events Manager › votre pixel › Paramètres › API Conversions › Générer un jeton d’accès.', 'Where to find it: Meta Events Manager › your pixel › Settings › Conversions API › Generate access token.'],
+  rg_meta_aucun: ['Aucun jeton : seul le pixel du navigateur envoie les achats.', 'No token: only the browser pixel sends purchases.'],
+  rg_meta_ok_etat: ['Jeton enregistré le {d} par {p}. Il n’est plus affiché, pour qu’il ne fuie pas.', 'Token saved on {d} by {p}. It is no longer shown, so it cannot leak.'],
+  rg_meta_champ: ['Coller le jeton', 'Paste the token'],
+  rg_meta_champ_remplacer: ['Coller un nouveau jeton (remplace l’actuel)', 'Paste a new token (replaces the current one)'],
+  rg_meta_enregistrer: ['Enregistrer le jeton', 'Save the token'],
+  rg_meta_supprimer: ['Supprimer le jeton', 'Delete the token'],
+  rg_meta_confirmer: ['Supprimer le jeton Meta ? Les achats ne partiront plus que par le pixel du navigateur.', 'Delete the Meta token? Purchases will only go through the browser pixel.'],
+  rg_meta_err: ['Ce n’est pas un jeton Meta : collez-le en entier, sans espace (lettres, chiffres, - et _).', 'This is not a Meta token: paste it whole, without spaces (letters, digits, - and _).'],
+  rg_meta_ok: ['Jeton enregistré. Le serveur l’utilise d’ici une minute.', 'Token saved. The server uses it within a minute.'],
+  rg_meta_suppr_ok: ['Jeton supprimé.', 'Token deleted.'],
 });
 
-export const ONGLETS = ['sejours', 'emails', 'ambassadeurs', 'invitations', 'textes'];
+export const ONGLETS = ['sejours', 'emails', 'ambassadeurs', 'invitations', 'textes', 'meta'];
 
 /* icônes au trait (24×24), une par réglage */
 const ICONES = {
@@ -46,6 +60,7 @@ const ICONES = {
   ambassadeurs: 'M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21a7 7 0 0 1 14 0M17 3l1 2 2 .3-1.5 1.5.4 2.2-1.9-1-1.9 1 .4-2.2L14 5.3l2-.3z',
   invitations: 'M4 11h16v10H4zM2 7h20v4H2zM12 7v14M12 7c-1.5-3-5-3-5-1s3 1 5 1c2 0 5 1 5-1s-3.5-2-5 1',
   textes: 'M4 6V4h16v2M12 4v16M9 20h6',
+  meta: 'M7 11V8a5 5 0 0 1 10 0v3M5 11h14v10H5zM12 15v2',
 };
 const SVG = 'http://www.w3.org/2000/svg';
 function icone(nom) {
@@ -108,6 +123,7 @@ export async function afficherReglages(main, ctx, nom = 'sejours', { n = null, q
   const entete = [el('h1', { texte: t('rg_titre') }), el('p', { class: 'ad-sous', texte: t('rg_intro') })];
   const cadre = (...contenu) => el('div', { class: 'ad-rg' }, onglets, el('div', { class: 'ad-rg-panneau' }, ...contenu));
   remplir(main, ...entete, cadre(el('p', { class: 'ad-sous', texte: t('chargement') })));
+  if (nom === 'meta') return afficherMeta(main, ctx, entete, cadre, () => afficherReglages(main, ctx, 'meta'));
   let r;
   try { r = await api('?action=reglage&nom=' + nom + (n === null ? '' : '&n=' + n + '&le=' + encodeURIComponent(String(le)))); } catch (e) {
     if (!actif()) return;
@@ -162,4 +178,41 @@ export async function afficherReglages(main, ctx, nom = 'sejours', { n = null, q
     ctx.reprises.oublier(cleReprise);
     afficherReglages(main, ctx, nom, { restaurer: reprise }).then(() => annoncer(t('reprise_ok'), { ton: 'ok' }));
   } } });
+}
+
+const JETON_META = /^[A-Za-z0-9_-]{20,500}$/;
+
+/** Réglages › Meta : jeton de l'API Conversions, écrit seulement (le serveur ne renvoie jamais sa valeur). */
+async function afficherMeta(main, { api, annoncer, signaler, heure = x => x, actif = () => true }, entete, cadre, recharger) {
+  let etat;
+  try { etat = await api('?action=meta-jeton'); } catch (e) { if (actif()) signaler(e, recharger); return; }
+  if (!actif()) return;
+  const err = el('p', { class: 'ad-err', id: 'rg-meta-err', role: 'alert', 'data-meta-err': true });
+  const champ = el('input', { id: 'rg-meta-jeton', type: 'password', autocomplete: 'off', spellcheck: 'false', autocapitalize: 'none', 'aria-describedby': 'rg-meta-err', 'data-meta-jeton': true,
+    oninput: () => { err.textContent = ''; } });
+  const envoyer = async (jeton, ok) => {
+    try { await api('', { action: 'meta-jeton', jeton }); annoncer(t(ok), { ton: 'ok' }); await recharger(); }
+    catch (e) { if (e.statut === 400) { err.textContent = t('rg_meta_err'); champ.focus(); } else signaler(e, recharger); }
+  };
+  const enregistrer = el('button', { type: 'submit', class: 'ad-bt ad-bt--principal', 'data-meta-enregistrer': true, texte: t('rg_meta_enregistrer') });
+  const form = el('form', { class: 'ad-rg-meta', novalidate: true, onsubmit: async ev => {
+    ev.preventDefault();
+    const v = champ.value.trim();
+    if (!JETON_META.test(v)) { err.textContent = t('rg_meta_err'); champ.focus(); return; }
+    enregistrer.disabled = true;
+    try { await envoyer(v, 'rg_meta_ok'); } finally { enregistrer.disabled = false; }
+  } },
+  el('div', { class: 'ad-champ' }, el('label', { for: 'rg-meta-jeton', texte: t(etat.enregistre ? 'rg_meta_champ_remplacer' : 'rg_meta_champ') }), champ, err),
+  el('div', { class: 'ad-actions' }, enregistrer,
+    etat.enregistre ? el('button', { type: 'button', class: 'ad-bt ad-bt--danger', 'data-meta-supprimer': true, texte: t('rg_meta_supprimer'), onclick: async () => {
+      if (!window.confirm(t('rg_meta_confirmer'))) return;
+      await envoyer('', 'rg_meta_suppr_ok');
+    } }) : null));
+  const texteEtat = etat.enregistre ? t('rg_meta_ok_etat', { d: heure(etat.le), p: etat.par || '' }) : t('rg_meta_aucun');
+  remplir(main, ...entete, cadre(
+    el('section', { class: 'ad-section ad-rg-section', 'data-rg': 'meta' },
+      el('div', { class: 'ad-rg-tete' }, el('span', { class: 'ad-rg-ico ad-rg-ico--grand' }, icone('meta')), el('div', {}, el('h2', { texte: t('rg_meta') }), el('p', { class: 'ad-aide', texte: t('rg_meta_aide') }))),
+      el('p', { class: 'ad-rg-etat' + (etat.enregistre ? '' : ' ad-rg-etat--sale'), role: 'status', 'data-meta-etat': true, texte: texteEtat }),
+      el('p', { class: 'ad-aide ad-rg-meta-ou', texte: t('rg_meta_ou') }),
+      form)));
 }

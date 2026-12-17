@@ -46,7 +46,7 @@ export function cacheCdn(contenu, maintenant = Date.now()) {
 // Socle CSP des pages rendues (les en-têtes de _headers ne s'appliquent pas aux réponses de fonction).
 // Le script du thème est écrit dans la page : seule son empreinte exacte est autorisée (pas de 'unsafe-inline').
 const EMPREINTE_THEME = `'sha256-${createHash('sha256').update(THEME_INIT).digest('base64')}'`;
-export const CSP_SOCLE = `script-src 'self' ${EMPREINTE_THEME} https://js.stripe.com; base-uri 'self'; object-src 'none'; form-action 'self' https://checkout.stripe.com; frame-ancestors 'none'; upgrade-insecure-requests`;
+export const CSP_SOCLE = `script-src 'self' ${EMPREINTE_THEME} https://js.stripe.com https://connect.facebook.net; base-uri 'self'; object-src 'none'; form-action 'self' https://checkout.stripe.com; frame-ancestors 'none'; upgrade-insecure-requests`;
 /* Fonctions du navigateur : caméra, micro, USB, capteurs coupés ; position seulement pour notre site ; paiement pour Stripe (Apple/Google Pay). */
 export const PERMISSIONS = 'camera=(), microphone=(), geolocation=(self), payment=(self "https://js.stripe.com" "https://checkout.stripe.com"), usb=(), accelerometer=(), gyroscope=(), magnetometer=()';
 const enTetes = (tag, mode) => ({

@@ -22,7 +22,7 @@
   },
   {
    "titre": "Who We Share It With",
-   "texte": "We do not sell your data. Full stop. We only share it with third-party services that help us run Makena:\n\n- Stripe — to process payments. Data shared is limited to what is needed to complete your transaction.\n- Netlify — hosts our website and runs the code that handles your forms and orders.\n- Supabase — stores your orders, tickets and form submissions in our database.\n- Resend — sends our emails (tickets, confirmations, reminders).\n- PostHog and Plausible — count visits without cookies (see above).\n\nThese services act as data processors under our instruction. No other third parties receive your personal data."
+   "texte": "We do not sell your data. Full stop. We only share it with third-party services that help us run Makena:\n\n- Stripe — to process payments. Data shared is limited to what is needed to complete your transaction.\n- Netlify — hosts our website and runs the code that handles your forms and orders.\n- Supabase — stores your orders, tickets and form submissions in our database.\n- Resend — sends our emails (tickets, confirmations, reminders).\n- PostHog and Plausible — count visits without cookies (see above).\n- Meta (Facebook and Instagram) — only if you click Accept in the cookie banner: the Meta Pixel measures our ads, and when you buy we send Meta the order (amount, tickets, your email scrambled with SHA-256, your IP address and browser) so it can count the sale once. Meta acts as a separate controller for this data; see the [Meta Privacy Policy](https://www.facebook.com/privacy/policy).\n\nApart from Meta, these services act as data processors under our instruction. No other third parties receive your personal data."
   },
   {
    "titre": "Your Rights (GDPR)",
@@ -30,7 +30,7 @@
   },
   {
    "titre": "Cookies",
-   "texte": "We do not use tracking cookies, so there is no consent banner. The site keeps a few items in your browser's storage (your cart, your theme choice, a referral code) to work properly. The full list is on our [Cookies page](/cookies)."
+   "texte": "We only use advertising cookies if you agree. A banner asks the first time you visit: the Meta Pixel (Facebook and Instagram ads) runs only after you click Accept, and you can change your choice at any time from the [Cookies page](/cookies). The site also keeps a few items in your browser's storage (your cart, your theme choice, a referral code) to work properly. The full list is on our Cookies page."
   },
   {
    "titre": "Contact",

@@ -108,3 +108,49 @@ test('soirée à Portimão : la fin se compte à l’heure du Portugal, pas de l
   assert.equal(aLheure('2027-06-06T02:30:00Z', () => dispo.buildAvailability('pt27_welcome_party', s, [], [], new Map(), 0)).soldOut, false, 'avant la fin');
   assert.equal(aLheure('2027-06-06T03:30:00Z', () => dispo.buildAvailability('pt27_welcome_party', s, [], [], new Map(), 0)).soldOut, true, 'après la fin');
 });
+
+test('commande gratuite (code à 100 %, « no_payment_required ») : billets créés et envoyés', async () => {
+  const base = fausseBase(TABLES(), { reel: true }); utiliserBase(base);
+  await avecResend([], async () => {
+    const s = COMMANDE('cs_gratuit', { amount_total: 0, payment_status: 'no_payment_required', payment_intent: null });
+    SESSIONS[s.id] = { line_items: { data: [] }, ...s };
+    const ev = { httpMethod: 'POST', headers: { 'stripe-signature': 's' }, body: JSON.stringify({ type: 'checkout.session.completed', data: { object: { id: s.id, payment_status: 'no_payment_required' } } }) };
+    const [r] = await muet(() => webhook(ev));
+    assert.equal(r.statusCode, 200);
+    assert.equal(base.tables.event_tickets.length, 2, 'les billets gratuits existent');
+  });
+});
+
+test('séjour sans paiement (« no_payment_required ») : jamais marqué payé', async () => {
+  const base = fausseBase(TABLES({ trip_bookings: [{ id: 'b1', payment_status: 'pending', price_per_person: 100, guest_count: 1, deposit_total: 100 }] }), { reel: true }); utiliserBase(base);
+  await avecResend([], async () => {
+    const s = { id: 'cs_trip0', amount_total: 0, payment_status: 'no_payment_required', payment_intent: null, metadata: { booking_type: 'trip', booking_id: 'b1' }, line_items: { data: [] } };
+    SESSIONS[s.id] = s;
+    const ev = { httpMethod: 'POST', headers: { 'stripe-signature': 's' }, body: JSON.stringify({ type: 'checkout.session.completed', data: { object: { id: s.id, payment_status: 'no_payment_required' } } }) };
+    const [r] = await muet(() => webhook(ev));
+    assert.equal(r.statusCode, 200);
+    assert.equal(base.tables.trip_bookings[0].payment_status, 'pending');
+  });
+});
+
+test('pixel Meta accepté : l’achat payé part aussi vers Meta par le serveur (même identifiant que le pixel), jamais sans accord', async () => {
+  for (const [id, meta, attendu] of [['cs_meta_oui', { mk_meta: '1', mk_ip: '203.0.113.9', mk_ua: 'UA' }, 1], ['cs_meta_non', {}, 0]]) {
+    const base = fausseBase(TABLES(), { reel: true }); utiliserBase(base);
+    env(); process.env.META_CAPI_TOKEN = 'jeton';
+    const vrai = globalThis.fetch, meta_ = [];
+    globalThis.fetch = async (u, o) => {
+      if (String(u).startsWith('https://graph.facebook.com/')) { meta_.push(JSON.parse(o.body)); return new Response('{}', { status: 200 }); }
+      return new Response(String(u).includes('resend') ? '{"id":"e"}' : '[]', { status: 200 });
+    };
+    try {
+      const [r] = await muet(() => webhook(evenement(COMMANDE(id, { metadata: meta }))));
+      assert.equal(r.statusCode, 200);
+      assert.equal(meta_.length, attendu, id);
+      if (attendu) {
+        assert.equal(meta_[0].data[0].event_id, id);
+        assert.equal(meta_[0].data[0].custom_data.num_items, 2);
+        assert.equal(meta_[0].data[0].custom_data.value, 60);
+      }
+    } finally { globalThis.fetch = vrai; nettoyer(); delete process.env.META_CAPI_TOKEN; }
+  }
+});

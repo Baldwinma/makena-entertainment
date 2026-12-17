@@ -16,6 +16,11 @@ after(async () => { await nav.close(); srv.close(); });
 
 async function ouvrir(chemin, o = {}) {
   const ctx = await nav.newContext({ viewport: { width: o.largeur || 375, height: 860 }, colorScheme: o.sombre ? 'dark' : 'light' }); await horsLigne(ctx);
+  if (o.accord) {
+    await ctx.route('https://connect.facebook.net/**', r => r.fulfill({ contentType: 'text/javascript', body: 'window.fbq=window.fbq||function(){}' }));
+    await ctx.addInitScript(() => localStorage.setItem('mk-cookies', JSON.stringify({ c: 'oui', t: Date.now() })));
+    await ctx.addCookies([{ name: '_fbc', value: 'fb.1.123.clic', url: srv.url }]);
+  }
   const p = await ctx.newPage(); p.errs = []; p.on('pageerror', e => p.errs.push(e.message));
   p.envoi = null;
   await p.route('**/.netlify/functions/trip-booking-checkout', r => { p.envoi = JSON.parse(r.request().postData()); r.fulfill({ contentType: 'application/json', body: '{"error":"Sold out for this room."}' }); });
@@ -78,6 +83,32 @@ test('My crew : places de 3 à 4, forfaits ski limités aux voyageurs, total du 
   assert.equal(p.envoi.paymentType, 'full');
   assert.deepEqual(p.errs, []);
   await p.context().close();
+});
+
+async function reserverSeul(p) {
+  await p.check('input[name="sj-nombre"][value="1"]');
+  await p.click('[data-sj-reserver]');
+  await p.waitForSelector('dialog[data-sj-dialogue][open]');
+  await p.click('[data-sj-aller="2"]');
+  await p.fill('#sj-0-firstName', 'Ama'); await p.fill('#sj-0-email', 'ama@example.com');
+  await p.fill('#sj-0-phone', '5551234'); await p.selectOption('#sj-0-country', { index: 1 });
+  await p.click('[data-sj-aller="3"]');
+  await p.check('#sj-conditions');
+  await p.click('[data-sj-payer]');
+  await p.waitForFunction(() => document.querySelector('#sj-err-3').textContent.includes('Sold out'));
+}
+
+test('pixel Meta : accord joint à la réservation seulement s’il a été donné', async () => {
+  const sans = await ouvrir('/afriskii-snow-escape?room=shared');
+  await reserverSeul(sans);
+  assert.equal(sans.envoi.meta, undefined, 'sans accord : rien pour Meta');
+  await sans.context().close();
+  const avec = await ouvrir('/afriskii-snow-escape?room=shared', { accord: true });
+  await reserverSeul(avec);
+  assert.equal(avec.envoi.meta.accord, true);
+  assert.equal(avec.envoi.meta.fbc, 'fb.1.123.clic');
+  assert.deepEqual(avec.errs, []);
+  await avec.context().close();
 });
 
 test('lien avec choix déjà faits (?guests, ?ski, ?pay) ; chambre privée : une personne, un forfait au plus', async () => {

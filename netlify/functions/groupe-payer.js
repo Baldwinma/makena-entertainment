@@ -10,6 +10,7 @@ const { metaPacks } = require('./create-checkout-session');
 const { tropDEnvois, REPONSE_429 } = require('./lib/limite');
 const { getBaseUrl } = require('./lib/url-site');
 const G = require('./lib/groupes');
+const metaCapi = require('./lib/meta-capi');
 
 const json = (statusCode, body) => ({ statusCode, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
 const CLE_SESSION = (id, k) => `site:groupe-session:${id}_${k}`;
@@ -35,7 +36,7 @@ exports.handler = async function (event) {
         const ticket = getTicketDefinition(g.ticketId);
         if (!ticket) return json(410, { error: 'This ticket is no longer on sale.' });
         if (!(await prendreVerrou(supabase, g.id, k))) return json(409, { error: 'Your payment page is already opening. Try again in a moment.' });
-        try { return await ouvrir(event, supabase, g, k, ticket); }
+        try { return await ouvrir(event, supabase, g, k, ticket, p.meta); }
         finally { await rendreVerrou(supabase, g.id, k); }
     } catch (e) {
         console.error('groupe-payer:', e && e.message);
@@ -65,7 +66,7 @@ async function rendreVerrou(supabase, id, k) {
     if (error) console.error('groupe-payer: lock not released', id, k, error.message);
 }
 
-async function ouvrir(event, supabase, g, k, ticket) {
+async function ouvrir(event, supabase, g, k, ticket, accordMeta) {
         const stripe = creerStripe();
 
         /* Une session encore ouverte pour cette part est fermée ; déjà payée → on attend la confirmation de Stripe. */
@@ -78,6 +79,8 @@ async function ouvrir(event, supabase, g, k, ticket) {
         }
 
         const meta = { cart: 'true', quantity: '1', groupe: g.id, groupe_resa: G.resaId(g.id, k) };
+        /* pixel Meta accepté par cet ami : l'achat de sa part partira aussi par le serveur (API Conversions) */
+        Object.assign(meta, metaCapi.versMeta(accordMeta, event.headers || {}));
         if (g.packageEvents && g.packageEvents.length) Object.assign(meta, metaPacks({ [g.ticketId]: g.packageEvents }).meta || {});
         const base = getBaseUrl(event);
         const fin = Math.floor(Date.now() / 1000) + 31 * 60;

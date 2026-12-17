@@ -21,6 +21,7 @@ function json(statusCode, body) {
 
 const { getBaseUrl } = require('./lib/url-site');
 const { versMeta } = require('./lib/source-pub');
+const metaCapi = require('./lib/meta-capi');
 const invitations = require('./lib/invitations');
 
 /** Soirées choisies pour un pass « au choix » → métadonnées Stripe (500 caractères par valeur).
@@ -267,6 +268,8 @@ exports.handler = async function(event) {
 
     // Source de la pub (UTM du dernier clic), lue par l'admin Ventes après paiement
     Object.assign(sessionMetadata, versMeta(payload.source));
+    // Pixel Meta accepté par le visiteur : de quoi envoyer l'achat à Meta par le serveur (API Conversions)
+    Object.assign(sessionMetadata, metaCapi.versMeta(payload.meta, event.headers || {}));
 
     // Lien d'invitation d'un ami (?i=<code>, gardé par le site) : compté après paiement s'il est actif dans l'admin
     if (typeof payload.invit === 'string' && invitations.FORMAT.test(payload.invit)) sessionMetadata.invit = payload.invit;
@@ -292,7 +295,8 @@ exports.handler = async function(event) {
     const processingFee = paiementFois.fraisCarte(subtotal);
     // Frais dans la devise des billets (Stripe refuse une session à deux devises : un panier en euros échouait)
     const deviseFrais = (lineItems[0] && lineItems[0].price_data.currency) || 'usd';
-    lineItems.push({
+    /* commande gratuite (code à 100 %) : aucun paiement par carte, donc aucun frais */
+    if (subtotal > 0) lineItems.push({
         price_data: {
             currency: deviseFrais,
             product_data: {
@@ -309,7 +313,7 @@ exports.handler = async function(event) {
     const code = typeof payload.referralCode === 'string' ? payload.referralCode.trim().toUpperCase() : '';
     let remise = null;
     let promoStripe = null;
-    const plusieursFois = payload.plusieursFois === true;
+    const plusieursFois = payload.plusieursFois === true && subtotal > 0; /* rien à étaler sur une commande gratuite */
     if (promoAdmin && plusieursFois) {
         /* plusieurs fois : la remise entre dans le coupon unique de l'échéancier (plus bas) */
         sessionMetadata.promo_code = promoAdmin.code;

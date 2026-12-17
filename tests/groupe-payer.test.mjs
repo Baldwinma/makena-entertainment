@@ -154,3 +154,17 @@ test('après l’ouverture du paiement, le verrou de la part est retiré', async
   assert.equal(r.statusCode, 200, r.body);
   assert.equal(b.tables.app_settings.filter(l => l.key.startsWith('site:groupe-verrou:')).length, 0);
 });
+
+test('pixel Meta accepté par l’ami qui paie : noté sur sa session (achat envoyé à Meta par le serveur), jamais sans accord', async () => {
+  sessions.length = 0;
+  base();
+  const r = await post({ g: G.id, t: 'tokSam0000000000', meta: { accord: true, fbp: 'fb.1.1700000000000.77', page: 'https://makenaevents.com/groupe?g=x' } });
+  assert.equal(r.statusCode, 200, r.body);
+  assert.equal(sessions[0].metadata.mk_meta, '1');
+  assert.equal(sessions[0].metadata.mk_fbp, 'fb.1.1700000000000.77');
+  assert.equal(sessions[0].metadata.groupe_resa, `grp_${G.id}_1`);
+  sessions.length = 0; existantes.clear();
+  base();
+  await post({ g: G.id, t: 'tokSam0000000000' });
+  assert.equal(sessions[0].metadata.mk_meta, undefined);
+});

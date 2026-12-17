@@ -848,6 +848,11 @@ document.addEventListener('keydown', (e) => {
                 var src = JSON.parse(localStorage.getItem('mk-src') || 'null');
                 if (src && src.source && Date.now() - Number(src.t) < 30 * 864e5) body.source = { source: src.source, medium: src.medium || '', campagne: src.campagne || '' };
             } catch (e) { /* source illisible : paiement sans source */ }
+            /* pixel Meta accepté : le serveur pourra envoyer l'achat à Meta (API Conversions) avec les cookies du pixel */
+            try {
+                var corpsMeta = window.mkMetaCorps && window.mkMetaCorps();
+                if (corpsMeta) body.meta = corpsMeta;
+            } catch (e) { /* sans accord lisible : rien n'est envoyé à Meta */ }
             try {
                 var inv = JSON.parse(localStorage.getItem('mk-invit') || 'null');
                 if (inv && /^[a-z0-9]{8}$/.test(inv.c || '') && Date.now() - Number(inv.t) < 30 * 864e5) body.invit = inv.c;
@@ -869,6 +874,7 @@ document.addEventListener('keydown', (e) => {
                 tickets: lignes.reduce(function (t, l) { return t + (Number(l.quantity) || 1); }, 0),
                 value: Math.round(lignes.reduce(function (t, l) { var x = TICKETS[l.ticketId] || l; return t + (Number(x.price) || 0) * (Number(l.quantity) || 1); }, 0)) / 100,
                 currency: (TICKETS[lignes[0].ticketId] || lignes[0]).currency || 'eur',
+                ids: lignes.map(function (l) { return String(l.ticketId); }),
                 installments: !!body.plusieursFois
             });
 

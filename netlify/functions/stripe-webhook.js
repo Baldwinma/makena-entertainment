@@ -77,7 +77,10 @@ exports.handler = async function(event) {
         return { statusCode: 200, body: JSON.stringify({ received: true }) };
     }
 
-    if (sessionSnap.payment_status !== 'paid') {
+    /* « no_payment_required » : commande de billets gratuite (code promo à 100 %) ; un séjour doit toujours être payé */
+    const typeResa = sessionSnap.metadata && sessionSnap.metadata.booking_type;
+    const gratuite = sessionSnap.payment_status === 'no_payment_required' && typeResa !== 'trip' && typeResa !== 'trip_balance';
+    if (sessionSnap.payment_status !== 'paid' && !gratuite) {
         return { statusCode: 200, body: JSON.stringify({ received: true }) };
     }
 
@@ -97,6 +100,11 @@ exports.handler = async function(event) {
     }
 
     const lineItems = session.line_items.data;
+    /* même règle sur la session complète (l'événement peut arriver sans ses métadonnées) */
+    const typeComplet = session.metadata && session.metadata.booking_type;
+    if (session.payment_status !== 'paid' && (typeComplet === 'trip' || typeComplet === 'trip_balance')) {
+        return { statusCode: 200, body: JSON.stringify({ received: true }) };
+    }
 
     // Règle : ne jamais répondre 200 pour un paiement que la base n'a pas enregistré — Stripe ne réessaierait plus.
     const piId = typeof session.payment_intent === 'object' ? session.payment_intent?.id : session.payment_intent;
@@ -203,6 +211,8 @@ exports.handler = async function(event) {
                 if (!emailError.definitif) return { statusCode: 500, body: 'Ticket email failed' };
             }
         }
+        /* pixel Meta accepté : réservation envoyée à Meta (montant de ce paiement seulement, acompte ou totalité ; le solde n'est jamais envoyé ; même identifiant à chaque renvoi : Meta la compte une fois) */
+        await require('./lib/meta-capi').envoyerAchat(session, { quantite: Number(session.metadata.guest_count) || 1, ids: [String(session.metadata.booking_ref || '').split('-')[0]].filter(Boolean) });
         return { statusCode: 200, body: JSON.stringify({ received: true, ...(dejaPaye ? { duplicate: true } : {}) }) };
     }
 

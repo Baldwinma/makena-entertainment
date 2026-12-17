@@ -24,30 +24,10 @@ const { versMeta } = require('./lib/source-pub');
 const metaCapi = require('./lib/meta-capi');
 const invitations = require('./lib/invitations');
 
+const { REFUS_CODE, FORMAT_STRIPE, codeAdmin, promoStripe, parrainConnu } = require('./lib/verifier-code');
+
 /** Soirées choisies pour un pass « au choix » → métadonnées Stripe (500 caractères par valeur).
  *  Jamais coupé : une liste tronquée serait illisible et donnerait les billets de toutes les soirées. */
-const REFUS_CODE = {
-    inactif: 'This promo code is not valid.',
-    expire: 'This promo code has expired.',
-    epuise: 'This promo code has been used up.',
-    hors_portee: 'This promo code doesn’t apply to the tickets in your cart.',
-};
-
-/** Code promo de l'admin : { promo } à appliquer, { refus } à montrer, ou {} (pas un code de l'admin). Panne → { panne }. */
-async function codeAdmin(supabase, code, items) {
-    if (!codesPromo.FORMAT.test(code)) return {};
-    /* code de l'admin, sinon cadeau du lien d'invitation (FREE-… : une soirée offerte) */
-    const def = codesPromo.trouverCode(await codesPromo.lireCodes(supabase), code) || await invitations.trouverCadeau(supabase, code);
-    if (!def) return {};
-    const lignes = items.map(({ ticketId, tier, quantity }) => ({ id: ticketId, montant: tier.amount * quantity, unite: tier.amount, pass: isPackageTicket(ticketId) }));
-    const r = codesPromo.appliquerCode(def, lignes, {
-        auj: new Date().toISOString().slice(0, 10),
-        destDe: def.portee === 'destinations' ? await codesPromo.destinationsDesBillets(supabase) : {},
-        usages: Number.isInteger(def.max) && def.max > 0 ? await codesPromo.compterUsages(supabase, code) : 0,
-    });
-    return r.erreur ? { refus: REFUS_CODE[r.erreur] } : { promo: { code, remise: r.remise } };
-}
-
 function metaPacks(packageEvents) {
     const meta = {};
     if (!packageEvents || typeof packageEvents !== 'object') return { meta };
@@ -261,7 +241,7 @@ exports.handler = async function(event) {
         if (saisi) return json(503, { error: 'We couldn’t check this promo code. Please try again.', champ: 'promo' });
     }
 
-    // Record referral code in metadata for package purchases (no Stripe discount applied)
+    // Code d'ambassadeur noté pour la commission (crédité même sans code promo Stripe)
     if (hasPackage && payload.referralCode && typeof payload.referralCode === 'string') {
         sessionMetadata.referral_code = payload.referralCode.toUpperCase().slice(0, 50);
     }
@@ -308,11 +288,11 @@ exports.handler = async function(event) {
         quantity: 1
     });
 
-    /* Billets seuls + code d'ambassadeur (lien partagé) : le code promo Stripe actif est appliqué d'office.
-       Code inconnu, mal formé ou Stripe indisponible : le client garde la saisie libre, le paiement continue. */
+    /* Code d'ambassadeur (tapé ou venu d'un lien partagé) : le code promo Stripe actif est appliqué d'office, pass compris.
+       Venu d'un lien et inconnu, ou Stripe indisponible : paiement sans remise. Tapé et inconnu : refus lisible. */
     const code = typeof payload.referralCode === 'string' ? payload.referralCode.trim().toUpperCase() : '';
     let remise = null;
-    let promoStripe = null;
+    let promoStripeTrouve = null;
     const plusieursFois = payload.plusieursFois === true && subtotal > 0; /* rien à étaler sur une commande gratuite */
     if (promoAdmin && plusieursFois) {
         /* plusieurs fois : la remise entre dans le coupon unique de l'échéancier (plus bas) */
@@ -330,14 +310,19 @@ exports.handler = async function(event) {
             console.error('Promo coupon creation failed:', error.message);
             if (saisi) return json(503, { error: 'We couldn’t apply this promo code. Please try again.', champ: 'promo' });
         }
-    } else if (!hasPackage && /^[A-Z0-9_-]{2,30}$/.test(code)) {
+    } else if (FORMAT_STRIPE.test(code)) {
+        /* code d'ambassadeur : remise sur tout le panier, pass compris ; l'ambassadeur est crédité après paiement */
         try {
-            const r = await stripe.promotionCodes.list({ code, active: true, limit: 1 });
-            const promo = r && r.data && r.data[0];
-            if (promo && promo.id) { remise = [{ promotion_code: promo.id }]; promoStripe = promo; sessionMetadata.referral_code = code; }
+            const promo = await promoStripe(stripe, code);
+            if (promo) { remise = [{ promotion_code: promo.id }]; promoStripeTrouve = promo; sessionMetadata.referral_code = code; }
+            else if (saisi && !(await parrainConnu(supabase, code))) return json(400, { error: REFUS_CODE.inactif, champ: 'promo' });
+            else if (saisi) sessionMetadata.referral_code = code;
         } catch (error) {
             console.error('Promotion code lookup failed:', error.message);
+            if (saisi) return json(503, { error: 'We couldn’t check this promo code. Please try again.', champ: 'promo' });
         }
+    } else if (saisi && code) {
+        return json(400, { error: REFUS_CODE.inactif, champ: 'promo' });
     }
 
     /* Paiement en plusieurs fois : seul l'acompte est encaissé (coupon = tout le reste, remises comprises), la carte est
@@ -346,9 +331,9 @@ exports.handler = async function(event) {
     if (plusieursFois) {
         const brut = lineItems.reduce((t, l) => t + l.price_data.unit_amount * l.quantity, 0);
         let reduction = promoAdmin ? promoAdmin.remise : 0;
-        if (promoStripe) {
+        if (promoStripeTrouve) {
             try {
-                const c = promoStripe.coupon && typeof promoStripe.coupon === 'object' ? promoStripe.coupon : await stripe.coupons.retrieve(promoStripe.coupon || promoStripe.promotion?.coupon);
+                const c = promoStripeTrouve.coupon && typeof promoStripeTrouve.coupon === 'object' ? promoStripeTrouve.coupon : await stripe.coupons.retrieve(promoStripeTrouve.coupon || promoStripeTrouve.promotion?.coupon);
                 reduction = c.percent_off ? Math.round(brut * c.percent_off / 100) : Math.min(brut, c.amount_off || 0);
             } catch (error) {
                 console.error('Promotion coupon lookup failed:', error.message);
@@ -383,7 +368,8 @@ exports.handler = async function(event) {
             mode: 'payment',
             ui_mode: 'embedded',
             line_items: lineItems,
-            ...(remise ? { discounts: remise } : { allow_promotion_codes: !hasPackage }),
+            // Codes saisis dans le panier (bouton Apply) seulement : pas de second champ chez Stripe.
+            ...(remise ? { discounts: remise } : {}),
             ...(paiementIntent ? { customer_creation: 'always', payment_intent_data: paiementIntent } : {}),
             billing_address_collection: 'auto',
             // Pas de consent_collection.promotions : Stripe le réserve aux comptes des États-Unis et refuse sinon la session.

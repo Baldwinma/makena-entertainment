@@ -214,3 +214,11 @@ Confirmation selon la maquette 3.
 - Nouvel interrupteur sur la destination (Admin › Pages › destination) : « The Programme : nom de l'event → sa landing ». Éteint par défaut.
 - Allumé : le nom d'un event devient un lien vers sa page, seulement si cette page est ouverte en landing (case « Page ouverte » de l'event). Sinon le nom reste du texte.
 - Tests : `tests/programme-landing.test.mjs` (4). Vérifié à 375 (clair) et 1280 (sombre), cible 44 px, pas de débordement.
+
+## 20. Renommage propagé + partage des soirées (17/12)
+
+- Soirée renommée dans sa propre page : le billet, l'e-mail, Stripe, le scan et Find my ticket prennent le même nom que le programme du site (avant, l'ancien nom de la ligne du programme restait).
+- Release renommée dans Billets et prix : la page billet, l'e-mail, Find my ticket, la confirmation et la liste du scan montrent le nouveau nom.
+- Scan réussi ou déjà fait : la réponse montre le nom actuel de la soirée.
+- Aide dans l'éditeur de destination : si l'event a sa page soirée, c'est elle qui donne le nom.
+- Partage d'une soirée (icône lien) : sa landing quand elle est ouverte, sinon sa place dans The Programme. Le code ambassadeur suit.

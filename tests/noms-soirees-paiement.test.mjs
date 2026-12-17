@@ -18,7 +18,9 @@ const require = createRequire(import.meta.url);
 const portimao = JSON.parse(readFileSync(new URL('../donnees/pages/portimao.json', import.meta.url), 'utf8'));
 const renomme = { ...portimao, statut: 'en_vente', ouverture: '', evenements: portimao.evenements.map(e =>
   e.billet_id === 'pt27_sunday_funday' ? { ...e, nom: 'Old School Music Party', ouverture: '' } : { ...e, ouverture: '' }) };
-const reglages = { 'site:page:en:portimao': renomme };
+const pageSoiree = JSON.parse(readFileSync(new URL('../donnees/pages/portimao-2027-sunday-funday.json', import.meta.url), 'utf8'));
+/* renommée aussi dans sa page soirée : le programme du site prend le nom de cette page */
+const reglages = { 'site:page:en:portimao': renomme, 'site:page:en:portimao-2027-sunday-funday': { ...pageSoiree, nom: 'Old School Music Party' } };
 
 async function payer(items) {
   Object.assign(process.env, { STRIPE_SECRET_KEY: 'sk', STRIPE_PUBLISHABLE_KEY: 'pk', SUPABASE_URL: 'https://base.test', SUPABASE_SERVICE_ROLE_KEY: 'cle', SITE_URL: 'https://makenaevents.com' });

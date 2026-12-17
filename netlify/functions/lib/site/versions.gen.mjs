@@ -8,7 +8,7 @@ export const VERSIONS = {
  "/assets/festival/liste.js": "82220f4892",
  "/assets/festival/notif.js": "58c7fb9237",
  "/assets/festival/passes.js": "d0b38e3f21",
- "/assets/festival/programme.js": "9a083f4339",
+ "/assets/festival/programme.js": "c590f78e4b",
  "/assets/site/achat.css": "05b25eb744",
  "/assets/site/billets-soiree.js": "78feba072f",
  "/assets/site/carte-story.js": "b9f9a02855",

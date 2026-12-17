@@ -16,7 +16,9 @@ const { placesParSoiree } = require('../netlify/functions/lib/places-pass.js');
 const { getTicketDefinition } = require('../netlify/functions/lib/ticket-catalog.js');
 
 const portimao = JSON.parse(readFileSync(new URL('../donnees/pages/portimao.json', import.meta.url), 'utf8'));
-const reglages = { 'site:page:en:portimao': { ...portimao, statut: 'en_vente', ouverture: '', evenements: portimao.evenements.map(e => ({ ...e, ouverture: '', ...(e.billet_id === 'pt27_closing_night' ? { nom: 'Makena Farewell' } : {}) })) } };
+const reglages = { 'site:page:en:portimao': { ...portimao, statut: 'en_vente', ouverture: '', evenements: portimao.evenements.map(e => ({ ...e, ouverture: '', ...(e.billet_id === 'pt27_closing_night' ? { nom: 'Makena Farewell' } : {}) })) },
+  /* renommée aussi dans sa page soirée : le programme du site prend le nom de cette page */
+  'site:page:en:portimao-2027-closing-night': { ...JSON.parse(readFileSync(new URL('../donnees/pages/portimao-2027-closing-night.json', import.meta.url), 'utf8')), nom: 'Makena Farewell' } };
 /* places restantes de la soirée de clôture : capacité de chaque palier fixée par l'admin */
 const capacite = n => getTicketDefinition('pt27_closing_night').tiers.map((t, i) => ({ ticket_id: 'pt27_closing_night', tier_id: t.id, price_cents: null, capacity: i === 0 ? n : 0 }));
 

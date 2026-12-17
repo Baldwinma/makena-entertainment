@@ -85,6 +85,6 @@ exports.handler = async function(event) {
     return json(200, {
         valid: data.status === 'valid',
         status: data.checked_in ? 'already_checked_in' : data.status,
-        ticket: data
+        ticket: { ...data, event_name: nomAffiche(await nomsSoirees(), data.ticket_id, data.event_name) } // nom affiché sur le site
     });
 };

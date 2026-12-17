@@ -87,3 +87,18 @@ test('écran Scan : deux soirées de même nom séparées (acheteurs et identifi
     }
   } finally { await b.close(); srv.close(); }
 });
+
+test('scan réussi ou déjà fait : la réponse porte le nom affiché sur le site, pas le nom gardé à l’achat', async () => {
+  const { nomsAffiches } = await import('../netlify/functions/lib/site/contenu.mjs');
+  const attendu = (await nomsAffiches(async () => null)).get('pt27_brunch_day_party_june_6');
+  assert.ok(attendu);
+  const vieux = () => billets().map(b => ({ ...b, event_name: 'Ancien nom' }));
+  utiliserBase(fausseBase({ event_tickets: vieux() }));
+  const oui = await entrer('MKN-B6-01', 'pt27_brunch_day_party_june_6');
+  assert.equal(oui.statusCode, 200, oui.body);
+  assert.equal(JSON.parse(oui.body).ticket.event_name, attendu);
+  const deja = await entrer('MKN-B6-01', 'pt27_brunch_day_party_june_6');
+  assert.equal(JSON.parse(deja.body).ticket.event_name, attendu);
+  utiliserBase(fausseBase({ event_tickets: vieux() }));
+  assert.equal(JSON.parse((await verifier('MKN-B6-01', 'pt27_brunch_day_party_june_6')).body).ticket.event_name, attendu);
+});

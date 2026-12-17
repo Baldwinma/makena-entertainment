@@ -13,7 +13,7 @@ const TL = (cle, fr, en, o = {}) => ({ cle, type: 'texte_long', libelle: L(fr, e
 
 const EVENEMENT = [
   T('id', 'Identifiant (lettres, chiffres, tirets)', 'Id (letters, digits, dashes)', { requis: true, max: 60 }),
-  T('nom', 'Nom', 'Name', { requis: true }),
+  T('nom', 'Nom', 'Name', { requis: true, aide: L('Si l’event a sa page soirée (liée à cette destination), le site, les billets et les e-mails prennent le nom de cette page.', 'If the event has its own party page (linked to this destination), the site, tickets and emails use that page’s name.') }),
   { cle: 'date', type: 'date', libelle: L('Date', 'Date'), requis: true },
   { cle: 'debut', type: 'heure', libelle: L('Début', 'Start'), requis: true },
   { cle: 'fin', type: 'heure', libelle: L('Fin', 'End') },
@@ -195,7 +195,7 @@ function carte(ev) {
   /* lieu juste après l'horaire, sans libellé ; rien quand il n'est pas connu (jamais de « TBA ») */
   const lieu = [ev.lieu, ev.adresse].filter(Boolean).join(', ');
   const artistes = (ev._artistes || []).map(a => a.nom);
-  return `<article class="fs-ev" id="soiree-${e(ev.id)}" data-id="${e(ev.id)}" data-type="${e(ev.type)}"><img class="fs-th" src="${img(ev.photo)}"${tailles(imageSure(ev.photo) || '/images/accueil/boat.webp', '(min-width: 768px) 480px, 100vw')} alt="" width="480" height="160" loading="lazy" decoding="async">`
+  return `<article class="fs-ev" id="soiree-${e(ev.id)}" data-id="${e(ev.id)}"${ev._partage ? ` data-partage="${e(ev._partage)}"` : ''} data-type="${e(ev.type)}"><img class="fs-th" src="${img(ev.photo)}"${tailles(imageSure(ev.photo) || '/images/accueil/boat.webp', '(min-width: 768px) 480px, 100vw')} alt="" width="480" height="160" loading="lazy" decoding="async">`
     + `<div class="fs-eb"><div class="fs-nt"><h4>${ev._landing ? `<a class="fs-nl" href="${e(ev._landing)}">${e(ev.nom)}</a>` : e(ev.nom)}</h4><button class="fs-sh" type="button" data-mk-ev="fest_share" aria-label="${e(tt('festival.partager', { name: ev.nom }))}">${LIEN_ICONE}</button></div><p class="fs-m"><i aria-hidden="true"></i><span>${e(NOM_TYPE[ev.type] ? NOM_TYPE[ev.type]() : '')} · ${e(horaire(ev))}</span>${lieu ? `<span class="fs-lieu" title="${e(lieu)}">${e(lieu)}</span>` : ''}</p>`
     + (ev._prog && artistes.length ? `<p class="fs-lu">${th('festival.lineup', { names: artistes.join(' · ') })}</p>` : '') + (ev.tenue ? `<p class="fs-tag">${th('festival.tenue', { dress: ev.tenue })}</p>` : '')
     + `<p class="fs-ds">${e(ev.description)}</p>${achat(ev)}</div></article>`;
@@ -420,8 +420,10 @@ function avisSoirees(d) {
 export function rendre(d0, ctx) {
   const d1 = avecOuverture(d0);
   /* nom de l'event → sa landing : interrupteur de la destination et page de l'event ouverte en landing */
-  const vers = ev => (d1.programme_landings === true && ev.landing === true && lienSur(ev.page)) || '';
-  const d = { ...d1, evenements: (d1.evenements || []).map(ev => ({ ...resoudre(ev, ctx.repertoire), _landing: vers(ev) })) };
+  /* partage : la landing quand elle est ouverte (son propre aperçu), sinon la place de la soirée au programme */
+  const ouverte = ev => (ev.landing === true && lienSur(ev.page)) || '';
+  const d = { ...d1, evenements: (d1.evenements || []).map(ev => ({ ...resoudre(ev, ctx.repertoire),
+    _landing: d1.programme_landings === true ? ouverte(ev) : '', _partage: ouverte(ev) })) };
   const quand = periode(d.debut, d.fin);
   const apercu = annonceDe(d);
   const ps = lesPasses(d);

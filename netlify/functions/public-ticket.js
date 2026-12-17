@@ -1,6 +1,6 @@
 const { getSupabase } = require('./lib/supabase');
 const { tropDEnvois, REPONSE_429 } = require('./lib/limite');
-const { nomsSoirees, nomAffiche } = require('./lib/noms-soirees');
+const { nomsSoirees, nomAffiche, nomRelease } = require('./lib/noms-soirees');
 
 function json(statusCode, body) {
     return {
@@ -37,7 +37,7 @@ exports.handler = async function(event) {
 
     const { data: ticket, error } = await supabase
         .from('event_tickets')
-        .select('ticket_code, ticket_id, event_name, event_date, event_time, event_location, ticket_tier_name, holder_name, status, checked_in, checked_in_at')
+        .select('ticket_code, ticket_id, event_name, event_date, event_time, event_location, ticket_tier_id, ticket_tier_name, holder_name, status, checked_in, checked_in_at')
         .eq('ticket_code', ticketCode)
         .maybeSingle();
 
@@ -65,7 +65,7 @@ exports.handler = async function(event) {
             eventDate: ticket.event_date,
             eventTime: ticket.event_time,
             eventLocation: (contentOverride && contentOverride.location) || ticket.event_location,
-            tierName: ticket.ticket_tier_name,
+            tierName: nomRelease(ticket.ticket_id, ticket.ticket_tier_id, ticket.ticket_tier_name),
             holderName: ticket.holder_name || 'Guest',
             status: ticket.checked_in ? 'Already Checked In' : 'Valid',
             checkedInAt: ticket.checked_in_at,

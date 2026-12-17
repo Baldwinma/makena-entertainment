@@ -313,7 +313,8 @@ export async function liensSoirees(lireReglage) {
 export async function nomsAffiches(lireReglage) {
   const noms = new Map(), deSoiree = new Map();
   const index = (await lireIndex(lireReglage)).filter(p => ['evenement', 'festival'].includes(p.modele) && p.statut === 'publie');
-  const pages = (await Promise.all(index.map(p => chargerPage({ id: p.id, lireReglage, sansLiens: true }).catch(() => null)))).filter(Boolean);
+  /* destination lue entière : son programme reprend le nom des pages soirée, comme sur le site (une seule source) */
+  const pages = (await Promise.all(index.map(p => chargerPage({ id: p.id, lireReglage, sansLiens: p.modele === 'evenement' }).catch(() => null)))).filter(Boolean);
   const noter = (carte, id, nom) => { if (typeof id === 'string' && id && typeof nom === 'string' && nom.trim()) carte.set(id, nom.trim()); };
   for (const { page, contenu: d } of pages) {
     if (page.modele === 'evenement') { noter(deSoiree, d.billet_id, d.nom); continue; }

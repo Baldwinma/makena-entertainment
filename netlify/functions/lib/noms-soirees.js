@@ -12,6 +12,7 @@ async function lireTexte(cle) {
 /** Map billet_id → nom affiché ; vide si les pages ne se lisent pas (le nom du catalogue sert alors). */
 async function nomsSoirees({ lire = lireTexte } = {}) {
     try {
+        await require('./site-tickets').chargerBilletsSite().catch(() => false); /* releases renommées (site:paliers) */
         const { nomsAffiches } = await import('./site/contenu.mjs');
         return await nomsAffiches(lire);
     } catch (e) {
@@ -31,13 +32,23 @@ async function liensSoirees({ lire = lireTexte } = {}) {
     }
 }
 
+/** Nom actuel d'une release (renommée dans Billets et prix) ; release inconnue (ex. pass) : le nom gardé. */
+function nomRelease(billetId, releaseId, repli) {
+    if (!billetId || !releaseId) return repli;
+    const cat = require('./ticket-catalog');
+    const t = cat.getTicketTiers(cat.getTicketDefinition(billetId)).find(x => x.id === releaseId);
+    return (t && t.name) || repli;
+}
+
 function nomAffiche(noms, billetId, repli) {
     return (noms && billetId && noms.get(billetId)) || repli;
 }
 
-/** Copies des billets avec event_name = nom affiché (selon ticket_id) ; les lignes reçues ne changent pas. */
+/** Copies des billets avec event_name = nom affiché (selon ticket_id) et ticket_tier_name = nom actuel de la release ;
+ *  les lignes reçues ne changent pas. */
 function avecNomsAffiches(billets, noms) {
-    return (billets || []).map(b => ({ ...b, event_name: nomAffiche(noms, b.ticket_id, b.event_name) }));
+    return (billets || []).map(b => ({ ...b, event_name: nomAffiche(noms, b.ticket_id, b.event_name),
+        ticket_tier_name: nomRelease(b.ticket_id, b.ticket_tier_id, b.ticket_tier_name) }));
 }
 
-module.exports = { nomsSoirees, liensSoirees, nomAffiche, avecNomsAffiches };
+module.exports = { nomsSoirees, liensSoirees, nomAffiche, nomRelease, avecNomsAffiches };

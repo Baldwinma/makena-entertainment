@@ -205,7 +205,7 @@ exports.handler = async function(event) {
 
     let { data: ticket, error: ticketError } = await supabase
         .from('event_tickets')
-        .select('ticket_code, ticket_id, event_name, event_date, event_time, event_location, ticket_tier_name, holder_name, holder_email, status, checked_in')
+        .select('ticket_code, ticket_id, event_name, event_date, event_time, event_location, ticket_tier_id, ticket_tier_name, holder_name, holder_email, status, checked_in')
         .eq('ticket_code', ticketCode)
         .maybeSingle();
 

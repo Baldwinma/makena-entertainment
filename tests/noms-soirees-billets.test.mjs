@@ -12,7 +12,10 @@ fauxModule('qrcode', { toBuffer: async () => Buffer.from('qr'), toDataURL: async
 const require = createRequire(import.meta.url);
 
 const portimao = JSON.parse(readFileSync(new URL('../donnees/pages/portimao.json', import.meta.url), 'utf8'));
-const reglages = { 'site:page:en:portimao': { ...portimao, evenements: portimao.evenements.map(e => e.billet_id === 'pt27_sunday_funday' ? { ...e, nom: 'Old School Music Party' } : e) } };
+/* soirée renommée dans sa page (source du programme du site) ; la ligne du programme suit */
+const sunday = JSON.parse(readFileSync(new URL('../donnees/pages/portimao-2027-sunday-funday.json', import.meta.url), 'utf8'));
+const reglages = { 'site:page:en:portimao': { ...portimao, evenements: portimao.evenements.map(e => e.billet_id === 'pt27_sunday_funday' ? { ...e, nom: 'Old School Music Party' } : e) },
+  'site:page:en:portimao-2027-sunday-funday': { ...sunday, nom: 'Old School Music Party' } };
 const envois = [];
 function reseau() {
   const vrai = globalThis.fetch;

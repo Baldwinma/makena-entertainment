@@ -4,6 +4,12 @@ const { chargerBilletsSite } = require('./lib/site-tickets');
 const { bonneSoiree } = require('./lib/scan-soiree');
 const { nomsSoirees, nomAffiche } = require('./lib/noms-soirees');
 
+/** Réponse du scan avec le nom de soirée affiché sur le site (renommée dans l'admin), jamais le nom gardé à l'achat. */
+async function nomActuel(billet, lu) {
+    if (!billet) return billet;
+    return { ...billet, event_name: nomAffiche(await nomsSoirees(), billet.ticket_id || (lu && lu.ticket_id), billet.event_name) };
+}
+
 function json(statusCode, body) {
     return {
         statusCode,
@@ -77,7 +83,7 @@ exports.handler = async function(event) {
     }
 
     if (ticket.checked_in) {
-        return json(409, { status: 'already_checked_in', error: 'Ticket has already been checked in.', ticket });
+        return json(409, { status: 'already_checked_in', error: 'Ticket has already been checked in.', ticket: await nomActuel(ticket, ticket) });
     }
 
     const checkedInAt = new Date().toISOString();
@@ -107,12 +113,12 @@ exports.handler = async function(event) {
             .select('ticket_code, event_name, holder_name, holder_email, status, checked_in, checked_in_at, checked_in_by')
             .eq('ticket_code', code)
             .maybeSingle();
-        return json(409, { status: 'already_checked_in', error: 'Ticket has already been checked in.', ticket: deja || ticket });
+        return json(409, { status: 'already_checked_in', error: 'Ticket has already been checked in.', ticket: await nomActuel(deja || ticket, ticket) });
     }
 
     return json(200, {
         status: 'checked_in',
         message: 'Ticket checked in successfully.',
-        ticket: updatedTicket
+        ticket: await nomActuel(updatedTicket, ticket)
     });
 };

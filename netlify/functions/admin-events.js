@@ -3,7 +3,7 @@ const { toutesLignes } = require('./lib/lignes');
 const { chargerBilletsSite } = require('./lib/site-tickets');
 const { requireRole } = require('./lib/admin-auth');
 const { listTicketDefinitions, isPackageTicket } = require('./lib/ticket-catalog');
-const { nomsSoirees, nomAffiche } = require('./lib/noms-soirees');
+const { nomsSoirees, nomAffiche, nomRelease } = require('./lib/noms-soirees');
 
 const UN_JOUR_MS = 24 * 60 * 60 * 1000;
 
@@ -48,7 +48,7 @@ exports.handler = async function(event) {
     const [lus, { data: recentScans, error: recentError }, { data: ebImports, error: ebError }] = await Promise.all([
         toutesLignes(() => supabase
             .from('event_tickets')
-            .select('ticket_code, ticket_id, event_name, holder_name, holder_email, ticket_tier_name, ticket_tier_amount, status, checked_in, checked_in_at, created_at')
+            .select('ticket_code, ticket_id, event_name, holder_name, holder_email, ticket_tier_id, ticket_tier_name, ticket_tier_amount, status, checked_in, checked_in_at, created_at')
             .order('created_at', { ascending: false })
             .order('ticket_code', { ascending: true }))
             .then(data => ({ data, error: null }), error => ({ data: null, error })),
@@ -143,7 +143,7 @@ exports.handler = async function(event) {
     const ebAttendees = (ebImports || []).map(row => ({
         ticketCode: null,
         eventId: row.event_id || null,
-        eventName: ticketNameById.get(row.event_id) || row.event_name,
+        eventName: nomAffiche(noms, row.event_id, ticketNameById.get(row.event_id) || row.event_name),
         holderName: row.holder_name || 'Guest',
         holderEmail: row.holder_email || '',
         tierName: 'Eventbrite',
@@ -165,10 +165,10 @@ exports.handler = async function(event) {
             ...(tickets || []).map(ticket => ({
                 ticketCode: ticket.ticket_code,
                 eventId: soireeDe(ticket),
-                eventName: ticket.event_name,
+                eventName: nomAffiche(noms, soireeDe(ticket), ticket.event_name),
                 holderName: ticket.holder_name || 'Guest',
                 holderEmail: ticket.holder_email || '',
-                tierName: ticket.ticket_tier_name || 'General Admission',
+                tierName: nomRelease(ticket.ticket_id, ticket.ticket_tier_id, ticket.ticket_tier_name) || 'General Admission',
                 tierAmount: ticket.ticket_tier_amount,
                 quantity: 1,
                 status: ticket.status,

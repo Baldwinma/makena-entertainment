@@ -6,7 +6,7 @@ const { champTropLong } = require('./lib/champs');
 const { tropDEnvois, REPONSE_429 } = require('./lib/limite');
 const { delai } = require('./lib/delais');
 const { getBaseUrl } = require('./lib/url-site');
-const { nomsSoirees, nomAffiche } = require('./lib/noms-soirees');
+const { nomsSoirees, nomAffiche, nomRelease } = require('./lib/noms-soirees');
 const mails = require('./lib/emails-site');
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -54,7 +54,7 @@ exports.handler = async function (event) {
     }
 
     const { data, error } = await supabase.from('event_tickets')
-        .select('ticket_code, ticket_id, event_name, event_date, event_time, ticket_tier_name, holder_email, status')
+        .select('ticket_code, ticket_id, event_name, event_date, event_time, ticket_tier_id, ticket_tier_name, holder_email, status')
         .ilike('holder_email', motif(email)).eq('status', 'valid').limit(MAX_BILLETS);
     if (error) {
         console.error('retrouver-billets : lecture impossible', error.message);
@@ -69,7 +69,7 @@ exports.handler = async function (event) {
     try {
         await mails.chargerEmails();
         const noms = await nomsSoirees();
-        const m = message(billets.map(b => ({ ...b, nom: nomAffiche(noms, b.ticket_id, b.event_name) })), getBaseUrl(event));
+        const m = message(billets.map(b => ({ ...b, nom: nomAffiche(noms, b.ticket_id, b.event_name), ticket_tier_name: nomRelease(b.ticket_id, b.ticket_tier_id, b.ticket_tier_name) })), getBaseUrl(event));
         const r = await fetch('https://api.resend.com/emails', {
             method: 'POST',
             signal: delai(),

@@ -13,7 +13,14 @@ const portimao = JSON.parse(readFileSync(new URL('../donnees/pages/portimao.json
 const renomme = { ...portimao, evenements: portimao.evenements.map(e =>
   e.billet_id === 'pt27_sunday_funday' ? { ...e, nom: 'Old School Music Party' }
   : e.billet_id === 'pt27_brunch_day_party_june_6' ? { ...e, nom: 'RNB Day Party' } : e) };
-const lecteur = async k => (k === 'site:page:en:portimao' ? JSON.stringify(renomme) : null);
+/* renommées dans leurs pages soirée (source du programme du site), le programme de la destination suit */
+const page = id => JSON.parse(readFileSync(new URL(`../donnees/pages/${id}.json`, import.meta.url), 'utf8'));
+const soirees = { 'portimao-2027-sunday-funday': 'Old School Music Party', 'portimao-2027-brunch-day-party-june-6': 'RNB Day Party' };
+const lecteur = async k => {
+  const id = k.replace('site:page:en:', '');
+  if (id === 'portimao') return JSON.stringify(renomme);
+  return soirees[id] ? JSON.stringify({ ...page(id), nom: soirees[id] }) : null;
+};
 
 test('nom affiché de chaque soirée lu dans le programme publié de la destination', async () => {
   const noms = await nomsAffiches(lecteur);
@@ -46,4 +53,25 @@ test('billets : nom de la soirée remplacé par son nom affiché, nom interne ga
   assert.equal(nomAffiche(noms, 'pt27_sunday_funday', 'Sunday Funday'), 'Old School Music Party');
   assert.equal(nomAffiche(noms, 'x', 'Repli'), 'Repli');
   assert.equal(nomAffiche(null, 'x', 'Repli'), 'Repli');
+});
+
+test('soirée renommée dans sa propre page : le billet prend le nom que montre le programme du site', async () => {
+  const page = JSON.parse(readFileSync(new URL('../donnees/pages/portimao-2027-sunday-funday.json', import.meta.url), 'utf8'));
+  const lire = async k => (k === 'site:page:en:portimao-2027-sunday-funday' ? JSON.stringify({ ...page, nom: 'Old School Sunday' }) : null);
+  const noms = await nomsAffiches(lire);
+  assert.equal(noms.get('pt27_sunday_funday'), 'Old School Sunday');
+});
+
+test('release renommée dans Billets et prix : billet, e-mail et Find my ticket prennent le nouveau nom', () => {
+  const cat = require('../netlify/functions/lib/ticket-catalog.js');
+  const { avecNomsAffiches: avec, nomRelease } = require('../netlify/functions/lib/noms-soirees.js');
+  const [t1] = cat.getTicketTiers(cat.getTicketDefinition('pt27_sunday_funday'));
+  const code = cat.tiersDuCode('pt27_sunday_funday');
+  cat.setPaliersSite({ pt27_sunday_funday: code.map((t, i) => ({ ...t, name: i === 0 ? 'Founders' : t.name })) });
+  try {
+    assert.equal(nomRelease('pt27_sunday_funday', t1.id, t1.name), 'Founders');
+    assert.equal(nomRelease('pt27_sunday_funday', 'inconnue', 'Ancien'), 'Ancien');
+    const [b] = avec([{ ticket_id: 'pt27_sunday_funday', ticket_tier_id: t1.id, ticket_tier_name: t1.name, event_name: 'x' }], new Map());
+    assert.equal(b.ticket_tier_name, 'Founders');
+  } finally { cat.setPaliersSite({}); }
 });

@@ -22,7 +22,9 @@
   const ref = () => { try { const r = JSON.parse(localStorage.getItem('makena_ref')); return r && Date.now() - r.t < 2592e6 ? r.code : ''; } catch (e) { return ''; } };
   d.addEventListener('click', ev => {
     const b = ev.target.closest('.fs-sh'); if (!b) return;
-    const a = b.closest('.fs-ev'), code = ref(), url = location.origin + location.pathname + (code ? '?ref=' + encodeURIComponent(code) : '') + '#' + a.id;
+    const a = b.closest('.fs-ev'), code = ref(), q = code ? '?ref=' + encodeURIComponent(code) : '';
+    /* landing ouverte : son adresse (aperçu de la soirée) ; sinon sa place dans le programme */
+    const url = /^\/[\w\/-]*$/.test(a.dataset.partage || '') ? location.origin + a.dataset.partage + q : location.origin + location.pathname + q + '#' + a.id;
     const parCopie = () => copier(url).then(() => annoncer(T('festival.copie', 'Link copied')), () => annoncer(T('festival.copie_ko', 'Copy this link: {url}', { url })));
     /* téléphone : sa propre feuille de partage (Messages, WhatsApp…) ; annulée = rien, autre échec = copie */
     if (navigator.share) navigator.share({ title: a.querySelector('h4').textContent, url }).catch(er => { if (!er || er.name !== 'AbortError') parCopie(); });

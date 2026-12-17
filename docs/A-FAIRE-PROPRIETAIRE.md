@@ -43,10 +43,10 @@ Aucun code à changer.
 
 ## Décisions à prendre
 
-- [ ] Paiement en dollars de Baldwin : tous les fuseaux « America/ » (Canada, Brésil, Mexique…) paient en USD. Garder ou limiter aux États-Unis ?
+- [x] Paiement en dollars de Baldwin : tous les fuseaux « America/ » (Canada, Brésil, Mexique…) paient en USD. Gardé tel quel pour le moment (décidé le 17/12).
 - [ ] Mise en ligne : donner ton accord pour le squash de DEV dans migrate, puis dans main (rien n'y va sans accord). Partir de main pour garder les vrais prix.
 - [ ] Capacité de chaque soirée et de chaque release : la confirmer dans l'admin (Billets et prix). Le pass est refusé quand une soirée choisie est complète.
-- [ ] Nom du pass VIP : garder « VIP Infinite Pass » ou un autre nom.
+- [ ] Nom du pass VIP : le propriétaire s'en charge dans l'admin (Billets et prix).
 - [x] Frais de service : affichés à part (décidé le 16/12). Les pass montrent aussi le prix par soirée, sans frais.
 - [ ] Pixel Meta (publicité Instagram/Facebook) : le veut-on ? Il faudrait aussi l'ajouter dans la page Privacy.
 - [x] Paiement groupé : un lien par ami, l'argent encaissé reste encaissé (décidé le 16/12, codé).

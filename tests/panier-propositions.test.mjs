@@ -16,7 +16,7 @@ after(async () => { await b.close(); srv.close(); });
 
 const ligne = (id, quantity = 1, x = {}) => { const s = OFFRES.soirees.find(o => o.id === id) || OFFRES.passes.find(o => o.id === id);
   return { ticketId: id, quantity, name: s.nom, price: s.prix, currency: s.devise, ...x }; };
-const page = async ({ w = 375, h = 812, cart = [], chemin = '/afronation', ...o } = {}) => {
+const page = async ({ w = 375, h = 812, cart = [], chemin = '/portimao', ...o } = {}) => {
   const ctx = await b.newContext({ viewport: { width: w, height: h }, ...o }); await horsLigne(ctx);
   await ctx.route('**/.netlify/functions/offres', r => r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(OFFRES) }));
   await ctx.route('**/.netlify/functions/ticket-availability', r => r.fulfill({ status: 200, contentType: 'application/json', body: '{"events":[]}' }));
@@ -35,11 +35,11 @@ const panier = p => p.evaluate(() => JSON.parse(localStorage.getItem('makena_car
 test('offres : soirées à venir en vente (catalogue), rattachées à leur destination ; pass des destinations en vente', async () => {
   assert.ok(OFFRES.soirees.length >= 10);
   const w = OFFRES.soirees.find(o => o.id === 'pt27_welcome_party');
-  assert.equal(w.groupe, '/afronation'); assert.equal(w.devise, 'eur'); assert.ok(w.prix > 0); assert.match(w.href, /^\//); assert.match(w.quand, /Jun/);
+  assert.equal(w.groupe, '/portimao'); assert.equal(w.devise, 'eur'); assert.ok(w.prix > 0); assert.match(w.href, /^\//); assert.match(w.quand, /Jun/);
   assert.ok(OFFRES.soirees.every(o => o.date >= '2026-12-11'), 'aucune soirée passée');
   assert.deepEqual(OFFRES.soirees.map(o => o.date), OFFRES.soirees.map(o => o.date).slice().sort(), 'les plus proches d’abord');
   const p3 = OFFRES.passes.find(o => o.id === 'pt27_pass_3');
-  assert.equal(p3.groupe, '/afronation'); assert.equal(p3.href, '/afronation#passes'); assert.equal(p3.nombre, 3);
+  assert.equal(p3.groupe, '/portimao'); assert.equal(p3.href, '/portimao#passes'); assert.equal(p3.nombre, 3);
   assert.ok(OFFRES.passes.find(o => o.id === 'pt27_pass_all').soirees.includes('pt27_welcome_party'));
   const r = await offres(new Request('https://x/.netlify/functions/offres'), {}, enVente);
   assert.equal(r.status, 200); assert.match(r.headers.get('netlify-cdn-cache-control'), /s-maxage/);

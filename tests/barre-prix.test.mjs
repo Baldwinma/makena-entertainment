@@ -9,7 +9,7 @@ let srv, b;
 before(async () => { srv = await serveur(); b = await chromium.launch(); });
 after(async () => { await b.close(); srv.close(); });
 
-for (const [chemin, zone] of [['/jamaica', '#prix'], ['/afronation', '#passes'], ['/events/portimao-2027-all-white-night', '#tickets']]) test(`${chemin} : barre de prix seulement après ${zone}`, async () => {
+for (const [chemin, zone] of [['/jamaica', '#prix'], ['/portimao', '#passes'], ['/events/portimao-2027-all-white-night', '#tickets']]) test(`${chemin} : barre de prix seulement après ${zone}`, async () => {
   const ctx = await b.newContext({ viewport: { width: 375, height: 812 }, reducedMotion: 'reduce' }); await horsLigne(ctx);
   const p = await ctx.newPage(); await p.goto(srv.url + chemin, { waitUntil: 'load' });
   const etat = async y => { await p.evaluate(y => scrollTo(0, y), y); await p.waitForTimeout(250); return p.evaluate(() => document.querySelector('.mk-sb').classList.contains('on')); };

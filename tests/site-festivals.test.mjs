@@ -8,7 +8,7 @@ import { INDEX } from '../netlify/functions/lib/site/defauts.gen.mjs';
 /* Les éditions 2026 reprises des anciennes pages, et la prochaine édition annoncée. */
 const FESTIVALS = [
   { chemin: '/afro-plus-dc', prochaine: /Sep 2.{1,3}6, 2027|September 2.{1,8}6, 2027/, noms: ['Welcome Party', 'R&amp;B Day Party', 'Amapiano vs Afrobeat Party', 'Brunch Day Party', 'Dancehall Soca Reggaeton Kompa', 'Group Chat Link Up', 'Last Last After Party', 'All White Boat Party', 'All White Closing Party'] },
-  { chemin: '/fete-de-la-musique', prochaine: /Jun 18.{1,3}22, 2027|June 18.{1,8}22, 2027/, noms: ['Afrobeats vs Amapiano Paris', 'Night In Paris', 'Makena Boat Party'] },
+  { chemin: '/paris', prochaine: /Jun 18.{1,3}22, 2027|June 18.{1,8}22, 2027/, noms: ['Afrobeats vs Amapiano Paris', 'Night In Paris', 'Makena Boat Party'] },
 ];
 const chemins = new Set(INDEX.map(p => p.chemin));
 const lienVivant = h => { const c = h.split(/[?#]/)[0]; if (!c || c === '/') return true; return chemins.has(c) || existsSync(join(RACINE, c.replace(/^\//, ''))) || existsSync(join(RACINE, c.replace(/^\//, '') + '.html')); };

@@ -8,7 +8,7 @@ before(async () => { srv = await serveur(); b = await chromium.launch(); });
 after(async () => { await b.close(); srv.close(); });
 
 const CARTES = '.fs-accroche,.fs-jour>.fs-ev,.gd-a,a.fs-gd,.fs-seg,.mk-chat,.vo-carte,.vo-px,.fo-pts>li,.fo-nv>li,.fo-et>li,.mk-sb,.pg-som,.pg-aide';
-const PAGES = ['/', '/afronation', '/jamaica', '/ambassador', '/sign-up', '/contact', '/privacy', '/afronation-after-parties-portimao'];
+const PAGES = ['/', '/portimao', '/jamaica', '/ambassador', '/sign-up', '/contact', '/privacy', '/afronation-after-parties-portimao'];
 
 for (const theme of ['light', 'dark']) test(`Halo (${theme}) : texte des cartes lisible sur leur fond`, async () => {
   const ctx = await b.newContext({ viewport: { width: 1280, height: 900 }, colorScheme: theme, reducedMotion: 'reduce' }); await horsLigne(ctx);

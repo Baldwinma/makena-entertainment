@@ -14,7 +14,7 @@ test('admin : les pages sont proposées dans les champs « ref » (destinations,
   const r = await traiter(new Request('https://x/.netlify/functions/admin-site?action=page&id=accueil', { headers: { authorization: 'Bearer ' + createAdminToken('lea') } }), { base, purger: async () => true });
   const { references } = await r.json();
   assert.deepEqual(references.pages_festival.map(x => x.id), ['portimao', 'dc', 'paris']);
-  assert.equal(references.pages_festival[0].info, '/afronation');
+  assert.equal(references.pages_festival[0].info, '/portimao');
   assert.ok(references.pages_voyage.some(x => x.id === 'jamaica'));
   assert.ok(references.pages_evenement.some(x => x.id === 'dc-welcome-party'));
 });

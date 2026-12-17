@@ -7,10 +7,10 @@ import { chromium, serveur, horsLigne, rendu } from './aide.mjs';
 let srv, b;
 before(async () => { srv = await serveur(); b = await chromium.launch(); });
 after(async () => { await b.close(); srv.close(); });
-const page = async (chemin = '/afronation', { w = 375, h = 812, ...o } = {}) => { const ctx = await b.newContext({ viewport: { width: w, height: h }, ...o }); await horsLigne(ctx); const p = await ctx.newPage(); p.errs = []; p.on('pageerror', e => p.errs.push(e.message)); await p.goto(srv.url + chemin, { waitUntil: 'load' }); return p; };
+const page = async (chemin = '/portimao', { w = 375, h = 812, ...o } = {}) => { const ctx = await b.newContext({ viewport: { width: w, height: h }, ...o }); await horsLigne(ctx); const p = await ctx.newPage(); p.errs = []; p.on('pageerror', e => p.errs.push(e.message)); await p.goto(srv.url + chemin, { waitUntil: 'load' }); return p; };
 
 test('haut de page : surtitre, date et pastilles toujours sur une seule ligne', async () => {
-  for (const chemin of ['/afronation', '/afro-plus-dc', '/fete-de-la-musique']) for (const w of [320, 375, 1280]) {
+  for (const chemin of ['/portimao', '/afro-plus-dc', '/paris']) for (const w of [320, 375, 1280]) {
     const p = await page(chemin, { w });
     await p.evaluate(() => document.fonts.ready);
     const r = await p.evaluate(() => [...document.querySelectorAll('#top .fs-chp')].map(el => {
@@ -30,20 +30,20 @@ test('haut de page : surtitre, date et pastilles toujours sur une seule ligne', 
 });
 
 test('après la date : preuve sociale (FOMO) réglable dans l’admin, absente si vide', async () => {
-  const html = await rendu('/afronation');
+  const html = await rendu('/portimao');
   assert.match(html, /<div class="fs-bp"[^>]*>[\s\S]*?<\/div>\s*<p class="fs-fomo"[^>]*>[\s\S]*?<b[^>]*>10K\+ people<\/b>/);
   const { schema } = await import('../netlify/functions/lib/site/modeles/festival.mjs');
   const f = schema.find(c => c.cle === 'fomo');
   assert.ok(f && f.champs.some(c => c.cle === 'chiffre') && f.champs.some(c => c.cle === 'texte'));
   assert.doesNotMatch(await rendu('/afro-plus-dc'), /class="fs-fomo"/);
-  const p = await page('/afronation');
+  const p = await page('/portimao');
   const r = await p.$eval('.fs-fomo', el => ({ une: el.scrollWidth <= el.clientWidth + 1, fs: parseFloat(getComputedStyle(el).fontSize) }));
   assert.ok(r.fs >= 12);
 });
 
 test('The vibe : les photos défilent seules, sans contour multicolore', async () => {
   for (const w of [375, 1280]) {
-    const p = await page('/afronation', { w });
+    const p = await page('/portimao', { w });
     await p.locator('#gal').scrollIntoViewIfNeeded();
     const s = p.locator('#gal .fs-strip');
     assert.ok(await s.evaluate(x => x.scrollWidth > x.clientWidth + 10), `${w} : la bande défile`);
@@ -54,13 +54,13 @@ test('The vibe : les photos défilent seules, sans contour multicolore', async (
     assert.equal(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
     assert.deepEqual(p.errs, []);
   }
-  const q = await page('/afronation', { reducedMotion: 'reduce' });
+  const q = await page('/portimao', { reducedMotion: 'reduce' });
   await q.locator('#gal').scrollIntoViewIfNeeded(); await q.waitForTimeout(4600);
   assert.equal(await q.$eval('#gal .fs-strip', x => x.scrollLeft), 0, 'mouvement réduit : pas de défilement');
 });
 
 test('The vibe sur PC : la bande se fait glisser à la souris', async () => {
-  const p = await page('/afronation', { w: 1280, h: 900 });
+  const p = await page('/portimao', { w: 1280, h: 900 });
   await p.locator('#gal').scrollIntoViewIfNeeded(); await p.waitForTimeout(300);
   const s = p.locator('#gal .fs-strip');
   const r = await s.evaluate(x => { x.style.scrollBehavior = 'auto'; const b = x.getBoundingClientRect(); return { x: b.left + b.width / 2, y: b.top + b.height / 2, l: x.scrollLeft }; });

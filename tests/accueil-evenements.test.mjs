@@ -32,7 +32,7 @@ test('événements : le tableau des événements, Portimão dedans, ventes ouver
   /* serveur de test : Portimão, Paris et D.C. (annoncés dans le dépôt) sont servis en vente, donc en tête */
   assert.deepEqual(r.ids, ['ev-portimao', 'ev-paris', 'ev-dc', 'ev-berlin', 'ev-albania', 'ev-london'], 'en vente en tête');
   assert.deepEqual(r.villes, ['Portimão', 'Paris', 'Washington D.C.', 'Berlin', 'Albania', 'London']);
-  assert.deepEqual(r.port, ['Jun 5–13', 'Afronation week', '/afronation', 'See the events →']);
+  assert.deepEqual(r.port, ['Jun 5–13', 'Afronation week', '/portimao', 'See the events →']);
   assert.equal(r.nbPort, 1, 'Portimão une seule fois');
 });
 
@@ -108,7 +108,7 @@ test('barre du bas : « See events » par défaut ; l\'événement visé par l\'
   const q = await page();
   await ouvrir(q, '/#ev-paris'); await q.waitForTimeout(600);
   const [t1, h1, b1] = await barre(q);
-  assert.match(t1, /Jun 18–22/); assert.match(t1, /Paris · Fête de la Musique/); assert.equal(h1, '/fete-de-la-musique'); assert.equal(b1, 'See the week');
+  assert.match(t1, /Jun 18–22/); assert.match(t1, /Paris · Fête de la Musique/); assert.equal(h1, '/paris'); assert.equal(b1, 'See the week');
   assert.equal(await p.locator('.mk-sb [data-ac-reserve]').count(), 0);
 });
 

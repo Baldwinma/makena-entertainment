@@ -18,7 +18,7 @@ test('liste : chaque page connaît son parent (destination, voyage, page Trips) 
   assert.equal(p.jamaica.parent, 'trips');
   assert.equal(p.privacy.parent ?? null, null);
   /* le contenu publié l'emporte sur celui du code */
-  const contenu = { ...(await (await appel(base, '?action=page&id=dc-welcome-party')).json()).contenu, festival: { nom: 'Paris', lien: '/fete-de-la-musique' } };
+  const contenu = { ...(await (await appel(base, '?action=page&id=dc-welcome-party')).json()).contenu, festival: { nom: 'Paris', lien: '/paris' } };
   base.m.set('site:page:en:dc-welcome-party', { value: JSON.stringify(contenu), updated_at: '2026-12-10T10:00:00+00:00', updated_by: 'lea' });
   const r2 = Object.fromEntries((await (await appel(base, '?action=liste')).json()).pages.map(x => [x.id, x]));
   assert.equal(r2['dc-welcome-party'].parent, 'paris');

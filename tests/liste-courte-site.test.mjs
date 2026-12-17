@@ -13,10 +13,10 @@ before(async () => { srv = await serveur(lireCourt); b = await chromium.launch()
 after(async () => { await b.close(); srv.close(); });
 
 test('rendu : sans le réglage, Get notified garde la page Sign up ; avec, chaque lien porte la liste notif:paris', async () => {
-  const sans = await rendu('/fete-de-la-musique', async k => (k === 'site:page:en:paris' ? JSON.stringify({ ...PARIS, inscription_courte: false }) : null));
+  const sans = await rendu('/paris', async k => (k === 'site:page:en:paris' ? JSON.stringify({ ...PARIS, inscription_courte: false }) : null));
   assert.ok(!sans.includes('data-liste='), 'pas de liste courte par défaut');
   assert.match(sans, /data-nt /);
-  const avec = await rendu('/fete-de-la-musique', lireCourt);
+  const avec = await rendu('/paris', lireCourt);
   const liens = avec.match(/<a [^>]*data-liste="notif:paris"[^>]*>/g) || [];
   assert.ok(liens.length >= 1, 'au moins un Get notified');
   for (const a of liens) { assert.ok(!/data-nt[ >]/.test(a), a); assert.match(a, /href="\/sign-up"/, 'sans script : la page Sign up'); }
@@ -28,7 +28,7 @@ test('feuille e-mail seul : un champ, envoi à liste-courte, message de réussit
   const recus = [];
   await ctx.route('**/.netlify/functions/liste-courte', r => { recus.push(JSON.parse(r.request().postData())); r.fulfill({ status: 200, contentType: 'application/json', body: '{"ok":true}' }); });
   const p = await ctx.newPage();
-  await p.goto(srv.url + '/fete-de-la-musique', { waitUntil: 'load' });
+  await p.goto(srv.url + '/paris', { waitUntil: 'load' });
   await p.locator('a[data-liste="notif:paris"]').first().click();
   const d = p.locator('dialog.ls-sh[open]');
   await d.waitFor();
@@ -47,7 +47,7 @@ test('erreur du serveur : message clair, le champ garde l’e-mail', async () =>
   const ctx = await b.newContext({ viewport: { width: 375, height: 812 } }); await horsLigne(ctx);
   await ctx.route('**/.netlify/functions/liste-courte', r => r.fulfill({ status: 500, contentType: 'application/json', body: '{"error":"x"}' }));
   const p = await ctx.newPage();
-  await p.goto(srv.url + '/fete-de-la-musique', { waitUntil: 'load' });
+  await p.goto(srv.url + '/paris', { waitUntil: 'load' });
   await p.locator('a[data-liste="notif:paris"]').first().click();
   const d = p.locator('dialog.ls-sh[open]');
   await d.locator('input[type="email"]').fill('ana@exemple.com');
@@ -66,7 +66,7 @@ test('soirée complète : bouton Join the waitlist dans son tiroir, liste attent
     const id = await p.evaluate(() => document.querySelector('.fs-dr[data-ticket-id]').dataset.ticketId);
     r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ events: [{ ticketId: id, soldOut: true, tiers: [], activeTier: null }] }) });
   });
-  await p.goto(srv.url + '/afronation', { waitUntil: 'load' });
+  await p.goto(srv.url + '/portimao', { waitUntil: 'load' });
   const id = await p.evaluate(() => document.querySelector('.fs-dr[data-ticket-id]').dataset.ticketId);
   const bouton = p.locator(`.fs-dr[data-ticket-id="${id}"] [data-liste="attente:${id}"]`);
   await bouton.waitFor({ state: 'attached' });

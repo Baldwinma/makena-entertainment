@@ -60,5 +60,5 @@ test('soirée : ville et région Google modifiables (ex. Beltsville, MD) sans ch
 test('balise de vérification du profil d’entreprise (référencement ChatGPT) dans le <head> de l’accueil', () => {
   const html = rendrePage({ id: 'accueil', modele: 'accueil', chemin: '/' }, completer(MODELES.accueil.schema, DEFAUTS.accueil), { commun: commun() });
   const tete = html.split('</head>')[0];
-  assert.match(tete, /<meta name="business-profile-verification" content="mziNcoH8TbYjP390vcs4H0DM46Q_OJeKb6I6pZBPtrQ">/);
+  assert.match(tete, /<meta name="business-profile-verification" content="BuaBKWuUTDFFqgwpEjYEjrciFgAwYoEppPl4tmQkqNI">/);
 });

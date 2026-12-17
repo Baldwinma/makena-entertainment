@@ -11,7 +11,7 @@ let srv, b;
 before(async () => { srv = await serveur(); b = await chromium.launch(); });
 after(async () => { await b.close(); srv.close(); });
 
-const page = async (chemin = '/afronation', o = {}, avant = null) => {
+const page = async (chemin = '/portimao', o = {}, avant = null) => {
   const ctx = await b.newContext({ viewport: { width: 375, height: 812 }, ...o }); await horsLigne(ctx);
   if (avant) await avant(ctx);
   const p = await ctx.newPage(); p.errs = []; p.on('pageerror', e => p.errs.push(e.message));
@@ -89,25 +89,25 @@ test('urgence : la barre dit que la prochaine release coûte plus, sans stock', 
 });
 
 test('partage natif : le téléphone ouvre sa feuille de partage avec le lien de la soirée', async () => {
-  const p = await page('/afronation', {}, ctx => ctx.addInitScript(() => { navigator.share = d => { window.__part = d; return Promise.resolve(); }; }));
+  const p = await page('/portimao', {}, ctx => ctx.addInitScript(() => { navigator.share = d => { window.__part = d; return Promise.resolve(); }; }));
   const a = (await p.$$('#programme .fs-ev'))[2];
   const id = await a.getAttribute('id');
   await (await a.$('.fs-sh')).click();
   const d = await p.evaluate(() => window.__part);
-  assert.equal(d.url, `${srv.url}/afronation#${id}`);
+  assert.equal(d.url, `${srv.url}/portimao#${id}`);
   assert.ok(d.title);
 });
 
 test('code ambassadeur : gardé depuis le lien, remis dans les liens partagés et envoyé au paiement', async () => {
   let corps = null;
-  const p = await page('/afronation?ref=amb10', {}, ctx => ctx.addInitScript(() => { navigator.share = d => { window.__part = d; return Promise.resolve(); }; }));
+  const p = await page('/portimao?ref=amb10', {}, ctx => ctx.addInitScript(() => { navigator.share = d => { window.__part = d; return Promise.resolve(); }; }));
   await p.route('**/create-checkout-session', r => { corps = JSON.parse(r.request().postData()); r.fulfill({ status: 500, body: '{}' }); });
   assert.equal(await p.evaluate(() => JSON.parse(localStorage.getItem('makena_ref')).code), 'AMB10');
   const a = (await p.$$('#programme .fs-ev'))[1];
   await (await a.$('.fs-sh')).click();
-  assert.match(await p.evaluate(() => window.__part.url), /\/afronation\?ref=AMB10#soiree-/);
+  assert.match(await p.evaluate(() => window.__part.url), /\/portimao\?ref=AMB10#soiree-/);
   /* une autre visite, sans ?ref : le code est toujours là */
-  await p.goto(srv.url + '/afronation', { waitUntil: 'load' });
+  await p.goto(srv.url + '/portimao', { waitUntil: 'load' });
   await ajouter(p, 0);
   await p.click('.fs-cb-go');
   await p.waitForFunction(() => document.querySelector('#makena-checkout-modal'));
@@ -116,17 +116,17 @@ test('code ambassadeur : gardé depuis le lien, remis dans les liens partagés e
 });
 
 test('code ambassadeur : un code mal formé est ignoré', async () => {
-  const p = await page('/afronation?ref=%3Cscript%3E');
+  const p = await page('/portimao?ref=%3Cscript%3E');
   assert.equal(await p.evaluate(() => localStorage.getItem('makena_ref')), null);
 });
 
 test('Most popular : les 3 soirées les plus vendues, sans aucun chiffre', async () => {
-  const html = await (await fetch(srv.url + '/afronation')).text();
+  const html = await (await fetch(srv.url + '/portimao')).text();
   const ids = [...new Set([...html.matchAll(/class="fs-dr"[^>]*data-ticket-id="([^"]+)"/g)].map(m => m[1]))];
   assert.ok(ids.length >= 6, 'billets des soirées');
   const ventes = [3, 40, 0, 12, 25, 1];
   const events = ids.slice(0, 6).map((id, i) => ({ ticketId: id, soldOut: false, tiers: [{ id: 'tier_1', amount: 1500, active: true }], ...(ventes[i] ? { rang: [...ventes].sort((a, b) => b - a).indexOf(ventes[i]) + 1 } : {}) }));
-  const p = await page('/afronation', {}, ctx => ctx.route('**/ticket-availability', r => r.fulfill({ contentType: 'application/json', body: JSON.stringify({ events }) })));
+  const p = await page('/portimao', {}, ctx => ctx.route('**/ticket-availability', r => r.fulfill({ contentType: 'application/json', body: JSON.stringify({ events }) })));
   await p.waitForSelector('.fs-pop');
   const pop = await p.$$eval('#programme .fs-ev', l => l.filter(a => a.querySelector('.fs-pop')).map(a => a.querySelector('.fs-dr').dataset.ticketId));
   assert.deepEqual(pop.sort(), [ids[1], ids[3], ids[4]].sort());

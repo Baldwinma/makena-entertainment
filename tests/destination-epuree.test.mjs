@@ -19,7 +19,7 @@ after(async () => { await b.close(); srv.close(); srvPlan.close(); });
 const page = async (s, o = {}) => {
   const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, ...o }); await horsLigne(ctx);
   const p = await ctx.newPage(); p.setDefaultTimeout(10000); p.errs = []; p.on('pageerror', e => p.errs.push(e.message));
-  await p.goto(s.url + '/afronation', { waitUntil: 'domcontentloaded' }); return p;
+  await p.goto(s.url + '/portimao', { waitUntil: 'domcontentloaded' }); return p;
 };
 const sections = p => p.evaluate(() => [...document.querySelectorAll('main > section[id]')].map(s => s.id));
 
@@ -56,7 +56,7 @@ test('Plan your week : masqué par défaut, activable dans l’admin', async () 
   assert.equal(champ.type, 'booleen');
   assert.ok(!champ.defaut, 'éteint par défaut');
   assert.ok(!MODELES.festival.schema.some(c => c.cle === 'autres'), 'plus de champ « Autres villes »');
-  const html = await rendu('/afronation');
+  const html = await rendu('/portimao');
   for (const id of ['plan', 'know', 'guides']) assert.ok(!html.includes(`id="${id}"`), id + ' absent par défaut');
 });
 

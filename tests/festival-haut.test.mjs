@@ -9,11 +9,11 @@ process.env.MK_SOIREES_OUVERTES = '1';
 let srv, b;
 before(async () => { srv = await serveur(); b = await chromium.launch(); });
 after(async () => { await b.close(); srv.close(); });
-const page = async (chemin = '/afronation', { w = 375, h = 812, ...o } = {}) => { const ctx = await b.newContext({ viewport: { width: w, height: h }, ...o }); await horsLigne(ctx); const p = await ctx.newPage(); p.errs = []; p.on('pageerror', e => p.errs.push(e.message)); await p.goto(srv.url + chemin, { waitUntil: 'load' }); await p.evaluate(() => document.fonts.ready); return p; };
+const page = async (chemin = '/portimao', { w = 375, h = 812, ...o } = {}) => { const ctx = await b.newContext({ viewport: { width: w, height: h }, ...o }); await horsLigne(ctx); const p = await ctx.newPage(); p.errs = []; p.on('pageerror', e => p.errs.push(e.message)); await p.goto(srv.url + chemin, { waitUntil: 'load' }); await p.evaluate(() => document.fonts.ready); return p; };
 
 test('carte d’embarquement : dates, lieu et année, sur toute la largeur et compacte', async () => {
   for (const w of [320, 375, 1280]) {
-    const p = await page('/afronation', { w });
+    const p = await page('/portimao', { w });
     const r = await p.evaluate(() => {
       const c = document.querySelector('#top .fs-bp'), q = c.getBoundingClientRect();
       return {
@@ -41,13 +41,13 @@ test('carte d’embarquement : dates, lieu et année, sur toute la largeur et co
 });
 
 test('carte d’embarquement : sombre sur thème clair, sombre aussi sur thème sombre (A4)', async () => {
-  const fond = async o => (await page('/afronation', o)).$eval('#top .fs-bp', el => getComputedStyle(el).backgroundColor);
+  const fond = async o => (await page('/portimao', o)).$eval('#top .fs-bp', el => getComputedStyle(el).backgroundColor);
   assert.equal(await fond({ colorScheme: 'light' }), 'rgb(26, 20, 16)');
   assert.equal(await fond({ colorScheme: 'dark' }), 'rgb(21, 21, 21)'); // Halo : noirs neutres
 });
 
 test('carte d’embarquement : l’épingle du lieu pulse doucement, pas en mouvement réduit', async () => {
-  const anim = async o => (await page('/afronation', o)).$eval('#top .fs-bp-pin', el => getComputedStyle(el, '::after').animationName);
+  const anim = async o => (await page('/portimao', o)).$eval('#top .fs-bp-pin', el => getComputedStyle(el, '::after').animationName);
   assert.notEqual(await anim({}), 'none');
   assert.equal(await anim({ reducedMotion: 'reduce' }), 'none');
 });
@@ -84,7 +84,7 @@ test('titre : les réglages vides ou absents du titre ne cassent rien', async ()
 
 test('preuve sociale : chiffre agrandi passé au surligneur, phrase simple en deux tons', async () => {
   for (const w of [320, 375, 1280]) {
-    const p = await page('/afronation', { w });
+    const p = await page('/portimao', { w });
     const r = await p.$eval('#top .fs-fomo', el => {
       const n = el.querySelector('b'), c = getComputedStyle(n), s = el.querySelector('.fs-fomo-s');
       return { n: n.textContent, fs: parseFloat(c.fontSize), tfs: parseFloat(getComputedStyle(el).fontSize), fond: c.backgroundImage, bord: getComputedStyle(el).borderLeftWidth, h: el.getBoundingClientRect().height, ok: el.scrollWidth <= el.clientWidth + 1, texte: el.textContent.replace(/\s+/g, ' ').trim(), suite: s && s.textContent.trim(), deux: s && getComputedStyle(s).color !== getComputedStyle(el).color };
@@ -99,21 +99,21 @@ test('preuve sociale : chiffre agrandi passé au surligneur, phrase simple en de
 });
 
 test('preuve sociale : le surligneur glisse à l’arrivée, pas en mouvement réduit', async () => {
-  const anim = async o => (await page('/afronation', o)).$eval('#top .fs-fomo b', el => getComputedStyle(el).animationName);
+  const anim = async o => (await page('/portimao', o)).$eval('#top .fs-fomo b', el => getComputedStyle(el).animationName);
   assert.notEqual(await anim({}), 'none');
   assert.equal(await anim({ reducedMotion: 'reduce' }), 'none');
 });
 
 test('compte à rebours : secondes qui défilent, chiffre animé, tient sur une ligne', async () => {
   for (const w of [320, 375]) {
-    const p = await page('/afronation', { w });
+    const p = await page('/portimao', { w });
     await p.waitForFunction(() => !document.querySelector('#top .fs-cd').hidden);
     const s = () => p.textContent('#top .fs-cd [data-u="s"]');
     const a = await s(); await p.waitForFunction(v => document.querySelector('#top .fs-cd [data-u="s"]').textContent !== v, a, { timeout: 3000 });
     const r = await p.$eval('#top .fs-cd', el => ({ anim: getComputedStyle(el.querySelector('[data-u="s"]')).animationName, tops: new Set([...el.querySelectorAll('.fs-u>span')].map(x => Math.round(x.getBoundingClientRect().top))).size, n: el.querySelectorAll('.fs-u>span').length, ok: el.scrollWidth <= el.clientWidth + 1, page: document.documentElement.scrollWidth <= document.documentElement.clientWidth }));
     assert.notEqual(r.anim, 'none'); assert.equal(r.n, 4); assert.equal(r.tops, 1, `${w} : cases sur une ligne`); assert.ok(r.ok && r.page, `${w} : déborde`);
   }
-  const q = await page('/afronation', { reducedMotion: 'reduce' });
+  const q = await page('/portimao', { reducedMotion: 'reduce' });
   await q.waitForFunction(() => !document.querySelector('#top .fs-cd').hidden);
   await q.waitForTimeout(1200);
   assert.equal(await q.$eval('#top .fs-cd [data-u="s"]', el => getComputedStyle(el).animationName), 'none');
@@ -121,14 +121,14 @@ test('compte à rebours : secondes qui défilent, chiffre animé, tient sur une 
 
 test('pas de grand vide entre les boutons du haut et le titre des pass', async () => {
   for (const [w, max] of [[375, 52], [1280, 52]]) {
-    const p = await page('/afronation', { w, reducedMotion: 'reduce' }); /* sans animation : la mesure ne dépend pas d'une apparition en cours */
+    const p = await page('/portimao', { w, reducedMotion: 'reduce' }); /* sans animation : la mesure ne dépend pas d'une apparition en cours */
     const vide = await p.evaluate(() => document.querySelector('#passes h2').getBoundingClientRect().top - document.querySelector('#top .fs-bt').getBoundingClientRect().bottom);
     assert.ok(vide <= max && vide >= 24, `${w} : ${vide}px`);
   }
 });
 
 test('plus de surtitre « Makena presents » au-dessus du titre : destination, soirée, voyage', async () => {
-  for (const chemin of ['/afronation', '/afro-plus-dc', '/events/portimao-2027-welcome-party', '/events/dc-welcome-party', '/afriskii', '/jamaica', '/punta-cana']) {
+  for (const chemin of ['/portimao', '/afro-plus-dc', '/events/portimao-2027-welcome-party', '/events/dc-welcome-party', '/afriskii', '/jamaica', '/punta-cana']) {
     const html = await rendu(chemin);
     assert.match(html, /<h1/, chemin);
     assert.doesNotMatch(html, /class="mk-mono fs-k"/, chemin);
@@ -141,7 +141,7 @@ test('plus de surtitre « Makena presents » au-dessus du titre : destination, s
 
 test('haut de page resserré : photo → titre, titre → carte, carte → preuve sociale', async () => {
   for (const w of [375, 1280]) {
-    const p = await page('/afronation', { w, reducedMotion: 'reduce' });
+    const p = await page('/portimao', { w, reducedMotion: 'reduce' });
     const g = await p.evaluate(() => {
       const r = s => document.querySelector(s).getBoundingClientRect();
       return { titre: r('#top h1').top - r('#top .fs-ph').bottom, carte: r('#top .fs-bp').top - r('#top h1').bottom, preuve: r('#top .fs-fomo').top - r('#top .fs-bp').bottom };
@@ -162,7 +162,7 @@ test('page introuvable : la carte du prochain événement avant le bouton de ret
     const r = await p.evaluate(() => { const c = document.querySelector('.fo-ev'), q = c.getBoundingClientRect(), bt = document.querySelector('.pg-bt').getBoundingClientRect();
       return { fond: getComputedStyle(c).backgroundColor, nom: c.querySelector('.fo-ev-n').textContent, lien: c.querySelector('a.fo-ev-bt').getAttribute('href'), sec: !!c.querySelector('[data-u="s"]'), avant: q.bottom <= bt.top, w: q.width, page: document.documentElement.scrollWidth <= document.documentElement.clientWidth, h1: document.querySelector('h1').textContent }; });
     assert.equal(r.fond, colorScheme === 'light' ? 'rgb(26, 20, 16)' : 'rgb(244, 237, 226)');
-    assert.equal(r.nom, 'Makena returns to Portimão'); assert.equal(r.lien, '/afronation'); assert.ok(r.sec && r.avant && r.page);
+    assert.equal(r.nom, 'Makena returns to Portimão'); assert.equal(r.lien, '/portimao'); assert.ok(r.sec && r.avant && r.page);
     assert.ok(r.w <= 560, `carte large de ${r.w}px`);
     assert.equal(r.h1, 'This page left the party.');
     assert.deepEqual(p.errs, []);

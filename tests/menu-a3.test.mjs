@@ -6,7 +6,7 @@ import { chromium, serveur, horsLigne } from './aide.mjs';
 let srv, b;
 before(async () => { srv = await serveur(); b = await chromium.launch(); });
 after(async () => { await b.close(); srv.close(); });
-const page = async (w = 375, chemin = '/afronation') => { const ctx = await b.newContext({ viewport: { width: w, height: 800 } }); await horsLigne(ctx); const p = await ctx.newPage(); p.errs = []; p.on('pageerror', e => p.errs.push(e.message)); await p.goto(srv.url + chemin, { waitUntil: 'load' }); return p; };
+const page = async (w = 375, chemin = '/portimao') => { const ctx = await b.newContext({ viewport: { width: w, height: 800 } }); await horsLigne(ctx); const p = await ctx.newPage(); p.errs = []; p.on('pageerror', e => p.errs.push(e.message)); await p.goto(srv.url + chemin, { waitUntil: 'load' }); return p; };
 const ouvrir = async p => { await p.evaluate(() => document.getElementById('mk-mb').click()); await p.waitForTimeout(900); };
 
 test('titres du menu : une icône chacun, plus de numéros', async () => {
@@ -41,7 +41,7 @@ test('panier du menu : nom entier sur une ligne, quantité × prix unitaire dess
   for (const w of [375, 1280]) {
     const ctx = await b.newContext({ viewport: { width: w, height: 812 } }); await horsLigne(ctx);
     await ctx.addInitScript(() => localStorage.setItem('makena_cart', JSON.stringify([{ ticketId: 'pt27_welcome_party', quantity: 2, name: 'Welcome Party', price: 1500, currency: 'eur' }, { ticketId: 'pt27_closing_night', quantity: 1, name: 'Makena Closing Night', price: 1500, currency: 'eur' }])));
-    const p = await ctx.newPage(); await p.goto(srv.url + '/afronation', { waitUntil: 'load' }); await ouvrir(p);
+    const p = await ctx.newPage(); await p.goto(srv.url + '/portimao', { waitUntil: 'load' }); await ouvrir(p);
     await p.locator('#mk-mcart:not([hidden]) li').first().waitFor();
     const r = await p.evaluate(() => { const s = document.getElementById('mk-mcart'), cs = getComputedStyle(s), ul = s.querySelector('.mk-mcart-l').getBoundingClientRect();
       return { bg: cs.backgroundColor, sh: cs.boxShadow, nb: s.querySelector('.mk-mcart-nb')?.textContent || '', tot: parseFloat(getComputedStyle(s.querySelector('.mk-mcart-tot b')).fontSize),

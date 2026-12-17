@@ -8,7 +8,7 @@ let srv, b;
 before(async () => { srv = await serveur(); b = await chromium.launch(); });
 after(async () => { await b.close(); srv.close(); });
 
-const page = async (w = 375, chemin = '/afronation') => {
+const page = async (w = 375, chemin = '/portimao') => {
   const ctx = await b.newContext({ viewport: { width: w, height: 900 }, reducedMotion: 'reduce' }); await horsLigne(ctx);
   const p = await ctx.newPage(); p.errs = []; p.on('pageerror', e => p.errs.push(e.message));
   await p.goto(srv.url + chemin, { waitUntil: 'load' });

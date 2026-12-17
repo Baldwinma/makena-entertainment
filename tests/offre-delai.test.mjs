@@ -13,7 +13,7 @@ const visible = p => p.evaluate(() => { const o = document.querySelector('.fs-cb
 test('proposition 3 s après l’ajout, pas tout de suite', async () => {
   const ctx = await b.newContext({ viewport: { width: 375, height: 812 } }); await horsLigne(ctx);
   const p = await ctx.newPage(); const errs = []; p.on('pageerror', e => errs.push(e.message));
-  await p.goto(srv.url + '/afronation', { waitUntil: 'load' }); await toutVoir(p);
+  await p.goto(srv.url + '/portimao', { waitUntil: 'load' }); await toutVoir(p);
   const drs = await p.$$('#programme .fs-dr');
   await (await drs[0].$('.fs-add')).click();
   await p.waitForFunction(() => document.querySelectorAll('.fs-cb-ls li').length >= 1);

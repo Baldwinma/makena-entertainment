@@ -21,7 +21,7 @@ async function ouvrir(chemin, routes = {}, vrai = false) {
 const evenements = p => p.waitForFunction(() => window.__ph).then(() => p.evaluate(() => window.__ph.ev));
 
 test('la clé du projet met le script de mesure sur chaque page, sans autre hôte de script', async () => {
-  for (const c of ['/', '/afronation', '/checkout-success']) {
+  for (const c of ['/', '/portimao', '/checkout-success']) {
     const h = await rendu(c);
     assert.match(h, /<script src="\/assets\/socle\/mesure\.js\?v=\w+" defer data-cle="phc_test123" data-lib="\/assets\/socle\/posthog\.js\?v=\w+"><\/script>/, c);
   }
@@ -41,7 +41,7 @@ test('PostHog démarre sans cookies, hébergé en Europe, sans enregistrement de
 });
 
 test('ajout au panier depuis le programme : événement add_to_cart avec billet, quantité, prix et devise', async () => {
-  const p = await ouvrir('/afronation');
+  const p = await ouvrir('/portimao');
   const c = p.locator('#programme .fs-ev[data-id="welcome-party"]'); await c.scrollIntoViewIfNeeded();
   await c.locator('.fs-add').click();
   await p.waitForFunction(() => window.__ph && window.__ph.ev.some(e => e[0] === 'add_to_cart'));
@@ -53,7 +53,7 @@ test('ajout au panier depuis le programme : événement add_to_cart avec billet,
 });
 
 test('les clics déjà suivis (boutons data-mk-ev) partent aussi vers PostHog', async () => {
-  const p = await ouvrir('/afronation');
+  const p = await ouvrir('/portimao');
   await p.waitForFunction(() => window.__ph);
   await p.evaluate(() => { const a = document.createElement('button'); a.dataset.mkEv = 'essai_clic'; document.body.append(a); a.click(); });
   assert.ok((await evenements(p)).some(e => e[0] === 'essai_clic'));
@@ -82,7 +82,7 @@ test('vraie bibliothèque PostHog : démarre, aucun cookie ni stockage d\'identi
 
 test('ouverture du paiement Stripe : événement checkout_start (billets, montant) ; refus du serveur = aucun événement', async () => {
   for (const ok of [false, true]) {
-    const p = await ouvrir('/afronation', { '**/.netlify/functions/create-checkout-session': r => r.fulfill({ status: ok ? 200 : 400, contentType: 'application/json', body: JSON.stringify(ok ? { clientSecret: 'cs_secret', publishableKey: 'pk_test' } : { error: 'Sold out' }) }) });
+    const p = await ouvrir('/portimao', { '**/.netlify/functions/create-checkout-session': r => r.fulfill({ status: ok ? 200 : 400, contentType: 'application/json', body: JSON.stringify(ok ? { clientSecret: 'cs_secret', publishableKey: 'pk_test' } : { error: 'Sold out' }) }) });
     const c = p.locator('#programme .fs-ev[data-id="welcome-party"]'); await c.scrollIntoViewIfNeeded();
     await c.locator('.fs-add').click();
     await p.waitForFunction(() => window.__ph && window.MakenaCart);

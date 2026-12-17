@@ -9,7 +9,7 @@ process.env.MK_SOIREES_OUVERTES = '1';
 let srv, b;
 before(async () => { srv = await serveur(); b = await chromium.launch(); });
 after(async () => { await b.close(); srv.close(); });
-const PAGES = ['/', '/afronation', '/trips', '/punta-cana', '/events/portimao-2027-welcome-party', '/afronation-portimao-faq', '/ambassador', '/sign-up', '/contact', '/afriskii'];
+const PAGES = ['/', '/portimao', '/trips', '/punta-cana', '/events/portimao-2027-welcome-party', '/afronation-portimao-faq', '/ambassador', '/sign-up', '/contact', '/afriskii'];
 
 test('icône : choisie d’après le titre, une icône par défaut sinon', () => {
   assert.equal(iconeDuTitre('Coming up'), 'billet');

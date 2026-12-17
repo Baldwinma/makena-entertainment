@@ -10,7 +10,7 @@ const page = async (w, theme = 'light') => {
   const ctx = await b.newContext({ viewport: { width: w, height: 812 } }); await horsLigne(ctx);
   await ctx.addInitScript(t => localStorage.setItem('makena-theme', t), theme);
   const p = await ctx.newPage(); p.errs = []; p.on('pageerror', e => p.errs.push(e.message));
-  await p.goto(srv.url + '/afronation', { waitUntil: 'load' });
+  await p.goto(srv.url + '/portimao', { waitUntil: 'load' });
   await p.waitForFunction(() => { const s = document.querySelector('#programme .fs-seg'); return s && !s.hidden; });
   return p;
 };

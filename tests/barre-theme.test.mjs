@@ -10,7 +10,7 @@ after(async () => { await b.close(); srv.close(); });
 
 for (const th of ['light', 'dark']) test(`barre (${th}) : fond du thème, textes lisibles`, async () => {
   const ctx = await b.newContext({ viewport: { width: 375, height: 812 }, colorScheme: th }); await horsLigne(ctx);
-  const p = await ctx.newPage(); await p.goto(srv.url + '/afronation', { waitUntil: 'load' });
+  const p = await ctx.newPage(); await p.goto(srv.url + '/portimao', { waitUntil: 'load' });
   const dr = await p.$('#programme .fs-dr'); await dr.scrollIntoViewIfNeeded(); await (await dr.$('.fs-add')).click();
   await p.waitForSelector('.fs-cb:not([hidden])'); await p.click('.fs-cb-tg'); await p.waitForTimeout(500);
   const r = await p.evaluate(() => {

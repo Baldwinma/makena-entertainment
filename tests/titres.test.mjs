@@ -9,7 +9,7 @@ before(async () => { srv = await serveur(); b = await chromium.launch(); });
 after(async () => { await b.close(); srv.close(); });
 
 test('titres : lettres jamais collées (interlettrage au plus -0,03 em), jamais Unbounded sous 17 px, page sans débordement', async () => {
-  for (const chemin of ['/', '/afriskii', '/afronation', '/events/portimao-2027-welcome-party', '/jamaica', '/contact', '/trips', '/afriskii-snow-escape', '/ambassador', '/sign-up']) for (const w of [375, 1280]) {
+  for (const chemin of ['/', '/afriskii', '/portimao', '/events/portimao-2027-welcome-party', '/jamaica', '/contact', '/trips', '/afriskii-snow-escape', '/ambassador', '/sign-up']) for (const w of [375, 1280]) {
     const ctx = await b.newContext({ viewport: { width: w, height: 900 } }); await horsLigne(ctx);
     const p = await ctx.newPage(); await p.goto(srv.url + chemin); await p.evaluate(() => document.fonts.ready);
     const r = await p.evaluate(() => ({

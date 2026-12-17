@@ -21,11 +21,11 @@ const lire = p => p.evaluate(() => JSON.parse(localStorage.getItem('mk-src') || 
 
 test('utm gardée, envoyée au paiement ; une visite sans source ne l\'efface pas', async () => {
   const ctx = await contexte(); const p = await ctx.newPage(); const errs = []; p.on('pageerror', e => errs.push(e.message));
-  await p.goto(srv.url + '/afronation?utm_source=Instagram&utm_medium=Paid%20Social&utm_campaign=Welcome26', { waitUntil: 'load' });
+  await p.goto(srv.url + '/portimao?utm_source=Instagram&utm_medium=Paid%20Social&utm_campaign=Welcome26', { waitUntil: 'load' });
   const s = await lire(p);
   assert.deepEqual([s.source, s.medium, s.campagne], ['instagram', 'paid-social', 'welcome26']);
   assert.ok(s.t > Date.now() - 60000);
-  await p.goto(srv.url + '/afronation', { waitUntil: 'load' });
+  await p.goto(srv.url + '/portimao', { waitUntil: 'load' });
   assert.equal((await lire(p)).source, 'instagram', 'visite directe : source gardée');
   const s0 = OFFRES.soirees[0];
   await p.evaluate(c => localStorage.setItem('makena_cart', JSON.stringify(c)), [{ ticketId: s0.id, quantity: 1, name: s0.nom, price: s0.prix, currency: s0.devise }]);
@@ -40,9 +40,9 @@ test('utm gardée, envoyée au paiement ; une visite sans source ne l\'efface pa
 
 test('fbclid sans utm = meta ; source de plus de 30 jours ignorée au paiement', async () => {
   const ctx = await contexte(); const p = await ctx.newPage();
-  await p.goto(srv.url + '/afronation?fbclid=abc', { waitUntil: 'load' });
+  await p.goto(srv.url + '/portimao?fbclid=abc', { waitUntil: 'load' });
   assert.equal((await lire(p)).source, 'meta');
-  await p.goto(srv.url + '/afronation?ttclid=x', { waitUntil: 'load' });
+  await p.goto(srv.url + '/portimao?ttclid=x', { waitUntil: 'load' });
   assert.equal((await lire(p)).source, 'tiktok');
   await p.evaluate(() => localStorage.setItem('mk-src', JSON.stringify({ source: 'google', medium: '', campagne: '', t: Date.now() - 31 * 864e5 })));
   const s0 = OFFRES.soirees[0];

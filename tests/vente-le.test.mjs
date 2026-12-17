@@ -11,7 +11,7 @@ test('navigateur : « On sale … » en bandeau plein, lisible, large et ≥ 44 
       const ctx = await b.newContext({ viewport: { width: largeur, height: 800 } });
       await horsLigne(ctx);
       const p = await ctx.newPage();
-      await p.goto(srv.url + '/afronation');
+      await p.goto(srv.url + '/portimao');
       const m = await p.$eval('.fs-dr--ap .fs-bientot', el => {
         const s = getComputedStyle(el), r = el.getBoundingClientRect(), dr = el.closest('.fs-dr').getBoundingClientRect();
         return { fond: s.backgroundColor, h: r.height, large: r.width / dr.width, taille: parseFloat(s.fontSize), texte: el.textContent };

@@ -64,7 +64,7 @@ test('Make it a week : les autres soirées de la destination, sans celle-ci', as
   const sem = h.slice(h.indexOf('id="semaine"'), h.indexOf('id="amis"'));
   assert.doesNotMatch(sem, /data-ticket-id="pt27_welcome_party"/);
   assert.match(sem, /data-ticket-id="pt27_closing_night"/);
-  assert.match(sem, /href="\/afronation#programme"/);
+  assert.match(sem, /href="\/portimao#programme"/);
 });
 
 for (const w of [375, 1280]) for (const schema of ['light', 'dark']) test(`${w} px ${schema} : mise en page LE1, sans débordement, textes ≥ 12 px, cibles 44 px`, async () => {

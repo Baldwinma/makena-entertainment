@@ -18,7 +18,7 @@ async function page({ apercu = APERCU, largeur = 375 } = {}) {
   await ctx.route('**/.netlify/functions/paiement-fois-apercu', r => { appels.apercu.push(JSON.parse(r.request().postData())); r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(apercu) }); });
   await ctx.route('**/.netlify/functions/create-checkout-session', r => { appels.paiement.push(JSON.parse(r.request().postData())); r.fulfill({ status: 400, contentType: 'application/json', body: JSON.stringify({ error: 'stop', champ: 'fois' }) }); });
   const p = await ctx.newPage(); p.errs = []; p.on('pageerror', e => p.errs.push(e.message)); p.appels = appels;
-  await p.goto(srv.url + '/afronation', { waitUntil: 'load' });
+  await p.goto(srv.url + '/portimao', { waitUntil: 'load' });
   const dr = await p.$('#programme .fs-dr');
   await (await dr.$('.fs-add')).click();
   await p.waitForSelector('.fs-cb:not([hidden]) .fs-cb-ls li', { state: 'attached' });

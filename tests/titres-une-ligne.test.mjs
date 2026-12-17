@@ -5,7 +5,7 @@ import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { chromium, serveur, horsLigne } from './aide.mjs';
 
-const PAGES = ['/', '/afro-plus-dc', '/afronation', '/events/dc-all-white-boat-party', '/events/portimao-soca-reggaeton-kompa', '/events/portimao-2027-soca-dancehall-kompa-reggaeton',
+const PAGES = ['/', '/afro-plus-dc', '/portimao', '/events/dc-all-white-boat-party', '/events/portimao-soca-reggaeton-kompa', '/events/portimao-2027-soca-dancehall-kompa-reggaeton',
   '/afriskii-snow-escape', '/trips', '/jamaica', '/afronation-portimao-faq', '/afronation-after-parties-portimao',
   '/sign-up', '/ambassador', '/terms', '/404-x'];
 /* Taille maximale par niveau : [téléphone 375 px, ordinateur 1280 px] */

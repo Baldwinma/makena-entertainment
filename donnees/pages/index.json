@@ -9,12 +9,14 @@
  {
   "id": "portimao",
   "modele": "festival",
-  "chemin": "/afronation",
+  "chemin": "/portimao",
   "titre": "Afronation Portimão",
   "statut": "publie",
   "anciens": [
    "/makena-all-packages-portimao",
-   "/makena-all-packages-portimao.html"
+   "/makena-all-packages-portimao.html",
+   "/afronation",
+   "/afronation.html"
   ]
  },
  {
@@ -31,9 +33,13 @@
  {
   "id": "paris",
   "modele": "festival",
-  "chemin": "/fete-de-la-musique",
+  "chemin": "/paris",
   "titre": "Fête de la Musique Paris",
-  "statut": "publie"
+  "statut": "publie",
+  "anciens": [
+   "/fete-de-la-musique",
+   "/fete-de-la-musique.html"
+  ]
  },
  {
   "id": "dc-welcome-party",

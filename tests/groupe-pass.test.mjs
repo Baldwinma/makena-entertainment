@@ -55,7 +55,7 @@ test('la page destination : carte du pass et choix des soirées incluent la nouv
   site.appliquer([NOUVEAU]);
   /* Portimão est « annoncé » dans le dépôt (achat fermé, pas de feuille de choix) : servi en vente, comme dans aide.mjs */
   const lire = async k => (k === 'site:page:en:portimao' ? JSON.stringify({ ...PAGE, statut: 'en_vente', ouverture: '' }) : null);
-  const html = await (await page(new Request('https://makenaevents.com/afronation'), {}, lire)).text();
+  const html = await (await page(new Request('https://makenaevents.com/portimao'), {}, lire)).text();
   const carte = html.match(/data-pass="pt27_pass_3"[^>]*data-soirees="([^"]*)"/);
   assert.ok(carte && carte[1].split(' ').includes('site_neon_night'), 'data-soirees');
   assert.match(html, /class="pk-o" data-e="site_neon_night"/);

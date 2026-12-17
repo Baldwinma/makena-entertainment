@@ -55,7 +55,7 @@ test('archiver : la page répond 404 ; republier la remet en ligne', async () =>
 test('adresse refusée : format, réservée, fichier existant, déjà prise ou ancienne adresse', async () => {
   const base = baseMemoire();
   const cas = { '/Mon Event': 'format', 'events/x': 'format', '/a//b': 'format', '/admin/x': 'reserve', '/assets/x': 'reserve', '/.netlify/functions/x': 'format',
-    '/afriskii-snow-escape': 'pris', '/check-in': 'reserve', '/afronation': 'pris', '/afriskii.html': 'format', '/get-discount': 'pris', '/': 'pris' };
+    '/afriskii-snow-escape': 'pris', '/check-in': 'reserve', '/portimao': 'pris', '/afriskii.html': 'format', '/get-discount': 'pris', '/': 'pris' };
   for (const [chemin, raison] of Object.entries(cas)) {
     const r = await lire(await appel(base, { action: 'creer', modele: 'simple', titre: 'X', chemin, versionIndex: null }));
     assert.equal(r.statut, 400, chemin);
@@ -98,7 +98,7 @@ test('événements d’un festival : ligne sans page ajoutée, soirée liée tir
   const retire = evs.splice(1, 1)[0];
   evs.push({ ...evs[0], id: 'sunrise-yoga', nom: 'Sunrise Yoga Session', page: null, billet_id: 'sunrise_yoga' });
   assert.equal((await appel(base, { action: 'publier', id: 'portimao', contenu: c, version: null })).status, 200);
-  const html = await (await servir(base, '/afronation')).text();
+  const html = await (await servir(base, '/portimao')).text();
   assert.match(html, /Sunrise Yoga Session/);
   assert.doesNotMatch(html, /Welcome Party Deluxe/);
   assert.ok(html.includes(nomPage));
@@ -144,7 +144,7 @@ test('créer une page : adresse prise expliquée sous le champ, titre obligatoir
   await p.click('#ad-creer [type=submit]');
   assert.match(await p.textContent('#err-cr-titre'), /obligatoire/);
   await p.fill('#cr-titre', 'Afronation');
-  await p.fill('#cr-chemin', '/afronation');
+  await p.fill('#cr-chemin', '/portimao');
   await p.click('#ad-creer [type=submit]');
   await p.waitForSelector('#err-cr-chemin:not(:empty)');
   assert.match(await p.textContent('#err-cr-chemin'), /déjà utilisée/);

@@ -8,7 +8,7 @@ let srv, b;
 before(async () => { srv = await serveur(); b = await chromium.launch(); });
 after(async () => { await b.close(); srv.close(); });
 const page = async (chemin, o = {}) => { const ctx = await b.newContext({ viewport: { width: 375, height: 812 }, ...o }); await horsLigne(ctx); const p = await ctx.newPage(); p.errs = []; p.on('pageerror', e => p.errs.push(e.message)); await p.goto(srv.url + chemin, { waitUntil: 'load' }); return p; };
-const PAGES = ['/afronation', '/jamaica', '/sign-up', '/pool-parties-portimao'];
+const PAGES = ['/portimao', '/jamaica', '/sign-up', '/pool-parties-portimao'];
 
 for (const chemin of PAGES) {
   test(`${chemin} : les questions sont une discussion, une question touchée affiche sa réponse`, async () => {
@@ -45,7 +45,7 @@ test('questions nombreuses : la liste défile et une flèche animée invite à d
 });
 
 test('sans script : questions et réponses restent lisibles ; la page FAQ garde sa liste complète', async () => {
-  const p = await page('/afronation', { javaScriptEnabled: false });
+  const p = await page('/portimao', { javaScriptEnabled: false });
   assert.ok(await p.locator('#faq .mk-chat-qa details summary').first().isVisible());
   const h = await rendu('/afronation-portimao-faq');
   assert.ok(!/data-mk-chat/.test(h)); assert.ok((h.match(/<details>/g) || []).length >= 10);

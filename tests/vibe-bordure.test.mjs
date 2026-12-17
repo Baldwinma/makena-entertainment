@@ -10,7 +10,7 @@ after(async () => { await b.close(); srv.close(); });
 for (const colorScheme of ['light', 'dark']) test(`The Vibe sans halo ni contour lumineux (${colorScheme})`, async () => {
   const ctx = await b.newContext({ viewport: { width: 1280, height: 900 }, colorScheme }); await horsLigne(ctx);
   const p = await ctx.newPage();
-  await p.goto(srv.url + '/afronation', { waitUntil: 'load' });
+  await p.goto(srv.url + '/portimao', { waitUntil: 'load' });
   await p.locator('#gal').scrollIntoViewIfNeeded();
   await p.waitForTimeout(800);
   const r = await p.evaluate(() => {

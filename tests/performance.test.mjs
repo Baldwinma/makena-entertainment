@@ -14,7 +14,7 @@ before(async () => { srv = await serveur(); b = await chromium.launch(); });
 after(async () => { await b.close(); srv.close(); });
 const lire = f => readFileSync(join(RACINE, f), 'utf8');
 const empreinte = f => createHash('sha256').update(readFileSync(join(RACINE, f))).digest('hex').slice(0, 10);
-const PAGES = ['/', '/afronation', '/trips', '/contact', '/events/portimao-2027-welcome-party', '/punta-cana', '/afronation-portimao-faq'];
+const PAGES = ['/', '/portimao', '/trips', '/contact', '/events/portimao-2027-welcome-party', '/punta-cana', '/afronation-portimao-faq'];
 const FICHIER = /(?:href|src|data-[a-z]+)="(\/assets\/(?:socle|accueil|festival|site)\/[^"?]+\.(?:css|js))(\?v=[0-9a-f]+)?"/g;
 
 test('base : chaque réglage n’est lu qu’une fois par page rendue', async () => {

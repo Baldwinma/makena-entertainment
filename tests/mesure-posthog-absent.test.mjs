@@ -10,7 +10,7 @@ test('sans clé : pas de script de mesure', async () => {
 
 test('clé douteuse (balise injectée) : ignorée, jamais recopiée dans la page', async () => {
   process.env.POSTHOG_KEY = 'phc_x"><script>alert(1)</script>';
-  const h = await rendu('/afronation');
+  const h = await rendu('/portimao');
   assert.doesNotMatch(h, /mesure\.js/);
   assert.doesNotMatch(h, /alert\(1\)/);
 });

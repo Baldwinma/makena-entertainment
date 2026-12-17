@@ -40,7 +40,7 @@ for (const chemin of ['/sign-up', '/contact', '/ambassador']) test(`${chemin} : 
   assert.ok(r.texte.length > 30, 'une petite description');
   assert.match(r.photo, /boat\.webp/);
   assert.ok(r.cd, 'compte à rebours visible');
-  assert.equal(r.bt.href, '/afronation');
+  assert.equal(r.bt.href, '/portimao');
   assert.ok(r.bt.h >= 48 && r.bt.part > .8, `bouton bien visible (${r.bt.h}px, ${Math.round(r.bt.part * 100)} % de la carte)`);
   assert.notEqual(r.bt.bg, 'rgba(0, 0, 0, 0)');
   assert.deepEqual(p.errs, []);

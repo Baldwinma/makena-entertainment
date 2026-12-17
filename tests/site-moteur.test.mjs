@@ -82,20 +82,20 @@ test('champs : completer remplit un champ manquant sans toucher au reste', () =>
 
 test('contenu : le contenu publié passe avant celui du dépôt', async () => {
   const publie = { ...DEFAUTS.portimao, titre: 'Portimão is back' };
-  const r = await chargerPage({ chemin: '/afronation', lireReglage: avec({ 'site:page:en:portimao': publie }) });
+  const r = await chargerPage({ chemin: '/portimao', lireReglage: avec({ 'site:page:en:portimao': publie }) });
   assert.equal(r.page.id, 'portimao');
   assert.equal(r.contenu.titre, 'Portimão is back');
 });
 
 test('contenu : base en panne → contenu du dépôt', async () => {
-  const r = await chargerPage({ chemin: '/afronation', lireReglage: async () => { throw new Error('down'); } });
+  const r = await chargerPage({ chemin: '/portimao', lireReglage: async () => { throw new Error('down'); } });
   assert.equal(r.contenu.titre, DEFAUTS.portimao.titre);
 });
 
 test('contenu : contenu publié illisible ou partiel → complété, sans erreur', async () => {
-  const r1 = await chargerPage({ chemin: '/afronation', lireReglage: async () => '{pas du json' });
+  const r1 = await chargerPage({ chemin: '/portimao', lireReglage: async () => '{pas du json' });
   assert.equal(r1.contenu.titre, DEFAUTS.portimao.titre);
-  const r2 = await chargerPage({ chemin: '/afronation', lireReglage: avec({ 'site:page:en:portimao': { titre: 'Only a title' } }) });
+  const r2 = await chargerPage({ chemin: '/portimao', lireReglage: avec({ 'site:page:en:portimao': { titre: 'Only a title' } }) });
   assert.equal(r2.contenu.titre, 'Only a title');
   assert.deepEqual(r2.contenu.galerie, []);
   assert.ok(rendrePage(r2.page, r2.contenu).includes('Only a title'));
@@ -104,23 +104,23 @@ test('contenu : contenu publié illisible ou partiel → complété, sans erreur
 test('contenu : chemin inconnu ou page archivée → null', async () => {
   assert.equal(await chargerPage({ chemin: '/nope', lireReglage: sans }), null);
   const index = INDEX.map(p => (p.id === 'portimao' ? { ...p, statut: 'archive' } : p));
-  assert.equal(await chargerPage({ chemin: '/afronation', lireReglage: avec({ 'site:index': index }) }), null);
+  assert.equal(await chargerPage({ chemin: '/portimao', lireReglage: avec({ 'site:index': index }) }), null);
 });
 
 test('rendu : Portimão par défaut — titre, 13 soirées 2027 (sans 2026), socle posé, textes échappés', async () => {
-  const { page: p, contenu } = await chargerPage({ chemin: '/afronation', lireReglage: sans });
+  const { page: p, contenu } = await chargerPage({ chemin: '/portimao', lireReglage: sans });
   const html = rendrePage(p, contenu);
   assert.match(html, /<h1>Makena <span class="fs-t-p">returns to<\/span> <span class="fs-t-c">Portimão<\/span><\/h1>/);
   assert.equal(html.match(/<article class="fs-ev"/g).length, 13);
   assert.match(html, /<header class="mk-top"/);
-  assert.match(html, /<link rel="canonical" href="https:\/\/makenaevents\.com\/afronation">/);
+  assert.match(html, /<link rel="canonical" href="https:\/\/makenaevents\.com\/portimao">/);
   const xss = rendrePage(p, { ...contenu, titre: '<img src=x onerror=alert(1)>', accroche: '</script><b>' });
   assert.ok(!xss.includes('<img src=x'));
   assert.ok(!/<\/script><b>/.test(xss));
 });
 
 test('fonction : page servie avec cache CDN et étiquette de purge', async () => {
-  const r = await page(new Request('https://makenaevents.com/afronation'), {});
+  const r = await page(new Request('https://makenaevents.com/portimao'), {});
   assert.equal(r.status, 200);
   assert.match(r.headers.get('content-type'), /text\/html/);
   assert.match(r.headers.get('netlify-cdn-cache-control'), /s-maxage=\d+/);
@@ -137,7 +137,7 @@ test('fonction : chemin inconnu → 404 avec la page 404 du site', async () => {
 });
 
 test('fonction : aperçu refusé sans jeton admin', async () => {
-  const r = await page(new Request('https://makenaevents.com/afronation?apercu=1'), {});
+  const r = await page(new Request('https://makenaevents.com/portimao?apercu=1'), {});
   assert.equal(r.status, 401);
 });
 
@@ -148,7 +148,7 @@ test('défauts générés à jour avec donnees/pages', async () => {
 
 test('barre collante dans un repère de page (aside étiqueté), comme le reste du contenu', async () => {
   const { rendu } = await import('./aide.mjs');
-  for (const c of ['/', '/afronation', '/trips', '/afriskii', '/events/portimao-welcome-party']) {
+  for (const c of ['/', '/portimao', '/trips', '/afriskii', '/events/portimao-welcome-party']) {
     const h = await rendu(c);
     assert.match(h, /<aside class="mk-sb-z" aria-label="Quick booking">\s*<div class="mk-sb"/, c);
   }

@@ -13,7 +13,7 @@ test('destination en vente, soirées en annonce : soirées du programme proposé
   const o = await chargerOffres(lecteur({ statut: 'en_vente', ouverture: '' }), { maintenant: MAINTENANT });
   const w = o.soirees.find(s => s.id === 'pt27_welcome_party');
   assert.ok(w, 'Welcome Party proposée');
-  assert.equal(w.groupe, '/afronation'); assert.equal(w.devise, 'eur'); assert.ok(w.prix > 0); assert.match(w.quand, /Jun/);
+  assert.equal(w.groupe, '/portimao'); assert.equal(w.devise, 'eur'); assert.ok(w.prix > 0); assert.match(w.quand, /Jun/);
   assert.ok(w.href.startsWith('/'));
   assert.ok(o.soirees.length >= 10);
   const ids = o.soirees.map(s => s.id); assert.equal(new Set(ids).size, ids.length, 'sans doublon');
@@ -22,6 +22,6 @@ test('destination en vente, soirées en annonce : soirées du programme proposé
 test('destination en annonce ou ventes pas encore ouvertes : aucune soirée du programme proposée', async () => {
   for (const f of [{ statut: 'annonce' }, { statut: 'en_vente', ouverture: '2027-03-01' }]) {
     const o = await chargerOffres(lecteur(f), { maintenant: MAINTENANT });
-    assert.equal(o.soirees.filter(s => s.groupe === '/afronation').length, 0, JSON.stringify(f));
+    assert.equal(o.soirees.filter(s => s.groupe === '/portimao').length, 0, JSON.stringify(f));
   }
 });

@@ -21,7 +21,7 @@ const page = async ({ w = 375, cart = [], reponse = { status: 500, body: '{"erro
   await ctx.route('**/.netlify/functions/create-checkout-session', r => { ctx.posts.push(JSON.parse(r.request().postData() || '{}')); return reponse === 'coupe' ? r.abort('failed') : r.fulfill({ status: reponse.status, contentType: 'application/json', body: reponse.body }); });
   await ctx.addInitScript(c => { if (!sessionStorage.getItem('pose')) { localStorage.setItem('makena_cart', JSON.stringify(c)); sessionStorage.setItem('pose', '1'); } }, cart);
   const p = await ctx.newPage(); p.ctx = ctx; p.errs = []; p.on('pageerror', e => p.errs.push(e.message));
-  await p.goto(srv.url + '/afronation', { waitUntil: 'load' });
+  await p.goto(srv.url + '/portimao', { waitUntil: 'load' });
   await p.evaluate(() => window.MK.chargerPanier().then(c => c.open()));
   await p.locator('.cart-panel--open').waitFor();
   await p.waitForTimeout(500);

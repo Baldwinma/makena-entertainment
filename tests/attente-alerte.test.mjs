@@ -17,7 +17,7 @@ const LIBRE = { soldOut: false, activeTier: { id: 'tier_2', name: 'Early Bird' }
 const COMPLET = { soldOut: true, activeTier: null };
 const DISPO = { pt27_welcome_party: LIBRE, pt27_closing_night: COMPLET };
 const dispo = async id => DISPO[id] || null;
-const liens = async () => new Map([['pt27_welcome_party', '/afronation#soiree-welcome-party']]);
+const liens = async () => new Map([['pt27_welcome_party', '/portimao#soiree-welcome-party']]);
 const noms = async () => new Map([['pt27_welcome_party', 'Welcome Party']]);
 const base = () => fausseBase({ app_settings: [
   ligne('pt27_welcome_party', 'ana@x.co'),
@@ -32,7 +32,7 @@ test('place revenue : e-mail aux seuls inscrits pas encore prévenus de cette so
   const r = await traiterAttente(b, { envoyer: async m => { mails.push(m); }, dispo, liens, noms, maintenant: new Date('2026-12-16T12:00:00Z') });
   assert.deepEqual(mails.map(m => m.to), ['ana@x.co']);
   assert.match(mails[0].subject, /Welcome Party/);
-  assert.ok(mails[0].html.includes('https://makenaevents.com/afronation#soiree-welcome-party'));
+  assert.ok(mails[0].html.includes('https://makenaevents.com/portimao#soiree-welcome-party'));
   assert.equal(mails[0].cle, 'attente-pt27_welcome_party-ana');
   assert.equal(valeur(b, 'site:liste:attente:pt27_welcome_party:ana').alerte, '2026-12-16T12:00:00.000Z');
   assert.equal(valeur(b, 'site:liste:attente:pt27_welcome_party:ana').email, 'ana@x.co', 'inscription gardée');

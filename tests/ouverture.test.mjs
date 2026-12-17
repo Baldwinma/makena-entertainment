@@ -11,7 +11,7 @@ process.env.MK_SOIREES_OUVERTES = '1';
 
 const P = JSON.parse(readFileSync(new URL('../donnees/pages/portimao.json', import.meta.url)));
 const F = MODELES.festival;
-const ctx = { base: 'https://makenaevents.com', url: 'https://makenaevents.com/afronation', page: { chemin: '/afronation' }, marque: { nom: 'Makena', nom_long: 'Makena Entertainment' } };
+const ctx = { base: 'https://makenaevents.com', url: 'https://makenaevents.com/portimao', page: { chemin: '/portimao' }, marque: { nom: 'Makena', nom_long: 'Makena Entertainment' } };
 const rendre = d => F.rendre(completer(F.schema, d), ctx).corps;
 
 test('admin : date d’ouverture sur la page du groupe et, facultative, sur chaque event', () => {

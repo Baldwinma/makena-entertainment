@@ -29,9 +29,9 @@ const contexte = async () => {
 
 test('?i= gardé puis envoyé au paiement ; visite sans ?i= ne l’efface pas ; code mal formé ignoré', async () => {
   const ctx = await contexte(); const p = await ctx.newPage(); const errs = []; p.on('pageerror', e => errs.push(e.message));
-  await p.goto(srv.url + '/afronation?i=k3v9q2ma', { waitUntil: 'load' });
-  await p.goto(srv.url + '/afronation?i=<script>', { waitUntil: 'load' });
-  await p.goto(srv.url + '/afronation', { waitUntil: 'load' });
+  await p.goto(srv.url + '/portimao?i=k3v9q2ma', { waitUntil: 'load' });
+  await p.goto(srv.url + '/portimao?i=<script>', { waitUntil: 'load' });
+  await p.goto(srv.url + '/portimao', { waitUntil: 'load' });
   assert.equal((await payer(p, ctx)).invit, 'k3v9q2ma');
   assert.deepEqual(errs, []);
   await ctx.close();
@@ -39,7 +39,7 @@ test('?i= gardé puis envoyé au paiement ; visite sans ?i= ne l’efface pas ; 
 
 test('lien de plus de 30 jours : pas envoyé', async () => {
   const ctx = await contexte(); const p = await ctx.newPage();
-  await p.goto(srv.url + '/afronation', { waitUntil: 'load' });
+  await p.goto(srv.url + '/portimao', { waitUntil: 'load' });
   await p.evaluate(() => localStorage.setItem('mk-invit', JSON.stringify({ c: 'k3v9q2ma', t: Date.now() - 31 * 864e5 })));
   assert.equal((await payer(p, ctx)).invit, undefined);
   await ctx.close();

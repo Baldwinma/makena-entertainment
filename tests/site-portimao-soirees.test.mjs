@@ -23,7 +23,7 @@ const ANCIENNES = {
   '/red-flag-party-portimao': '/events/portimao-red-flag-party',
   '/all-orange-day-party-portimao': '/events/portimao-all-orange-day-party',
   '/makena-closing-party-portimao': '/events/portimao-makena-closing-party'.replace('makena-', ''),
-  '/makena-all-packages-portimao': '/afronation',
+  '/makena-all-packages-portimao': '/portimao',
   '/dc-packages': '/afro-plus-dc',
 };
 
@@ -46,6 +46,6 @@ for (const neuf of Object.values(ANCIENNES).filter(c => c.startsWith('/events/')
     assert.ok(d, 'données');
     assert.ok(existsSync(join(RACINE, d.photo)), d.photo);
     assert.match(h, /This party is over/);
-    assert.match(h, /href="\/afronation"/);
+    assert.match(h, /href="\/portimao"/);
   });
 }

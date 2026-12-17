@@ -66,7 +66,7 @@ test('pages des soirées 2027 : annoncées ou en vente, valides, à la bonne dat
 test('page Portimão : programme 2027 complet, prix « dès 15 € », sans l’édition 2026', async () => {
   const r = valider(MODELES.festival.schema, DEFAUTS.portimao);
   assert.ok(r.ok, JSON.stringify(r.erreurs));
-  const html = await rendu('/afronation');
+  const html = await rendu('/portimao');
   const pg = html.split('<section class="fs-rc fs-pg" id="programme">')[1]?.split('</section>')[0] || '';
   assert.equal((pg.match(/<article class="fs-ev"/g) || []).length, 13);
   assert.doesNotMatch(pg, /href="\/events\//, 'pages des soirées archivées : on achète dans le programme');

@@ -11,9 +11,9 @@ const vide = async () => null;
 const req = (c, h = {}) => new Request('https://makenaevents.com' + c, { headers: h });
 
 test('base en panne : la page de secours est servie mais pas mise en cache durablement', async () => {
-  const ok = await page(req('/afronation'), {}, vide);
+  const ok = await page(req('/portimao'), {}, vide);
   assert.match(ok.headers.get('netlify-cdn-cache-control'), /durable/);
-  const r = await page(req('/afronation'), {}, panne);
+  const r = await page(req('/portimao'), {}, panne);
   assert.equal(r.status, 200);
   assert.doesNotMatch(r.headers.get('netlify-cdn-cache-control'), /durable|31536000/);
   const s = await sitemap(req('/sitemap.xml'), {}, panne);
@@ -25,13 +25,13 @@ test('404 : cache court ; les paramètres d’URL inventés ne créent pas d’e
   assert.equal(r.status, 404);
   assert.doesNotMatch(r.headers.get('netlify-cdn-cache-control'), /durable|31536000/);
   assert.equal(r.headers.get('netlify-vary'), 'query=apercu');
-  assert.equal((await page(req('/afronation?utm=x'), {}, vide)).headers.get('netlify-vary'), 'query=apercu');
+  assert.equal((await page(req('/portimao?utm=x'), {}, vide)).headers.get('netlify-vary'), 'query=apercu');
 });
 
 test('aperçu de brouillon : jamais en cache public', async () => {
   process.env.ADMIN_SESSION_SECRET ||= 's';
   const { createAdminToken } = (await import('../netlify/functions/lib/admin-auth.js')).default;
-  const r = await page(req('/afronation?apercu=1', { authorization: 'Bearer ' + createAdminToken('lea') }), {}, vide);
+  const r = await page(req('/portimao?apercu=1', { authorization: 'Bearer ' + createAdminToken('lea') }), {}, vide);
   assert.equal(r.status, 200);
   assert.match(r.headers.get('cache-control'), /private, no-store/);
 });

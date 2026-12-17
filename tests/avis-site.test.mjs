@@ -11,7 +11,7 @@ after(async () => { await b.close(); srv.close(); });
 const AVIS = n => ({ nombre: n, moyenne: 4.7, avis: Array.from({ length: n }, (_, i) => ({ prenom: 'Guest' + i, note: 5 - (i % 2), texte: 'Great night ' + i, date: '2027-06-06' })) });
 
 test('rendu : section #avis masquée avec les billets de la page + script avis.js', async () => {
-  const h = await rendu('/afronation', enVente);
+  const h = await rendu('/portimao', enVente);
   const s = h.match(/<section class="fs-av" id="avis" data-avis="([^"]+)" hidden>/);
   assert.ok(s, 'section avis');
   assert.ok(s[1].split(',').length >= 5, 'billets des soirées');
@@ -24,7 +24,7 @@ for (const [largeur, theme] of [[375, 'light'], [1280, 'dark']]) {
     let n = 3;
     await ctx.route('**/.netlify/functions/avis?**', r => r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(AVIS(n)) }));
     const p = await ctx.newPage();
-    await p.goto(srv.url + '/afronation', { waitUntil: 'load' });
+    await p.goto(srv.url + '/portimao', { waitUntil: 'load' });
     await p.locator('#avis:not([hidden]) .fs-av-l li').first().waitFor();
     assert.equal(await p.locator('#avis .fs-av-l li').count(), 3);
     assert.match(await p.locator('#avis .fs-av-moy').innerText(), /4\.7 out of 5 · 3 reviews/);
@@ -44,7 +44,7 @@ test('formulaire depuis le lien de l’e-mail : 5 étoiles cochées, jeton retir
   const recus = [];
   await ctx.route('**/.netlify/functions/avis', r => { recus.push(JSON.parse(r.request().postData())); r.fulfill({ status: 200, contentType: 'application/json', body: '{"ok":true,"publie":true}' }); });
   const p = await ctx.newPage();
-  await p.goto(srv.url + '/afronation?avis=JETON.abc.def&n=5#avis', { waitUntil: 'load' });
+  await p.goto(srv.url + '/portimao?avis=JETON.abc.def&n=5#avis', { waitUntil: 'load' });
   const f = p.locator('#avis form');
   await f.waitFor();
   assert.equal(await p.evaluate(() => location.search), '', 'jeton retiré');

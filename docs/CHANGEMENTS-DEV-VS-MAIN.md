@@ -239,3 +239,15 @@ Confirmation selon la maquette 3.
 - Nouvelles périodes : « 7 derniers jours » et « 30 derniers jours ».
 - « Effacer les filtres » remet type, destination, soirée et recherche, pas la période.
 - Tests : `admin-ventes-tableau` (période gardée), `ventes-calc` (7 et 30 jours).
+
+## 23. Adresses des destinations : /portimao et /paris (17/12)
+
+- Portimão passe de /afronation à /portimao ; Paris passe de /fete-de-la-musique à /paris. Même contenu.
+- Les anciennes adresses (et leur .html) redirigent en 301 vers les nouvelles ; tous les liens internes suivent.
+- Ensuite, l'adresse reste modifiable dans Admin → Pages → la page → « Changer l'adresse ».
+- Test : tests/adresse-portimao.test.mjs.
+
+## 24. Balise ChatGPT et /llms.txt (17/12)
+
+- Balise `business-profile-verification` (vérification ChatGPT) : nouvelle valeur `BuaBKWuUTDFFqgwpEjYEjrciFgAwYoEppPl4tmQkqNI` sur toutes les pages et la 404.
+- `/llms.txt` (format llmstxt.org) : résumé du site pour les assistants IA (Claude, ChatGPT…). Fonction `netlify/functions/llms.mjs`, générée depuis les pages publiées : titre de la page, description SEO saisie dans l'admin, sinon celle du modèle. Sections Destinations, Group trips, Guides, Join and contact, Optional. Mêmes exclusions que le plan du site. Purgé quand l'admin publie une page. Aucun réglage à faire.

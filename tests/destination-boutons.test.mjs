@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { rendu } from './aide.mjs';
 
 test('haut de page : « Get single tickets » mène au programme ; le guide garde « See the programme »', async () => {
-  const h = await rendu('/afronation');
+  const h = await rendu('/portimao');
   const bt = h.split('<div class="fs-bt">')[1].split('</div>')[0];
   assert.match(bt, /<a class="mk-btn mk-btn--line" href="#programme">Get single tickets<\/a>/);
   assert.doesNotMatch(bt, /See the programme/);

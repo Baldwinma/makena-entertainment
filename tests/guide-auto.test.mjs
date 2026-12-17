@@ -11,13 +11,13 @@ const EV = [
   { id: 'brunch-6', nom: 'RNB Day Party', date: '2027-06-06', debut: '12:00', fin: '20:00', type: 'jour', photo: 'images/b.webp' },
   { id: 'boat', nom: 'Boat Party', date: '2027-06-07', debut: '14:00', fin: '19:00', type: 'bateau' },
 ];
-const FEST = { evenements: EV, page_lien: '/afronation' };
+const FEST = { evenements: EV, page_lien: '/portimao' };
 
 test('section auto : cartes tirées du programme, lien vers la soirée dans le programme', () => {
   const d = guideAuto({ intro: '{nombre} parties', sections: [{ titre: 'Nights', texte: '{nuits} nights', auto: 'nuit', cartes: [{ nom: 'Old', quand: 'x', type: 'nuit' }] }], faq: [] }, FEST);
   const s = d.sections[0];
   assert.equal(s.cartes.length, 1, 'la saisie à la main est remplacée par le programme');
-  assert.deepEqual(s.cartes[0], { nom: 'Welcome Party', quand: 'Jun 5, 2027 · 10 PM – 4 AM', type: 'nuit', texte: 'Opening night.', photo: 'images/a.webp', lien: '/afronation#soiree-welcome-party' });
+  assert.deepEqual(s.cartes[0], { nom: 'Welcome Party', quand: 'Jun 5, 2027 · 10 PM – 4 AM', type: 'nuit', texte: 'Opening night.', photo: 'images/a.webp', lien: '/portimao#soiree-welcome-party' });
   assert.equal(s.texte, '1 nights');
   assert.equal(d.intro, '3 parties');
 });
@@ -45,8 +45,8 @@ test('page FAQ Portimão : soirées et réponses tirées du programme, aucun lie
   const r = await page(new Request('https://makenaevents.com/afronation-portimao-faq'), {}, async () => null);
   assert.equal(r.status, 200);
   const h = await r.text();
-  assert.match(h, /href="\/afronation#soiree-welcome-party"/);
-  assert.match(h, /href="\/afronation#soiree-rnb-day-party"/);
+  assert.match(h, /href="\/portimao#soiree-welcome-party"/);
+  assert.match(h, /href="\/portimao#soiree-rnb-day-party"/);
   assert.doesNotMatch(h, /href="\/events\/portimao-2027/);
   assert.match(h, /RnB Day Party \(June 12\)/);
   assert.doesNotMatch(h, /\{(nombre|nuits|jours|soirees)\}/);

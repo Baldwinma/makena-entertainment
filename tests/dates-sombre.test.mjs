@@ -22,12 +22,12 @@ const couleurs = async (chemin, sel, { force = false } = {}) => {
 for (const force of [false, true]) {
   const nom = force ? 'thème choisi' : 'appareil sombre';
   test(`${nom} : chiffres du compte à rebours de la destination en cyan`, async () => {
-    const c = await couleurs('/afronation', '#top .fs-u b', { force });
+    const c = await couleurs('/portimao', '#top .fs-u b', { force });
     assert.ok(c.length >= 4, 'compte à rebours présent');
     assert.deepEqual([...new Set(c)], [CYAN]);
   });
   test(`${nom} : dates de la carte d'embarquement en cyan`, async () => {
-    const c = await couleurs('/afronation', '#top .fs-bp-d b', { force });
+    const c = await couleurs('/portimao', '#top .fs-bp-d b', { force });
     assert.ok(c.length >= 1);
     assert.deepEqual([...new Set(c)], [CYAN]);
   });

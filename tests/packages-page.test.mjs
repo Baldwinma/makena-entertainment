@@ -22,12 +22,12 @@ const page = async ({ w = 375, h = 812, ...o } = {}) => {
   const ctx = await b.newContext({ viewport: { width: w, height: h }, ...o }); await horsLigne(ctx);
   await ctx.route('**/.netlify/functions/ticket-availability', r => r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(DISPO) }));
   const p = await ctx.newPage(); p.errs = []; p.on('pageerror', e => p.errs.push(e.message));
-  await p.goto(srv.url + '/afronation', { waitUntil: 'load' }); return p;
+  await p.goto(srv.url + '/portimao', { waitUntil: 'load' }); return p;
 };
 const panier = p => p.evaluate(() => JSON.parse(localStorage.getItem('makena_cart') || '[]'));
 
 test('rendu : section Packages avant le programme, trois pass nommés, prix comparé aux billets seuls', async () => {
-  const h = await rendu('/afronation');
+  const h = await rendu('/portimao');
   const i = h.indexOf('id="passes"'), j = h.indexOf('id="programme"');
   assert.ok(i > 0 && i < j, 'packages avant les billets à l’unité');
   for (const n of ['3X Access Pass', 'Elite Pass', 'VIP Infinite Pass', 'The Flex Trio', 'The Squad or Marathon', 'The God Mode']) assert.ok(h.includes(n), n);
@@ -129,7 +129,7 @@ test('feuille épurée : au repos un seul « + » par soirée ; une fois choisie
 });
 
 test('Elite Pass mis en avant : une seule carte vedette, étiquette, ligne FOMO', async () => {
-  const h = await rendu('/afronation');
+  const h = await rendu('/portimao');
   assert.equal((h.match(/pk-top/g) || []).length, 1, 'une seule vedette');
   assert.match(h, /class="pk-c pk-top"[^>]*data-pass="pt27_pass_5"/);
   assert.match(h, /Most chosen/);
@@ -148,7 +148,7 @@ test('feuille : une soirée choisie se détache nettement (cadre orange, coche)'
 });
 
 test('rendu : échelle des releases sans quantités, lisible sans script', async () => {
-  const h = await rendu('/afronation');
+  const h = await rendu('/portimao');
   const m = h.match(/data-pass="pt27_pass_3"[\s\S]*?<ol class="pk-ph"[^>]*>([\s\S]*?)<\/ol>/);
   assert.ok(m, 'échelle présente');
   for (const x of ['Community', 'Early Bird', 'Final', '€39', '€49', '€129']) assert.ok(m[1].includes(x), x);
@@ -218,7 +218,7 @@ test('cartes : chaque avantage et le message d’urgence sur une ligne, sous-tit
 test('palette de carte réglable (admin) : VIP en or, cadre doré', async () => {
   const ch = MODELES.festival.schema.find(c => c.cle === 'packages').champs.find(c => c.cle === 'liste').champs.find(c => c.cle === 'palette');
   assert.ok(ch && ch.type === 'choix' && ch.valeurs.includes('or') && ch.valeurs.includes('standard'), 'champ palette');
-  const h = await rendu('/afronation');
+  const h = await rendu('/portimao');
   assert.match(h, /class="pk-c pk-or"[^>]*data-pass="pt27_pass_all"/);
   const p = await page({ w: 1280, h: 900 });
   const r = await p.evaluate(() => { const c = document.querySelector('[data-pass="pt27_pass_all"]'), s = document.querySelector('[data-pass="pt27_pass_3"]');

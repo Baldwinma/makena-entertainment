@@ -9,7 +9,7 @@ after(async () => { await b.close(); srv.close(); });
 
 const CAS = [
   ['/', '#ev-portimao .ev-im'], ['/', '#ev-dc .ev-im'], /* les cartes Group trips (.pm) ont quitté l'accueil */
-  ['/afronation', '.fs-hg .fs-ph'], ['/afronation', '.fs-ev .fs-th'],
+  ['/portimao', '.fs-hg .fs-ph'], ['/portimao', '.fs-ev .fs-th'],
   ['/jamaica', '.fs-hg .fs-ph'], ['/events/portimao-2027-welcome-party', '.fs-ph'],
 ];
 async function format(w, chemin, sel) {
@@ -27,7 +27,7 @@ for (const [chemin, sel] of CAS) test(`${chemin} ${sel} : même format à 375 et
 
 test('programme : photo des cartes en 3:1 (choix du propriétaire)', async () => {
   for (const w of [375, 1280]) {
-    const r = await format(w, '/afronation', '.fs-ev .fs-th');
+    const r = await format(w, '/portimao', '.fs-ev .fs-th');
     assert.ok(Math.abs(r - 3) < 0.1, `${w} px : ${r.toFixed(2)}`);
   }
 });

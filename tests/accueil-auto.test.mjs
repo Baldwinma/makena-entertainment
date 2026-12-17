@@ -7,22 +7,22 @@ const dest = (id, chemin, x = {}) => ({ _id: id, _chemin: chemin, _modele: 'fest
   photo_haut: 'images/accueil/boat.webp', carte: { couleur: '', vedette: false, bouton: '', ville_courte: '' }, ...x });
 
 test('Coming up : une carte par destination publiée à venir, reprise de sa page', () => {
-  const pages = { portimao: dest('portimao', '/afronation', { carte: { couleur: 'turquoise', vedette: true, bouton: 'See the events →', ville_courte: 'Porti' } }) };
+  const pages = { portimao: dest('portimao', '/portimao', { carte: { couleur: 'turquoise', vedette: true, bouton: 'See the events →', ville_courte: 'Porti' } }) };
   const r = accueilAuto({ prochain: { destination: 'portimao', libelle: 'Next' }, evenements: [] }, pages, '2027-01-01');
   assert.equal(r.evenements.length, 1);
   const c = r.evenements[0];
   assert.deepEqual([c.id, c.ville, c.court, c.debut, c.fin, c.sous_titre, c.photo, c.couleur, c.vedette, c.bouton.texte, c.bouton.href],
-    ['portimao', 'Portimão', 'Porti', '2027-06-05', '2027-06-13', 'Afronation week', 'images/accueil/boat.webp', 'turquoise', true, 'See the events →', '/afronation']);
+    ['portimao', 'Portimão', 'Porti', '2027-06-05', '2027-06-13', 'Afronation week', 'images/accueil/boat.webp', 'turquoise', true, 'See the events →', '/portimao']);
   assert.equal(c.seo.ville, 'Portimão');
   assert.equal(r.prochain.evenement, 'portimao');
   assert.equal(r.prochain.photo, '', 'la pastille prend la photo de la destination');
 });
 
 test('annonces : les lignes sans page restent, les lignes d’une page sont remplacées (anciens réglages repris)', () => {
-  const pages = { portimao: dest('portimao', '/afronation') };
+  const pages = { portimao: dest('portimao', '/portimao') };
   const anciennes = [
     { id: 'berlin', ville: 'Berlin', debut: '2027-05-14', fin: '2027-05-17', bouton: { texte: 'Get notified →', href: '/sign-up' } },
-    { id: 'portimao', ville: 'Vieux', court: '', couleur: 'orange', vedette: true, sous_titre: 'x', bouton: { texte: 'See the events →', href: 'https://makenaevents.com/afronation' }, seo: { nom: 'Afronation Portugal with Makena' } },
+    { id: 'portimao', ville: 'Vieux', court: '', couleur: 'orange', vedette: true, sous_titre: 'x', bouton: { texte: 'See the events →', href: 'https://makenaevents.com/portimao' }, seo: { nom: 'Afronation Portugal with Makena' } },
   ];
   const r = accueilAuto({ prochain: { evenement: 'portimao', libelle: 'Next', photo: 'images/vieux.webp' }, evenements: anciennes }, pages, '2027-01-01');
   assert.deepEqual(r.evenements.map(e => e.id), ['berlin', 'portimao']);

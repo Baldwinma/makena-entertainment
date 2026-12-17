@@ -17,7 +17,7 @@ const ruban = (p, sel) => p.evaluate(s => {
     blanc: cs.color, upper: cs.textTransform, clip: lic.overflow, barre: getComputedStyle(li.querySelector('b')).textDecorationLine, op: lic.opacity };
 }, sel);
 
-for (const [nom, url, sel] of [['programme', '/afronation', '#programme .fs-rl li'], ['phases des pass', '/afronation', '#passes .pk-ph li:not(.pk-mtc)'], ['page événement', '/events/portimao-2027-all-white-night', '.ev-rl li']]) {
+for (const [nom, url, sel] of [['programme', '/portimao', '#programme .fs-rl li'], ['phases des pass', '/portimao', '#passes .pk-ph li:not(.pk-mtc)'], ['page événement', '/events/portimao-2027-all-white-night', '.ev-rl li']]) {
   for (const th of ['light', 'dark']) test(`${nom} (${th}) : release épuisée = ruban rouge en biais, prix barré`, async () => {
     const ctx = await b.newContext({ viewport: { width: 375, height: 812 }, colorScheme: th }); await horsLigne(ctx);
     const p = await ctx.newPage(); await p.goto(srv.url + url, { waitUntil: 'load' });

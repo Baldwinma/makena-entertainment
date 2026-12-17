@@ -48,7 +48,7 @@ test('site : une question masquée disparaît de la page, les autres restent', a
   const d = json('portimao');
   const [q0, q1] = d.faq;
   const lire = async k => (k === 'site:page:en:portimao' ? JSON.stringify({ ...d, faq: d.faq.map((q, i) => i ? q : { ...q, masque: true }) }) : enVente(k));
-  const html = await rendu('/afronation', lire);
+  const html = await rendu('/portimao', lire);
   const texte = x => String(x).replace(/[&<>"']/g, '').slice(0, 30);
   assert.ok(!html.includes(texte(q0.q)), 'question masquée absente');
   assert.ok(html.includes(texte(q1.q)), 'question suivante présente');

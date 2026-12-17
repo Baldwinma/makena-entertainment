@@ -10,10 +10,10 @@ const jeton = async () => 'Bearer ' + (await import('../netlify/functions/lib/ad
 const poster = (chemin, corps, h = {}) => new Request('https://makenaevents.com' + chemin, { method: 'POST', headers: { 'content-type': 'application/json', ...h }, body: typeof corps === 'string' ? corps : JSON.stringify(corps) });
 
 test('aperçu direct : rendu avec le contenu envoyé, privé, rien écrit', async () => {
-  const { contenu } = await chargerPage({ chemin: '/afronation', lireReglage: vide });
+  const { contenu } = await chargerPage({ chemin: '/portimao', lireReglage: vide });
   const ecrits = [];
   const lire = async k => { ecrits.push(k); return null; };
-  const r = await page(poster('/afronation?apercu=1', { contenu: { ...contenu, titre: 'Titre en cours de saisie' } }, { authorization: await jeton() }), {}, lire);
+  const r = await page(poster('/portimao?apercu=1', { contenu: { ...contenu, titre: 'Titre en cours de saisie' } }, { authorization: await jeton() }), {}, lire);
   assert.equal(r.status, 200);
   assert.match(await r.text(), /Titre en cours de saisie/);
   assert.match(r.headers.get('cache-control'), /private, no-store/);
@@ -21,11 +21,11 @@ test('aperçu direct : rendu avec le contenu envoyé, privé, rien écrit', asyn
 });
 
 test('aperçu direct : sans session 401 ; sans ?apercu=1 405 ; JSON illisible 400 ; trop gros 413', async () => {
-  assert.equal((await page(poster('/afronation?apercu=1', { contenu: {} }), {}, vide)).status, 401);
-  assert.equal((await page(poster('/afronation', { contenu: {} }), {}, vide)).status, 405);
-  assert.equal((await page(poster('/afronation?apercu=1', '{pas du json', { authorization: await jeton() }), {}, vide)).status, 400);
+  assert.equal((await page(poster('/portimao?apercu=1', { contenu: {} }), {}, vide)).status, 401);
+  assert.equal((await page(poster('/portimao', { contenu: {} }), {}, vide)).status, 405);
+  assert.equal((await page(poster('/portimao?apercu=1', '{pas du json', { authorization: await jeton() }), {}, vide)).status, 400);
   const gros = JSON.stringify({ contenu: { titre: 'x'.repeat(700_000) } });
-  assert.equal((await page(poster('/afronation?apercu=1', gros, { authorization: await jeton() }), {}, vide)).status, 413);
+  assert.equal((await page(poster('/portimao?apercu=1', gros, { authorization: await jeton() }), {}, vide)).status, 413);
 });
 
 test('aperçu direct : page inconnue 404', async () => {

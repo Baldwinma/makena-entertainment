@@ -13,7 +13,7 @@ test('sitemap : pages publiées du dépôt, adresses absolues, XML valide', asyn
   const xml = await r.text();
   assert.match(xml, /^<\?xml version="1.0" encoding="UTF-8"\?>\n<urlset xmlns="http:\/\/www.sitemaps.org\/schemas\/sitemap\/0.9">/);
   const l = locs(xml);
-  for (const u of ['https://makenaevents.com/', 'https://makenaevents.com/afronation', 'https://makenaevents.com/punta-cana', 'https://makenaevents.com/refunds']) assert.ok(l.includes(u), u);
+  for (const u of ['https://makenaevents.com/', 'https://makenaevents.com/portimao', 'https://makenaevents.com/punta-cana', 'https://makenaevents.com/refunds']) assert.ok(l.includes(u), u);
   for (const u of ['/404', '/ticket', '/checkout-success']) assert.ok(!l.includes('https://makenaevents.com' + u), 'technique exclue : ' + u);
   assert.ok(!l.some(u => u.includes('/events/')), 'pages des soirées archivées : hors du plan');
   assert.equal(new Set(l).size, l.length, 'sans doublon');

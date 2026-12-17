@@ -14,7 +14,7 @@ const DISPO = { events: [
 ].map(v => ({ ...v, activeTier: v.tiers.find(t => t.active) || null })) };
 
 test('rendu : prix par entrée sur chaque pass', async () => {
-  const h = await rendu('/afronation');
+  const h = await rendu('/portimao');
   const cartes = h.split('<article class="pk-c').slice(1);
   assert.equal(cartes.length, 3);
   for (const c of cartes) assert.match(c, /<span class="pk-pe">€\d+ per party<\/span>/, c.slice(0, 120));
@@ -25,7 +25,7 @@ test('script : le prix par entrée suit la release en cours, sans débordement �
   const ctx = await b.newContext({ viewport: { width: 375, height: 812 } }); await horsLigne(ctx);
   await ctx.route('**/.netlify/functions/ticket-availability', r => r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(DISPO) }));
   const p = await ctx.newPage();
-  await p.goto(srv.url + '/afronation', { waitUntil: 'load' });
+  await p.goto(srv.url + '/portimao', { waitUntil: 'load' });
   await p.waitForFunction(() => document.querySelector('[data-pass="pt27_pass_3"] .pk-px b').textContent === '€60');
   const r = await p.evaluate(() => { const c = document.querySelector('[data-pass="pt27_pass_3"]'), pe = c.querySelector('.pk-pe');
     return { pe: pe.textContent, fs: parseFloat(getComputedStyle(pe).fontSize), over: document.documentElement.scrollWidth > document.documentElement.clientWidth }; });

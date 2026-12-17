@@ -142,10 +142,15 @@ async function enregistrer(base, purger, qui, corps) {
   await base.supprimer(garde(cle.brouillon(langue, id)));
   const enLigne = id !== 'commun' && p.statut !== 'publie';
   const titre = nomPublie(p, langue, contenu);
-  if (enLigne || titre) await majIndex(base, qui, id, titre);
+  /* soirée en ligne renommée : son adresse suit le nouveau nom (l'ancienne redirige) */
+  const ancienNom = String((avant ? valeur(avant)?.nom : DEFAUTS[id]?.nom) || '').trim();
+  const renomme = p.modele === 'evenement' && langue === 'en' && !enLigne && ancienNom && typeof contenu.nom === 'string'
+    && contenu.nom.trim() && contenu.nom.trim() !== ancienNom ? { ancienNom, nouveauNom: contenu.nom.trim() } : null;
+  let chemin = p.chemin;
+  if (enLigne || titre || renomme) chemin = (await majIndex(base, qui, id, titre, renomme)) || chemin;
   /* page reprise ailleurs (destination, voyage, soirée, commun) ou nouvelle page : tout le site ; sinon la page seule */
   const purge = await purgerSansEchec(purger, [id === 'commun' || enLigne || ['festival', 'voyage', 'evenement'].includes(p.modele) ? 'site' : `page-${id}`]);
-  return json(200, { ok: true, version: r.version, purge });
+  return json(200, { ok: true, version: r.version, purge, chemin });
 }
 
 /** Ajoute la version remplacée en tête de l'historique (10 au plus). Un échec n'empêche pas la publication. */
@@ -220,16 +225,64 @@ function nomPublie(p, langue, contenu) {
   return nom && nom !== p.titre ? nom.slice(0, 120) : null;
 }
 
-/** Page publiée : passe « publie » dans l'index et, pour une soirée renommée, prend son nouveau nom (deux essais en cas d'écriture concurrente). */
-async function majIndex(base, qui, id, titre) {
+/** Adresse tirée d'un titre (comme à la création d'une page). */
+const vers = t => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60).replace(/-+$/, '');
+
+/** Nouvelle adresse d'une soirée renommée : le nom remplace l'ancien à la fin de l'adresse (sinon après le préfixe
+ *  de la ville, ex. « dc- »), avec -2, -3… si elle est prise ; null si l'adresse n'est pas une adresse de soirée. */
+function adresseRenommee(p, { ancienNom, nouveauNom }, index) {
+  if (typeof p.chemin !== 'string' || !p.chemin.startsWith('/events/')) return null;
+  const seg = p.chemin.slice('/events/'.length), a = vers(ancienNom), n = vers(nouveauNom);
+  if (!n) return null;
+  const prefixe = a && seg.endsWith(a) ? seg.slice(0, seg.length - a.length) : (seg.includes('-') ? seg.slice(0, seg.indexOf('-') + 1) : '');
+  const racine = '/events/' + prefixe + n;
+  const autres = index.filter(x => x.id !== p.id);
+  for (let i = 1; i < 50; i++) {
+    const c = i === 1 ? racine : `${racine}-${i}`;
+    const raison = cheminRefuse(c, autres);
+    if (!raison) return c;
+    if (raison !== 'pris') return null;
+  }
+  return null;
+}
+
+/** Entrée d'index déplacée à une nouvelle adresse : l'ancienne rejoint les adresses qui redirigent. */
+function deplacer(p, chemin) {
+  if (!chemin || chemin === p.chemin) return p;
+  const anciens = [...new Set([...(p.anciens || []), p.chemin].filter(c => c && normaliser(c) !== normaliser(chemin)))];
+  return { ...p, chemin, anciens };
+}
+
+/** Page publiée : passe « publie » dans l'index et, pour une soirée renommée, prend son nouveau nom et sa nouvelle
+ *  adresse (deux essais en cas d'écriture concurrente). Rend l'adresse de la page. */
+async function majIndex(base, qui, id, titre, renomme = null) {
   for (let essai = 0; essai < 2; essai++) {
     const { index, version } = await indexAvecVersion(base);
     const p = index.find(x => x.id === id);
-    if (!p || (p.statut === 'publie' && (!titre || p.titre === titre))) return;
-    const r = await base.ecrire(garde(cle.index), JSON.stringify(index.map(x => (x.id === id ? { ...x, statut: 'publie', ...(titre ? { titre } : {}) } : x))), { version, qui });
-    if (!r.conflit) return;
+    if (!p) return null;
+    const chemin = renomme ? adresseRenommee(p, renomme, index) : null;
+    if (p.statut === 'publie' && (!titre || p.titre === titre) && (!chemin || chemin === p.chemin)) return p.chemin;
+    const maj = deplacer({ ...p, statut: 'publie', ...(titre ? { titre } : {}) }, chemin);
+    const r = await base.ecrire(garde(cle.index), JSON.stringify(index.map(x => (x.id === id ? maj : x))), { version, qui });
+    if (!r.conflit) return maj.chemin;
   }
   throw new Error('index modifié pendant la publication');
+}
+
+/** Change à la main l'adresse d'une page (fiche de la page) ; l'ancienne redirige vers la nouvelle. */
+async function changerAdresse(base, purger, qui, { id, chemin, versionIndex }) {
+  const { index } = await indexAvecVersion(base);
+  const p = index.find(x => x.id === id);
+  if (!p) return json(404, { erreur: 'introuvable' });
+  if (typeof p.chemin !== 'string' || p.chemin === '/' || STATIQUES.includes(p.chemin)) return json(400, { erreur: 'chemin', raison: 'fixe' });
+  if (typeof chemin !== 'string') return json(400, { erreur: 'chemin', raison: 'format' });
+  if (chemin === p.chemin) return json(200, { ok: true, chemin, versionIndex: versionIndex ?? null });
+  const raison = cheminRefuse(chemin, index.filter(x => x.id !== id));
+  if (raison) return json(400, { erreur: 'chemin', raison });
+  const r = await base.ecrire(garde(cle.index), JSON.stringify(index.map(x => (x.id === id ? deplacer(x, chemin) : x))), { version: versionIndex ?? null, qui });
+  if (r.conflit) return conflit(r.conflit);
+  const purge = await purgerSansEchec(purger, ['site']);
+  return json(200, { ok: true, chemin, versionIndex: r.version, purge });
 }
 
 const idBillet = x => (x && typeof x.billet_id === 'string' && x.billet_id ? x.billet_id : '');
@@ -468,6 +521,7 @@ export async function traiter(req, { base, purger }) {
     if (corps.action === 'archiver') return await archiver(base, purger, admin.username, args);
     if (corps.action === 'restaurer') return await restaurer(base, admin.username, args);
     if (corps.action === 'creer') return await creer(base, admin.username, corps, langue);
+    if (corps.action === 'adresse') return await changerAdresse(base, purger, admin.username, corps);
     return json(400, { erreur: 'action' });
   } catch (e) {
     console.error('admin-site :', e.message);

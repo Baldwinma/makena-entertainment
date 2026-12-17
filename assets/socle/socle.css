@@ -509,8 +509,9 @@ html.mk:not([data-theme=light]):not(#_) .ac .hero .nx{background-color:rgba(14,1
  .mk-btn:active,.mk-btn:hover:active{transform:scale(.94);transition-duration:.08s}
 }
 /* Bouton qui charge (window.mkCharge) : il devient un petit billet, une ligne de scan le lit. */
-:where(.mkc,.mkc-ok,.mkc-non){position:relative;isolation:isolate;overflow:hidden}
-.mkc{min-width:88px!important;width:88px!important;padding-left:0!important;padding-right:0!important;color:transparent!important;pointer-events:none;transform:translateX(var(--mkc-x,0))!important;transition:width .45s var(--e),padding .45s var(--e),min-width .45s var(--e),transform .45s var(--e)}
+:where(.mkc,.mkc-ok,.mkc-non,.mkc-fin){position:relative;isolation:isolate;overflow:hidden}
+.mkc{min-width:88px!important;width:88px!important;padding-left:0!important;padding-right:0!important;margin-left:var(--mkc-ml,0)!important;margin-right:var(--mkc-mr,0)!important;color:transparent!important;pointer-events:none}
+.mkc,.mkc-fin{transition:width .45s var(--e),min-width .45s var(--e),padding .45s var(--e),margin .45s var(--e)!important}
 .mkc>:not(.mkc-e):not(.mkc-b):not(.mkc-s){opacity:0}
 .mkc-e,.mkc-b,.mkc-s{position:absolute;top:50%;pointer-events:none}
 .mkc-e{z-index:2;width:12px;height:12px;margin-top:-6px;border-radius:50%;background:var(--mkc-p,var(--sand));transform:scale(0);animation:mkc-e .3s .25s var(--e) forwards}

@@ -126,8 +126,8 @@
   const fautes = Object.keys(REGLES).filter(n => f.elements[n]).map(n => [n, REGLES[n](val(n))]).filter(x => x[1]);
   fautes.forEach(([n, m]) => montrer(n, m));
   if (fautes.length) { f.elements[fautes[0][0]].focus(); return; }
-  const texte = btn.textContent; btn.disabled = true; btn.textContent = T('formulaires.envoi', 'Sending…');
-  const fin = window.mkCharge ? window.mkCharge(btn) : () => {};
+  const texte = btn.textContent; btn.disabled = true;
+  const fin = window.mkCharge ? window.mkCharge(btn, T('formulaires.envoi', 'Sending…')) : (btn.textContent = T('formulaires.envoi', 'Sending…'), () => {});
   try {
    await envoyer();
    fin(true); f.hidden = true; ok.hidden = false; if (window.mkEntre) window.mkEntre(ok); ok.focus();

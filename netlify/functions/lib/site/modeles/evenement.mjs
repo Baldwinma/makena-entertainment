@@ -17,7 +17,7 @@ const LIEN = (cle, fr, en, o = {}) => ({ cle, type: 'lien', libelle: L(fr, en), 
 export const schema = [
   T('slug', 'Code statistiques', 'Analytics code', { requis: true, max: 60 }),
   T('nom', 'Nom de la soirée', 'Party name', { requis: true, max: 80 }),
-  TL('accroche', 'Accroche', 'Intro line', { requis: true, max: 300 }),
+  TL('accroche', 'Description courte', 'Short description', { requis: true, max: 300, aide: L('Une ou deux phrases. Affichée dans The Programme et sous le nom sur la landing.', 'One or two sentences. Shown in The Programme and under the name on the landing.') }),
   { cle: 'statut', type: 'choix', libelle: L('Statut', 'Status'), requis: true, valeurs: ['annonce', 'annonce_cache', 'en_vente', 'passe'],
     aide: L('annonce : billets affichés sans achat et bouton « Get notified » ; annonce billets cachés : aucun billet ; en vente : bouton billets ; passé : renvoi vers la prochaine édition.', 'announced: tickets shown without checkout and “Get notified” button; announced, tickets hidden: no tickets; on sale: tickets button; past: points to the next edition.') },
   { cle: 'type', type: 'choix', libelle: L('Type', 'Kind'), requis: true, valeurs: ['jour', 'nuit', 'bateau'] },
@@ -40,7 +40,7 @@ export const schema = [
   { cle: 'festival', type: 'groupe', libelle: L('Destination parente', 'Parent destination'), champs: [
     T('nom', 'Nom', 'Name', { requis: true }), LIEN('lien', 'Page de la destination', 'Destination page', { requis: true })] },
   T('titre_section', 'Titre du texte', 'Text title', { max: 80 }),
-  TL('texte', 'Texte', 'Text'),
+  TL('texte', 'Description longue', 'Long description', { aide: L('Le texte qui convainc sur la landing. Une ligne vide sépare les paragraphes.', 'The text that sells the night on the landing. A blank line separates paragraphs.') }),
   { cle: 'points', type: 'liste', libelle: L('Ce qui vous attend', 'What to expect'), champs: [T('texte', 'Point', 'Point', { requis: true, max: 140 })] },
   { cle: 'affiche', type: 'liste', libelle: L('Line-up', 'Line-up'), champs: [T('role', 'Rôle (Headliner…)', 'Role (Headliner…)', { requis: true, max: 40 }), T('nom', 'Nom', 'Name', { requis: true, max: 60 })] },
   T('prix_des', 'Prix affiché « à partir de »', '“From” price shown', { max: 20, aide: L('Ex. $20. Vide : rien.', 'E.g. $20. Empty: nothing.') }),
@@ -165,7 +165,7 @@ function texte(d) {
   const cta = enLigne(d) ? `<a class="mk-btn mk-btn--org ev-bil-cta" href="#tickets">${ico('haut')}${th('evenement.billets')}</a>` : '';
   return `<section class="ev-tx" id="about"><div class="mk-wrap"><article class="ev-bil">
  <div class="ev-bil-top"><span class="mk-mono">Makena · ${th('evenement.admettre')}</span>${titreBillet(d.titre_section ? e(d.titre_section) : th('evenement.attendre'))}</div>
- ${d.texte || liste || lu ? `<div class="ev-bil-body">${d.texte ? `<p class="ev-p">${e(d.texte)}</p>` : ''}${liste}${lu}</div>` : ''}
+ ${d.texte || liste || lu ? `<div class="ev-bil-body">${d.texte ? String(d.texte).trim().split(/\n\s*\n/).filter(x => x.trim()).map(x => `<p class="ev-p">${e(x.trim())}</p>`).join('') : ''}${liste}${lu}</div>` : ''}
  <div class="ev-bil-tear">${regle('age', th('evenement.age'), th('evenement.age_texte', { age: d.age_min }))}${d.tenue ? regle('tenue', th('partage.tenue'), e(d.tenue)) : ''}${adr ? regle('adresse', th('evenement.adresse'), adr) : ''}${cta}</div>
 </article></div></section>`;
 }

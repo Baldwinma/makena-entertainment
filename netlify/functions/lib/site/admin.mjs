@@ -77,6 +77,25 @@ async function parents(base, index, enLigne) {
   return new Map(paires);
 }
 
+/** Soirée en ligne dont le nom publié a changé mais dont l'adresse porte encore le nom d'origine (renommée avant que
+ *  l'adresse suive le nom) : prend l'adresse de son nom, l'ancienne redirige. Une adresse choisie à la main n'est pas touchée.
+ *  Un échec ne bloque jamais la liste. */
+async function rattraperAdresses(base, purger, qui) {
+  try {
+    const index = await lireIndex(async k => (await base.lire(k))?.value ?? null);
+    const soirees = index.filter(p => p.modele === 'evenement' && p.statut === 'publie' && typeof p.chemin === 'string' && p.chemin.startsWith('/events/') && DEFAUTS[p.id]?.nom);
+    let bouge = false;
+    for (const p of soirees) {
+      const nouveauNom = String(valeur(await base.lire(cle.page('en', p.id)))?.nom || '').trim();
+      const ancienNom = String(DEFAUTS[p.id].nom).trim(), seg = p.chemin.split('/').pop();
+      if (!nouveauNom || nouveauNom === ancienNom || !vers(ancienNom) || !seg.endsWith(vers(ancienNom)) || seg.endsWith(vers(nouveauNom))) continue;
+      const avant = p.chemin;
+      bouge = ((await majIndex(base, qui, p.id, null, { ancienNom, nouveauNom })) || avant) !== avant || bouge;
+    }
+    if (bouge) await purgerSansEchec(purger, ['site']);
+  } catch (e) { console.error('admin-site : adresses non rattrapées :', e.message); }
+}
+
 async function liste(base) {
   const [index, publiees, brouillons, ligneIndex] = await Promise.all([
     lireIndex(async k => (await base.lire(k))?.value ?? null), base.lister('site:page:en:'), base.lister('site:brouillon:en:'), base.lire(cle.index),
@@ -143,9 +162,13 @@ async function enregistrer(base, purger, qui, corps) {
   const enLigne = id !== 'commun' && p.statut !== 'publie';
   const titre = nomPublie(p, langue, contenu);
   /* soirée en ligne renommée : son adresse suit le nouveau nom (l'ancienne redirige) */
-  const ancienNom = String((avant ? valeur(avant)?.nom : DEFAUTS[id]?.nom) || '').trim();
-  const renomme = p.modele === 'evenement' && langue === 'en' && !enLigne && ancienNom && typeof contenu.nom === 'string'
-    && contenu.nom.trim() && contenu.nom.trim() !== ancienNom ? { ancienNom, nouveauNom: contenu.nom.trim() } : null;
+  /* l'ancien nom est celui que l'adresse porte encore : nom publié avant, ou nom d'origine (un nom changé avant que
+     l'adresse suive le nom est rattrapé à la publication suivante, même sans nouveau changement de nom) */
+  const nouveauNom = typeof contenu.nom === 'string' ? contenu.nom.trim() : '';
+  const seg = typeof p.chemin === 'string' ? p.chemin.split('/').pop() : '';
+  const ancienNom = [avant ? valeur(avant)?.nom : null, DEFAUTS[id]?.nom].map(x => String(x || '').trim())
+    .find(x => x && x !== nouveauNom && vers(x) && seg.endsWith(vers(x)) && !seg.endsWith(vers(nouveauNom))) || '';
+  const renomme = p.modele === 'evenement' && langue === 'en' && !enLigne && ancienNom && nouveauNom ? { ancienNom, nouveauNom } : null;
   let chemin = p.chemin;
   if (enLigne || titre || renomme) chemin = (await majIndex(base, qui, id, titre, renomme)) || chemin;
   /* page reprise ailleurs (destination, voyage, soirée, commun) ou nouvelle page : tout le site ; sinon la page seule */
@@ -506,7 +529,11 @@ export async function traiter(req, { base, purger }) {
       if (!peut(action === 'historique' && u.searchParams.has('reglage') ? 'reglage' : action)) return json(403, { erreur: 'droits' });
       if (action === 'moi') return json(200, { nom: admin.username, role: admin.role });
       if (action === 'comptes') return await listeComptes(base);
-      if (action === 'liste') return await liste(base);
+      if (action === 'liste') {
+        /* soirées renommées avant que l'adresse suive le nom : rattrapées à l'ouverture de la liste (même droit « pages » que publier) */
+        await rattraperAdresses(base, purger, admin.username);
+        return await liste(base);
+      }
       if (action === 'page') return await page(base, u.searchParams.get('id'), langue);
       if (action === 'billets') return await lireBillets(base);
       if (action === 'meta-jeton') return await lireJetonMeta(base);

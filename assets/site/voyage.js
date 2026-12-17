@@ -40,8 +40,8 @@
   const piece = f.querySelector('[name="roomPreference"]:checked');
   const corps = { firstName: val('firstName'), lastName: val('lastName'), email: val('email'), phone: val('phone'), country: val('country'), guests: val('guests') || '1', trip: f.dataset.trip };
   if (piece) corps.roomPreference = piece.value;
-  const texte = btn.textContent; btn.disabled = true; btn.textContent = T('formulaires.envoi', 'Sending…');
-  const fin = window.mkCharge ? window.mkCharge(btn) : () => {};
+  const texte = btn.textContent; btn.disabled = true;
+  const fin = window.mkCharge ? window.mkCharge(btn, T('formulaires.envoi', 'Sending…')) : (btn.textContent = T('formulaires.envoi', 'Sending…'), () => {});
   try {
    const r = await fetch('/.netlify/functions/trip-interest', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(corps) });
    const d = await r.json().catch(() => ({}));

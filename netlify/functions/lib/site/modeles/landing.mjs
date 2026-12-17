@@ -26,10 +26,17 @@ const IC = {
 };
 const on = (d, k) => d[k] !== false;
 /** bloc de section : titre sur une ligne, sous-titre facultatif */
-const bloc = (id, titre, sous, corps, cls = '') => `<section class="ld-s${cls}" id="${id}"><h2 class="ld-h2">${titre}</h2>${sous ? `<p class="ld-sub">${sous}</p>` : ''}${corps}</section>`;
+const bloc = (id, titre, sous, corps, cls = '') => `<section class="ld-s${cls}" id="${id}"><h2 class="ld-h2" data-brut>${titre}</h2>${sous ? `<p class="ld-sub">${sous}</p>` : ''}${corps}</section>`;
 
 /** Stepper : − / sortie / + (la même forme dans la release et dans la bande du bas). */
 const stepper = nom => `<span class="ev-stp"><button class="ev-mi" type="button" aria-label="${e(tt('evenement.moins', { name: nom }))}" disabled>−</button><output aria-live="polite">0</output><button class="ev-pl" type="button" aria-label="${e(tt('evenement.plus', { name: nom }))}">+</button></span>`;
+
+/** « Secure payment · Apple Pay · Google Pay · Tickets by email » : cadenas devant le 1er morceau, enveloppe devant le dernier, sur 2 lignes au besoin (LE1). */
+function confiance() {
+  const m = th('evenement.ld_confiance').split(/\s+·\s+/);
+  if (m.length < 3) return `<span>${IC.cadenas}${m.join(' · ')}</span>`;
+  return `<span>${IC.cadenas}${m[0]}</span><span>${m.slice(1, -1).join(' · ')}</span><span>${IC.mail}${m[m.length - 1]}</span>`;
+}
 
 function haut(d, b) {
   const cur = b ? b.currency || 'eur' : 'eur';
@@ -44,7 +51,7 @@ function haut(d, b) {
  <div class="ld-f">${f}</div>
  <div class="ld-c">${b ? `<p class="ld-from"><small>${th('evenement.ld_des')}</small><b class="ev-tp">${e(montant(b.amount, cur))}</b><span class="ld-fee">${th('evenement.ld_frais')}</span></p>` : ''}
   <a class="mk-btn ld-cta" href="${b ? '#tickets' : e(lienSur(d.inscription) || '/sign-up')}" data-mk-ev="${b ? 'event_tickets' : 'event_notify'}" data-s="${e(d.slug)}">${b ? `${th('evenement.billets')}${IC.bas}` : th('partage.inscrire')}</a>
-  <p class="ld-trust">${IC.cadenas}<span>${th('evenement.ld_confiance')}</span></p></div>
+  <p class="ld-trust">${confiance()}</p></div>
  </div></div></section>`;
 }
 
@@ -81,6 +88,13 @@ function qui(d) {
  <div class="ld-st">${tuiles.map(([v, l]) => `<div><b>${e(v)}</b><span>${e(l)}</span></div>`).join('')}</div></div></section>`;
 }
 
+/** La description de la soirée, en entier : le même texte que dans The Programme (qui en montre le début). */
+function soiree(d) {
+  const par = String(d.texte || '').trim().split(/\n\s*\n/).map(x => x.trim()).filter(Boolean);
+  if (!par.length) return '';
+  return bloc('soiree', d.titre_section ? e(d.titre_section) : th('evenement.ld_soiree'), '', `<div class="ld-desc">${par.map(x => `<p>${e(x)}</p>`).join('')}</div>`);
+}
+
 function vibe(d) {
   const ph = (d.galerie || []).map(g => ({ src: imageSure(g.photo), alt: g.alt || '', video: g.video || '' })).filter(g => g.src);
   if (!on(d, 'ld_vibe') || ph.length < 2) return '';
@@ -100,7 +114,7 @@ function infos(d) {
   const l = [['id', th('evenement.ld_entree'), th('evenement.age_texte', { age: d.age_min })], ['heure', th('evenement.ld_portes'), e(horaire(d))], ['lieu', th('evenement.ld_ou'), ou],
     d.affiche && d.affiche.length ? ['musique', th('evenement.programme'), e(d.affiche.map(a => a.nom).join(' · '))] : null,
     d.tenue ? ['tenue', th('partage.tenue'), e(d.tenue)] : null, ['mail', th('evenement.ld_billets'), th('evenement.ld_billets_texte')]].filter(x => x && x[2]);
-  return bloc('infos', th('evenement.ld_infos'), d.texte ? e(d.texte) : '', `<ul class="ld-kl">${l.map(([i, k, v]) => `<li><span class="ld-ic">${IC[i]}</span><span><small>${k}</small><b>${v}</b></span></li>`).join('')}</ul>`);
+  return bloc('infos', th('evenement.ld_infos'), '', `<ul class="ld-kl">${l.map(([i, k, v]) => `<li><span class="ld-ic">${IC[i]}</span><span><small>${k}</small><b>${v}</b></span></li>`).join('')}</ul>`);
 }
 
 function semaine(d) {
@@ -126,7 +140,7 @@ function amis(d, vente) {
 /** Corps de la landing et sa bande du bas. b = billet du catalogue (ou null), vente = achat sur la page. */
 export function landing(d, { vente }) {
   const b = d.billet_id ? catalogue.getTicketDefinition(d.billet_id) || null : null;
-  const corps = `<article class="ld">${[haut(d, b), vibe(d), releases(d, b, vente), qui(d), infos(d), semaine(d), amis(d, vente)].filter(Boolean).join('\n')}</article>`;
+  const corps = `<article class="ld">${[haut(d, b), soiree(d), vibe(d), releases(d, b, vente), qui(d), infos(d), semaine(d), amis(d, vente)].filter(Boolean).join('\n')}</article>`;
   const cur = b ? b.currency || 'eur' : 'eur', nom = d.billet_nom || tt('evenement.entree');
   const barre = vente
     ? `<div class="mk-sb ld-sb"><span class="mk-sb-l"><span class="mk-mono ld-sbn">${e(court((b.tiers || []).find(t => t.amount === b.amount)?.name || nom))} · <span class="ev-tp">${e(montant(b.amount, cur))}</span></span><b class="ld-sbt"><span class="ld-sbv">${th('evenement.ld_des')} ${e(montant(b.amount, cur))}</span> <span class="ld-fee">${th('evenement.ld_frais')}</span></b></span>${stepper(nom)}<button class="mk-btn ld-go" type="button" disabled>${th('evenement.payer')}</button></div>`

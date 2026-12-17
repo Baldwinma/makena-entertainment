@@ -27,9 +27,13 @@ export function accueilAuto(contenu, destinations, auj = new Date().toISOString(
   const liste = Array.isArray(contenu.evenements) ? contenu.evenements : [];
   const toutes = Object.values(destinations || {}).filter(d => d && d._modele === 'festival' && DATE.test(d.debut || ''));
   const pages = toutes.filter(d => !d.carte?.masquer);
-  const parChemin = new Map(toutes.map(d => [d._chemin, d])); /* une destination masquée ne revient pas par son ancienne ligne */
-  const annonces = liste.filter(e => !parChemin.has(chemin(e?.bouton?.href)));
-  const anciennes = new Map(liste.filter(e => parChemin.has(chemin(e?.bouton?.href))).map(e => [chemin(e.bouton.href), e]));
+  /* Une ligne appartient à une destination par son lien (adresse actuelle ou ancienne, ex. /afronation → /portimao)
+     ou par son identifiant : elle ne fait jamais de seconde carte, et une destination masquée ne revient pas par elle. */
+  const parChemin = new Map(toutes.flatMap(d => [d._chemin, ...(d._anciens || [])].filter(Boolean).map(c => [normaliser(c), d._chemin])));
+  const parId = new Map(toutes.map(d => [d._id, d._chemin]));
+  const destination = e => parChemin.get(chemin(e?.bouton?.href)) || parId.get(e?.id);
+  const annonces = liste.filter(e => !destination(e));
+  const anciennes = new Map(liste.filter(e => destination(e)).map(e => [destination(e), e]));
   const avenir = pages.filter(d => (d.fin || d.debut) >= auj && d.statut !== 'passe').map(d => carte(d, anciennes.get(d._chemin), auj));
   const evenements = [...annonces, ...avenir].sort((x, y) => String(x.debut || '').localeCompare(String(y.debut || '')));
   const p = contenu.prochain || {};

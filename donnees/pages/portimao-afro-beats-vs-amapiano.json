@@ -13,7 +13,7 @@
  "photo": "images/evenements/portimao-afro-beats-vs-amapiano.webp",
  "photo_alt": "Makena Afro Beats vs Amapiano",
  "festival": {
-  "nom": "Afronation week",
+  "nom": "Festival week",
   "lien": "/portimao"
  },
  "titre_section": "The night.",
@@ -23,10 +23,10 @@
  "billet_id": "afro_beats_vs_amapiano",
  "inscription": "/sign-up",
  "suite": {
-  "titre": "Afronation week 2027",
+  "titre": "Festival week 2027",
   "debut": "2027-06-05",
   "fin": "2027-06-13",
   "lien": "/portimao"
  },
- "seo_titre": "Afro Beats vs Amapiano Portimão · Afronation week | Makena"
+ "seo_titre": "Afro Beats vs Amapiano Portimão · festival week | Makena"
 }

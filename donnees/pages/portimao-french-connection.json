@@ -13,7 +13,7 @@
  "photo": "images/evenements/portimao-french-connection.webp",
  "photo_alt": "Makena French Connection",
  "festival": {
-  "nom": "Afronation week",
+  "nom": "Festival week",
   "lien": "/portimao"
  },
  "titre_section": "The night.",
@@ -42,10 +42,10 @@
  "billet_id": "french_connection",
  "inscription": "/sign-up",
  "suite": {
-  "titre": "Afronation week 2027",
+  "titre": "Festival week 2027",
   "debut": "2027-06-05",
   "fin": "2027-06-13",
   "lien": "/portimao"
  },
- "seo_titre": "French Connection Portimão · Afronation week | Makena"
+ "seo_titre": "French Connection Portimão · festival week | Makena"
 }

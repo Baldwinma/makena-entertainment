@@ -15,7 +15,7 @@
  "photo": "images/evenements/portimao-all-white-party.webp",
  "photo_alt": "Makena All White Party",
  "festival": {
-  "nom": "Afronation week",
+  "nom": "Festival week",
   "lien": "/portimao"
  },
  "titre_section": "The night.",
@@ -25,10 +25,10 @@
  "billet_id": "all_white_party",
  "inscription": "/sign-up",
  "suite": {
-  "titre": "Afronation week 2027",
+  "titre": "Festival week 2027",
   "debut": "2027-06-05",
   "fin": "2027-06-13",
   "lien": "/portimao"
  },
- "seo_titre": "All White Party Portimão · Afronation week | Makena"
+ "seo_titre": "All White Party Portimão · festival week | Makena"
 }

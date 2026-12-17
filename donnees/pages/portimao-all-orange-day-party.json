@@ -15,7 +15,7 @@
  "photo": "images/evenements/portimao-all-orange-day-party.webp",
  "photo_alt": "Makena All Orange Day Party",
  "festival": {
-  "nom": "Afronation week",
+  "nom": "Festival week",
   "lien": "/portimao"
  },
  "titre_section": "The day party.",
@@ -25,10 +25,10 @@
  "billet_id": "all_orange_day_party",
  "inscription": "/sign-up",
  "suite": {
-  "titre": "Afronation week 2027",
+  "titre": "Festival week 2027",
   "debut": "2027-06-05",
   "fin": "2027-06-13",
   "lien": "/portimao"
  },
- "seo_titre": "All Orange Day Party Portimão · Afronation week | Makena"
+ "seo_titre": "All Orange Day Party Portimão · festival week | Makena"
 }

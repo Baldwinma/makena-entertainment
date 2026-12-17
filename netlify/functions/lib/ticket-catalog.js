@@ -501,7 +501,7 @@ const paliersPass = grille => grille.map(([amount, capacity], i) => ({
 const ticketCatalog = {
     pt27_welcome_party: {
         name: 'Welcome Party',
-        description: 'Makena Afronation Portimao 2027 ticket',
+        description: 'Makena Portimao 2027 ticket',
         amount: 1500,
         currency: 'eur',
         date: 'June 5, 2027',
@@ -511,7 +511,7 @@ const ticketCatalog = {
     },
     pt27_brunch_day_party_june_6: {
         name: 'Brunch & Day Party',
-        description: 'Makena Afronation Portimao 2027 ticket',
+        description: 'Makena Portimao 2027 ticket',
         amount: 1500,
         currency: 'eur',
         date: 'June 6, 2027',
@@ -521,7 +521,7 @@ const ticketCatalog = {
     },
     pt27_sunday_funday: {
         name: 'Sunday Funday',
-        description: 'Makena Afronation Portimao 2027 ticket',
+        description: 'Makena Portimao 2027 ticket',
         amount: 1500,
         currency: 'eur',
         date: 'June 6, 2027',
@@ -531,7 +531,7 @@ const ticketCatalog = {
     },
     pt27_festival_kick_off: {
         name: 'Official Festival Kick-Off',
-        description: 'Makena Afronation Portimao 2027 ticket',
+        description: 'Makena Portimao 2027 ticket',
         amount: 1500,
         currency: 'eur',
         date: 'June 7, 2027',
@@ -541,7 +541,7 @@ const ticketCatalog = {
     },
     pt27_all_white_day: {
         name: 'All White Day',
-        description: 'Makena Afronation Portimao 2027 ticket',
+        description: 'Makena Portimao 2027 ticket',
         amount: 1500,
         currency: 'eur',
         date: 'June 8, 2027',
@@ -551,7 +551,7 @@ const ticketCatalog = {
     },
     pt27_all_white_night: {
         name: 'All White Night',
-        description: 'Makena Afronation Portimao 2027 ticket',
+        description: 'Makena Portimao 2027 ticket',
         amount: 1500,
         currency: 'eur',
         date: 'June 8, 2027',
@@ -561,7 +561,7 @@ const ticketCatalog = {
     },
     pt27_amapiano_vs_afrobeat: {
         name: 'Amapiano vs Afrobeat Night',
-        description: 'Makena Afronation Portimao 2027 ticket',
+        description: 'Makena Portimao 2027 ticket',
         amount: 1500,
         currency: 'eur',
         date: 'June 9, 2027',
@@ -571,7 +571,7 @@ const ticketCatalog = {
     },
     pt27_soca_dancehall_kompa_reggaeton: {
         name: 'Soca · Dancehall · Kompa · Reggaeton Night',
-        description: 'Makena Afronation Portimao 2027 ticket',
+        description: 'Makena Portimao 2027 ticket',
         amount: 1500,
         currency: 'eur',
         date: 'June 10, 2027',
@@ -581,7 +581,7 @@ const ticketCatalog = {
     },
     pt27_red_flag_party: {
         name: 'Red Flag Party',
-        description: 'Makena Afronation Portimao 2027 ticket',
+        description: 'Makena Portimao 2027 ticket',
         amount: 1500,
         currency: 'eur',
         date: 'June 11, 2027',
@@ -591,7 +591,7 @@ const ticketCatalog = {
     },
     pt27_rnb_day_party: {
         name: 'RnB Day Party',
-        description: 'Makena Afronation Portimao 2027 ticket',
+        description: 'Makena Portimao 2027 ticket',
         amount: 1500,
         currency: 'eur',
         date: 'June 12, 2027',
@@ -601,7 +601,7 @@ const ticketCatalog = {
     },
     pt27_throwback_2000_hits: {
         name: 'Throwback 2000 Hits',
-        description: 'Makena Afronation Portimao 2027 ticket',
+        description: 'Makena Portimao 2027 ticket',
         amount: 1500,
         currency: 'eur',
         date: 'June 12, 2027',
@@ -611,7 +611,7 @@ const ticketCatalog = {
     },
     pt27_brunch_day_party_june_13: {
         name: 'Brunch & Day Party',
-        description: 'Makena Afronation Portimao 2027 ticket',
+        description: 'Makena Portimao 2027 ticket',
         amount: 1500,
         currency: 'eur',
         date: 'June 13, 2027',
@@ -621,7 +621,7 @@ const ticketCatalog = {
     },
     pt27_closing_night: {
         name: 'Makena Closing Night',
-        description: 'Makena Afronation Portimao 2027 ticket',
+        description: 'Makena Portimao 2027 ticket',
         amount: 1500,
         currency: 'eur',
         date: 'June 13, 2027',
@@ -681,11 +681,11 @@ const ticketCatalog = {
     },
     weekend_pulse_pass: {
         name: 'WEEK-END PULSE | The Festival Add-On | July 3 - 5',
-        description: 'Entry to 6 exclusive Makena events during the peak Afro Nation weekend. Boat Party is not included.',
+        description: 'Entry to 6 exclusive Makena events during the peak festival weekend. Boat Party is not included.',
         amount: 14000,
         currency: 'eur',
         date: 'July 3 - July 5, 2026',
-        time: 'Afronation weekend',
+        time: 'Festival weekend',
         location: 'Portimao, Portugal',
         tiers: unlimitedPackageTiers(14000)
     },
@@ -701,7 +701,7 @@ const ticketCatalog = {
     },
     wet_dreams_test: {
         name: 'Wet Dreams Pool Party',
-        description: 'Makena Afronation Portimao ticket',
+        description: 'Makena Portimao ticket',
         amount: 2500,
         currency: 'usd',
         date: 'July 1, 2026',
@@ -711,7 +711,7 @@ const ticketCatalog = {
     },
     welcome_party: {
         name: 'Welcome Party',
-        description: 'Makena Afronation Portimao ticket',
+        description: 'Makena Portimao ticket',
         amount: 3000,
         currency: 'usd',
         date: 'June 30, 2026',
@@ -721,7 +721,7 @@ const ticketCatalog = {
     },
     wet_dreams_pool_party: {
         name: 'Wet Dreams Pool Party',
-        description: 'Makena Afronation Portimao ticket',
+        description: 'Makena Portimao ticket',
         amount: 2500,
         currency: 'usd',
         date: 'July 1, 2026',
@@ -731,7 +731,7 @@ const ticketCatalog = {
     },
     french_connection: {
         name: 'French Connection',
-        description: 'Makena Afronation Portimao ticket',
+        description: 'Makena Portimao ticket',
         amount: 2500,
         currency: 'usd',
         date: 'July 1, 2026',
@@ -741,7 +741,7 @@ const ticketCatalog = {
     },
     festival_kick_off: {
         name: 'Festival Kick OFF',
-        description: 'Makena Afronation Portimao ticket',
+        description: 'Makena Portimao ticket',
         amount: 2500,
         currency: 'usd',
         date: 'July 2, 2026',
@@ -751,7 +751,7 @@ const ticketCatalog = {
     },
     makena_boat_party: {
         name: 'Makena Boat Party',
-        description: 'Makena Afronation Portimao boat party ticket',
+        description: 'Makena Portimao boat party ticket',
         amount: 7500,
         currency: 'usd',
         date: 'July 2, 2026',
@@ -761,7 +761,7 @@ const ticketCatalog = {
     },
     all_white_party: {
         name: 'All White Party',
-        description: 'Makena Afronation Portimao ticket',
+        description: 'Makena Portimao ticket',
         amount: 5000,
         currency: 'usd',
         date: 'July 2, 2026',
@@ -771,7 +771,7 @@ const ticketCatalog = {
     },
     rep_your_flag: {
         name: 'SEXIEST PRE GAME',
-        description: 'Makena Afronation Portimao ticket',
+        description: 'Makena Portimao ticket',
         amount: 2500,
         currency: 'usd',
         date: 'July 5, 2026',
@@ -781,7 +781,7 @@ const ticketCatalog = {
     },
     afro_beats_vs_amapiano: {
         name: 'Afro Beats vs Amapiano',
-        description: 'Makena Afronation Portimao ticket',
+        description: 'Makena Portimao ticket',
         amount: 2500,
         currency: 'usd',
         date: 'July 3, 2026',
@@ -791,7 +791,7 @@ const ticketCatalog = {
     },
     rnb_old_school_day_party: {
         name: 'RnB & Old School Day Party',
-        description: 'Makena Afronation Portimao ticket',
+        description: 'Makena Portimao ticket',
         amount: 2500,
         currency: 'usd',
         date: 'July 4, 2026',
@@ -801,7 +801,7 @@ const ticketCatalog = {
     },
     caribbean_energy: {
         name: 'Soca X Reggaeton X Kompa Caribbean Energy',
-        description: 'Makena Afronation Portimao ticket',
+        description: 'Makena Portimao ticket',
         amount: 2500,
         currency: 'usd',
         date: 'July 4, 2026',
@@ -811,7 +811,7 @@ const ticketCatalog = {
     },
     where_tall_people_meet: {
         name: 'Where Tall People Meet',
-        description: 'Makena Afronation Portimao ticket',
+        description: 'Makena Portimao ticket',
         amount: 2500,
         currency: 'usd',
         date: 'July 3, 2026',
@@ -821,7 +821,7 @@ const ticketCatalog = {
     },
     red_flag_party: {
         name: 'Red Flag Party',
-        description: 'Makena Afronation Portimao ticket',
+        description: 'Makena Portimao ticket',
         amount: 2500,
         currency: 'usd',
         date: 'July 5, 2026',
@@ -831,7 +831,7 @@ const ticketCatalog = {
     },
     all_orange_day_party: {
         name: 'All Orange Day Party',
-        description: 'Makena Afronation Portimao ticket',
+        description: 'Makena Portimao ticket',
         amount: 2500,
         currency: 'usd',
         date: 'July 6, 2026',
@@ -841,7 +841,7 @@ const ticketCatalog = {
     },
     closing_party_in_style: {
         name: 'Makena Closing Party in Style',
-        description: 'Makena Afronation Portimao ticket',
+        description: 'Makena Portimao ticket',
         amount: 2500,
         currency: 'usd',
         date: 'July 6, 2026',

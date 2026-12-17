@@ -3,6 +3,7 @@ const { requireRole } = require('./lib/admin-auth');
 const { chargerBilletsSite } = require('./lib/site-tickets');
 const { bonneSoiree } = require('./lib/scan-soiree');
 const { nomsSoirees, nomAffiche } = require('./lib/noms-soirees');
+const { resoudreCode } = require('./lib/code-pass');
 
 /** Réponse du scan avec le nom de soirée affiché sur le site (renommée dans l'admin), jamais le nom gardé à l'achat. */
 async function nomActuel(billet, lu) {
@@ -46,11 +47,21 @@ exports.handler = async function(event) {
         return json(400, { error: 'Invalid request body.' });
     }
 
-    const code = cleanCode(payload.ticket);
+    const lu = cleanCode(payload.ticket);
     const selectedEventName = String(payload.eventName || '').trim();
     const selectedEventId = String(payload.eventId || '').trim();
-    if (!code) {
+    if (!lu) {
         return json(400, { error: 'Missing ticket code.' });
+    }
+
+    /* QR VIP (…-V) : une seule image pour toutes les soirées → la ligne de la soirée choisie */
+    let code;
+    try {
+        if (selectedEventId) await chargerBilletsSite();
+        code = await resoudreCode(supabase, lu, { eventId: selectedEventId, eventName: selectedEventName }, bonneSoiree);
+    } catch (e) {
+        console.error('VIP code lookup error:', e);
+        return json(500, { error: 'Unable to look up ticket.' });
     }
 
     const { data: ticket, error: lookupError } = await supabase

@@ -10,7 +10,7 @@
   "id": "portimao",
   "modele": "festival",
   "chemin": "/portimao",
-  "titre": "Afronation Portimão",
+  "titre": "Portimão",
   "statut": "publie",
   "anciens": [
    "/makena-all-packages-portimao",
@@ -421,14 +421,14 @@
   "id": "afronation-after-parties-portimao",
   "modele": "guide",
   "chemin": "/afronation-after-parties-portimao",
-  "titre": "Afronation after parties in Portimão",
+  "titre": "After parties in Portimão",
   "statut": "publie"
  },
  {
   "id": "afronation-after-party-portimao",
   "modele": "guide",
   "chemin": "/afronation-after-party-portimao",
-  "titre": "The best Afronation after party in Portimão",
+  "titre": "The best after party in Portimão",
   "statut": "publie"
  },
  {
@@ -449,7 +449,7 @@
   "id": "afronation-portimao-faq",
   "modele": "guide",
   "chemin": "/afronation-portimao-faq",
-  "titre": "Afronation Portimão FAQ",
+  "titre": "Portimão FAQ",
   "statut": "publie"
  },
  {

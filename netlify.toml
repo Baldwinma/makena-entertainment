@@ -19,6 +19,10 @@
 [functions."rappels-soirees"]
   schedule = "17 10 * * *"
 
+# Pass VIP : une soirée ajoutée au pass est ouverte aux VIP déjà vendus, chaque heure.
+[functions."vip-soirees"]
+  schedule = "53 * * * *"
+
 [dev]
   publish = "."
   functions = "netlify/functions"

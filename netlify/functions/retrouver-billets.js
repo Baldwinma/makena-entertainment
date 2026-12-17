@@ -9,6 +9,7 @@ const { getBaseUrl } = require('./lib/url-site');
 const { nomsSoirees, nomAffiche, nomRelease } = require('./lib/noms-soirees');
 const QRCode = require('qrcode');
 const mails = require('./lib/emails-site');
+const codePass = require('./lib/code-pass');
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const MAX_BILLETS = 50;
@@ -52,7 +53,7 @@ function message(billets, base) {
 async function piecesJointes(billets, base) {
     return Promise.all(billets.map(async b => ({
         filename: `${b.ticket_code}.png`,
-        content: (await QRCode.toBuffer(urlScan(base, b.ticket_code), { margin: 1, width: 280 })).toString('base64'),
+        content: (await QRCode.toBuffer(urlScan(base, b.ticket_code), { margin: 1, width: 280, color: { dark: codePass.couleurQr(b.ticket_code), light: '#FFFFFF' } })).toString('base64'),
     })));
 }
 
@@ -88,8 +89,12 @@ exports.handler = async function (event) {
         await mails.chargerEmails();
         const noms = await nomsSoirees();
         const base = getBaseUrl(event);
-        const m = message(billets.map(b => ({ ...b, nom: nomAffiche(noms, b.ticket_id, b.event_name), ticket_tier_name: nomRelease(b.ticket_id, b.ticket_tier_id, b.ticket_tier_name) })), base);
-        const attachments = await piecesJointes(billets, base);
+        /* VIP : un seul QR pour toutes ses soirées (code …-V) */
+        const montres = codePass.regrouper(billets, codePass.nomVip(noms)).map(b => b.soirees
+            ? { ...b, nom: b.event_name, ticket_tier_name: b.soirees.length + ' parties' }
+            : { ...b, nom: nomAffiche(noms, b.ticket_id, b.event_name), ticket_tier_name: nomRelease(b.ticket_id, b.ticket_tier_id, b.ticket_tier_name) });
+        const m = message(montres, base);
+        const attachments = await piecesJointes(montres, base);
         const r = await fetch('https://api.resend.com/emails', {
             method: 'POST',
             signal: delai(),

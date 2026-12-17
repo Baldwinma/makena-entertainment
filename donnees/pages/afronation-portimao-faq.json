@@ -1,8 +1,8 @@
 {
  "slug": "guide-faq",
  "etiquette": "Portimão",
- "titre": "Afronation Portimão FAQ",
- "intro": "Everything about Makena's Afronation week 2027 in Portimão: the {nombre} parties, ticket releases, prices, entry and refunds.",
+ "titre": "Portimão FAQ",
+ "intro": "Everything about Makena's festival week 2027 in Portimão: the {nombre} parties, ticket releases, prices, entry and refunds.",
  "sections": [
   {
    "titre": "The 2027 night parties",
@@ -12,7 +12,7 @@
      "nom": "Welcome Party",
      "quand": "Jun 5, 2027 · 10 PM – 4 AM",
      "type": "nuit",
-     "texte": "Afronation week starts here. The official Makena welcome night opens Portimão 2027.",
+     "texte": "Festival week starts here. The official Makena welcome night opens Portimão 2027.",
      "photo": "images/festival/portimao-2027/welcome-party.webp",
      "lien": "/events/portimao-2027-welcome-party"
     },
@@ -125,8 +125,8 @@
  ],
  "faq": [
   {
-   "q": "When is Afronation week 2027?",
-   "r": "Makena's Afronation week runs June 5–13, 2027 in Portimão, Algarve, Portugal: {nombre} parties in 9 days."
+   "q": "When is the festival week 2027?",
+   "r": "Makena's festival week runs June 5–13, 2027 in Portimão, Algarve, Portugal: {nombre} parties in 9 days."
   },
   {
    "q": "Which parties are on the programme?",
@@ -146,7 +146,7 @@
   },
   {
    "q": "Where do I buy tickets?",
-   "r": "In the programme on the Afronation Portimão page of makenaevents.com, by card, once sales open. Join the list to be told first."
+   "r": "In the programme on the Portimão page of makenaevents.com, by card, once sales open. Join the list to be told first."
   },
   {
    "q": "How many tickets can I buy at once?",
@@ -210,11 +210,11 @@
    "lien": "/pool-parties-portimao"
   }
  ],
- "seo_titre": "Afronation Portimão FAQ 2027 | Makena",
- "seo_description": "Afronation Portimão 2027 FAQ: 13 Makena parties June 5–13, ticket releases from €15, entry, dress codes and refunds.",
+ "seo_titre": "Portimão FAQ 2027 | Makena",
+ "seo_description": "Portimão 2027 FAQ: 13 Makena parties June 5–13, ticket releases from €15, entry, dress codes and refunds.",
  "cible": {
   "destination": "portimao",
-  "titre": "Afronation week 2027",
+  "titre": "Festival week 2027",
   "debut": "2027-06-05",
   "fin": "2027-06-13",
   "lien": "/portimao",

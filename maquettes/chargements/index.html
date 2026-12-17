@@ -11,7 +11,7 @@
 @font-face{font-family:'Unbounded Titres';src:url(../../assets/socle/polices/unbounded-500-700-latin.woff2) format('woff2');font-weight:400 700;font-display:swap}
 </style>
 <style>
-:root{--fond:#F4EDE2;--carte:#FBF6EE;--txt:#1A1410;--mut:#6B5B4E;--ligne:rgba(26,20,16,.12);--act:#FF8A1F;--act-t:#1A1410;--act-bas:#B85A08;--sec:#D81B7A;--ok:#0B6A75;--err:#C93F0A;--e:cubic-bezier(.22,1,.36,1);--ressort:cubic-bezier(.34,1.56,.64,1)}
+:root{--fond:#F4EDE2;--carte:#FBF6EE;--txt:#1A1410;--mut:#6B5B4E;--ligne:rgba(26,20,16,.12);--act:#FF8A1F;--act-t:#1A1410;--act-bas:#B85A08;--sec:#D81B7A;--ok:#1A1410;--err:#C93F0A;--e:cubic-bezier(.22,1,.36,1);--ressort:cubic-bezier(.34,1.56,.64,1)}
 html[data-t=sombre]{--fond:#000;--carte:#111;--txt:#F3EBDD;--mut:#B6A798;--ligne:rgba(243,235,221,.14);--act:#2FC6C0;--act-t:#041214;--act-bas:#137A76;--sec:#E0458F;--ok:#2FC6C0;--err:#FFC285}
 *{box-sizing:border-box}
 body{margin:0;background:var(--fond);color:var(--txt);font:400 16px/1.55 'DM Sans',system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
@@ -22,7 +22,7 @@ p.i{color:var(--mut);margin:0 0 16px;max-width:70ch}
 .barre{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:16px 0 8px}
 .barre button{min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--ligne);background:transparent;color:var(--txt);font:500 14px 'DM Sans',system-ui,sans-serif;cursor:pointer}
 .barre button[aria-pressed=true]{background:var(--txt);color:var(--fond)}
-.grille{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(300px,1fr))}
+.grille{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr))}.grille>*{min-width:0}
 .carte{background:var(--carte);border:1px solid var(--ligne);border-radius:18px;padding:18px}
 .carte h3{font:600 16px/1.25 'DM Sans',system-ui,sans-serif;margin:0 0 2px;display:flex;gap:8px;align-items:baseline}
 .carte h3 b{font:500 12px 'DM Mono',ui-monospace,monospace;color:var(--mut)}
@@ -107,10 +107,29 @@ html[data-t=sombre] .l1::before{background:rgba(255,255,255,.35)}
 .l5 .pts i:nth-child(1){transform:translateY(-10px)}.l5 .pts i:nth-child(2){transform:rotate(120deg) translateY(-10px)}.l5 .pts i:nth-child(3){transform:rotate(240deg) translateY(-10px)}
 
 /* succès commun : fond qui vire à la couleur « ok », coche tracée */
-.b.fini{background:var(--ok);color:#fff}
-html[data-t=sombre] .b.fini{color:#041214}
+.b.fini{animation:pop .45s var(--ressort)}
+.b.fini::after{content:"";position:absolute;z-index:1;inset:0;border-radius:inherit;background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.55) 50%,transparent 70%);transform:translateX(-100%);animation:eclat .7s .1s var(--e) forwards}
+@keyframes pop{0%{transform:scale(.96)}60%{transform:scale(1.04)}100%{transform:scale(1)}}
+@keyframes eclat{to{transform:translateX(100%)}}
 
+/* LX choisi : le bouton se resserre en petit billet (encoches), un mini-billet passe sous le scanner, puis il se rouvre */
+.lx .encoche{position:absolute;z-index:2;top:50%;width:12px;height:12px;margin-top:-6px;border-radius:50%;background:var(--carte);transform:scale(0);transition:transform .3s var(--e)}
+.lx .encoche.g{left:-6px}.lx .encoche.d{right:-6px}
+.lx .billet{position:absolute;z-index:1;top:50%;left:-24px;width:20px;height:13px;margin-top:-6.5px;border-radius:3px;background:var(--act-t);opacity:0}
+.lx .billet::before,.lx .billet::after{content:"";position:absolute;top:50%;width:5px;height:5px;margin-top:-2.5px;border-radius:50%;background:var(--act)}
+.lx .billet::before{left:-2.5px}.lx .billet::after{right:-2.5px}
+.lx .scan{position:absolute;z-index:1;top:9px;bottom:9px;left:50%;width:2px;margin-left:-1px;border-radius:2px;background:var(--act-t);opacity:0}
+.lx[aria-busy=true]{min-width:88px!important;width:88px!important;padding:0!important}
+.lx[aria-busy=true] .t{opacity:0}
+.lx[aria-busy=true] .encoche{transform:scale(1);transition-delay:.25s}
+.lx[aria-busy=true] .billet{animation:passe2 1.3s .35s cubic-bezier(.45,0,.55,1) infinite}
+.lx[aria-busy=true] .scan{animation:bip 1.3s .35s infinite;opacity:.45}
+@keyframes passe2{0%{left:-24px;opacity:1}100%{left:calc(100% + 4px);opacity:1}}
+.choix .carte{display:grid;gap:4px;grid-template-columns:minmax(0,1fr)}
+.choix .lx{justify-self:center}.choix .ligne .lx{justify-self:auto}
 @media (prefers-reduced-motion:reduce){
+  .lx[aria-busy=true]{width:auto!important;min-width:96px!important;padding:0 22px!important}
+  .lx .encoche,.lx .billet,.lx .scan{display:none}
   .b,.b *, .b::before,.b::after{animation:none!important;transition:none!important}
   .b[aria-busy=true]{opacity:.75}
   .b[aria-busy=true] .t{opacity:1!important;color:inherit}
@@ -130,6 +149,10 @@ html[data-t=sombre] .b.fini{color:#041214}
   <button type="button" data-theme="sombre" aria-pressed="false">Thème sombre</button>
   <button type="button" id="echec" aria-pressed="false">Simuler un refus</button>
 </div>
+
+<h2>Ton choix : P2 Ressort + billet en bulle</h2>
+<p class="i">Le bouton se tasse et rebondit sous le doigt. Pendant l’attente, il se resserre en petit billet (deux encoches sur les côtés) et un mini-billet passe sous le trait du scanner. À la réponse, il se rouvre : coche tracée et éclat de lumière, dans sa propre couleur. En cas de refus, il secoue la tête et le message s’affiche dessous.</p>
+<div class="grille choix" id="choix"></div>
 
 <h2>1. L’appui</h2>
 <p class="i">Ce qui se passe à l’instant où le doigt touche le bouton, avant tout chargement. Il s’applique à tous les boutons du site.</p>
@@ -181,6 +204,10 @@ function vague(s) { let i = 0; return [...s].map(c => c === ' ' ? '&nbsp;' : `<s
 function bouton(cls, libelle, extra = '') {
   return `<button type="button" class="b ${cls}" ${extra}><span class="t">${libelle}</span></button>`;
 }
+CTX.push({ titre: 'Panier · paiement', large: true, libelle: 'Checkout · €41.56', verbe: 'Opening', ok: 'Secure checkout', msgOk: '', msgErr: 'We couldn’t start the payment. Please try again.' });
+document.getElementById('choix').innerHTML = CTX.map((x, k) => `<div class="carte"><div class="ctx" style="margin-top:0">${x.titre}</div>` +
+  (x.champ ? `<div class="ligne"><input value="${x.champ}" aria-label="Promo code">${bouton('lx p2', x.libelle, `data-k="${k}"`)}</div>` : bouton('lx p2 large', x.libelle, `data-k="${k}"`)) + `<p class="msg" role="status"></p></div>`).join('');
+document.querySelectorAll('.lx').forEach(b => b.insertAdjacentHTML('afterbegin', '<i class="encoche g"></i><i class="encoche d"></i><i class="billet"></i><i class="scan"></i>'));
 document.getElementById('appuis').innerHTML = APPUIS.map(([n, nom, d, c]) =>
   `<div class="carte"><h3>${nom} <b>${n}</b></h3><p>${d}</p>${bouton(c + ' large', 'Checkout · €41.56')}</div>`).join('');
 document.getElementById('chargements').innerHTML = CHARGES.map(([n, nom, d, c]) =>

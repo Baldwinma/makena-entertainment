@@ -55,7 +55,7 @@ test('liste : toutes les pages de l’index, plus le contenu commun, avec la dat
   const { statut, corps } = await lire(await appel(b, { query: '?action=liste' }));
   assert.equal(statut, 200);
   const p = corps.pages.find(x => x.id === 'portimao');
-  assert.equal(p.chemin, '/afronation');
+  assert.equal(p.chemin, '/portimao');
   assert.equal(p.maj, 't1'); assert.equal(p.par, 'sam');
   assert.ok(corps.pages.some(x => x.id === 'commun' && x.modele === 'commun'));
   assert.ok(corps.pages.some(x => x.id === '404'));
@@ -247,7 +247,7 @@ test('publier une destination purge tout le site (le menu liste ses dates)', asy
 test('page : adresses des pages en ligne proposées pour les champs lien', async () => {
   const { corps } = await lire(await appel(baseMemoire(), { query: '?action=page&id=accueil' }));
   assert.ok(Array.isArray(corps.liens));
-  const portimao = corps.liens.find(l => l.chemin === '/afronation');
+  const portimao = corps.liens.find(l => l.chemin === '/portimao');
   assert.ok(portimao && typeof portimao.titre === 'string');
   assert.ok(corps.liens.every(l => l.chemin.startsWith('/')));
 });

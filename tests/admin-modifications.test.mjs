@@ -155,7 +155,7 @@ test('éditeur : les champs lien proposent les adresses des pages (datalist)', a
       return { champ: !!champ, options: dl ? [...dl.options].map(o => o.value) : [] };
     });
     assert.ok(r.champ, 'un champ lien relié à une datalist');
-    assert.ok(r.options.includes('/afronation'));
+    assert.ok(r.options.includes('/portimao'));
     await p.context().close();
   } finally { await nav.close(); srv.close(); }
 });

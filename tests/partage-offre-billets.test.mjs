@@ -10,7 +10,7 @@ let srv, b;
 before(async () => { srv = await serveur(); b = await chromium.launch(); });
 after(async () => { await b.close(); srv.close(); });
 
-const page = async (chemin = '/afronation', o = {}) => {
+const page = async (chemin = '/portimao', o = {}) => {
   const ctx = await b.newContext({ viewport: { width: 375, height: 812 }, ...o }); await horsLigne(ctx);
   const p = await ctx.newPage(); p.errs = []; p.on('pageerror', e => p.errs.push(e.message));
   await p.goto(srv.url + chemin, { waitUntil: 'load' }); await toutVoir(p); return p;
@@ -35,20 +35,20 @@ test('partage : une icône discrète de 44 px à droite du nom de chaque soirée
 });
 
 test('partage : le clic copie le lien de la soirée et l’annonce', async () => {
-  const p = await page('/afronation', { permissions: ['clipboard-read', 'clipboard-write'] });
+  const p = await page('/portimao', { permissions: ['clipboard-read', 'clipboard-write'] });
   const a = (await p.$$('#programme .fs-ev'))[3];
   const id = await a.getAttribute('id');
   await (await a.$('.fs-sh')).click();
   await p.waitForSelector('.fs-toast.on');
   assert.equal(await p.textContent('.fs-toast'), 'Link copied');
   assert.equal(await p.getAttribute('.fs-toast', 'role'), 'status');
-  assert.equal(await p.evaluate(() => navigator.clipboard.readText()), `${srv.url}/afronation#${id}`);
+  assert.equal(await p.evaluate(() => navigator.clipboard.readText()), `${srv.url}/portimao#${id}`);
 });
 
 test('partage : le lien ouvre le programme sur le jour de la soirée et la montre', async () => {
   const p0 = await page();
   const cible = await p0.$$eval('#programme .fs-jour', js => { const j = js[2]; return { j: j.dataset.j, id: j.querySelector('.fs-ev').id }; });
-  const p = await page('/afronation#' + cible.id);
+  const p = await page('/portimao#' + cible.id);
   await p.waitForTimeout(900);
   const r = await p.evaluate(c => {
     const a = document.getElementById(c.id), q = a.getBoundingClientRect();
@@ -119,7 +119,7 @@ test('après Add to cart, changer la quantité transforme « In cart » en « Ad
 
 test('bandeau pass : couleur du thème (orange clair, cyan sombre), lisible, au-dessus du total', async () => {
   for (const [sch, fond] of [['light', 'rgb(255, 122, 61)'], ['dark', 'rgb(51, 195, 214)']]) {
-    const p = await page('/afronation', { colorScheme: sch });
+    const p = await page('/portimao', { colorScheme: sch });
     await ajouter(p, 0); await ajouter(p, 1);
     const r = await p.evaluate(() => { const o = document.querySelector('.fs-cb-of'), t = document.querySelector('.fs-cb-r'); return { bg: getComputedStyle(o).backgroundColor, avant: o.getBoundingClientRect().bottom <= t.getBoundingClientRect().top + 1, page: document.documentElement.scrollWidth <= innerWidth }; });
     assert.ok([fond, 'rgb(255, 138, 31)'].includes(r.bg), `${sch} : ${r.bg}`);
@@ -137,7 +137,7 @@ test('billets d’une soirée (B1) : description facultative et autre billet ave
   const s2 = await serveur(async k => (k === 'site:page:en:portimao' ? JSON.stringify(d) : null));
   try {
     const ctx = await b.newContext({ viewport: { width: 375, height: 812 } }); await horsLigne(ctx);
-    const p = await ctx.newPage(); await p.goto(s2.url + '/afronation', { waitUntil: 'load' });
+    const p = await ctx.newPage(); await p.goto(s2.url + '/portimao', { waitUntil: 'load' });
     const r = await p.$eval(`#soiree-${ev0.id}`, a => [...a.querySelectorAll('.fs-dr')].map(t => ({ id: t.dataset.ticketId, ga: t.querySelector('.fs-ga').textContent, note: (t.querySelector('.fs-gn') || {}).textContent || '', rl: t.querySelectorAll('.fs-rl li').length, add: !!t.querySelector('.fs-add'), soiree: t.dataset.soiree })));
     assert.equal(r.length, 2);
     assert.match(r[0].ga, /^General admission · 18\+/); assert.equal(r[0].note, 'Entry before 1 AM. Free welcome shot at the bar.');

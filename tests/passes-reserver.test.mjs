@@ -13,7 +13,7 @@ const page = async (events, w = 375) => {
   const ctx = await b.newContext({ viewport: { width: w, height: 900 } }); await horsLigne(ctx);
   await ctx.route('**/.netlify/functions/ticket-availability', r => r.fulfill({ status: 503, body: '' }));
   const p = await ctx.newPage(); p.errs = []; p.on('pageerror', e => p.errs.push(e.message));
-  await p.goto(srv.url + '/afronation', { waitUntil: 'load' });
+  await p.goto(srv.url + '/portimao', { waitUntil: 'load' });
   const ids = await p.evaluate(() => document.querySelector('[data-pass="pt27_pass_3"]').dataset.soirees.split(' ').filter(Boolean));
   if (events) {
     await p.evaluate(([l, ev]) => { l[0].events = ev; localStorage.setItem('makena_cart', JSON.stringify(l)); }, [PANIER, events(ids)]);

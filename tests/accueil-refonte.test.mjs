@@ -17,14 +17,14 @@ test('Coming up : chaque carte est un lien vers sa page, avec son bouton visible
     assert.ok(!/aria-expanded|class="dtl"/.test(c), id + ' : plus de dépliage');
     assert.match(c, /<span class="go">[^<]+<\/span>/, id + ' : bouton visible');
   }
-  assert.match(cartes.find(c => c[1] === 'portimao')[2], /href="\/afronation"[\s\S]*<span class="go">See the events/);
+  assert.match(cartes.find(c => c[1] === 'portimao')[2], /href="\/portimao"[\s\S]*<span class="go">See the events/);
 });
 
 test('Coming up : un seul clic ouvre la page de la destination', async () => {
   const p = await page();
   await p.locator('#ev-portimao .bk2').scrollIntoViewIfNeeded();
   await p.click('#ev-portimao .bk2');
-  await p.waitForURL(/\/afronation$/, { timeout: 5000 });
+  await p.waitForURL(/\/portimao$/, { timeout: 5000 });
   assert.deepEqual(p.errs, []);
 });
 

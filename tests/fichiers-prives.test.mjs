@@ -13,7 +13,7 @@ const PRIVES = ['/makena-entertainment-main.zip', '/Makena_Punta_Cana_Playbook.p
   '/netlify/functions/page.mjs', '/netlify/functions/lib/trips.js', '/tests/aide.mjs', '/docs/REPRISE.md', '/outils/site/genere.mjs', '/donnees/pages/accueil.json',
   '/maquettes/accueil/index.html', '/.claude/settings.json', '/.superpowers/x', '/package.json', '/package-lock.json', '/netlify.toml', '/generate_pptx.py',
   '/google-apps-script-updated.js', '/CLAUDE.md', '/README.md', '/SECURITY.md', '/SEO_GOOGLE_SETUP.md', '/DISCOUNT_FORM_SETUP.md', '/.gitignore'];
-const PUBLICS = ['/', '/assets/socle/socle.css', '/images/accueil/hero.webp', '/assets/socle/theme-init.js', '/favicon.png', '/apple-touch-icon.png', '/robots.txt', '/admin', '/admin/', '/afriskii-partner.html', '/404.html', '/afronation', '/events/portimao-welcome-party', '/sitemap.xml'];
+const PUBLICS = ['/', '/assets/socle/socle.css', '/images/accueil/hero.webp', '/assets/socle/theme-init.js', '/favicon.png', '/apple-touch-icon.png', '/robots.txt', '/admin', '/admin/', '/afriskii-partner.html', '/404.html', '/portimao', '/events/portimao-welcome-party', '/sitemap.xml'];
 
 test('fichiers du dépôt non destinés au public : 404 forcé', () => {
   assert.deepEqual(PRIVES.filter(c => !bloque(c)), []);

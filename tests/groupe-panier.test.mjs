@@ -21,7 +21,7 @@ for (const w of [375, 1280]) {
     await ctx.route('**/.netlify/functions/ticket-availability', r => r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ events: [] }) }));
     await ctx.addInitScript(c => { if (!sessionStorage.getItem('pose')) { localStorage.setItem('makena_cart', JSON.stringify(c)); sessionStorage.setItem('pose', '1'); } }, cart);
     const p = await ctx.newPage();
-    await p.goto(srv.url + '/afronation', { waitUntil: 'load' });
+    await p.goto(srv.url + '/portimao', { waitUntil: 'load' });
     await p.evaluate(() => window.MK.chargerPanier().then(c => c.open()));
     await p.locator('.cart-panel--open').waitFor();
     assert.equal(await p.locator('.cart-item[data-id="pt27_welcome_party"] .cart-item__split').count(), 0);

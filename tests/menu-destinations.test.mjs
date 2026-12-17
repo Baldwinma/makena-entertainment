@@ -12,7 +12,7 @@ test('par défaut : les trois destinations publiées, triées par date, puis « 
   const c = await chargerCommun(lecteur(), 'en', { maintenant: new Date('2026-12-10') });
   const g = groupe(c);
   assert.equal(g.texte, 'Destinations');
-  assert.deepEqual(g.sous.map(s => s.href), ['/afronation', '/fete-de-la-musique', '/afro-plus-dc', '/#events']);
+  assert.deepEqual(g.sous.map(s => s.href), ['/portimao', '/paris', '/afro-plus-dc', '/#events']);
   assert.deepEqual(g.sous.slice(0, 3).map(s => [s.texte, s.info, s.image]), [
     ['Portimão', 'Jun 5–13', 'images/accueil/boat.webp'], ['Paris', 'Jun 18–22', 'images/accueil/roof.webp'], ['Washington D.C.', 'Sep 2–6', 'images/accueil/white.webp']]);
 });
@@ -29,7 +29,7 @@ test('les dates publiées d’une destination remplacent celles du dépôt ; un 
 test('nouvelle destination publiée : ajoutée ; destination non publiée : absente ; passées après les prochaines', async () => {
   const index = [...INDEX, { id: 'lagos', modele: 'festival', chemin: '/lagos', titre: 'Lagos', statut: 'publie' }, { id: 'rome', modele: 'festival', chemin: '/rome', titre: 'Rome', statut: 'brouillon' }];
   const c = await chargerCommun(lecteur({ 'site:index': index, 'site:page:en:lagos': { ...DEFAUTS.dc, ville: 'Lagos', debut: '2027-12-20', fin: '2027-12-23' } }), 'en', { maintenant: new Date('2027-07-01') });
-  assert.deepEqual(groupe(c).sous.map(s => s.href), ['/afro-plus-dc', '/lagos', '/fete-de-la-musique', '/afronation', '/#events']);
+  assert.deepEqual(groupe(c).sous.map(s => s.href), ['/afro-plus-dc', '/lagos', '/paris', '/portimao', '/#events']);
 });
 
 test('base en panne : menu du dépôt avec ses destinations, sans erreur', async () => {

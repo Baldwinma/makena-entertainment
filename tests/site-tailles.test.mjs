@@ -26,7 +26,7 @@ test('tailles : rien pour SVG, GIF ou adresse vide', () => {
 });
 
 test('page destination : les photos du programme et de la galerie ont des tailles adaptées', async () => {
-  const html = await rendu('/afronation');
+  const html = await rendu('/portimao');
   assert.match(html, /<img class="fs-th" src="[^"]+" srcset="[^"]*\/\.netlify\/images\?url=[^"]+" sizes="[^"]+"/);
 });
 

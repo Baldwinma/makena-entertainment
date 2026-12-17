@@ -26,7 +26,7 @@ test('accueil : aucune page soirée lue', async () => {
 
 test('page destination : ses soirées sont lues une seule fois chacune', async () => {
   const c = compteur();
-  await chargerPage({ chemin: '/afronation', lireReglage: c.lire });
+  await chargerPage({ chemin: '/portimao', lireReglage: c.lire });
   const l = c.soirees();
   assert.ok(l.length > 0);
   assert.equal(l.length, new Set(l).size);

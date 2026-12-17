@@ -10,7 +10,7 @@ after(async () => { await b.close(); srv.close(); });
 const page = async (o = {}) => {
   const ctx = await b.newContext({ viewport: { width: 375, height: 812 }, ...o }); await horsLigne(ctx);
   const p = await ctx.newPage(); p.errs = []; p.on('pageerror', e => p.errs.push(e.message));
-  await p.goto(srv.url + '/afronation', { waitUntil: 'load' }); return p;
+  await p.goto(srv.url + '/portimao', { waitUntil: 'load' }); return p;
 };
 
 test('programme : le premier jour est sélectionné par défaut, les autres jours masqués', async () => {

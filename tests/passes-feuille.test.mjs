@@ -9,7 +9,7 @@ let srv, b;
 before(async () => { srv = await serveur(); b = await chromium.launch(); });
 after(async () => { await b.close(); srv.close(); });
 
-const page = async ({ w = 375, h = 812, chemin = '/afronation', ...o } = {}) => {
+const page = async ({ w = 375, h = 812, chemin = '/portimao', ...o } = {}) => {
   const ctx = await b.newContext({ viewport: { width: w, height: h }, ...o }); await horsLigne(ctx);
   await ctx.route('**/.netlify/functions/ticket-availability', r => r.fulfill({ status: 503, body: '' }));
   const p = await ctx.newPage(); p.errs = []; p.on('pageerror', e => p.errs.push(e.message));
@@ -100,7 +100,7 @@ test('mouvement réduit : aucun vol de billets', async () => {
 });
 
 test('autres fenêtres : même glissement (fenêtre de sortie, réservation de séjour)', async () => {
-  const h = await rendu('/afronation');
+  const h = await rendu('/portimao');
   assert.match(h, /<dialog class="mk-exit mk-glisse"/);
   assert.match(h, /<dialog id="pk-sheet" class="pk-sh mk-glisse"/);
   const p = await page();

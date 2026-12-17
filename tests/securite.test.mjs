@@ -96,7 +96,7 @@ test('auto-parrainage : un ambassadeur qui achète avec son propre code ne gagne
 });
 
 test('pages du site : la CSP n’autorise que les scripts du site, de Stripe et de Plausible', async () => {
-  for (const chemin of ['/', '/afronation', '/contact', '/trips']) {
+  for (const chemin of ['/', '/portimao', '/contact', '/trips']) {
     const r = await page(new Request('https://makenaevents.com' + chemin), {}, async () => null);
     const csp = r.headers.get('content-security-policy') || '';
     const d = Object.fromEntries(csp.split(';').map(x => x.trim().split(/\s+/)).map(([k, ...v]) => [k, v]));

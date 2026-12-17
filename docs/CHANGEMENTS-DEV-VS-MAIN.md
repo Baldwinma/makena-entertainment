@@ -239,3 +239,10 @@ Confirmation selon la maquette 3.
 - Nouvelles périodes : « 7 derniers jours » et « 30 derniers jours ».
 - « Effacer les filtres » remet type, destination, soirée et recherche, pas la période.
 - Tests : `admin-ventes-tableau` (période gardée), `ventes-calc` (7 et 30 jours).
+
+## 23. Adresses des destinations : /portimao et /paris (17/12)
+
+- Portimão passe de /afronation à /portimao ; Paris passe de /fete-de-la-musique à /paris. Même contenu.
+- Les anciennes adresses (et leur .html) redirigent en 301 vers les nouvelles ; tous les liens internes suivent.
+- Ensuite, l'adresse reste modifiable dans Admin → Pages → la page → « Changer l'adresse ».
+- Test : tests/adresse-portimao.test.mjs.

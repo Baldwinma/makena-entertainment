@@ -27,7 +27,7 @@ test('page événement : le compte à rebours affiche les secondes, qui défilen
 
 /* la section rose de l'accueil (#ac-cd2) a été retirée ; les secondes de la carte « Next » sont testées par accueil-ouverture */
 
-for (const chemin of ['/afronation', '/pool-parties-portimao']) test(`${chemin} : Add to cart reste sur la page et n'ajoute que cette soirée`, async () => {
+for (const chemin of ['/portimao', '/pool-parties-portimao']) test(`${chemin} : Add to cart reste sur la page et n'ajoute que cette soirée`, async () => {
   const { p, ctx } = await ouvrir(chemin, 1280);
   const dr = p.locator('.fs-ev .fs-dr').first();
   const id = await dr.getAttribute('data-ticket-id');

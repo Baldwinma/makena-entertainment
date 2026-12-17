@@ -38,13 +38,13 @@ test('navigateur : Get notified ouvre la feuille Join the list sans quitter la p
       await horsLigne(ctxB);
       const pg = await ctxB.newPage();
       const fautes = []; pg.on('pageerror', e => fautes.push(e.message));
-      await pg.goto(srv.url + '/afronation');
+      await pg.goto(srv.url + '/portimao');
       const bouton = pg.locator('#passes [data-nt]').first();
       await bouton.scrollIntoViewIfNeeded();
       await bouton.click();
       const feuille = pg.locator('dialog.nt-sh[open]');
       await feuille.waitFor();
-      assert.match(new URL(pg.url()).pathname, /\/afronation$/, 'on reste sur la page');
+      assert.match(new URL(pg.url()).pathname, /\/portimao$/, 'on reste sur la page');
       assert.match(await feuille.locator('h2').innerText(), /join the list/i);
       assert.equal(await feuille.locator('form[data-formulaire="inscription"]').count(), 1);
       assert.equal(await feuille.locator('.fo-mc').count(), 0, 'pas de carte membre');

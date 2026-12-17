@@ -75,7 +75,7 @@ test('carte du prochain événement : la carte premium de Sign up (photo, lieu, 
   assert.ok(r.texte);
   assert.match(r.photo, /url\(/);
   assert.ok(r.secondes, 'compte à rebours avec secondes');
-  assert.equal(r.bouton, '/afronation');
+  assert.equal(r.bouton, '/portimao');
   assert.notEqual(r.rayon, '0px', 'styles de la carte chargés');
   await ctx.close();
 });

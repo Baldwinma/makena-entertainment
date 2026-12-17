@@ -6,7 +6,7 @@ let srv, b;
 before(async () => { srv = await serveur(); b = await chromium.launch(); });
 after(async () => { await b.close(); srv.close(); });
 const page = async (o = {}) => { const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, ...o }); await horsLigne(ctx); const p = await ctx.newPage(); p.setDefaultTimeout(10000); p.errs = []; p.on('pageerror', e => p.errs.push(e.message)); return p; };
-const ouvrir = (p, h = '/afronation') => p.goto(srv.url + h, { waitUntil: 'domcontentloaded' });
+const ouvrir = (p, h = '/portimao') => p.goto(srv.url + h, { waitUntil: 'domcontentloaded' });
 const IDS = ['welcome-party', 'brunch-day-party-june-6', 'sunday-funday', 'festival-kick-off', 'all-white-day', 'all-white-night', 'amapiano-vs-afrobeat', 'soca-dancehall-kompa-reggaeton', 'red-flag-party', 'rnb-day-party', 'throwback-2000-hits', 'brunch-day-party-june-13', 'closing-night'];
 
 test('festival : titre, dates, 13 soirées 2027 dans l\'ordre', async () => {
@@ -60,7 +60,7 @@ test('festival en vente : « Get a pass » vers les packages, suivi Plausible, d
   assert.equal(ev.startDate, '2027-06-05'); assert.equal(ev.endDate, '2027-06-13');
   assert.equal(ev.location.address.addressLocality, 'Portimão');
   assert.match(r.og, /partage-portimao\.jpg$/);
-  assert.equal(r.can, 'https://makenaevents.com/afronation');
+  assert.equal(r.can, 'https://makenaevents.com/portimao');
 });
 
 const visibles = p => p.evaluate(() => [...document.querySelectorAll('#programme .fs-ev')].filter(e => e.getClientRects().length).map(e => e.dataset.id));

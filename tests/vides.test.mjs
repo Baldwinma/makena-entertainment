@@ -7,7 +7,7 @@ let srv, b;
 before(async () => { srv = await serveur(); b = await chromium.launch(); });
 after(async () => { await b.close(); srv.close(); });
 
-const PAGES = ['/', '/afronation', '/jamaica', '/trips', '/events/portimao-2027-all-white-night', '/sign-up', '/contact', '/ambassador', '/afriskii', '/afriskii-snow-escape', '/afronation-portimao-faq', '/boat-parties-portimao'];
+const PAGES = ['/', '/portimao', '/jamaica', '/trips', '/events/portimao-2027-all-white-night', '/sign-up', '/contact', '/ambassador', '/afriskii', '/afriskii-snow-escape', '/afronation-portimao-faq', '/boat-parties-portimao'];
 const MAX = { 375: 90, 1280: 110 };
 for (const w of [375, 1280]) test(`${w} px : aucun vide de plus de ${MAX[w]} px entre deux blocs`, async () => {
   const trop = [];

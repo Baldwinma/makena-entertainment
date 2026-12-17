@@ -17,7 +17,7 @@ for (const g of GUIDES) {
     assert.match(h, /<h1/);
     assert.match(h, /Jun 5–13, 2027|June 5–13, 2027/);
     assert.match(h, /data-cible="2027-06-05T00:00:00\+01:00"/);
-    assert.match(h, /href="\/afronation"/);
+    assert.match(h, /href="\/portimao"/);
     const morts = [...h.matchAll(/href="(\/[^"]*)"/g)].map(m => m[1]).filter(l => !/^\/(assets|images)\//.test(l) && !vivant(l));
     assert.deepEqual(morts, []);
   });

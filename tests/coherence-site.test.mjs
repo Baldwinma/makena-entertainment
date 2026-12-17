@@ -98,7 +98,7 @@ test('fenêtre de sortie : jamais par-dessus le panier ouvert', async () => {
 });
 
 test('pages légales et pages d’événement : chaque lien se touche sur 44 px, sans débordement', async () => {
-  for (const chemin of ['/privacy', '/terms', '/refunds', '/dc-welcome-party', '/events/portimao-2027-welcome-party', '/afronation']) {
+  for (const chemin of ['/privacy', '/terms', '/refunds', '/dc-welcome-party', '/events/portimao-2027-welcome-party', '/portimao']) {
     const p = await page(chemin);
     const r = await p.evaluate(() => ({
       petits: [...document.querySelectorAll('#mk-page a, #mk-page button, #mk-page summary')].filter(e => e.offsetParent && !e.closest('.mk-skip'))

@@ -14,7 +14,7 @@ after(async () => { await b.close(); srv.close(); });
 const ouvrir = async (w, o = {}) => {
   const ctx = await b.newContext({ viewport: { width: w, height: 900 }, reducedMotion: 'reduce', ...o }); await horsLigne(ctx);
   const p = await ctx.newPage(); p.errs = []; p.on('pageerror', e => p.errs.push(e.message));
-  await p.goto(srv.url + '/afronation', { waitUntil: 'load' });
+  await p.goto(srv.url + '/portimao', { waitUntil: 'load' });
   await p.evaluate(() => document.querySelector('#plan').scrollIntoView());
   return { p, ctx };
 };

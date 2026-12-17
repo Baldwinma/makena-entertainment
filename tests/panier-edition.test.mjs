@@ -15,7 +15,7 @@ after(async () => { await b.close(); srv.close(); });
 const page = async () => {
   const ctx = await contexte();
   const p = await ctx.newPage(); p.errs = []; p.on('pageerror', e => p.errs.push(e.message));
-  await p.goto(srv.url + '/afronation', { waitUntil: 'load' }); return p;
+  await p.goto(srv.url + '/portimao', { waitUntil: 'load' }); return p;
 };
 const ajouter = async (p, q = 1) => {
   const dr = await p.$('#programme .fs-dr');
@@ -87,7 +87,7 @@ test('page Cart ailleurs : Switch ouvre la page du pass et y reprend le choix', 
   await p.evaluate(() => window.MK.chargerPanier().then(c => c.open()));
   await p.waitForSelector('#makena-cart-panel .cart-of button');
   await p.click('#makena-cart-panel .cart-of button');
-  await p.waitForURL(/\/afronation/);
+  await p.waitForURL(/\/portimao/);
   await p.waitForFunction(() => document.querySelector('dialog.pk-sh') && document.querySelector('dialog.pk-sh').open);
   assert.equal(await p.$eval('dialog.pk-sh .pk-o[data-e="pt27_welcome_party"] output', o => o.textContent), '2');
   assert.deepEqual(p.errs, []);

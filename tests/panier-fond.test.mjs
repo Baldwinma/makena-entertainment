@@ -13,7 +13,7 @@ const ouvrir = async (w, quoi) => {
   await ctx.route('**/.netlify/functions/offres', r => r.fulfill({ status: 200, contentType: 'application/json', body: '{"soirees":[],"passes":[]}' }));
   await ctx.addInitScript(() => localStorage.setItem('makena_cart', JSON.stringify([{ ticketId: 'pt27_welcome_party', quantity: 2, name: 'Welcome Party', price: 1500, currency: 'eur' }])));
   const p = await ctx.newPage(); p.errs = []; p.on('pageerror', e => p.errs.push(e.message));
-  await p.goto(srv.url + '/afronation', { waitUntil: 'load' });
+  await p.goto(srv.url + '/portimao', { waitUntil: 'load' });
   await p.mouse.wheel(0, 1500); await p.waitForTimeout(600);
   if (quoi === 'cart') await p.evaluate(() => window.MK.chargerPanier().then(c => c.open()));
   else await p.evaluate(() => document.getElementById('mk-mb').click());

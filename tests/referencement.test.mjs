@@ -32,8 +32,8 @@ test('référencement : données structurées Organization et l’événement Po
   assert.equal(org.logo, 'https://makenaevents.com/images/logo-makena-2026.png');
   const ev = t.filter(x => x['@type'] === 'Event');
   assert.deepEqual(ev.map(e => [e.name, e.startDate, e.endDate, e.url]), [
-    ['Makena returns to Portimão', '2027-06-05', '2027-06-13', 'https://makenaevents.com/afronation'],
-    ['Fête de la Musique, the Makena way', '2027-06-18', '2027-06-22', 'https://makenaevents.com/fete-de-la-musique'],
+    ['Makena returns to Portimão', '2027-06-05', '2027-06-13', 'https://makenaevents.com/portimao'],
+    ['Fête de la Musique, the Makena way', '2027-06-18', '2027-06-22', 'https://makenaevents.com/paris'],
     ['AfroPlusFest DC is back', '2027-09-02', '2027-09-06', 'https://makenaevents.com/afro-plus-dc'],
   ]); /* une fiche Google par page destination publiée, reprise de sa page */
   for (const e of ev) {

@@ -21,13 +21,13 @@ const page = async ({ w = 375, h = 900, ...o } = {}) => {
   const ctx = await b.newContext({ viewport: { width: w, height: h }, ...o }); await horsLigne(ctx);
   await ctx.route('**/.netlify/functions/ticket-availability', r => r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(DISPO) }));
   const p = await ctx.newPage(); p.errs = []; p.on('pageerror', e => p.errs.push(e.message));
-  await p.goto(srv.url + '/afronation', { waitUntil: 'load' });
+  await p.goto(srv.url + '/portimao', { waitUntil: 'load' });
   await p.locator('[data-pass="pt27_pass_3"] .pk-ph li.now').waitFor();
   return p;
 };
 
 test('texte d’urgence : plus de « Passes go on sale », deux lignes au plus', async () => {
-  const h = await rendu('/afronation');
+  const h = await rendu('/portimao');
   assert.doesNotMatch(h, /Passes go on sale/);
   for (const w of [375, 1280]) {
     const p = await page({ w });
@@ -69,7 +69,7 @@ test('phases : releases passées visibles, « More to come » quand plus de deux
 });
 
 test('prix : plus de prix par soirée, comparaison aux billets seuls sur la ligne du prix', async () => {
-  const h = await rendu('/afronation');
+  const h = await rendu('/portimao');
   assert.doesNotMatch(h, /a party<\/span>/);
   const p = await page();
   const r = await p.evaluate(() => [...document.querySelectorAll('.pk-c')].map(c => {
@@ -103,7 +103,7 @@ test('boutons : au même endroit sur toutes les cartes, et qui se pressent seuls
 });
 
 test('« Just one night? » : flèche dessinée, centrée sur le texte', async () => {
-  const h = await rendu('/afronation');
+  const h = await rendu('/portimao');
   assert.doesNotMatch(h, /<i aria-hidden="true">↓<\/i>/);
   const p = await page();
   const r = await p.evaluate(() => { const a = document.querySelector('.pk-un'), s = a.querySelector('svg').getBoundingClientRect(), t = a.querySelector('span').getBoundingClientRect(); return Math.abs((s.top + s.bottom) / 2 - (t.top + t.bottom) / 2); });

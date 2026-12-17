@@ -197,7 +197,7 @@
   {
    "titre": "All the parties",
    "texte": "The full 2027 programme, day by day.",
-   "lien": "/afronation#programme"
+   "lien": "/portimao#programme"
   },
   {
    "titre": "After parties",
@@ -217,7 +217,7 @@
   "titre": "Afronation week 2027",
   "debut": "2027-06-05",
   "fin": "2027-06-13",
-  "lien": "/afronation",
+  "lien": "/portimao",
   "bouton": "See the week",
   "inscription": "/sign-up"
  }

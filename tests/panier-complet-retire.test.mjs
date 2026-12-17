@@ -19,7 +19,7 @@ const page = async ({ w = 375, cart = [], complets = [] } = {}) => {
     body: JSON.stringify({ events: complets.map(ticketId => ({ ticketId, soldOut: true, tiers: [] })) }) }));
   await ctx.addInitScript(c => { if (!sessionStorage.getItem('pose')) { localStorage.setItem('makena_cart', JSON.stringify(c)); sessionStorage.setItem('pose', '1'); } }, cart);
   const p = await ctx.newPage(); p.ctx = ctx; p.errs = []; p.on('pageerror', e => p.errs.push(e.message));
-  await p.goto(srv.url + '/afronation', { waitUntil: 'load' });
+  await p.goto(srv.url + '/portimao', { waitUntil: 'load' });
   await p.evaluate(() => window.MK.chargerPanier().then(c => c.open()));
   await p.locator('.cart-panel--open').waitFor();
   return p;

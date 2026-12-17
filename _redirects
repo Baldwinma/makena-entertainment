@@ -45,9 +45,9 @@
 
 # Canonical redirects from .html URLs
 /index.html / 301
-/afronation.html /afronation 301
+/afronation.html /portimao 301
 /afro-plus-dc.html /afro-plus-dc 301
-/fete-de-la-musique.html /fete-de-la-musique 301
+/fete-de-la-musique.html /paris 301
 /sign-up.html /sign-up 301
 /ticket.html /ticket 301
 /welcome-party-portimao.html /events/portimao-welcome-party 301

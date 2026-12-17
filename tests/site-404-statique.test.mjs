@@ -9,7 +9,7 @@ import { page404 } from '../outils/site/genere.mjs';
 test('404.html est générée depuis le contenu de la page 404', async () => {
   const h = readFileSync(join(RACINE, '404.html'), 'utf8');
   assert.equal(h, await page404());
-  assert.match(h, /mk-menu-sub"><a href="\/afronation"/, 'destinations du menu remplies');
+  assert.match(h, /mk-menu-sub"><a href="\/portimao"/, 'destinations du menu remplies');
   assert.match(h, /<html lang="en" class="mk">/);
   assert.match(h, /<meta name="robots" content="noindex">/);
   assert.doesNotMatch(h, /href="styles\.css"/);

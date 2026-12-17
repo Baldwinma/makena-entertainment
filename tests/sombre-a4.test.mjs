@@ -54,7 +54,7 @@ test('clair : le fond des chiffres clés reste le sable du thème clair', async 
 });
 
 for (const mode of ['systeme', 'choix']) test(`sombre (${mode}) : plaque or du golden tier franche (bordure or, nom et prix dorés)`, async () => {
-  const p = await page('/afronation', mode);
+  const p = await page('/portimao', mode);
   const r = await p.$eval('.pk-or', c => { const s = getComputedStyle(c), t = document.createElement('i'); t.style.color = s.getPropertyValue('--pk-bc'); c.append(t); const bc = getComputedStyle(t).color; t.remove(); return { bc, bw: parseFloat(s.getPropertyValue('--pk-bw')), nm: getComputedStyle(c.querySelector('.pk-nm')).color, px: getComputedStyle(c.querySelector('.pk-px b')).color }; });
   const or = c => { const [r, g, b] = c.match(/[\d.]+/g).map(Number); return r > 180 && g > 140 && b < 120 && r - b > 100; };
   assert.ok(r.bw >= 2 && or(r.bc), `bordure ${r.bw} ${r.bc}`);
@@ -62,7 +62,7 @@ for (const mode of ['systeme', 'choix']) test(`sombre (${mode}) : plaque or du g
 });
 
 for (const mode of ['systeme', 'choix']) test(`sombre (${mode}) : carte des dates de la destination sombre, accents cyan, bordure fine`, async () => {
-  const p = await page('/afronation', mode);
+  const p = await page('/portimao', mode);
   const r = await p.$eval('.fs-bp', el => { const s = getComputedStyle(el); return { f: s.backgroundColor, t: s.color, bw: parseFloat(s.borderTopWidth) }; });
   assert.ok(lum(r.f) < 0.05, `fond ${r.f}`);
   assert.ok(contraste(r.t, r.f) >= 7, `texte ${r.t}`);
@@ -70,7 +70,7 @@ for (const mode of ['systeme', 'choix']) test(`sombre (${mode}) : carte des date
 });
 
 test('sombre : les encoches de la carte des dates suivent la bordure (pas de points noirs)', async () => {
-  const p = await page('/afronation', 'choix');
+  const p = await page('/portimao', 'choix');
   const r = await p.$eval('.fs-bp', el => { const c = getComputedStyle(el), a = getComputedStyle(el, '::before'), b = getComputedStyle(el, '::after'); return { carte: c.borderTopColor, bw: parseFloat(c.borderTopWidth), ga: a.borderRightColor, gw: parseFloat(a.borderRightWidth), gl: parseFloat(a.left), da: b.borderLeftColor, dr: parseFloat(b.right) }; });
   assert.equal(r.ga, r.carte, 'bord de l’encoche gauche'); assert.equal(r.da, r.carte, 'bord de l’encoche droite');
   assert.ok(r.gw >= 1, 'encoche bordée');

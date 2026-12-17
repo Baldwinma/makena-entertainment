@@ -52,8 +52,8 @@ test('accueil : JSON-LD Organization et l’événement du festival avec page', 
   assert.deepEqual(org.sameAs, ['https://www.instagram.com/makena_entertainment', 'https://tiktok.com/@makena_entertainment', 'https://www.eventbrite.com/o/makena-entertainment-110594774951']);
   const ev = t.filter(x => x['@type'] === 'Event');
   assert.deepEqual(ev.map(e => [e.name, e.startDate, e.endDate, e.url]), [
-    ['Makena returns to Portimão', '2027-06-05', '2027-06-13', 'https://makenaevents.com/afronation'],
-    ['Fête de la Musique, the Makena way', '2027-06-18', '2027-06-22', 'https://makenaevents.com/fete-de-la-musique'],
+    ['Makena returns to Portimão', '2027-06-05', '2027-06-13', 'https://makenaevents.com/portimao'],
+    ['Fête de la Musique, the Makena way', '2027-06-18', '2027-06-22', 'https://makenaevents.com/paris'],
     ['AfroPlusFest DC is back', '2027-09-02', '2027-09-06', 'https://makenaevents.com/afro-plus-dc'],
   ]); /* une fiche Google par page destination publiée, reprise de sa page */
 });
@@ -98,8 +98,8 @@ test('fonction : / rendu par la fonction', async () => {
 test('une seule saisie : la carte qui mène à une page destination reprend ses dates', async () => {
   const portimao = { ...DEFAUTS.portimao, debut: '2027-06-06', fin: '2027-06-14' };
   const { contenu } = await chargerPage({ chemin: '/', lireReglage: avec({ 'site:page:en:portimao': portimao }) });
-  const ev = contenu.evenements.find(e => e.bouton?.href === '/afronation');
-  assert.ok(ev, 'carte Portimão reliée à /afronation');
+  const ev = contenu.evenements.find(e => e.bouton?.href === '/portimao');
+  assert.ok(ev, 'carte Portimão reliée à /portimao');
   assert.equal(ev.debut, '2027-06-06');
   assert.equal(ev.fin, '2027-06-14');
   const autre = contenu.evenements.find(e => e.id === 'berlin');
@@ -130,10 +130,10 @@ test('aperçu : l’en-tête, le menu et le pied en brouillon s’affichent ; ja
 test('une seule saisie : un bouton en adresse complète du site est aussi relié', async () => {
   const accueil = structuredClone(DEFAUTS.accueil);
   /* ancienne ligne saisie à la main avec l'adresse complète : reconnue comme la carte de la destination, pas en double */
-  accueil.evenements.push({ id: 'vieux', ville: 'Portimão', debut: '2027-01-01', sous_titre: 'x', photo: 'images/accueil/boat.webp', couleur: 'rose', bouton: { texte: 'Go', href: 'https://www.makenaevents.com/afronation' } });
+  accueil.evenements.push({ id: 'vieux', ville: 'Portimão', debut: '2027-01-01', sous_titre: 'x', photo: 'images/accueil/boat.webp', couleur: 'rose', bouton: { texte: 'Go', href: 'https://www.makenaevents.com/portimao' } });
   const portimao = { ...DEFAUTS.portimao, debut: '2027-06-07', fin: '2027-06-15' };
   const { contenu } = await chargerPage({ chemin: '/', lireReglage: avec({ 'site:page:en:accueil': accueil, 'site:page:en:portimao': portimao }) });
-  const l = contenu.evenements.filter(e => /afronation/.test(e.bouton.href));
+  const l = contenu.evenements.filter(e => /portimao/.test(e.bouton.href));
   assert.equal(l.length, 1);
   assert.equal(l[0].debut, '2027-06-07');
   assert.equal(l[0].couleur, 'orange', 'réglage de la page destination');

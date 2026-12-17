@@ -96,10 +96,10 @@ test('Destinations : groupe dépliable qui réunit les villes et tous les évén
   });
   assert.equal(r.titre, 'Destinations');
   assert.ok(r.ouvert, 'déplié par défaut');
-  assert.deepEqual(r.sous, ['/afronation', '/fete-de-la-musique', '/afro-plus-dc', '/#events']);
+  assert.deepEqual(r.sous, ['/portimao', '/paris', '/afro-plus-dc', '/#events']);
   assert.ok(!r.haut.includes('Festival') && !r.haut.includes('Events'), r.haut.join());
-  await p.hover('#mk-menu .mk-menu-sub a[href="/fete-de-la-musique"]'); await p.waitForTimeout(600);
-  const op = await p.evaluate(() => parseFloat(getComputedStyle(document.querySelector('#mk-menu .mk-menu-sub a[href="/fete-de-la-musique"] .mk-menu-ph')).opacity));
+  await p.hover('#mk-menu .mk-menu-sub a[href="/paris"]'); await p.waitForTimeout(600);
+  const op = await p.evaluate(() => parseFloat(getComputedStyle(document.querySelector('#mk-menu .mk-menu-sub a[href="/paris"] .mk-menu-ph')).opacity));
   assert.ok(op > 0.1, `photo de la destination au survol (${op})`);
   await p.click('#mk-menu summary'); await p.waitForTimeout(600); /* pliage animé */
   assert.equal(await p.evaluate(() => document.querySelector('#mk-menu details.mk-menu-grp').open), false, 'se replie');

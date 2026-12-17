@@ -13,7 +13,7 @@ const page = async (chemin, { w = 375, h = 812, panier = null, ...o } = {}) => {
   const p = await ctx.newPage(); p.errs = []; p.on('pageerror', e => p.errs.push(e.message));
   await p.goto(srv.url + chemin, { waitUntil: 'load' }); return p;
 };
-const CHEMINS = ['/', '/afronation', '/events/dc-welcome-party', '/sign-up', '/faq'];
+const CHEMINS = ['/', '/portimao', '/events/dc-welcome-party', '/sign-up', '/faq'];
 
 test('en-tête : un bouton panier sur chaque page, 44 px, nommé, sans surcharger le téléphone', async () => {
   for (const chemin of CHEMINS) for (const w of [375, 1280]) {

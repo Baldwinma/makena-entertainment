@@ -11,13 +11,13 @@ test('page contact : seulement commun, panier et formulaires', async () => {
 });
 
 test('chaque script chargé trouve ses textes', async () => {
-  const attendu = { '/afronation': ['passes', 'commun', 'panier'], '/afriskii': ['reservation', 'voyage', 'formulaires'], '/': ['accueil', 'commun'],
+  const attendu = { '/portimao': ['passes', 'commun', 'panier'], '/afriskii': ['reservation', 'voyage', 'formulaires'], '/': ['accueil', 'commun'],
     '/events/portimao-2027-all-white-night': ['evenement'] };
   for (const [chemin, gs] of Object.entries(attendu)) {
     const g = groupes(await rendu(chemin, voyagesEnVente('afriskii'))); /* Afriskii en vente : sa page charge le script de réservation */
     for (const x of gs) assert.ok(g.has(x), `${chemin} : ${x}`);
   }
-  assert.ok(!groupes(await rendu('/afronation')).has('reservation'), 'pas de textes de réservation sur la page festival');
+  assert.ok(!groupes(await rendu('/portimao')).has('reservation'), 'pas de textes de réservation sur la page festival');
 });
 
 test('tout script qui lit les textes est déclaré dans GROUPES_SCRIPTS (sinon ses textes modifiés dans l’admin seraient perdus)', async () => {

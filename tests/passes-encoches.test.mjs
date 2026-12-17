@@ -23,7 +23,7 @@ for (const colorScheme of ['light', 'dark']) {
   for (const w of [375, 1280]) {
     test(`${colorScheme} ${w} : encoches transparentes, bord qui suit l’encoche`, async () => {
       const ctx = await b.newContext({ viewport: { width: w, height: 900 }, colorScheme, reducedMotion: 'reduce' }); await horsLigne(ctx);
-      const p = await ctx.newPage(); await p.goto(srv.url + '/afronation', { waitUntil: 'load' });
+      const p = await ctx.newPage(); await p.goto(srv.url + '/portimao', { waitUntil: 'load' });
       await p.evaluate(() => document.querySelectorAll('.fs-rv').forEach(e => e.classList.add('in')));
       const c = p.locator('.pk-top');
       await c.scrollIntoViewIfNeeded(); await p.waitForTimeout(300);

@@ -54,7 +54,7 @@ export const schema = [
     T('titre', 'Titre', 'Title', { requis: true }), { cle: 'debut', type: 'date', libelle: L('Premier jour', 'First day'), requis: true },
     { cle: 'fin', type: 'date', libelle: L('Dernier jour', 'Last day') }, LIEN('lien', 'Lien', 'Link', { requis: true })] },
   { cle: 'landing', type: 'booleen', libelle: L('Page ouverte (landing de campagne)', 'Page open (campaign landing)'),
-    aide: L('Allumé : /events/… s’ouvre en page d’atterrissage (billet, releases, ambiance, infos, semaine, amis). Éteint : renvoi vers la destination, sur cette soirée.', 'On: /events/… opens as a landing page (ticket, releases, vibe, info, week, friends). Off: redirects to the destination, on this party.') },
+    aide: L('Allumé : /events/… s’ouvre en page d’atterrissage (billet, releases, ambiance, infos, semaine, amis). Dans The Programme de la destination, le nom de la soirée devient un lien vers cette page. Éteint : renvoi vers la destination, sur cette soirée, et le nom reste du texte.', 'On: /events/… opens as a landing page (ticket, releases, vibe, info, week, friends). In the destination’s The Programme, the party name links to this page. Off: redirects to the destination, on this party, and the name stays plain text.') },
   ...[['ld_qui', 'Landing : bloc « Who is Makena? » (chiffres de l’accueil)', 'Landing: “Who is Makena?” block (home numbers)'],
     ['ld_vibe', 'Landing : bloc « The vibe » (photos de la destination)', 'Landing: “The vibe” block (destination photos)'],
     ['ld_semaine', 'Landing : bloc « Make it a week » (autres soirées)', 'Landing: “Make it a week” block (other parties)'],

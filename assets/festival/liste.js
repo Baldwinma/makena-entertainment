@@ -34,13 +34,15 @@
    const email = champ.value.trim();
    if (!EMAIL.test(email)) { montrer(T('liste.invalide', 'Enter a valid email address.')); champ.focus(); return; }
    montrer(''); b.disabled = true; b.textContent = T('liste.envoi', 'Sending…');
+   const fin = window.mkCharge ? window.mkCharge(b) : () => {};
+   let reussi = false;
    try {
     const r = await fetch('/.netlify/functions/liste-courte', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ email, liste }) });
     if (!r.ok) throw new Error('liste ' + r.status);
-    f.hidden = true; d.querySelector('.ls-ok').hidden = false;
+    f.hidden = true; const okL = d.querySelector('.ls-ok'); okL.hidden = false; if (window.mkEntre) window.mkEntre(okL); reussi = true;
    } catch (e) {
     montrer(T('liste.erreur', 'We could not save your email. Please try again.'));
-   } finally { b.disabled = false; b.textContent = T('liste.envoyer', 'Notify me'); }
+   } finally { b.disabled = false; b.textContent = T('liste.envoyer', 'Notify me'); fin(reussi); }
   });
  }
 

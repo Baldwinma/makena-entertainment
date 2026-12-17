@@ -40,12 +40,13 @@
    if (premier) { premier.focus(); return; }
    const gens = [...form.querySelectorAll('fieldset')].map(f => ({ nom: f.querySelector('[name=nom]').value.trim(), email: f.querySelector('[name=email]').value.trim() }));
    bouton.disabled = true; bouton.textContent = T('envoi', 'Saving…'); dire('');
+   const fin = window.mkCharge ? window.mkCharge(bouton) : () => {};
    try {
     const { ok, d } = await poster('groupe-creer', { ticketId, packageEvents: pe, organisateur: gens[0], amis: gens.slice(1) });
     if (!ok || !d.lien) throw new Error(d.error || T('erreur', 'Something went wrong. Please try again.'));
-    location.href = d.lien;
+    fin(true); location.href = d.lien;
    } catch (e) {
-    dire(e.message); bouton.disabled = false; bouton.textContent = T('creer', 'Hold our spots');
+    dire(e.message); bouton.disabled = false; bouton.textContent = T('creer', 'Hold our spots'); fin(false);
    }
   });
  }
@@ -58,13 +59,14 @@
 
  async function payer(g, t, bouton) {
   bouton.disabled = true; dire(T('ouvre', 'Opening payment…'));
+  const fin = window.mkCharge ? window.mkCharge(bouton) : () => {};
   try {
    /* pixel Meta accepté : le serveur enverra l'achat de cette part à Meta */
    let meta = null; try { meta = window.mkMetaCorps ? window.mkMetaCorps() : null; } catch (e) { meta = null; }
    const { ok, d } = await poster('groupe-payer', meta ? { g, t, meta } : { g, t });
    if (!ok || !d.url) throw new Error(d.error || T('erreur', 'Something went wrong. Please try again.'));
-   location.href = d.url;
-  } catch (e) { dire(e.message); bouton.disabled = false; }
+   fin(true); location.href = d.url;
+  } catch (e) { dire(e.message); bouton.disabled = false; fin(false); }
  }
 
  async function suivre(g, t) {

@@ -76,7 +76,7 @@ export function creerFormulaire(schema, contenu, { surChangement = () => {}, lie
       input = el('select', commun, el('option', { value: '', texte: '—' }), ...opts.map(o => el('option', { value: o.id, texte: o.info ? `${o.nom} · ${o.info}` : o.nom })),
         v && !opts.some(o => o.id === v) ? el('option', { value: v, texte: `${v} (${t('ref_inconnue')})` }) : null);
     }
-    else if (c.type === 'booleen') input = el('input', { ...commun, type: 'checkbox' });
+    else if (c.type === 'booleen') input = el('input', { ...commun, type: 'checkbox', role: 'switch' });
     else {
       const type = { date: 'date', heure: 'time', nombre: 'number' }[c.type] || 'text';
       input = el('input', { ...commun, type, ...(type === 'text' ? { maxlength: c.max || MAX.texte } : {}), ...(c.type === 'nombre' ? { step: 'any', inputmode: 'decimal' } : {}), ...(c.type === 'lien' ? { inputmode: 'url', autocapitalize: 'none', spellcheck: 'false', list: liens.length ? 'ad-liens' : null } : {}) });
@@ -107,7 +107,7 @@ export function creerFormulaire(schema, contenu, { surChangement = () => {}, lie
       } });
     }
     const err = el('p', { class: 'ad-err', id: 'err-' + idDe(chemin) });
-    if (c.type === 'booleen') return el('div', { class: 'ad-champ ad-champ--case' }, el('div', { class: 'ad-case' }, input, libelle), aide, err);
+    if (c.type === 'booleen') return el('div', { class: 'ad-champ ad-champ--case' }, el('div', { class: 'ad-case ad-case--switch' }, libelle, input), aide, err);
     /* centre de la photo : champ voisin « <cle>_centre », appliqué partout où la photo est affichée */
     let centrer = null;
     if (c.type === 'image') {

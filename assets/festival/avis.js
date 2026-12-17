@@ -23,7 +23,7 @@
   fetch('/.netlify/functions/avis?ids=' + encodeURIComponent(s.dataset.avis)).then(r => (r.ok ? r.json() : null)).then(d => {
    if (!d || d.nombre < MIN) return;
    zone.innerHTML = liste(d);
-   s.hidden = false;
+   s.hidden = false; if (window.mkEntre) window.mkEntre(s);
   }).catch(() => {});
  }
 
@@ -46,12 +46,13 @@
    const note = Number((f.querySelector('input[name=note]:checked') || {}).value || 0);
    if (!note) return montrer(T('choisir', 'Pick 1 to 5 stars.'));
    b.disabled = true; b.textContent = T('envoi', 'Sending…');
+   const fin = window.mkCharge ? window.mkCharge(b) : () => {};
    try {
     const r = await fetch('/.netlify/functions/avis', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ c: jeton, note, prenom: f.prenom.value, texte: f.texte.value }) });
-    if (r.ok) { zone.innerHTML = `<p class="fs-av-ok" role="status">${etoiles(note)}${esc(T('merci', 'Thank you! Your review is saved.'))}</p>`; return; }
+    if (r.ok) { fin(true); zone.innerHTML = `<p class="fs-av-ok" role="status">${etoiles(note)}${esc(T('merci', 'Thank you! Your review is saved.'))}</p>`; return; }
     montrer(r.status === 400 ? T('lien', 'This review link is not valid.') : r.status === 409 ? T('deja', 'You already reviewed this night. Reviews can be changed for 7 days.') : T('erreur', 'We could not save your review. Please try again.'));
    } catch (e) { montrer(T('erreur', 'We could not save your review. Please try again.')); }
-   b.disabled = false; b.textContent = T('envoyer', 'Post my review');
+   b.disabled = false; b.textContent = T('envoyer', 'Post my review'); fin(false);
   });
   requestAnimationFrame(() => s.scrollIntoView({ block: 'start' }));
  }

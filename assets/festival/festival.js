@@ -18,7 +18,7 @@
    poser(u('h'), String(Math.floor(min / 60) % 24).padStart(2, '0'));
    poser(u('m'), String(min % 60).padStart(2, '0'));
    if (u('s')) poser(u('s'), String(Math.floor(reste / 1000) % 60).padStart(2, '0'));
-   cd.hidden = false; return true;
+   if (cd.hidden) { cd.hidden = false; if (window.mkEntre) window.mkEntre(cd); } return true;
   };
   if (tic()) setInterval(tic, u('s') ? 1000 : 30000);
  }
@@ -28,7 +28,7 @@
   const zone = seg.closest('section') || d;
   const bulle = seg.querySelector('.fs-bb'), boutons = [...seg.querySelectorAll('button')], jours = [...zone.querySelectorAll('.fs-jour')];
   const actif = () => seg.querySelector('[aria-pressed="true"]');
-  seg.hidden = false;
+  seg.hidden = false; if (window.mkEntre) window.mkEntre(seg);
   const placer = b => { if (!bulle || !b || !b.offsetWidth) return; bulle.style.width = b.offsetWidth + 'px'; bulle.style.transform = 'translateX(' + b.offsetLeft + 'px)'; };
   const choisir = b => {
    boutons.forEach(x => x.setAttribute('aria-pressed', String(x === b)));

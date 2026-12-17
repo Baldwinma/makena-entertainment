@@ -82,7 +82,7 @@
   zone.innerHTML = `<div class="cmd-tk-h"><img class="cmd-tk-cv" alt="" width="300" height="100" hidden><div class="cmd-tk-i"><p class="cmd-tk-n">${x(ev)}</p>${l1 ? `<p class="cmd-tk-d" data-cmd-ligne>${x(l1)}</p>` : ''}<p class="cmd-tk-d">${x(l2)}</p>${noms ? `<p class="cmd-tk-d cmd-tk-p">${x(noms)}</p>` : ''}</div></div>
   <div class="cmd-tk-a"><button class="cmd-tk-b" type="button" data-cmd-qr aria-expanded="false" aria-controls="cmd-billets">${QRI}<span>${x(T('commande.qr_court', 'QR codes'))}</span></button>${ics ? `<button class="cmd-tk-b" type="button" data-cmd-cal>${CALI}<span>${x(T('commande.calendrier', 'Calendar'))}</span></button>` : ''}</div>
   <div class="cmd-tal" data-cmd-talon hidden></div>`;
-  zone.hidden = false;
+  zone.hidden = false; if (window.mkEntre) window.mkEntre(zone);
   const b = zone.querySelector('[data-cmd-qr]'), lib = b.querySelector('span'), voir = lib.textContent;
   b.addEventListener('click', () => {
    const ouvert = b.getAttribute('aria-expanded') !== 'true';
@@ -178,25 +178,26 @@
   bloc.querySelector('[data-cmd-offre-titre]').textContent = etat.titre;
   bloc.querySelector('[data-cmd-offre-fomo]').innerHTML = (etat.point ? '<i class="cmd-dot" aria-hidden="true"></i>' : '') + `<span>${x(etat.fl)}</span>`;
   const tout = bloc.querySelector('[data-cmd-tout]'), g = etat.g || groupe;
-  if (g) { tout.href = g + '#programme'; tout.textContent = T('commande.voir_tout', 'See all'); tout.hidden = false; }
+  if (g) { tout.href = g + '#programme'; tout.textContent = T('commande.voir_tout', 'See all'); tout.hidden = false; if (window.mkEntre) window.mkEntre(tout); }
   bloc.querySelector('[data-cmd-rail]').innerHTML = liste.map(s => {
    const p = prix(vivant(s), s.devise);
    return `<li class="cmd-c2"><a class="cmd-c2-l" href="${x(s.href)}" tabindex="-1" aria-hidden="true">${s.image ? `<img src="${x(s.image)}" alt="" width="320" height="180" loading="lazy" decoding="async">` : '<span class="cmd-c2-ph"></span>'}</a>
    <div class="cmd-c2-b"><a class="cmd-c2-n" href="${x(s.href)}">${x(s.nom)}</a><p class="cmd-c2-d">${x(s.quand || '')}</p>
    <button class="cmd-add" type="button" data-cmd-add="${x(s.id)}" aria-label="${x(T('commande.ajouter_aria', 'Add {name} to cart, {price}', { name: s.nom, price: p }))}">${x(T('commande.ajouter', '+ Add · {price}', { price: p }))}</button></div></li>`;
   }).join('');
-  bloc.hidden = false;
+  bloc.hidden = false; if (window.mkEntre) window.mkEntre(bloc);
   bloc.addEventListener('click', ev => {
    const b = ev.target.closest('[data-cmd-add]');
    if (!b || b.disabled) return;
    const s = liste.find(z => z.id === b.dataset.cmdAdd);
    if (!s || !window.MK || !window.MK.chargerPanier) return;
    b.disabled = true;
+   const fin = window.mkCharge ? window.mkCharge(b) : () => {};
    window.MK.chargerPanier().then(c => {
     c.add({ id: s.id, name: s.nom, price: vivant(s), currency: s.devise });
-    b.textContent = T('commande.ajoute', 'Added'); b.classList.add('est-ajoute');
+    b.textContent = T('commande.ajoute', 'Added'); b.classList.add('est-ajoute'); fin(true);
     if (window.mkMesure) window.mkMesure('confirmation_add', { ticket: s.id });
-   }, () => { b.disabled = false; });
+   }, () => { b.disabled = false; fin(false); });
   });
  }
 
@@ -204,7 +205,7 @@
   const ul = $('[data-cmd-amis]');
   if (!ul || !groupe) return;
   ul.innerHTML = `<li><a href="${x(groupe + '#programme')}"><span class="cmd-ai">${AMIS}</span><span class="cmd-at"><b>${x(T('commande.groupe', 'Coming with friends?'))}</b><span>${x(T('commande.groupe_d', 'Book together: each friend pays their part'))}</span></span>${CH}</a></li>`;
-  ul.hidden = false;
+  ul.hidden = false; if (window.mkEntre) window.mkEntre(ul);
  }
 
  /* Lien d'invitation (Réglages › Invitations) : billet cadeau, lien personnel à copier ou envoyer ; absent si coupé. */
@@ -237,7 +238,7 @@
    ${inv ? `<div class="cmd-iv-ln"><span data-cmd-invit-lien>${x(court)}</span><button type="button" data-cmd-invit-copier aria-label="${x(T('commande.invit_copier', 'Copy my link'))}">${COPIE}</button></div>` : ''}
    ${inv && v.ambassadeur ? `<a class="cmd-iv-amb" href="/ambassador" data-cmd-invit-amb>${x(T('commande.invit_ambassadeur', 'Become an ambassador'))}</a>` : ''}
    <p class="cmd-iv-etat" data-cmd-invit-etat role="status" aria-live="polite"></p>`;
-  tal.hidden = false;
+  tal.hidden = false; if (window.mkEntre) window.mkEntre(tal);
   const etat = tal.querySelector('[data-cmd-invit-etat]');
   const copier = async () => { try { await navigator.clipboard.writeText(lien); etat.textContent = T('commande.copie', 'Link copied.'); } catch (e) { etat.textContent = lien; } };
   const cp = tal.querySelector('[data-cmd-invit-copier]'); if (cp) cp.addEventListener('click', copier);
@@ -346,7 +347,7 @@
   f.querySelector('[data-rt-aide]').textContent = T('commande.rt_aide', 'We send a link to each of your upcoming tickets to the email used at checkout.');
   const champ = f.querySelector('input'), btn = f.querySelector('[data-rt-bouton]');
   btn.textContent = T('commande.rt_bouton', 'Email me my tickets');
-  f.hidden = false; f.after(msg);
+  f.hidden = false; f.after(msg); if (window.mkEntre) window.mkEntre(f);
   const valide = () => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(champ.value.trim());
   champ.addEventListener('blur', () => { if (champ.value.trim() && !valide()) { champ.setAttribute('aria-invalid', 'true'); msg.textContent = T('commande.rt_invalide', 'Enter a valid email address.'); } });
   champ.addEventListener('input', () => { champ.removeAttribute('aria-invalid'); msg.textContent = ''; });
@@ -354,12 +355,15 @@
    ev.preventDefault();
    if (!valide()) { champ.setAttribute('aria-invalid', 'true'); msg.textContent = T('commande.rt_invalide', 'Enter a valid email address.'); champ.focus(); return; }
    btn.disabled = true; msg.textContent = T('commande.rt_envoi', 'Sending…');
+   const fin = window.mkCharge ? window.mkCharge(btn) : () => {};
+   let ok = false;
    try {
     const r = await fetch('/.netlify/functions/retrouver-billets', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: champ.value.trim() }) });
     if (r.status === 429) throw new Error(T('commande.rt_trop', 'Too many tries. Wait a few minutes, then try again.'));
     if (!r.ok) throw new Error(T('commande.rt_erreur', 'We could not send the email. Try again.'));
     msg.textContent = T('commande.rt_ok', 'If tickets match {email}, they are in your inbox in a minute. Check your spam folder too.', { email: champ.value.trim() });
-   } catch (e) { msg.textContent = e.message; } finally { btn.disabled = false; }
+    ok = true;
+   } catch (e) { msg.textContent = e.message; } finally { btn.disabled = false; fin(ok); }
   });
  }
 

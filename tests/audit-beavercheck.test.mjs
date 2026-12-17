@@ -78,15 +78,15 @@ test('Plausible servi depuis notre domaine (plus de script tiers)', async () => 
 
 test('photos chargées dans l’admin (Supabase) : servies réduites par le service d’images', async () => {
   const { reduite } = await import('../netlify/functions/lib/site/reduite.mjs');
-  const u = 'https://ikkqxkbolrwdzanxwlrp.supabase.co/storage/v1/object/public/site/envois/2026-12-e-f45a15ffcf.webp';
+  const u = 'https://projet-test.supabase.co/storage/v1/object/public/site/envois/2026-12-e-f45a15ffcf.webp';
   assert.equal(reduite(u), `/.netlify/images?url=${encodeURIComponent(u)}&w=800`);
   assert.equal(reduite('/images/accueil/ski.webp'), '/images/accueil/ski-800.webp');
   assert.equal(reduite('/images/autre.webp'), '/images/autre.webp');
 });
 
 test('haut de l’accueil : photo de l’admin sans version mobile → version 800 px préchargée sur téléphone', async () => {
-  const u = 'https://ikkqxkbolrwdzanxwlrp.supabase.co/storage/v1/object/public/site/envois/2026-12-d-6e7ab01c3c.webp';
-  const avant = process.env.SUPABASE_URL; process.env.SUPABASE_URL = 'https://ikkqxkbolrwdzanxwlrp.supabase.co';
+  const u = 'https://projet-test.supabase.co/storage/v1/object/public/site/envois/2026-12-d-6e7ab01c3c.webp';
+  const avant = process.env.SUPABASE_URL; process.env.SUPABASE_URL = 'https://projet-test.supabase.co';
   try {
   const accueil = JSON.parse(lire('donnees/pages/accueil.json'));
   accueil.hero = { ...accueil.hero, photo: u, photo_mobile: '' };

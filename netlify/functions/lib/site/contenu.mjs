@@ -159,10 +159,19 @@ async function landingLiee(contenu, lireReglage, index) {
     try {
       const f = await chargerPage({ chemin: lien, lireReglage });
       if (f?.page?.modele === 'festival') {
-        out.galerie = f.contenu.galerie || []; /* étendue par la médiathèque au rendu (même étiquette que la destination) */
+        /* The vibe, réglé sur la destination pour toutes ses landings : médias réservés aux landings d'abord, puis la
+           galerie de la destination, sans doublon ; étendue ensuite par la médiathèque au rendu (même étiquette) */
+        const cle = g => g.photo + '|' + (g.video || ''), vu = new Set();
+        out.galerie = [...(Array.isArray(f.contenu.vibe_landing) ? f.contenu.vibe_landing : []), ...(f.contenu.galerie || [])]
+          .filter(g => g && g.photo && !vu.has(cle(g)) && vu.add(cle(g)));
         out.galerie_etiquette = f.contenu.galerie_etiquette || '';
         out._programme = f.contenu.evenements || [];
         out._dest_statut = f.contenu.statut || ''; /* « Make it a week » : seulement si la destination est en vente */
+        /* soirée en annonce vendue par le programme de sa destination (ventes ouvertes) : la landing vend aussi */
+        const auj = new Date().toISOString().slice(0, 10), jour = /^\d{4}-\d{2}-\d{2}$/;
+        const o = [contenu.ouverture, f.contenu.ouverture].find(x => jour.test(x || ''));
+        if ((contenu.statut === 'annonce' || contenu.statut === 'annonce_cache') && f.contenu.statut === 'en_vente'
+          && (!o || o <= auj) && (!jour.test(contenu.date || '') || contenu.date >= auj)) out.statut = 'en_vente';
       }
     } catch { /* destination illisible : ni ambiance ni semaine */ }
   }

@@ -1,7 +1,7 @@
 // Écran « Ambassadeurs » (propriétaire) : candidatures, approbation avec code promo, refus, ventes, vente manuelle, notes.
 // Appelle sans la changer la fonction admin-ambassadors (GET ?status, POST {id, action, …}).
 import { t, etendre } from './i18n.js';
-import { el, dollars, remplir } from './dom.js';
+import { el, dollars, remplir, squelette } from './dom.js';
 import { classement, blocApercu, nombre } from './apercu.js';
 
 etendre({
@@ -68,7 +68,7 @@ export async function afficherAmbassadeurs(main, ctx, filtre = '') {
   const recharger = () => afficherAmbassadeurs(main, ctx, filtre);
   main.className = 'ad-main ad-main--large';
   main.setAttribute('aria-busy', 'true');
-  if (!main.querySelector('[data-am-liste]')) remplir(main, el('h1', { texte: t('am_titre') }), el('p', { class: 'ad-sous', texte: t('chargement') }));
+  if (!main.querySelector('[data-am-liste]')) remplir(main, el('h1', { texte: t('am_titre') }), squelette(t('chargement')));
   let res;
   /* filtre actif sans liste complète en mémoire (après une modification) : la relire d'abord, sans bloquer l'écran si elle échoue */
   if (filtre && !tous) { try { tous = (await fonction('admin-ambassadors')).ambassadors || []; } catch { tous = null; } }

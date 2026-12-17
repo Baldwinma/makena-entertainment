@@ -41,13 +41,22 @@ exports.handler = async function (event) {
     const ticket = getTicketDefinition(ticketId);
     if (!ticket) return json(400, { error: 'Unknown ticket.' });
     if (venteFermee(ticketId)) return json(400, { error: `${ticket.name} is not on sale yet.` });
+    const supabase = getSupabase();
+    if (!supabase) return json(500, { error: 'Database not configured.' });
+    /* « depuis » : groupe pour une autre soirée avec les mêmes personnes (hors retirés) ; seul l'organisateur le peut */
+    let src = null;
+    if (payload.depuis) {
+        src = await G.lire(supabase, payload.depuis.g).catch(() => null);
+        const moi = src && G.JETON.test(String(payload.depuis.t || '')) ? src.parts.findIndex(x => x.t === payload.depuis.t) : -1;
+        if (moi < 0) return json(404, { error: 'This group link doesn’t work.' });
+        if (moi !== 0) return json(403, { error: 'Only the person who set up the group can do this.' });
+        const gens = src.parts.filter(x => !x.retire).map(({ nom, email }) => ({ nom, email }));
+        payload = { ...payload, organisateur: gens[0], amis: gens.slice(1) };
+    }
     const { liste, erreur } = personnes(payload);
     if (erreur) return json(400, { error: erreur });
     const n = liste.length;
     const choix = Array.isArray(payload.packageEvents) ? payload.packageEvents.filter(x => typeof x === 'string' && x).slice(0, 20) : [];
-
-    const supabase = getSupabase();
-    if (!supabase) return json(500, { error: 'Database not configured.' });
 
     try {
         const dispo = await getAvailabilityForTicket(supabase, ticketId);
@@ -84,6 +93,7 @@ exports.handler = async function (event) {
         }
         try { await G.ecrire(supabase, g); }
         catch (e) { await rendre(); throw e; }
+        if (src) await G.relier(supabase, src, g).catch(e => console.error('groupe-creer: crew link not saved', g.id, e && e.message));
 
         await G.inviter(g, getBaseUrl(event));
         return json(200, { groupe: g.id, lien: `/groupe?g=${g.id}&t=${g.parts[0].t}` });

@@ -4,6 +4,7 @@ import auth from '../admin-auth.js';
 import comptes from '../comptes.js';
 import { MODELES } from './modeles/index.mjs';
 import { DEFAUTS, STATIQUES } from './defauts.gen.mjs';
+import { ANCIENS } from './anciens.gen.mjs';
 import { valider, completer } from './champs.mjs';
 import { cle, lireIndex, normaliser } from './contenu.mjs';
 import { SCHEMA_BILLETS } from './billets.mjs';
@@ -505,6 +506,45 @@ async function ecrireCompte(base, admin, corps, supprimer = false) {
   return json(200, { ok: true, version: r.version });
 }
 
+/** Remplace chaque texte égal à un ancien texte du dépôt par le texte actuel ; rend le contenu et le nombre de textes changés. */
+export function reprendreTextes(v, paires) {
+  /* comparaison sans tenir compte de la façon dont les accents sont enregistrés (ã composé ou décomposé) */
+  if (typeof v === 'string') { const k = v.normalize('NFC'); return paires.has(k) ? { contenu: paires.get(k), n: 1 } : { contenu: v, n: 0 }; }
+  if (!v || typeof v !== 'object') return { contenu: v, n: 0 };
+  let n = 0;
+  const sortie = Array.isArray(v) ? [] : {};
+  for (const [k, x] of Object.entries(v)) { const r = reprendreTextes(x, paires); sortie[k] = r.contenu; n += r.n; }
+  return { contenu: sortie, n };
+}
+
+/** Pages publiées et brouillons (anglais) restés à un ancien texte du dépôt : aperçu (GET) ou mise à jour (POST).
+    Les textes écrits dans l'admin et les réglages ne changent pas ; la version publiée remplacée va dans l'historique. */
+async function reprise(base, purger, qui, appliquer) {
+  const index = await lireIndex(async k => (await base.lire(k))?.value ?? null);
+  const pages = [];
+  let textes = 0, conflits = 0;
+  for (const [id, l] of Object.entries(ANCIENS)) {
+    const paires = new Map(l.map(([a, n]) => [a.normalize('NFC'), n]));
+    let n = 0;
+    for (const k of [cle.page('en', id), cle.brouillon('en', id)]) {
+      const ligne = await base.lire(garde(k));
+      const avant = valeur(ligne);
+      if (!avant) continue;
+      const r = reprendreTextes(avant, paires);
+      if (!r.n) continue;
+      if (appliquer) {
+        const e = await base.ecrire(k, JSON.stringify(r.contenu), { version: ligne.updated_at ?? null, qui });
+        if (e.conflit) { conflits++; continue; }
+        if (k === cle.page('en', id)) await garderVersion(base, cle.historique('en', id), { contenu: avant, le: ligne.updated_at, par: ligne.updated_by }, qui);
+      }
+      n += r.n;
+    }
+    if (n) { pages.push({ id, titre: id === 'commun' ? COMMUN.titre : index.find(p => p.id === id)?.titre || id, textes: n }); textes += n; }
+  }
+  const purge = appliquer && textes ? await purgerSansEchec(purger, ['site']) : true;
+  return json(200, { ok: true, pages, textes, conflits, purge });
+}
+
 /** Permission demandée par une requête de l'admin du site. */
 function permission(methode, action) {
   if (action === 'moi') return null;
@@ -534,6 +574,7 @@ export async function traiter(req, { base, purger }) {
         await rattraperAdresses(base, purger, admin.username);
         return await liste(base);
       }
+      if (action === 'reprise') return await reprise(base, purger, admin.username, false);
       if (action === 'page') return await page(base, u.searchParams.get('id'), langue);
       if (action === 'billets') return await lireBillets(base);
       if (action === 'meta-jeton') return await lireJetonMeta(base);
@@ -555,6 +596,7 @@ export async function traiter(req, { base, purger }) {
     if (corps.action === 'billets') return await enregistrerBillets(base, admin.username, corps);
     if (corps.action === 'meta-jeton') return await ecrireJetonMeta(base, admin.username, corps);
     if (corps.action === 'reglage') return await enregistrerReglage(base, purger, admin.username, corps);
+    if (corps.action === 'reprise') return await reprise(base, purger, admin.username, true);
     if (!LANGUES.includes(langue) || (corps.action !== 'creer' && typeof corps.id !== 'string')) return json(400, { erreur: 'requete' });
     const args = { ...corps, langue };
     if (corps.action === 'brouillon' || corps.action === 'publier') return await enregistrer(base, purger, admin.username, args);

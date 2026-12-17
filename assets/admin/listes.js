@@ -1,7 +1,7 @@
 // Ventes → Listes : inscrits des listes courtes du site (Get notified avec l'e-mail seul, listes d'attente des soirées complètes).
 // Lit admin-listes ; chaque liste se déplie (e-mails, plus récents d'abord), se copie ou s'exporte en CSV.
 import { t, etendre } from './i18n.js';
-import { el, remplir, telechargerCsv } from './dom.js';
+import { el, remplir, telechargerCsv, squelette } from './dom.js';
 
 etendre({
   ls_titre: ['Listes', 'Lists'],
@@ -38,7 +38,7 @@ function bloc(l, { annoncer }) {
 export async function afficherListes(zone, { fonction, annoncer, signaler }) {
   const recharger = () => afficherListes(zone, { fonction, annoncer, signaler });
   zone.setAttribute('aria-busy', 'true');
-  remplir(zone, el('h2', { texte: t('ls_titre') }), el('p', { class: 'ad-sous', texte: t('chargement') }));
+  remplir(zone, el('h2', { texte: t('ls_titre') }), squelette(t('chargement'), 'court'));
   let r;
   try { r = await fonction('admin-listes'); } catch (e) { zone.removeAttribute('aria-busy'); return signaler(e, recharger); }
   zone.removeAttribute('aria-busy');

@@ -1,6 +1,6 @@
 // Écran « Images » de l'admin : toutes les images (envoyées puis celles du site), envoi de plusieurs fichiers d'un coup,
 // suppression des images envoyées (refusée par le serveur tant qu'une page les utilise). Les images du site ne se suppriment pas.
-import { remplir } from './dom.js';
+import { remplir, squelette } from './dom.js';
 import { t } from './i18n.js';
 import { charger, envoyerFichier, refusFichier, supprimerImage, srcImage } from './images.js';
 
@@ -25,7 +25,7 @@ export function afficherImages(main, { annoncer }) {
     el('div', { class: 'ad-champ' }, el('label', { for: 'ad-imgs-fichiers', texte: t('im_ajouter') }), el('p', { class: 'ad-aide', id: 'aide-ad-imgs-fichiers', texte: t('im_ajouter_aide') }), fichiers),
     el('div', { class: 'ad-imgs-actions' }, envoyer, note));
   const cherche = el('input', { id: 'ad-imgs-cherche', type: 'search', autocomplete: 'off', placeholder: t('img_cherche_aide') });
-  const grilles = el('div', { class: 'ad-imgs-grilles', 'aria-busy': 'true' }, el('p', { class: 'ad-sous', texte: t('chargement') }));
+  const grilles = el('div', { class: 'ad-imgs-grilles', 'aria-busy': 'true' }, squelette(t('chargement'), 'grille'));
   remplir(main, el('div', { 'data-images-ecran': true },
     el('h1', { texte: t('images') }), el('p', { class: 'ad-sous', texte: t('im_intro') }),
     form,

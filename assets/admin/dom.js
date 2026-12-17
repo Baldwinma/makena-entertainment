@@ -43,3 +43,14 @@ export function bloquerFond(oui) {
   document.body.classList.toggle('ad-bloque', oui);
   for (const s of ['.ad-saut', '.ad-tete', '#ad-main']) { const x = document.querySelector(s); if (x) x.inert = oui; }
 }
+
+/* Squelette de chargement : blocs gris à la forme du contenu attendu (liste, tuiles + liste, grille d'images).
+   Lu comme « Chargement… » par les lecteurs d'écran ; pulsation seulement si le mouvement est permis. */
+export function squelette(libelle, forme = 'liste') {
+  const b = c => el('span', { class: 'ad-sq-b ' + c });
+  const lignes = n => Array.from({ length: n }, () => el('div', { class: 'ad-sq-l' }, b('ad-sq-a'), el('span', { class: 'ad-sq-x' }, b('ad-sq-t'), b('ad-sq-s')), b('ad-sq-v')));
+  const corps = forme === 'grille' ? [el('div', { class: 'ad-sq-g' }, ...Array.from({ length: 9 }, () => b('ad-sq-c')))]
+    : forme === 'tuiles' ? [el('div', { class: 'ad-sq-k' }, ...Array.from({ length: 4 }, () => b('ad-sq-tu'))), ...lignes(4)]
+    : forme === 'court' ? lignes(2) : lignes(5);
+  return el('div', { class: 'ad-sq', role: 'status', 'aria-busy': 'true', 'aria-label': libelle }, ...corps);
+}

@@ -62,8 +62,56 @@ function vuePublique(g, t, etats) {
     const organisateur = moi === 0;
     return {
         groupe: g.id, ticketId: g.ticketId, nomSoiree: g.nomSoiree, montant: g.montant, devise: g.devise, expire: g.expire, moi, organisateur,
+        ...(g.annule ? { annule: g.annule } : {}),
         parts: g.parts.map((p, k) => ({ nom: p.nom, statut: STATUT[etats[k]] || 'libere', ...(organisateur && k ? { t: p.t } : {}) })),
     };
+}
+
+/** Remet en vente tout de suite les places encore bloquées (non payées) des parts `ks` : leur réservation expire maintenant.
+    Une part payée n'est jamais touchée (filtre status = pending). */
+async function liberer(supabase, g, ks, maintenant = new Date().toISOString()) {
+    if (!ks.length) return;
+    const { error } = await supabase.from('event_ticket_reservations').update({ expires_at: maintenant, updated_at: maintenant })
+        .in('stripe_session_id', ks.map(k => resaId(g.id, k))).eq('status', 'pending');
+    if (error) throw new Error('event_ticket_reservations: ' + error.message);
+}
+
+/** Les groupes de la même équipe (mêmes personnes, autres soirées) vus par la personne au jeton `t` :
+    pour chaque soirée, SON propre lien (part au même e-mail, non retirée), le nombre de parts payées.
+    Jamais d'e-mail ni le jeton d'un autre. Rend [] si le groupe n'a pas d'équipe. */
+async function equipe(supabase, g, t) {
+    const ids = Array.isArray(g.equipe) ? g.equipe.filter(id => ID.test(id) && id !== g.id) : [];
+    const moi = g.parts.find(p => p.t === t);
+    if (!ids.length || !moi) return [];
+    const mail = String(moi.email || '').toLowerCase();
+    const autres = await Promise.all(ids.map(id => lire(supabase, id).catch(() => null)));
+    const liste = [];
+    for (const x of [g, ...autres]) {
+        if (!x || !Array.isArray(x.parts)) continue;
+        const k = x.id === g.id ? x.parts.indexOf(moi) : x.parts.findIndex(p => !p.retire && String(p.email || '').toLowerCase() === mail);
+        if (k < 0) continue;
+        const etats = await statuts(supabase, x).catch(() => null);
+        const actives = x.parts.map((p, i) => i).filter(i => !x.parts[i].retire);
+        liste.push({
+            nomSoiree: x.nomSoiree, cree: x.cree || '', lien: `/groupe?g=${x.id}&t=${x.parts[k].t}`, total: actives.length,
+            payes: etats ? actives.filter(i => etats[i] === 'paid').length : 0, ...(x.annule ? { annule: true } : {}), ...(x.id === g.id ? { actuel: true } : {}),
+        });
+    }
+    return liste.length > 1 ? liste.sort((a, b) => (a.cree < b.cree ? -1 : a.cree > b.cree ? 1 : 0)).map(({ cree, ...e }) => e) : [];
+}
+
+/** Relie le nouveau groupe `g` à toute l'équipe du groupe `src` (les deux sens). Un échec n'annule rien : le groupe existe déjà. */
+async function relier(supabase, src, g) {
+    const membres = [...new Set([...(src.equipe || []), src.id])].filter(id => ID.test(id) && id !== g.id);
+    await ecrire(supabase, { ...g, equipe: membres });
+    for (const id of membres) {
+        try {
+            const x = id === src.id ? src : await lire(supabase, id);
+            if (!x) continue;
+            const brut = { ...x, equipe: [...new Set([...(x.equipe || []), ...membres, g.id])].filter(i => i !== x.id) };
+            await ecrire(supabase, brut);
+        } catch (e) { console.error('groupe: crew link not saved', id, e && e.message); }
+    }
 }
 
 const prix = (cents, devise) => new Intl.NumberFormat('en-US', { style: 'currency', currency: String(devise || 'usd').toUpperCase(), minimumFractionDigits: cents % 100 ? 2 : 0 }).format(cents / 100);
@@ -96,4 +144,4 @@ async function inviter(g, base, envoyer = envoyerResend) {
     return rates;
 }
 
-module.exports = { PREFIXE, DELAI_H, RAPPEL_H, MAX_PERSONNES, ID, JETON, nouvelId, nouveauJeton, resaId, lienPart, lire, avecNomActuel, ecrire, statuts, vuePublique, message, valeurs, inviter, prix, dateLimite };
+module.exports = { liberer, PREFIXE, DELAI_H, RAPPEL_H, MAX_PERSONNES, ID, JETON, nouvelId, nouveauJeton, resaId, lienPart, lire, avecNomActuel, ecrire, equipe, relier, statuts, vuePublique, message, valeurs, inviter, prix, dateLimite };

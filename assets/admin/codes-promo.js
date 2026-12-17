@@ -1,7 +1,7 @@
 // Écran « Codes promo » (propriétaire) : liste des codes, création et modification dans un panneau au-dessus de la liste.
 // Document app_settings « site:codes_promo » (admin-site ?action=reglage&nom=codes_promo) ; le paiement vérifie tout côté serveur.
 import { t, etendre } from './i18n.js';
-import { el, remplir } from './dom.js';
+import { el, remplir, squelette } from './dom.js';
 import { rangerBillets } from './billets-arbre.js';
 
 etendre({
@@ -51,7 +51,7 @@ export async function afficherCodesPromo(main, ctx) {
   const recharger = () => afficherCodesPromo(main, ctx);
   main.className = 'ad-main ad-main--codes';
   main.setAttribute('aria-busy', 'true');
-  remplir(main, el('h1', { texte: t('cp_titre') }), el('p', { class: 'ad-sous', texte: t('chargement') }));
+  remplir(main, el('h1', { texte: t('cp_titre') }), squelette(t('chargement')));
   let d, cfg, site;
   try {
     [d, cfg, site] = await Promise.all([api('?action=reglage&nom=codes_promo'), ctx.fonction('admin-ticket-config').catch(() => null), api('?action=billets').catch(() => null)]);

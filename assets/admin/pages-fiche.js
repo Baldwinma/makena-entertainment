@@ -2,7 +2,7 @@
 // ligne ouvre l'éditeur sur son bloc), aperçu téléphone à droite. Moins de 1200 px : aperçu sur bouton ;
 // moins de 900 px : l'arbre, puis la fiche à sa place avec un retour.
 import { t, etendre, langue } from './i18n.js';
-import { el, remplir } from './dom.js';
+import { el, remplir, squelette } from './dom.js';
 import { creerFormulaire } from './formulaire.js';
 
 etendre({
@@ -168,7 +168,7 @@ export function ecranPages({ pages, arbre, api, jeton, etat, index = {} }) {
         ? el('a', { class: 'ad-bt', href: page.chemin, target: '_blank', rel: 'noopener', 'data-pg-voir': true }, t('pg_voir'), el('span', { 'aria-hidden': 'true', texte: ' ↗' }))
         : null,
       btTel);
-    remplir(fiche, retour, ...tete, el('p', { class: 'ad-sous', texte: t('chargement') }), actions);
+    remplir(fiche, retour, ...tete, squelette(t('chargement')), actions);
     tel.montrer(page);
     let titres;
     try {

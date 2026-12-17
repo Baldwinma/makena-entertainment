@@ -108,6 +108,10 @@ function hero(d, prochain) {
  <div class="bt"><a class="btn r" href="${href(h.bouton.href)}">${e(h.bouton.texte)}</a>${h.bouton2 && h.bouton2.href ? `<a class="btn o" href="${href(h.bouton2.href)}">${e(h.bouton2.texte)}</a>` : ''}</div>${nx}</div>${SEP.hero}</div>`;
 }
 
+/** Bouton d'une carte : en vente, un texte d'annonce (« Get notified ») devient le texte de vente (Textes du site) ; sinon le texte de la carte. */
+const ANNONCE = /notif|notify/i;
+const texteGo = (v, sv) => (sv === 'ok' && ANNONCE.test(v.bouton.texte || '') ? tt('accueil.bouton_vente') : v.bouton.texte);
+
 /** Vente des billets d'une ligne : 'ok' (en vente), 'prog' (vente programmée) ou null. */
 function vente(v, auj = new Date().toISOString().slice(0, 10)) {
   const mode = v.billets || 'auto', date = /^\d{4}-\d{2}-\d{2}$/.test(v.ouverture || '') ? v.ouverture : '';
@@ -123,7 +127,7 @@ function vente(v, auj = new Date().toISOString().slice(0, 10)) {
 function ligne(v) {
   const sv = vente(v);
   const ch = sv === 'ok' ? `<span class="ev-ch">${th('accueil.en_vente')}</span>` : '';
-  return `<div id="ev-${e(v.id)}" class="rowb"${sv ? ` data-vente="${sv}"` : ''} data-bgi="${urlBg(v.photo)}" style="--tc:${RGBA[v.couleur]}"><a class="bk2" href="${href(v.bouton.href)}"><span class="ev-im">${ch}</span><span class="ev-bn"><span class="ev-tx"><span class="ev-dt">${e(periodeCourte(v.debut, v.fin))}</span><span class="ev-sb">${e(v.sous_titre)}</span><span class="ev-ct">${e(v.ville)}</span>${sv === 'ok' && v.prix_des ? `<span class="ev-pr">${th('festival.des', { price: v.prix_des })}</span>` : ''}</span><span class="go">${e(v.bouton.texte)}</span></span></a></div>`;
+  return `<div id="ev-${e(v.id)}" class="rowb"${sv ? ` data-vente="${sv}"` : ''} data-bgi="${urlBg(v.photo)}" style="--tc:${RGBA[v.couleur]}"><a class="bk2" href="${href(v.bouton.href)}"><span class="ev-im">${ch}</span><span class="ev-bn"><span class="ev-tx"><span class="ev-dt">${e(periodeCourte(v.debut, v.fin))}</span><span class="ev-sb">${e(v.sous_titre)}</span><span class="ev-ct">${e(v.ville)}</span>${sv === 'ok' && v.prix_des ? `<span class="ev-pr">${th('festival.des', { price: v.prix_des })}</span>` : ''}</span><span class="go">${e(texteGo(v, sv))}</span></span></a></div>`;
 }
 
 function evenements(d) {

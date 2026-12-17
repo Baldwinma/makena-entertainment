@@ -208,3 +208,9 @@ Confirmation selon la maquette 3.
   - soirées où le code marche : toutes, la destination de l'ami, des destinations choisies ou des soirées choisies (cases à cocher, nom à gauche et date à droite) ;
   - conditions figées au moment où le cadeau est gagné.
 - Aucune nouvelle table : tout reste dans `app_settings`.
+
+## 19. The Programme : nom de l'event → sa landing (17/12)
+
+- Nouvel interrupteur sur la destination (Admin › Pages › destination) : « The Programme : nom de l'event → sa landing ». Éteint par défaut.
+- Allumé : le nom d'un event devient un lien vers sa page, seulement si cette page est ouverte en landing (case « Page ouverte » de l'event). Sinon le nom reste du texte.
+- Tests : `tests/programme-landing.test.mjs` (4). Vérifié à 375 (clair) et 1280 (sombre), cible 44 px, pas de débordement.

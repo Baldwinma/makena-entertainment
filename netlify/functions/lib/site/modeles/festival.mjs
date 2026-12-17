@@ -71,6 +71,8 @@ export const schema = [
   { cle: 'image_partage', type: 'image', libelle: L('Image de partage 1200×630', 'Share image 1200×630'), requis: true },
   { cle: 'inscription', type: 'lien', libelle: L('Lien « Get notified »', '“Get notified” link'), requis: true },
   { cle: 'inscription_courte', type: 'booleen', libelle: L('Get notified : e-mail seul', 'Get notified: email only'), aide: L('Coché : Get notified ouvre une feuille avec le seul champ e-mail, sans quitter la page. Les inscrits sont dans Ventes → Listes. Décoché : le formulaire Sign up.', 'Ticked: Get notified opens a sheet with just an email field, on the page. Sign-ups are in Sales → Lists. Unticked: the Sign up form.') },
+  { cle: 'programme_landings', type: 'booleen', libelle: L('The Programme : nom de l’event → sa landing', 'The Programme: event name → its landing'),
+    aide: L('Allumé : dans The Programme, le nom d’un event mène à sa page, si celle-ci est ouverte en landing (case « Page ouverte » de l’event). Éteint : le nom reste du texte.', 'On: in The Programme, an event name opens its page when that page is open as a landing (the event’s “Page open” box). Off: the name stays plain text.') },
   { cle: 'packages', type: 'groupe', libelle: L('Packages (avant les billets à l’unité)', 'Passes (before single tickets)'),
     aide: L('Prix, releases et soirées incluses viennent de Billets. Affichés seulement quand la page est « en vente ». Vide : pas de section.', 'Prices, releases and included parties come from Tickets. Shown only when the page is on sale. Empty: no section.'), champs: [
     TL('accroche', 'Phrase sous le titre', 'Line under the title', { max: 240 }),
@@ -194,7 +196,7 @@ function carte(ev) {
   const lieu = [ev.lieu, ev.adresse].filter(Boolean).join(', ');
   const artistes = (ev._artistes || []).map(a => a.nom);
   return `<article class="fs-ev" id="soiree-${e(ev.id)}" data-id="${e(ev.id)}" data-type="${e(ev.type)}"><img class="fs-th" src="${img(ev.photo)}"${tailles(imageSure(ev.photo) || '/images/accueil/boat.webp', '(min-width: 768px) 480px, 100vw')} alt="" width="480" height="160" loading="lazy" decoding="async">`
-    + `<div class="fs-eb"><div class="fs-nt"><h4>${e(ev.nom)}</h4><button class="fs-sh" type="button" data-mk-ev="fest_share" aria-label="${e(tt('festival.partager', { name: ev.nom }))}">${LIEN_ICONE}</button></div><p class="fs-m"><i aria-hidden="true"></i><span>${e(NOM_TYPE[ev.type] ? NOM_TYPE[ev.type]() : '')} · ${e(horaire(ev))}</span>${lieu ? `<span class="fs-lieu" title="${e(lieu)}">${e(lieu)}</span>` : ''}</p>`
+    + `<div class="fs-eb"><div class="fs-nt"><h4>${ev._landing ? `<a class="fs-nl" href="${e(ev._landing)}">${e(ev.nom)}</a>` : e(ev.nom)}</h4><button class="fs-sh" type="button" data-mk-ev="fest_share" aria-label="${e(tt('festival.partager', { name: ev.nom }))}">${LIEN_ICONE}</button></div><p class="fs-m"><i aria-hidden="true"></i><span>${e(NOM_TYPE[ev.type] ? NOM_TYPE[ev.type]() : '')} · ${e(horaire(ev))}</span>${lieu ? `<span class="fs-lieu" title="${e(lieu)}">${e(lieu)}</span>` : ''}</p>`
     + (ev._prog && artistes.length ? `<p class="fs-lu">${th('festival.lineup', { names: artistes.join(' · ') })}</p>` : '') + (ev.tenue ? `<p class="fs-tag">${th('festival.tenue', { dress: ev.tenue })}</p>` : '')
     + `<p class="fs-ds">${e(ev.description)}</p>${achat(ev)}</div></article>`;
 }
@@ -417,7 +419,9 @@ function avisSoirees(d) {
 
 export function rendre(d0, ctx) {
   const d1 = avecOuverture(d0);
-  const d = { ...d1, evenements: (d1.evenements || []).map(ev => resoudre(ev, ctx.repertoire)) };
+  /* nom de l'event → sa landing : interrupteur de la destination et page de l'event ouverte en landing */
+  const vers = ev => (d1.programme_landings === true && ev.landing === true && lienSur(ev.page)) || '';
+  const d = { ...d1, evenements: (d1.evenements || []).map(ev => ({ ...resoudre(ev, ctx.repertoire), _landing: vers(ev) })) };
   const quand = periode(d.debut, d.fin);
   const apercu = annonceDe(d);
   const ps = lesPasses(d);

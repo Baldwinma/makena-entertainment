@@ -51,7 +51,7 @@ Aucun code à changer.
 - [ ] Pixel Meta : pas pour le moment (décidé le 17/12).
 - [x] Paiement groupé : un lien par ami, l'argent encaissé reste encaissé (décidé le 16/12, codé).
 - [x] Pages de soirée : landing par soirée faite (Admin › Pages › la soirée › « Page ouverte »), anciennes adresses redirigées vers le programme.
-- [ ] Demander à Baldwin les journaux Netlify et Stripe des derniers achats : repérer un client qui a payé sans recevoir son billet ou son e-mail avant les corrections, et lui renvoyer.
+- [ ] (En pause, décidé le 17/12) Demander à Baldwin les journaux Netlify et Stripe des derniers achats : repérer un client qui a payé sans recevoir son billet ou son e-mail avant les corrections, et lui renvoyer.
 
 ## Contenus à corriger dans l'admin
 

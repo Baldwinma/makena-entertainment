@@ -413,6 +413,9 @@ html.mk[data-theme=dark] .fs-u b,html.mk[data-theme=dark] .fs-bp-d b{color:var(-
 /* Partage discret d'une soirée (maquette S3) : icône lien à droite du nom, toast « Link copied », arrivée par le lien */
 .fs-nt{display:flex;align-items:center;gap:2px;min-width:0}
 .fs-nt h4{flex:1 1 auto;min-width:0;margin:0}
+.fs-nl{display:inline-block;padding:12px 0;margin:-12px 0;color:inherit;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px;text-decoration-color:color-mix(in srgb,currentColor 40%,transparent);touch-action:manipulation}
+@media (hover:hover) and (pointer:fine){.fs-nl:hover{text-decoration-color:currentColor}}
+.fs-nl:focus-visible{outline:2px solid var(--c1);outline-offset:2px;border-radius:4px}
 .fs-sh{flex:none;display:grid;place-items:center;width:44px;height:44px;margin:-10px -10px -10px 0;border:0;border-radius:50%;background:none;color:var(--mut);cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 .fs-sh svg{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
 .fs-sh:focus-visible{outline:2px solid var(--c1);outline-offset:-4px}

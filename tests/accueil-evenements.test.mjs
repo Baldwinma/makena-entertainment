@@ -32,7 +32,7 @@ test('événements : le tableau des événements, Portimão dedans, ventes ouver
   /* serveur de test : Portimão, Paris et D.C. (annoncés dans le dépôt) sont servis en vente, donc en tête */
   assert.deepEqual(r.ids, ['ev-portimao', 'ev-paris', 'ev-dc', 'ev-berlin', 'ev-albania', 'ev-london'], 'en vente en tête');
   assert.deepEqual(r.villes, ['Portimão', 'Paris', 'Washington D.C.', 'Berlin', 'Albania', 'London']);
-  assert.deepEqual(r.port, ['Jun 5–13', 'Afronation week', '/portimao', 'See the events →']);
+  assert.deepEqual(r.port, ['Jun 5–13', 'Festival week', '/portimao', 'See the events →']);
   assert.equal(r.nbPort, 1, 'Portimão une seule fois');
 });
 

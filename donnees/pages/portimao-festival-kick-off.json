@@ -15,7 +15,7 @@
  "photo": "images/evenements/portimao-festival-kick-off.webp",
  "photo_alt": "Makena Festival Kick Off",
  "festival": {
-  "nom": "Afronation week",
+  "nom": "Festival week",
   "lien": "/portimao"
  },
  "titre_section": "The day party.",
@@ -25,10 +25,10 @@
  "billet_id": "festival_kick_off",
  "inscription": "/sign-up",
  "suite": {
-  "titre": "Afronation week 2027",
+  "titre": "Festival week 2027",
   "debut": "2027-06-05",
   "fin": "2027-06-13",
   "lien": "/portimao"
  },
- "seo_titre": "Festival Kick OFF Portimão · Afronation week | Makena"
+ "seo_titre": "Festival Kick OFF Portimão · festival week | Makena"
 }

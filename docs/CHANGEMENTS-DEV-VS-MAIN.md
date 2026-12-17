@@ -310,3 +310,10 @@ Confirmation selon la maquette 3.
 - Vaut pour toutes les soirées, anciennes comprises. Une adresse choisie à la main n'est jamais remplacée.
 - Toutes les anciennes adresses restent en mémoire (même après plusieurs changements de nom) et mènent à la dernière, comme /afronation → /portimao.
 - Tests : `adresse-renommage` (9).
+
+## 33. Plus de nom « Afro Nation » dans les contenus + textes longs plus longs (17/12)
+
+- Le nom « Afro Nation / Afronation » est retiré de tout le texte visible : pages du dépôt (titres, FAQ, SEO, photos, accroches), noms et descriptions des billets (Stripe), 404, étiquette par défaut des destinations. Il devient « festival week » ou « Portimão » selon la phrase.
+- Les adresses restent (ex. /afronation, /afronation-after-parties-portimao) : ce sont d'anciens liens qui redirigent ou des pages déjà indexées.
+- Les 13 descriptions longues de Portimão 2027 passent à 5 paragraphes, toujours sans fait inventé.
+- Tests : `sans-afronation` (3), `landing-soiree` mis à jour.

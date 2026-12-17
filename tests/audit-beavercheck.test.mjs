@@ -50,7 +50,7 @@ test('page : og:site_name, description coupée à 160 caractères au plus', asyn
   const { rendrePage } = await import('../netlify/functions/lib/site/rendu.mjs');
   const { completer } = await import('../netlify/functions/lib/site/champs.mjs');
   const { MODELES } = await import('../netlify/functions/lib/site/modeles/index.mjs');
-  const longue = 'Afrobeats & Caribbean events, group trips and festival weekends. Book the Afriskii ski trip, Feb 4–8, 2027, or join the list for Jamaica and Afronation Portugal.';
+  const longue = 'Afrobeats & Caribbean events, group trips and festival weekends. Book the Afriskii ski trip, Feb 4–8, 2027, or join the list for Jamaica and the Portimão festival week in June.';
   const h = rendrePage({ chemin: '/x', modele: 'simple' }, { ...completer(MODELES.simple.schema, {}), seo_description: longue });
   const d = /<meta name="description" content="([^"]*)">/.exec(h)[1].replace(/&amp;/g, '&');
   assert.ok(d.length <= 160, `${d.length} caractères`);

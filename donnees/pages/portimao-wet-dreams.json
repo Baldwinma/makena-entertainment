@@ -14,7 +14,7 @@
  "photo": "images/evenements/portimao-wet-dreams.webp",
  "photo_alt": "Makena Wet Dreams Pool Party",
  "festival": {
-  "nom": "Afronation week",
+  "nom": "Festival week",
   "lien": "/portimao"
  },
  "titre_section": "The day party.",
@@ -24,10 +24,10 @@
  "billet_id": "wet_dreams_pool_party",
  "inscription": "/sign-up",
  "suite": {
-  "titre": "Afronation week 2027",
+  "titre": "Festival week 2027",
   "debut": "2027-06-05",
   "fin": "2027-06-13",
   "lien": "/portimao"
  },
- "seo_titre": "Wet Dreams Pool Party Portimão · Afronation week | Makena"
+ "seo_titre": "Wet Dreams Pool Party Portimão · festival week | Makena"
 }

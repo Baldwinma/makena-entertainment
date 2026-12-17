@@ -13,7 +13,7 @@
  "photo": "images/evenements/portimao-closing-party.webp",
  "photo_alt": "Makena Closing Party in Style",
  "festival": {
-  "nom": "Afronation week",
+  "nom": "Festival week",
   "lien": "/portimao"
  },
  "titre_section": "The night.",
@@ -23,7 +23,7 @@
  "billet_id": "closing_party_in_style",
  "inscription": "/sign-up",
  "suite": {
-  "titre": "Afronation week 2027",
+  "titre": "Festival week 2027",
   "debut": "2027-06-05",
   "fin": "2027-06-13",
   "lien": "/portimao"

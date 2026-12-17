@@ -59,7 +59,7 @@ test('LE1 : titres simples (pas d’affiche ni d’autocollant), description lon
   assert.match(h, /<h2 class="ld-h2" data-brut>Prices go up<\/h2>/);
   const desc = h.slice(h.indexOf('id="soiree"'), h.indexOf('id="vibe"'));
   assert.match(desc, /<h2 class="ld-h2" data-brut>The first night\.<\/h2>/);
-  assert.equal((desc.match(/<p>/g) || []).length, 3, 'trois paragraphes');
+  assert.equal((desc.match(/<p>/g) || []).length, 5, 'cinq paragraphes');
   assert.match(desc, /sold out editions in the Dominican Republic, Paris and Portimão/);
   const infos = h.slice(h.indexOf('id="infos"'), h.indexOf('id="semaine"'));
   assert.doesNotMatch(infos, /ld-sub/, 'Know before you go : lignes seules');
@@ -68,7 +68,7 @@ test('LE1 : titres simples (pas d’affiche ni d’autocollant), description lon
 
 test('The Programme garde la description courte, la landing la longue', async () => {
   const h = await rendu('/portimao', lecteur());
-  assert.match(h, /Afronation week starts here\. The official Makena welcome night opens Portimão 2027\./);
+  assert.match(h, /Festival week starts here\. The official Makena welcome night opens Portimão 2027\./);
   assert.doesNotMatch(h, /sold out editions in the Dominican Republic/);
 });
 

@@ -56,7 +56,7 @@ for (const theme of ['light', 'dark']) test(`Coming up (${theme}) : photo 16/9 c
   assert.ok(r.goDroite, 'bouton à droite'); assert.ok(r.goH >= 44, 'bouton ≥ 44 px');
   assert.equal(r.bordure, 'dashed', 'pointillé entre photo et bande');
   assert.notEqual(r.carte, r.page, 'la carte se détache du fond');
-  assert.deepEqual(r.texte, ['Jun 5–13', 'Afronation week', 'Portimão']);
+  assert.deepEqual(r.texte, ['Jun 5–13', 'Festival week', 'Portimão']);
 });
 
 test('Coming up : au défilement mobile, fondu en haut et en bas ; sur PC, cartes côte à côte', async () => {

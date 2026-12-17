@@ -20,7 +20,7 @@ test('llms.txt : format llmstxt.org — titre, résumé de l’accueil, sections
   assert.equal(lignes[0], '# Makena Entertainment');
   assert.match(txt, /^> Afrobeats & Caribbean events, group trips and festival weekends\./m);
   for (const s of ['## Destinations', '## Group trips', '## Guides', '## Join and contact', '## Optional']) assert.ok(lignes.includes(s), s);
-  assert.match(txt, /^- \[Afronation Portimão\]\(https:\/\/makenaevents\.com\/portimao\): .+/m);
+  assert.match(txt, /^- \[Portimão\]\(https:\/\/makenaevents\.com\/portimao\): .+/m);
   assert.match(txt, /^- \[[^\]]+\]\(https:\/\/makenaevents\.com\/trips\)/m);
   assert.match(txt, /^- \[[^\]]+\]\(https:\/\/makenaevents\.com\/refunds\)/m);
   assert.ok(txt.indexOf('## Optional') > txt.indexOf('## Destinations'), 'Optional en dernier');

@@ -7,7 +7,7 @@
  "titre": "Makena returns to Portimão",
  "titre_petit": "returns to",
  "titre_couleur": "Portimão",
- "accroche": "The most iconic parties of Afronation week: 13 day and night parties in Portimão, Algarve.",
+ "accroche": "The most iconic parties of festival week: 13 day and night parties in Portimão, Algarve.",
  "debut": "2027-06-05",
  "fin": "2027-06-13",
  "statut": "annonce",
@@ -57,7 +57,7 @@
    "type": "nuit",
    "lieu": null,
    "adresse": null,
-   "description": "Afronation week starts here. The official Makena welcome night opens Portimão 2027.",
+   "description": "Festival week starts here. The official Makena welcome night opens Portimão 2027.",
    "tenue": null,
    "photo": "images/festival/portimao-2027/welcome-party.webp",
    "page": "/events/portimao-2027-welcome-party",
@@ -271,7 +271,7 @@
     "type": "nuit",
     "lieu": null,
     "adresse": "R. de Areias dos Moinhos 4, 8400 Carvoeiro, Portugal",
-    "description": "Kick off your Afronation experience with our official welcome celebration.",
+    "description": "Kick off your festival experience with our official welcome celebration.",
     "tenue": null,
     "photo": "images/festival/portimao/welcome-party.webp",
     "page": "/events/portimao-welcome-party",
@@ -504,7 +504,7 @@
   {
    "icone": "calendrier",
    "titre": "June 5–13, 2027",
-   "texte": "Thirteen Makena parties in Portimão during Afronation week: nine night parties and four day parties."
+   "texte": "Thirteen Makena parties in Portimão during festival week: nine night parties and four day parties."
   },
   {
    "icone": "avion",
@@ -535,7 +535,7 @@
  "faq": [
   {
    "q": "When is the next edition?",
-   "r": "June 5–13, 2027, in Portimão, during Afronation week. Tap Get notified to hear first when tickets open."
+   "r": "June 5–13, 2027, in Portimão, during festival week. Tap Get notified to hear first when tickets open."
   },
   {
    "q": "How old do I need to be?",
@@ -560,12 +560,12 @@
  },
  "guides": [
   {
-   "titre": "Afronation after parties",
+   "titre": "After parties",
    "texte": "Night-by-night after party guide.",
    "lien": "/afronation-after-parties-portimao"
   },
   {
-   "titre": "Best Afronation after party",
+   "titre": "Best after party",
    "texte": "Our top after party picks on one page.",
    "lien": "/afronation-after-party-portimao"
   },

@@ -70,3 +70,51 @@ test('adresse changée à la main depuis la fiche : ancienne gardée en redirect
   assert.equal(pris.statut, 400);
   assert.equal(pris.corps.raison, 'pris');
 });
+
+test('nom changé avant que l’adresse suive le nom : rattrapé à la publication suivante, sans nouveau changement', async () => {
+  const base = baseMemoire();
+  /* publication déjà en ligne avec le nouveau nom, mais l'index garde l'adresse d'origine (ancienne version du site) */
+  const p = await lire(await appel(base, null, '?action=page&id=dc-welcome-party'));
+  base.m.set('site:page:en:dc-welcome-party', { value: JSON.stringify({ ...p.corps.contenu, nom: 'Sunset Welcome' }), updated_at: '2026-12-01T00:00:00Z', updated_by: 'lea' });
+  const r = await publier(base, 'dc-welcome-party', { resume: 'Autre résumé' });
+  assert.equal(r.statut, 200, JSON.stringify(r.corps));
+  const e = entree(base, 'dc-welcome-party');
+  assert.equal(e.chemin, '/events/dc-sunset-welcome');
+  assert.ok(e.anciens.includes('/events/dc-welcome-party'));
+});
+
+test('adresse choisie à la main : une publication ne la remplace pas', async () => {
+  const base = baseMemoire();
+  const v = (await lire(await appel(base, null, '?action=liste'))).corps.versionIndex ?? null;
+  await appel(base, { action: 'adresse', id: 'dc-welcome-party', chemin: '/events/dc-opening-night', versionIndex: v });
+  await publier(base, 'dc-welcome-party', { nom: 'Sunset Welcome' });
+  assert.equal(entree(base, 'dc-welcome-party').chemin, '/events/dc-opening-night');
+});
+
+test('anciennes soirées renommées avant la règle : l’adresse est rattrapée à l’ouverture de la liste des pages, sans republier', async () => {
+  const base = baseMemoire();
+  const p = await lire(await appel(base, null, '?action=page&id=dc-welcome-party'));
+  base.m.set('site:page:en:dc-welcome-party', { value: JSON.stringify({ ...p.corps.contenu, nom: 'Sunset Welcome' }), updated_at: '2026-12-01T00:00:00Z', updated_by: 'lea' });
+  const l = await lire(await appel(base, null, '?action=liste'));
+  assert.equal(l.statut, 200);
+  assert.equal(l.corps.pages.find(x => x.id === 'dc-welcome-party').chemin, '/events/dc-sunset-welcome', 'la liste montre déjà la nouvelle adresse');
+  assert.ok(entree(base, 'dc-welcome-party').anciens.includes('/events/dc-welcome-party'));
+  const vieille = await servir(base, '/events/dc-welcome-party');
+  assert.equal(vieille.status, 301);
+  /* une seconde ouverture ne change plus rien */
+  const v = base.m.get('site:index').updated_at;
+  await appel(base, null, '?action=liste');
+  assert.equal(base.m.get('site:index').updated_at, v);
+});
+
+test('deux renommages de suite : toutes les anciennes adresses mènent à la dernière (comme /afronation → /portimao)', async () => {
+  const base = baseMemoire();
+  await publier(base, 'dc-welcome-party', { nom: 'Sunset Welcome' });
+  await publier(base, 'dc-welcome-party', { nom: 'Opening Night' });
+  assert.equal(entree(base, 'dc-welcome-party').chemin, '/events/dc-opening-night');
+  for (const vieux of ['/events/dc-welcome-party', '/events/dc-sunset-welcome', '/dc-welcome-party']) {
+    const r = await servir(base, vieux);
+    assert.equal(r.status, 301, vieux);
+    assert.equal(new URL(r.headers.get('location'), 'https://makenaevents.com').pathname, '/events/dc-opening-night', vieux);
+  }
+});

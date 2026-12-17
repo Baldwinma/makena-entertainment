@@ -288,3 +288,25 @@ Confirmation selon la maquette 3.
 - Les listes à choix multiples (soirées, destinations, billets) gardent des cases à cocher.
 - Test : `tests/admin-interrupteurs.test.mjs` (3).
 
+
+## 30. Bouton Apply du panier : sans à-coup (17/12)
+
+- Pendant la vérification du code, le bouton garde sa place et sa largeur : il ne pousse plus le champ, ne dépasse plus à droite et ne s'élargit plus pour « Checking… ». À la fin, il reprend sa taille en douceur.
+- Même correction pour tous les boutons qui chargent (avis, liste, formulaires, séjour, voyage, groupe) : le texte d'attente est posé par l'animation.
+
+## 31. Landing d'une soirée : retour à la maquette LE1 + textes (17/12)
+
+- Titres de section simples (« Prices go up », « The vibe », « Know before you go », « Make it a week ») : plus de grand titre affiche ni de rond orange sur la landing.
+- Billet : description courte sous le nom ; encoches du billet sans débord ; ligne de confiance avec icônes sur 2 lignes (cadenas, Apple Pay · Google Pay, enveloppe).
+- Nouveau bloc juste sous le billet : la description longue de la soirée (titre = « Titre du texte »), en paragraphes. Know before you go n'a plus de paragraphe, seulement les lignes.
+- The Programme garde la description courte ; la landing montre la longue.
+- Admin › page d'une soirée : les champs s'appellent « Description courte » (The Programme, billet) et « Description longue » (landing, une ligne vide = nouveau paragraphe).
+- Textes longs écrits pour les 13 soirées de Portimão 2027, sans rien inventer (dates, heures, styles, tenue, releases qui montent).
+- Tests : `landing-soiree` (17).
+
+## 32. Soirée renommée : l'adresse suit toujours le nom (17/12)
+
+- Une soirée renommée avant la règle « nouveau nom = nouvelle adresse » gardait l'ancienne adresse. Maintenant l'adresse prend le nom dès que l'Admin ouvre la liste des pages (ou à la publication suivante). L'ancienne adresse redirige (301).
+- Vaut pour toutes les soirées, anciennes comprises. Une adresse choisie à la main n'est jamais remplacée.
+- Toutes les anciennes adresses restent en mémoire (même après plusieurs changements de nom) et mènent à la dernière, comme /afronation → /portimao.
+- Tests : `adresse-renommage` (9).

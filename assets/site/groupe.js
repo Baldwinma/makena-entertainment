@@ -39,8 +39,8 @@
    for (const i of champs) { const e = erreurDe(i); montrer(i, e); if (e && !premier) premier = i; }
    if (premier) { premier.focus(); return; }
    const gens = [...form.querySelectorAll('fieldset')].map(f => ({ nom: f.querySelector('[name=nom]').value.trim(), email: f.querySelector('[name=email]').value.trim() }));
-   bouton.disabled = true; bouton.textContent = T('envoi', 'Saving…'); dire('');
-   const fin = window.mkCharge ? window.mkCharge(bouton) : () => {};
+   bouton.disabled = true; dire('');
+   const fin = window.mkCharge ? window.mkCharge(bouton, T('envoi', 'Saving…')) : (bouton.textContent = T('envoi', 'Saving…'), () => {});
    try {
     const { ok, d } = await poster('groupe-creer', { ticketId, packageEvents: pe, organisateur: gens[0], amis: gens.slice(1) });
     if (!ok || !d.lien) throw new Error(d.error || T('erreur', 'Something went wrong. Please try again.'));

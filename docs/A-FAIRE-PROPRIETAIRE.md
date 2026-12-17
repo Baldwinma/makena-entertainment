@@ -75,6 +75,8 @@ Aucun code à changer.
 ## Landing par soirée
 
 - Pour ouvrir la page d'une soirée : Admin › Pages › la soirée › « Page ouverte (landing) ». Dès qu'elle est ouverte, le nom de la soirée dans The Programme devient un lien vers elle (rien d'autre à régler). Les sections Who is Makena, The vibe, Make it a week et Coming with friends se coupent une par une.
+- Textes : « Description courte » = The Programme et sous le nom sur la landing ; « Description longue » = le texte qui convainc sur la landing. Les 13 soirées de Portimão 2027 ont un texte long dans le code. [ ] Si une soirée a déjà été enregistrée dans l'Admin, c'est la version de l'Admin qui s'affiche : y coller le nouveau texte long (soirée renommée en Old School Music Party : à relire, le texte parle des hits des années 2000).
+- Soirée renommée : l'adresse suit le nom toute seule (à l'ouverture d'Admin › Pages). L'ancienne adresse redirige.
 - The vibe reprend les photos de la galerie de la destination (et celles de la médiathèque avec l'étiquette de la destination) : en ajouter au moins 2 pour que le bloc s'affiche. Pour une vidéo : Admin › Pages › la destination › galerie › « Vidéo courte et muette » à côté de la photo, ou une vidéo dans la médiathèque avec l'étiquette.
 
 ## Nouveau (17/12)

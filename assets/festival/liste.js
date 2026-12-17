@@ -33,8 +33,8 @@
    ev.preventDefault();
    const email = champ.value.trim();
    if (!EMAIL.test(email)) { montrer(T('liste.invalide', 'Enter a valid email address.')); champ.focus(); return; }
-   montrer(''); b.disabled = true; b.textContent = T('liste.envoi', 'Sending…');
-   const fin = window.mkCharge ? window.mkCharge(b) : () => {};
+   montrer(''); b.disabled = true;
+   const fin = window.mkCharge ? window.mkCharge(b, T('liste.envoi', 'Sending…')) : (b.textContent = T('liste.envoi', 'Sending…'), () => {});
    let reussi = false;
    try {
     const r = await fetch('/.netlify/functions/liste-courte', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ email, liste }) });

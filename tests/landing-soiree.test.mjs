@@ -53,6 +53,25 @@ test('HTML : billet en haut, releases avec quantité, sections et barre ; textes
   assert.doesNotMatch(h, /class="ev-bil"/, 'plus de billet « What to expect » sur la landing');
 });
 
+test('LE1 : titres simples (pas d’affiche ni d’autocollant), description longue en paragraphes, Know before you go sans paragraphe', async () => {
+  const h = await rendu(PAGE, lecteur());
+  assert.doesNotMatch(h.slice(h.indexOf('class="ld"'), h.indexOf('class="mk-sb')), /mk-tt/, 'aucun titre « affiche » sur la landing');
+  assert.match(h, /<h2 class="ld-h2" data-brut>Prices go up<\/h2>/);
+  const desc = h.slice(h.indexOf('id="soiree"'), h.indexOf('id="vibe"'));
+  assert.match(desc, /<h2 class="ld-h2" data-brut>The first night\.<\/h2>/);
+  assert.equal((desc.match(/<p>/g) || []).length, 3, 'trois paragraphes');
+  assert.match(desc, /sold out editions in the Dominican Republic, Paris and Portimão/);
+  const infos = h.slice(h.indexOf('id="infos"'), h.indexOf('id="semaine"'));
+  assert.doesNotMatch(infos, /ld-sub/, 'Know before you go : lignes seules');
+  assert.match(h, /class="ld-trust"><span>[^]*?Secure payment<\/span><span>Apple Pay · Google Pay<\/span><span>[^]*?Tickets by email<\/span>/);
+});
+
+test('The Programme garde la description courte, la landing la longue', async () => {
+  const h = await rendu('/portimao', lecteur());
+  assert.match(h, /Afronation week starts here\. The official Makena welcome night opens Portimão 2027\./);
+  assert.doesNotMatch(h, /sold out editions in the Dominican Republic/);
+});
+
 test('sections éteintes dans l’admin : absentes', async () => {
   const h = await rendu(PAGE, lecteur({ ld_qui: false, ld_vibe: false, ld_semaine: false, ld_amis: false }));
   for (const id of ['qui', 'vibe', 'semaine', 'amis']) assert.doesNotMatch(h, new RegExp(`id="${id}"`), `section ${id} absente`);

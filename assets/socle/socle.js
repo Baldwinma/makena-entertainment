@@ -288,27 +288,43 @@
  const ote = b => b.querySelectorAll(':scope>.mkc-e,:scope>.mkc-b,:scope>.mkc-s').forEach(i => i.remove());
  /* Le même billet, seul, pour une zone qui charge (fenêtre de paiement) : à placer avant le texte d'attente. */
  window.mkChargeVisuel = () => (RM ? '' : '<span class="mkc-seul" aria-hidden="true">' + DECOR.replace(/ aria-hidden="true"/g, '') + '</span>');
- window.mkCharge = b => {
+ window.mkCharge = (b, attente) => {
   if (!b || b.dataset.mkc === '1') return () => {};
-  b.dataset.mkc = '1'; b.setAttribute('aria-busy', 'true'); b.classList.remove('mkc-ok', 'mkc-non');
-  let vu = false;
+  b.dataset.mkc = '1'; b.setAttribute('aria-busy', 'true'); b.classList.remove('mkc-ok', 'mkc-non', 'mkc-fin');
+  /* Le texte d'attente (« Checking… ») ne s'écrit qu'au moment où le billet paraît, la taille du bouton étant prise :
+     rien ne bouge sous 100 ms, et la ligne autour (champ voisin) garde sa place. */
+  let vu = false, w = 0;
   const t = setTimeout(() => {
    if (!b.isConnected) return;
    vu = true;
+   if (attente) b.textContent = attente;
    if (RM) { b.classList.add('mkc-rm'); return; }
    const cs = getComputedStyle(b);
    let p = b.parentElement, fond = '';
    while (p && !fond) { const c = getComputedStyle(p).backgroundColor; if (c && c !== 'transparent' && !/,\s*0\)$/.test(c)) fond = c; p = p.parentElement; }
    b.style.setProperty('--mkc-t', cs.color); b.style.setProperty('--mkc-f', cs.backgroundColor); if (fond) b.style.setProperty('--mkc-p', fond);
-   const w = b.offsetWidth; b.style.width = w + 'px'; b.style.setProperty('--mkc-x', Math.max(0, (w - 88) / 2) + 'px'); void b.offsetWidth;
+   /* largeur et marges d'avant : le billet se resserre au centre de la même place (les marges comblent), rien autour ne bouge */
+   const x = Math.max(0, (w - 88) / 2);
+   b.style.setProperty('--mkc-ml', (parseFloat(cs.marginLeft) || 0) + x + 'px'); b.style.setProperty('--mkc-mr', (parseFloat(cs.marginRight) || 0) + x + 'px');
+   b.style.width = w + 'px'; void b.offsetWidth;
    b.insertAdjacentHTML('beforeend', DECOR); b.classList.add('mkc');
   }, 100);
+  w = b.offsetWidth;
   return reussi => {
    clearTimeout(t); delete b.dataset.mkc; b.removeAttribute('aria-busy');
    if (!b.isConnected) return;
-   b.classList.remove('mkc', 'mkc-rm'); ote(b);
-   if (vu && !RM) setTimeout(() => { b.style.width = ''; }, 450);
-   else b.style.width = '';
+   ote(b);
+   if (vu && !RM) {
+    /* le bouton reprend sa place en ressort, puis la largeur de son nouveau texte (« Remove »…) sans à-coup */
+    b.classList.add('mkc-fin'); b.classList.remove('mkc');
+    setTimeout(() => {
+     if (!b.isConnected || b.dataset.mkc) return;
+     const avant = b.offsetWidth; b.style.width = ''; const n = b.offsetWidth;
+     if (Math.abs(n - avant) < 2) { b.classList.remove('mkc-fin'); return; }
+     b.style.width = avant + 'px'; void b.offsetWidth; b.style.width = n + 'px';
+     setTimeout(() => { if (b.dataset.mkc) return; b.style.width = ''; b.classList.remove('mkc-fin'); }, 320);
+    }, 450);
+   } else { b.classList.remove('mkc', 'mkc-rm'); b.style.width = ''; }
    if (reussi === undefined || RM) return;
    const c = reussi ? 'mkc-ok' : 'mkc-non';
    b.classList.add(c); setTimeout(() => b.classList.remove(c), reussi ? 700 : 450);

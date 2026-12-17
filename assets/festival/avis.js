@@ -45,8 +45,8 @@
    ev.preventDefault();
    const note = Number((f.querySelector('input[name=note]:checked') || {}).value || 0);
    if (!note) return montrer(T('choisir', 'Pick 1 to 5 stars.'));
-   b.disabled = true; b.textContent = T('envoi', 'Sending…');
-   const fin = window.mkCharge ? window.mkCharge(b) : () => {};
+   b.disabled = true;
+   const fin = window.mkCharge ? window.mkCharge(b, T('envoi', 'Sending…')) : (b.textContent = T('envoi', 'Sending…'), () => {});
    try {
     const r = await fetch('/.netlify/functions/avis', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ c: jeton, note, prenom: f.prenom.value, texte: f.texte.value }) });
     if (r.ok) { fin(true); zone.innerHTML = `<p class="fs-av-ok" role="status">${etoiles(note)}${esc(T('merci', 'Thank you! Your review is saved.'))}</p>`; return; }

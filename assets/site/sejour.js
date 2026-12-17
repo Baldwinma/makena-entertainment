@@ -196,8 +196,8 @@
     if (m.k) envoi.skiPasses = m.k;
     /* pixel Meta accepté : le serveur enverra la réservation payée à Meta */
     try { var corpsMeta = window.mkMetaCorps && window.mkMetaCorps(); if (corpsMeta) envoi.meta = corpsMeta; } catch (e) { /* sans accord lisible : rien */ }
-    b.disabled = true; b.textContent = T('reservation.chargement', 'Loading…');
-    var fin = window.mkCharge ? window.mkCharge(b) : function () {};
+    b.disabled = true;
+    var fin = window.mkCharge ? window.mkCharge(b, T('reservation.chargement', 'Loading…')) : (b.textContent = T('reservation.chargement', 'Loading…'), function () {});
     fetch('/.netlify/functions/trip-booking-checkout', {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(envoi)

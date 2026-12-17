@@ -847,8 +847,9 @@ document.addEventListener('keydown', (e) => {
         if (!cart.length) return;
         var cle = cleCode(cart), jeton = ++codeJeton;
         if (codeOk) codeOk.demande = cle;
-        if (b) { b.disabled = true; b.textContent = T('code_verif', 'Checking…'); }
-        var finCharge = b && window.mkCharge ? window.mkCharge(b) : null;
+        if (b) b.disabled = true;
+        var finCharge = b && window.mkCharge ? window.mkCharge(b, T('code_verif', 'Checking…')) : null;
+        if (b && !finCharge) b.textContent = T('code_verif', 'Checking…');
         montrerErreurCode('');
         var fin = function (ok, d) {
             if (finCharge) { finCharge(duLien ? undefined : ok); finCharge = null; }

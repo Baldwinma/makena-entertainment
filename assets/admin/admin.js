@@ -260,11 +260,29 @@ async function afficherListe() {
   };
   remplir(main, 
     el('div', { class: 'ad-titre ad-titre--actions' }, el('h1', { texte: t('pages') }),
-      el('button', { type: 'button', class: 'ad-bt ad-bt--principal', 'data-ad-creer': true, texte: t('cr_bouton'), onclick: () => creer() })),
+      el('div', { class: 'ad-titre-boutons' },
+        el('button', { type: 'button', class: 'ad-bt ad-bt--alerte', 'data-ad-reprise': true, texte: t('rp_bouton'), title: t('rp_aide'), onclick: ev => reprendreTextes(ev.currentTarget) }),
+        el('button', { type: 'button', class: 'ad-bt ad-bt--principal', 'data-ad-creer': true, texte: t('cr_bouton'), onclick: () => creer() }))),
     tel ? null : el('p', { class: 'ad-sous', texte: t('liste_texte') }),
     apercuPages(pages, heure),
     ecranPages({ pages, api, jeton, etat: filtre, index: d, arbre: o => (tel ? dossiersPages : arbrePages)({ pages, heure, etat: filtre, surCreer: creer, ...o }) }),
   );
+}
+
+const plur = (n, un, plusieurs) => t(n === 1 ? un : plusieurs, { n });
+/* Pages restées à un ancien texte du dépôt : aperçu, confirmation, puis mise à jour (textes de l'admin gardés). */
+async function reprendreTextes(bouton) {
+  bouton.disabled = true;
+  bouton.setAttribute('aria-busy', 'true');
+  try {
+    const a = await api('?action=reprise');
+    if (!a.pages.length) return annoncer(t('rp_rien'), { ton: 'ok' });
+    const noms = a.pages.slice(0, 8).map(p => '• ' + p.titre).join('\n') + (a.pages.length > 8 ? '\n…' : '');
+    if (!window.confirm(t('rp_confirmer', { p: plur(a.pages.length, 'rp_page_1', 'rp_pages'), x: plur(a.textes, 'rp_texte_1', 'rp_textes') }) + '\n\n' + noms)) return;
+    const r = await api('', { action: 'reprise' });
+    await afficherListe();
+    annoncer(t(r.purge ? 'rp_fait' : 'rp_fait_lent', { p: plur(r.pages.length, 'rp_page_1', 'rp_pages') }) + (r.conflits ? ' ' + t('rp_conflits') : ''), { ton: r.conflits ? 'erreur' : 'ok' });
+  } catch (e) { signaler(e); } finally { if (bouton.isConnected) { bouton.disabled = false; bouton.removeAttribute('aria-busy'); } }
 }
 
 /* ───────── Éditeur d'une page (formulaire) ───────── */

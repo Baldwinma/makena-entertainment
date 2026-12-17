@@ -263,7 +263,7 @@ async function afficherListe() {
       el('button', { type: 'button', class: 'ad-bt ad-bt--principal', 'data-ad-creer': true, texte: t('cr_bouton'), onclick: () => creer() })),
     tel ? null : el('p', { class: 'ad-sous', texte: t('liste_texte') }),
     apercuPages(pages, heure),
-    ecranPages({ pages, api, jeton, etat: filtre, arbre: o => (tel ? dossiersPages : arbrePages)({ pages, heure, etat: filtre, surCreer: creer, ...o }) }),
+    ecranPages({ pages, api, jeton, etat: filtre, index: d, arbre: o => (tel ? dossiersPages : arbrePages)({ pages, heure, etat: filtre, surCreer: creer, ...o }) }),
   );
 }
 

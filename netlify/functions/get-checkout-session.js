@@ -54,7 +54,7 @@ exports.handler = async function(event) {
             return json(404, { error: 'This is not a ticket order.' });
         }
 
-        if (session.payment_status !== 'paid') {
+        if (session.payment_status !== 'paid' && session.payment_status !== 'no_payment_required') { /* gratuite : code promo à 100 % */
             return json(402, { error: 'Payment is not complete yet.' });
         }
 

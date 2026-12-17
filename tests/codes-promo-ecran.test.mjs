@@ -27,9 +27,9 @@ test('Codes promo : création limitée à des billets, liste, désactivation, er
     await p.check('input[name=cp-portee][value=billets]');
     await p.click('[data-cp-enregistrer]');
     assert.match(await p.textContent('#cp-billets-err'), /au moins un billet|at least one ticket/i);
-    await p.fill('#cp-valeur', '70');
+    await p.fill('#cp-valeur', '120');
     await p.click('[data-cp-enregistrer]');
-    assert.match(await p.textContent('#cp-valeur-err'), /1 (et|and) 50/);
+    assert.match(await p.textContent('#cp-valeur-err'), /1 (et|and) 100/);
     await p.fill('#cp-valeur', '20');
     await p.locator('details.ad-cp-dest').first().evaluate(d => { d.open = true; });
     await p.check('[data-cp-billet="pt27_boat_party"]');

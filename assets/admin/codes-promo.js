@@ -12,7 +12,7 @@ etendre({
   cp_vide: ['Aucun code promo pour l’instant.', 'No promo code yet.'],
   cp_code: ['Code', 'Code'], cp_code_aide: ['3 à 30 caractères : lettres, chiffres et tirets. Le client peut le taper en minuscules.', '3 to 30 characters: letters, digits and dashes. Customers can type it in lowercase.'],
   cp_remise: ['Remise', 'Discount'], cp_pct: ['Pourcentage', 'Percentage'], cp_montant: ['Montant fixe', 'Fixed amount'],
-  cp_valeur_pct: ['Pourcentage (1 à 50)', 'Percentage (1 to 50)'], cp_valeur_montant: ['Montant retiré', 'Amount off'],
+  cp_valeur_pct: ['Pourcentage (1 à 100)', 'Percentage (1 to 100)'], cp_valeur_montant: ['Montant retiré', 'Amount off'],
   cp_montant_aide: ['Dans la devise du panier (€ ou $), jamais plus que le prix des billets concernés.', 'In the cart’s currency (€ or $), never more than the price of the tickets covered.'],
   cp_portee: ['Billets concernés', 'Tickets covered'], cp_tout: ['Tous les billets', 'All tickets'], cp_dest: ['Des destinations', 'Some destinations'], cp_billets: ['Des billets choisis', 'Chosen tickets'],
   cp_pass: ['Inclure les pass (3X, Elite, VIP…)', 'Include passes (3X, Elite, VIP…)'],
@@ -28,7 +28,7 @@ etendre({
   cp_usages: ['Utilisé {n} fois', 'Used {n} times'], cp_usages_max: ['Utilisé {n} / {m} fois', 'Used {n} / {m} times'], cp_jusque: ['jusqu’au {d}', 'until {d}'],
   cp_n_billets: ['{n} billets', '{n} tickets'], cp_plus_pass: ['pass compris', 'passes included'],
   cp_err_code: ['Entrez 3 à 30 lettres, chiffres ou tirets.', 'Enter 3 to 30 letters, digits or dashes.'], cp_err_pris: ['Ce code existe déjà.', 'This code already exists.'],
-  cp_err_pct: ['Entrez un pourcentage entre 1 et 50.', 'Enter a percentage between 1 and 50.'], cp_err_montant: ['Entrez un montant supérieur à 0.', 'Enter an amount above 0.'],
+  cp_err_pct: ['Entrez un pourcentage entre 1 et 100.', 'Enter a percentage between 1 and 100.'], cp_err_montant: ['Entrez un montant supérieur à 0.', 'Enter an amount above 0.'],
   cp_err_dest: ['Choisissez au moins une destination.', 'Pick at least one destination.'], cp_err_billets: ['Choisissez au moins un billet.', 'Pick at least one ticket.'],
   cp_err_max: ['Entrez un nombre entier, 1 ou plus.', 'Enter a whole number, 1 or more.'],
 });
@@ -166,7 +166,7 @@ export async function afficherCodesPromo(main, ctx) {
       const fautes = [];
       if (!FORMAT.test(code.value)) fautes.push(['cp-code', 'cp_err_code']);
       else if (codes.some((x, j) => j !== i && x.code === code.value)) fautes.push(['cp-code', 'cp_err_pris']);
-      if (type === 'pourcentage' && !(v >= 1 && v <= 50)) fautes.push(['cp-valeur', 'cp_err_pct']);
+      if (type === 'pourcentage' && !(v >= 1 && v <= 100)) fautes.push(['cp-valeur', 'cp_err_pct']);
       if (type === 'montant' && !(v > 0 && v <= 10000)) fautes.push(['cp-valeur', 'cp_err_montant']);
       if (portee === 'destinations' && !choisisDest.size) fautes.push(['cp-dest', 'cp_err_dest']);
       if (portee === 'billets' && !choisisBillets.size) fautes.push(['cp-billets', 'cp_err_billets']);

@@ -83,3 +83,11 @@ test('code de l’admin plutôt que d’ambassadeur ; Stripe en panne → refus 
   assert.equal(r.statusCode, 503);
   assert.equal(sessions.length, 0);
 });
+
+test('code à 100 % sur tout le panier : commande gratuite, sans frais de carte ni paiement en plusieurs fois', async () => {
+  const r = await payer(soiree, 'DC10', reglages([code({ valeur: 100 })]));
+  assert.equal(r.statusCode, 200, r.body);
+  const s = sessions[0];
+  assert.ok(!s.line_items.some(l => /processing fee/i.test(l.price_data.product_data.name)), 'pas de frais sur une commande à 0');
+  assert.equal(coupons[0].amount_off, s.line_items.reduce((t, l) => t + l.price_data.unit_amount * l.quantity, 0), 'coupon = tout le panier');
+});

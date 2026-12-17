@@ -30,7 +30,7 @@ test('le propriétaire enregistre des codes ; la liste revient avec les utilisat
 
 test('refus : remise hors bornes, portée sans choix, code mal formé ou en double, max non entier', async () => {
   const b = baseMemoire();
-  for (const c of [[code({ valeur: 60 })], [code({ type: 'montant', valeur: 0 })], [code({ portee: 'destinations' })], [code({ portee: 'billets' })],
+  for (const c of [[code({ valeur: 101 })], [code({ type: 'montant', valeur: 0 })], [code({ portee: 'destinations' })], [code({ portee: 'billets' })],
     [code({ code: 'a b' })], [code(), code()], [code({ max: 1.5 })]]) {
     const r = await enregistrer(b, c);
     assert.equal(r.statut, 400, JSON.stringify(c));

@@ -292,7 +292,8 @@ exports.handler = async function(event) {
     const processingFee = paiementFois.fraisCarte(subtotal);
     // Frais dans la devise des billets (Stripe refuse une session à deux devises : un panier en euros échouait)
     const deviseFrais = (lineItems[0] && lineItems[0].price_data.currency) || 'usd';
-    lineItems.push({
+    /* commande gratuite (code à 100 %) : aucun paiement par carte, donc aucun frais */
+    if (subtotal > 0) lineItems.push({
         price_data: {
             currency: deviseFrais,
             product_data: {
@@ -309,7 +310,7 @@ exports.handler = async function(event) {
     const code = typeof payload.referralCode === 'string' ? payload.referralCode.trim().toUpperCase() : '';
     let remise = null;
     let promoStripe = null;
-    const plusieursFois = payload.plusieursFois === true;
+    const plusieursFois = payload.plusieursFois === true && subtotal > 0; /* rien à étaler sur une commande gratuite */
     if (promoAdmin && plusieursFois) {
         /* plusieurs fois : la remise entre dans le coupon unique de l'échéancier (plus bas) */
         sessionMetadata.promo_code = promoAdmin.code;

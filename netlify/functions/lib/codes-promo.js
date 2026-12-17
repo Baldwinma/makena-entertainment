@@ -5,7 +5,7 @@
 const CLE = 'site:codes_promo';
 const PREFIXE_USAGE = 'site:promo-usage:';
 const FORMAT = /^[A-Z0-9-]{3,30}$/;
-const REMISE_MAX = 50;
+const REMISE_MAX = 100; /* 100 % : billets concernés gratuits (commande à 0 sans frais, webhook « no_payment_required ») */
 
 const normaliser = code => String(code ?? '').trim().toUpperCase();
 

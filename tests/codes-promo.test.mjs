@@ -44,8 +44,11 @@ test('refus : désactivé, expiré, épuisé, aucun billet concerné', () => {
   assert.deepEqual(appliquerCode({ ...base, portee: 'billets', billets: [{ id: 'autre' }] }, lignes, ctx), { erreur: 'hors_portee' });
 });
 
-test('pourcentage borné à 50 % et valeurs illisibles refusées', () => {
-  assert.equal(appliquerCode({ ...base, valeur: 90 }, lignes, ctx).remise, 6500);
+test('pourcentage jusqu’à 100 % (gratuit), borné à 100 %, valeurs illisibles refusées', () => {
+  assert.equal(appliquerCode({ ...base, valeur: 90 }, lignes, ctx).remise, 11700);
+  assert.equal(appliquerCode({ ...base, valeur: 100 }, lignes, ctx).remise, 13000, '100 % : les billets concernés deviennent gratuits');
+  assert.equal(appliquerCode({ ...base, valeur: 150 }, lignes, ctx).remise, 13000);
+  assert.equal(appliquerCode({ ...base, valeur: 100, portee: 'destinations', destinations: [{ id: 'dc' }] }, lignes, ctx).remise, 5000, '100 % sur une destination : le reste reste payant');
   assert.deepEqual(appliquerCode({ ...base, valeur: 0 }, lignes, ctx), { erreur: 'inactif' });
 });
 

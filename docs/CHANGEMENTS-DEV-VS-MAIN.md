@@ -251,3 +251,9 @@ Confirmation selon la maquette 3.
 
 - Balise `business-profile-verification` (vérification ChatGPT) : nouvelle valeur `BuaBKWuUTDFFqgwpEjYEjrciFgAwYoEppPl4tmQkqNI` sur toutes les pages et la 404.
 - `/llms.txt` (format llmstxt.org) : résumé du site pour les assistants IA (Claude, ChatGPT…). Fonction `netlify/functions/llms.mjs`, générée depuis les pages publiées : titre de la page, description SEO saisie dans l'admin, sinon celle du modèle. Sections Destinations, Group trips, Guides, Join and contact, Optional. Mêmes exclusions que le plan du site. Purgé quand l'admin publie une page. Aucun réglage à faire.
+
+## 25. Codes promo jusqu'à 100 % (17/12)
+
+- Admin › Codes promo : pourcentage de 1 à 100 % (avant : 50 % au plus). Portée inchangée : tous les billets, des destinations ou des billets choisis, pass inclus ou non.
+- Commande gratuite (tout le panier à 100 %) : elle passe quand même par Stripe, à 0 €, sans carte demandée et sans frais de carte. Le paiement en plusieurs fois n'est pas proposé.
+- Webhook et page de confirmation : une commande « no_payment_required » crée et envoie les billets comme une commande payée. Un séjour n'est jamais marqué payé sans paiement.

@@ -105,3 +105,45 @@ test('modération (propriétaire) : liste, publier, masquer ; autres rôles refu
   assert.equal((await avis.publics(['pt27_closing'])).nombre, 0);
   assert.equal((await appel('proprietaire', 'POST', { cle: 'site:autre', statut: 'publie' })).statusCode, 400);
 });
+
+test('modération : chaque avis porte le nom affiché de sa soirée (renommée dans l’admin, sinon catalogue, sinon identifiant)', () => {
+  const l = avis.nommer([{ billet: 'pt27_welcome_party' }, { billet: 'pt27_beach_day' }, { billet: 'inconnu' }], new Map([['pt27_welcome_party', 'Welcome Party · Kadoc']]), DEFS);
+  assert.deepEqual(l.map(a => a.soiree), ['Welcome Party · Kadoc', 'Beach Day', 'inconnu']);
+});
+
+/* AM4 : anti-spam des avis — liens ou mots interdits → en attente ; un avis se modifie 7 jours, puis il est figé */
+test('anti-spam : un lien ou un mot interdit met l’avis en attente même à 5 étoiles ; mots réglables', async () => {
+  const b = fausseBase({ app_settings: [] }, { reel: true }); utiliserBase(b);
+  for (const texte of ['Great night, more at https://spam.example', 'Visit www.spam.biz now', 'cheap tickets at spam.com']) {
+    assert.equal(await avis.enregistrer({ billet: 'pt27_closing', email: 'a' + texte.length + '@x.co', note: 5, texte, prenom: 'A' }, { seuil: 4 }), 'attente', texte);
+  }
+  assert.equal(await avis.enregistrer({ billet: 'pt27_closing', email: 'm@x.co', note: 5, texte: 'Total SCAM night', prenom: 'M' }, { seuil: 4, motsInterdits: ['scam', 'arnaque'] }), 'attente');
+  assert.equal(await avis.enregistrer({ billet: 'pt27_closing', email: 'n@x.co', note: 5, texte: 'Scampi was great, 10/10 night', prenom: 'N' }, { seuil: 4, motsInterdits: ['scam'] }), 'publie', 'mot entier seulement');
+  assert.equal(await avis.enregistrer({ billet: 'pt27_closing', email: 'p@x.co', note: 5, texte: 'Best night', prenom: 'Visit spam.com' }, { seuil: 4 }), 'attente', 'prénom aussi');
+  assert.deepEqual(avis.motsDe('scam, Arnaque ;  fake\nbad'), ['scam', 'arnaque', 'fake', 'bad']);
+});
+
+test('anti-spam : modifiable pendant 7 jours, ensuite refusé (409) ; un avis masqué reste masqué', async () => {
+  const b = fausseBase({ app_settings: [] }, { reel: true }); utiliserBase(b);
+  const t0 = new Date('2027-08-04T10:00:00Z');
+  const ev = { billet: 'pt27_closing', email: 'dan@x.co', note: 5, texte: 'Great', prenom: 'Dan' };
+  await avis.enregistrer(ev, { seuil: 4, maintenant: t0 });
+  assert.equal(await avis.enregistrer({ ...ev, texte: 'Still great' }, { seuil: 4, maintenant: new Date('2027-08-10T10:00:00Z') }), 'publie');
+  await assert.rejects(avis.enregistrer({ ...ev, texte: 'Changed' }, { seuil: 4, maintenant: new Date('2027-08-12T10:00:00Z') }), e => e.code === 409);
+  const v = JSON.parse(b.tables.app_settings.find(l => l.key.startsWith(avis.PREFIXE)).value);
+  assert.equal(v.texte, 'Still great'); assert.equal(v.premier, t0.toISOString());
+});
+
+test('anti-spam (fonction) : avis figé → 409 avec un message clair ; mots interdits lus dans Réglages › E-mails', async () => {
+  const b = fausseBase({ app_settings: [] }, { reel: true }); utiliserBase(b);
+  emails.appliquerEmails({ soiree_lendemain: { mots_interdits: 'scam' } });
+  const poster = c => fn.handler({ httpMethod: 'POST', headers: { 'x-nf-client-connection-ip': '9.9.9.' + Math.floor(Math.random() * 200) }, body: JSON.stringify(c) });
+  const r = await poster({ c: avis.jeton('pt27_closing', 'z@x.co'), note: 5, texte: 'scam party', prenom: 'Z' });
+  assert.equal(JSON.parse(r.body).publie, false);
+  const vieux = { billet: 'pt27_closing', email: 'old@x.co', note: 4, texte: 'ok', prenom: 'O', statut: 'publie', date: '2020-01-01T00:00:00Z', premier: '2020-01-01T00:00:00Z' };
+  b.tables.app_settings.push({ key: avis.PREFIXE + 'pt27_closing:' + avis.empreinte('old@x.co'), value: JSON.stringify(vieux) });
+  const r2 = await poster({ c: avis.jeton('pt27_closing', 'old@x.co'), note: 5, texte: 'again', prenom: 'O' });
+  assert.equal(r2.statusCode, 409);
+  assert.match(JSON.parse(r2.body).error, /already/i);
+  emails.appliquerEmails(null);
+});

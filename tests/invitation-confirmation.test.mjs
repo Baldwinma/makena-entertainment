@@ -68,3 +68,17 @@ test('admin : le bloc d’invitation de la page se coupe dans Pages (en plus de 
   assert.match(rendre(d, ctx).corps, /data-cmd-invit-zone/);
   assert.doesNotMatch(rendre({ ...d, invitation: false }, ctx).corps, /data-cmd-invit-zone/);
 });
+
+test('devenir ambassadeur : lien vers /ambassador sous le lien d’invitation quand proposé, absent sinon', async () => {
+  const p = await ouvrir({ code: 'k3v9q2ma', seuil: 4, faites: 1, ambassadeur: true });
+  const a = p.locator('[data-cmd-invit-amb]');
+  assert.equal(await a.isVisible(), true);
+  assert.equal(new URL(await a.evaluate(x => x.href)).pathname, '/ambassador');
+  assert.match(await a.textContent(), /ambassador/i);
+  const h = await a.evaluate(x => x.getBoundingClientRect().height);
+  assert.ok(h >= 44, 'cible ' + h);
+  await p.screenshot({ path: '/tmp/claude-0/s/696797096593/scratchpad/invit-amb-375.png', fullPage: false, clip: await p.locator('[data-cmd-talon]').boundingBox() });
+  const q = await ouvrir({ code: 'k3v9q2ma', seuil: 4, faites: 1, ambassadeur: false });
+  assert.equal(await q.locator('[data-cmd-invit-amb]').count(), 0);
+  assert.deepEqual(p.errs, []);
+});

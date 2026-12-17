@@ -269,8 +269,8 @@ async function saveTicketsToSupabase(session, lineItems) {
     try {
         const { envoyerResend } = require('./echeances');
         const { getBaseUrl } = require('./url-site');
-        const valides = (tickets || []).filter(t => !t.status || t.status === 'valid').length;
-        await require('./invitations').apresPaiement(supabase, session, valides, { envoyer: envoyerResend, base: getBaseUrl({ headers: {} }) });
+        const billetsValides = (tickets || []).filter(t => !t.status || t.status === 'valid');
+        await require('./invitations').apresPaiement(supabase, session, billetsValides.length, { envoyer: envoyerResend, base: getBaseUrl({ headers: {} }), billets: billetsValides.map(t => t.ticket_id).filter(Boolean) });
     } catch (e) {
         console.error('invitations : vente non notée pour', session.id, e.message);
     }

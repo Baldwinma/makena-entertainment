@@ -85,3 +85,59 @@ test('Comptes : un propriétaire réinitialise la double vérification d’un au
   assert.deepEqual(envois, [{ action: 'reinitialiser', nom: 'ama' }]);
   await p.context().close();
 });
+
+test('connexion : « Code de secours » passe le champ en texte et envoie le code tel quel', async () => {
+  const envois = [];
+  const p = await ouvrirAdmin(b, srv, { connecte: false });
+  await p.unroute('**/.netlify/functions/admin-login');
+  await p.route('**/.netlify/functions/admin-login', r => {
+    const d = JSON.parse(r.request().postData()); envois.push(d);
+    if (d.code !== 'abcd-2345') return r.fulfill({ status: 401, contentType: 'application/json', body: JSON.stringify({ error: 'Enter the 6-digit code.', deuxFacteurs: true }) });
+    r.fulfill({ contentType: 'application/json', body: JSON.stringify({ token: createAdminToken('lea') }) });
+  });
+  await p.waitForSelector('#ad-login');
+  await p.fill('#ad-user', 'lea'); await p.fill('#ad-pass', 'mot-de-passe-long');
+  await p.click('#ad-login [type=submit]');
+  await p.waitForSelector('[data-ad-code-secours]:visible');
+  await p.click('[data-ad-code-secours]');
+  assert.equal(await p.getAttribute('#ad-code', 'inputmode'), 'text');
+  assert.equal(await p.evaluate(() => document.activeElement.id), 'ad-code');
+  await p.fill('#ad-code', 'abcd-2345'); await p.click('#ad-login [type=submit]');
+  await p.waitForSelector('.ad-nav');
+  assert.equal(envois.at(-1).code, 'abcd-2345');
+  assert.deepEqual(p.errs, []);
+  await p.context().close();
+});
+
+test('Sécurité : les 8 codes de secours s’affichent une fois après l’activation, puis « Nouveaux codes » en redonne', async () => {
+  let actif = false, restants = 0; const envois = [];
+  const CODES = Array.from({ length: 8 }, (_, i) => `abc${i}-de${i}f`);
+  const routes = { '**/.netlify/functions/admin-2fa': r => {
+    const q = r.request();
+    if (q.method() === 'GET') return r.fulfill({ contentType: 'application/json', body: JSON.stringify({ actif, secours: restants }) });
+    const d = JSON.parse(q.postData()); envois.push(d);
+    if (d.action === 'preparer') return r.fulfill({ contentType: 'application/json', body: JSON.stringify({ secret: 'JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP', uri: 'otpauth://totp/x', qr: QR, attente: 'j' }) });
+    if (d.code !== '654321') return r.fulfill({ status: 400, contentType: 'application/json', body: '{"erreur":"code"}' });
+    actif = true; restants = 8;
+    r.fulfill({ contentType: 'application/json', body: JSON.stringify({ actif, secours: CODES }) });
+  } };
+  for (const largeur of [375, 1280]) {
+    actif = false; restants = 0;
+    const p = await ouvrirAdmin(b, srv, { largeur, jeton: createAdminToken('lea', { role: 'proprietaire', src: 'env' }), routes });
+    await p.goto(srv.url + '/admin#/securite');
+    await p.click('[data-2fa-activer]');
+    await p.fill('#ad-2fa-code', '654321'); await p.click('[data-2fa-confirmer]');
+    await p.waitForSelector('[data-2fa-secours]');
+    assert.deepEqual(await p.$$eval('[data-2fa-secours] li', l => l.map(x => x.textContent.trim())), CODES);
+    assert.equal(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, 'pas de débordement à ' + largeur);
+    await p.click('[data-2fa-secours-ok]');
+    await p.waitForSelector('[data-2fa-restants]');
+    assert.match(await p.textContent('[data-2fa-restants]'), /8/);
+    await p.click('[data-2fa-nouveaux]');
+    await p.fill('#ad-2fa-code', '654321'); await p.click('[data-2fa-confirmer]');
+    await p.waitForSelector('[data-2fa-secours]');
+    assert.equal(envois.at(-1).action, 'secours');
+    assert.deepEqual(p.errs, []);
+    await p.context().close();
+  }
+});

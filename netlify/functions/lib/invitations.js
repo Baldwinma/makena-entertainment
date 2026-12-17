@@ -18,6 +18,12 @@ const PREFIXE_CADEAU = 'site:invit-cadeau:';
 const SEUIL_DEFAUT = 4;
 const SEUIL_MIN = 2;
 const SEUIL_MAX = 20;
+const OFFERTES_DEFAUT = 1;
+const OFFERTES_MIN = 1;
+const OFFERTES_MAX = 5;
+const VALIDITE_MAX = 24; /* mois ; 0 = le code n'expire pas */
+const PORTEES = ['tout', 'destination_ami', 'destinations', 'billets'];
+const ID = /^[A-Za-z0-9_-]{1,120}$/;
 const FORMAT = /^[a-z0-9]{8}$/;
 const FORMAT_CADEAU = /^FREE-[A-Z0-9]{6}$/;
 const B32 = 'abcdefghijklmnopqrstuvwxyz234567';
@@ -45,7 +51,36 @@ const cadeauDe = (code, k) => 'FREE-' + base32(hmac(`cadeau:${code}:${k}`), 6).t
 function normaliser(v) {
     const o = v && typeof v === 'object' ? v : {};
     const seuil = Number.isInteger(o.seuil) && o.seuil >= SEUIL_MIN && o.seuil <= SEUIL_MAX ? o.seuil : SEUIL_DEFAUT;
-    return { actif: o.actif === true, seuil };
+    const offertes = Number.isInteger(o.offertes) && o.offertes >= OFFERTES_MIN && o.offertes <= OFFERTES_MAX ? o.offertes : OFFERTES_DEFAUT;
+    const validite_mois = Number.isInteger(o.validite_mois) && o.validite_mois >= 0 && o.validite_mois <= VALIDITE_MAX ? o.validite_mois : 0;
+    const liste = l => [...new Set((Array.isArray(l) ? l : []).map(x => (x && typeof x === 'object' ? x.id : x)).filter(x => typeof x === 'string' && ID.test(x)))];
+    const destinations = liste(o.destinations), billets = liste(o.billets);
+    let portee = PORTEES.includes(o.portee) ? o.portee : 'tout';
+    if ((portee === 'destinations' && !destinations.length) || (portee === 'billets' && !billets.length)) portee = 'tout'; /* rien de choisi : toutes les soirées */
+    return { actif: o.actif === true, seuil, offertes, validite_mois, portee, destinations, billets, ambassadeur: o.ambassadeur !== false };
+}
+
+/** Destination (page festival) la plus présente parmi les billets achetés par l'ami ; null si aucune connue. */
+async function destinationDesBillets(supabase, billets) {
+    if (!Array.isArray(billets) || !billets.length) return null;
+    const destDe = await require('./codes-promo').destinationsDesBillets(supabase);
+    const n = new Map();
+    for (const b of billets) { const d = destDe[b]; if (d) n.set(d, (n.get(d) || 0) + 1); }
+    return [...n].sort((a, b) => b[1] - a[1])[0]?.[0] || null;
+}
+
+/** Soirées concernées et fin du code, figées au moment où il est gagné. */
+async function conditionsCadeau(supabase, reglages, billets) {
+    const r = {};
+    if (reglages.validite_mois > 0) { const d = new Date(); d.setUTCMonth(d.getUTCMonth() + reglages.validite_mois); r.fin = d.toISOString().slice(0, 10); }
+    if (reglages.portee === 'destinations') Object.assign(r, { portee: 'destinations', destinations: reglages.destinations });
+    else if (reglages.portee === 'billets') Object.assign(r, { portee: 'billets', billets: reglages.billets });
+    else if (reglages.portee === 'destination_ami') {
+        let dest = null;
+        try { dest = await destinationDesBillets(supabase, billets); } catch (e) { console.error('invitations : destination de l’ami introuvable :', e.message); }
+        if (dest) Object.assign(r, { portee: 'destinations', destinations: [dest] });
+    }
+    return r;
 }
 
 const lireJson = v => { try { return JSON.parse(v); } catch { return null; } };
@@ -64,9 +99,13 @@ async function ecrire(supabase, cle, valeur) {
 const lireReglages = async supabase => normaliser(await lire(supabase, CLE));
 
 /** E-mail du cadeau (modèle « invitation_cadeau » de Réglages › E-mails). */
-function messageCadeau({ nom, cadeau, seuil, lien }) {
+const nuits = n => (n > 1 ? `${n} free nights` : 'a free night');
+/* 2027-03-31 → « 31 March 2027 » (e-mails en anglais) */
+const dateLisible = iso => new Date(iso + 'T12:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }) + ` (${iso})`;
+
+function messageCadeau({ nom, cadeau, seuil, offertes = 1, lien, fin = '', ambassadeur = '' }) {
     const m = mails.emails().invitation_cadeau;
-    const v = { name: nom || 'there', code: cadeau, count: seuil, contact: mails.emails().contact, year: new Date().getFullYear() };
+    const v = { name: nom || 'there', code: cadeau, count: seuil, free: offertes, nights: nuits(offertes), until: fin ? dateLisible(fin) : '', contact: mails.emails().contact, year: new Date().getFullYear() };
     const G = 'color:inherit';
     const html = `
         <div style="font-family:Arial,sans-serif;color:#111827;line-height:1.6;max-width:600px;margin:0 auto">
@@ -74,7 +113,9 @@ function messageCadeau({ nom, cadeau, seuil, lien }) {
             <p style="margin-top:0">${mails.html(m.intro, v, G)}</p>
             <p style="margin:20px 0 4px;font-size:13px;color:#6b7280">${mails.html(m.code_titre, v, G)}</p>
             <p style="margin:0 0 20px;font-size:26px;font-weight:700;letter-spacing:.08em">${mails.echapper(cadeau)}</p>
+            ${fin ? `<p style="margin:0 0 20px;font-size:14px">${mails.html(m.validite, v, G)}</p>` : ''}
             ${lien ? `<p style="margin:24px 0"><a href="${mails.echapper(lien)}" style="display:inline-block;background:#111827;color:#fff;padding:12px 20px;border-radius:10px;text-decoration:none;font-weight:600">${mails.html(m.bouton, v, G)}</a></p>` : ''}
+            ${ambassadeur ? `<p style="margin:0 0 16px;font-size:14px"><a href="${mails.echapper(ambassadeur)}" style="color:#111827;font-weight:600">${mails.html(m.ambassadeur, v, G)}</a></p>` : ''}
             <p style="font-size:12px;color:#6b7280">${mails.html(m.fin, v, G)}</p>
         </div>`;
     return { subject: mails.texte(m.sujet, v), html };
@@ -87,7 +128,7 @@ function messageCadeau({ nom, cadeau, seuil, lien }) {
  * 3. chaque palier atteint (seuil, 2 × seuil…) crée un cadeau et l'envoie par e-mail à son propriétaire.
  * → { code } (lien de l'acheteur) ou null si la fonction est coupée.
  */
-async function apresPaiement(supabase, session, nbSoirees, { envoyer, base = '' } = {}) {
+async function apresPaiement(supabase, session, nbSoirees, { envoyer, base = '', billets = [] } = {}) {
     const reglages = await lireReglages(supabase);
     if (!reglages.actif) return null;
     const acheteur = courriel(session && session.customer_details && session.customer_details.email);
@@ -112,12 +153,13 @@ async function apresPaiement(supabase, session, nbSoirees, { envoyer, base = '' 
     const { data: deja, error: e2 } = await supabase.from('app_settings').select('key').in('key', voulus.map(c => PREFIXE_CADEAU + c.cadeau));
     if (e2) throw new Error('app_settings: ' + e2.message);
     const existants = new Set((deja || []).map(l => l.key));
+    const conditions = voulus.some(c => !existants.has(PREFIXE_CADEAU + c.cadeau)) ? await conditionsCadeau(supabase, reglages, billets) : {};
     for (const { k, cadeau } of voulus) {
         if (existants.has(PREFIXE_CADEAU + cadeau)) continue;
-        const { error: e3 } = await supabase.from('app_settings').insert({ key: PREFIXE_CADEAU + cadeau, value: JSON.stringify({ parrain: via, email: parrain.email, k, le: new Date().toISOString() }), updated_at: new Date().toISOString(), updated_by: 'invitations' });
+        const { error: e3 } = await supabase.from('app_settings').insert({ key: PREFIXE_CADEAU + cadeau, value: JSON.stringify({ parrain: via, email: parrain.email, k, offertes: reglages.offertes, ...conditions, le: new Date().toISOString() }), updated_at: new Date().toISOString(), updated_by: 'invitations' });
         if (e3) { if (e3.code === '23505') continue; throw new Error('app_settings: ' + e3.message); } /* déjà créé en parallèle : son e-mail est parti */
         try {
-            const m = messageCadeau({ nom: parrain.nom, cadeau, seuil: reglages.seuil, lien: base || '' });
+            const m = messageCadeau({ nom: parrain.nom, cadeau, seuil: reglages.seuil, offertes: reglages.offertes, lien: base || '', fin: conditions.fin || '', ambassadeur: reglages.ambassadeur && base ? base.replace(/\/$/, '') + '/ambassador' : '' });
             await envoyer({ to: parrain.email, subject: m.subject, html: m.html, cle: 'invit-cadeau-' + cadeau });
         } catch (err) {
             console.error(`invitations : e-mail du cadeau ${cadeau} non envoyé :`, err.message);
@@ -134,7 +176,7 @@ async function pourCommande(supabase, email) {
     const { data, error } = await supabase.from('app_settings').select('value').like('key', `${PREFIXE_VENTE}${code}:%`);
     if (error) throw new Error('app_settings: ' + error.message);
     const total = (data || []).reduce((s, l) => s + (Number((lireJson(l.value) || {}).n) || 0), 0);
-    return { code, seuil: reglages.seuil, faites: total % reglages.seuil };
+    return { code, seuil: reglages.seuil, faites: total % reglages.seuil, offertes: reglages.offertes, ambassadeur: reglages.ambassadeur && total >= reglages.seuil };
 }
 
 /** Code tapé au paiement → définition de code promo « une soirée offerte » (une fois, pas les pass), ou null. */
@@ -143,7 +185,13 @@ async function trouverCadeau(supabase, saisi) {
     if (!FORMAT_CADEAU.test(c)) return null;
     const v = await lire(supabase, PREFIXE_CADEAU + c);
     if (!v) return null;
-    return { code: c, actif: true, type: 'soiree', valeur: 1, portee: 'tout', pass: false, max: 1, cadeau: true };
+    /* le nombre d'entrées offertes est celui du réglage au moment où le cadeau a été gagné */
+    const n = Number.isInteger(v.offertes) && v.offertes >= OFFERTES_MIN && v.offertes <= OFFERTES_MAX ? v.offertes : 1;
+    const def = { code: c, actif: true, type: 'soiree', valeur: n, portee: 'tout', pass: false, max: 1, cadeau: true };
+    if (typeof v.fin === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v.fin)) def.fin = v.fin;
+    if (v.portee === 'destinations' && Array.isArray(v.destinations) && v.destinations.length) Object.assign(def, { portee: 'destinations', destinations: v.destinations });
+    if (v.portee === 'billets' && Array.isArray(v.billets) && v.billets.length) Object.assign(def, { portee: 'billets', billets: v.billets });
+    return def;
 }
 
 /** Admin : liens avec ventes, soirées et cadeaux gagnés, du plus actif au moins actif. */
@@ -151,14 +199,14 @@ async function bilan(supabase) {
     const { data, error } = await supabase.from('app_settings').select('key, value').like('key', 'site:invit%');
     if (error) throw new Error('app_settings: ' + error.message);
     const liens = new Map();
-    const fiche = code => liens.get(code) || liens.set(code, { code, email: '', ventes: 0, soirees: 0, cadeaux: 0 }).get(code);
+    const fiche = code => liens.get(code) || liens.set(code, { code, email: '', nom: '', ventes: 0, soirees: 0, cadeaux: 0 }).get(code);
     for (const l of data || []) {
         const v = lireJson(l.value) || {};
         if (l.key.startsWith(PREFIXE_VENTE)) { const f = fiche(l.key.slice(PREFIXE_VENTE.length).split(':')[0]); f.ventes++; f.soirees += Number(v.n) || 0; }
         else if (l.key.startsWith(PREFIXE_CADEAU)) { if (v.parrain) fiche(v.parrain).cadeaux++; }
-        else if (l.key.startsWith(PREFIXE)) fiche(l.key.slice(PREFIXE.length)).email = v.email || '';
+        else if (l.key.startsWith(PREFIXE)) Object.assign(fiche(l.key.slice(PREFIXE.length)), { email: v.email || '', nom: v.nom || '' });
     }
     return [...liens.values()].filter(f => f.ventes > 0).sort((a, b) => b.soirees - a.soirees);
 }
 
-module.exports = { CLE, PREFIXE, PREFIXE_VENTE, PREFIXE_CADEAU, SEUIL_DEFAUT, SEUIL_MIN, SEUIL_MAX, FORMAT, FORMAT_CADEAU, codeDe, cadeauDe, normaliser, lireReglages, apresPaiement, pourCommande, trouverCadeau, messageCadeau, bilan };
+module.exports = { CLE, PREFIXE, PREFIXE_VENTE, PREFIXE_CADEAU, SEUIL_DEFAUT, SEUIL_MIN, SEUIL_MAX, OFFERTES_DEFAUT, OFFERTES_MIN, OFFERTES_MAX, VALIDITE_MAX, PORTEES, FORMAT, FORMAT_CADEAU, codeDe, cadeauDe, normaliser, lireReglages, apresPaiement, pourCommande, trouverCadeau, messageCadeau, bilan };

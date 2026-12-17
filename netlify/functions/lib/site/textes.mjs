@@ -72,7 +72,7 @@ export const GROUPES = [
     ['titre', 'Guest *reviews.*'], ['moyenne', '{avg} out of 5 · {n} reviews', 1], ['form_t', 'How was your night?', 1], ['form_p', 'Your review helps the next guests pick their nights.', 1],
     ['note', 'Your rating', 1], ['etoile', '{n} stars', 1], ['prenom', 'First name (shown with your review)', 1], ['texte', 'Your review (optional)', 1],
     ['envoyer', 'Post my review', 1], ['envoi', 'Sending…', 1], ['merci', 'Thank you! Your review is saved.', 1], ['choisir', 'Pick 1 to 5 stars.', 1],
-    ['erreur', 'We could not save your review. Please try again.', 1], ['lien', 'This review link is not valid.', 1],
+    ['erreur', 'We could not save your review. Please try again.', 1], ['lien', 'This review link is not valid.', 1], ['deja', 'You already reviewed this night. Reviews can be changed for 7 days.', 1],
   ] },
   { cle: 'groupe', fr: 'Paiement groupé (un lien par ami)', en: 'Group payment (one link per friend)', champs: [
     ['nouveau_t', 'Split it with your friends', 1], ['nouveau_p', 'Each friend gets their own link and pays their share. We hold the spots for 48 hours at today’s price.', 1],
@@ -196,7 +196,7 @@ export const GROUPES = [
     ['voir_tout', 'See all', 1], ['ajouter', '+ Add · {price}', 1], ['ajoute', 'Added', 1], ['ajouter_aria', 'Add {name} to cart, {price}', 1],
     ['copie', 'Link copied.', 1], ['qr_court', 'QR codes', 1], ['calendrier', 'Calendar', 1],
     ['invit_titre', 'Bring {n}, party free', 1], ['invit_progres', '{done} of {n} nights booked by friends', 1], ['invit_progres_c', '{done} of {n} nights booked', 1],
-    ['invit_copier', 'Copy my link', 1], ['invit_envoyer', 'Send my link', 1],
+    ['invit_copier', 'Copy my link', 1], ['invit_envoyer', 'Send my link', 1], ['invit_ambassadeur', 'Become an ambassador', 1],
     ['story_titre', 'Show you’re going', 1], ['story_partager', 'Share to story', 1], ['story_modifier', 'Edit my story card', 1], ['story_fenetre', 'Your story card', 1],
     ['story_nom', 'Show my name', 1], ['story_couleur', 'Colour', 1], ['story_photo', 'New photo', 1], ['story_lien', 'Copy event link', 1],
     ['story_va', 'is going', 1], ['story_seul', 'I’m going', 1], ['story_enregistree', 'Image saved. Link copied: paste it on your story.', 1], ['fermer', 'Close', 1],

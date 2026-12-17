@@ -8,6 +8,8 @@ const PAS = 30;
 const CHIFFRES = 6;
 const B32 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
 const ATTENTE_MS = 15 * 60 * 1000;
+const SECOURS_N = 8;
+const SECOURS_ALPHA = '23456789abcdefghjkmnpqrstvwxyz';
 const cle = nom => 'site:2fa:' + String(nom || '').trim().toLowerCase();
 
 function base32(octets) {
@@ -88,6 +90,19 @@ function lireAttente(nom, jeton) {
 
 function nouveauSecret() { return base32(crypto.randomBytes(20)); }
 
+/** Codes de secours (téléphone perdu) : 8 codes « xxxx-xxxx », montrés une seule fois ; seule leur empreinte est gardée. */
+function nouveauxSecours() {
+    const codes = new Set();
+    while (codes.size < SECOURS_N) {
+        const o = crypto.randomBytes(8);
+        const c = Array.from(o, x => SECOURS_ALPHA[x % SECOURS_ALPHA.length]).join('');
+        codes.add(c.slice(0, 4) + '-' + c.slice(4));
+    }
+    return [...codes];
+}
+const normaliserSecours = code => String(code || '').toLowerCase().replace(/[\s-]+/g, '');
+const empreinteSecours = code => crypto.createHmac('sha256', cleChiffrement()).update('secours:' + normaliserSecours(code)).digest('base64url');
+
 /** Réglage du compte : { secret, dernier } ou null (pas de 2FA). Une panne de lecture remonte (jamais « pas de 2FA » par erreur). */
 async function lire(nom) {
     const supabase = getSupabase();
@@ -97,11 +112,11 @@ async function lire(nom) {
     if (!data || !data.value) return null;
     let v; try { v = JSON.parse(data.value); } catch { return null; }
     const secret = dechiffrer(v.s);
-    return secret ? { secret, dernier: Number(v.d) || -1 } : null;
+    return secret ? { secret, dernier: Number(v.d) || -1, secours: Array.isArray(v.r) ? v.r.filter(x => typeof x === 'string') : [] } : null;
 }
 
-async function ecrire(nom, secret, dernier = -1) {
-    const { error } = await getSupabase().from('app_settings').upsert({ key: cle(nom), value: JSON.stringify({ s: chiffrer(secret), d: dernier, depuis: new Date().toISOString() }), updated_at: new Date().toISOString() }, { onConflict: 'key' });
+async function ecrire(nom, secret, dernier = -1, secours = []) {
+    const { error } = await getSupabase().from('app_settings').upsert({ key: cle(nom), value: JSON.stringify({ s: chiffrer(secret), d: dernier, r: secours, depuis: new Date().toISOString() }), updated_at: new Date().toISOString() }, { onConflict: 'key' });
     if (error) throw new Error('écriture 2fa : ' + error.message);
 }
 
@@ -112,9 +127,23 @@ async function effacer(nom) {
 
 /** Vérifie le code du compte et note le pas servi (anti-rejeu). */
 async function controler(nom, reglage, code) {
+    const secours = reglage.secours || [];
     const v = verifier(reglage.secret, code, { dernier: reglage.dernier });
-    if (v.ok) await ecrire(nom, reglage.secret, v.pas);
-    return v.ok;
+    if (v.ok) { await ecrire(nom, reglage.secret, v.pas, secours); return true; }
+    return false;
+}
+
+/** Connexion : code de l'appli, ou code de secours (consommé : il ne resservira pas). */
+async function controlerConnexion(nom, reglage, code) {
+    if (await controler(nom, reglage, code)) return true;
+    const n = normaliserSecours(code);
+    if (!/^[a-z0-9]{8}$/.test(n)) return false;
+    const e = empreinteSecours(n);
+    const secours = reglage.secours || [];
+    const i = secours.findIndex(x => x.length === e.length && crypto.timingSafeEqual(Buffer.from(x), Buffer.from(e)));
+    if (i < 0) return false;
+    await ecrire(nom, reglage.secret, reglage.dernier, secours.filter((_, j) => j !== i));
+    return true;
 }
 
 function uri(nom, secret) {
@@ -122,4 +151,4 @@ function uri(nom, secret) {
     return `otpauth://totp/${etiquette}?secret=${secret}&issuer=${encodeURIComponent('Makena Admin')}&digits=${CHIFFRES}&period=${PAS}`;
 }
 
-module.exports = { base32, deBase32, totp, verifier, chiffrer, dechiffrer, attente, lireAttente, nouveauSecret, lire, ecrire, effacer, controler, uri, cle };
+module.exports = { nouveauxSecours, empreinteSecours, controlerConnexion, base32, deBase32, totp, verifier, chiffrer, dechiffrer, attente, lireAttente, nouveauSecret, lire, ecrire, effacer, controler, uri, cle };

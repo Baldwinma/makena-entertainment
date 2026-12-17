@@ -6,7 +6,8 @@
   "scripts": {
     "start": "netlify dev",
     "serve": "python3 -m http.server 8000",
-    "test": "node --test tests/*.test.mjs"
+    "test": "node --test --test-concurrency=4 tests/*.test.mjs",
+    "test:vite": "node outils/tests/touches.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.50.0",

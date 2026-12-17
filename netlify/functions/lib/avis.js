@@ -11,6 +11,18 @@ const STATUTS = ['publie', 'attente', 'masque'];
 const SEUIL = 4;
 const MAX_TEXTE = 600;
 const MAX_PRENOM = 40;
+const JOURS_MODIF = 7; /* un avis se corrige pendant 7 jours après le premier envoi, puis il est figé */
+const LIEN = /(https?:\/\/|www\.|\b[a-z0-9-]+\.(com|net|org|io|co|biz|info|xyz|ru|top|site|online|shop|link|me|ly|gg|app)\b)/i;
+
+/** Mots interdits saisis dans Réglages (séparés par virgules, points-virgules ou lignes), en minuscules. */
+const motsDe = v => String(v || '').split(/[,;\n]+/).map(x => x.trim().toLowerCase()).filter(Boolean);
+const sansAccent = x => x.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+/** Vrai si le texte contient un lien ou un mot interdit (mot entier, sans tenir compte des accents ni de la casse). */
+function suspect(texte, mots = []) {
+    const t = sansAccent(String(texte || '').toLowerCase());
+    if (LIEN.test(t)) return true;
+    return mots.some(m => { const e = sansAccent(m).replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); return new RegExp('(^|[^\\p{L}\\p{N}])' + e + '($|[^\\p{L}\\p{N}])', 'u').test(t); });
+}
 
 const cleChiffrement = () => crypto.createHash('sha256').update('makena-avis:' + (process.env.ADMIN_SESSION_SECRET || '')).digest();
 const empreinte = email => crypto.createHash('sha256').update(String(email).trim().toLowerCase()).digest('hex').slice(0, 20);
@@ -40,15 +52,18 @@ const lireTout = () => toutesLignes(() => base().from('app_settings').select('ke
 const analyser = l => { try { const v = JSON.parse(l.value); return v && typeof v === 'object' ? { cle: l.key, ...v } : null; } catch { return null; } };
 
 /** Enregistre (ou remplace) l'avis ; rend son statut. Note entière 1 à 5. */
-async function enregistrer({ billet, email, note, texte, prenom }, { seuil = SEUIL, maintenant = new Date() } = {}) {
+async function enregistrer({ billet, email, note, texte, prenom }, { seuil = SEUIL, maintenant = new Date(), motsInterdits = [] } = {}) {
     const n = Number(note);
     if (!Number.isInteger(n) || n < 1 || n > 5) throw Object.assign(new Error('note'), { code: 400 });
     const cle = PREFIXE + billet + ':' + empreinte(email);
     const { data, error: e1 } = await base().from('app_settings').select('key, value').eq('key', cle).maybeSingle();
     if (e1) throw e1;
     const avant = data ? analyser(data) : null;
-    const statut = avant && avant.statut === 'masque' ? 'masque' : (n >= seuil ? 'publie' : 'attente');
-    const v = { billet, email: String(email).toLowerCase(), note: n, texte: propre(texte, MAX_TEXTE), prenom: propre(prenom, MAX_PRENOM), statut, date: maintenant.toISOString() };
+    const premier = avant ? (avant.premier || avant.date || maintenant.toISOString()) : maintenant.toISOString();
+    if (avant && maintenant - new Date(premier) > JOURS_MODIF * 864e5) throw Object.assign(new Error('fige'), { code: 409 });
+    const t = propre(texte, MAX_TEXTE), p = propre(prenom, MAX_PRENOM);
+    const statut = avant && avant.statut === 'masque' ? 'masque' : (n >= seuil && !suspect(t + ' ' + p, motsInterdits) ? 'publie' : 'attente');
+    const v = { billet, email: String(email).toLowerCase(), note: n, texte: t, prenom: p, statut, date: maintenant.toISOString(), premier };
     const { error } = await base().from('app_settings').upsert({ key: cle, value: JSON.stringify(v) }, { onConflict: 'key' });
     if (error) throw error;
     return statut;
@@ -81,4 +96,10 @@ async function changerStatut(cle, statut) {
     if (error) throw error;
 }
 
-module.exports = { PREFIXE, STATUTS, SEUIL, jeton, lireJeton, empreinte, enregistrer, publics, tous, changerStatut };
+/** Ajoute `soiree` (nom affiché) à chaque avis : nom renommé dans l'admin, sinon nom du catalogue, sinon identifiant. */
+function nommer(liste, noms = new Map(), definitions = []) {
+    const cat = new Map((definitions || []).map(d => [d.id, d.name]));
+    return liste.map(a => ({ ...a, soiree: (noms && noms.get(a.billet)) || cat.get(a.billet) || a.billet }));
+}
+
+module.exports = { nommer, PREFIXE, STATUTS, SEUIL, JOURS_MODIF, motsDe, suspect, jeton, lireJeton, empreinte, enregistrer, publics, tous, changerStatut };

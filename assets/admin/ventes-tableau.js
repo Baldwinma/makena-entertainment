@@ -67,7 +67,7 @@ const ecrirePerso = p => { try { localStorage.setItem(CLE_PERSO, JSON.stringify(
 const ELEMENTS = {
   tuiles: [['encaisse', 've_t_encaisse'], ['billets', 've_t_billets'], ['commandes', 've_t_commandes'], ['panier', 've_t_panier'], ['rembourse', 'vd_t_rembourse']].map(([k, l]) => ['tuile.' + k, l]),
   blocs: [['courbe', 'vt_histo_nom'], ['destinations', 'vd_par_destination'], ['types', 'vd_par_type'], ['meilleures', 'vd_meilleures'], ['remplissage', 'vd_remplissage'],
-    ['anneaux', 'vd_anneaux'], ['chaleur', 'vd_chaleur'], ['rythme', 'vd_rythme'], ['codes', 'vd_codes'], ['sources', 'vd_sources'], ['soirees', 'vt_t_soirees']].map(([k, l]) => ['bloc.' + k, l]),
+    ['anneaux', 'vd_anneaux'], ['chaleur', 'vd_chaleur'], ['rythme', 'vd_rythme'], ['codes', 'vd_codes'], ['sources', 'vd_sources'], ['invits', 'vd_invits'], ['soirees', 'vt_t_soirees']].map(([k, l]) => ['bloc.' + k, l]),
   cols_soirees: [['soiree', 'vt_c_soiree'], ['date', 'vt_c_date'], ['prix', 'vt_c_prix'], ['capacite', 'vt_c_capacite'], ['commandes', 'vt_c_commandes'], ['billets', 'vt_c_billets'], ['reelle', 'vt_c_reelle'], ['encaisse', 'vt_c_encaisse']].map(([k, l]) => ['col.soirees.' + k, l]),
 };
 const CLE_DEVISE = 'mk-ventes-devise';

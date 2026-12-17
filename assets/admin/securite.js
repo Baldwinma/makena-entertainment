@@ -34,11 +34,29 @@ export async function afficherSecurite(main, { jeton, annoncer, signaler }) {
     const code = main.querySelector('#ad-2fa-code').value.replace(/\s+/g, '');
     if (!/^\d{6}$/.test(code)) { err.textContent = t('se_err_code'); main.querySelector('#ad-2fa-code').focus(); return; }
     const bt = ev.currentTarget.querySelector('[type=submit]'); bt.disabled = true;
-    try { await appel({ ...corps, code }); annoncer(t(ok), { ton: 'ok' }); await recharger(); }
+    try {
+      const d = await appel({ ...corps, code }); annoncer(t(ok), { ton: 'ok' });
+      if (Array.isArray(d.secours) && d.secours.length) montrerSecours(d.secours); else await recharger();
+    }
     catch (e) {
       if (e.statut === 400) { err.textContent = t(e.corps?.erreur === 'expire' ? 'se_err_expire' : 'se_err_code'); main.querySelector('#ad-2fa-code').select(); }
       else signaler(e, recharger);
     } finally { bt.disabled = false; }
+  };
+
+  /** Codes de secours : montrés une seule fois, à copier, puis « J'ai noté mes codes » recharge l'écran. */
+  const montrerSecours = codes => {
+    const ok = el('button', { type: 'button', class: 'ad-bt ad-bt--principal', 'data-2fa-secours-ok': true, texte: t('se_secours_ok'), onclick: recharger });
+    const copier = el('button', { type: 'button', class: 'ad-bt', texte: t('se_secours_copier'), onclick: async () => {
+      try { await navigator.clipboard.writeText(codes.join('\n')); annoncer(t('se_secours_copie'), { ton: 'ok' }); } catch { /* copie refusée : les codes restent visibles */ }
+    } });
+    remplir(main, el('h1', { texte: t('se_titre') }),
+      el('section', { class: 'ad-carte ad-se', 'aria-labelledby': 'ad-se-sec-t', 'data-2fa-secours': true },
+        el('h2', { id: 'ad-se-sec-t', texte: t('se_secours_t') }),
+        el('p', { class: 'ad-aide', texte: t('se_secours_aide') }),
+        el('ol', { class: 'ad-se-codes' }, ...codes.map(c => el('li', {}, el('code', { texte: c })))),
+        el('div', { class: 'ad-actions ad-se-act' }, copier, ok)));
+    ok.focus();
   };
 
   const statut = el('p', { class: 'ad-se-statut' + (etat.actif ? ' ad-se-statut--on' : ''), 'data-2fa-statut': true, texte: t(etat.actif ? 'se_actif' : 'se_inactif') });
@@ -48,12 +66,20 @@ export async function afficherSecurite(main, { jeton, annoncer, signaler }) {
 
   if (etat.actif) {
     const couper = el('button', { type: 'button', class: 'ad-bt ad-bt--danger', 'data-2fa-couper': true, texte: t('se_couper') });
-    carte.append(couper);
+    const nouveaux = el('button', { type: 'button', class: 'ad-bt', 'data-2fa-nouveaux': true, texte: t('se_nouveaux') });
+    const actions = el('div', { class: 'ad-actions ad-se-act' }, nouveaux, couper);
+    carte.append(el('p', { class: 'ad-meta', 'data-2fa-restants': true, texte: t('se_restants', { n: Number(etat.secours) || 0 }) }), actions);
+    nouveaux.addEventListener('click', () => {
+      const f = el('form', { class: 'ad-se-form', novalidate: true }, el('p', { class: 'ad-aide', texte: t('se_nouveaux_aide') }), champCode(), err,
+        el('button', { type: 'submit', class: 'ad-bt ad-bt--principal', 'data-2fa-confirmer': true, texte: t('se_nouveaux_ok') }));
+      f.addEventListener('submit', confirmer({ action: 'secours' }, 'se_nouveaux'));
+      actions.replaceWith(f); f.querySelector('input').focus();
+    });
     couper.addEventListener('click', () => {
       const f = el('form', { class: 'ad-se-form', novalidate: true }, el('p', { class: 'ad-aide', texte: t('se_couper_aide') }), champCode(), err,
         el('button', { type: 'submit', class: 'ad-bt ad-bt--danger', 'data-2fa-confirmer': true, texte: t('se_couper_ok') }));
       f.addEventListener('submit', confirmer({ action: 'desactiver' }, 'se_ok_coupe'));
-      couper.replaceWith(f); f.querySelector('input').focus();
+      actions.replaceWith(f); f.querySelector('input').focus();
     });
   } else {
     const activer = el('button', { type: 'button', class: 'ad-bt ad-bt--principal', 'data-2fa-activer': true, texte: t('se_activer') });

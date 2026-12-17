@@ -67,7 +67,7 @@ exports.handler = async function(event) {
     if (reglage) {
         if (!String(payload.code || '').trim()) return json(401, { error: 'Enter the 6-digit code.', deuxFacteurs: true });
         let bon = false;
-        try { bon = await deuxFacteurs.controler(compte.username, reglage, payload.code); } catch (e) {
+        try { bon = await deuxFacteurs.controlerConnexion(compte.username, reglage, payload.code); } catch (e) {
             console.error('admin-login :', e.message);
             return json(503, { error: 'Login is unavailable. Try again.' });
         }

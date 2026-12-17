@@ -190,3 +190,21 @@ Confirmation selon la maquette 3.
   - La page destination affiche note moyenne et avis dès 3 avis publiés. L'interrupteur « Avis » de la page les masque.
   - Admin › Avis (propriétaire) : filtres En attente / Publiés / Masqués, boutons Publier et Masquer.
 - Aucune nouvelle table : avis rangés dans `app_settings` (`site:avis:…`).
+
+## 18. Améliorations AM1 à AM7
+
+- **AM1 Invitations** : nombre de soirées offertes réglable de 1 à 5 (Réglages › Invitations). Le nombre est figé au moment où le cadeau est gagné.
+- **AM2 2FA** : codes de secours à usage unique, pour se connecter avec un téléphone perdu, même quand on est le seul propriétaire.
+- **AM3 Admin › Avis** : nom de la soirée affiché à la place de son identifiant.
+- **AM4 Avis anti-spam** :
+  - un avis qui contient un lien, ou un mot de la liste « Mots interdits » (Réglages › E-mails › lendemain), attend la modération même avec 5 étoiles ;
+  - un avis se corrige pendant 7 jours après le premier envoi, ensuite il est figé (le site affiche « You already reviewed this night… »).
+- **AM6 Devenir ambassadeur** :
+  - lien « Become an ambassador » sur la confirmation et dans l'e-mail du cadeau, seulement une fois le premier palier atteint (première soirée offerte gagnée) ;
+  - interrupteur dans Réglages › Invitations ;
+  - Ventes › Codes : bloc « Liens d'invitation » (top 10 par soirées apportées).
+- **AM7 Code FREE** (Réglages › Invitations) :
+  - durée de validité en mois (0 = sans limite), date affichée dans l'e-mail ;
+  - soirées où le code marche : toutes, la destination de l'ami, des destinations choisies ou des soirées choisies (cases à cocher, nom à gauche et date à droite) ;
+  - conditions figées au moment où le cadeau est gagné.
+- Aucune nouvelle table : tout reste dans `app_settings`.

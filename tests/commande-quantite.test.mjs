@@ -47,7 +47,7 @@ async function avecInvitations(reglage) {
 test('lien d’invitation actif : la commande renvoie le code personnel de l’acheteur et le seuil ; coupé : rien', async () => {
   const inv = require('../netlify/functions/lib/invitations.js');
   const on = await avecInvitations({ actif: true, seuil: 4 });
-  assert.deepEqual(on.order.invitation, { code: inv.codeDe('ada@example.com'), seuil: 4, faites: 0 });
+  assert.deepEqual(on.order.invitation, { code: inv.codeDe('ada@example.com'), seuil: 4, faites: 0, offertes: 1, ambassadeur: false });
   const off = await avecInvitations({ actif: false, seuil: 4 });
   assert.equal(off.order.invitation, undefined);
 });

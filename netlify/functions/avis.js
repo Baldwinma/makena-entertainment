@@ -21,10 +21,12 @@ exports.handler = async function(event) {
         if (!qui) return json(400, { error: 'This review link is not valid.' });
         await mails.chargerEmails().catch(() => false);
         const seuil = Math.min(5, Math.max(1, Math.round(Number(mails.emails().soiree_lendemain?.seuil_avis)) || avis.SEUIL));
-        const statut = await avis.enregistrer({ ...qui, note: b.note, texte: b.texte, prenom: b.prenom }, { seuil });
+        const motsInterdits = avis.motsDe(mails.emails().soiree_lendemain?.mots_interdits);
+        const statut = await avis.enregistrer({ ...qui, note: b.note, texte: b.texte, prenom: b.prenom }, { seuil, motsInterdits });
         return json(200, { ok: true, publie: statut === 'publie' });
     } catch (e) {
         if (e && e.code === 400) return json(400, { error: 'Pick 1 to 5 stars.' });
+        if (e && e.code === 409) return json(409, { error: 'You already reviewed this night. Reviews can be changed for 7 days.' });
         console.error('avis:', e && e.message);
         return json(503, { error: 'Try again in a moment.' });
     }

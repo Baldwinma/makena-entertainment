@@ -99,6 +99,7 @@ exports.handler = async function(event) {
             name: ticket.name,
             date: ticket.date,
             currency: ticket.currency,
+            pass: (ticket.includedEventIds || []).length > 0,
             catalogue: !!tiersDuCode(ticket.id),
             retirees: (tiersDuCode(ticket.id) || []).filter(c => !ticket.tiers.some(t => t.id === c.id)).map(c => ({ id: c.id, name: c.name })),
             tiers: getTicketTiers(ticket).map(tier => {

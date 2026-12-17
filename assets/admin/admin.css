@@ -109,6 +109,20 @@ button,input,select,textarea{font:inherit;color:inherit}
 .ad-champ--case{gap:2px}
 .ad-case{display:flex;align-items:center;gap:10px;min-height:44px}
 .ad-case input{width:22px;height:22px;accent-color:var(--accent)}
+/* Cases à cocher (listes de choix) : panneau papier, lignes fines, nom à gauche, date à droite, ligne choisie teintée */
+.ad-champ--cases{border:0;padding:0;margin:0 0 16px;min-width:0}
+.ad-champ--cases>legend{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;padding:0;margin-bottom:6px;font-weight:500;font-size:var(--t-sec)}
+.ad-cases{display:flex;flex-direction:column;gap:8px}
+.ad-cases-liste{border:1px solid var(--ligne);border-radius:var(--r);background:var(--papier);overflow:hidden}
+.ad-cases-liste .ad-case{gap:12px;padding:10px 14px;min-height:52px;cursor:pointer;border-top:1px solid var(--ligne);transition:background-color .15s ease}
+.ad-cases-liste .ad-case:first-child{border-top:0}
+.ad-cases-liste .ad-case:has(input:checked){background:var(--accent-f)}
+.ad-cases-liste .ad-case:has(input:checked) .ad-case-nom{font-weight:600}
+.ad-case-nom{flex:1 1 auto;min-width:0;font-size:var(--t-corps);line-height:1.3}
+.ad-case-detail{flex:0 0 auto;font-size:var(--t-sec);white-space:nowrap}
+@media (max-width:420px){.ad-cases-liste .ad-case{flex-wrap:wrap;row-gap:2px}.ad-case-detail{flex-basis:100%;padding-left:34px}}
+@media (hover:hover) and (pointer:fine){.ad-cases-liste .ad-case:hover{background:var(--accent-f)}}
+.ad-cases-groupe>summary{display:flex;justify-content:space-between;align-items:center;min-height:44px;padding:0 4px;font-weight:500;font-size:var(--t-sec);cursor:pointer}
 .ad-aide{margin:0;font-size:var(--t-meta);color:var(--mut);line-height:1.4}
 .ad-err{margin:0;font-size:var(--t-sec);color:var(--danger);font-weight:500}
 .ad-err:empty{display:none}
@@ -1715,3 +1729,9 @@ button.ad-vd-case[aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--encre)}
 
 .ad-co-2fa{display:flex}
 .ad-co-2fa .ad-bt{min-height:44px}
+
+.ad-se-codes{list-style:none;margin:12px 0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.ad-se-codes li{padding:10px 12px;border:1px solid var(--ligne);border-radius:var(--r);text-align:center}
+.ad-se-codes code{font-size:16px;letter-spacing:.06em}
+.ad-se-act{display:flex;flex-wrap:wrap;gap:8px}
+.ad-se-act .ad-bt{min-height:44px}

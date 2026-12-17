@@ -1,7 +1,7 @@
 # À faire de ton côté
 
 Liste des tâches qui ne peuvent pas se faire dans le code. Cocher quand c'est fait.
-Mise à jour : 16 décembre 2026.
+Mise à jour : 17 décembre 2026.
 
 ## PostHog (mesure des visiteurs jusqu'à l'achat)
 
@@ -76,3 +76,11 @@ Aucun code à changer.
 
 - Pour ouvrir la page d'une soirée : Admin › Pages › la soirée › « Page ouverte (landing) ». Les sections Who is Makena, The vibe, Make it a week et Coming with friends se coupent une par une.
 - The vibe reprend les photos de la galerie de la destination (et celles de la médiathèque avec l'étiquette de la destination) : en ajouter au moins 2 pour que le bloc s'affiche. Pour une vidéo : Admin › Pages › la destination › galerie › « Vidéo courte et muette » à côté de la photo, ou une vidéo dans la médiathèque avec l'étiquette.
+
+## Nouveau (17/12)
+
+- [ ] Netlify → Environment variables : ajouter `TICKET_CODE_SECRET` (une longue phrase au hasard, portée Functions). Sans elle, les codes de billet utilisent la clé Stripe ; changer la clé Stripe changerait alors les nouveaux codes.
+- [ ] Admin › Sécurité : activer la double vérification (2FA) sur ton compte, puis noter les codes de secours sur papier (un code ne sert qu'une fois).
+- [ ] Admin › Réglages › Invitations : choisir le nombre de soirées offertes (1 à 5), la durée de validité du code FREE (0 = sans limite) et les soirées où il marche (toutes, la destination de l'ami, des destinations ou des soirées choisies). « Become an ambassador » n'apparaît qu'après la première soirée offerte gagnée ; l'interrupteur est dans la même page.
+- [ ] Admin › Réglages › E-mails › lendemain : remplir « Mots interdits » (séparés par des virgules). Un avis avec un de ces mots, ou avec un lien, attend ton accord dans Admin › Avis.
+- [ ] Admin › Avis : passer de temps en temps pour publier ou masquer les avis en attente.

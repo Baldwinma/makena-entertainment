@@ -26,6 +26,7 @@ const TABLEAU = {
   ],
   voyages: [{ id: 'v1', ref: 'AS-1', sejour: 'AS2027', nomSejour: 'Afriskii 2027', nom: 'Dee', email: 'dee@x.io', date: ilYa(1), personnes: 3, total: 90000, paye: 30000, devise: 'usd', statut: 'paye' }],
   codes: [{ code: 'ANA10', ambassadeur: 'Ana Lima', source: 'ambassadeur' }],
+  invitations: [{ code: 'abcd2345', email: 'lea@x.io', nom: 'Léa', ventes: 2, soirees: 5, cadeaux: 1 }, { code: 'zzzz9999', email: 'sam@x.io', nom: '', ventes: 1, soirees: 1, cadeaux: 0 }],
   taux: { usd: 1, eur: 0.8 },
 };
 const RESUME = { totaux: { revenu: 0, commandes: 0, billets: 0, panier: 0, acheteurs: 0, devise: 'usd' }, tendance: { revenu30: 0, revenuPrec: 0 }, parJour: [], parSoiree: [], recentes: [], tableau: TABLEAU };
@@ -120,6 +121,9 @@ test('dashboard : chiffres, devise, barres et anneaux qui filtrent, remplissage,
     assert.deepEqual(await ids(p, '[data-vd-sources] [data-vd-source]', 'data-vd-source'), ['instagram', 'direct']);
     assert.match(await p.textContent('[data-vd-source="instagram"]'), /instagram/i);
     assert.match(await p.textContent('[data-vd-source="direct"]'), /Direct/);
+    // Liens d'invitation : du plus actif au moins actif, soirées achetées et codes gagnés
+    assert.deepEqual(await ids(p, '[data-vd-invits] [data-vd-invit]', 'data-vd-invit'), ['abcd2345', 'zzzz9999']);
+    assert.match(await p.textContent('[data-vd-invit="abcd2345"]'), /Léa[\s\S]*5[\s\S]*1/);
     await controles(p, largeur);
     // Récap année > groupe > Pass/Events, pliable
     await p.click('[data-vd-vue="recap"]');

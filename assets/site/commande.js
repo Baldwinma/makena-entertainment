@@ -227,7 +227,7 @@
   const seuil = inv && Number.isInteger(v.seuil) && v.seuil > 1 ? v.seuil : 4, faites = inv ? Math.max(0, Math.min(seuil - 1, Number(v.faites) || 0)) : 0;
   const url = new URL((groupe || '/').split('#')[0], location.origin); if (inv) url.search = 'i=' + v.code;
   const lien = url.href, court = url.host + url.pathname.replace(/\/$/, '') + url.search;
-  const titreT = inv ? T('commande.invit_titre', 'Bring {n}, party free', { n: seuil }) : T('commande.story_titre', 'Show you’re going');
+  const titreT = inv ? T('commande.invit_titre', 'Bring {n}, party free', { n: seuil, free: Number(v.offertes) > 1 ? Number(v.offertes) : 1 }) : T('commande.story_titre', 'Show you’re going');
   const pts = inv ? `<span class="cmd-iv-pts" role="img" aria-label="${x(T('commande.invit_progres', '{done} of {n} nights booked by friends', { done: faites, n: seuil }))}">${Array.from({ length: seuil }, (_, i) => `<i class="cmd-iv-pt${i < faites ? ' on' : ''}"></i>`).join('')}<span aria-hidden="true">${x(T('commande.invit_progres_c', '{done} of {n} nights booked', { done: faites, n: seuil }))}</span></span>` : '';
   const bouton = carte ? `<button class="cmd-pl" type="button" data-cmd-story-partage>${PART}<span>${x(T('commande.story_partager', 'Share to story'))}</span></button>`
    : `<button class="cmd-pl" type="button" data-cmd-invit-partage aria-label="${x(T('commande.invit_envoyer', 'Send my link'))}">${PART}<span>${x(T('commande.invit_envoyer', 'Send my link'))}</span></button>`;
@@ -235,6 +235,7 @@
    ${carte ? `<button class="cmd-st-mini" type="button" data-cmd-story-mini aria-label="${x(T('commande.story_modifier', 'Edit my story card'))}"><canvas width="1080" height="1920"></canvas><span class="cmd-st-zm">${ZOOM}</span></button>` : ''}
    <div class="cmd-tal-t"><p class="cmd-iv-t" id="cmd-iv-t">${x(titreT)}</p>${pts}${bouton}</div></section>
    ${inv ? `<div class="cmd-iv-ln"><span data-cmd-invit-lien>${x(court)}</span><button type="button" data-cmd-invit-copier aria-label="${x(T('commande.invit_copier', 'Copy my link'))}">${COPIE}</button></div>` : ''}
+   ${inv && v.ambassadeur ? `<a class="cmd-iv-amb" href="/ambassador" data-cmd-invit-amb>${x(T('commande.invit_ambassadeur', 'Become an ambassador'))}</a>` : ''}
    <p class="cmd-iv-etat" data-cmd-invit-etat role="status" aria-live="polite"></p>`;
   tal.hidden = false;
   const etat = tal.querySelector('[data-cmd-invit-etat]');

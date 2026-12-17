@@ -70,6 +70,7 @@
 .cmd .cmd-iv-ln{display:flex;align-items:center;gap:4px;min-height:48px;margin:8px 12px 12px;padding:0 2px 0 12px;border-radius:12px;border:1px dashed var(--bord,rgba(0,0,0,.2))}
 .cmd .cmd-iv-ln span{flex:1 1 0;width:0;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:13px/1 var(--mono,ui-monospace,monospace)}
 .cmd .cmd-iv-ln button{flex:none;width:44px;height:44px;border:0;border-radius:10px;background:none;color:inherit;display:grid;place-items:center;cursor:pointer}
+.cmd .cmd-iv-amb{display:flex;align-items:center;justify-content:center;min-height:44px;margin:-4px 12px 8px;padding:0 8px;font-size:14px;font-weight:600;color:inherit;text-decoration:underline;text-underline-offset:3px;text-align:center}
 .cmd .cmd-iv-etat{margin:0 12px 12px;font-size:13px}.cmd .cmd-iv-etat:empty{display:none}
 /* Fenêtre de la carte : feuille qui monte du bas */
 .cmd-dlg{padding:0;border:0;margin:auto auto 0;width:100%;max-width:440px;max-height:100dvh;background:transparent;color:var(--ink,#1a1410)}

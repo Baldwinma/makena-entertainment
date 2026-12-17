@@ -137,10 +137,12 @@ const DEFAUTS_EMAILS = {
     },
     invitation_cadeau: {
         sujet: 'Your next Makena night is on us, {name}',
-        titre: 'You earned a free night',
-        intro: 'Your friends booked **{count} nights** with your invite link. Thank you! Here is one Makena night on us: type this code in your cart at checkout.',
-        code_titre: 'Your code (one party, one use)',
+        titre: 'You earned {nights}',
+        intro: 'Your friends booked **{count} nights** with your invite link. Thank you! Type this code in your cart at checkout to get {nights} on us.',
+        code_titre: 'Your code (one use)',
+        validite: 'Use it by {until}.',
         bouton: 'Pick my free night',
+        ambassadeur: 'Bring friends often? Become a Makena ambassador',
         fin: 'Questions? Contact {contact}.'
     },
     retrouver: {
@@ -175,7 +177,8 @@ const DEFAUTS_EMAILS = {
         titre: 'How was {event}?',
         intro: 'Thanks for coming, {name}. Tap a star to rate the night: it takes 10 seconds and helps the next guests.',
         bouton: 'Leave my review',
-        seuil_avis: 4
+        seuil_avis: 4,
+        mots_interdits: ''
     },
     candidature: { destinataire: 'admin@makenaevents.com' },
     messages: { destinataire: 'admin@makenaevents.com' },

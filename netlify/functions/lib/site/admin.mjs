@@ -344,7 +344,7 @@ async function lireReglageAdmin(base, nom, n = null, le = null) {
   const v = valeur(l);
   /* codes promo : nombre de paiements par code (une clé par paiement, écrite par le webhook) */
   const usages = r.usages ? promo.usagesParCode((await base.lister(r.usages)).map(x => x.key)) : undefined;
-  return json(200, { schema: r.schema, contenu: completer(r.schema, v && typeof v === 'object' ? v : r.defauts()), version: l?.updated_at ?? null, usages });
+  return json(200, { schema: r.schema, contenu: completer(r.schema, v && typeof v === 'object' ? (r.fusionner ? { ...r.defauts(), ...v } : v) : r.defauts()), version: l?.updated_at ?? null, usages });
 }
 
 async function historiqueReglage(base, nom) {
@@ -356,7 +356,8 @@ async function historiqueReglage(base, nom) {
 async function enregistrerReglage(base, purger, qui, { nom, contenu, version }) {
   const r = reglage(nom);
   if (!r) return json(400, { erreur: 'reglage' });
-  const c = contenu && typeof contenu === 'object' && !Array.isArray(contenu) ? contenu : {};
+  const brut = contenu && typeof contenu === 'object' && !Array.isArray(contenu) ? contenu : {};
+  const c = r.fusionner ? { ...r.defauts(), ...brut } : brut; /* réglage enrichi au fil du temps : champ absent = sa valeur par défaut */
   const v = valider(r.schema, c);
   const erreurs = [...v.erreurs, ...(v.ok && r.erreurs ? r.erreurs(c) : [])];
   if (erreurs.length) return json(400, { erreur: 'validation', erreurs });

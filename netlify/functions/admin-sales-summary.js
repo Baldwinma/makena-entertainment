@@ -90,7 +90,9 @@ async function tableau(supabase, commandes) {
         /* taux du jour (repli fixe si le service ne répond pas) : l'écran affiche tout dans une seule devise */
         const r = await fetchRates();
         const taux = { usd: 1, eur: Number(r.EUR) || 0.92 };
-        return { ...normaliser({ definitions: listTicketDefinitions(), pages, commandes, billets, ventesAmb, ambassadeurs, reservations, sejours, promoUsages, codesPromo, sources }), taux };
+        /* liens d'invitation (Réglages › Invitations) : jamais bloquant pour le tableau */
+        const invitations = await require('./lib/invitations').bilan(supabase).catch(err => { console.error('admin-sales-summary: liens d’invitation non lus', err.message); return []; });
+        return { ...normaliser({ definitions: listTicketDefinitions(), pages, commandes, billets, ventesAmb, ambassadeurs, reservations, sejours, promoUsages, codesPromo, sources }), taux, invitations };
     } catch (err) {
         console.error('admin-sales-summary: tableau de bord incomplet', err.message);
         return null;

@@ -210,7 +210,11 @@ function afficherConnexion() {
     /* Double vérification : montrée seulement quand le serveur la demande (après le bon mot de passe) */
     el('div', { class: 'ad-champ', 'data-ad-code': true, hidden: true }, el('label', { for: 'ad-code', texte: t('connexion_code') }),
       el('input', { id: 'ad-code', name: 'code', inputmode: 'numeric', autocomplete: 'one-time-code', pattern: '[0-9 ]*', maxlength: 7, 'aria-describedby': 'ad-code-aide ad-login-err' }),
-      el('p', { class: 'ad-aide', id: 'ad-code-aide', texte: t('connexion_code_aide') })),
+      el('p', { class: 'ad-aide', id: 'ad-code-aide', texte: t('connexion_code_aide') }),
+      el('button', { type: 'button', class: 'ad-bt ad-bt--discret ad-bt--petit', 'data-ad-code-secours': true, texte: t('connexion_secours'), onclick: ev => {
+        const i = form.code; i.setAttribute('inputmode', 'text'); i.removeAttribute('pattern'); i.setAttribute('autocomplete', 'off'); i.maxLength = 11;
+        form.querySelector('#ad-code-aide').textContent = t('connexion_secours_aide'); ev.currentTarget.hidden = true; i.value = ''; i.focus();
+      } })),
     err,
     el('button', { type: 'submit', class: 'ad-bt ad-bt--principal ad-bt--plein', texte: t('se_connecter') }),
     boutonsLangue(),
@@ -221,7 +225,8 @@ function afficherConnexion() {
     const bt = form.querySelector('[type=submit]'); bt.disabled = true;
     try {
       const zoneCode = form.querySelector('[data-ad-code]');
-      const code = zoneCode.hidden ? '' : form.code.value.replace(/\s+/g, '');
+      const brut = zoneCode.hidden ? '' : form.code.value.trim();
+      const code = /^[\d\s]+$/.test(brut) ? brut.replace(/\s+/g, '') : brut;
       const r = await fetch('/.netlify/functions/admin-login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ username: form.username.value, password: form.password.value, ...(code ? { code } : {}) }) });
       const d = await r.json().catch(() => ({}));
       if (d.deuxFacteurs) {
@@ -526,7 +531,7 @@ function route() {
   if (ecran === 'ambassadeurs') { coque(); annoncer(''); return afficherAmbassadeurs(main, { fonction, annoncer, signaler, actif: gardien() }); }
   if (ecran === 'codes') { coque(); annoncer(''); return afficherCodesPromo(main, { api, fonction, annoncer, signaler, actif: gardien() }); }
   if (ecran === 'avis') { coque(); annoncer(''); return afficherAvis(main, { fonction, annoncer, signaler, actif: gardien() }); }
-  if (ecran === 'reglages') { coque(); annoncer(''); return afficherReglages(main, { api, heure, actif: gardien(), annoncer, signaler, reprises, surChangement: v => { sale = v !== false; } }, location.hash.split('/')[2] || 'sejours'); }
+  if (ecran === 'reglages') { coque(); annoncer(''); return afficherReglages(main, { api, fonction, heure, actif: gardien(), annoncer, signaler, reprises, surChangement: v => { sale = v !== false; } }, location.hash.split('/')[2] || 'sejours'); }
   if (ecran === 'comptes') { coque(); annoncer(''); return afficherComptes(main, { api, annoncer, signaler, moi: moi().nom, jeton }); }
   return afficherListe();
 }

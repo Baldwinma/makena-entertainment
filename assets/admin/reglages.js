@@ -1,5 +1,6 @@
 // Écran « Réglages » (propriétaire) : séjours, e-mails, ambassadeurs, textes du site. Chaque onglet est un document
 // app_settings « site:… » édité avec le formulaire généré par son schéma (admin-site ?action=reglage).
+import { rangerBillets } from './billets-arbre.js';
 import { t, etendre } from './i18n.js';
 import { el, remplir } from './dom.js';
 import { creerFormulaire } from './formulaire.js';
@@ -79,6 +80,16 @@ function chercheur(form, { rien, compte }) {
   };
 }
 
+/** Listes des cases à cocher (Réglages › Invitations) : destinations et soirées (jamais les pass), rangées par destination. */
+const jourCase = d => (/^\d{4}-\d{2}-\d{2}/.test(d || '') ? new Date(d.slice(0, 10) + 'T12:00:00Z').toLocaleDateString(document.documentElement.lang === 'en' ? 'en-GB' : 'fr-FR', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }) : '');
+async function listesCases(ctx) {
+  const [cfg, site] = await Promise.all([ctx.fonction?.('admin-ticket-config').catch(() => null), ctx.api('?action=billets').catch(() => null)]);
+  const destinations = site?.destinations || [];
+  const soirees = rangerBillets((cfg?.tickets || []).filter(x => !x.pass), site?.rangement || {}, destinations)
+    .flatMap(g => g.tickets.map(x => ({ id: x.id, nom: x.name, detail: jourCase(x.date), groupe: g.titre })));
+  return { destinations: destinations.map(d => ({ id: d.id, nom: d.titre })), soirees };
+}
+
 export async function afficherReglages(main, ctx, nom = 'sejours', { n = null, quand = '', le = null, restaurer = null } = {}) {
   const { api, annoncer, signaler, heure = x => x, actif = () => true } = ctx;
   let sale = false;
@@ -107,7 +118,8 @@ export async function afficherReglages(main, ctx, nom = 'sejours', { n = null, q
   let version = r.version;
   const cleReprise = 'reglage:' + nom;
   const reprise = restaurer ? null : ctx.reprises?.lire(cleReprise);
-  const f = creerFormulaire(r.schema, restaurer || r.contenu, { surChangement });
+  const f = creerFormulaire(r.schema, restaurer || r.contenu, { surChangement, references: r.schema.some(c => c.type === 'cases') ? await listesCases(ctx) : {} });
+  if (!actif()) return;
   ctx.reprises?.suivre(cleReprise, () => f.valeurs());
   const historique = blocHistorique(nom, { api, signaler, heure, suffixe: '_rg', url: '?action=historique&reglage=' + nom, restaurer: async (v, q, l) => {
     if (sale && !window.confirm(t('hi_confirmer_rg', { d: q }))) return;

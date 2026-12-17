@@ -53,6 +53,8 @@ etendre({
   vd_moins: ['moins', 'fewer'], vd_plus: ['plus', 'more'],
   vd_codes: ['Ambassadeurs et codes', 'Ambassadors and codes'],
   vd_sources: ['Par source', 'By source'], vd_sources_aide: ['Encaissé selon la pub ou le lien qui a amené l\'acheteur (utm_source). Direct : aucune source connue.', 'Revenue by the ad or link that brought the buyer (utm_source). Direct: no known source.'],
+  vd_invits: ['Liens d’invitation', 'Invite links'], vd_invits_aide: ['Soirées achetées par les amis avec le lien de chaque acheteur, et codes de soirée offerte gagnés (Réglages › Invitations). Toutes périodes.', 'Nights bought by friends with each buyer’s link, and free-night codes earned (Settings › Invites). All time.'],
+  vd_invit_ligne: ['{n} soirées · {c} codes', '{n} nights · {c} codes'], vd_invits_vide: ['Aucune soirée achetée avec un lien d’invitation.', 'No night bought with an invite link yet.'],
   vd_source_direct: ['Direct', 'Direct'], vd_sources_vide: ['Aucune commande sur cette période.', 'No orders in this period.'],
   vd_codes_aide: ['Classés par encaissé. Touchez une ligne pour ses commandes et sa part par type.', 'Ranked by collected. Tap a row for its orders and split by type.'],
   vd_c_rang: ['#', '#'], vd_c_code: ['Code', 'Code'], vd_c_qui: ['Ambassadeur', 'Ambassador'], vd_c_utilises: ['Utilisés', 'Used'], vd_c_remise: ['Remise', 'Discount'],
@@ -83,7 +85,7 @@ export function dashboard(ctx) {
     ['apercu', () => [tuilesKpi(ctx), vu('bloc.courbe') ? blocCourbe(ctx) : null, grille3(ctx)]],
     ['remplissage', () => [vu('bloc.remplissage') ? blocRemplissage(ctx) : null, vu('bloc.rythme') ? blocRythme(ctx) : null]],
     ['ou', () => [vu('bloc.anneaux') ? blocAnneaux(ctx) : null, vu('bloc.chaleur') ? blocChaleur(ctx) : null]],
-    ['codes', () => [vu('bloc.codes') ? blocCodes(ctx) : null, vu('bloc.sources') ? blocSources(ctx) : null]],
+    ['codes', () => [vu('bloc.codes') ? blocCodes(ctx) : null, vu('bloc.sources') ? blocSources(ctx) : null, vu('bloc.invits') ? blocInvits(ctx) : null]],
     ['recap', () => [vu('bloc.soirees') ? ctx.recap(r) : null]],
   ].map(([cle, f]) => [cle, f().filter(Boolean)]).filter(([, blocs]) => blocs.length);
   numeroter(vues.flatMap(([, blocs]) => blocs));
@@ -397,6 +399,19 @@ function blocSources(ctx) {
       l.campagnes.size ? el('span', { class: 'ad-vd-sous', texte: [...l.campagnes].slice(0, 3).join(' · ') }) : null,
       el('span', { class: 'ad-vd-barre-fond', 'aria-hidden': 'true' }, el('span', { class: 'ad-vd-barre ' + (l.id === 'direct' ? 'ad-vd-c0' : 'ad-vd-c1'), style: `width:${Math.max(2, l.encaisse / max * 100)}%` })))))
       : el('p', { class: 'ad-vide', texte: t('vd_sources_vide') }));
+}
+
+/* Liens d'invitation : du plus actif au moins actif (10 premiers), soirées achetées par les amis et codes gagnés. */
+function blocInvits(ctx) {
+  const { donnees, nom } = ctx;
+  const liste = (Array.isArray(donnees?.invitations) ? donnees.invitations : []).slice(0, 10);
+  const max = Math.max(1, ...liste.map(l => Number(l.soirees) || 0));
+  return carte('invits', nom('bloc.invits', t('vd_invits')), t('vd_invits_aide'),
+    liste.length ? el('ul', { class: 'ad-vd-barres', role: 'list', 'data-vd-invits': true }, ...liste.map(l => el('li', { 'data-vd-invit': l.code },
+      el('span', { class: 'ad-vd-barre-n' }, el('span', { texte: l.nom || l.email || l.code }), el('span', { class: 'ad-num', texte: t('vd_invit_ligne', { n: nombre(l.soirees || 0), c: nombre(l.cadeaux || 0) }) })),
+      l.nom && l.email ? el('span', { class: 'ad-vd-sous', texte: l.email }) : null,
+      el('span', { class: 'ad-vd-barre-fond', 'aria-hidden': 'true' }, el('span', { class: 'ad-vd-barre ad-vd-c1', style: `width:${Math.max(2, (Number(l.soirees) || 0) / max * 100)}%` })))))
+      : el('p', { class: 'ad-vide', texte: t('vd_invits_vide') }));
 }
 
 function blocCodes(ctx) {

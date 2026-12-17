@@ -87,3 +87,35 @@ test('réinitialiser la 2FA d’un autre compte : propriétaire seulement', asyn
 test('sans jeton : 401', async () => {
   assert.equal((await api.handler({ httpMethod: 'GET', headers: {}, body: '' })).statusCode, 401);
 });
+
+test('codes de secours : 8 donnés une seule fois à l’activation, stockés en empreinte, chacun sert une fois à la connexion', async () => {
+  const base = fausseBase({ app_settings: [] }, { reel: true }); utiliserBase(base);
+  const p = corps(await appel(lea(), 'POST', { action: 'preparer' }));
+  const a = corps(await appel(lea(), 'POST', { action: 'activer', attente: p.attente, code: df.totp(p.secret) }));
+  assert.equal(a.secours.length, 8);
+  for (const c of a.secours) assert.match(c, /^[a-z2-9]{4}-[a-z2-9]{4}$/);
+  assert.equal(new Set(a.secours).size, 8);
+  const stocke = base.tables.app_settings.find(l => l.key === 'site:2fa:lea').value;
+  for (const c of a.secours) assert.ok(!stocke.includes(c), 'jamais en clair');
+  assert.equal(corps(await appel(lea(), 'GET')).secours, 8);
+
+  /* téléphone perdu : un code de secours ouvre la session (tirets, espaces et majuscules tolérés) */
+  const ok = await connexion({ username: 'lea', password: 'mot-de-passe-long', code: ' ' + a.secours[0].toUpperCase().replace('-', ' ') });
+  assert.equal(ok.statusCode, 200); assert.ok(corps(ok).token);
+  const rejeu = await connexion({ username: 'lea', password: 'mot-de-passe-long', code: a.secours[0] });
+  assert.equal(rejeu.statusCode, 401, 'un code de secours ne sert qu’une fois');
+  assert.equal(corps(await appel(lea(), 'GET')).secours, 7);
+  assert.equal((await connexion({ username: 'lea', password: 'mot-de-passe-long', code: 'abcd-efgh' })).statusCode, 401);
+
+  /* un code TOTP servi ne consomme pas les codes de secours */
+  assert.equal((await connexion({ username: 'lea', password: 'mot-de-passe-long', code: df.totp(p.secret, Math.floor(Date.now() / 1000) + 30) })).statusCode, 200);
+  assert.equal(corps(await appel(lea(), 'GET')).secours, 7);
+
+  /* nouveaux codes : demandent un code de l’appli, remplacent les anciens */
+  await df.ecrire('lea', p.secret, -1, (await df.lire('lea')).secours);
+  assert.equal((await appel(lea(), 'POST', { action: 'secours', code: '000000' })).statusCode, 400);
+  const n = corps(await appel(lea(), 'POST', { action: 'secours', code: df.totp(p.secret) }));
+  assert.equal(n.secours.length, 8);
+  assert.equal((await connexion({ username: 'lea', password: 'mot-de-passe-long', code: a.secours[1] })).statusCode, 401, 'anciens codes annulés');
+  assert.equal((await connexion({ username: 'lea', password: 'mot-de-passe-long', code: n.secours[0] })).statusCode, 200);
+});

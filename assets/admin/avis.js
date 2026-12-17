@@ -37,7 +37,7 @@ export async function afficherAvis(main, { fonction, annoncer, signaler, actif =
     return el('li', { class: 'ad-av-carte', 'data-av': a.cle },
       el('div', { class: 'ad-av-haut' },
         el('span', { class: 'ad-av-et', 'aria-label': t('av_note').replace('{n}', a.note), texte: etoiles(a.note) }),
-        el('span', { class: 'ad-av-soiree', texte: a.billet })),
+        el('span', { class: 'ad-av-soiree', texte: a.soiree || a.billet })),
       a.texte ? el('p', { class: 'ad-av-texte', texte: a.texte }) : el('p', { class: 'ad-av-texte ad-meta', texte: t('av_sans_texte') }),
       el('p', { class: 'ad-meta ad-av-qui', texte: [a.prenom || '—', a.email, String(a.date || '').slice(0, 10)].join(' · ') }),
       el('div', { class: 'ad-av-actions' }, ...actions));

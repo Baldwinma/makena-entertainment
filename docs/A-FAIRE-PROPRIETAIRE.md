@@ -11,8 +11,8 @@ Le code est prêt sur DEV/vente-billets. Il ne mesure rien tant que la clé n'es
 - [ ] Dans Project settings, activer le mode sans cookies (« cookieless server hash mode »). Sans lui, les événements risquent d'être refusés.
 - [ ] Dans Netlify (Site configuration → Environment variables), ajouter `POSTHOG_KEY` avec la clé du projet (commence par `phc_`, elle est publique). Portée : Functions.
 - [ ] Dans PostHog, créer le tunnel : `$pageview` → `add_to_cart` → `checkout_start` → `purchase`.
-- [ ] Donner le texte à ajouter dans la page Privacy pour mentionner PostHog (la page ne parle que de Plausible).
-- [ ] Décider si on garde Plausible une fois PostHog en marche (demander à Baldwin s'il a un compte Plausible actif).
+- [x] Page Privacy : PostHog, Supabase et Resend ajoutés (17/12).
+- [ ] Plausible : décider après avoir testé PostHog.
 
 ## Apple Pay et Google Pay (Stripe, mode réel)
 
@@ -39,7 +39,7 @@ Aucun code à changer.
 - [ ] DMARC : passer l'enregistrement DNS `_dmarc` de `p=none` à `p=quarantine` et ajouter `rua=mailto:` vers une adresse qui reçoit les rapports. Vérifier d'abord que Resend (SPF/DKIM) est bien en place.
 - [ ] Facultatif : DNSSEC et un enregistrement CAA (autoriser seulement Let's Encrypt, utilisé par Netlify).
 - [ ] Facultatif : HSTS « preload » (hstspreload.org) une fois sûr que tous les sous-domaines sont en HTTPS.
-- [ ] Pages légales à écrire (texte du propriétaire, rien n'est inventé dans le code) : déclaration d'accessibilité, politique de cookies (le site n'utilise pas de cookies de mesure : Plausible et PostHog sans cookies).
+- [ ] Pages légales écrites le 17/12 : /accessibility et /cookies (liens dans le pied de page). À relire, modifiables dans Admin › Pages.
 
 ## Décisions à prendre
 
@@ -48,10 +48,10 @@ Aucun code à changer.
 - [ ] Capacité de chaque soirée et de chaque release : la confirmer dans l'admin (Billets et prix). Le pass est refusé quand une soirée choisie est complète.
 - [ ] Nom du pass VIP : le propriétaire s'en charge dans l'admin (Billets et prix).
 - [x] Frais de service : affichés à part (décidé le 16/12). Les pass montrent aussi le prix par soirée, sans frais.
-- [ ] Pixel Meta (publicité Instagram/Facebook) : le veut-on ? Il faudrait aussi l'ajouter dans la page Privacy.
+- [ ] Pixel Meta : pas pour le moment (décidé le 17/12).
 - [x] Paiement groupé : un lien par ami, l'argent encaissé reste encaissé (décidé le 16/12, codé).
-- [ ] Pages de soirée : rouvrir les anciennes pages (MK_SOIREES_OUVERTES=1) ou faire des pages d'atterrissage par campagne.
-- [ ] Demander à Baldwin les journaux Netlify et Stripe des derniers achats, pour vérifier qu'aucun paiement n'a échoué en silence.
+- [x] Pages de soirée : landing par soirée faite (Admin › Pages › la soirée › « Page ouverte »), anciennes adresses redirigées vers le programme.
+- [ ] Demander à Baldwin les journaux Netlify et Stripe des derniers achats : repérer un client qui a payé sans recevoir son billet ou son e-mail avant les corrections, et lui renvoyer.
 
 ## Contenus à corriger dans l'admin
 

@@ -2,7 +2,7 @@
  "etiquette": "Legal",
  "titre": "Privacy Policy",
  "intro": "How we handle your data, honestly and transparently.",
- "maj": "2026-12-01",
+ "maj": "2026-12-17",
  "sections": [
   {
    "titre": "Who We Are",
@@ -10,7 +10,7 @@
   },
   {
    "titre": "What Data We Collect",
-   "texte": "We only collect what we genuinely need to run events and keep you in the loop.\n\nForm submissions — when you sign up for event updates, express trip interest, or make a booking, we may collect:\n\n- Full name\n- Email address\n- Phone number\n- Country of residence\n- Event or trip interest\n\nPayment data — all payments are processed securely by [Stripe](https://stripe.com). We never see, store, or handle your card details. Stripe is PCI-DSS compliant and their privacy practices are governed by the [Stripe Privacy Policy](https://stripe.com/privacy).\n\nAnalytics — we use [Plausible Analytics](https://plausible.io), a privacy-friendly, cookie-free analytics tool. Plausible does not collect any personal data, does not use cookies, and all IP addresses are anonymised before processing. No personal data leaves your device via our analytics."
+   "texte": "We only collect what we genuinely need to run events and keep you in the loop.\n\nForm submissions — when you sign up for event updates, express trip interest, or make a booking, we may collect:\n\n- Full name\n- Email address\n- Phone number\n- Country of residence\n- Event or trip interest\n\nPayment data — all payments are processed securely by [Stripe](https://stripe.com). We never see, store, or handle your card details. Stripe is PCI-DSS compliant and their privacy practices are governed by the [Stripe Privacy Policy](https://stripe.com/privacy).\n\nAnalytics — we use [Plausible Analytics](https://plausible.io) and [PostHog](https://posthog.com) (EU servers), both in cookie-free mode. They count page visits and steps of the booking (adding to cart, starting and finishing a payment) without cookies and without storing anything on your device to recognise you."
   },
   {
    "titre": "Why We Collect It",
@@ -22,7 +22,7 @@
   },
   {
    "titre": "Who We Share It With",
-   "texte": "We do not sell your data. Full stop. We only share it with third-party services that help us run Makena:\n\n- Stripe — to process payments. Data shared is limited to what is needed to complete your transaction.\n- Netlify — our website is hosted on Netlify, which stores form submissions on our behalf. Netlify operates data processing agreements that meet EU-equivalent standards.\n\nBoth services act as data processors under our instruction. No other third parties receive your personal data."
+   "texte": "We do not sell your data. Full stop. We only share it with third-party services that help us run Makena:\n\n- Stripe — to process payments. Data shared is limited to what is needed to complete your transaction.\n- Netlify — hosts our website and runs the code that handles your forms and orders.\n- Supabase — stores your orders, tickets and form submissions in our database.\n- Resend — sends our emails (tickets, confirmations, reminders).\n- PostHog and Plausible — count visits without cookies (see above).\n\nThese services act as data processors under our instruction. No other third parties receive your personal data."
   },
   {
    "titre": "Your Rights (GDPR)",
@@ -30,7 +30,7 @@
   },
   {
    "titre": "Cookies",
-   "texte": "We do not use tracking cookies. Our analytics tool, Plausible, is fully cookie-free and collects no personal data.\n\nNo consent banner is needed because we genuinely do not set any cookies that require consent. If this ever changes, we will update this policy and add a proper notice."
+   "texte": "We do not use tracking cookies, so there is no consent banner. The site keeps a few items in your browser's storage (your cart, your theme choice, a referral code) to work properly. The full list is on our [Cookies page](/cookies)."
   },
   {
    "titre": "Contact",

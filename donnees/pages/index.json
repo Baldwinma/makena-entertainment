@@ -457,6 +457,20 @@
   ]
  },
  {
+  "id": "accessibility",
+  "modele": "simple",
+  "chemin": "/accessibility",
+  "titre": "Accessibility",
+  "statut": "publie"
+ },
+ {
+  "id": "cookies",
+  "modele": "simple",
+  "chemin": "/cookies",
+  "titre": "Cookies",
+  "statut": "publie"
+ },
+ {
   "id": "terms",
   "modele": "simple",
   "chemin": "/terms",

@@ -71,8 +71,6 @@ export const schema = [
   { cle: 'image_partage', type: 'image', libelle: L('Image de partage 1200×630', 'Share image 1200×630'), requis: true },
   { cle: 'inscription', type: 'lien', libelle: L('Lien « Get notified »', '“Get notified” link'), requis: true },
   { cle: 'inscription_courte', type: 'booleen', libelle: L('Get notified : e-mail seul', 'Get notified: email only'), aide: L('Coché : Get notified ouvre une feuille avec le seul champ e-mail, sans quitter la page. Les inscrits sont dans Ventes → Listes. Décoché : le formulaire Sign up.', 'Ticked: Get notified opens a sheet with just an email field, on the page. Sign-ups are in Sales → Lists. Unticked: the Sign up form.') },
-  { cle: 'programme_landings', type: 'booleen', libelle: L('The Programme : nom de l’event → sa landing', 'The Programme: event name → its landing'),
-    aide: L('Allumé : dans The Programme, le nom d’un event mène à sa page, si celle-ci est ouverte en landing (case « Page ouverte » de l’event). Éteint : le nom reste du texte.', 'On: in The Programme, an event name opens its page when that page is open as a landing (the event’s “Page open” box). Off: the name stays plain text.') },
   { cle: 'packages', type: 'groupe', libelle: L('Packages (avant les billets à l’unité)', 'Passes (before single tickets)'),
     aide: L('Prix, releases et soirées incluses viennent de Billets. Affichés seulement quand la page est « en vente ». Vide : pas de section.', 'Prices, releases and included parties come from Tickets. Shown only when the page is on sale. Empty: no section.'), champs: [
     TL('accroche', 'Phrase sous le titre', 'Line under the title', { max: 240 }),
@@ -419,11 +417,11 @@ function avisSoirees(d) {
 
 export function rendre(d0, ctx) {
   const d1 = avecOuverture(d0);
-  /* nom de l'event → sa landing : interrupteur de la destination et page de l'event ouverte en landing */
+  /* nom de l'event → sa landing, dès que la page de l'event est ouverte en landing (case « Page ouverte ») */
   /* partage : la landing quand elle est ouverte (son propre aperçu), sinon la place de la soirée au programme */
   const ouverte = ev => (ev.landing === true && lienSur(ev.page)) || '';
   const d = { ...d1, evenements: (d1.evenements || []).map(ev => ({ ...resoudre(ev, ctx.repertoire),
-    _landing: d1.programme_landings === true ? ouverte(ev) : '', _partage: ouverte(ev) })) };
+    _landing: ouverte(ev), _partage: ouverte(ev) })) };
   const quand = periode(d.debut, d.fin);
   const apercu = annonceDe(d);
   const ps = lesPasses(d);

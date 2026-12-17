@@ -81,7 +81,7 @@ export function blocFois({ ticket, regles = [], tickets = [], prix = null, enreg
   const jours = nombre('jours', r.jours_avant, { step: 1, inputmode: 'numeric', max: 365 });
   const relances = el('select', { id: id('relances'), 'data-fp-champ': 'relances' }, ...[0, 1, 2, 3, 4, 5].map(n => el('option', { value: n, selected: n === r.relances, texte: n === 0 ? t('fp_relances_0') : t(n === 1 ? 'fp_relances_1' : 'fp_relances_n', { n }) })));
   const min = nombre('min', r.min);
-  const cases = ['confirmation', 'rappel', 'recu', 'echec'].map(k => el('label', { class: 'ad-case' }, el('input', { type: 'checkbox', 'data-fp-email': k, checked: r.emails[k] }), el('span', { texte: t('fp_e_' + k) })));
+  const cases = ['confirmation', 'rappel', 'recu', 'echec'].map(k => el('label', { class: 'ad-case' }, el('input', { type: 'checkbox', role: 'switch', 'data-fp-email': k, checked: r.emails[k] }), el('span', { texte: t('fp_e_' + k) })));
 
   const champ = (nom, libelle, ...contenu) => el('div', { class: 'ad-champ ad-fp-champ' }, el('label', { for: id(nom), texte: libelle }), ...contenu, erreur(nom));
   const reglages = el('div', { class: 'ad-fp-grille', 'data-fp-reglages': true },

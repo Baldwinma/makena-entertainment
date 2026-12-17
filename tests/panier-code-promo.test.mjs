@@ -113,7 +113,7 @@ test('Entrée applique le code ; Remove le retire et rend le total', async () =>
   await p.locator('#makena-cart-remise:not([hidden])').waitFor();
   assert.notEqual(await p.locator('#makena-cart-total').textContent(), total);
   await p.locator('#makena-code-appliquer').click();
-  assert.ok(await p.locator('#makena-cart-remise').isHidden());
+  await p.locator('#makena-cart-remise').waitFor({ state: 'hidden' }); /* la ligne se replie (animation) puis se cache */
   assert.equal(await p.locator('#makena-cart-total').textContent(), total);
   assert.equal(await p.locator('#makena-referral-code').inputValue(), '');
   assert.equal(await p.locator('#makena-referral-code').getAttribute('readonly'), null);

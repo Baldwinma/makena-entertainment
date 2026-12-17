@@ -47,11 +47,11 @@
    const n = et.dataset.etape, c = champDe(et), msg = REGLES[n] ? REGLES[n](val(n)) : '';
    if (msg) { montrer(n, msg); c.focus(); return; }
    const a = et.querySelector('.fo-cv-a'), texte = c.tagName === 'SELECT' ? c.options[c.selectedIndex].text : val(n);
-   a.textContent = texte; a.setAttribute('aria-label', T('formulaires.cv_modifier', 'Change this answer') + ': ' + texte); a.hidden = false;
+   a.textContent = texte; a.setAttribute('aria-label', T('formulaires.cv_modifier', 'Change this answer') + ': ' + texte); a.hidden = false; if (window.mkEntre) window.mkEntre(a);
    et.classList.add('is-fait');
    if (n === 'name' && nomQ) nomQ.textContent = ', ' + val(n).split(/\s+/)[0];
    const suite = etapes.find(x => !x.classList.contains('is-fait'));
-   suite.hidden = false; if (suite === etapes[etapes.length - 1]) btn.hidden = false;
+   suite.hidden = false; if (suite === etapes[etapes.length - 1]) btn.hidden = false; if (window.mkEntre) window.mkEntre(suite, ...(btn.hidden ? [] : [btn]));
    avancer(); viser(suite);
   };
   cv.classList.add('is-js'); puces.hidden = false; btn.hidden = true;
@@ -127,13 +127,14 @@
   fautes.forEach(([n, m]) => montrer(n, m));
   if (fautes.length) { f.elements[fautes[0][0]].focus(); return; }
   const texte = btn.textContent; btn.disabled = true; btn.textContent = T('formulaires.envoi', 'Sending…');
+  const fin = window.mkCharge ? window.mkCharge(btn) : () => {};
   try {
    await envoyer();
-   f.hidden = true; ok.hidden = false; ok.focus();
+   fin(true); f.hidden = true; ok.hidden = false; if (window.mkEntre) window.mkEntre(ok); ok.focus();
    try { const nom = type === 'inscription' ? 'signup_sent' : type === 'contact' ? 'contact_sent' : 'ambassador_sent'; if (typeof window.plausible === 'function') window.plausible(nom, { props: { page: f.dataset.s } }); if (window.mkMesure) window.mkMesure(nom, { page: f.dataset.s }); } catch (e) { /* les statistiques ne bloquent jamais */ }
   } catch (e) {
    errG.textContent = e && e.message && !/fetch|network/i.test(e.message) ? e.message : T('formulaires.erreur_reseau', 'We could not send this. Check your connection and try again.');
-   btn.disabled = false; btn.textContent = texte;
+   btn.disabled = false; btn.textContent = texte; fin(false);
   }
  });
 })();

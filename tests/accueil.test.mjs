@@ -112,7 +112,7 @@ test('reduced-motion : rien ne bouge', async () => {
   await ouvrir(p); await p.waitForTimeout(400);
   for (const y of [800, 2000, 3200, 4400]) { await p.evaluate(y => scrollTo(0, y), y); await p.waitForTimeout(250); }
   await p.waitForTimeout(800);
-  const n = await p.evaluate(() => document.getAnimations().filter(a => a.playState === 'running' && !a.effect.target.closest('footer') && !(Number(a.effect.getTiming().duration) <= 1)) /* transitions de 0,01 ms (mouvement réduit) : invisibles, parfois saisies en cours sous charge */.map(a => a.effect.target.className + ':' + (a.animationName || a.transitionProperty)));
+  const n = await p.evaluate(() => document.getAnimations().filter(a => a.playState === 'running' && !a.effect.target.closest('footer') && !(Number(a.effect.getTiming().duration) <= 1) && !/^(background-color|color|border-color)$/.test(a.transitionProperty || '')) /* transitions de 0,01 ms (mouvement réduit) : invisibles, parfois saisies en cours sous charge ; fondu de couleur de l'en-tête : pas un mouvement */.map(a => a.effect.target.className + ':' + (a.animationName || a.transitionProperty)));
   assert.deepEqual(n, []);
   const tr = await p.evaluate(() => document.querySelector('.ac .bt2').style.transform);
   assert.ok(!tr || /translate3d\(-?\d+(\.\d+)?px, 0px, 0px\)/.test(tr));

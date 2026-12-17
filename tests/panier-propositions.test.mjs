@@ -183,6 +183,7 @@ for (const w of [375, 1280]) test(`${w} px : lignes de commande resserrées (≤
 for (const w of [375, 1280]) test(`${w} px : propositions en ruban d'affiches entières (2:1, sans carte), défilement horizontal aimanté`, async () => {
   const p = await page({ w, cart: [ligne('pt27_welcome_party')] });
   await p.waitForFunction(() => [...document.querySelectorAll('.cart-s img')].every(i => i.complete));
+  await p.waitForFunction(() => !document.querySelector('.cart-s.mk-entre')); /* les affiches arrivent en cascade : mesure une fois posées */
   const r = await p.evaluate(() => { const ul = document.querySelector('.cart-sugg ul'), li = [...ul.children], s = getComputedStyle(ul);
     return { snap: s.scrollSnapType, ox: s.overflowX, tops: li.map(x => Math.round(x.getBoundingClientRect().top)), bg: getComputedStyle(li[0]).backgroundColor, sh: getComputedStyle(li[0]).boxShadow,
       im: li.map(x => { const i = x.querySelector('img'), b = i.getBoundingClientRect(); return { box: b.width / b.height, nat: i.naturalWidth / i.naturalHeight, fit: getComputedStyle(i).objectFit, w: b.width }; }),

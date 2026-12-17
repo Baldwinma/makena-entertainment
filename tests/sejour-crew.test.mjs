@@ -118,7 +118,7 @@ test('lien avec choix déjà faits (?guests, ?ski, ?pay) ; chambre privée : une
   assert.equal(await texte(p, '[data-sj-forfaits]'), '1');
   assert.equal(await p.isChecked('input[name="sj-mode"][value="full"]'), true);
   await p.check('input[name="sj-chambre"][value="private"]');
-  assert.equal(await p.isVisible('[data-sj-nombre]'), false);
+  await p.locator('[data-sj-nombre]').waitFor({ state: 'hidden' }); /* le choix se replie (animation) puis se cache */
   assert.equal(await texte(p, '[data-sj-forfaits]'), '0', 'changer de chambre remet les forfaits à zéro');
   await p.click('[data-sj-ski] [data-sj-plus]');
   assert.equal(await p.isDisabled('[data-sj-ski] [data-sj-plus]'), true);

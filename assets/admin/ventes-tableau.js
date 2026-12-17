@@ -202,7 +202,7 @@ export function tableauVentes(donnees, { ouvrir, extras = [] } = {}) {
       const groupe = (titre, liste) => el('fieldset', { class: 'ad-vt-perso-g' }, el('legend', { texte: t(titre) }),
         ...liste.map(([cle, l]) => {
           const id = 'vt-p-' + cle.replace(/\./g, '-');
-          const voir = el('input', { type: 'checkbox', id: id + '-v', 'data-vt-voir': cle, checked: vu(cle), onchange: e => changer(cle, 'cache', !e.target.checked) });
+          const voir = el('input', { type: 'checkbox', role: 'switch', id: id + '-v', 'data-vt-voir': cle, checked: vu(cle), onchange: e => changer(cle, 'cache', !e.target.checked) });
           const entree = el('input', { id, 'data-vt-nom': cle, value: perso[cle]?.nom || '', placeholder: t(l), maxlength: 40, autocomplete: 'off', 'aria-label': t('vt_nom_de', { n: t(l) }), oninput: e => changer(cle, 'nom', e.target.value.trim()) });
           return el('div', { class: 'ad-vt-perso-l' }, entree, el('label', { class: 'ad-vt-perso-voir', for: id + '-v' }, voir, el('span', { texte: t('vt_afficher') })));
         }));

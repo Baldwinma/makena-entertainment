@@ -151,7 +151,7 @@ export async function afficherCodesPromo(main, ctx) {
     majCompte();
     const billetsFs = el('fieldset', { class: 'ad-cp-sous', 'data-cp-billets': true }, el('legend', {}, t('cp_choisir_billets'), ' ', compte),
       el('div', { class: 'ad-champ' }, el('label', { for: 'cp-cherche', texte: t('cp_cherche') }), cherche), ...groupes, champErr('cp-billets'));
-    const pass = el('label', { class: 'ad-case', 'data-cp-pass': true }, el('input', { type: 'checkbox', id: 'cp-pass', checked: !!c.pass }), el('span', { texte: t('cp_pass') }));
+    const pass = el('label', { class: 'ad-case', 'data-cp-pass': true }, el('input', { type: 'checkbox', role: 'switch', id: 'cp-pass', checked: !!c.pass }), el('span', { texte: t('cp_pass') }));
     const porteeFs = el('fieldset', { class: 'ad-cp-groupe' }, el('legend', { texte: t('cp_portee') }),
       el('div', { class: 'ad-cp-choix-ligne' }, radio('cp-portee', 'tout', t('cp_tout'), c.portee === 'tout'), radio('cp-portee', 'destinations', t('cp_dest'), c.portee === 'destinations'), radio('cp-portee', 'billets', t('cp_billets'), c.portee === 'billets')),
       destFs, billetsFs, pass);
@@ -161,7 +161,7 @@ export async function afficherCodesPromo(main, ctx) {
     const fin = el('input', { id: 'cp-fin', type: 'date', value: c.fin || '' });
     const max = el('input', { id: 'cp-max', type: 'number', min: 1, step: 1, inputmode: 'numeric', value: c.max ?? '', 'aria-describedby': 'cp-max-err' });
     const note = el('input', { id: 'cp-note', maxlength: 200, value: c.note || '' });
-    const actifCase = el('input', { type: 'checkbox', id: 'cp-actif', checked: c.actif !== false });
+    const actifCase = el('input', { type: 'checkbox', role: 'switch', id: 'cp-actif', checked: c.actif !== false });
     const form = el('form', { class: 'ad-carte ad-cp-form', novalidate: true },
       el('h2', { texte: i === null ? t('cp_creer') : t('cp_modifier_titre', { c: c.code }) }),
       el('div', { class: 'ad-champ' }, el('label', { for: 'cp-code', texte: t('cp_code') }), code, el('p', { class: 'ad-aide', id: 'cp-code-aide', texte: t('cp_code_aide') }), champErr('cp-code')),

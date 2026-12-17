@@ -1756,3 +1756,14 @@ button.ad-vd-case[aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--encre)}
 .ad-rg-section [data-meta-etat]::before{margin-top:7px;flex-shrink:0}
 .ad-rg-meta-ou{margin:0 0 16px}
 .ad-rg-meta .ad-actions{margin-top:12px;flex-wrap:wrap}
+
+/* Interrupteurs on/off : tout réglage « activer / désactiver » de l'admin (les listes de choix gardent leurs cases) */
+.ad input[type=checkbox][role=switch]{appearance:none;-webkit-appearance:none;flex:none;width:46px;height:28px;min-height:0;margin:0;padding:0;border:0;border-radius:14px;background:color-mix(in srgb,var(--encre) 30%,transparent);position:relative;cursor:pointer;transition:background-color .2s ease;vertical-align:middle}
+.ad input[type=checkbox][role=switch]::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:transform .2s cubic-bezier(.22,1,.36,1)}
+.ad input[type=checkbox][role=switch]:checked{background:var(--accent)}
+.ad input[type=checkbox][role=switch]:checked::after{transform:translateX(18px)}
+.ad input[type=checkbox][role=switch]:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.ad input[type=checkbox][role=switch]:disabled{opacity:.5;cursor:not-allowed}
+.ad-case--switch{justify-content:space-between;gap:16px}
+.ad-case--switch label{flex:1;min-width:0;cursor:pointer}
+@media(prefers-reduced-motion:reduce){.ad input[type=checkbox][role=switch],.ad input[type=checkbox][role=switch]::after{transition:none}}

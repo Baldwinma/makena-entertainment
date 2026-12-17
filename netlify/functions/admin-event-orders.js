@@ -1,6 +1,7 @@
 const { creerStripe } = require('./lib/stripe');
 const { chargerBilletsSite } = require('./lib/site-tickets');
 const { requireRole } = require('./lib/admin-auth');
+const { nomsSoirees, nomAffiche } = require('./lib/noms-soirees');
 const { getSupabase } = require('./lib/supabase');
 const { listTicketDefinitions, memeSoiree, soireesIncluses, choixDuPass } = require('./lib/ticket-catalog');
 
@@ -69,6 +70,8 @@ exports.handler = async function(event) {
     if (!ticketDef) return json(400, { error: 'Unknown event.' });
 
     const stripe = creerStripe();
+    /* soirée et pass renommés dans l'admin : nom actuel à l'écran ; les commandes se cherchent toujours par le nom du catalogue */
+    const noms = await nomsSoirees();
 
     // Full refund orders — bought the cancelled event directly
     const { data: directOrders, error: directError } = await supabase
@@ -137,7 +140,7 @@ exports.handler = async function(event) {
         rawChoix = (cmdChoix || []).filter(o => parCommande.has(o.id)).map(o => {
             const pass = auChoix.find(p => p.name === o.event_name);
             const unites = choixDuPass(pass.id).nombre * Math.max(Number(o.quantity) || 1, 1);
-            return { ...o, refundType: 'partial', refundAmount: Math.round((o.amount_total || 0) / unites) * parCommande.get(o.id), packageName: o.event_name };
+            return { ...o, refundType: 'partial', refundAmount: Math.round((o.amount_total || 0) / unites) * parCommande.get(o.id), packageName: nomAffiche(noms, pass.id, o.event_name) };
         });
     }
 
@@ -150,7 +153,7 @@ exports.handler = async function(event) {
         return {
             ...o, refundType: 'partial',
             refundAmount: partDuPass(ticketId, pass, o.amount_total),
-            packageName: o.event_name
+            packageName: nomAffiche(noms, pass && pass.id, o.event_name)
         };
     }).concat(rawChoix);
 
@@ -159,7 +162,7 @@ exports.handler = async function(event) {
     const fullRefundOrders = tout.slice(0, rawFull.length), partialRefundOrders = tout.slice(rawFull.length);
 
     return json(200, {
-        eventName: ticketDef.name,
+        eventName: nomAffiche(noms, ticketId, ticketDef.name),
         fullRefundOrders,
         partialRefundOrders
     });

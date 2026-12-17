@@ -35,7 +35,9 @@ function billetsDePage(p) {
     return { soirees: id(p) ? [id(p), ...soirees] : soirees, pass };
 }
 
-function normaliser({ definitions = [], pages = [], commandes = [], billets = [], ventesAmb = [], ambassadeurs = [], reservations = [], sejours = {}, promoUsages = [], codesPromo = [], sources = [] } = {}) {
+function normaliser({ definitions = [], pages = [], commandes = [], billets = [], ventesAmb = [], ambassadeurs = [], reservations = [], sejours = {}, promoUsages = [], codesPromo = [], sources = [], noms = new Map() } = {}) {
+    /* nom actuel (soirée ou pass renommés dans l'admin) ; le nom du catalogue reste la clé des commandes */
+    const nomDe = d => (d && noms.get(d.id)) || (d && d.name) || '';
     const destinations = [], destDe = new Map(), passIds = new Set(), parVille = new Map();
     const cleVille = v => sansAccents(v).trim();
     /* une page de soirée (modèle evenement) n'est pas une destination : elle se range sous sa ville */
@@ -74,7 +76,7 @@ function normaliser({ definitions = [], pages = [], commandes = [], billets = []
     const defs = new Map(definitions.map(d => [d.id, d]));
     const parNom = new Map(definitions.map(d => [d.name, d.id]));
     const evenements = definitions.map(d => ({
-        id: d.id, nom: d.name, date: dateIso(d.date), annee: (/\b(20\d\d)\b/.exec(String(d.date || '')) || [])[1] || '', devise: d.currency || 'usd',
+        id: d.id, nom: nomDe(d), date: dateIso(d.date), annee: (/\b(20\d\d)\b/.exec(String(d.date || '')) || [])[1] || '', devise: d.currency || 'usd',
         destination: destDe.get(d.id) || 'autres',
         type: passIds.has(d.id) || (Array.isArray(d.includedEventIds) && d.includedEventIds.length) ? 'pass' : 'soiree',
         prix: (d.tiers || []).map(t => ({ nom: t.name, montant: Number(t.amount) || 0, capacite: Number.isFinite(t.capacity) ? t.capacity : null })),
@@ -98,7 +100,9 @@ function normaliser({ definitions = [], pages = [], commandes = [], billets = []
     for (const b of billets) {
         const e = emis.get(b.order_id) || { n: 0, ticket: b.ticket_id, releases: new Map(), soirees: new Map(), scannes: 0, annules: 0, rembourse: 0 };
         e.n += 1;
-        if (b.ticket_tier_name) e.releases.set(b.ticket_tier_name, (e.releases.get(b.ticket_tier_name) || 0) + 1);
+        /* release renommée dans Billets et prix : son nom actuel (par identifiant), sinon le nom gardé sur le billet */
+        const rel = (b.ticket_tier_id && (defs.get(b.ticket_id)?.tiers || []).find(t => t.id === b.ticket_tier_id)?.name) || b.ticket_tier_name;
+        if (rel) e.releases.set(rel, (e.releases.get(rel) || 0) + 1);
         if (b.checked_in) e.scannes += 1;
         if (b.ticket_id) {
             const so = e.soirees.get(b.ticket_id) || { n: 0, scannes: 0 };
@@ -124,7 +128,7 @@ function normaliser({ definitions = [], pages = [], commandes = [], billets = []
             id: o.id, date: o.purchased_at, nom: o.customer_name || '', email: o.customer_email || '',
             montant: Number(o.amount_total) || 0, devise: String(o.currency || 'usd').toLowerCase(), quantite: q,
             reelle: emis.get(o.id)?.n || q * (def?.includedEventIds?.length || 1),
-            evenement, soiree: o.event_name || def?.name || '',
+            evenement, soiree: (parNom.has(o.event_name) ? nomDe(def) : o.event_name) || def?.name || '',
             code: vente?.discount_code ? String(vente.discount_code).toUpperCase() : '',
             remise: Number(vente?.discount_amount_cents) || 0,
             releases: [...(emis.get(o.id)?.releases || [])].map(([nom, n]) => ({ nom, n })),
@@ -132,7 +136,7 @@ function normaliser({ definitions = [], pages = [], commandes = [], billets = []
             paiement: o.stripe_payment_intent_id || '',
             source: srcs.get(o.stripe_session_id)?.source || '', campagne: srcs.get(o.stripe_session_id)?.campagne || '',
             /* soirées de la commande (billets émis) : celles qu'un pass a choisies, dans l'ordre du programme */
-            soirees: [...(emis.get(o.id)?.soirees || [])].map(([id, v]) => ({ id, nom: defs.get(id)?.name || id, date: dateIso(defs.get(id)?.date), n: v.n, scannes: v.scannes }))
+            soirees: [...(emis.get(o.id)?.soirees || [])].map(([id, v]) => ({ id, nom: nomDe(defs.get(id)) || id, date: dateIso(defs.get(id)?.date), n: v.n, scannes: v.scannes }))
                 .sort((a, z) => (a.date || '9').localeCompare(z.date || '9')),
         };
     });

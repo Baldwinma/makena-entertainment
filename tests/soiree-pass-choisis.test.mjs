@@ -41,5 +41,5 @@ test('Closing Night : seuls les pass au choix qui l’ont choisie, part = prix �
   assert.deepEqual(Object.keys(parId).sort(), ['a', 'c'], 'la commande b n’a pas choisi Closing Night');
   assert.equal(parId.a.refundAmount, 4000);
   assert.equal(parId.c.refundAmount, 8000);
-  assert.equal(parId.a.packageName, P3);
+  assert.equal(parId.a.packageName, '3X Access Pass', 'nom du pass tel que sur le site (packages de la destination)');
 });

@@ -211,9 +211,9 @@ Confirmation selon la maquette 3.
 
 ## 19. The Programme : nom de l'event → sa landing (17/12)
 
-- Nouvel interrupteur sur la destination (Admin › Pages › destination) : « The Programme : nom de l'event → sa landing ». Éteint par défaut.
-- Allumé : le nom d'un event devient un lien vers sa page, seulement si cette page est ouverte en landing (case « Page ouverte » de l'event). Sinon le nom reste du texte.
-- Tests : `tests/programme-landing.test.mjs` (4). Vérifié à 375 (clair) et 1280 (sombre), cible 44 px, pas de débordement.
+- Automatique, sans réglage : dès que la page d'un event est ouverte en landing (Admin › Pages › l'event › interrupteur « Page ouverte »), son nom dans The Programme devient un lien vers cette page. Page fermée : le nom reste du texte, sans lien.
+- L'ancien interrupteur sur la destination a été retiré (un ancien réglage enregistré est ignoré).
+- Tests : `tests/programme-landing.test.mjs` (6).
 
 ## 20. Renommage propagé + partage des soirées (17/12)
 
@@ -268,3 +268,23 @@ Confirmation selon la maquette 3.
 - Toutes les ventes passent par le serveur (iPhone compris, même quand le navigateur bloque le pixel) : panier de billets, commandes gratuites, 1er paiement en plusieurs fois, part payée d'un groupe (/groupe), réservation de voyage (acompte ou totalité, forfaits ski compris, un seul Purchase). Montant envoyé = le paiement fait ce jour-là (acompte, 1re échéance), jamais le total. Ne sont jamais envoyés : le solde d'un voyage et les échéances suivantes d'un paiement en plusieurs fois.
 - Meilleure reconnaissance des acheteurs par Meta : en plus de l'e-mail, le serveur envoie haché (SHA-256) le téléphone, prénom, nom, ville, code postal, pays et un identifiant client, quand Stripe les a.
 - CSP : `connect.facebook.net` autorisé pour les scripts. Pages /cookies et /privacy réécrites (pixel avec accord, données envoyées à Meta).
+
+## 27. Code promo dans le panier (17/12)
+
+- Panier : champ code et bouton Apply sur une ligne, ligne de remise, total mis à jour, bouton pour retirer le code.
+- Le serveur vérifie le code (code admin, code FREE, code ambassadeur). La remise ambassadeur s'applique aussi aux pass.
+
+## 28. Boutons qui chargent et apparitions animées (17/12)
+
+- Boutons d'action (Book now, Checkout, Apply, envoi des formulaires…) : appui « ressort » et petit billet qui tourne dans le bouton pendant l'attente. Pas de vert au succès.
+- Ce qui apparaissait d'un coup entre maintenant en douceur : proposition de pass dans la barre (après 3 s), compte à rebours, onglets des jours, messages du code promo, propositions du panier, étapes du séjour, messages de succès des formulaires, bandeau cookies.
+- Mouvement réduit (réglage du téléphone) : tout apparaît tout de suite, sans animation.
+- Tests : `bouton-charge` (3), `offre-delai` (apparition animée + immédiate en mouvement réduit), suites panier, séjour, accueil.
+- Vérifié à l'écran le 17/12 sur /portimao et /afriskii-snow-escape, 375 et 1280, clair et sombre, mouvement réduit : la proposition de pass part de l'opacité 0 avec 1 animation, et s'affiche tout de suite en mouvement réduit ; aucune erreur JS, pas de débordement.
+
+## 29. Admin : interrupteurs on/off (17/12)
+
+- Partout dans l'Admin où l'on active ou désactive une option, la case à cocher devient un interrupteur on/off (champs oui/non des pages, codes promo actif/pass, paiement en plusieurs fois, colonnes des Ventes).
+- Les listes à choix multiples (soirées, destinations, billets) gardent des cases à cocher.
+- Test : `tests/admin-interrupteurs.test.mjs` (3).
+

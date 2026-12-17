@@ -1,4 +1,5 @@
 const { delai } = require('./lib/delais');
+const { nomsSoirees, avecNomsAffiches } = require('./lib/noms-soirees');
 const QRCode = require('qrcode');
 const { getSupabase } = require('./lib/supabase');
 const mails = require('./lib/emails-site');
@@ -204,7 +205,7 @@ exports.handler = async function(event) {
 
     let { data: ticket, error: ticketError } = await supabase
         .from('event_tickets')
-        .select('ticket_code, event_name, event_date, event_time, event_location, ticket_tier_name, holder_name, holder_email, status, checked_in')
+        .select('ticket_code, ticket_id, event_name, event_date, event_time, event_location, ticket_tier_id, ticket_tier_name, holder_name, holder_email, status, checked_in')
         .eq('ticket_code', ticketCode)
         .maybeSingle();
 
@@ -236,6 +237,8 @@ exports.handler = async function(event) {
         if (contentOverride.location) ticket = { ...ticket, event_location: contentOverride.location };
         if (contentOverride.description) ticket = { ...ticket, event_description: contentOverride.description };
     }
+
+    ticket = avecNomsAffiches([ticket], await nomsSoirees())[0]; // nom affiché sur le site, après la lecture par nom du catalogue
 
     try {
         const data = await sendTicketEmail({ event, ticket, to });

@@ -15,12 +15,29 @@ const SOCLE_HEAD = `<link rel="preload" as="font" type="font/woff2" href="/asset
 <link rel="stylesheet" href="/assets/socle/socle.css">
 <script src="/assets/socle/socle.js" defer data-achat="/assets/site/achat.css" data-panier="/assets/site/panier.js"></script>`;
 
+/* Mesure PostHog : seulement si la variable Netlify POSTHOG_KEY porte une clé de projet valide (publique, phc_…). */
+const mesure = () => {
+  const cle = (globalThis.process && process.env.POSTHOG_KEY || '').trim();
+  return /^phc_[A-Za-z0-9]{6,80}$/.test(cle) ? `    <script src="/assets/socle/mesure.js" defer data-cle="${cle}" data-lib="/assets/socle/posthog.js"></script>\n` : '';
+};
+
 /* Empreintes des fichiers du site et polices : celles du dépôt, remplaçables par l'outil qui les calcule. */
 let versions = VERSIONS, polices = POLICES;
 export const definirFichiers = (v, p) => { versions = v; polices = p; };
 const FICHIER = /\/assets\/(?:socle|accueil|festival|site)\/[\w./-]+\.[a-z0-9]+(?![\w.?-])/g;
 /** Ajoute ?v=empreinte à chaque fichier du site cité dans la page : son adresse change quand il change (cache d'un an). */
 export const versionner = html => html.replace(FICHIER, f => (Object.hasOwn(versions, f) ? `${f}?v=${versions[f]}` : f));
+
+/** Thème choisi (clair/sombre) posé avant l'affichage : écrit dans la page, autorisé par son empreinte dans la CSP (aucune requête bloquante). */
+export const THEME_INIT = "try{var t=localStorage.getItem('makena-theme');if(t==='dark'||t==='light')document.documentElement.setAttribute('data-theme',t)}catch(e){}";
+
+/** Description pour Google : 160 caractères au plus, coupée sur un mot. */
+export const descCourte = d => {
+  if (d.length <= 160) return d;
+  const coupe = d.slice(0, 159);
+  const fin = coupe.lastIndexOf(' ');
+  return (fin > 80 ? coupe.slice(0, fin) : coupe).replace(/[\s,;:.–-]+$/, '') + '…';
+};
 
 const ld = o => JSON.stringify(o, null, 1).replace(/</g, '\\u003c');
 
@@ -51,10 +68,11 @@ export function rendrePage(page, contenu, { apercu = false, commun, textes = nul
     <meta name="theme-color" content="#14100E" media="(prefers-color-scheme: dark)">
 ${icones(imageSure(c.marque?.icone))}
     <title>${e(titre)}</title>
-    <meta name="description" content="${e(desc)}">${robots}
+    <meta name="description" content="${e(descCourte(desc))}">${robots}
 ${r.noindex ? '' : `    <link rel="canonical" href="${e(url)}">\n`}    <meta property="og:title" content="${e(titre)}">
     <meta property="og:description" content="${e(desc)}">
     <meta property="og:type" content="website">
+    <meta property="og:site_name" content="${e(c.marque?.nom_long || 'Makena Entertainment')}">
 ${r.noindex ? '' : `    <meta property="og:url" content="${e(url)}">\n`}    <meta property="og:image" content="${e(image)}">
 ${grande ? '    <meta property="og:image:width" content="1200">\n    <meta property="og:image:height" content="630">\n' : ''}    <meta property="og:image:alt" content="${e(r.image_alt || titre)}">
     <meta name="twitter:card" content="summary_large_image">
@@ -62,8 +80,8 @@ ${grande ? '    <meta property="og:image:width" content="1200">\n    <meta prope
     <meta name="twitter:description" content="${e(desc)}">
     <meta name="twitter:image" content="${e(image)}">
 ${[...(r.organisation ? [organisation(c, BASE)] : []), ...[].concat(r.ld || [])].map(o => `<script type="application/ld+json">${ld(o)}</script>`).join('\n')}
-    <script src="/assets/socle/theme-init.js"></script>
-    <script defer data-domain="makenaevents.com" src="https://plausible.io/js/script.js"></script>
+    <script>${THEME_INIT}</script>
+${mesure()}    <script defer data-domain="makenaevents.com" data-api="/stats/api/event" src="/stats/js/script.js"></script>
 <style id="mk-polices">${polices}</style>
 ${SOCLE_HEAD}
 ${r.tete || ''}

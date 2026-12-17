@@ -1,5 +1,6 @@
 // Écran « Réglages » (propriétaire) : séjours, e-mails, ambassadeurs, textes du site. Chaque onglet est un document
 // app_settings « site:… » édité avec le formulaire généré par son schéma (admin-site ?action=reglage).
+import { rangerBillets } from './billets-arbre.js';
 import { t, etendre } from './i18n.js';
 import { el, remplir } from './dom.js';
 import { creerFormulaire } from './formulaire.js';
@@ -16,6 +17,9 @@ etendre({
   rg_emails_aide: ['Sujets et textes des e-mails envoyés aux clients. Les mots entre accolades sont remplacés à l’envoi.', 'Subjects and texts of the emails sent to customers. Words in braces are replaced when sending.'],
   rg_ambassadeurs: ['Ambassadeurs', 'Ambassadors'],
   rg_ambassadeurs_aide: ['Remise des codes promo créés à l’approbation et commissions.', 'Discount of the codes created on approval, and commissions.'],
+  rg_invitations: ['Invitations', 'Invites'],
+  rg_invitations_aide: ['Chaque acheteur reçoit un lien personnel sur sa page de confirmation. Quand ses amis achètent assez de soirées avec ce lien, il reçoit par e-mail un code pour une soirée offerte. Texte de l’e-mail : onglet E-mails.', 'Every buyer gets a personal link on their confirmation page. When friends buy enough nights with it, they get an email with a code for a free night. Email text: Emails tab.'],
+  rg_invitations_court: ['Soirées offertes aux parrains', 'Free nights for referrers'],
   rg_textes: ['Textes du site', 'Site texts'],
   rg_textes_aide: ['Boutons, titres de section, libellés et messages des formulaires de toutes les pages. Laissez un champ vide pour garder le texte d’origine (en titre du champ).', 'Buttons, section titles, labels and form messages of every page. Leave a field empty to keep the original text (the field title).'],
   rg_enregistrer: ['Enregistrer les réglages', 'Save settings'],
@@ -33,13 +37,14 @@ etendre({
   rg_ok: ['Réglages enregistrés. Le site les utilise d’ici une minute.', 'Settings saved. The site uses them within a minute.'],
 });
 
-export const ONGLETS = ['sejours', 'emails', 'ambassadeurs', 'textes'];
+export const ONGLETS = ['sejours', 'emails', 'ambassadeurs', 'invitations', 'textes'];
 
 /* icônes au trait (24×24), une par réglage */
 const ICONES = {
   sejours: 'M3 17h18M5 17l-1-4 5 1 4-7 2 1-2 7 5 1 2 2M7 21h10',
   emails: 'M3 6h18v12H3zM3 6l9 7 9-7',
   ambassadeurs: 'M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21a7 7 0 0 1 14 0M17 3l1 2 2 .3-1.5 1.5.4 2.2-1.9-1-1.9 1 .4-2.2L14 5.3l2-.3z',
+  invitations: 'M4 11h16v10H4zM2 7h20v4H2zM12 7v14M12 7c-1.5-3-5-3-5-1s3 1 5 1c2 0 5 1 5-1s-3.5-2-5 1',
   textes: 'M4 6V4h16v2M12 4v16M9 20h6',
 };
 const SVG = 'http://www.w3.org/2000/svg';
@@ -75,6 +80,16 @@ function chercheur(form, { rien, compte }) {
   };
 }
 
+/** Listes des cases à cocher (Réglages › Invitations) : destinations et soirées (jamais les pass), rangées par destination. */
+const jourCase = d => (/^\d{4}-\d{2}-\d{2}/.test(d || '') ? new Date(d.slice(0, 10) + 'T12:00:00Z').toLocaleDateString(document.documentElement.lang === 'en' ? 'en-GB' : 'fr-FR', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }) : '');
+async function listesCases(ctx) {
+  const [cfg, site] = await Promise.all([ctx.fonction?.('admin-ticket-config').catch(() => null), ctx.api('?action=billets').catch(() => null)]);
+  const destinations = site?.destinations || [];
+  const soirees = rangerBillets((cfg?.tickets || []).filter(x => !x.pass), site?.rangement || {}, destinations)
+    .flatMap(g => g.tickets.map(x => ({ id: x.id, nom: x.name, detail: jourCase(x.date), groupe: g.titre })));
+  return { destinations: destinations.map(d => ({ id: d.id, nom: d.titre })), soirees };
+}
+
 export async function afficherReglages(main, ctx, nom = 'sejours', { n = null, quand = '', le = null, restaurer = null } = {}) {
   const { api, annoncer, signaler, heure = x => x, actif = () => true } = ctx;
   let sale = false;
@@ -103,7 +118,8 @@ export async function afficherReglages(main, ctx, nom = 'sejours', { n = null, q
   let version = r.version;
   const cleReprise = 'reglage:' + nom;
   const reprise = restaurer ? null : ctx.reprises?.lire(cleReprise);
-  const f = creerFormulaire(r.schema, restaurer || r.contenu, { surChangement });
+  const f = creerFormulaire(r.schema, restaurer || r.contenu, { surChangement, references: r.schema.some(c => c.type === 'cases') ? await listesCases(ctx) : {} });
+  if (!actif()) return;
   ctx.reprises?.suivre(cleReprise, () => f.valeurs());
   const historique = blocHistorique(nom, { api, signaler, heure, suffixe: '_rg', url: '?action=historique&reglage=' + nom, restaurer: async (v, q, l) => {
     if (sale && !window.confirm(t('hi_confirmer_rg', { d: q }))) return;

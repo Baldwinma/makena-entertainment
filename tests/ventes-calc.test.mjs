@@ -93,6 +93,8 @@ test('période : semaine, mois, trimestre, année en cours (jusqu’à aujourd�
   assert.deepEqual(periode('mois', '2026-12-14'), { du: '2026-12-01', au: '2026-12-14' });
   assert.deepEqual(periode('trimestre', '2026-11-05'), { du: '2026-10-01', au: '2026-11-05' });
   assert.deepEqual(periode('annee', '2026-12-14'), { du: '2026-01-01', au: '2026-12-14' });
+  assert.deepEqual(periode('7j', '2026-12-17'), { du: '2026-12-11', au: '2026-12-17' }, '7 derniers jours, aujourd’hui compris');
+  assert.deepEqual(periode('30j', '2026-12-17'), { du: '2026-11-18', au: '2026-12-17' });
   assert.deepEqual(periode('tout', '2026-12-14'), { du: '', au: '' });
 });
 

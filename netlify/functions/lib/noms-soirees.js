@@ -1,0 +1,54 @@
+// Nom affiché d'une soirée (renommée dans l'admin) pour le billet, l'e-mail, Stripe et le scan.
+// Le nom du catalogue reste la clé en base (stocks, listes, remboursements) : seul l'affichage change.
+const { lireReglage } = require('./reglages-site');
+
+/** Lecteur des réglages au format des pages (texte JSON) ; base indisponible = erreur, la page est alors ignorée. */
+async function lireTexte(cle) {
+    const r = await lireReglage(cle);
+    if (!r.ok && r.valeur == null) throw new Error('reglage indisponible : ' + cle);
+    return r.valeur == null ? null : JSON.stringify(r.valeur);
+}
+
+/** Map billet_id → nom affiché ; vide si les pages ne se lisent pas (le nom du catalogue sert alors). */
+async function nomsSoirees({ lire = lireTexte } = {}) {
+    try {
+        await require('./site-tickets').chargerBilletsSite().catch(() => false); /* releases renommées (site:paliers) */
+        const { nomsAffiches } = await import('./site/contenu.mjs');
+        return await nomsAffiches(lire);
+    } catch (e) {
+        console.error('noms des soirées non chargés :', e.message);
+        return new Map();
+    }
+}
+
+/** Map billet_id → lien de la soirée sur le site ; vide si les pages ne se lisent pas. */
+async function liensSoirees({ lire = lireTexte } = {}) {
+    try {
+        const { liensSoirees: liens } = await import('./site/contenu.mjs');
+        return await liens(lire);
+    } catch (e) {
+        console.error('liens des soirées non chargés :', e.message);
+        return new Map();
+    }
+}
+
+/** Nom actuel d'une release (renommée dans Billets et prix) ; release inconnue (ex. pass) : le nom gardé. */
+function nomRelease(billetId, releaseId, repli) {
+    if (!billetId || !releaseId) return repli;
+    const cat = require('./ticket-catalog');
+    const t = cat.getTicketTiers(cat.getTicketDefinition(billetId)).find(x => x.id === releaseId);
+    return (t && t.name) || repli;
+}
+
+function nomAffiche(noms, billetId, repli) {
+    return (noms && billetId && noms.get(billetId)) || repli;
+}
+
+/** Copies des billets avec event_name = nom affiché (selon ticket_id) et ticket_tier_name = nom actuel de la release ;
+ *  les lignes reçues ne changent pas. */
+function avecNomsAffiches(billets, noms) {
+    return (billets || []).map(b => ({ ...b, event_name: nomAffiche(noms, b.ticket_id, b.event_name),
+        ticket_tier_name: nomRelease(b.ticket_id, b.ticket_tier_id, b.ticket_tier_name) }));
+}
+
+module.exports = { nomsSoirees, liensSoirees, nomAffiche, nomRelease, avecNomsAffiches };

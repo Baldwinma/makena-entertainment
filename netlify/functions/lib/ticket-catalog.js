@@ -502,12 +502,12 @@ const ticketCatalog = {
     pt27_welcome_party: {
         name: 'Welcome Party',
         description: 'Makena Afronation Portimao 2027 ticket',
-        amount: 10,
+        amount: 1500,
         currency: 'eur',
         date: 'June 5, 2027',
         time: '10 PM - 4 AM',
         location: 'Portimao, Portugal',
-        tiers: [{ id: 'tier_1', name: 'Test Release', amount: 10, capacity: 999, lowInventoryThreshold: 100 }]
+        tiers: portimao2027Releases
     },
     pt27_brunch_day_party_june_6: {
         name: 'Brunch & Day Party',
@@ -632,12 +632,12 @@ const ticketCatalog = {
     pt27_pass_3: {
         name: '3X Access Pass · Portimao 2027',
         description: '3 Makena parties of your choice, day or night (boat party not included). Several tickets for the same party allowed.',
-        amount: 10,
+        amount: 3900,
         currency: 'eur',
         date: 'June 5 - June 13, 2027',
         time: 'Makena week',
         location: 'Portimao, Portugal',
-        tiers: paliersPass([[10, 999]])
+        tiers: paliersPass([[3900, 10], [4900, 15], [6500, 25], [7900, 50], [9900, 60], [12900, 40]])
     },
     pt27_pass_5: {
         name: 'Elite Pass · Portimao 2027',

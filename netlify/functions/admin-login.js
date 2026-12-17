@@ -1,5 +1,6 @@
 const { createAdminToken } = require('./lib/admin-auth');
 const comptes = require('./lib/comptes');
+const deuxFacteurs = require('./lib/deux-facteurs');
 
 const { ipClient, creerLimite } = require('./lib/limite');
 
@@ -54,6 +55,27 @@ exports.handler = async function(event) {
         parAdresse.noter(cle.adresse);
         parNom.noter(cle.nom);
         return json(401, { error: 'Invalid admin credentials.' });
+    }
+
+    /* Double vérification (si le compte l'a activée) : demandée seulement après le bon mot de passe.
+       Sans code : on le demande (pas un échec) ; code faux : compté comme un échec. */
+    let reglage;
+    try { reglage = await deuxFacteurs.lire(compte.username); } catch (e) {
+        console.error('admin-login :', e.message);
+        return json(503, { error: 'Login is unavailable. Try again.' });
+    }
+    if (reglage) {
+        if (!String(payload.code || '').trim()) return json(401, { error: 'Enter the 6-digit code.', deuxFacteurs: true });
+        let bon = false;
+        try { bon = await deuxFacteurs.controlerConnexion(compte.username, reglage, payload.code); } catch (e) {
+            console.error('admin-login :', e.message);
+            return json(503, { error: 'Login is unavailable. Try again.' });
+        }
+        if (!bon) {
+            parAdresse.noter(cle.adresse);
+            parNom.noter(cle.nom);
+            return json(401, { error: 'Invalid code.', deuxFacteurs: true });
+        }
     }
 
     parAdresse.effacer(cle.adresse);

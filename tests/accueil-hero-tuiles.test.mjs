@@ -24,7 +24,8 @@ test('hero : carte « Next » du makena_website juste sous le bouton, 4 tuiles, 
   assert.equal(await nx.locator('#ac-cd.cd > span').count(), 4);
   assert.equal((await p.textContent('#ac-cd [data-u="d"]')).trim(), '177');
   assert.ok((await nx.boundingBox()).height >= 44);
-  assert.match(await nx.getAttribute('aria-label'), /Portimão/);
+  assert.equal(await nx.getAttribute('aria-label'), null, 'nom lu = texte visible + précisions cachées');
+  assert.match(await nx.locator('.mk-vh').textContent(), /Portimão/);
   assert.deepEqual(p.errs, []);
 });
 

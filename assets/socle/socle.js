@@ -5,7 +5,16 @@
  const TX = (() => { try { return JSON.parse(document.getElementById('mk-textes').textContent); } catch (e) { return {}; } })();
  const T = (k, d, v) => String(TX[k] || d).replace(/\{([a-z]+)\}/g, (m, x) => (v && Object.hasOwn(v, x) ? v[x] : m));
  const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
- const track = (name, props) => { try { if (typeof window.plausible === 'function') window.plausible(name, props ? { props } : undefined); } catch (e) { /* analytics never breaks the page */ } };
+ /* source des pubs : la dernière source vue (utm_*, sinon fbclid / ttclid / gclid) est gardée 30 jours pour le paiement */
+ try {
+  const q = new URLSearchParams(location.search), propre = v => String(v || '').trim().toLowerCase().replace(/\s+/g, '-').replace(/[^a-z0-9._-]/g, '').slice(0, 60);
+  const source = propre(q.get('utm_source')) || (q.get('fbclid') ? 'meta' : q.get('ttclid') ? 'tiktok' : q.get('gclid') ? 'google' : '');
+  if (source) localStorage.setItem('mk-src', JSON.stringify({ source, medium: propre(q.get('utm_medium')), campagne: propre(q.get('utm_campaign')), t: Date.now() }));
+  /* lien d'invitation d'un ami (?i=<code>) : le dernier lien valide vu est gardé 30 jours pour le paiement */
+  const invit = String(q.get('i') || '').trim().toLowerCase();
+  if (/^[a-z0-9]{8}$/.test(invit)) localStorage.setItem('mk-invit', JSON.stringify({ c: invit, t: Date.now() }));
+ } catch (e) { /* stockage refusé : pas de source */ }
+ const track = (name, props) => { try { if (typeof window.plausible === 'function') window.plausible(name, props ? { props } : undefined); if (window.mkMesure) window.mkMesure(name, props); } catch (e) { /* analytics never breaks the page */ } };
  /* titres sur une ligne : un titre trop long pour sa largeur est réduit jusqu'à tenir (12 px au plus petit).
     Recalculé quand sa largeur change (rotation, onglet affiché, police chargée). */
  const UNE_LIGNE = 'h1,h2,h3,h4,[data-1l]', largeurs = new WeakMap();
@@ -60,6 +69,9 @@
   addEventListener('storage', e => { if (e.key === 'makena_cart') majPastille(); });
   d.addEventListener('makena:cart', majPastille);
   cartBtn.addEventListener('click', () => { track('header_cart', { n: String(nbBillets()) }); chargerPanier().then(c => c.open(), () => location.assign('/#events')); });
+
+  /* lien de l'e-mail de relance (/#panier) : le panier gardé sur cet appareil s'ouvre ; vide, la page reste telle quelle */
+  if (location.hash === '#panier' && nbBillets()) chargerPanier().then(c => c.open(), () => {});
  }
  /* fenêtres qui glissent (mk-glisse) : elles redescendent avant de se fermer, Échap compris ; sans glissement en mouvement réduit */
  const fermer = dlg => {
@@ -249,7 +261,7 @@
    une flèche animée invite à descendre tant qu'il en reste dessous. */
 (() => {
  const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
- const suivre = (nom, props) => { try { if (typeof window.plausible === 'function') window.plausible(nom, { props }); } catch (e) { /* la mesure ne casse jamais la page */ } };
+ const suivre = (nom, props) => { try { if (typeof window.plausible === 'function') window.plausible(nom, { props }); if (window.mkMesure) window.mkMesure(nom, props); } catch (e) { /* la mesure ne casse jamais la page */ } };
  document.querySelectorAll('[data-mk-chat]').forEach(c => {
   const m = c.querySelector('.mk-chat-m'), l = c.querySelector('.mk-chat-l'), q = c.querySelector('.mk-chat-q'), dn = c.querySelector('.mk-chat-dn');
   const QA = [...c.querySelectorAll('.mk-chat-qa details')].map(x => [x.querySelector('summary').textContent, x.querySelector('p').innerHTML]);

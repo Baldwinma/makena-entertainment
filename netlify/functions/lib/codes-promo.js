@@ -41,11 +41,18 @@ function concerne(def, ligne, destDe) {
  */
 function appliquerCode(def, lignes, { auj, destDe = {}, usages = 0 }) {
     const valeur = Number(def.valeur);
-    if (def.actif === false || !Number.isFinite(valeur) || valeur <= 0 || !['pourcentage', 'montant'].includes(def.type)) return { erreur: 'inactif' };
+    if (def.actif === false || !Number.isFinite(valeur) || valeur <= 0 || !['pourcentage', 'montant', 'soiree'].includes(def.type)) return { erreur: 'inactif' };
     if (def.fin && auj > def.fin) return { erreur: 'expire' };
     if (Number.isInteger(def.max) && def.max > 0 && usages >= def.max) return { erreur: 'epuise' };
-    const eligible = lignes.filter(l => concerne(def, l, destDe)).reduce((s, l) => s + (Number(l.montant) || 0), 0);
+    const concernees = lignes.filter(l => concerne(def, l, destDe));
+    const eligible = concernees.reduce((s, l) => s + (Number(l.montant) || 0), 0);
     if (eligible <= 0) return { erreur: 'hors_portee' };
+    /* « N soirées offertes » (cadeau d'invitation) : le prix des N entrées les plus chères des soirées concernées */
+    if (def.type === 'soiree') {
+        const entrees = concernees.flatMap(l => { const u = Number(l.unite) || 0; const q = u > 0 ? Math.max(1, Math.round((Number(l.montant) || 0) / u)) : 0; return Array(q).fill(u); });
+        const offert = entrees.sort((a, b) => b - a).slice(0, Math.max(1, Math.floor(valeur))).reduce((s, u) => s + u, 0);
+        return { remise: Math.min(offert, eligible), eligible };
+    }
     const brute = def.type === 'pourcentage' ? Math.round(eligible * Math.min(valeur, REMISE_MAX) / 100) : Math.round(valeur * 100);
     return { remise: Math.min(brute, eligible), eligible };
 }

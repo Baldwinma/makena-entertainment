@@ -27,6 +27,9 @@ export const schema = [
   { cle: 'passees', type: 'nombre', libelle: L('Soirées de l’an dernier à montrer', 'Last year’s parties to show'), defaut: 4 },
   { cle: 'sections', type: 'liste', libelle: L('Sections', 'Sections'), champs: [
     T('titre', 'Titre', 'Title', { requis: true, max: 80 }), TL('texte', 'Texte', 'Text'),
+    { cle: 'auto', type: 'choix', valeurs: ['nuit', 'jour', 'tout'], libelle: L('Soirées tirées du programme', 'Parties taken from the programme'),
+      aide: L('Choisi : les soirées de la destination (compte à rebours) remplacent la liste ci-dessous. Dans les textes et réponses, {nombre}, {nuits}, {jours} et {soirees} sont remplacés par le programme.',
+        'Chosen: the destination’s parties (countdown) replace the list below. In texts and answers, {nombre}, {nuits}, {jours} and {soirees} are filled from the programme.') },
     { cle: 'cartes', type: 'liste', libelle: L('Soirées', 'Parties'), champs: [
       T('nom', 'Nom', 'Name', { requis: true, max: 80 }), T('quand', 'Quand', 'When', { requis: true, max: 60 }),
       { cle: 'type', type: 'choix', libelle: L('Type', 'Kind'), requis: true, valeurs: ['jour', 'nuit', 'bateau'] },

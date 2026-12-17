@@ -2,7 +2,9 @@
 // Champ : { cle, type, libelle: {fr, en}, aide?, requis?, valeurs? (choix), champs? (groupe, liste), unique? (liste), max?, motif? (texte : expression régulière à respecter) }
 import { lienSur, imageSure, videoSure } from './echappe.mjs';
 
-export const TYPES = ['texte', 'texte_long', 'image', 'video', 'lien', 'date', 'heure', 'nombre', 'choix', 'booleen', 'groupe', 'liste', 'ref'];
+export const TYPES = ['texte', 'texte_long', 'image', 'video', 'lien', 'date', 'heure', 'nombre', 'choix', 'booleen', 'groupe', 'liste', 'ref', 'cases'];
+const ID_CASE = /^[A-Za-z0-9_-]{1,120}$/;
+const CASES_MAX = 500;
 const MAX_TEXTE = { texte: 300, texte_long: 5000 };
 
 const vide = v => v === undefined || v === null || v === '';
@@ -64,6 +66,9 @@ function verifier(c, v, chemin, err) {
     case 'nombre': if (typeof v !== 'number' || !Number.isFinite(v)) ajoute('type'); return;
     case 'booleen': if (typeof v !== 'boolean') ajoute('type'); return;
     case 'choix': if (!c.valeurs.includes(v)) ajoute('choix'); return;
+    case 'cases': /* identifiants cochés (destinations, soirées…) choisis dans une liste fournie par l'admin */
+      if (!Array.isArray(v) || v.length > CASES_MAX || v.some(x => typeof x !== 'string' || !ID_CASE.test(x))) ajoute('type');
+      return;
     case 'ref': if (typeof v !== 'string' || !/^[a-z0-9][a-z0-9-]{0,59}$/.test(v)) ajoute('motif'); return; /* identifiant du répertoire (Commun) */
     case 'groupe':
       if (typeof v !== 'object' || Array.isArray(v)) return ajoute('type');
@@ -97,7 +102,7 @@ export function valider(schema, contenu) {
 }
 
 function valeurVide(c) {
-  if (c.type === 'liste') return [];
+  if (c.type === 'liste' || c.type === 'cases') return [];
   if (c.type === 'groupe') return c.requis ? completer(c.champs, {}) : null;
   if (c.type === 'booleen') return false;
   if (c.type === 'nombre' || c.type === 'heure' || c.type === 'date') return null;

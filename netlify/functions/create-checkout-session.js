@@ -6,6 +6,8 @@ const { getAvailabilityForTicket } = require('./lib/tier-availability');
 const codesPromo = require('./lib/codes-promo');
 const paiementFois = require('./lib/paiement-fois');
 const { fetchRates } = require('./lib/currency');
+const { nomsSoirees, nomAffiche } = require('./lib/noms-soirees');
+const { placesParSoiree, soireeManquante } = require('./lib/places-pass');
 
 function json(statusCode, body) {
     return {
@@ -18,6 +20,8 @@ function json(statusCode, body) {
 }
 
 const { getBaseUrl } = require('./lib/url-site');
+const { versMeta } = require('./lib/source-pub');
+const invitations = require('./lib/invitations');
 
 /** Soirées choisies pour un pass « au choix » → métadonnées Stripe (500 caractères par valeur).
  *  Jamais coupé : une liste tronquée serait illisible et donnerait les billets de toutes les soirées. */
@@ -31,9 +35,10 @@ const REFUS_CODE = {
 /** Code promo de l'admin : { promo } à appliquer, { refus } à montrer, ou {} (pas un code de l'admin). Panne → { panne }. */
 async function codeAdmin(supabase, code, items) {
     if (!codesPromo.FORMAT.test(code)) return {};
-    const def = codesPromo.trouverCode(await codesPromo.lireCodes(supabase), code);
+    /* code de l'admin, sinon cadeau du lien d'invitation (FREE-… : une soirée offerte) */
+    const def = codesPromo.trouverCode(await codesPromo.lireCodes(supabase), code) || await invitations.trouverCadeau(supabase, code);
     if (!def) return {};
-    const lignes = items.map(({ ticketId, tier, quantity }) => ({ id: ticketId, montant: tier.amount * quantity, pass: isPackageTicket(ticketId) }));
+    const lignes = items.map(({ ticketId, tier, quantity }) => ({ id: ticketId, montant: tier.amount * quantity, unite: tier.amount, pass: isPackageTicket(ticketId) }));
     const r = codesPromo.appliquerCode(def, lignes, {
         auj: new Date().toISOString().slice(0, 10),
         destDe: def.portee === 'destinations' ? await codesPromo.destinationsDesBillets(supabase) : {},
@@ -148,11 +153,12 @@ exports.handler = async function(event) {
             validated.push(validatedItem);
         }
         validatedItems = validated;
+        const noms = await nomsSoirees(); // nom affiché sur le site (renommé dans l'admin), pas celui du catalogue
         lineItems = validated.map(({ ticketId, ticket, tier, quantity }) => ({
             price_data: {
                 currency: tier.currency || ticket.currency,
                 product_data: {
-                    name: ticket.name,
+                    name: nomAffiche(noms, ticketId, ticket.name),
                     description: `${ticket.description} - ${tier.name}`,
                     metadata: {
                         ticket_id: ticketId,
@@ -200,11 +206,12 @@ exports.handler = async function(event) {
 
         const { ticket, tier } = validatedItem;
         validatedItems = [validatedItem];
+        const noms = await nomsSoirees();
         lineItems = [{
             price_data: {
                 currency: tier.currency || ticket.currency,
                 product_data: {
-                    name: ticket.name,
+                    name: nomAffiche(noms, payload.ticketId, ticket.name),
                     description: `${ticket.description} - ${tier.name}`,
                     metadata: {
                         ticket_id: payload.ticketId,
@@ -224,6 +231,17 @@ exports.handler = async function(event) {
             tierName: tier.name,
             quantity: String(quantity)
         };
+    }
+
+    /* Un pass crée un billet par soirée choisie : chaque soirée doit encore avoir la place
+       (billets simples du panier + billets des pass), sinon le paiement est refusé avant Stripe. */
+    const besoins = placesParSoiree(validatedItems, { packageEvents: payload.packageEvents, packageMeta: payload.packageMeta });
+    const manque = await soireeManquante(supabase, besoins);
+    if (manque) {
+        const nom = nomAffiche(await nomsSoirees(), manque.id, getTicketDefinition(manque.id).name);
+        return json(409, { error: manque.reste > 0
+            ? `Only ${manque.reste} ${manque.reste === 1 ? 'place' : 'places'} left for ${nom}. Lower the quantity or pick another party.`
+            : `${nom} is sold out. Pick another party for your pass.` });
     }
 
     const hasPackage = validatedItems.some(({ ticketId }) => isPackageTicket(ticketId));
@@ -246,6 +264,12 @@ exports.handler = async function(event) {
     if (hasPackage && payload.referralCode && typeof payload.referralCode === 'string') {
         sessionMetadata.referral_code = payload.referralCode.toUpperCase().slice(0, 50);
     }
+
+    // Source de la pub (UTM du dernier clic), lue par l'admin Ventes après paiement
+    Object.assign(sessionMetadata, versMeta(payload.source));
+
+    // Lien d'invitation d'un ami (?i=<code>, gardé par le site) : compté après paiement s'il est actif dans l'admin
+    if (typeof payload.invit === 'string' && invitations.FORMAT.test(payload.invit)) sessionMetadata.invit = payload.invit;
 
     // Convert EUR → USD for US customers so they see Apple Pay / Cash App / Klarna
     const paysClient = typeof payload.pays_client === 'string' ? payload.pays_client.toUpperCase().slice(0, 2) : '';
@@ -358,6 +382,8 @@ exports.handler = async function(event) {
             ...(remise ? { discounts: remise } : { allow_promotion_codes: !hasPackage }),
             ...(paiementIntent ? { customer_creation: 'always', payment_intent_data: paiementIntent } : {}),
             billing_address_collection: 'auto',
+            // Accord e-mails promotionnels (case de Stripe) : seule condition pour la relance d'un panier abandonné.
+            consent_collection: { promotions: 'auto' },
             return_url: `${baseUrl}/checkout-success?session_id={CHECKOUT_SESSION_ID}`,
             // Expire avec la réservation des places (31 min : Stripe exige au moins 30) : jamais de paiement après leur libération.
             expires_at: Math.floor(expiration / 1000),

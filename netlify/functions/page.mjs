@@ -2,7 +2,8 @@
 // Un fichier statique existant passe toujours avant (preferStatic). Cache CDN durable, purgé à chaque publication.
 import auth from './lib/admin-auth.js';
 import { chargerPage, chargerCommun, normaliser, ancienneAdresse } from './lib/site/contenu.mjs';
-import { rendrePage } from './lib/site/rendu.mjs';
+import { createHash } from 'node:crypto';
+import { rendrePage, THEME_INIT } from './lib/site/rendu.mjs';
 import { lienSur } from './lib/site/echappe.mjs';
 import trips from './lib/trips.js';
 import { CLE as CLE_TEXTES } from './lib/site/textes.mjs';
@@ -43,12 +44,21 @@ export function cacheCdn(contenu, maintenant = Date.now()) {
 }
 
 // Socle CSP des pages rendues (les en-têtes de _headers ne s'appliquent pas aux réponses de fonction).
-export const CSP_SOCLE = "script-src 'self' https://js.stripe.com https://plausible.io; base-uri 'self'; object-src 'none'; frame-ancestors 'none'; upgrade-insecure-requests";
+// Le script du thème est écrit dans la page : seule son empreinte exacte est autorisée (pas de 'unsafe-inline').
+const EMPREINTE_THEME = `'sha256-${createHash('sha256').update(THEME_INIT).digest('base64')}'`;
+export const CSP_SOCLE = `script-src 'self' ${EMPREINTE_THEME} https://js.stripe.com; base-uri 'self'; object-src 'none'; form-action 'self' https://checkout.stripe.com; frame-ancestors 'none'; upgrade-insecure-requests`;
+/* Fonctions du navigateur : caméra, micro, USB, capteurs coupés ; position seulement pour notre site ; paiement pour Stripe (Apple/Google Pay). */
+export const PERMISSIONS = 'camera=(), microphone=(), geolocation=(self), payment=(self "https://js.stripe.com" "https://checkout.stripe.com"), usb=(), accelerometer=(), gyroscope=(), magnetometer=()';
 const enTetes = (tag, mode) => ({
   'content-type': 'text/html; charset=utf-8',
   'content-security-policy': CSP_SOCLE,
   'x-content-type-options': 'nosniff',
+  'x-frame-options': 'DENY',
   'referrer-policy': 'strict-origin-when-cross-origin',
+  'permissions-policy': PERMISSIONS,
+  'cross-origin-opener-policy': 'same-origin-allow-popups',
+  'strict-transport-security': 'max-age=31536000; includeSubDomains',
+  'content-language': 'en',
   'cache-control': mode === 'prive' ? 'private, no-store' : 'public, max-age=0, must-revalidate',
   'netlify-vary': 'query=apercu',
   ...(mode === 'prive' ? { 'netlify-cdn-cache-control': 'no-store' } : { 'netlify-cdn-cache-control': CDN[mode] || mode, 'netlify-cache-tag': tag }),
@@ -71,6 +81,19 @@ async function lireTextes(lire) {
 
 const APERCU_MAX = 600_000; /* octets : une page complète tient largement */
 
+/** Lien d'une page soirée archivée : sa destination, ouverte sur cette soirée (#soiree-…) ; sinon le haut du programme. */
+async function ancreSoiree(trouve, lire) {
+  const dest = lienSur(trouve.contenu?.festival?.lien);
+  if (!dest) return '/';
+  try {
+    const f = await chargerPage({ chemin: normaliser(dest.split('#')[0]), lireReglage: lire });
+    const c = trouve.page.chemin, id = trouve.contenu?.billet_id;
+    const ligne = (f?.contenu?.evenements || []).find(x => (x.page && normaliser(x.page) === c) || (id && x.billet_id === id));
+    if (ligne && /^[\w-]+$/.test(String(ligne.id))) return `${dest.split('#')[0]}#soiree-${ligne.id}`;
+  } catch { /* base en panne : le haut du programme */ }
+  return `${dest.split('#')[0]}#programme`;
+}
+
 export default async function page(req, _context, lireReglage = lecteurSupabase()) {
   const u = new URL(req.url);
   const apercu = u.searchParams.get('apercu') === '1';
@@ -92,9 +115,10 @@ export default async function page(req, _context, lireReglage = lecteurSupabase(
   if (trouve) {
     /* Pages des soirées archivées (2026-12-13) : les billets se prennent dans le programme de la destination.
        302 (temporaire) : le modèle et les contenus restent, pour les rouvrir plus tard. Aperçu admin toujours possible.
-       Variable d'environnement MK_SOIREES_OUVERTES=1 : les pages reviennent sans changer le code. */
-    if (trouve.page.modele === 'evenement' && !apercu && process.env.MK_SOIREES_OUVERTES !== '1') {
-      const vers = `${lienSur(trouve.contenu?.festival?.lien) || '/'}#programme`;
+       Variable d'environnement MK_SOIREES_OUVERTES=1 : les pages reviennent sans changer le code.
+       Interrupteur « Page ouverte (landing) » d'une soirée dans l'admin : cette soirée seule est servie en landing de campagne. */
+    if (trouve.page.modele === 'evenement' && !apercu && trouve.contenu?.landing !== true && process.env.MK_SOIREES_OUVERTES !== '1') {
+      const vers = await ancreSoiree(trouve, base.lire);
       return new Response(null, { status: 302, headers: { location: vers, 'cache-control': 'public, max-age=0, must-revalidate', 'netlify-vary': 'query=apercu', 'netlify-cdn-cache-control': CDN.court, 'netlify-cache-tag': `site,page-${trouve.page.id}` } });
     }
     if (trouve.page.modele === 'reservation') {

@@ -10,7 +10,8 @@ const plein = v => v != null && v !== '' && !(Array.isArray(v) && !v.length);
 function depuisPage(p) {
   const l = { nom: p.nom, date: p.date, debut: p.debut, fin: p.fin, type: p.type, lieu: p.lieu, adresse: p.adresse, lieu_ref: p.lieu_ref,
     lineup: p.lineup, description: p.accroche, tenue: p.tenue, photo: p.photo, page: p._chemin, billets: p.billets,
-    billet_id: p.billet_id, billet_nom: p.billet_nom, billet_note: p.billet_texte };
+    billet_id: p.billet_id, billet_nom: p.billet_nom, billet_note: p.billet_texte,
+    landing: p.landing === true }; /* page ouverte en landing : le nom peut y mener (interrupteur de la destination) */
   return Object.fromEntries(Object.entries(l).filter(([, v]) => plein(v)));
 }
 

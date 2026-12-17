@@ -1,0 +1,150 @@
+/* Landing d'une soirée (maquette LE1) : billet en haut, releases verticales avec quantité + Checkout, Who is Makena,
+   The vibe (2 colonnes qui défilent sans fin), Know before you go, Make it a week, Coming with friends, bande du bas. */
+.ld,.mk-sb.ld-sb{--a:var(--h-act,var(--org,#FF8A1F));--at:var(--h-act-t,#1A1410);--em:var(--c1s,var(--sun,#c93f0a))}
+.ld{--ln:var(--line,rgba(26,20,16,.12));--cd:var(--paper,#fff);padding:84px 0 32px;color:var(--ink)}
+.ld *{box-sizing:border-box}
+.ld p{margin:0}
+.ld h1,.ld h2,.ld h3{font-family:var(--dsp,inherit);font-weight:700;letter-spacing:-.02em;text-transform:none;margin:0}
+.ld .ld-h2{font-size:clamp(22px,6.4vw,30px);line-height:1.1;white-space:nowrap;margin:0 0 6px}
+.ld .ld-h2 em{font-style:normal;color:var(--em)}
+.ld .ld-sub{font-size:15px;line-height:1.5;color:var(--mut,inherit);opacity:.9;margin:0 0 14px;max-width:62ch}
+.ld .ld-k{font:500 12px/1.3 var(--mono,ui-monospace,monospace);letter-spacing:.12em;text-transform:uppercase;color:var(--mut,inherit)}
+.ld .ld-fee{font-size:12px;font-weight:400;opacity:.7}
+.ld img{display:block;width:100%;object-fit:cover}
+.ld .ld-s{max-width:1080px;margin:0 auto;padding:44px 16px 0}
+
+/* haut : le billet */
+.ld-hero{max-width:1080px;margin:0 auto;padding:0 16px}
+.ld-tk{border:1px solid var(--ln);border-radius:22px;overflow:hidden;background:var(--cd)}
+.ld-ph img{aspect-ratio:3/1;height:auto}
+.ld-a{padding:16px 16px 14px}
+.ld-hero h1{font-size:clamp(28px,8.5vw,56px);line-height:1.05;margin-top:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ld-hk{font-size:16px;line-height:1.5;margin-top:8px!important;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;line-clamp:3;overflow:hidden}
+.ld-cut{border-top:2px dashed var(--ln);margin:0 12px;position:relative}
+.ld-cut::before,.ld-cut::after{content:"";position:absolute;top:-11px;width:20px;height:20px;border-radius:50%;background:var(--sand,var(--bg,#f4ede2));box-shadow:inset 0 0 0 1px var(--ln)}
+.ld-cut::before{left:-23px}.ld-cut::after{right:-23px}
+.ld-f{display:grid;grid-template-columns:repeat(4,auto);justify-content:space-between;gap:8px;padding:14px 16px}
+.ld-f>div{font-size:14px;font-weight:600;white-space:nowrap}
+.ld-f small{display:block;font:500 12px var(--mono,monospace);letter-spacing:.06em;text-transform:uppercase;color:var(--mut,inherit);opacity:.9}
+.ld-c{padding:0 16px 16px}
+.ld-from{display:flex;align-items:baseline;gap:6px;margin:0 0 12px!important}
+.ld-from small{font-size:14px;opacity:.75}.ld-from b{font:700 28px var(--dsp,inherit);letter-spacing:-.02em}
+.ld .ld-cta{display:flex;justify-content:center;align-items:center;gap:8px;width:100%;min-height:52px;border-radius:999px;background:var(--a);color:var(--at);font-weight:600;font-size:17px;text-decoration:none;border:0}
+.ld-trust{display:flex;align-items:center;gap:5px;justify-content:center;font-size:12px;line-height:1.4;margin-top:10px!important;opacity:.85;white-space:nowrap;letter-spacing:-.01em}
+.ld-trust span{overflow:hidden;text-overflow:ellipsis}
+.ld-trust svg{width:14px;height:14px;flex:none}
+
+/* releases verticales ; la quantité et le Checkout vivent dans la release ouverte */
+.ld-rl{list-style:none;margin:0;padding:0;display:grid;gap:8px;max-width:640px}
+.ld-rl li{display:grid;grid-template-columns:1fr 96px;border-radius:14px;background:var(--cd);border:1px solid var(--ln);overflow:hidden}
+.ld-rl li:not(.now){opacity:.62}
+.ld-rl li.done .ld-p{text-decoration:line-through;opacity:.7}
+.ld-l{padding:12px 14px;display:grid;gap:2px;min-width:0}
+.ld-l small{font:500 12px var(--mono,monospace);letter-spacing:.08em;text-transform:uppercase}
+.ld-l b{font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ld-p{display:grid;place-items:center;font:700 24px var(--dsp,inherit);letter-spacing:-.02em;border-left:2px dashed var(--ln)}
+.ld-rl li.now{background:var(--a);color:var(--at);border-color:transparent}
+.ld-rl li.now .ld-p{border-color:color-mix(in srgb,var(--at) 30%,transparent)}
+.ld-buy{grid-column:1/-1;display:flex;gap:10px;align-items:center;padding:12px 14px;border-top:2px dashed color-mix(in srgb,var(--at) 30%,transparent)}
+.ld .ev-stp{display:inline-flex;align-items:center;border:1.5px solid currentColor;border-radius:999px;height:48px;flex:none}
+.ld .ev-stp button,.ld-sb .ev-stp button{width:44px;height:44px;border:0;background:none;color:inherit;font:600 22px var(--txt,inherit);border-radius:50%;cursor:pointer}
+.ld .ev-stp button:disabled,.ld-sb .ev-stp button:disabled{opacity:.35;cursor:default}
+.ld .ev-stp output,.ld-sb .ev-stp output{min-width:26px;text-align:center;font:700 18px var(--dsp,inherit);font-variant-numeric:tabular-nums}
+.ld .ld-go{flex:1;min-height:48px;border-radius:999px;border:0;background:var(--inv,#1a1410);color:var(--inv-t,#f4ede2);font-weight:600;font-size:16px;padding:0 14px;white-space:nowrap;cursor:pointer;transition:transform .12s}
+.ld .ld-go:disabled{opacity:.5;cursor:default}
+.ld .ld-go:not(:disabled):active{transform:scale(.97)}
+.ld-note{font-size:13px;margin-top:10px!important;opacity:.8}
+.ld-tt.is-out .ld-buy{display:none}
+
+/* Who is Makena : sans photos, gros chiffre */
+.ld-qui{border:1px solid var(--ln);border-radius:22px;background:var(--cd);padding:26px 20px;text-align:center}
+.ld-big{font:700 clamp(26px,7.6vw,40px)/1.1 var(--dsp,inherit);letter-spacing:-.02em;margin-top:8px!important}
+.ld-big em{display:block;font-style:normal;color:var(--em);font-size:1.9em;line-height:1}
+.ld-lead{font-size:16px;line-height:1.5;margin-top:10px!important;opacity:.85}
+.ld-st{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:18px;text-align:left}
+.ld-st div{border-radius:14px;padding:12px;background:color-mix(in srgb,var(--a) 14%,var(--cd))}
+.ld-st b{display:block;font:700 22px var(--dsp,inherit)}.ld-st span{font-size:13px;opacity:.85}
+
+/* The vibe : deux colonnes qui défilent en sens contraire, sans fin */
+.ld-vd{display:grid;grid-template-columns:1fr 1fr;gap:8px;height:380px;overflow:hidden;-webkit-mask:linear-gradient(transparent,#000 10%,#000 90%,transparent);mask:linear-gradient(transparent,#000 10%,#000 90%,transparent)}
+.ld-col>div{display:grid;gap:8px;animation:ld-vd 28s linear infinite}
+.ld-col.up>div{animation-direction:reverse}
+.ld-vm{position:relative;margin:0;border-radius:12px;overflow:hidden}.ld-vd img{display:block;width:100%;aspect-ratio:3/4;height:auto;object-fit:cover}.ld-vm .mk-vd{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}
+@keyframes ld-vd{to{transform:translateY(calc(-50% - 4px))}}
+
+/* Know before you go */
+.ld-kl{list-style:none;margin:0;padding:0;max-width:640px}
+.ld-kl li{display:flex;gap:12px;align-items:center;padding:10px 0;border-top:1px solid var(--ln)}
+.ld-kl li:last-child{border-bottom:1px solid var(--ln)}
+.ld-kl li>span:last-child{display:grid;min-width:0}
+.ld-kl small{font:500 12px var(--mono,monospace);letter-spacing:.06em;text-transform:uppercase;opacity:.75}
+.ld-kl b{font-size:16px;font-weight:600}.ld-kl a{color:inherit}
+.ld .ld-ic{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;flex:none;background:color-mix(in srgb,var(--a) 18%,transparent);color:var(--em)}
+
+/* Make it a week : cartes du programme + ajout en un clic */
+.ld-wk{display:flex;gap:10px;overflow-x:auto;list-style:none;margin:0;padding:0 0 6px;scroll-snap-type:x mandatory;overscroll-behavior-x:contain}
+.ld-wk li{flex:0 0 78%;scroll-snap-align:start;border:1px solid var(--ln);border-radius:14px;overflow:hidden;background:var(--cd)}
+.ld-wk img{aspect-ratio:3/1;height:auto}
+.ld-w{padding:10px 12px 12px;display:flex;align-items:center;gap:10px}.ld-w>div{flex:1;min-width:0}
+.ld-wk h3{font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ld-wk p{font-size:13px;opacity:.8}
+.ld .ld-add{flex:none;min-height:44px;padding:0 14px;border-radius:999px;border:1.5px solid transparent;background:var(--a);color:var(--at);font:600 14px var(--txt,inherit);white-space:nowrap;cursor:pointer}
+.ld .ld-add.on{background:none;border-color:currentColor;color:inherit}
+.ld-wkf{margin-top:10px!important;font-size:15px}.ld-wkf a{color:inherit;font-weight:600;display:inline-flex;align-items:center;min-height:44px}
+
+/* Coming with friends? */
+.ld-crew{display:flex;align-items:center;gap:14px;border:1px solid var(--ln);border-radius:16px;padding:14px;background:var(--cd)}
+.ld-crew .ld-t{flex:1;min-width:0}.ld-crew b{display:block;font-size:16px}.ld-crew .ld-t>span{font-size:14px;line-height:1.45;opacity:.85}
+.ld-amis{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}.ld-amis.un{grid-template-columns:1fr}
+.ld .ld-sec{display:flex;justify-content:center;align-items:center;gap:8px;min-height:48px;border-radius:999px;border:1.5px solid currentColor;color:inherit;background:none;font:600 15px var(--txt,inherit);text-decoration:none;cursor:pointer;padding:0 12px;white-space:nowrap}
+.ld .ld-sec svg{width:18px;height:18px;flex:none}
+
+/* bande du bas : release ouverte, − / +, Checkout ; montée quand les releases quittent l'écran (socle) */
+.mk-sb.ld-sb{background:var(--inv,#1a1410)!important;color:var(--inv-t,#f4ede2);box-shadow:0 14px 40px -12px rgba(0,0,0,.45)!important;padding:8px 8px 8px 16px;gap:8px;max-width:560px}
+.mk-sb.ld-sb .mk-sb-l{flex:1}
+.mk-sb.ld-sb .mk-mono{color:inherit;opacity:.75}
+.mk-sb.ld-sb .ld-sbt{font:700 17px var(--dsp,inherit);white-space:nowrap}
+.mk-sb.ld-sb .ev-stp{display:inline-flex;align-items:center;border:1.5px solid color-mix(in srgb,currentColor 40%,transparent);border-radius:999px;height:48px;flex:none}
+.mk-sb.ld-sb .ev-stp button{width:44px;height:44px}
+.mk-sb.ld-sb .ld-go{min-height:48px;border-radius:999px;border:0;background:var(--a);color:var(--at);font-weight:600;font-size:15px;padding:0 16px;flex:none;cursor:pointer}
+.mk-sb.ld-sb .ld-go:disabled{opacity:.6;cursor:default}
+@media (max-width:389.98px){.mk-sb.ld-sb .ld-go{padding:0 12px}.mk-sb.ld-sb .ld-sbt{font-size:15px}}
+/* téléphone : la ligne de confiance tient sur une ligne (cadenas retiré, marges du billet utilisées) */
+@media (max-width:429.98px){.ld .ld-trust{margin-inline:-10px;letter-spacing:-.015em}.ld-trust svg{display:none}}
+
+@media (min-width:900px){
+ .ld{padding-top:110px}
+ .ld .ld-s{padding-top:64px}
+ .ld-in{display:grid;grid-template-columns:1.1fr 1fr;align-items:center}
+ .ld-in .ld-a{grid-column:1;grid-row:1;padding:24px 24px 8px}.ld-in .ld-f{grid-column:1;grid-row:2;align-self:start;padding:8px 24px 24px}
+ .ld-in .ld-c{grid-column:2;grid-row:1/3;padding:28px;margin:20px 20px 20px 0;border-radius:18px;background:color-mix(in srgb,var(--a) 10%,var(--cd))}
+ .ld-trust{font-size:13px}
+ .ld-cut{display:none}
+ .ld-qui{padding:40px}.ld-st{grid-template-columns:repeat(4,1fr);max-width:760px;margin-inline:auto}
+ /* The vibe sur PC : deux bandes horizontales qui défilent en sens contraire, toute la largeur */
+ .ld-vd{grid-template-columns:1fr;height:auto;-webkit-mask:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);mask:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent)}
+ .ld-col{overflow:hidden}
+ .ld-col>div{display:flex;width:max-content;animation:ld-vx 60s linear infinite}
+ .ld-vm{width:210px;flex:none}
+ .ld-wk li{flex-basis:calc((100% - 30px)/4)}
+ .ld-w{flex-direction:column;align-items:stretch}.ld .ld-add{width:100%}
+ /* Coming with friends : carte et boutons sur une ligne */
+ #amis{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center}
+ #amis .ld-amis{margin:0;grid-template-columns:repeat(2,minmax(210px,auto))}#amis .ld-amis.un{grid-template-columns:minmax(210px,auto)}
+}
+@keyframes ld-vx{to{transform:translateX(calc(-50% - 4px))}}
+/* PC large : releases et Know before you go côte à côte, le reste sur toute la largeur */
+@media (min-width:1000px){
+ .ld{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);column-gap:48px;max-width:1112px;margin:0 auto;padding-inline:16px}
+ .ld>section{grid-column:1/-1;min-width:0}
+ .ld .ld-s,.ld-hero{max-width:none;margin:0;padding-inline:0}
+ .ld>#tickets{grid-column:1}
+ .ld>#tickets~#infos{grid-column:2;grid-row:2}
+ .ld-rl,.ld-kl{max-width:none}
+ /* Coming with friends rejoint la colonne de droite, sous les infos, à côté des releases */
+ .ld>#tickets~#amis{grid-column:2;grid-row:3;display:block;align-self:start;padding-top:28px}
+ .ld>#tickets~#amis .ld-amis{margin-top:8px;grid-template-columns:1fr 1fr}.ld>#tickets~#amis .ld-amis.un{grid-template-columns:1fr}
+ .ld>#tickets{grid-row:2/span 2}
+ /* The vibe placée avant les releases : tout descend d'une rangée */
+ .ld>#vibe~#tickets{grid-row:3/span 2}.ld>#vibe~#tickets~#infos{grid-row:3}.ld>#vibe~#tickets~#amis{grid-row:4}
+}
+@media (prefers-reduced-motion:reduce){.ld *,.ld-sb *{animation:none!important;transition:none!important}}

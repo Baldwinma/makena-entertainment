@@ -43,7 +43,7 @@ export function styleCentres(carte, html = '') {
   }
   /* photo du haut de l'accueil : variable --p-hero, une par format d'écran */
   for (const m of html.matchAll(/(@media \(([^)]*)\)\{)?\.ac\{--p-hero:url\(([^)]+)\)\}/g)) {
-    const p = carte.get(m[3]);
+    const p = carte.get(m[3].startsWith('/.netlify/images?') ? new URLSearchParams(m[3].split('?')[1]).get('url') : m[3]);
     if (!p) continue;
     const r = `.ac [style*="var(--p-hero)"]{background-position:${p} !important}`;
     regles.push(m[2] ? `@media (${m[2]}){${r}}` : r);

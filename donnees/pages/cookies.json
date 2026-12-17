@@ -1,0 +1,35 @@
+{
+ "etiquette": "Legal",
+ "titre": "Cookies",
+ "intro": "Short version: our site sets no tracking cookies.",
+ "maj": "2026-12-17",
+ "sections": [
+  {
+   "titre": "No cookies on makenaevents.com",
+   "texte": "Our pages do not set cookies, so there is no consent banner. Our two audience tools, [Plausible](https://plausible.io) and [PostHog](https://posthog.com), both run in cookie-free mode: nothing is stored on your device to recognise you."
+  },
+  {
+   "titre": "What your browser keeps",
+   "texte": "To make the site work, we save a few small items in your browser's own storage. They stay on your device and are never used for advertising.\n\nKept until you clear your browser data:\n\n- Your cart, so it is still there when you come back.\n- Your light or dark theme choice.\n- An ambassador or invite code from a link you opened, used at checkout for 30 days.\n- The campaign that brought you to the site (for example an Instagram ad), sent with your order for 30 days so we know which ads work.\n- A note that you already signed up to our list, so we do not ask you again. It stores a scrambled version of your email, not the email itself.\n\nKept only until you close the tab:\n\n- Small reminders such as \"this pop-up was already shown\" and the nights you picked in a pass."
+  },
+  {
+   "titre": "Stripe checkout",
+   "texte": "When you pay, you leave our site for Stripe's checkout page. Stripe uses its own cookies there to process the payment and prevent fraud. See the [Stripe Cookie Policy](https://stripe.com/cookies-policy/legal)."
+  },
+  {
+   "titre": "How to clear it",
+   "texte": "You can delete everything at any time in your browser settings (clear site data for makenaevents.com). Your cart and theme choice will then be reset.\n\nMore about how we handle your data: [Privacy Policy](/privacy)."
+  }
+ ],
+ "encart": {
+  "titre": "Questions about your data?",
+  "texte": "Write us a message and we answer within 30 days.",
+  "bouton": "Write us a message",
+  "href": "/contact",
+  "lien_texte": "See upcoming events",
+  "lien": "/#events"
+ },
+ "indexer": true,
+ "seo_titre": "Cookies | Makena Events",
+ "seo_description": "Makena Entertainment sets no tracking cookies. What the site keeps in your browser and why."
+}

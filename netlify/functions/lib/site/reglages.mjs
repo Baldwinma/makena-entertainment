@@ -6,6 +6,7 @@ import amb from '../ambassadeurs-site.js';
 import * as textes from './textes.mjs';
 import promo from '../codes-promo.js';
 import fp from '../paiement-fois.js';
+import inv from '../invitations.js';
 
 const L = (fr, en) => ({ fr, en });
 const T = (cle, fr, en, o = {}) => ({ cle, type: 'texte', libelle: L(fr, en), ...o });
@@ -79,12 +80,25 @@ const SCHEMA_EMAILS = [
     T('whatsapp_bouton', 'Bouton WhatsApp', 'WhatsApp button', { max: 60 }), { cle: 'whatsapp', type: 'lien', libelle: L('Lien WhatsApp', 'WhatsApp link') },
     T('pied', 'Raison de l’envoi (bas de l’e-mail)', 'Why they get it (bottom of the email)', { max: 200 }),
   ]),
-  groupeMail('ambassadeur', 'Ambassadeur approuvé (bienvenue)', 'Ambassador approved (welcome)', '{name}, {code}, {percent}, {contact}', [SUJET, TITRE, INTRO, T('code_titre', 'Titre au-dessus du code', 'Heading above the code', { max: 60 }), T('fin', 'Dernière ligne', 'Last line', { max: 300 })]),
+  groupeMail('panier', 'Panier abandonné (relance)', 'Abandoned cart (reminder)', '{name}, {contact}', [SUJET, TITRE, INTRO, T('bouton', 'Bouton', 'Button', { max: 60 }), T('pied', 'Raison de l’envoi (bas de l’e-mail)', 'Why they get it (bottom of the email)', { max: 200 })]),
+  groupeMail('groupe_orga', 'Paiement groupé : organisateur', 'Group payment: organizer', '{name}, {event}, {amount}, {deadline}, {count}', [SUJET, TITRE, INTRO, T('bouton', 'Bouton', 'Button', { max: 60 })]),
+  groupeMail('attente', 'Liste d’attente : une place est revenue', 'Waitlist: a spot is back', '{event}', [SUJET, TITRE, INTRO, T('bouton', 'Bouton', 'Button', { max: 60 })]),
+  groupeMail('groupe_invite', 'Paiement groupé : invitation d’un ami', 'Group payment: friend invite', '{name}, {organizer}, {event}, {amount}, {deadline}', [SUJET, TITRE, INTRO, T('bouton', 'Bouton', 'Button', { max: 60 })]),
+  groupeMail('groupe_rappel', 'Paiement groupé : rappel 24 h avant', 'Group payment: reminder 24 h before', '{name}, {organizer}, {event}, {amount}, {deadline}', [SUJET, TITRE, INTRO, T('bouton', 'Bouton', 'Button', { max: 60 })]),
+  groupeMail('groupe_fin', 'Paiement groupé : bilan à l’organisateur', 'Group payment: final list to organizer', '{name}, {event}, {paid}, {count}', [SUJET, TITRE, INTRO, T('bouton', 'Bouton', 'Button', { max: 60 })]),
+  groupeMail('ambassadeur','Ambassadeur approuvé (bienvenue)', 'Ambassador approved (welcome)', '{name}, {code}, {percent}, {contact}', [SUJET, TITRE, INTRO, T('code_titre', 'Titre au-dessus du code', 'Heading above the code', { max: 60 }), T('fin', 'Dernière ligne', 'Last line', { max: 300 })]),
   groupeMail('fp_confirmation', 'Paiement en plusieurs fois : échéancier', 'Pay in installments: schedule', '{event}, {name}, {amount}', [SUJET, TITRE, INTRO]),
   groupeMail('fp_rappel', 'Paiement en plusieurs fois : rappel 3 jours avant', 'Pay in installments: reminder 3 days before', '{event}, {name}, {amount}, {date}, {n}, {count}', [SUJET, TITRE, INTRO]),
   groupeMail('fp_recu', 'Paiement en plusieurs fois : paiement reçu', 'Pay in installments: payment received', '{event}, {name}, {amount}, {n}, {count}', [SUJET, TITRE, INTRO]),
   groupeMail('fp_echec', 'Paiement en plusieurs fois : carte refusée', 'Pay in installments: card declined', '{event}, {name}, {amount}, {retry}', [SUJET, TITRE, INTRO, T('bouton', 'Bouton', 'Button', { max: 60 })]),
   groupeMail('fp_annulation', 'Paiement en plusieurs fois : billets annulés', 'Pay in installments: tickets cancelled', '{event}, {name}, {contact}', [SUJET, TITRE, INTRO]),
+  groupeMail('retrouver', 'Find my tickets : liens vers les billets', 'Find my tickets: links to the tickets', '{count}, {contact}', [SUJET, TITRE, INTRO, T('fin', 'Dernière ligne', 'Last line', { max: 300 })]),
+  groupeMail('invitation_cadeau', 'Lien d’invitation : soirée offerte gagnée', 'Invite link: free night earned', '{name}, {code}, {count}, {free}, {nights}, {until}, {contact}', [SUJET, TITRE, INTRO, T('code_titre', 'Titre au-dessus du code', 'Heading above the code', { max: 60 }), T('validite', 'Date limite (si le code a une durée de validité)', 'Deadline (when the code has a validity period)', { max: 200 }), T('bouton', 'Bouton', 'Button', { max: 60 }), T('ambassadeur', 'Lien « devenir ambassadeur » (si proposé)', '“Become an ambassador” link (when offered)', { max: 120 }), T('fin', 'Dernière ligne', 'Last line', { max: 300 })]),
+  groupeMail('soiree_veille', 'Soirée : rappel la veille (automatique)', 'Party: reminder the day before (automatic)', '{event}, {name}, {date}, {time}, {venue}', [B('actif', 'Envoyer cet e-mail', 'Send this email'), SUJET, TITRE, INTRO, T('bouton', 'Bouton', 'Button', { max: 60 })]),
+  groupeMail('soiree_jour', 'Soirée : le jour J (automatique)', 'Party: on the day (automatic)', '{event}, {name}, {date}, {time}, {venue}', [B('actif', 'Envoyer cet e-mail', 'Send this email'), SUJET, TITRE, INTRO, T('bouton', 'Bouton', 'Button', { max: 60 })]),
+  groupeMail('soiree_lendemain', 'Soirée : le lendemain, demande d’avis (automatique)', 'Party: the day after, review request (automatic)', '{event}, {name}', [B('actif', 'Envoyer cet e-mail', 'Send this email'), SUJET, TITRE, INTRO, T('bouton', 'Bouton', 'Button', { max: 60 }),
+    N('seuil_avis', 'Avis publiés tout seuls à partir de (étoiles, 1 à 5)', 'Reviews published automatically from (stars, 1 to 5)', { aide: L('En dessous, l’avis attend votre accord dans Avis.', 'Below that, the review waits for your approval in Reviews.') }),
+    TL('mots_interdits', 'Mots interdits (séparés par des virgules)', 'Banned words (comma separated)', { max: 2000, aide: L('Un avis qui contient un de ces mots, ou un lien, attend votre accord dans Avis, même avec 5 étoiles.', 'A review with one of these words, or a link, waits for your approval in Reviews, even with 5 stars.') })]),
   { cle: 'candidature', type: 'groupe', libelle: L('Candidatures d’ambassadeurs', 'Ambassador applications'), champs: [
     T('destinataire', 'Adresse qui reçoit les candidatures', 'Address that receives applications', { requis: true, max: 120, motif: MAIL })] },
   { cle: 'messages', type: 'groupe', libelle: L('Messages de la page Contact', 'Contact page messages'), champs: [
@@ -160,6 +174,19 @@ function erreursPaiementFois(c) {
   ]);
 }
 
+/* Lien d'invitation : chaque acheteur a un lien ; N soirées achetées par ses amis avec ce lien = 1 soirée offerte. */
+const SCHEMA_INVITATIONS = [
+  B('actif', 'Lien d’invitation actif', 'Invite link on', { aide: L('Affiche le lien personnel sur la page de confirmation et compte les soirées achetées avec. Coupé : plus aucun lien affiché ni compté ; les codes déjà gagnés restent valables.', 'Shows the personal link on the confirmation page and counts the nights bought with it. Off: no link shown or counted; codes already earned stay valid.') }),
+  B('ambassadeur', 'Proposer de devenir ambassadeur', 'Offer to become an ambassador', { defaut: true, aide: L('Lien vers la page Ambassador sous le lien d’invitation (page de confirmation) et dans l’e-mail du code gagné.', 'Link to the Ambassador page under the invite link (confirmation page) and in the earned-code email.') }),
+  N('seuil', 'Soirées achetées par les amis pour gagner un code', 'Nights bought by friends to earn a code', { requis: true, aide: L(`De ${inv.SEUIL_MIN} à ${inv.SEUIL_MAX}. Un pass compte pour ses soirées. Le code gagné (FREE-…) est envoyé par e-mail, utilisable une fois.`, `${inv.SEUIL_MIN} to ${inv.SEUIL_MAX}. A pass counts as its nights. The earned code (FREE-…) is emailed, single use.`) }),
+  N('offertes', 'Soirées offertes par code gagné', 'Free nights per earned code', { aide: L(`De ${inv.OFFERTES_MIN} à ${inv.OFFERTES_MAX}. Le code offre les entrées les plus chères du panier (jamais un pass). Un code déjà gagné garde sa valeur si vous changez ce nombre.`, `${inv.OFFERTES_MIN} to ${inv.OFFERTES_MAX}. The code covers the most expensive entries in the cart (never a pass). A code already earned keeps its value if you change this number.`) }),
+  N('validite_mois', 'Durée de validité du code (mois)', 'Code validity (months)', { aide: L(`De 0 à ${inv.VALIDITE_MAX}. 0 ou vide : le code n’expire pas. La date limite est écrite dans l’e-mail.`, `0 to ${inv.VALIDITE_MAX}. 0 or empty: the code never expires. The deadline is written in the email.`) }),
+  { cle: 'portee', type: 'choix', requis: true, valeurs: inv.PORTEES, defaut: 'tout', libelle: L('Soirées où le code est valable', 'Nights where the code works'),
+    aide: L('Toutes ; la destination où l’ami a acheté ; des destinations choisies ; ou une ou plusieurs soirées choisies. Un code déjà gagné garde ses soirées si vous changez ce choix.', 'All; the destination where the friend bought; chosen destinations; or one or more chosen nights. A code already earned keeps its nights if you change this.') },
+  { cle: 'destinations', type: 'cases', source: 'destinations', si: ['portee', 'destinations'], libelle: L('Destinations choisies', 'Chosen destinations') },
+  { cle: 'billets', type: 'cases', source: 'soirees', si: ['portee', 'billets'], libelle: L('Soirées choisies', 'Chosen nights') },
+];
+
 export const REGLAGES = {
   sejours: { cle: trips.CLE, schema: SCHEMA_SEJOURS, defauts: () => ({ sejours: structuredClone(trips.DEFAUTS_SEJOURS) }), erreurs: erreursSejours, purge: ['site'] },
   emails: { cle: mails.CLE, schema: SCHEMA_EMAILS, defauts: () => structuredClone(mails.DEFAUTS_EMAILS) },
@@ -167,5 +194,10 @@ export const REGLAGES = {
     erreurs: c => bornes(c, [['pourcentage', 1, amb.REMISE_MAX], ['commission_scout', 0, 100], ['commission_elite', 0, 100], ['seuil_elite', 1, 100000]]) },
   codes_promo: { cle: promo.CLE, schema: SCHEMA_CODES_PROMO, defauts: () => ({ codes: [] }), erreurs: erreursCodes, usages: promo.PREFIXE_USAGE },
   paiement_fois: { cle: fp.CLE, schema: SCHEMA_PAIEMENT_FOIS, defauts: () => ({ regles: [] }), erreurs: erreursPaiementFois },
+  invitations: { cle: inv.CLE, schema: SCHEMA_INVITATIONS, fusionner: true, defauts: () => ({ actif: false, seuil: inv.SEUIL_DEFAUT, offertes: inv.OFFERTES_DEFAUT, validite_mois: 0, portee: 'tout', destinations: [], billets: [], ambassadeur: true }),
+    erreurs: c => [...bornes(c, [['seuil', inv.SEUIL_MIN, inv.SEUIL_MAX], ['offertes', inv.OFFERTES_MIN, inv.OFFERTES_MAX], ['validite_mois', 0, inv.VALIDITE_MAX]]),
+      ...(c.portee === 'destinations' && !(c.destinations || []).length ? [{ champ: 'destinations', code: 'bornes', message: L('choisissez au moins une destination', 'pick at least one destination') }] : []),
+      ...(c.portee === 'billets' && !(c.billets || []).length ? [{ champ: 'billets', code: 'bornes', message: L('choisissez au moins une soirée', 'pick at least one night') }] : []),
+      ...['seuil', 'offertes', 'validite_mois'].filter(k => (k === 'seuil' || c[k] != null) && !Number.isInteger(c[k])).map(k => ({ champ: k, code: 'bornes', message: L('nombre entier', 'whole number') }))] },
   textes: { cle: textes.CLE, schema: textes.SCHEMA_TEXTES, defauts: () => structuredClone(textes.DEFAUTS_TEXTES), purge: ['site'] },
 };

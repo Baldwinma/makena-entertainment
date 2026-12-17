@@ -479,18 +479,18 @@ html.mk:not(#_) .ac .wb .chips button:is([aria-pressed=true],.on){background:var
 html.mk:not(#_) .ac .wb input{background:var(--h-c1);color:var(--h-txt);border:1px solid color-mix(in srgb,var(--h-txt) 18%,transparent)}
 html.mk:not(#_) .ac .wb .bar{opacity:.35}
 html.mk:not(#_) .ac .wb .btn,html.mk:not(#_) .ac .bt .btn.r,html.mk:not(#_) .ac .rowb[data-vente=ok] .go,html.mk:not(#_) .vy-glf button,html.mk:not(#_) .fo .fo-ev-bt{background:var(--h-act);color:var(--h-act-t)}
-html.mk[data-theme=dark]:not(#_) .ac :is(.cmg.dk,.glr,.join,.arc,.band,.ab),html.mk[data-theme=dark]:not(#_) .fs :is(.fs-rc,.fs-gu,.fs-fq,.fs-gal,.fs-hero,.pk){background:#000}
+html.mk[data-theme=dark]:not(#_) .ac :is(.cmg.dk,.glr,.join,.arc,.ab),html.mk[data-theme=dark]:not(#_) .fs :is(.fs-rc,.fs-gu,.fs-fq,.fs-gal,.fs-hero,.pk){background:#000}
 html.mk[data-theme=dark]:not(#_) .ac .sep,html.mk[data-theme=dark]:not(#_) .fs .sep{--f:#000!important;--suite:#000!important}
-html.mk[data-theme=dark]:not(#_) .ac .band{box-shadow:inset 0 1px 0 rgba(255,255,255,.08),inset 0 -1px 0 rgba(255,255,255,.08)}
 html.mk[data-theme=dark]:not(#_) .ac .rowb{background:linear-gradient(180deg,#141414,#0A0A0A);box-shadow:inset 0 0 0 1px rgba(47,198,192,.18)}
 html.mk[data-theme=dark]:not(#_) .ac .rowb:not([data-vente=ok]) .go{background:transparent;color:#F3EBDD;box-shadow:inset 0 0 0 1.5px var(--h-sec)}
 html.mk[data-theme=dark]:not(#_) .ac .hero .nx{background-color:rgba(14,14,14,.94)}
 @media(prefers-color-scheme:dark){
-html.mk:not([data-theme=light]):not(#_) .ac :is(.cmg.dk,.glr,.join,.arc,.band,.ab),html.mk:not([data-theme=light]):not(#_) .fs :is(.fs-rc,.fs-gu,.fs-fq,.fs-gal,.fs-hero,.pk){background:#000}
+html.mk:not([data-theme=light]):not(#_) .ac :is(.cmg.dk,.glr,.join,.arc,.ab),html.mk:not([data-theme=light]):not(#_) .fs :is(.fs-rc,.fs-gu,.fs-fq,.fs-gal,.fs-hero,.pk){background:#000}
 html.mk:not([data-theme=light]):not(#_) .ac .sep,html.mk:not([data-theme=light]):not(#_) .fs .sep{--f:#000!important;--suite:#000!important}
-html.mk:not([data-theme=light]):not(#_) .ac .band{box-shadow:inset 0 1px 0 rgba(255,255,255,.08),inset 0 -1px 0 rgba(255,255,255,.08)}
 html.mk:not([data-theme=light]):not(#_) .ac .rowb{background:linear-gradient(180deg,#141414,#0A0A0A);box-shadow:inset 0 0 0 1px rgba(47,198,192,.18)}
 html.mk:not([data-theme=light]):not(#_) .ac .rowb:not([data-vente=ok]) .go{background:transparent;color:#F3EBDD;box-shadow:inset 0 0 0 1.5px var(--h-sec)}
 html.mk:not([data-theme=light]):not(#_) .ac .hero .nx{background-color:rgba(14,14,14,.94)}
 }
 /* ---------- Halo : fin ---------- */
+/* Impression (billet, programme, FAQ) : contenu seul, en noir sur blanc, sans en-tête, menu, pied ni barres */
+@media print{.mk-top,.mk-menu,.mk-sb,.mk-skip,.mk-toast,.mk-exit,footer.vy,.cart-overlay,.cart-panel,.checkout-modal,video{display:none !important}html.mk,html.mk body{background:#fff !important;color:#000 !important}.mk-page{position:static !important;transform:none !important;overflow:visible !important}a[href^="http"]::after{content:" (" attr(href) ")";font-size:12px}*{animation:none !important;transition:none !important;box-shadow:none !important}}

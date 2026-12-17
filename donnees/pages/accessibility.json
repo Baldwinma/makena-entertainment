@@ -1,0 +1,35 @@
+{
+ "etiquette": "Legal",
+ "titre": "Accessibility",
+ "intro": "Everyone should be able to find a party, buy a ticket and get in.",
+ "maj": "2026-12-17",
+ "sections": [
+  {
+   "titre": "Our goal",
+   "texte": "We aim to meet the Web Content Accessibility Guidelines (WCAG) 2.1 at level AA on makenaevents.com. The site has not been audited by an outside organisation yet, so we do not claim full conformance."
+  },
+  {
+   "titre": "What we do",
+   "texte": "- Every page works with a keyboard, and the focused element is clearly outlined.\n- Buttons and links are at least 44 by 44 pixels, so they are easy to tap.\n- Text is never smaller than 12 pixels, and form fields use 16 pixels so phones do not zoom in.\n- Text colours are checked for contrast in both the light and the dark theme.\n- If your device asks for reduced motion, animations are switched off or kept to a simple fade.\n- Photos that carry information have a text description.\n- Pages work at any width, from a small phone to a large screen, without sideways scrolling."
+  },
+  {
+   "titre": "Known limits",
+   "texte": "- Payment happens on Stripe's checkout page. Its accessibility is managed by [Stripe](https://stripe.com).\n- Short gallery videos play without sound and have no captions. They show the atmosphere and carry no spoken information."
+  },
+  {
+   "titre": "Tell us",
+   "texte": "If something on the site is hard to use, [write us a message](/contact) with the page address and what happened. We answer within 30 days and, where we can, send you the information in another format."
+  }
+ ],
+ "encart": {
+  "titre": "Something not working for you?",
+  "texte": "Tell us which page and what happened. We answer within 30 days.",
+  "bouton": "Write us a message",
+  "href": "/contact",
+  "lien_texte": "See upcoming events",
+  "lien": "/#events"
+ },
+ "indexer": true,
+ "seo_titre": "Accessibility | Makena Events",
+ "seo_description": "How Makena Entertainment makes makenaevents.com usable for everyone, its known limits and how to report a problem."
+}

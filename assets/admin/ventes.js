@@ -9,6 +9,8 @@ import { el, dollars, telechargerCsv, remplir } from './dom.js';
 import { tuiles, histogramme, classement } from './apercu.js';
 import { tableauVentes } from './ventes-tableau.js';
 import { afficherVoyages } from './voyages.js';
+import { afficherListes } from './listes.js';
+import { afficherGroupes } from './groupes.js';
 
 etendre({
   ventes: ['Ventes', 'Sales'],
@@ -29,7 +31,7 @@ etendre({
   ve_classement_d: ['{c} commandes · {b} billets', '{c} orders · {b} tickets'],
   ve_ouvrir_detail: ['Ouvrir le détail', 'Open the detail'],
   ve_recentes: ['Dernières commandes', 'Latest orders'],
-  ve_detail: ['Détail d’une soirée', 'Event detail'], ve_o_soiree: ['Une soirée', 'One event'], ve_o_voyages: ['Voyages', 'Trips'],
+  ve_detail: ['Détail d’une soirée', 'Event detail'], ve_o_soiree: ['Une soirée', 'One event'], ve_o_voyages: ['Voyages', 'Trips'], ve_o_listes: ['Listes', 'Lists'],
   ve_soiree: ['Soirée ou pass', 'Event or pass'], ve_choisir: ['Choisir', 'Choose'],
   ve_chargement: ['Chargement des commandes (lecture des remboursements chez Stripe)…', 'Loading orders (reading refunds from Stripe)…'],
   ve_commandes: ['Commandes payées', 'Paid orders'], ve_partielles: ['Pass complets : remboursement partiel', 'Full passes: partial refund'],
@@ -98,12 +100,18 @@ export async function afficherVentes(main, { fonction, annoncer, signaler }) {
     choix.focus({ preventScroll: true });
   };
   const voyages = el('section', { class: 'ad-ve-voyages', id: 've-voyages', 'data-ve-voyages': true });
+  const listes = el('section', { class: 'ad-ve-listes', id: 've-listes', 'data-ve-listes': true });
+  const groupes = el('section', { class: 'ad-ve-listes ad-ve-groupes', id: 've-groupes', 'data-ve-groupes': true });
+  /* Listes d'inscrits et paiements groupés : deux listes de personnes, un seul onglet (6 onglets ne tiennent pas sur téléphone) */
+  const personnes = el('div', { class: 'ad-ve-personnes' }, listes, groupes);
   const voirVoyages = () => principal?.ouvrirOnglet ? principal.ouvrirOnglet('voyages') : voyages.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
-  const vue = r => (r.tableau ? tableauVentes(r.tableau, { ouvrir, extras: [{ cle: 'soiree', nom: t('ve_o_soiree'), noeud: detail }, { cle: 'voyages', nom: t('ve_o_voyages'), noeud: voyages }] }) : apercu(r, ouvrir));
+  const vue = r => (r.tableau ? tableauVentes(r.tableau, { ouvrir, extras: [{ cle: 'soiree', nom: t('ve_o_soiree'), noeud: detail }, { cle: 'voyages', nom: t('ve_o_voyages'), noeud: voyages }, { cle: 'listes', nom: t('ve_o_listes'), noeud: personnes }] }) : apercu(r, ouvrir));
   const principal = rResume.status === 'fulfilled' ? vue(rResume.value) : apercuErreur();
   /* le tableau de bord porte le détail d'une soirée et les voyages dans leurs onglets ; sinon ils suivent l'aperçu */
   remplir(main, el('h1', { texte: t('ve_titre') }), el('p', { class: 'ad-sous', texte: t('ve_intro') }),
-    principal, principal.matches?.('[data-vt]') ? null : detail, principal.matches?.('[data-vt]') ? null : voyages);
+    principal, principal.matches?.('[data-vt]') ? null : detail, principal.matches?.('[data-vt]') ? null : voyages, principal.matches?.('[data-vt]') ? null : personnes);
+  afficherListes(listes, { fonction, annoncer, signaler });
+  afficherGroupes(groupes, { fonction, signaler });
   afficherVoyages(voyages, { fonction, annoncer, signaler }, { integre: true }).then(() => { if (location.hash.startsWith('#/voyages')) voirVoyages(); });
 
   function apercuErreur() {

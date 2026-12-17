@@ -101,9 +101,9 @@ const lieuComplet = d => (d.lieu && d.pays && !String(d.lieu).toLowerCase().incl
 
 /* Image du haut : 800 px sur mobile quand elle existe (fichier -800), grande sur PC ; chacune préchargée pour son écran. */
 function prechargerHaut(d) {
-  const g = img(d.photo), p = e(reduite(imageSure(d.photo) || '/images/accueil/boat.webp'));
+  const g = img(d.photo), pr = reduite(imageSure(d.photo) || '/images/accueil/boat.webp'), p = e(pr);
   if (p === g) return `<link rel="preload" as="image" href="${g}" fetchpriority="high">`;
-  return `<link rel="preload" as="image" href="${p}" media="(max-width: 800px)" fetchpriority="high">\n<link rel="preload" as="image" href="${g}" media="(min-width: 801px)" fetchpriority="high">\n<style>@media (max-width: 800px){.fs-ph{background-image:url(${p})!important}}</style>`;
+  return `<link rel="preload" as="image" href="${p}" media="(max-width: 800px)" fetchpriority="high">\n<link rel="preload" as="image" href="${g}" media="(min-width: 801px)" fetchpriority="high">\n<style>@media (max-width: 800px){.fs-ph{background-image:url(${pr})!important}}</style>`;
 }
 function haut(d) {
   const a = action(d);

@@ -25,12 +25,16 @@ etendre({
   vc_d_reste: ['Reste à payer : {m}', 'Left to pay: {m}'],
   vc_rembourser: ['Rembourser…', 'Refund…'], vc_ecrire: ['Écrire au client', 'Email the customer'], vc_voir_client: ['Voir le client', 'See the customer'],
   vc_fermer: ['Fermer le détail', 'Close the detail'],
+  vc_d_soirees: ['Soirées choisies', 'Chosen parties'], vc_d_so_n: ['× {n} · {f}/{n} scanné(s)', '× {n} · {f}/{n} scanned'],
   vc_ty_pass: ['Pass', 'Pass'], vc_ty_soiree: ['Event', 'Event'], vc_ty_voyage: ['Group trip', 'Group trip'],
 });
 
 const PAR_PAGE = 25;
 const COLONNES = [['numero', 'vc_c_numero'], ['date', 'vc_c_date'], ['nom', 'vc_c_client'], [null, 'vc_c_billets'], [null, 'vc_c_code'], ['montant', 'vc_c_encaisse', 1], [null, 'vc_c_statut'], [null, 'vc_c_scan', 1]];
 const HORS_TEL = [1, 3, 4, 7];
+/* Soirées d'une commande de pass (ou de plusieurs soirées) ; rien pour une commande d'une seule soirée. */
+const soireesDe = c => { const l = c.soirees || []; return c.type === 'pass' || l.length > 1 || (l[0] && l[0].id !== c.evenement) ? l : []; };
+const jourCourt = iso => new Date(iso + 'T12:00:00').toLocaleDateString(document.documentElement.lang === 'en' ? 'en-US' : 'fr-FR', { weekday: 'short', day: 'numeric', month: 'short' });
 const numero = c => c.ref || String(c.id || '').slice(-6).toUpperCase();
 const billets = c => ((c.releases || []).length ? c.releases.map(r => `${r.n} × ${r.nom}`).join(', ') : `${nombre(c.quantite)} ×`);
 
@@ -134,6 +138,10 @@ export function vueCommandes(ctx) {
       el('h4', { texte: `${t('vc_d_billets')} · ${c.soiree || ''}` }),
       el('ul', { class: 'ad-vc-billets', role: 'list' }, ...((c.releases || []).length ? c.releases : [{ nom: c.type === 'voyage' ? t('vo_personnes', { n: c.quantite }) : '—', n: c.type === 'voyage' ? '' : c.quantite }])
         .map(x => el('li', {}, el('span', { texte: x.nom }), el('span', { class: 'ad-num', texte: x.n ? `× ${x.n}` : '' })))),
+      soireesDe(c).length ? el('h4', { texte: t('vc_d_soirees') }) : null,
+      soireesDe(c).length ? el('ul', { class: 'ad-vc-billets ad-vc-soirees', role: 'list', 'data-vc-soirees': true }, ...soireesDe(c).map(x => el('li', {},
+        el('span', { class: 'ad-vc-so-nom' }, el('span', { texte: x.nom }), x.date ? el('span', { class: 'ad-vc-sous', texte: jourCourt(x.date) }) : null),
+        el('span', { class: 'ad-num', texte: t('vc_d_so_n', { n: x.n, f: x.scannes }) })))) : null,
       sc.total ? el('p', { class: 'ad-vc-scan--' + sc.etat, texte: t('vc_d_scan', { f: sc.faits, n: sc.total }) }) : null,
       el('dl', { class: 'ad-vc-d ad-vc-d--total' },
         ligne('vc_d_total', el('strong', { texte: argent(c.montant, c.devise) })),

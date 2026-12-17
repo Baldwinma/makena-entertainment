@@ -457,6 +457,20 @@
   ]
  },
  {
+  "id": "accessibility",
+  "modele": "simple",
+  "chemin": "/accessibility",
+  "titre": "Accessibility",
+  "statut": "publie"
+ },
+ {
+  "id": "cookies",
+  "modele": "simple",
+  "chemin": "/cookies",
+  "titre": "Cookies",
+  "statut": "publie"
+ },
+ {
   "id": "terms",
   "modele": "simple",
   "chemin": "/terms",
@@ -528,6 +542,13 @@
   "modele": "commande",
   "chemin": "/ticket",
   "titre": "Ticket",
+  "statut": "publie"
+ },
+ {
+  "id": "groupe",
+  "modele": "groupe",
+  "chemin": "/groupe",
+  "titre": "Your group",
   "statut": "publie"
  },
  {

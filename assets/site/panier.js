@@ -94,6 +94,13 @@ document.addEventListener('keydown', (e) => {
     try { TX = JSON.parse(document.getElementById('mk-textes').textContent) || {}; } catch (e) { /* textes par défaut */ }
     function T(k, d, v) { return String(TX['panier.' + k] || d).replace(/\{([a-z]+)\}/g, function (m, x) { return v && Object.prototype.hasOwnProperty.call(v, x) ? v[x] : m; }); }
 
+    /* Paiement groupé : cette ligne (2 billets ou plus) payée par chacun avec son propre lien. */
+    function lienGroupe(item) {
+        var pe = Array.isArray(item.events) && item.events.length ? item.events : null;
+        if (!pe) { try { pe = JSON.parse(sessionStorage.getItem('makena_pkg_events_' + item.ticketId) || 'null'); } catch (e) { pe = null; } }
+        return '/groupe?nouveau=' + encodeURIComponent(item.ticketId) + '&n=' + Math.min(Number(item.quantity) || 2, 10) + (Array.isArray(pe) && pe.length ? '&pe=' + encodeURIComponent(pe.join(',')) : '');
+    }
+
     function fmt(cents, currency) {
         return new Intl.NumberFormat('en-US', {
             style: 'currency',
@@ -141,6 +148,12 @@ document.addEventListener('keydown', (e) => {
         document.dispatchEvent(new CustomEvent('makena:cart'));
     }
 
+    /* tunnel d'achat (PostHog) : prix des billets en centimes, envoyés en unités de la devise */
+    function mesurer(nom, props) { try { if (window.mkMesure) window.mkMesure(nom, props); } catch (e) { /* la mesure ne casse jamais le panier */ } }
+    function mesurerAjout(id, n, t) {
+        mesurer('add_to_cart', { ticket: id, quantity: n, value: t && t.price ? Math.round(t.price * n) / 100 : 0, currency: (t && t.currency) || 'eur' });
+    }
+
     var dernierAjout = null;
     function addToCart(ticketId, n, discret) {
         n = Math.max(1, Math.min(Number(n) || 1, 10));
@@ -162,6 +175,7 @@ document.addEventListener('keydown', (e) => {
         if (existing) { existing.quantity = Math.min(existing.quantity + n, 10); }
         else { cart.push(ticket ? { ticketId: ticketId, quantity: n, name: ticket.name, price: ticket.price, currency: ticket.currency } : { ticketId: ticketId, quantity: n }); }
         saveCart(cart);
+        mesurerAjout(ticketId, n, ticket);
         if (!discret) openCartPanel(); /* discret : la page montre sa propre barre (programme d'une destination) */
         return true;
     }
@@ -203,6 +217,7 @@ document.addEventListener('keydown', (e) => {
         }
         if (!existing) cart.push(line);
         saveCart(cart);
+        mesurerAjout(p.id, 1, TICKETS[p.id]);
         openCartPanel();
         return true;
     }
@@ -277,9 +292,21 @@ document.addEventListener('keydown', (e) => {
     var offres = null, offresP = null;
     function chargerOffres() {
         if (!offresP) offresP = fetch('/.netlify/functions/offres').then(function (r) { return r.ok ? r.json() : null; })
-            .then(function (o) { offres = o && Array.isArray(o.soirees) ? o : { soirees: [], passes: [] }; })
+            .then(function (o) { offres = o && Array.isArray(o.soirees) ? o : { soirees: [], passes: [] }; nomsActuels(); })
             .catch(function () { offres = { soirees: [], passes: [] }; });
         return offresP;
+    }
+    /* soirée ou pass renommés après l'ajout : la ligne du panier prend le nom actuel du site */
+    function nomsActuels() {
+        var nomDe = {};
+        offres.soirees.concat(offres.passes || []).forEach(function (o) { if (o && o.id && o.nom) nomDe[o.id] = String(o.nom).slice(0, 120); });
+        var cart = getCart(), change = false;
+        cart.forEach(function (l) {
+            var n = l && nomDe[l.ticketId];
+            if (n && l.name !== n) { l.name = n; change = true; }
+            if (n && TICKETS[l.ticketId]) TICKETS[l.ticketId].name = n;
+        });
+        if (change) saveCart(cart);
     }
     /* prix de la release en cours quand il est connu, sinon celui du catalogue */
     function prixVivant(o) {
@@ -395,7 +422,7 @@ document.addEventListener('keydown', (e) => {
         if (compte) compte.textContent = nombre ? T(nombre > 1 ? 'n_articles' : 'un_article', nombre > 1 ? '{n} items' : '1 item', { n: nombre }) : '';
 
         if (cart.length === 0) {
-            list.innerHTML = '<p class="cart-panel__empty">' + escapeHtml(T('vide', 'Your night starts here.')) + '<br>' + escapeHtml(T('vide_texte', 'Each release sells out, and the next one costs more.')) + '</p>' +
+            list.innerHTML = htmlAvisRetrait() + '<p class="cart-panel__empty">' + escapeHtml(T('vide', 'Your night starts here.')) + '<br>' + escapeHtml(T('vide_texte', 'Each release sells out, and the next one costs more.')) + '</p>' +
                 htmlPropositions(cart) +
                 '<a class="btn btn-primary cart-panel__checkout-btn cart-panel__voir" href="/#events">' + escapeHtml(T('voir', 'See events on sale')) + '</a>';
             if (footer) footer.hidden = true;
@@ -403,7 +430,7 @@ document.addEventListener('keydown', (e) => {
         }
         if (footer) footer.hidden = false;
 
-        list.innerHTML = cart.map(function (item) {
+        list.innerHTML = htmlAvisRetrait() + cart.map(function (item) {
             var t = TICKETS[item.ticketId];
             var id = escapeHtml(item.ticketId);
             /* billet retiré de la vente ou inconnu : la ligne reste visible pour pouvoir l'enlever, elle ne compte pas dans le total */
@@ -416,6 +443,7 @@ document.addEventListener('keydown', (e) => {
                     '<span class="cart-item__name" title="' + escapeHtml(t.name) + '">' + escapeHtml(t.name) + '</span>' +
                     (item.detail ? '<span class="cart-item__detail">' + escapeHtml(item.detail) + '</span>' : '') +
                     '<span class="cart-item__price">' + escapeHtml(T('chacun', '{price} each', { price: fmt(t.price, t.currency) })) + '</span>' +
+                    (item.quantity >= 2 ? '<a class="cart-item__split" href="' + escapeHtml(lienGroupe(item)) + '">' + escapeHtml(T('partager', 'Split with friends: one link each')) + '</a>' : '') +
                 '</div>' +
                 '<button class="cart-item__remove" data-id="' + id + '" aria-label="' + escapeHtml(T('retirer', 'Remove {name}', { name: t.name })) + '">×</button>' +
                 '<div class="cart-item__controls">' +
@@ -555,9 +583,25 @@ document.addEventListener('keydown', (e) => {
                 ticketAvailability[eventAvailability.ticketId] = eventAvailability;
             });
             applyAvailabilityToButtons();
+            retirerComplets();
         } catch (error) {
             console.warn('Ticket availability unavailable:', error.message || error);
         }
+    }
+
+    /* Billet devenu complet : retiré du panier tout seul, et le panier dit lequel (message lu jusqu'à sa fermeture). */
+    var avisRetrait = '';
+    function retirerComplets() {
+        var cart = getCart();
+        var restants = cart.filter(function (i) { return !complet(i.ticketId); });
+        if (restants.length === cart.length) return;
+        var noms = cart.filter(function (i) { return complet(i.ticketId); }).map(function (i) { return (TICKETS[i.ticketId] && TICKETS[i.ticketId].name) || i.name || i.ticketId; });
+        avisRetrait = T('retire_complet', '{names} sold out and was removed from your cart.', { names: noms.join(', ') });
+        saveCart(restants);
+        renderCartItems();
+    }
+    function htmlAvisRetrait() {
+        return avisRetrait ? '<p class="cart-panel__retire" role="status" data-panier-retire>' + escapeHtml(avisRetrait) + '</p>' : '';
     }
 
     function buildCartPanel() {
@@ -662,6 +706,7 @@ document.addEventListener('keydown', (e) => {
     }
 
     function closeCartPanel() {
+        avisRetrait = '';
         var p = document.getElementById('makena-cart-panel');
         var o = document.getElementById('makena-cart-overlay');
         if (!p || !p.classList.contains('cart-panel--open')) return;
@@ -798,6 +843,16 @@ document.addEventListener('keydown', (e) => {
                 if (Object.keys(packageEvents).length) body.packageEvents = packageEvents;
             }
 
+            /* source des pubs gardée par le socle (30 jours au plus) */
+            try {
+                var src = JSON.parse(localStorage.getItem('mk-src') || 'null');
+                if (src && src.source && Date.now() - Number(src.t) < 30 * 864e5) body.source = { source: src.source, medium: src.medium || '', campagne: src.campagne || '' };
+            } catch (e) { /* source illisible : paiement sans source */ }
+            try {
+                var inv = JSON.parse(localStorage.getItem('mk-invit') || 'null');
+                if (inv && /^[a-z0-9]{8}$/.test(inv.c || '') && Date.now() - Number(inv.t) < 30 * 864e5) body.invit = inv.c;
+            } catch (e) { /* lien illisible : paiement sans parrain */ }
+
             var response = await fetch('/.netlify/functions/create-checkout-session', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
@@ -806,7 +861,16 @@ document.addEventListener('keydown', (e) => {
             /* une panne (page HTML 502/504) ne doit pas montrer une erreur d'analyse JSON */
             var data = await response.json().catch(function () { return {}; });
             if (data.champ === 'promo') montrerErreurCode(data.error);
-            if (!response.ok || !data.clientSecret) throw new Error(data.error || 'Unable to start checkout. Please try again in a moment.');
+            /* refus explicite (4xx : soirée complète, code expiré…) : le message du serveur ; panne (5xx, réponse vide) : message générique */
+            if (response.status >= 400 && response.status < 500 && data.error) { var refus = new Error(data.error); refus.refus = true; throw refus; }
+            if (!response.ok || !data.clientSecret) throw new Error('panne');
+            var lignes = items || [{ ticketId: ticketId, quantity: quantity }];
+            mesurer('checkout_start', {
+                tickets: lignes.reduce(function (t, l) { return t + (Number(l.quantity) || 1); }, 0),
+                value: Math.round(lignes.reduce(function (t, l) { var x = TICKETS[l.ticketId] || l; return t + (Number(x.price) || 0) * (Number(l.quantity) || 1); }, 0)) / 100,
+                currency: (TICKETS[lignes[0].ticketId] || lignes[0]).currency || 'eur',
+                installments: !!body.plusieursFois
+            });
 
             await loadStripeJs();
             if (!stripeInstance) stripeInstance = window.Stripe(data.publishableKey);
@@ -817,8 +881,34 @@ document.addEventListener('keydown', (e) => {
             embeddedCheckout = await stripeInstance.initEmbeddedCheckout({ clientSecret: data.clientSecret });
             embeddedCheckout.mount('#makena-checkout-container');
         } catch (error) {
-            container.innerHTML = '<p class="checkout-modal__error">' + escapeHtml(error.message) + '</p>';
+            montrerEchecPaiement(container, error && error.refus ? error.message : '', function () { openCheckout(ticketId, quantity, items); });
         }
+    }
+
+    /* Échec du paiement : le panier reste tel quel. Refus → message du serveur + retour au panier ;
+       panne (serveur, réseau, Stripe injoignable) → message clair + « Try again » qui relance le même paiement. */
+    function montrerEchecPaiement(container, refus, relancer) {
+        container.innerHTML = '';
+        var boite = document.createElement('div');
+        boite.className = 'checkout-modal__error';
+        boite.setAttribute('role', 'alert');
+        var texte = document.createElement('p');
+        texte.textContent = refus || "We couldn't start the payment. Your cart is saved, nothing was charged.";
+        var bouton = document.createElement('button');
+        bouton.type = 'button';
+        bouton.className = 'checkout-modal__retry';
+        if (refus) {
+            bouton.textContent = 'Back to cart';
+            bouton.setAttribute('data-checkout-panier', '');
+            bouton.addEventListener('click', function () { closeCheckoutModal(); openCartPanel(); loadTicketAvailability(); }); /* complet entre-temps : retiré du panier rouvert */
+        } else {
+            bouton.textContent = 'Try again';
+            bouton.setAttribute('data-checkout-reessayer', '');
+            bouton.addEventListener('click', relancer);
+        }
+        boite.append(texte, bouton);
+        container.appendChild(boite);
+        bouton.focus();
     }
 
     // ── Global Escape handler ─────────────────────────────────────────────────
@@ -873,6 +963,15 @@ document.addEventListener('keydown', (e) => {
         quantite: setQty,
         add: addTicket,
         buy: buyTicket,
+        /* paiement direct de lignes choisies sur la page (landing d'une soirée) : le panier n'est ni lu ni complété */
+        payer: function (lignes) {
+            var items = (lignes || []).filter(function (l) { return l && l.ticketId && !(ticketAvailability[l.ticketId] && ticketAvailability[l.ticketId].soldOut); })
+                .map(function (l) {
+                    if (!TICKETS[l.ticketId]) TICKETS[l.ticketId] = { name: String(l.name || l.ticketId).slice(0, 120), price: Number(l.price) || 0, currency: l.currency || 'eur' };
+                    return { ticketId: l.ticketId, quantity: Math.max(1, Math.min(Number(l.quantity) || 1, 10)), name: l.name, price: Number(l.price) || 0, currency: l.currency || 'eur' };
+                });
+            if (items.length) openCheckout(null, null, items);
+        },
         sync: syncCartUI,
         count: cartCount,
         /* lignes du panier (copie) : la barre du programme s'en sert pour ses totaux */

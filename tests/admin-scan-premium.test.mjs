@@ -33,8 +33,8 @@ test('anneau, rythme, icônes de résultat, initiales ; 375 et 1280', async () =
     entres = 0;
     const p = await ouvrirAdmin(b, srv, { largeur, routes });
     await p.goto(srv.url + '/admin#/scan');
-    await p.waitForSelector('#sc-soiree option[value="Welcome Party"]', { state: 'attached' });
-    await p.selectOption('#sc-soiree', NOM);
+    await p.waitForSelector('#sc-soiree option[value="e1"]', { state: 'attached' });
+    await p.selectOption('#sc-soiree', 'e1');
     await p.waitForSelector('[data-sc-anneau]');
     assert.equal(await p.getAttribute('[data-sc-anneau]', 'data-pct'), '25');
     assert.equal(await p.textContent('[data-sc-anneau]'), '25 %');
@@ -60,8 +60,8 @@ test('mouvement réduit : pas d’animation sur le résultat ni le viseur', asyn
   const p = await ouvrirAdmin(b, srv, { routes });
   await p.emulateMedia({ reducedMotion: 'reduce' });
   await p.goto(srv.url + '/admin#/scan');
-  await p.waitForSelector('#sc-soiree option[value="Welcome Party"]', { state: 'attached' });
-  await p.selectOption('#sc-soiree', NOM);
+  await p.waitForSelector('#sc-soiree option[value="e1"]', { state: 'attached' });
+  await p.selectOption('#sc-soiree', 'e1');
   await p.fill('#sc-code', 'MKN-AAA-01'); await p.click('[data-sc-entrer]');
   await p.waitForSelector('.ad-sc-res--ok');
   const anim = await p.evaluate(() => [...document.querySelectorAll('.ad-sc-res, .ad-sc-res *, .ad-sc-camera')].map(x => getComputedStyle(x).animationName).filter(n => n && n !== 'none'));

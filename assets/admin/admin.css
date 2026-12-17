@@ -109,6 +109,20 @@ button,input,select,textarea{font:inherit;color:inherit}
 .ad-champ--case{gap:2px}
 .ad-case{display:flex;align-items:center;gap:10px;min-height:44px}
 .ad-case input{width:22px;height:22px;accent-color:var(--accent)}
+/* Cases à cocher (listes de choix) : panneau papier, lignes fines, nom à gauche, date à droite, ligne choisie teintée */
+.ad-champ--cases{border:0;padding:0;margin:0 0 16px;min-width:0}
+.ad-champ--cases>legend{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;padding:0;margin-bottom:6px;font-weight:500;font-size:var(--t-sec)}
+.ad-cases{display:flex;flex-direction:column;gap:8px}
+.ad-cases-liste{border:1px solid var(--ligne);border-radius:var(--r);background:var(--papier);overflow:hidden}
+.ad-cases-liste .ad-case{gap:12px;padding:10px 14px;min-height:52px;cursor:pointer;border-top:1px solid var(--ligne);transition:background-color .15s ease}
+.ad-cases-liste .ad-case:first-child{border-top:0}
+.ad-cases-liste .ad-case:has(input:checked){background:var(--accent-f)}
+.ad-cases-liste .ad-case:has(input:checked) .ad-case-nom{font-weight:600}
+.ad-case-nom{flex:1 1 auto;min-width:0;font-size:var(--t-corps);line-height:1.3}
+.ad-case-detail{flex:0 0 auto;font-size:var(--t-sec);white-space:nowrap}
+@media (max-width:420px){.ad-cases-liste .ad-case{flex-wrap:wrap;row-gap:2px}.ad-case-detail{flex-basis:100%;padding-left:34px}}
+@media (hover:hover) and (pointer:fine){.ad-cases-liste .ad-case:hover{background:var(--accent-f)}}
+.ad-cases-groupe>summary{display:flex;justify-content:space-between;align-items:center;min-height:44px;padding:0 4px;font-weight:500;font-size:var(--t-sec);cursor:pointer}
 .ad-aide{margin:0;font-size:var(--t-meta);color:var(--mut);line-height:1.4}
 .ad-err{margin:0;font-size:var(--t-sec);color:var(--danger);font-weight:500}
 .ad-err:empty{display:none}
@@ -1361,7 +1375,7 @@ button.ad-vd-case[aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--encre)}
   body.ad :is(input,select,textarea){font-size:16px}
   .ad-vd-hors-tel,.ad-vc-hors-tel{display:none}
   .ad-vt-onglets{gap:0;margin-bottom:12px}
-  .ad-vt-onglet{flex:1 1 auto;justify-content:center;gap:4px;padding:0 4px;font-size:.8125rem}
+  .ad-vt-onglet{flex:1 1 auto;justify-content:center;gap:3px;padding:0 3px;font-size:.75rem}
   .ad-vt-onglet::after{left:4px;right:4px}
   .ad-vt-onglet-n{min-width:0;padding:1px 5px}
   .ad-vt-filtres,.ad-vc-filtres{display:grid;grid-auto-flow:column;grid-template-rows:auto auto;grid-auto-columns:max-content;align-items:start;gap:8px;padding:8px;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none}
@@ -1661,3 +1675,69 @@ button.ad-vd-case[aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--encre)}
   body.ad-avec-nav:has(.ad-main--form) .ad-barre{padding:6px 8px calc(6px + env(safe-area-inset-bottom,0px))}
   body.ad-avec-nav .ad-barre>.ad-bt{min-height:44px}
 }
+/* Détail commande : soirées choisies d'un pass (nom + date à gauche, billets · scannés à droite) */
+.ad-vc-soirees li{align-items:center}
+.ad-vc-so-nom{display:flex;flex-direction:column;min-width:0}
+.ad-vc-so-nom>span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ad-vc-soirees .ad-num{white-space:nowrap}
+
+/* Ventes → Listes (Get notified e-mail seul, listes d'attente) */
+.ad-ls-cadre{padding:4px 0}
+.ad-ls{border-top:1px solid var(--ligne)}.ad-ls:first-child{border-top:0}
+.ad-ls-tete{display:flex;align-items:center;gap:10px;min-height:48px;padding:6px 14px;cursor:pointer;list-style:none;white-space:nowrap}
+.ad-ls-tete::-webkit-details-marker{display:none}
+.ad-ls-type{font-size:12px;color:var(--mut);flex:none}
+.ad-ls-nom{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;font-size:15px}
+.ad-ls-n{font-size:14px;color:var(--mut);flex:none}
+.ad-ls-actions{display:flex;flex-wrap:wrap;gap:8px;padding:0 14px 8px}
+.ad-ls-emails{list-style:none;margin:0;padding:0 14px 12px;display:grid;gap:4px}
+.ad-ls-emails li{display:flex;justify-content:space-between;gap:12px;font-size:14px;min-width:0}
+.ad-ls-emails li span{overflow:hidden;text-overflow:ellipsis}
+.ad-ls-emails small{font-size:12px;color:var(--mut);flex:none}
+/* Ventes → Groupes (paiements groupés) : même liste dépliable que Listes, statut de chaque part */
+.ad-gr-parts li>span{display:flex;flex-wrap:wrap;gap:0 8px;min-width:0}
+.ad-gr-mail{color:var(--mut);overflow:hidden;text-overflow:ellipsis}
+.ad-gr-parts [data-gr-statut="paye"] small{color:var(--ok,#2e9e5b)}
+.ad-ve-groupes{margin-top:28px}
+
+/* Écran Sécurité (double vérification) */
+.ad-main--securite { max-width: 40rem; }
+.ad-se { display: grid; gap: .75rem; }
+.ad-se h2 { margin: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ad-se-statut { margin: 0; font-weight: 600; color: var(--ad-mut, inherit); }
+.ad-se-statut--on { color: var(--ad-ok, #1f8a5b); }
+.ad-se-form { display: grid; gap: .75rem; }
+.ad-se-etapes { margin: 0; padding-left: 1.25rem; display: grid; gap: .5rem; }
+.ad-se-qr { display: flex; flex-wrap: wrap; gap: .75rem; align-items: center; margin-top: .5rem; }
+.ad-se-qr img { background: #fff; padding: .5rem; border-radius: .5rem; border: 1px solid rgba(0,0,0,.08); max-width: 100%; height: auto; }
+.ad-se-cle { font-size: .875rem; word-break: break-all; }
+#ad-2fa-code, #ad-code { font-size: 1rem; letter-spacing: .2em; max-width: 12rem; }
+
+/* Écran Avis (modération) */
+.ad-main--avis{max-width:60rem}
+.ad-av-filtres{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 16px}
+.ad-av-filtres .ad-bt[aria-pressed="true"]{background:var(--encre,currentColor);color:var(--papier);border-color:transparent}
+.ad-av-ul{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.ad-av-carte{background:var(--papier);border:1px solid var(--ligne);border-radius:var(--r);box-shadow:var(--ombre);padding:14px 16px;display:grid;gap:8px}
+.ad-av-haut{display:flex;justify-content:space-between;gap:12px;align-items:center;min-width:0}
+.ad-av-et{color:#e8912d;letter-spacing:2px;font-size:16px;white-space:nowrap}
+.ad-av-soiree{font-size:14px;color:var(--mut);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ad-av-texte{margin:0;font-size:15px;line-height:1.5}
+.ad-av-qui{margin:0;font-size:13px;overflow:hidden;text-overflow:ellipsis}
+.ad-av-actions{display:flex;flex-wrap:wrap;gap:8px}
+.ad-av-actions .ad-bt{min-height:44px;width:auto;flex:1 1 0;margin:0}
+
+.ad-co-2fa{display:flex}
+.ad-co-2fa .ad-bt{min-height:44px}
+
+.ad-se-codes{list-style:none;margin:12px 0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.ad-se-codes li{padding:10px 12px;border:1px solid var(--ligne);border-radius:var(--r);text-align:center}
+.ad-se-codes code{font-size:16px;letter-spacing:.06em}
+.ad-se-act{display:flex;flex-wrap:wrap;gap:8px}
+.ad-se-act .ad-bt{min-height:44px}
+/* Fiche d'une page : adresse modifiable sur place */
+.ad-pg-adr{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;min-width:0}
+.ad-pg-adr .ad-pg-chemin{flex:1 1 12rem;min-width:0}
+.ad-pg-adr-form{flex:1 1 100%;min-width:0}
+.ad-pg-adr-form .ad-champ{margin-bottom:12px}
+.ad-pg-adr-bts{display:flex;flex-wrap:wrap;gap:8px}

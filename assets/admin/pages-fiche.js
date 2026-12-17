@@ -19,6 +19,15 @@ etendre({
   pg_tel_err: ['Aperçu indisponible pour le moment.', 'Preview unavailable for now.'],
   pg_err: ['Impossible de charger cette page.', 'Could not load this page.'],
   pg_reessayer: ['Réessayer', 'Try again'],
+  pg_adr: ["Changer l'adresse", 'Change the address'],
+  pg_adr_champ: ['Nouvelle adresse', 'New address'],
+  pg_adr_aide: ["L'ancienne adresse redirigera vers la nouvelle : les liens déjà partagés marchent toujours.", 'The old address will redirect to the new one: links already shared keep working.'],
+  pg_adr_ok: ["Enregistrer l'adresse", 'Save the address'],
+  pg_adr_annuler: ['Annuler', 'Cancel'],
+  pg_adr_fait: ['Adresse changée : {x}', 'Address changed: {x}'],
+  pg_adr_fixe: ["L'adresse de cette page ne peut pas changer.", "This page's address cannot change."],
+  pg_adr_conflit: ['La liste des pages vient de changer. Rechargez la page puis recommencez.', 'The page list just changed. Reload the page, then try again.'],
+  pg_adr_err: ["Impossible d'enregistrer l'adresse. Réessayez.", 'Could not save the address. Try again.'],
 });
 
 const LARGEUR_TEL = 390;
@@ -65,9 +74,10 @@ function telephone(jeton) {
 
 /**
  * pages : liste de admin-site ; arbre({ courante, surChoisir }) construit l'arbre ;
- * api(query) lit une page ; jeton() pour l'aperçu ; etat : { choisie } gardé entre deux visites.
+ * api(query, corps) lit une page ou change une adresse ; jeton() pour l'aperçu ; etat : { choisie } gardé entre deux
+ * visites ; index : { versionIndex } (version de la liste des pages, mise à jour après un changement d'adresse).
  */
-export function ecranPages({ pages, arbre, api, jeton, etat }) {
+export function ecranPages({ pages, arbre, api, jeton, etat, index = {} }) {
   const large = matchMedia(LARGE).matches;
   const parId = new Map(pages.map(p => [p.id, p]));
   if (!parId.has(etat.choisie)) etat.choisie = null;
@@ -92,6 +102,50 @@ export function ecranPages({ pages, arbre, api, jeton, etat }) {
   } }, t('pg_tel'));
   colTel.id = 'ad-pg-tel';
 
+  /** Adresse de la page, modifiable sur place (pas l'accueil ni la partie commune). */
+  function adresse(page) {
+    const texte = el('p', { class: 'ad-mono ad-pg-chemin', texte: page.chemin });
+    const zone = el('div', { class: 'ad-pg-adr' }, texte);
+    if (page.chemin === '/' || page.id === 'commun') return zone;
+    const ouvrir = el('button', { type: 'button', class: 'ad-bt ad-bt--petit ad-bt--discret', 'data-pg-adresse': true, texte: t('pg_adr'), onclick: () => formulaire() });
+    zone.append(ouvrir);
+    function formulaire() {
+      const champ = el('input', { id: 'pg-adr', type: 'text', value: page.chemin, inputmode: 'url', autocapitalize: 'none', autocomplete: 'off', spellcheck: 'false',
+        'aria-describedby': 'pg-adr-aide pg-adr-err', 'data-pg-adresse-champ': true, oninput: () => { err.textContent = ''; champ.removeAttribute('aria-invalid'); } });
+      const err = el('p', { class: 'ad-err', id: 'pg-adr-err', role: 'alert', 'data-pg-adresse-err': true });
+      const ok = el('button', { type: 'submit', class: 'ad-bt ad-bt--principal', 'data-pg-adresse-ok': true, texte: t('pg_adr_ok') });
+      const fermer = () => { remplir(zone, texte, ouvrir); ouvrir.focus(); };
+      const form = el('form', { class: 'ad-pg-adr-form', novalidate: true, onsubmit: async ev => {
+        ev.preventDefault();
+        const chemin = champ.value.trim();
+        if (chemin === page.chemin) return fermer();
+        ok.disabled = true;
+        try {
+          const r = await api('', { action: 'adresse', id: page.id, chemin, versionIndex: index.versionIndex ?? null });
+          index.versionIndex = r.versionIndex;
+          page.chemin = r.chemin;
+          await choisir(page.id, { vue: racine.dataset.vue === 'fiche' });
+          fiche.querySelector('[data-pg-adresse]')?.focus();
+          fiche.append(el('p', { class: 'ad-cache', role: 'status', texte: t('pg_adr_fait', { x: r.chemin }) }));
+        } catch (e) {
+          ok.disabled = false;
+          const raison = e?.corps?.raison;
+          err.textContent = e?.statut === 409 ? t('pg_adr_conflit') : e?.statut === 400 && raison === 'fixe' ? t('pg_adr_fixe')
+            : e?.statut === 400 && raison ? t('cr_chemin_' + raison) : t('pg_adr_err');
+          champ.setAttribute('aria-invalid', 'true');
+          champ.focus();
+        }
+      } },
+        el('div', { class: 'ad-champ' }, el('label', { for: 'pg-adr', texte: t('pg_adr_champ') }), champ,
+          el('p', { class: 'ad-aide', id: 'pg-adr-aide', texte: t('pg_adr_aide') }), err),
+        el('div', { class: 'ad-pg-adr-bts' }, ok, el('button', { type: 'button', class: 'ad-bt', texte: t('pg_adr_annuler'), onclick: fermer })));
+      remplir(zone, form);
+      champ.focus();
+      champ.select();
+    }
+    return zone;
+  }
+
   async function choisir(id, { vue = true } = {}) {
     const page = parId.get(id);
     if (!page) return;
@@ -102,7 +156,7 @@ export function ecranPages({ pages, arbre, api, jeton, etat }) {
     const s = statutDe(page);
     const tete = [
       el('h2', { class: 'ad-pg-titre', texte: page.titre }),
-      page.chemin ? el('p', { class: 'ad-mono ad-pg-chemin', texte: page.chemin }) : null,
+      page.chemin ? adresse(page) : null,
       el('p', { class: 'ad-meta-ligne ad-pg-meta' },
         el('span', { class: 'ad-statut ad-statut--' + s, texte: t(s) }),
         page.brouillon && s !== 'brouillon' ? el('span', { class: 'ad-statut ad-statut--brouillon', texte: t('modifs_attente') }) : null,

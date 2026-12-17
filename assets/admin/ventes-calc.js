@@ -18,6 +18,8 @@ export function periode(code, auj) {
   const [a, m, j] = String(auj).split('-').map(Number);
   const iso = (an, mo, jo) => new Date(Date.UTC(an, mo - 1, jo)).toISOString().slice(0, 10);
   if (code === 'semaine') { const d = new Date(Date.UTC(a, m - 1, j)).getUTCDay(); return { du: iso(a, m, j - ((d + 6) % 7)), au: auj }; }
+  if (code === '7j') return { du: iso(a, m, j - 6), au: auj };
+  if (code === '30j') return { du: iso(a, m, j - 29), au: auj };
   if (code === 'mois') return { du: iso(a, m, 1), au: auj };
   if (code === 'trimestre') return { du: iso(a, m - ((m - 1) % 3), 1), au: auj };
   if (code === 'annee') return { du: iso(a, 1, 1), au: auj };

@@ -105,8 +105,16 @@
     "href": "/terms"
    },
    {
-    "texte": "Refund policy",
+    "texte": "Refunds",
     "href": "/refunds"
+   },
+   {
+    "texte": "Cookies",
+    "href": "/cookies"
+   },
+   {
+    "texte": "Accessibility",
+    "href": "/accessibility"
    }
   ]
  },

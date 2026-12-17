@@ -232,3 +232,10 @@ Confirmation selon la maquette 3.
 - Soirée renommée (page publiée) : nouvelle adresse tirée du nom (ex. `/events/dc-sunset-welcome`), l'ancienne redirige en 301. Adresse déjà prise : `-2`, `-3`… Revenir à l'ancien nom rend l'ancienne adresse.
 - Fiche d'une page (Admin › Pages) : bouton « Changer l'adresse » ; l'ancienne adresse redirige vers la nouvelle.
 - Tests : `adresse-renommage`, `admin-pages-adresse`, `noms-ventes`, `billets-noms-admin`, `groupes-noms`, `panier-complet-retire`, `admin-billets-cartes`.
+
+## 22. Ventes : période gardée (17/12)
+
+- Admin › Ventes : la période choisie (ex. « 7 derniers jours ») reste choisie à chaque ouverture, jusqu'au prochain changement. Gardée sur l'appareil, comme la devise.
+- Nouvelles périodes : « 7 derniers jours » et « 30 derniers jours ».
+- « Effacer les filtres » remet type, destination, soirée et recherche, pas la période.
+- Tests : `admin-ventes-tableau` (période gardée), `ventes-calc` (7 et 30 jours).

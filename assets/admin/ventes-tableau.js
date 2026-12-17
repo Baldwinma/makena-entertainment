@@ -15,7 +15,7 @@ etendre({
   vt_filtres: ['Filtrer les ventes', 'Filter sales'],
   vt_devise: ['Devise', 'Currency'], vt_dev_eur: ['Euro (€)', 'Euro (€)'], vt_dev_usd: ['Dollar ($)', 'Dollar ($)'],
   vt_devise_aide: ['Converti au taux du jour : 1 € = {x} $.', 'Converted at today’s rate: €1 = ${x}.'],
-  vt_periode: ['Période', 'Period'], vt_p_tout: ['Depuis le début', 'All time'], vt_p_semaine: ['Cette semaine', 'This week'],
+  vt_periode: ['Période', 'Period'], vt_p_tout: ['Depuis le début', 'All time'], vt_p_semaine: ['Cette semaine', 'This week'], vt_p_7j: ['7 derniers jours', 'Last 7 days'], vt_p_30j: ['30 derniers jours', 'Last 30 days'],
   vt_p_mois: ['Ce mois', 'This month'], vt_p_trimestre: ['Ce trimestre', 'This quarter'], vt_p_annee: ['Cette année', 'This year'],
   vt_p_perso: ['Dates choisies', 'Custom dates'], vt_du: ['Du', 'From'], vt_au: ['Au', 'To'],
   vt_type: ['Type', 'Type'], vt_tous: ['Tous', 'All'], vt_toutes: ['Toutes', 'All'],
@@ -71,7 +71,18 @@ const ELEMENTS = {
   cols_soirees: [['soiree', 'vt_c_soiree'], ['date', 'vt_c_date'], ['prix', 'vt_c_prix'], ['capacite', 'vt_c_capacite'], ['commandes', 'vt_c_commandes'], ['billets', 'vt_c_billets'], ['reelle', 'vt_c_reelle'], ['encaisse', 'vt_c_encaisse']].map(([k, l]) => ['col.soirees.' + k, l]),
 };
 const CLE_DEVISE = 'mk-ventes-devise';
-const PERIODES = ['tout', 'semaine', 'mois', 'trimestre', 'annee', 'perso'];
+const PERIODES = ['tout', '7j', '30j', 'semaine', 'mois', 'trimestre', 'annee', 'perso'];
+/* période choisie gardée sur cet appareil jusqu'au prochain changement (comme la devise) */
+const CLE_PERIODE = 'mk-ventes-periode';
+const JOUR = /^\d{4}-\d{2}-\d{2}$/;
+function lirePeriode() {
+  try {
+    const v = JSON.parse(localStorage.getItem(CLE_PERIODE)) || {};
+    if (!PERIODES.includes(v.periode)) return { periode: 'tout', du: '', au: '' };
+    return { periode: v.periode, du: JOUR.test(v.du) ? v.du : '', au: JOUR.test(v.au) ? v.au : '' };
+  } catch { return { periode: 'tout', du: '', au: '' }; }
+}
+const ecrirePeriode = v => { try { localStorage.setItem(CLE_PERIODE, JSON.stringify(v)); } catch { /* stockage indisponible : effet pour cette visite */ } };
 
 /**
  * Section du tableau de bord ; ouvrir(idSoiree, email) ouvre le détail d'une soirée (remboursements),
@@ -81,13 +92,16 @@ export function tableauVentes(donnees, { ouvrir, extras = [] } = {}) {
   let perso = lirePerso();
   const nom = (cle, defaut) => (perso[cle]?.nom || '').trim() || defaut;
   const vu = cle => !perso[cle]?.cache;
-  const f = { periode: 'tout', du: '', au: '', type: '', destination: '', evenement: '', q: '' };
+  const gardee = lirePeriode();
+  const f = { ...gardee, type: '', destination: '', evenement: '', q: '' };
   const champ = (id, libelle, controle, aide) => el('div', { class: 'ad-champ' }, el('label', { for: id, texte: libelle }), controle, aide ? el('p', { class: 'ad-aide', id: id + '-aide', texte: aide }) : null);
   const option = (v, texte) => el('option', { value: v, texte });
 
   const fPeriode = el('select', { id: 'vt-periode' }, ...PERIODES.map(p => option(p, t('vt_p_' + p))));
   const fDu = el('input', { id: 'vt-du', type: 'date' }), fAu = el('input', { id: 'vt-au', type: 'date' });
-  const dates = el('div', { class: 'ad-vt-dates', hidden: true }, champ('vt-du', t('vt_du'), fDu), champ('vt-au', t('vt_au'), fAu));
+  const dates = el('div', { class: 'ad-vt-dates', hidden: f.periode !== 'perso' }, champ('vt-du', t('vt_du'), fDu), champ('vt-au', t('vt_au'), fAu));
+  fPeriode.value = f.periode; fDu.value = f.du; fAu.value = f.au;
+  const garderPeriode = () => ecrirePeriode({ periode: fPeriode.value, du: fPeriode.value === 'perso' ? fDu.value : '', au: fPeriode.value === 'perso' ? fAu.value : '' });
   const fType = el('select', { id: 'vt-type' }, option('', t('vt_tous')), ...['soiree', 'pass', 'voyage'].map(x => option(x, t('vt_ty_' + x))));
   const fDest = el('select', { id: 'vt-destination' }, option('', t('vt_toutes')),
     ...(donnees.destinations || []).map(d => option(d.id, d.nom)), (donnees.voyages || []).length ? option('voyages', t('vt_ty_voyage')) : null);
@@ -104,9 +118,10 @@ export function tableauVentes(donnees, { ouvrir, extras = [] } = {}) {
   fDevise.addEventListener('change', () => { try { localStorage.setItem(CLE_DEVISE, fDevise.value); } catch { /* idem */ } maj(); });
   const fQ = el('input', { id: 'vt-q', type: 'search', autocomplete: 'off', enterkeyhint: 'search', placeholder: t('vt_chercher_aide') });
   const effacer = el('button', { type: 'button', class: 'ad-bt ad-bt--petit', 'data-vt-effacer': true, texte: t('vt_effacer'), onclick: () => {
-    Object.assign(f, { periode: 'tout', du: '', au: '', type: '', destination: '', evenement: '', q: '' });
-    fPeriode.value = 'tout'; fDu.value = ''; fAu.value = ''; fType.value = ''; fDest.value = ''; fQ.value = '';
-    maj(); fPeriode.focus();
+    /* la période reste celle choisie (gardée) ; seuls les autres filtres sont remis */
+    Object.assign(f, { type: '', destination: '', evenement: '', q: '' });
+    fType.value = ''; fDest.value = ''; fQ.value = '';
+    maj(); fType.focus();
   } });
 
   const soireesDuChoix = () => (donnees.evenements || []).filter(e => (!f.destination || e.destination === f.destination) && (!f.type || e.type === f.type));
@@ -122,9 +137,10 @@ export function tableauVentes(donnees, { ouvrir, extras = [] } = {}) {
     f.periode = fPeriode.value;
     dates.hidden = f.periode !== 'perso';
     if (f.periode === 'perso') { fDu.value ||= f.du; fAu.value ||= f.au || aujourdhui(); fDu.focus(); }
+    garderPeriode();
     maj();
   });
-  for (const x of [fDu, fAu]) x.addEventListener('change', maj);
+  for (const x of [fDu, fAu]) x.addEventListener('change', () => { garderPeriode(); maj(); });
   fType.addEventListener('change', () => { f.type = fType.value; maj(); });
   fDest.addEventListener('change', () => { f.destination = fDest.value; maj(); });
   fSoiree.addEventListener('change', () => { f.evenement = fSoiree.value; maj(); });
@@ -222,7 +238,7 @@ export function tableauVentes(donnees, { ouvrir, extras = [] } = {}) {
     remplirSoirees();
     const fl = filtres();
     const r = tableau(donnees, fl);
-    effacer.hidden = !(f.periode !== 'tout' || f.type || f.destination || f.evenement || f.q);
+    effacer.hidden = !(f.type || f.destination || f.evenement || f.q);
     section.querySelector('[data-vt-n]').textContent = nombre(r.commandes.length);
     const devise = fl.devise && avecTaux ? fl.devise : r.devise;
     const evenements = (donnees.evenements || []).map(e => (avecTaux ? { ...e, devise, prix: (e.prix || []).map(p => ({ ...p, montant: convertir(p.montant, e.devise, devise, taux) })) } : e));

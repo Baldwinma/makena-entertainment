@@ -141,7 +141,8 @@ test('dashboard : chiffres, devise, barres et anneaux qui filtrent, remplissage,
     await p.fill('#vt-du', '2025-03-01'); await p.fill('#vt-au', '2025-03-31');
     await p.dispatchEvent('#vt-au', 'change');
     assert.match(await p.textContent('[data-vt-onglet="commandes"] [data-vt-n]'), /1/);
-    await p.click('[data-vt-effacer]');
+    assert.equal(await p.isVisible('[data-vt-effacer]'), false, 'la période seule n’est pas un filtre à effacer');
+    await p.selectOption('#vt-periode', 'tout');
     await p.click('[data-vd-vue="apercu"]');
     await controles(p, largeur);
     await p.context().close();
@@ -261,6 +262,32 @@ test('onglet Listes → Groupes : chaque paiement groupé, parts payées, person
     assert.match(lignes[1], /Ana[\s\S]*(Payé|Paid)/);
     assert.match(lignes[2], /Bob[\s\S]*(Remise en vente|Back on sale)/);
     await controles(p, largeur);
+    await p.context().close();
+  }
+});
+
+test('période choisie gardée : rouverte telle quelle jusqu’au prochain changement ; Effacer la garde', async () => {
+  for (const largeur of [375, 1280]) {
+    const p = await ouvrir(b, largeur);
+    assert.equal(await p.inputValue('#vt-periode'), 'tout', 'depuis le début la première fois');
+    await p.selectOption('#vt-periode', '7j');
+    await p.reload();
+    await p.waitForSelector('[data-vt] [data-tuile="billets"]');
+    assert.equal(await p.inputValue('#vt-periode'), '7j', 'gardée au rechargement');
+    assert.match(await p.textContent('[data-tuile="commandes"]'), /2$/, 'commande du jour + voyage d’hier, pas les anciennes');
+    await p.selectOption('#vt-type', 'pass');
+    await p.click('[data-vt-effacer]');
+    assert.equal(await p.inputValue('#vt-periode'), '7j', 'Effacer remet les autres filtres, pas la période');
+    assert.equal(await p.inputValue('#vt-type'), '');
+    await p.selectOption('#vt-periode', 'perso');
+    await p.fill('#vt-du', '2025-01-01'); await p.fill('#vt-au', '2025-12-31');
+    await p.reload();
+    await p.waitForSelector('[data-vt] [data-tuile="billets"]');
+    assert.equal(await p.inputValue('#vt-periode'), 'perso');
+    assert.equal(await p.inputValue('#vt-du'), '2025-01-01');
+    assert.equal(await p.inputValue('#vt-au'), '2025-12-31');
+    await p.selectOption('#vt-periode', 'tout');
+    assert.deepEqual(p.errs, []);
     await p.context().close();
   }
 });

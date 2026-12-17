@@ -27,10 +27,19 @@ test('Codes promo : création limitée à des billets, liste, désactivation, er
     await p.check('input[name=cp-portee][value=billets]');
     await p.click('[data-cp-enregistrer]');
     assert.match(await p.textContent('#cp-billets-err'), /au moins un billet|at least one ticket/i);
-    await p.fill('#cp-valeur', '120');
-    await p.click('[data-cp-enregistrer]');
-    assert.match(await p.textContent('#cp-valeur-err'), /1 (et|and) 100/);
+    /* pourcentage : barre glissante 1 → 100 %, valeur affichée en direct ; montant : case à remplir */
+    assert.deepEqual(await p.$eval('#cp-valeur', i => [i.type, i.min, i.max, i.step, i.value]), ['range', '1', '100', '1', '10']);
+    await p.fill('#cp-valeur', '100');
+    assert.match(await p.textContent('#cp-valeur-sortie'), /^100\s?%$/);
+    await p.focus('#cp-valeur'); await p.keyboard.press('ArrowLeft');
+    assert.match(await p.textContent('#cp-valeur-sortie'), /^99\s?%$/, 'clavier : flèches');
+    await p.check('input[name=cp-type][value=montant]');
+    assert.equal(await p.$eval('#cp-valeur', i => i.type), 'number');
+    assert.ok(await p.$eval('#cp-valeur-sortie', o => o.hidden), 'pas de % pour un montant');
+    await p.check('input[name=cp-type][value=pourcentage]');
+    assert.equal(await p.$eval('#cp-valeur', i => i.type), 'range');
     await p.fill('#cp-valeur', '20');
+    assert.match(await p.textContent('#cp-valeur-sortie'), /^20\s?%$/);
     await p.locator('details.ad-cp-dest').first().evaluate(d => { d.open = true; });
     await p.check('[data-cp-billet="pt27_boat_party"]');
     await p.fill('#cp-max', '25');

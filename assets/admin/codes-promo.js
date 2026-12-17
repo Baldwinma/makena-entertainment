@@ -12,7 +12,7 @@ etendre({
   cp_vide: ['Aucun code promo pour l’instant.', 'No promo code yet.'],
   cp_code: ['Code', 'Code'], cp_code_aide: ['3 à 30 caractères : lettres, chiffres et tirets. Le client peut le taper en minuscules.', '3 to 30 characters: letters, digits and dashes. Customers can type it in lowercase.'],
   cp_remise: ['Remise', 'Discount'], cp_pct: ['Pourcentage', 'Percentage'], cp_montant: ['Montant fixe', 'Fixed amount'],
-  cp_valeur_pct: ['Pourcentage (1 à 100)', 'Percentage (1 to 100)'], cp_valeur_montant: ['Montant retiré', 'Amount off'],
+  cp_valeur_pct: ['Pourcentage', 'Percentage'], cp_valeur_montant: ['Montant retiré', 'Amount off'],
   cp_montant_aide: ['Dans la devise du panier (€ ou $), jamais plus que le prix des billets concernés.', 'In the cart’s currency (€ or $), never more than the price of the tickets covered.'],
   cp_portee: ['Billets concernés', 'Tickets covered'], cp_tout: ['Tous les billets', 'All tickets'], cp_dest: ['Des destinations', 'Some destinations'], cp_billets: ['Des billets choisis', 'Chosen tickets'],
   cp_pass: ['Inclure les pass (3X, Elite, VIP…)', 'Include passes (3X, Elite, VIP…)'],
@@ -96,13 +96,31 @@ export async function afficherCodesPromo(main, ctx) {
     const code = el('input', { id: 'cp-code', value: c.code, maxlength: 30, autocomplete: 'off', autocapitalize: 'characters', spellcheck: 'false', 'aria-describedby': 'cp-code-aide cp-code-err', class: 'ad-mono' });
     code.addEventListener('input', () => { const p = code.selectionStart; code.value = code.value.toUpperCase().replace(/\s/g, ''); code.setSelectionRange(p, p); });
     const radio = (nom, v, texte, coche) => el('label', { class: 'ad-cp-choix' }, el('input', { type: 'radio', name: nom, value: v, checked: coche }), el('span', { texte }));
-    const valeur = el('input', { id: 'cp-valeur', type: 'number', min: 0, step: 'any', inputmode: 'decimal', value: c.valeur ?? '', 'aria-describedby': 'cp-valeur-aide cp-valeur-err' });
+    const valeur = el('input', { id: 'cp-valeur', type: 'number', value: c.valeur ?? '', 'aria-describedby': 'cp-valeur-aide cp-valeur-err' });
+    /* pourcentage : barre glissante 1 → 100 % et valeur en gros ; montant : case à remplir */
+    const sortie = el('output', { id: 'cp-valeur-sortie', class: 'ad-cp-pct', for: 'cp-valeur', 'aria-live': 'polite' });
+    const majSortie = () => { sortie.textContent = `${valeur.value} %`; valeur.style.setProperty('--rempli', `${(Number(valeur.value) - 1) / 99 * 100}%`); };
+    valeur.addEventListener('input', () => { if (valeur.type === 'range') majSortie(); });
     const libValeur = el('label', { for: 'cp-valeur' });
     const aideValeur = el('p', { class: 'ad-aide', id: 'cp-valeur-aide' });
     const typeFs = el('fieldset', { class: 'ad-cp-groupe' }, el('legend', { texte: t('cp_remise') }),
       el('div', { class: 'ad-cp-choix-ligne' }, radio('cp-type', 'pourcentage', t('cp_pct'), c.type === 'pourcentage'), radio('cp-type', 'montant', t('cp_montant'), c.type === 'montant')),
-      el('div', { class: 'ad-champ ad-champ--court' }, libValeur, valeur, aideValeur, champErr('cp-valeur')));
-    const majType = () => { const m = typeFs.querySelector('input:checked').value === 'montant'; libValeur.textContent = t(m ? 'cp_valeur_montant' : 'cp_valeur_pct'); aideValeur.textContent = m ? t('cp_montant_aide') : ''; aideValeur.hidden = !m; };
+      el('div', { class: 'ad-champ ad-champ--court' }, el('div', { class: 'ad-cp-val-tete' }, libValeur, sortie), valeur, aideValeur, champErr('cp-valeur')));
+    let typeAvant = null;
+    const majType = () => {
+      const m = typeFs.querySelector('input:checked').value === 'montant';
+      libValeur.textContent = t(m ? 'cp_valeur_montant' : 'cp_valeur_pct'); aideValeur.textContent = m ? t('cp_montant_aide') : ''; aideValeur.hidden = !m;
+      if (typeAvant === m) return;
+      const avant = Number(valeur.value);
+      if (m) Object.assign(valeur, { type: 'number', min: '0', step: 'any', inputMode: 'decimal', className: '' });
+      else {
+        Object.assign(valeur, { type: 'range', min: '1', max: '100', step: '1', className: 'ad-cp-curseur' });
+        valeur.value = String(avant >= 1 && avant <= 100 ? Math.round(avant) : 10);
+      }
+      if (m && typeAvant !== null) valeur.value = '';
+      if (m) valeur.removeAttribute('max');
+      sortie.hidden = m; if (!m) majSortie(); typeAvant = m;
+    };
     typeFs.addEventListener('change', majType); majType();
 
     /* portée */

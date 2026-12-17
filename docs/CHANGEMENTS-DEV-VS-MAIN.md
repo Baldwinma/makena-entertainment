@@ -254,6 +254,6 @@ Confirmation selon la maquette 3.
 
 ## 25. Codes promo jusqu'à 100 % (17/12)
 
-- Admin › Codes promo : pourcentage de 1 à 100 % (avant : 50 % au plus). Portée inchangée : tous les billets, des destinations ou des billets choisis, pass inclus ou non.
+- Admin › Codes promo : pourcentage de 1 à 100 % (avant : 50 % au plus), choisi avec une barre glissante (valeur affichée en gros, flèches du clavier). Le montant fixe reste une case à remplir. Portée inchangée : tous les billets, des destinations ou des billets choisis, pass inclus ou non.
 - Commande gratuite (tout le panier à 100 %) : elle passe quand même par Stripe, à 0 €, sans carte demandée et sans frais de carte. Le paiement en plusieurs fois n'est pas proposé.
 - Webhook et page de confirmation : une commande « no_payment_required » crée et envoie les billets comme une commande payée. Un séjour n'est jamais marqué payé sans paiement.

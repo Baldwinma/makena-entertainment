@@ -285,7 +285,8 @@ document.addEventListener('keydown', (e) => {
         var n = cart.reduce(function (s, item) { return s + item.quantity; }, 0), nb = sec.querySelector('.mk-mcart-nb');
         if (nb) nb.textContent = T(n > 1 ? 'n_billets' : 'n_billet', n > 1 ? '{n} tickets' : '{n} ticket').replace('{n}', n);
         var sub = cartTotal();
-        sec.querySelector('.mk-mcart-tot b').textContent = fmt(sub + calcProcessingFee(sub), getCartCurrency(cart));
+        var applique = codeApplique(cart);
+        sec.querySelector('.mk-mcart-tot b').textContent = fmt(applique ? applique.total : sub + calcProcessingFee(sub), getCartCurrency(cart));
     }
 
     /* propositions du panier : soirées en vente et pass des destinations (lus une fois, à la première ouverture) */
@@ -457,12 +458,24 @@ document.addEventListener('keydown', (e) => {
         dernierAjout = null;
 
         var subtotal = cartTotal();
-        var fee = calcProcessingFee(subtotal);
         var currency = getCartCurrency(cart);
+        var applique = codeApplique(cart);
+        var fee = applique ? applique.frais : calcProcessingFee(subtotal);
+        var montant = applique ? applique.total : subtotal + fee;
         var totalEl = document.getElementById('makena-cart-total');
-        if (totalEl) totalEl.textContent = fmt(subtotal + fee, currency);
+        if (totalEl) totalEl.textContent = fmt(montant, currency);
         var feeEl = document.getElementById('makena-cart-fee');
         if (feeEl) feeEl.textContent = fmt(fee, currency);
+        var remEl = document.getElementById('makena-cart-remise');
+        if (remEl) {
+            remEl.hidden = !(applique && applique.remise > 0);
+            if (!remEl.hidden) {
+                document.getElementById('makena-cart-remise-l').textContent = T('code_ligne', 'Code {code}', { code: applique.code });
+                document.getElementById('makena-cart-remise-v').textContent = '−' + fmt(applique.remise, currency);
+            }
+        }
+        if (codeOk && !applique && cart.length && codeOk.demande !== cleCode(cart)) appliquerCode(codeOk.code);
+        codeDuLien(cart);
 
         /* panier « satisfaisant » (deux billets ou plus, ou un pass) : le bouton de paiement s'anime et se glisse */
         var pret = nombre >= 2 || cart.some(function (item) { return PACKAGE_IDS.has(item.ticketId); });
@@ -470,19 +483,13 @@ document.addEventListener('keydown', (e) => {
         if (go) {
             go.classList.toggle('cart-go--ready', pret);
             var l = go.querySelector('.cart-go__l');
-            if (l) l.textContent = T('payer_total', 'Checkout · {total}', { total: fmt(subtotal + fee, currency) });
+            if (l) l.textContent = T('payer_total', 'Checkout · {total}', { total: fmt(montant, currency) });
         }
         var aide = document.getElementById('makena-cart-aide');
         if (aide) aide.hidden = !pret;
 
         demanderFois(cart);
 
-        var referralSection = document.getElementById('makena-referral-section');
-        if (referralSection) {
-            var hasPackageInCart = cart.some(function (item) { return PACKAGE_IDS.has(item.ticketId); });
-            var passNote = document.getElementById('makena-referral-pass');
-            if (passNote) passNote.hidden = !hasPackageInCart;
-        }
     }
 
     /* Paiement en plusieurs fois : proposé seulement si chaque billet du panier l'a (réglé dans l'admin, Billets et prix).
@@ -617,6 +624,7 @@ document.addEventListener('keydown', (e) => {
             '<div class="cart-panel__items" id="makena-cart-items"></div>' +
             '<div class="cart-panel__footer" id="makena-cart-footer" hidden>' +
                 '<div class="cart-panel__total-row cart-panel__total-row--frais"><span>' + escapeHtml(T('frais', 'Processing fee')) + '</span><span id="makena-cart-fee">—</span></div>' +
+                '<div class="cart-panel__total-row cart-panel__total-row--frais cart-panel__total-row--remise" id="makena-cart-remise" hidden><span id="makena-cart-remise-l"></span><span id="makena-cart-remise-v"></span></div>' +
                 '<div class="cart-panel__total-row"><span>' + escapeHtml(T('total', 'Total')) + '</span><span id="makena-cart-total">$0.00</span></div>' +
                 '<fieldset class="cart-fois" id="makena-cart-fois" hidden>' +
                     '<legend class="cart-panel__referral-label">' + escapeHtml(T('fois_titre', 'How do you want to pay?')) + '</legend>' +
@@ -626,8 +634,11 @@ document.addEventListener('keydown', (e) => {
                 '</fieldset>' +
                 '<div class="cart-panel__referral" id="makena-referral-section">' +
                     '<label class="cart-panel__referral-label" for="makena-referral-code">' + escapeHtml(T('code_promo', 'Promo or referral code')) + '</label>' +
-                    '<p class="cart-panel__referral-notice" id="makena-referral-pass" hidden>' + escapeHtml(T('code_pass', 'Passes are not discounted; a referral code still credits your ambassador.')) + '</p>' +
-                    '<input type="text" id="makena-referral-code" class="cart-panel__referral-input" placeholder="' + escapeHtml(T('code_option', 'Optional')) + '" maxlength="50" autocapitalize="characters" autocomplete="off" spellcheck="false" aria-describedby="makena-promo-err">' +
+                    '<div class="cart-code">' +
+                        '<input type="text" id="makena-referral-code" class="cart-panel__referral-input" placeholder="' + escapeHtml(T('code_option', 'Optional')) + '" maxlength="50" autocapitalize="characters" autocomplete="off" spellcheck="false" enterkeyhint="done" aria-describedby="makena-promo-err makena-code-ok">' +
+                        '<button type="button" class="cart-code__b" id="makena-code-appliquer">' + escapeHtml(T('code_appliquer', 'Apply')) + '</button>' +
+                    '</div>' +
+                    '<p class="cart-panel__referral-ok" id="makena-code-ok" role="status" hidden></p>' +
                     '<p class="cart-panel__referral-err" id="makena-promo-err" role="alert" hidden></p>' +
                 '</div>' +
                 '<button type="button" class="btn btn-primary cart-panel__checkout-btn" id="makena-cart-checkout"><span class="cart-go__l">' + escapeHtml(T('payer', 'Checkout')) + '</span><span class="cart-go__f" aria-hidden="true">→</span></button>' +
@@ -641,7 +652,10 @@ document.addEventListener('keydown', (e) => {
         document.body.appendChild(overlay);
 
         document.getElementById('makena-cart-close').addEventListener('click', closeCartPanel);
-        document.getElementById('makena-referral-code').addEventListener('input', function () { montrerErreurCode(''); });
+        var champCode = document.getElementById('makena-referral-code');
+        champCode.addEventListener('input', function () { montrerErreurCode(''); });
+        champCode.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); if (!codeOk) appliquerCode(champCode.value); } });
+        document.getElementById('makena-code-appliquer').addEventListener('click', function () { if (codeOk) retirerCode(); else appliquerCode(champCode.value); });
         document.getElementById('makena-cart-fois').addEventListener('change', afficherFois);
         overlay.addEventListener('click', closeCartPanel);
 
@@ -787,6 +801,74 @@ document.addEventListener('keydown', (e) => {
 
     // ticketId+quantity for Buy Now, items[] for cart checkout
     var checkoutOpenedAt = 0;
+
+    /* Bouton Apply : le serveur vérifie le code avec les règles du paiement (admin, FREE, ambassadeur, pass compris)
+       et rend la remise et le total avec les frais. Le panier change → le code est revérifié. */
+    var codeOk = null, codeJeton = 0, lienTente = false;
+    /* venu par le lien d'un ambassadeur (?ref=) : code pré-rempli et appliqué une fois, la remise se voit avant le paiement */
+    function codeDuLien(cart) {
+        var champ = document.getElementById('makena-referral-code');
+        if (lienTente || codeOk || !cart.length || !champ || champ.value.trim()) return;
+        var ref = null;
+        try { ref = JSON.parse(localStorage.getItem('makena_ref') || 'null'); } catch (e) {}
+        if (!ref || !ref.code || !(Date.now() - ref.t < 2592e6)) return;
+        lienTente = true;
+        champ.value = String(ref.code).slice(0, 30).toUpperCase();
+        appliquerCode(champ.value, true);
+    }
+    function cleCode(cart) { return JSON.stringify(cart.map(function (i) { return [i.ticketId, i.quantity]; })); }
+    function codeApplique(cart) { return codeOk && codeOk.cle === cleCode(cart) ? codeOk : null; }
+    function majCode() {
+        var champ = document.getElementById('makena-referral-code'), b = document.getElementById('makena-code-appliquer'), ok = document.getElementById('makena-code-ok');
+        if (!champ || !b) return;
+        champ.readOnly = !!codeOk;
+        b.disabled = false;
+        b.textContent = codeOk ? T('code_retirer', 'Remove') : T('code_appliquer', 'Apply');
+        if (codeOk) b.setAttribute('aria-label', T('code_retirer_aria', 'Remove code {code}', { code: codeOk.code })); else b.removeAttribute('aria-label');
+        if (ok) {
+            /* remise visible dans les totaux : message seulement pour un code sans remise */
+            var msg = codeOk && !(codeOk.remise > 0) ? T('code_parrain', 'Referral code added. Your ambassador gets the credit.') : '';
+            ok.textContent = msg; ok.hidden = !msg;
+        }
+    }
+    function appliquerCode(saisie, duLien) {
+        var code = String(saisie || '').trim().toUpperCase();
+        var b = document.getElementById('makena-code-appliquer');
+        if (!code) { montrerErreurCode(T('code_vide', 'Enter a promo code.')); return; }
+        var cart = getCart().filter(function (i) { return TICKETS[i.ticketId]; });
+        if (!cart.length) return;
+        var cle = cleCode(cart), jeton = ++codeJeton;
+        if (codeOk) codeOk.demande = cle;
+        if (b) { b.disabled = true; b.textContent = T('code_verif', 'Checking…'); }
+        montrerErreurCode('');
+        var fin = function (ok, d) {
+            if (jeton !== codeJeton) return;
+            if (ok) codeOk = { code: d.code, type: d.type, remise: d.remise, frais: d.frais, total: d.total, cle: cle, demande: cle };
+            /* code du lien refusé : le client ne l'a pas tapé, pas de message ; il part quand même au paiement pour le crédit */
+            else if (duLien) { codeOk = null; var ch = document.getElementById('makena-referral-code'); if (ch) ch.value = ''; }
+            else { codeOk = null; montrerErreurCode((d && d.error) || T('code_panne', 'We couldn’t check this code. Please try again.')); }
+            majCode();
+            renderCartItems();
+            renderMenuCart();
+        };
+        fetch('/.netlify/functions/verifier-code', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ code: code, items: cart.map(function (i) { return { ticketId: i.ticketId, quantity: i.quantity }; }) }) })
+            .then(function (r) { return r.json().catch(function () { return {}; }).then(function (d) { fin(r.ok, d); }); })
+            .catch(function () { fin(false, null); });
+    }
+    function retirerCode() {
+        /* retiré par le client : le code du lien ne revient pas au paiement */
+        try { var ref = JSON.parse(localStorage.getItem('makena_ref') || 'null'); if (ref && codeOk && String(ref.code).toUpperCase() === codeOk.code) localStorage.removeItem('makena_ref'); } catch (e) {}
+        codeOk = null; codeJeton++;
+        var champ = document.getElementById('makena-referral-code');
+        if (champ) champ.value = '';
+        montrerErreurCode('');
+        majCode();
+        renderCartItems();
+        renderMenuCart();
+        if (champ) champ.focus();
+    }
+
     function montrerErreurCode(message) {
         var err = document.getElementById('makena-promo-err');
         var champ = document.getElementById('makena-referral-code');

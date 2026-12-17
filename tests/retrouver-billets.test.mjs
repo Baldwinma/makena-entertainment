@@ -50,6 +50,18 @@ test('e-mail acheteur : un seul e-mail, un lien par billet valide à venir (cass
   assert.match(m.html, /Sunday Funday/);
 });
 
+test('e-mail acheteur : chaque billet montre son QR, son code et un bouton Open ticket, QR aussi en pièce jointe', async () => {
+  const { appels } = await avecResend(() => envoi({ email: 'ana@exemple.com' }));
+  const m = appels[0];
+  for (const code of ['MK-AAA111', 'MK-BBB222']) {
+    assert.match(m.html, new RegExp(`<img[^>]+src="https://makenaevents\\.com/\\.netlify/functions/ticket-qr\\?ticket=${code}"`), `QR affiché pour ${code}`);
+    assert.match(m.html, new RegExp(`>${code}<`), `code lisible pour ${code}`);
+  }
+  assert.equal((m.html.match(/>Open ticket</g) || []).length, 2, 'un bouton par billet');
+  assert.deepEqual(m.attachments.map(a => a.filename).sort(), ['MK-AAA111.png', 'MK-BBB222.png']);
+  assert.ok(m.attachments.every(a => a.content && a.content.length > 100), 'PNG en base64');
+});
+
 test('e-mail inconnu : même réponse, aucun e-mail envoyé', async () => {
   const connu = await avecResend(() => envoi({ email: 'ana@exemple.com' }));
   const inconnu = await avecResend(() => envoi({ email: 'personne@exemple.com' }));

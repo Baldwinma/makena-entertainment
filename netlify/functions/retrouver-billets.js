@@ -1,4 +1,4 @@
-// Find my tickets (/ticket sans code) : l'acheteur tape son e-mail, on lui envoie un lien vers chacun de ses billets à venir.
+// Find my tickets (/ticket sans code) : l'acheteur tape son e-mail, on lui renvoie chacun de ses billets à venir (QR, code, bouton, QR en pièce jointe).
 // Réponse toujours identique, que l'e-mail ait acheté ou non : la page ne révèle jamais qui a un billet.
 // L'e-mail part seulement à l'adresse des billets, donc un tiers ne peut rien lire.
 const { getSupabase } = require('./lib/supabase');
@@ -7,10 +7,13 @@ const { tropDEnvois, REPONSE_429 } = require('./lib/limite');
 const { delai } = require('./lib/delais');
 const { getBaseUrl } = require('./lib/url-site');
 const { nomsSoirees, nomAffiche, nomRelease } = require('./lib/noms-soirees');
+const QRCode = require('qrcode');
 const mails = require('./lib/emails-site');
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const MAX_BILLETS = 50;
+/* même QR que l'e-mail d'achat (send-ticket-email) : on le scanne à la porte */
+const urlScan = (base, code) => `${base}/admin?ticket=${encodeURIComponent(code)}`;
 const REPONSE = { ok: true };
 
 const json = (statusCode, body) => ({ statusCode, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
@@ -23,19 +26,34 @@ function message(billets, base) {
     const v = { count: billets.length };
     const G = 'color:inherit';
     const lignes = billets.map(b => {
-        const lien = `${base}/ticket?ticket=${encodeURIComponent(b.ticket_code)}`;
+        const code = mails.echapper(b.ticket_code);
+        const lien = mails.echapper(`${base}/ticket?ticket=${encodeURIComponent(b.ticket_code)}`);
+        const qr = mails.echapper(`${base}/.netlify/functions/ticket-qr?ticket=${encodeURIComponent(b.ticket_code)}`);
         const quand = [b.event_date, b.event_time].filter(Boolean).join(' · ');
-        return `<li style="margin:0 0 12px"><a href="${mails.echapper(lien)}" style="color:#111827;font-weight:600">${mails.echapper(b.nom)}</a>`
-            + `<br><span style="font-size:13px;color:#6b7280">${mails.echapper([quand, b.ticket_tier_name].filter(Boolean).join(' · '))}</span></li>`;
+        return `<div style="border:1px solid #e5e7eb;border-radius:12px;padding:18px;margin:0 0 20px;background:#ffffff;color:#111827">`
+            + `<p style="margin:0 0 4px;font-size:17px;font-weight:700">${mails.echapper(b.nom)}</p>`
+            + `<p style="margin:0 0 12px;font-size:13px;color:#6b7280">${mails.echapper([quand, b.ticket_tier_name].filter(Boolean).join(' · '))}</p>`
+            + `<img src="${qr}" alt="QR code ${code}" width="180" height="180" style="display:block;width:180px;height:180px;border:1px solid #e5e7eb;border-radius:8px;margin:0 0 10px;background:#ffffff">`
+            + `<p style="margin:0 0 14px;font-size:14px">${mails.echapper(mails.texte(m.code, v))}: <strong style="font-family:monospace;letter-spacing:1px">${code}</strong></p>`
+            + `<a href="${lien}" style="display:inline-block;background:#111827;color:#ffffff;text-decoration:none;font-weight:600;padding:12px 20px;border-radius:999px">${mails.echapper(mails.texte(m.bouton, v))}</a>`
+            + `</div>`;
     }).join('');
     const html = `
         <div style="font-family:Arial,sans-serif;color:#111827;line-height:1.6;max-width:600px;margin:0 auto">
             <h1 style="margin-bottom:8px;font-size:22px">${mails.html(m.titre, v, G)}</h1>
             <p style="margin-top:0">${mails.html(m.intro, v, G)}</p>
-            <ul style="padding-left:18px;margin:20px 0">${lignes}</ul>
+            <div style="margin:20px 0">${lignes}</div>
             <p style="font-size:12px;color:#6b7280">${mails.html(m.fin, v, G)}</p>
         </div>`;
     return { subject: mails.texte(m.sujet, v), html };
+}
+
+/* QR en pièce jointe : visible même si la messagerie bloque les images */
+async function piecesJointes(billets, base) {
+    return Promise.all(billets.map(async b => ({
+        filename: `${b.ticket_code}.png`,
+        content: (await QRCode.toBuffer(urlScan(base, b.ticket_code), { margin: 1, width: 280 })).toString('base64'),
+    })));
 }
 
 exports.handler = async function (event) {
@@ -69,12 +87,14 @@ exports.handler = async function (event) {
     try {
         await mails.chargerEmails();
         const noms = await nomsSoirees();
-        const m = message(billets.map(b => ({ ...b, nom: nomAffiche(noms, b.ticket_id, b.event_name), ticket_tier_name: nomRelease(b.ticket_id, b.ticket_tier_id, b.ticket_tier_name) })), getBaseUrl(event));
+        const base = getBaseUrl(event);
+        const m = message(billets.map(b => ({ ...b, nom: nomAffiche(noms, b.ticket_id, b.event_name), ticket_tier_name: nomRelease(b.ticket_id, b.ticket_tier_id, b.ticket_tier_name) })), base);
+        const attachments = await piecesJointes(billets, base);
         const r = await fetch('https://api.resend.com/emails', {
             method: 'POST',
             signal: delai(),
             headers: { Authorization: `Bearer ${process.env.RESEND_API_KEY}`, 'Content-Type': 'application/json' },
-            body: JSON.stringify({ from: process.env.TICKET_FROM_EMAIL, to: [email], subject: m.subject, html: m.html }),
+            body: JSON.stringify({ from: process.env.TICKET_FROM_EMAIL, to: [email], subject: m.subject, html: m.html, attachments }),
         });
         if (!r.ok) throw new Error('Resend ' + r.status);
     } catch (err) {

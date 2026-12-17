@@ -148,7 +148,9 @@ const DEFAUTS_EMAILS = {
     retrouver: {
         sujet: 'Your Makena tickets',
         titre: 'Here are your tickets',
-        intro: 'You asked for your tickets. Open one to show its QR code at the door.',
+        intro: 'You asked for your tickets. Show the QR code at the door.',
+        code: 'Ticket code',
+        bouton: 'Open ticket',
         fin: 'You did not ask for this? You can ignore this email. Questions? Contact {contact}.'
     },
     attente: {

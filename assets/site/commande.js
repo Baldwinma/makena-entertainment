@@ -12,13 +12,17 @@
  const AIDE = T('commande.aide', 'If you do not receive the QR code, write us a message: {contact}.', { contact: location.origin + '/contact' });
  const x = v => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
  const ligne = (k, v) => (v ? `<p><span class="mk-mono">${x(k)}</span>${x(v)}</p>` : '');
- const carte = (t, qr, lien) => `<article class="cmd-b">
-  <div class="cmd-bt"><span class="mk-mono">${x(T('commande.billet', 'Makena ticket'))}</span><h2>${x(t.eventName)}</h2><p class="cmd-nom">${x(t.holderName)}</p>${ligne(T('commande.palier', 'Tier'), t.tierName)}${ligne(T('commande.date', 'Date'), t.eventDate)}${ligne(T('commande.heure', 'Time'), t.eventTime)}${ligne(T('commande.lieu', 'Location'), t.eventLocation)}</div>
+ /* Carte du billet (maquette QR B) : VIP en or (un QR pour toutes ses soirées), Elite en orange, 3X en cyan (un QR par soirée). */
+ const GENRES = { vip: [], elite: ['commande.pass_elite', 'Elite Pass'], trois: ['commande.pass_trois', '3X Access'] };
+ const genre = t => (Object.hasOwn(GENRES, t.genre || '') ? t.genre : '');
+ const rangs = tickets => { const n = {}, i = {}; tickets.forEach(t => { const g = genre(t); if (g && g !== 'vip') n[g] = (n[g] || 0) + 1; }); return tickets.map(t => { const g = genre(t); if (!g || g === 'vip' || n[g] < 2) return ''; i[g] = (i[g] || 0) + 1; return i[g] + '/' + n[g]; }); };
+ const carte = (t, qr, lien, rang = '') => { const g = genre(t), so = Array.isArray(t.soirees) ? t.soirees : []; return `<article class="cmd-b${g ? ' cmd-b--' + g : ''}">
+  <div class="cmd-bt">${g && g !== 'vip' ? `<p class="cmd-pp-l"><span class="cmd-pp">${x(T(...GENRES[g]))}</span>${rang ? `<span>${x(rang)}</span>` : ''}</p>` : `<span class="mk-mono">${x(T('commande.billet', 'Makena ticket'))}</span>`}<h2>${x(t.eventName)}</h2><p class="cmd-nom">${x(t.holderName)}</p>${so.length ? `<p class="cmd-vip"><b>${x(T('commande.vip_soirees', '{n} parties · 1 QR code', { n: so.length }))}</b><span>${x(T('commande.vip_scan', 'scanned once at each party'))}</span></p><p class="cmd-vip-l">${so.map(z => x(z.name)).join(' · ')}</p>` : ''}${so.length ? '' : ligne(T('commande.palier', 'Tier'), t.tierName)}${ligne(T('commande.date', 'Date'), t.eventDate)}${ligne(T('commande.heure', 'Time'), t.eventTime)}${ligne(T('commande.lieu', 'Location'), t.eventLocation)}</div>
   <img class="cmd-qr" src="${x(qr)}" alt="${x(T('commande.qr', 'QR code for {code}', { code: t.code }))}" width="220" height="220">
   <p class="cmd-code" aria-label="${x(T('commande.code', 'Ticket code'))}">${x(t.code)}</p>
   <p class="cmd-etat">${x(t.status)}</p>
   ${lien ? `<a class="mk-btn mk-btn--line" href="${x(lien)}" target="_blank" rel="noopener">${x(T('commande.ouvrir', 'Open ticket page'))}</a>` : ''}
- </article>`;
+ </article>`; };
 
  async function merci() {
   const id = params.get('session_id');
@@ -49,7 +53,7 @@
    ecrire('');
    msg.textContent = o.emailDelivery && !o.emailDelivery.sent ? [o.emailDelivery.reason, AIDE].filter(Boolean).join(' ') : '';
    racine.__tickets = tickets; compact(tickets, o);
-   grille.innerHTML = tickets.map(t => carte(t, t.qrCode, t.ticketPageUrl)).join('');
+   const rg = rangs(tickets); grille.innerHTML = tickets.map((t, i) => carte(t, t.qrCode, t.ticketPageUrl, rg[i])).join('');
    suite.then(([offres, dispo]) => apres(o, offres, dispo, ecrire)).catch(() => apres(o, null, null, ecrire));
   } catch (e) {
    titre.textContent = T('commande.probleme', 'Something went wrong'); sous.textContent = '';
@@ -144,7 +148,7 @@
   }
   const vivant = s => { const a = parId[s.id] && parId[s.id].activeTier; return a && Number.isFinite(a.amount) ? a.amount : s.prix; };
   if (!etat && liste.length) etat = fomo(liste, parId, miennes, o, ville || villeDe(groupe), vivant) || { titre: T('commande.o_semaine', 'Complete your {city} week', { city: ville || liste[0].nom }), fl: T('commande.o_semaine_fl', 'Lock today’s price before the next release.') };
-  offrir(liste, etat, vivant, groupe);
+  if (!o.vip) offrir(liste, etat, vivant, groupe); /* VIP : toutes les soirées sont déjà à lui, rien d'autre à proposer */
   const cv = racine.querySelector('.cmd-tk-cv'), img = (miennes[0] || {}).image;
   if (cv && img) { cv.src = img; cv.hidden = false; }
   amis(groupe || (etat && etat.g) || '', o);

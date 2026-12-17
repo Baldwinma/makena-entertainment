@@ -317,3 +317,14 @@ Confirmation selon la maquette 3.
 - Les adresses restent (ex. /afronation, /afronation-after-parties-portimao) : ce sont d'anciens liens qui redirigent ou des pages déjà indexées.
 - Les 13 descriptions longues de Portimão 2027 passent à 5 paragraphes, toujours sans fait inventé.
 - Tests : `sans-afronation` (3), `landing-soiree` mis à jour.
+
+## 34. QR codes des pass : VIP en or, Elite en orange, 3X en cyan (17/12)
+
+- VIP Infinite : un seul QR code doré, valable pour toutes ses soirées. Au scan, il compte une entrée par soirée : la même soirée le refuse une 2e fois (« déjà entré »), une soirée hors du pass le refuse (« mauvaise soirée »).
+- Elite : un QR orange par soirée choisie. 3X Access : un QR cyan par soirée choisie. Billets à l'unité : QR noir, comme avant.
+- Codes : `MKN-<10 caractères>-V01…` (VIP, une ligne par soirée en base), code montré `MKN-<…>-V` ; Elite `…-E01`, 3X `…-X01`. Aucune table changée : le scan trouve la ligne de la soirée choisie.
+- Commandes déjà enregistrées et rejouées par Stripe : les anciens codes sont gardés, pas de doublon.
+- Partout le même style (maquette B) : page de confirmation, e-mail du billet, Find my tickets, page /ticket. Carte VIP : « N parties · 1 QR code », « scanned once at each party » et la liste des soirées.
+- Confirmation d'un VIP : plus aucune autre soirée proposée (il a déjà tout) ; le reste de la page reste (amis, talon).
+- Textes de la carte modifiables dans Admin › Textes du site › commande (pass_elite, pass_trois, vip_soirees, vip_scan).
+- Tests : `qr-pass` (11), `confirmation-cf` (VIP sans propositions).

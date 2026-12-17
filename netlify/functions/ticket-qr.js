@@ -1,5 +1,6 @@
 const QRCode = require('qrcode');
 const { getSupabase } = require('./lib/supabase');
+const { estCodeVip, codeVip, couleurQr } = require('./lib/code-pass');
 
 function cleanCode(code) {
     return String(code || '').trim().toUpperCase();
@@ -31,11 +32,17 @@ exports.handler = async function(event) {
         };
     }
 
-    const { data: ticket, error } = await supabase
-        .from('event_tickets')
-        .select('ticket_code, status')
-        .eq('ticket_code', ticketCode)
-        .maybeSingle();
+    /* QR VIP (…-V) : valable tant qu'une soirée du pass l'est */
+    const { data: ticket, error } = estCodeVip(ticketCode)
+        ? await supabase.from('event_tickets').select('ticket_code, status').like('ticket_code', ticketCode + '%').then(r => ({
+            error: r.error,
+            data: (r.data || []).some(t => codeVip(t.ticket_code) === ticketCode && t.status === 'valid') ? { ticket_code: ticketCode, status: 'valid' } : null
+        }))
+        : await supabase
+            .from('event_tickets')
+            .select('ticket_code, status')
+            .eq('ticket_code', ticketCode)
+            .maybeSingle();
 
     if (error) {
         console.error('Ticket QR lookup error:', error);
@@ -55,7 +62,8 @@ exports.handler = async function(event) {
     const checkInUrl = `${getBaseUrl(event)}/admin?ticket=${encodeURIComponent(ticket.ticket_code)}`;
     const png = await QRCode.toBuffer(checkInUrl, {
         margin: 1,
-        width: 320
+        width: 320,
+        color: { dark: couleurQr(ticket.ticket_code), light: '#FFFFFF' } /* or (VIP), orange (Elite), cyan (3X), noir sinon */
     });
 
     return {

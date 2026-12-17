@@ -1,6 +1,7 @@
 const { creerStripe } = require('./lib/stripe');
 const { chargerBilletsSite } = require('./lib/site-tickets');
 const QRCode = require('qrcode');
+const codePass = require('./lib/code-pass');
 const { summarizePurchasedItems } = require('./lib/ticket-catalog');
 const {
     buildTicketCode,
@@ -101,7 +102,9 @@ exports.handler = async function(event) {
             emailDelivery = { sent: false, reason: emailError.message || 'Unable to send ticket email.' };
         }
 
-        const affiches = avecNomsAffiches(sourceTickets, await nomsSoirees());
+        const noms = await nomsSoirees();
+        /* VIP : un seul billet et un QR (or) pour toutes ses soirées ; Elite / 3X : un QR par soirée (orange / cyan) */
+        const affiches = codePass.regrouper(avecNomsAffiches(sourceTickets, noms), codePass.nomVip(noms));
         const tickets = await Promise.all(affiches.map(async ticket => {
             const checkInUrl = `${baseUrl}/admin?ticket=${encodeURIComponent(ticket.ticket_code)}`;
             const ticketPageUrl = `${baseUrl}/ticket?ticket=${encodeURIComponent(ticket.ticket_code)}`;
@@ -118,7 +121,9 @@ exports.handler = async function(event) {
                 status: ticket.checked_in ? 'Already Checked In' : 'Valid',
                 checkInUrl,
                 ticketPageUrl,
-                qrCode: await QRCode.toDataURL(checkInUrl, { margin: 1, width: 220 })
+                genre: ticket.genre || null,
+                ...(ticket.soirees ? { soirees: ticket.soirees.map(x => ({ name: x.event_name, date: x.event_date })) } : {}),
+                qrCode: await QRCode.toDataURL(checkInUrl, { margin: 1, width: 220, color: { dark: codePass.couleurQr(ticket.ticket_code), light: '#FFFFFF' } })
             };
         }));
 
@@ -140,6 +145,7 @@ exports.handler = async function(event) {
                 amountTotal: session.amount_total,
                 currency: session.currency,
                 quantity: tickets.length, /* billets réellement émis : jamais la ligne de frais */
+                vip: tickets.some(t => t.genre === 'vip'), /* VIP : toutes les soirées déjà à lui, la page ne propose pas d'autres soirées */
                 purchasedAt: new Date(session.created * 1000).toISOString(),
                 storedInSupabase: storage.stored,
                 storageNote: storage.reason,

@@ -195,6 +195,7 @@ export const GROUPES = [
     ['o_suivant', 'Your next stop: {city}', 1], ['o_suivant_fl', 'Tickets are on sale now.', 1],
     ['voir_tout', 'See all', 1], ['ajouter', '+ Add · {price}', 1], ['ajoute', 'Added', 1], ['ajouter_aria', 'Add {name} to cart, {price}', 1],
     ['copie', 'Link copied.', 1], ['qr_court', 'QR codes', 1], ['calendrier', 'Calendar', 1],
+    ['pass_elite', 'Elite Pass', 1], ['pass_trois', '3X Access', 1], ['vip_soirees', '{n} parties · 1 QR code', 1], ['vip_scan', 'scanned once at each party', 1],
     ['invit_titre', 'Bring {n}, party free', 1], ['invit_progres', '{done} of {n} nights booked by friends', 1], ['invit_progres_c', '{done} of {n} nights booked', 1],
     ['invit_copier', 'Copy my link', 1], ['invit_envoyer', 'Send my link', 1], ['invit_ambassadeur', 'Become an ambassador', 1],
     ['story_titre', 'Show you’re going', 1], ['story_partager', 'Share to story', 1], ['story_modifier', 'Edit my story card', 1], ['story_fenetre', 'Your story card', 1],

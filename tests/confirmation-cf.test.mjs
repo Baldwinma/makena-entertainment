@@ -114,3 +114,18 @@ test('serveur : chaque soirée proposée porte le nom de sa destination', async 
   const pt = soirees.filter(s => s.groupe === '/portimao');
   if (pt.length) assert.ok(pt.every(s => s.ville === 'Portimão'), JSON.stringify(pt[0]));
 });
+
+test('VIP : une seule carte or, liste des soirées, aucune autre soirée proposée', async () => {
+  const vip = { order: { ...COMMANDE.order, vip: true, quantity: 1 },
+    tickets: [{ eventName: 'Pass VIP', eventDate: 'Sat 5 Jun – Wed 9 Jun', holderName: 'Keisha B', qrCode: QR, code: 'MKN-ABCDEFGHJK-V', status: 'Valid', genre: 'vip',
+      soirees: [{ name: 'Welcome Party', date: '2027-06-05' }, { name: 'Sunday Funday', date: '2027-06-06' }, { name: 'All White Night', date: '2027-06-09' }] }] };
+  const p = await ouvrir({ commande: vip });
+  await p.locator('[data-cmd-qr]').click();
+  assert.equal(await p.locator('.cmd-b--vip').count(), 1);
+  const l = await p.textContent('.cmd-b--vip');
+  assert.match(l, /3 parties/); assert.match(l, /All White Night/);
+  await p.waitForTimeout(300);
+  assert.equal(await p.isVisible('[data-cmd-offres]'), false, 'aucune autre soirée proposée');
+  assert.equal(await p.locator('[data-cmd-offres] li').count(), 0);
+  assert.deepEqual(p.errs, []);
+});

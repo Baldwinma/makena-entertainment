@@ -13,6 +13,7 @@ const {
     getPackageEventDefinitions,
     isPackageTicket
 } = require('./ticket-catalog');
+const codePass = require('./code-pass');
 
 /* Ancien format (déductible de la session Stripe) : encore reconnu pour les commandes déjà enregistrées. */
 function legacyTicketCode(sessionId, index) {
@@ -106,6 +107,13 @@ async function saveTicketsToSupabase(session, lineItems) {
     if (orderError) throw orderError;
 
     let ticketIndex = 0;
+    /* Pass (maquette QR B) : codes d'une personne liés par la lettre du pass (V, E, X) ; billet simple : code habituel. */
+    const codesDuPass = passId => {
+        const lettre = codePass.lettrePass(getTicketDefinition(passId));
+        if (!lettre) return () => buildTicketCode(session.id, ticketIndex++);
+        const suivant = codePass.unite(session.id, ticketIndex, lettre);
+        return () => { ticketIndex++; return suivant(); };
+    };
     const holderName = (session.customer_details && session.customer_details.name) || 'Guest';
     const holderEmail = session.customer_details && session.customer_details.email;
 
@@ -132,9 +140,10 @@ async function saveTicketsToSupabase(session, lineItems) {
         if (choix && session.metadata && session.metadata[groupModeKey] === 'true' && choix.soirees.includes(groupEventId)) {
             const groupCount = Math.min(Math.max(parseInt(session.metadata[`group_count_${ticketId}`], 10) || 1, 1), choix.nombre * lineItem.quantity);
             const groupEventDef = groupEventId ? getTicketDefinition(groupEventId) : null;
+            const prochain = codesDuPass(ticketId);
             return Array.from({ length: groupCount }, () => ({
                 order_id: order.id,
-                ticket_code: buildTicketCode(session.id, ticketIndex++),
+                ticket_code: prochain(),
                 event_name: (groupEventDef && groupEventDef.name) || groupEventId || 'Event',
                 event_date: (groupEventDef && groupEventDef.date) || null,
                 event_time: (groupEventDef && groupEventDef.time) || null,
@@ -162,10 +171,11 @@ async function saveTicketsToSupabase(session, lineItems) {
                         .map(id => ({ id, ...getTicketDefinition(id) }))
                         .filter(def => def && def.name);
                     if (selectedEventDefs.length > 0) {
-                        return Array.from({ length: lineItem.quantity }).flatMap(() =>
-                            selectedEventDefs.map(eventDef => ({
+                        return Array.from({ length: lineItem.quantity }).flatMap(() => {
+                            const prochain = codesDuPass(ticketId);
+                            return selectedEventDefs.map(eventDef => ({
                                 order_id: order.id,
-                                ticket_code: buildTicketCode(session.id, ticketIndex++),
+                                ticket_code: prochain(),
                                 event_name: eventDef.name,
                                 event_date: eventDef.date || null,
                                 event_time: eventDef.time || null,
@@ -178,8 +188,8 @@ async function saveTicketsToSupabase(session, lineItems) {
                                 holder_email: holderEmail,
                                 status: 'valid',
                                 updated_at: new Date().toISOString()
-                            }))
-                        );
+                            }));
+                        });
                     }
                 }
             } catch (e) {}
@@ -188,10 +198,11 @@ async function saveTicketsToSupabase(session, lineItems) {
         const packageEvents = ticketId ? getPackageEventDefinitions(ticketId) : null;
 
         if (packageEvents && packageEvents.length > 0) {
-            return Array.from({ length: lineItem.quantity }).flatMap(() =>
-                packageEvents.map(eventDef => ({
+            return Array.from({ length: lineItem.quantity }).flatMap(() => {
+                const prochain = codesDuPass(ticketId);
+                return packageEvents.map(eventDef => ({
                     order_id: order.id,
-                    ticket_code: buildTicketCode(session.id, ticketIndex++),
+                    ticket_code: prochain(),
                     event_name: eventDef.name,
                     event_date: eventDef.date || null,
                     event_time: eventDef.time || null,
@@ -204,8 +215,8 @@ async function saveTicketsToSupabase(session, lineItems) {
                     holder_email: holderEmail,
                     status: 'valid',
                     updated_at: new Date().toISOString()
-                }))
-            );
+                }));
+            });
         }
 
         return Array.from({ length: lineItem.quantity }, () => ({
@@ -229,13 +240,19 @@ async function saveTicketsToSupabase(session, lineItems) {
     /* Un billet remboursé ou annulé ne redevient jamais valable (Stripe renvoie le webhook, la page de succès repasse ici).
        Commande déjà enregistrée avec l'ancien format de code : on garde ces billets (pas de doublon). */
     const anciens = ticketPayloads.map((t, i) => legacyTicketCode(session.id, i));
+    /* pass enregistré avant les codes de pass (…-V01, -E01, -X01) : ses codes d'alors sont gardés */
+    const davant = ticketPayloads.map((t, i) => buildTicketCode(session.id, i));
     const { data: existants, error: existantsErreur } = await supabase
         .from('event_tickets')
         .select('ticket_code, status')
-        .in('ticket_code', ticketPayloads.map(t => t.ticket_code).concat(anciens));
+        .in('ticket_code', [...new Set(ticketPayloads.map(t => t.ticket_code).concat(anciens, davant))]);
     if (existantsErreur) throw existantsErreur;
     const dejaAncien = new Set((existants || []).map(t => t.ticket_code));
-    ticketPayloads.forEach((t, i) => { if (dejaAncien.has(anciens[i])) t.ticket_code = anciens[i]; });
+    ticketPayloads.forEach((t, i) => {
+        if (dejaAncien.has(t.ticket_code)) return;
+        if (dejaAncien.has(davant[i])) t.ticket_code = davant[i];
+        else if (dejaAncien.has(anciens[i])) t.ticket_code = anciens[i];
+    });
     const figes = new Set((existants || []).filter(t => t.status && t.status !== 'valid').map(t => t.ticket_code));
     const aEcrire = ticketPayloads.filter(t => !figes.has(t.ticket_code));
 
@@ -313,7 +330,8 @@ async function reserverEnvoi(orderId) {
 }
 
 async function sendTicketsAutomatically(netlifyEvent, order, billets) {
-    const tickets = avecNomsAffiches(billets, await nomsSoirees()); // nom affiché sur le site, pas celui du catalogue
+    const noms = await nomsSoirees();
+    const tickets = avecNomsAffiches(billets, noms); // nom affiché sur le site, pas celui du catalogue
     if (!order || !order.id) {
         return { sent: false, reason: 'Ticket records are not available for automatic delivery.' };
     }
@@ -333,7 +351,7 @@ async function sendTicketsAutomatically(netlifyEvent, order, billets) {
 
     try {
         if (isPackage) {
-            await sendBundleTicketEmail({ event: netlifyEvent, tickets, to: order.customer_email, cle: 'pass-' + order.id });
+            await sendBundleTicketEmail({ event: netlifyEvent, tickets, to: order.customer_email, cle: 'pass-' + order.id, noms });
         } else {
             for (const ticket of tickets) {
                 await sendTicketEmail({ event: netlifyEvent, ticket, to: order.customer_email, cle: 'billet-' + ticket.ticket_code });

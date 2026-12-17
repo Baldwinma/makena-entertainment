@@ -2,7 +2,7 @@
 // app_settings « site:… » édité avec le formulaire généré par son schéma (admin-site ?action=reglage).
 import { rangerBillets } from './billets-arbre.js';
 import { t, etendre } from './i18n.js';
-import { el, remplir } from './dom.js';
+import { el, remplir, squelette } from './dom.js';
 import { creerFormulaire } from './formulaire.js';
 import { blocHistorique } from './historique.js';
 
@@ -122,7 +122,7 @@ export async function afficherReglages(main, ctx, nom = 'sejours', { n = null, q
       el('span', { class: 'ad-rg-txt' }, el('span', { class: 'ad-rg-nom', texte: t('rg_' + o) }), el('span', { class: 'ad-rg-resume', texte: t('rg_' + o + '_court') })))));
   const entete = [el('h1', { texte: t('rg_titre') }), el('p', { class: 'ad-sous', texte: t('rg_intro') })];
   const cadre = (...contenu) => el('div', { class: 'ad-rg' }, onglets, el('div', { class: 'ad-rg-panneau' }, ...contenu));
-  remplir(main, ...entete, cadre(el('p', { class: 'ad-sous', texte: t('chargement') })));
+  remplir(main, ...entete, cadre(squelette(t('chargement'))));
   if (nom === 'meta') return afficherMeta(main, ctx, entete, cadre, () => afficherReglages(main, ctx, 'meta'));
   let r;
   try { r = await api('?action=reglage&nom=' + nom + (n === null ? '' : '&n=' + n + '&le=' + encodeURIComponent(String(le)))); } catch (e) {

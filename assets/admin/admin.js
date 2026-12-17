@@ -1,5 +1,5 @@
 // Admin du site : connexion, liste des pages (#/), éditeur d'une page (#/page/<id>), aperçu du brouillon.
-import { remplir, bloquerFond } from './dom.js';
+import { remplir, bloquerFond, squelette } from './dom.js';
 import { icone } from './nav.js';
 import { t, lib, langue, changerLangue } from './i18n.js';
 import { creerFormulaire } from './formulaire.js';
@@ -248,7 +248,7 @@ async function afficherListe() {
   coque();
   main.className = 'ad-main ad-main--pages';
   main.setAttribute('aria-busy', 'true');
-  remplir(main, el('h1', { texte: t('pages') }), el('p', { class: 'ad-sous', texte: t('chargement') }));
+  remplir(main, el('h1', { texte: t('pages') }), squelette(t('chargement')));
   let d;
   try { d = await api('?action=liste'); } catch (e) { main.removeAttribute('aria-busy'); return signaler(e, afficherListe); } finally { main.removeAttribute('aria-busy'); }
   annoncer('');
@@ -290,7 +290,7 @@ async function afficherPage(id, { restaurer = null, section = 1 } = {}) {
   coque();
   main.className = 'ad-main ad-main--form';
   main.setAttribute('aria-busy', 'true');
-  remplir(main, el('p', { class: 'ad-sous', texte: t('chargement') }));
+  remplir(main, squelette(t('chargement')));
   let d;
   try { d = await api('?action=page&id=' + encodeURIComponent(id)); } catch (e) { main.removeAttribute('aria-busy'); remplir(main, el('a', { href: '#/', class: 'ad-retour', 'data-ad-retour': true, texte: '‹ ' + t('retour') })); return signaler(e, () => afficherPage(id)); } finally { main.removeAttribute('aria-busy'); }
   annoncer('');
@@ -445,7 +445,7 @@ function sommaire(form, depart = 0) {
 /** « Toutes les pages » depuis l'éditeur : l'arborescence s'ouvre sur place, la page courante en vue. */
 async function ouvrirTiroirPages(courante, declencheur) {
   if (document.querySelector('[data-ad-tiroir-pages]')) return;
-  const corps = el('div', { class: 'ad-tiroir-corps', 'aria-busy': 'true' }, el('p', { class: 'ad-sous', texte: t('chargement') }));
+  const corps = el('div', { class: 'ad-tiroir-corps', 'aria-busy': 'true' }, squelette(t('chargement')));
   const d = el('dialog', { class: 'ad-tiroir-pages', 'data-ad-tiroir-pages': true, 'aria-labelledby': 'ad-tiroir-t' },
     el('div', { class: 'ad-tiroir-tete' }, el('h2', { id: 'ad-tiroir-t', texte: t('pages') }),
       el('button', { type: 'button', class: 'ad-bt ad-bt--petit', 'data-ad-fermer-tiroir': true, texte: t('tiroir_fermer'), onclick: () => d.close() })),

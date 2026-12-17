@@ -1,7 +1,7 @@
 // Écran « Avis » (propriétaire, AU6) : avis laissés depuis l'e-mail du lendemain. Filtre par statut,
 // Publier / Masquer en un clic. Les avis publiés s'affichent sur la page destination dès 3.
 import { t } from './i18n.js';
-import { el, remplir } from './dom.js';
+import { el, remplir, squelette } from './dom.js';
 
 const STATUTS = ['attente', 'publie', 'masque'];
 const etoiles = n => '★'.repeat(n) + '☆'.repeat(5 - n);
@@ -10,7 +10,7 @@ export async function afficherAvis(main, { fonction, annoncer, signaler, actif =
   const recharger = () => afficherAvis(main, { fonction, annoncer, signaler, actif });
   main.className = 'ad-main ad-main--avis';
   main.setAttribute('aria-busy', 'true');
-  remplir(main, el('h1', { texte: t('av_titre') }), el('p', { class: 'ad-sous', texte: t('chargement') }));
+  remplir(main, el('h1', { texte: t('av_titre') }), squelette(t('chargement')));
   let liste;
   try { liste = (await fonction('admin-avis')).avis || []; } catch (e) { main.removeAttribute('aria-busy'); if (actif()) signaler(e, recharger); return; }
   if (!actif()) return;

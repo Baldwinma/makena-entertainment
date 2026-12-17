@@ -5,7 +5,7 @@
 // admin-issue-refund, admin-event-blast.
 import { t, etendre } from './i18n.js';
 import { champEssai } from './essai.js';
-import { el, dollars, telechargerCsv, remplir } from './dom.js';
+import { el, dollars, telechargerCsv, remplir, squelette } from './dom.js';
 import { tuiles, histogramme, classement } from './apercu.js';
 import { tableauVentes } from './ventes-tableau.js';
 import { afficherVoyages } from './voyages.js';
@@ -78,7 +78,7 @@ function evolution(actuel, avant) {
 export async function afficherVentes(main, { fonction, annoncer, signaler }) {
   main.className = 'ad-main ad-main--large';
   main.setAttribute('aria-busy', 'true');
-  remplir(main, el('h1', { texte: t('ve_titre') }), el('p', { class: 'ad-sous', texte: t('chargement') }));
+  remplir(main, el('h1', { texte: t('ve_titre') }), squelette(t('chargement'), 'tuiles'));
   const [rSoirees, rResume] = await Promise.allSettled([fonction('admin-event-content'), fonction('admin-sales-summary')]);
   main.removeAttribute('aria-busy');
   // Liste des soirées indisponible : on le signale, le reste de l'écran (ventes, voyages) s'affiche quand même
@@ -111,7 +111,7 @@ export async function afficherVentes(main, { fonction, annoncer, signaler }) {
   remplir(main, el('h1', { texte: t('ve_titre') }), el('p', { class: 'ad-sous', texte: t('ve_intro') }),
     principal, principal.matches?.('[data-vt]') ? null : detail, principal.matches?.('[data-vt]') ? null : voyages, principal.matches?.('[data-vt]') ? null : personnes);
   afficherListes(listes, { fonction, annoncer, signaler });
-  afficherGroupes(groupes, { fonction, signaler });
+  afficherGroupes(groupes, { fonction, annoncer, signaler });
   afficherVoyages(voyages, { fonction, annoncer, signaler }, { integre: true }).then(() => { if (location.hash.startsWith('#/voyages')) voirVoyages(); });
 
   function apercuErreur() {
@@ -127,7 +127,7 @@ export async function afficherVentes(main, { fonction, annoncer, signaler }) {
 
   async function charger(id) {
     zone.setAttribute('aria-busy', 'true');
-    remplir(zone, el('p', { class: 'ad-sous', texte: t('ve_chargement') }));
+    remplir(zone, squelette(t('ve_chargement'), 'tuiles'));
     let commandes, acheteurs;
     try {
       [commandes, acheteurs] = await Promise.all([fonction('admin-event-orders', { query: '?eventId=' + encodeURIComponent(id) }), fonction('admin-event-blast', { query: '?eventId=' + encodeURIComponent(id) })]);

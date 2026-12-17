@@ -1,7 +1,7 @@
 // Écran « Comptes » (propriétaire) : liste des personnes qui se connectent à l'admin, leur rôle, ajout, retrait.
 // Les mots de passe sont hachés côté serveur (site:comptes) et ne reviennent jamais au navigateur.
 import { t } from './i18n.js';
-import { el, remplir } from './dom.js';
+import { el, remplir, squelette } from './dom.js';
 
 const ROLES = ['proprietaire', 'editeur', 'accueil'];
 const ERREURS = { nom: 'co_err_nom', role: 'co_err_role', mdp: 'co_err_mdp', pris: 'co_err_pris', soi: 'co_err_soi' };
@@ -10,7 +10,7 @@ export async function afficherComptes(main, { api, annoncer, signaler, moi, jeto
   const recharger = () => afficherComptes(main, { api, annoncer, signaler, moi, jeton });
   main.className = 'ad-main';
   main.setAttribute('aria-busy', 'true');
-  remplir(main, el('h1', { texte: t('co_titre') }), el('p', { class: 'ad-sous', texte: t('chargement') }));
+  remplir(main, el('h1', { texte: t('co_titre') }), squelette(t('chargement')));
   let d;
   try { d = await api('?action=comptes'); } catch (e) { main.removeAttribute('aria-busy'); return signaler(e, recharger); }
   main.removeAttribute('aria-busy');

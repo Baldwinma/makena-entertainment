@@ -102,6 +102,18 @@ const DEFAUTS_EMAILS = {
         intro: 'The payment window is closed. Paid tickets are confirmed and sent to each person. Unpaid spots went back on sale.',
         bouton: 'See my group →'
     },
+    groupe_retire: {
+        sujet: 'Your spot at {event} was released',
+        titre: '{organizer} updated the group',
+        intro: 'Hi {name}, {organizer} took you off the group for {event}, so your spot went back on sale. Nothing was charged. You can still get your own ticket on our site.',
+        bouton: 'See tickets →'
+    },
+    groupe_annule: {
+        sujet: 'The group for {event} was cancelled',
+        titre: '{organizer} cancelled the group',
+        intro: 'Hi {name}, the group for {event} is cancelled and your unpaid spot went back on sale. Nothing was charged. You can still get your own ticket on our site.',
+        bouton: 'See tickets →'
+    },
     ambassadeur: {
         sujet: 'Welcome to the Makena Ambassadors, {name} 🎉',
         titre: 'You\'re in, {name}!',

@@ -154,3 +154,9 @@
 .cmd .cmd-rt input[aria-invalid=true]{border-color:#C2410C}
 .cmd .cmd-rt button{min-height:48px;white-space:nowrap}
 .cmd .cmd-rt-a{margin:0;font-size:14px;line-height:1.45;opacity:.8}
+
+/* squelette du billet pendant le chargement */
+.cmd-sq{display:flex;flex-direction:column;gap:10px;max-width:420px;margin:16px auto;padding:16px;border-radius:20px;border:1px solid color-mix(in srgb,currentColor 10%,transparent)}
+.cmd-sq-b{display:block;border-radius:10px;background:color-mix(in srgb,currentColor 9%,transparent)}
+.cmd-sq-h{height:120px;border-radius:14px}.cmd-sq-t{height:18px;width:70%}.cmd-sq-s{height:12px;width:45%}.cmd-sq-q{height:48px;border-radius:24px}
+@media (prefers-reduced-motion:no-preference){.cmd-sq-b{animation:cmd-sq 1.4s ease-in-out infinite}@keyframes cmd-sq{50%{opacity:.45}}}

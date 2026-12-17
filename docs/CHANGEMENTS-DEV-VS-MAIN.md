@@ -347,3 +347,17 @@ Confirmation selon la maquette 3.
 - Accueil « Coming up » : une carte en vente (« On sale ») dont le bouton dit encore « Get notified » affiche « Get tickets → » tout seul (texte réglable : Textes du site › Page d'accueil). Un texte de vente choisi (« See the events → ») reste. Repasse en annonce : « Get notified » revient.
 - Aperçu (deploy-preview, branch-deploy) : les liens des e-mails et des paiements (paiement groupé, paiement en plusieurs fois, retour Stripe) prennent l'adresse de l'aperçu (`DEPLOY_PRIME_URL`). Avant, ils allaient sur makenaevents.com, encore l'ancien site : le lien du paiement groupé tombait en 404. En production, rien ne change.
 - Tests : `landing-soiree` (21), `accueil-bouton-vente` (3), `url-site` (5).
+
+## 37. Paiement groupé : retirer un ami, annuler le groupe, page refaite (17/12)
+
+- Page /groupe refaite (maquette A choisie) : étiquette de la soirée, carte « 1 of 3 paid » avec compte à rebours des places tenues et barre colorée, carte « Your share » avec Pay my share, liste des personnes avec pastilles de statut colorées (Paid vert, Waiting ambre, Back on sale gris), thème sombre, squelette pendant le chargement.
+- Organisateur seulement : « Remove » sur un ami qui n'a pas payé (sa place repart en vente tout de suite, l'ami reçoit un e-mail) et « Cancel the group » en rouge (toutes les places non payées repartent en vente, les billets payés restent valables, aucun remboursement automatique, les amis non payés reçoivent un e-mail). Chaque action demande une confirmation, bouton rouge.
+- Un ami ne peut ni retirer ni annuler (refus 403 côté serveur). Un ami déjà payé ne peut pas être retiré (409).
+- Admin › Ventes › Groupes : bouton rouge « Annuler le groupe » (même effet), avec confirmation ; un groupe annulé est marqué « Annulé ».
+- Textes de la page dans Réglages › Textes › Paiement groupé ; e-mails « Groupe : ami retiré » et « Groupe : annulé » modifiables dans Admin.
+- Aucune table changée : le groupe garde `annule` et `retire` dans sa ligne app_settings ; une place remise en vente = réservation expirée maintenant.
+- Organisateur : « + Add a friend » (nom + e-mail, place tenue jusqu'à la même échéance, lien envoyé par e-mail, refus si la soirée est complète, si le groupe est clos ou plein à 10) et « + Add another party » (autres soirées de la même destination : un nouveau groupe se crée avec les mêmes personnes, chacune reçoit son lien).
+- Panier : une ligne de 2 billets ou plus montre une carte cyan « Coming with friends? » (avatars, « Each pays {prix} with their own link. We hold the {n} spots for 48 h. », bouton « Split it {n} ways → »), maquette 1 choisie. Textes dans Réglages › Textes › Panier.
+- Squelettes de chargement : tous les écrans de l'admin (listes, tuiles + liste pour Ventes et Scan, grille pour Médias) et la page de confirmation de commande montrent des blocs à la forme du contenu au lieu de « Chargement… ». Pulsation seulement si le mouvement est permis.
+- Tests : `groupe-annuler` (6), `admin-groupes` (3), `groupe-page` (13), `groupe-ajouter` (3), `groupe-panier` (2), `squelettes` (3).
+- Même équipe : un groupe ouvert pour une autre soirée est relié aux autres (champ `equipe`). En haut de /groupe, un onglet par soirée avec « x of y paid » ; chacun voit son propre lien (même e-mail), jamais celui d'un autre. Texte « This crew’s parties » modifiable (Réglages › Textes › groupe).

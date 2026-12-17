@@ -44,5 +44,31 @@ test('liste les groupes, plus récents d’abord, avec e-mails et statut de chaq
 
 test('sans jeton : 401 ; autre méthode : 405', async () => {
   assert.equal((await appel({})).statusCode, 401);
-  assert.equal((await handler({ httpMethod: 'POST', headers: {} })).statusCode, 405);
+  assert.equal((await handler({ httpMethod: 'PUT', headers: {} })).statusCode, 405);
+});
+
+test('POST annuler : places non payées remises en vente, parts payées gardées, groupe marqué annulé', async () => {
+  const base = fausseBase({
+    app_settings: [groupe('cccccccccccc', '2026-12-06T10:00:00Z', futur, ['Lio', 'Ana', 'Bob'])],
+    event_ticket_reservations: [resa('cccccccccccc', 0, 'pending', futur), resa('cccccccccccc', 1, 'paid', futur), resa('cccccccccccc', 2, 'pending', futur)],
+  }, { reel: true });
+  utiliserBase(base);
+  const annuler = require('../netlify/functions/groupe-annuler.js');
+  const envois = []; const avant = annuler.envoyer; annuler.envoyer = async m => envois.push(m);
+  try {
+    const poste = (corps, h) => handler({ httpMethod: 'POST', headers: h || { authorization: 'Bearer ' + createAdminToken('lea') }, body: JSON.stringify(corps) });
+    assert.equal((await poste({ id: 'cccccccccccc' }, {})).statusCode, 401);
+    assert.equal((await poste({ id: 'dddddddddddd' })).statusCode, 404);
+    const r = await poste({ id: 'cccccccccccc' });
+    assert.equal(r.statusCode, 200);
+    const resas = base.tables.event_ticket_reservations;
+    assert.ok(new Date(resas[0].expires_at) <= new Date() && new Date(resas[2].expires_at) <= new Date());
+    assert.equal(resas[1].status, 'paid');
+    const g = JSON.parse(base.tables.app_settings[0].value);
+    assert.ok(g.clos && g.annule);
+    assert.deepEqual(envois.map(m => m.to).sort(), ['bob@x.co']);
+    assert.equal((await poste({ id: 'cccccccccccc' })).statusCode, 409);
+    const liste = JSON.parse((await appel()).body).groupes;
+    assert.ok(liste[0].annule);
+  } finally { annuler.envoyer = avant; }
 });

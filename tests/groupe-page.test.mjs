@@ -68,14 +68,23 @@ for (const largeur of [375, 1280]) {
     await p.addInitScript(() => { delete Navigator.prototype.share; });
     await p.goto(`${srv.url}/groupe?g=a1b2c3d4e5f6&t=jetonOrgaAAAAAAAAAAAA`);
     await p.waitForSelector('.grp-ls');
-    assert.deepEqual(await p.$$eval('.grp-st', l => l.map(e => e.textContent)), ['Waiting', 'Paid', 'Waiting']);
-    assert.match(await p.textContent('[data-grp-intro]'), /^Welcome Party\. Unpaid spots go back on sale on /);
-    assert.equal(await p.textContent('.grp-part'), 'Your share: €45 + card fee');
+    assert.deepEqual(await p.$$eval('.grp-ls .grp-pil', l => l.map(e => [e.textContent, e.dataset.s])), [['Waiting', 'attente'], ['Paid', 'paye'], ['Waiting', 'attente']]);
+    const couleurs = await p.$$eval('.grp-ls .grp-pil', l => l.map(e => getComputedStyle(e).backgroundColor));
+    assert.notEqual(couleurs[0], couleurs[1], 'payé et en attente ont chacun leur couleur');
+    assert.equal(await p.textContent('.grp-tag'), 'Welcome Party');
+    assert.equal(await p.textContent('.grp-suivi-h b'), '1 of 3 paid');
+    assert.match(await p.textContent('[data-grp-reste]'), /^(39|40):\d\d:\d\d$/);
+    assert.deepEqual(await p.$$eval('.grp-barre span', l => l.map(e => e.dataset.s)), ['attente', 'paye', 'attente']);
+    assert.match(await p.textContent('.grp-suivi .grp-cap'), /^Unpaid spots go back on sale on /);
+    assert.equal(await p.textContent('.grp-part .grp-prix'), '€45'); assert.equal(await p.textContent('.grp-part [data-payer]'), 'Pay my share');
+    assert.equal(await p.locator('[data-retirer]').count(), 1, 'seul l’ami en attente peut être retiré');
+    assert.equal(await p.locator('[data-annuler]').count(), 1);
     assert.equal(await p.locator('[data-pour]').count(), 1, 'seul l’ami en attente a ses boutons');
     assert.equal(await p.textContent('[data-pour]'), 'Pay for Bruno');
     assert.equal(await debordement(p), false);
     assert.ok(await titreSurUneLigne(p));
-    const cibles = await p.$$eval('.grp-z button', l => l.map(e => e.getBoundingClientRect().height));
+    const cibles = await p.$$eval('.grp-z button', l => l.filter(e => e.getClientRects().length).map(e => e.getBoundingClientRect().height));
+    assert.ok(await p.$eval('[data-annuler]', e => getComputedStyle(e).color === 'rgb(180, 35, 24)'), 'annuler en rouge');
     assert.ok(cibles.every(h => h >= 44), cibles.join(','));
     await p.click('[data-lien]');
     await p.waitForFunction(() => document.querySelector('[data-grp-msg]').textContent);
@@ -92,7 +101,7 @@ test('suivi ami : payer sa part envoie son propre jeton ; aucun bouton pour les 
   const { p, ctx, appels } = await page(375, { 'groupe-etat': { body: vue }, 'groupe-payer': { body: { url: '/fin-test' } } });
   await p.goto(`${srv.url}/groupe?g=a1b2c3d4e5f6&t=jetonBrunoAAAAAAAAAA`);
   await p.waitForSelector('[data-payer]');
-  assert.equal(await p.locator('[data-pour], [data-lien]').count(), 0);
+  assert.equal(await p.locator('[data-pour], [data-lien], [data-retirer], [data-annuler]').count(), 0, 'un ami ne peut ni retirer ni annuler');
   assert.match(await p.textContent('.grp-l:nth-child(3) .grp-nom'), /Bruno \(you\)/);
   await Promise.all([p.waitForURL('**/fin-test'), p.click('[data-payer]')]);
   assert.deepEqual(appels.find(a => a.nom === 'groupe-payer').corps, { g: 'a1b2c3d4e5f6', t: 'jetonBrunoAAAAAAAAAA' });
@@ -133,4 +142,95 @@ test('lien inconnu : message clair, rien d’autre', async () => {
   assert.equal(await p.textContent('[data-grp-msg]'), 'This group link doesn’t work. Ask your friend to send it again.');
   assert.equal(await p.locator('.grp-z *').count(), 0);
   await ctx.close();
+});
+
+test('retirer un ami : confirmation (garder = rien), puis place remise en vente', async () => {
+  const apres = { ...VUE, parts: VUE.parts.map((p, k) => (k === 2 ? { nom: p.nom, statut: 'libere' } : p)) };
+  const { p, ctx, appels } = await page(375, { 'groupe-etat': { body: VUE }, 'groupe-annuler': { body: apres } });
+  await p.goto(`${srv.url}/groupe?g=a1b2c3d4e5f6&t=jetonOrgaAAAAAAAAAAAA`);
+  await p.click('[data-retirer]');
+  await p.waitForSelector('dialog.grp-dlg[open]');
+  assert.equal(await p.textContent('.grp-dlg-t'), 'Remove Bruno?');
+  await p.click('.grp-dlg [value=non]');
+  assert.equal(appels.filter(a => a.nom === 'groupe-annuler').length, 0);
+  await p.click('[data-retirer]');
+  assert.equal(await p.$eval('.grp-dlg [value=oui]', e => getComputedStyle(e).backgroundColor), 'rgb(180, 35, 24)');
+  await p.click('.grp-dlg [value=oui]');
+  await p.waitForSelector('.grp-l:nth-child(3)[data-statut=libere]');
+  assert.deepEqual(appels.find(a => a.nom === 'groupe-annuler').corps, { g: 'a1b2c3d4e5f6', t: 'jetonOrgaAAAAAAAAAAAA', ami: 2 });
+  assert.equal(await p.textContent('.grp-l:nth-child(3) .grp-pil'), 'Back on sale');
+  assert.equal(await p.locator('[data-retirer], [data-pour]').count(), 0);
+  await ctx.close();
+});
+
+test('annuler le groupe : confirmation, puis groupe annulé sans bouton de paiement', async () => {
+  const apres = { ...VUE, annule: new Date().toISOString(), parts: VUE.parts.map(p => ({ nom: p.nom, statut: p.statut === 'paye' ? 'paye' : 'libere' })) };
+  const { p, ctx, appels } = await page(375, { 'groupe-etat': { body: VUE }, 'groupe-annuler': { body: apres } });
+  await p.goto(`${srv.url}/groupe?g=a1b2c3d4e5f6&t=jetonOrgaAAAAAAAAAAAA`);
+  await p.click('[data-annuler]');
+  await p.waitForSelector('dialog.grp-dlg[open]');
+  assert.equal(await p.textContent('.grp-dlg-t'), 'Cancel this group?');
+  assert.match(await p.textContent('.grp-dlg-p'), /Unpaid spots for Welcome Party go back on sale now/);
+  await p.click('.grp-dlg [value=oui]');
+  await p.waitForSelector('.grp-tete .grp-pil');
+  assert.deepEqual(appels.find(a => a.nom === 'groupe-annuler').corps, { g: 'a1b2c3d4e5f6', t: 'jetonOrgaAAAAAAAAAAAA' });
+  assert.equal(await p.textContent('.grp-tete .grp-pil'), 'Cancelled');
+  assert.equal(await p.locator('[data-payer], [data-pour], [data-retirer], [data-annuler], [data-grp-reste]').count(), 0);
+  assert.match(await p.textContent('[data-grp-msg]'), /This group was cancelled/);
+  assert.equal(await p.locator('.grp-tete').count(), 1);
+  await ctx.close();
+});
+
+test('ajouter un ami : formulaire (erreur au départ du champ), envoi, nouvelle ligne en attente', async () => {
+  const apres = { ...VUE, parts: [...VUE.parts, { nom: 'Ines', statut: 'attente', t: 'jetonInesAAAAAAAAAAAA' }] };
+  const { p, ctx, appels } = await page(375, { 'groupe-etat': { body: VUE }, 'groupe-ajouter': { body: apres } });
+  await p.goto(`${srv.url}/groupe?g=a1b2c3d4e5f6&t=jetonOrgaAAAAAAAAAAAA`);
+  await p.click('[data-ouvrir="ami"]');
+  assert.equal(await p.getAttribute('[data-ouvrir="ami"]', 'aria-expanded'), 'true');
+  await p.fill('#ga-e', 'pas-un-email'); await p.locator('#ga-n').focus();
+  assert.equal(await p.textContent('#ga-e-e'), 'Enter a valid email address.');
+  await p.fill('#ga-n', 'Ines'); await p.fill('#ga-e', 'ines@example.com');
+  await p.click('.grp-ajout button[type=submit]');
+  await p.waitForSelector('.grp-l:nth-child(4)');
+  assert.deepEqual(appels.find(a => a.nom === 'groupe-ajouter').corps, { g: 'a1b2c3d4e5f6', t: 'jetonOrgaAAAAAAAAAAAA', ami: { nom: 'Ines', email: 'ines@example.com' } });
+  assert.equal(await p.textContent('.grp-suivi-h b'), '1 of 4 paid');
+  assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+  await ctx.close();
+});
+
+test('autre soirée : liste des soirées de la même destination, choix = nouveau groupe avec les mêmes personnes', async () => {
+  const offres = { soirees: [
+    { id: 'pt27_welcome_party', nom: 'Welcome Party', groupe: '/portimao', quand: 'Jun 5', prix: 4500, devise: 'eur' },
+    { id: 'pt27_closing_night', nom: 'Closing Night', groupe: '/portimao', quand: 'Jun 13', prix: 2500, devise: 'eur' },
+    { id: 'dc_welcome_party', nom: 'DC Welcome', groupe: '/dc', quand: 'Sep 4', prix: 3000, devise: 'usd' }], passes: [] };
+  const { p, ctx, appels } = await page(375, { 'groupe-etat': { body: VUE }, offres: { body: offres }, 'groupe-creer': { body: { groupe: 'bbbbbbbbbbbb', lien: '/fin-test' } } });
+  await p.goto(`${srv.url}/groupe?g=a1b2c3d4e5f6&t=jetonOrgaAAAAAAAAAAAA`);
+  await p.click('[data-ouvrir="soiree"]');
+  await p.waitForSelector('[data-autre]');
+  assert.equal(await p.locator('[data-volet="ami"]').isVisible(), false, 'formulaire ami fermé');
+  assert.deepEqual(await p.$$eval('[data-autre]', l => l.map(b => b.dataset.autre)), ['pt27_closing_night'], 'même destination, sans la soirée du groupe');
+  await Promise.all([p.waitForURL('**/fin-test'), p.click('[data-autre]')]);
+  assert.deepEqual(appels.find(a => a.nom === 'groupe-creer').corps, { ticketId: 'pt27_closing_night', depuis: { g: 'a1b2c3d4e5f6', t: 'jetonOrgaAAAAAAAAAAAA' } });
+  await ctx.close();
+});
+
+test('même équipe : onglets des soirées en haut (sans étiquette répétée), lien propre à chacun, lisibles en sombre', async () => {
+  const EQ = { ...VUE, equipe: [{ nomSoiree: 'Welcome Party', lien: '/groupe?g=a1b2c3d4e5f6&t=jetonOrgaAAAAAAAAAAAA', total: 3, payes: 1, actuel: true }, { nomSoiree: 'Closing Night', lien: '/groupe?g=bbbbbbbbbbbb&t=jetonOrgaBBBBBBBBBBBB', total: 3, payes: 0 }] };
+  for (const [largeur, schema] of [[375, 'light'], [375, 'dark'], [1280, 'dark']]) {
+    const { p, ctx } = await page(largeur, { 'groupe-etat': { body: EQ } });
+    await p.emulateMedia({ colorScheme: schema });
+    await p.goto(`${srv.url}/groupe?g=a1b2c3d4e5f6&t=jetonOrgaAAAAAAAAAAAA`);
+    await p.waitForSelector('.grp-equipe');
+    assert.equal(await p.locator('.grp-tete .grp-tag').count(), 0, 'nom de la soirée pas répété');
+    const onglets = await p.$$eval('.grp-equipe .grp-onglet', l => l.map(e => ({ t: e.textContent.trim(), href: e.getAttribute('href'), cur: e.getAttribute('aria-current'), h: e.getBoundingClientRect().height, c: getComputedStyle(e).color, b: getComputedStyle(e).backgroundColor })));
+    assert.equal(onglets.length, 2);
+    assert.match(onglets[0].t, /Welcome Party\s*1 of 3 paid/);
+    assert.equal(onglets[0].cur, 'page'); assert.equal(onglets[0].href, null, 'onglet actuel pas cliquable');
+    assert.equal(onglets[1].href, '/groupe?g=bbbbbbbbbbbb&t=jetonOrgaBBBBBBBBBBBB');
+    assert.ok(onglets.every(o => o.h >= 44), onglets.map(o => o.h).join(','));
+    const lum = s => { const [r, g, b] = s.match(/\d+(\.\d+)?/g).map(Number); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
+    assert.ok(Math.abs(lum(onglets[0].c) - lum(onglets[0].b)) > 100, `onglet actif lisible (${schema}) ${onglets[0].c} sur ${onglets[0].b}`);
+    assert.equal(await debordement(p), false);
+    await ctx.close();
+  }
 });

@@ -16,7 +16,8 @@ exports.handler = async function (event) {
         const g = await G.lire(supabase, q.g);
         const vue = g && G.vuePublique(g, q.t, await G.statuts(supabase, g));
         if (!vue) return json(404, { error: 'This group link doesn’t work. Ask your friend to send it again.' });
-        return json(200, vue);
+        const autres = await G.equipe(supabase, g, q.t).catch(e => { console.error('groupe-etat: crew not loaded', e && e.message); return []; });
+        return json(200, autres.length ? { ...vue, equipe: autres } : vue);
     } catch (e) {
         console.error('groupe-etat:', e && e.message);
         return json(500, { error: 'We couldn’t load your group. Please try again.' });

@@ -32,6 +32,10 @@
    return;
   }
   msg.textContent = T('commande.chargement', 'Loading your tickets…');
+  /* squelette à la forme du billet pendant la lecture de la commande */
+  const sq = document.createElement('div'); sq.className = 'cmd-sq'; sq.setAttribute('aria-hidden', 'true');
+  sq.innerHTML = '<span class="cmd-sq-b cmd-sq-h"></span><span class="cmd-sq-b cmd-sq-t"></span><span class="cmd-sq-b cmd-sq-s"></span><span class="cmd-sq-b cmd-sq-q"></span>';
+  msg.after(sq);
   /* propositions lues en parallèle : la page des billets ne les attend jamais */
   const suite = Promise.all([lireJson('/.netlify/functions/offres'), lireJson('/.netlify/functions/ticket-availability')]);
   try {
@@ -58,7 +62,7 @@
   } catch (e) {
    titre.textContent = T('commande.probleme', 'Something went wrong'); sous.textContent = '';
    msg.textContent = `${T('commande.bientot', '{error} — if you completed payment, your tickets will arrive by email shortly.', { error: e.message })} ${AIDE}`;
-  }
+  } finally { sq.remove(); }
  }
 
  const lireJson = u => fetch(u).then(r => (r.ok ? r.json() : null)).catch(() => null);

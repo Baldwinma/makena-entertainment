@@ -1,7 +1,7 @@
 // Écran « Sécurité » (tout compte, tout rôle) : double vérification par code à 6 chiffres (appli d'authentification).
 // Activer : QR code + clé à saisir à la main, puis un code pour confirmer. Couper : demande un code valable.
 import { t } from './i18n.js';
-import { el, remplir } from './dom.js';
+import { el, remplir, squelette } from './dom.js';
 
 const URL_2FA = '/.netlify/functions/admin-2fa';
 const groupes = s => s.replace(/(.{4})/g, '$1 ').trim();
@@ -17,7 +17,7 @@ export async function afficherSecurite(main, { jeton, annoncer, signaler }) {
   const recharger = () => afficherSecurite(main, { jeton, annoncer, signaler });
   main.className = 'ad-main ad-main--securite';
   main.setAttribute('aria-busy', 'true');
-  remplir(main, el('h1', { texte: t('se_titre') }), el('p', { class: 'ad-sous', texte: t('chargement') }));
+  remplir(main, el('h1', { texte: t('se_titre') }), squelette(t('chargement')));
   let etat;
   try { etat = await appel(); } catch (e) { main.removeAttribute('aria-busy'); return signaler(e, recharger); }
   main.removeAttribute('aria-busy');

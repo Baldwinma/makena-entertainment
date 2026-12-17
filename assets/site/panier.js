@@ -98,10 +98,28 @@ document.addEventListener('keydown', (e) => {
     function voir(el, oui) { if (!el) return; if (window.mkMontrer) window.mkMontrer(el, oui); else el.hidden = !oui; }
 
     /* Paiement groupé : cette ligne (2 billets ou plus) payée par chacun avec son propre lien. */
+    /* carte « paiement en groupe » dans une ligne de 2 billets ou plus : chacun paie sa part avec son lien */
+    function htmlGroupe(item, t) {
+        var n = Math.min(item.quantity, 10);
+        var vars = { price: fmtRond(t.price, t.currency), count: n };
+        return '<div class="cart-item__groupe">' +
+            '<span class="cart-item__groupe-h"><span class="cart-item__groupe-av" aria-hidden="true"><i>' + escapeHtml(T('groupe_moi', 'Y')) + '</i><i>+</i><i>+</i></span>' +
+            '<span class="cart-item__groupe-t">' + escapeHtml(T('groupe_t', 'Coming with friends?')) + '</span></span>' +
+            '<span class="cart-item__groupe-p">' + escapeHtml(T('groupe_p', 'Each pays {price} with their own link.', vars)) + '</span>' +
+            '<a class="cart-item__split" href="' + escapeHtml(lienGroupe(item)) + '">' + escapeHtml(T('groupe_b', 'Split it {count} ways →', vars)) + '</a>' +
+        '</div>';
+    }
+
     function lienGroupe(item) {
         var pe = Array.isArray(item.events) && item.events.length ? item.events : null;
         if (!pe) { try { pe = JSON.parse(sessionStorage.getItem('makena_pkg_events_' + item.ticketId) || 'null'); } catch (e) { pe = null; } }
         return '/groupe?nouveau=' + encodeURIComponent(item.ticketId) + '&n=' + Math.min(Number(item.quantity) || 2, 10) + (Array.isArray(pe) && pe.length ? '&pe=' + encodeURIComponent(pe.join(',')) : '');
+    }
+
+    /* prix rond sans « .00 » (cartes de proposition) */
+    function fmtRond(cents, currency) {
+        var t = fmt(cents, currency);
+        return cents % 100 ? t : t.replace(/[.,]00(?=\D*$)/, '');
     }
 
     function fmt(cents, currency) {
@@ -397,7 +415,7 @@ document.addEventListener('keydown', (e) => {
         var out = '';
         offreCourante = r.pass;
         if (r.pass) {
-            var x = r.pass, f = function (c) { return fmt(c, x.o.devise); };
+            var x = r.pass, f = function (c) { return fmtRond(c, x.o.devise); };
             var tete = x.tout ? T('offre_tout', 'All {n} parties for {diff} more.', { n: x.o.nombre, diff: f(x.plus) })
                 : x.reste === 1 ? T('offre_1', 'One more party for {diff}.', { diff: f(x.plus) }) : T('offre_n', '{n} more parties for {diff}.', { n: x.reste, diff: f(x.plus) });
             var v = { name: x.o.nom, n: x.o.nombre, price: f(x.prix), was: f(x.avant) };
@@ -451,7 +469,6 @@ document.addEventListener('keydown', (e) => {
                     '<span class="cart-item__name" title="' + escapeHtml(t.name) + '">' + escapeHtml(t.name) + '</span>' +
                     (item.detail ? '<span class="cart-item__detail">' + escapeHtml(item.detail) + '</span>' : '') +
                     '<span class="cart-item__price">' + escapeHtml(T('chacun', '{price} each', { price: fmt(t.price, t.currency) })) + '</span>' +
-                    (item.quantity >= 2 ? '<a class="cart-item__split" href="' + escapeHtml(lienGroupe(item)) + '">' + escapeHtml(T('partager', 'Split with friends: one link each')) + '</a>' : '') +
                 '</div>' +
                 '<button class="cart-item__remove" data-id="' + id + '" aria-label="' + escapeHtml(T('retirer', 'Remove {name}', { name: t.name })) + '">×</button>' +
                 '<div class="cart-item__controls">' +
@@ -460,6 +477,7 @@ document.addEventListener('keydown', (e) => {
                     '<button class="cart-item__qty-btn" data-action="inc" data-id="' + id + '" aria-label="' + escapeHtml(T('plus', 'Increase')) + '">+</button>' +
                 '</div>' +
                 '<span class="cart-item__total">' + fmt(t.price * item.quantity, t.currency) + '</span>' +
+                (item.quantity >= 2 ? htmlGroupe(item, t) : '') +
             '</div>';
         }).join('') + htmlPropositions(cart);
         dernierAjout = null;

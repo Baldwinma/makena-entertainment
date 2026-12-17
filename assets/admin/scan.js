@@ -1,7 +1,7 @@
 // Écran « Scan » (accueil et propriétaire) : choisir la soirée, faire entrer un billet (caméra ou code), voir les entrées.
 // Appelle sans les changer admin-events, validate-ticket et check-in-ticket. Tout texte reçu est inséré comme texte.
 import { t, etendre } from './i18n.js';
-import { el, remplir } from './dom.js';
+import { el, remplir, squelette } from './dom.js';
 import { nombre } from './apercu.js';
 
 etendre({
@@ -82,7 +82,7 @@ export async function afficherScan(main, { fonction, signaler, heure, actif = ()
   quitterScan();
   main.className = 'ad-main ad-main--scan';
   main.setAttribute('aria-busy', 'true');
-  remplir(main, el('h1', { texte: t('sc_titre') }), el('p', { class: 'ad-sous', texte: t('chargement') }));
+  remplir(main, el('h1', { texte: t('sc_titre') }), squelette(t('chargement'), 'tuiles'));
   let donnees = { events: [], attendees: [], recentScans: [] };
   let choisi = null;
   try { choisi = sessionStorage.getItem(CLE); } catch { /* rien */ }

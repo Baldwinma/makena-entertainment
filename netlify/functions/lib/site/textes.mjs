@@ -148,7 +148,7 @@ export const GROUPES = [
     ['erreur_nom_complet', 'Enter your name.', 1], ['erreur_message', 'Write at least 10 characters.', 1], ['erreur_message_envoi', 'We could not send your message. Try again in a minute.', 1], ['erreur_inscription', 'We could not sign you up. Try again in a minute.', 1],
   ] },
   { cle: 'accueil', fr: 'Page d’accueil', en: 'Home page', champs: [
-    ['a_la_une', 'Featured'], ['afficher', 'Show'], ['tous', 'All'], ['en_vente', 'On sale'], ['vente_le', 'On sale {date}'], ['vente_bientot', 'On sale soon'], ['a_venir', 'Upcoming events, scroll'],
+    ['a_la_une', 'Featured'], ['afficher', 'Show'], ['tous', 'All'], ['en_vente', 'On sale'], ['bouton_vente', 'Get tickets →'], ['vente_le', 'On sale {date}'], ['vente_bientot', 'On sale soon'], ['a_venir', 'Upcoming events, scroll'],
     ['par_jour', 'Events per day'], ['evenements', 'events'], ['prochain_aria', '{title} in {city}, {dates}'], ['passes', 'Past events, scroll'], ['galerie', 'Content from past events: it plays by itself, swipe or use the arrow keys'], ['photo_n', 'Item {n} of {total}'], ['rejouer', '{label} {value}, tap to replay'],
     ['liste_vide', 'Enter your email to get on the list.', 1],
     ['cd_j', 'days'], ['cd_h', 'hrs'], ['cd_m', 'min'], ['cd_s', 'sec'],

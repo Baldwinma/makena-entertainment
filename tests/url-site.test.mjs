@@ -24,3 +24,15 @@ test('toutes les fonctions qui construisent des liens utilisent ce module', () =
     assert.match(s, /require\('\.\/lib\/url-site'\)/, f);
   }
 });
+
+/* Aperçu Netlify (migrate) : URL vaut l'adresse principale (makenaevents.com, encore l'ancien site) ;
+   les liens des e-mails (paiement groupé…) doivent rester sur l'aperçu, sinon 404. */
+test('aperçu : les liens pointent vers l\'adresse de l\'aperçu, pas vers le site principal', () => {
+  const env = { URL: 'https://makenaevents.com', CONTEXT: 'deploy-preview', DEPLOY_PRIME_URL: 'https://deploy-preview-2--makenaentertainments.netlify.app' };
+  assert.equal(getBaseUrl({ headers: { host: 'evil.test' } }, env), 'https://deploy-preview-2--makenaentertainments.netlify.app');
+});
+
+test('production : l\'adresse principale reste, même si DEPLOY_PRIME_URL existe', () => {
+  const env = { URL: 'https://makenaevents.com', CONTEXT: 'production', DEPLOY_PRIME_URL: 'https://main--makenaentertainments.netlify.app' };
+  assert.equal(getBaseUrl({}, env), 'https://makenaevents.com');
+});

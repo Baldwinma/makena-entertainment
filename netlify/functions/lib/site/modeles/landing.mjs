@@ -26,7 +26,7 @@ const IC = {
 };
 const on = (d, k) => d[k] !== false;
 /** bloc de section : titre sur une ligne, sous-titre facultatif */
-const bloc = (id, titre, sous, corps, cls = '') => `<section class="ld-s${cls}" id="${id}"><h2 class="ld-h2" data-brut>${titre}</h2>${sous ? `<p class="ld-sub">${sous}</p>` : ''}${corps}</section>`;
+const bloc = (id, titre, sous, corps, cls = '') => `<section class="ld-s${cls}" id="${id}"><h2 class="ld-h2">${titre}</h2>${sous ? `<p class="ld-sub">${sous}</p>` : ''}${corps}</section>`;
 
 /** Stepper : − / sortie / + (la même forme dans la release et dans la bande du bas). */
 const stepper = nom => `<span class="ev-stp"><button class="ev-mi" type="button" aria-label="${e(tt('evenement.moins', { name: nom }))}" disabled>−</button><output aria-live="polite">0</output><button class="ev-pl" type="button" aria-label="${e(tt('evenement.plus', { name: nom }))}">+</button></span>`;

@@ -336,3 +336,14 @@ Confirmation selon la maquette 3.
 - Un VIP remboursé ou annulé ne reçoit rien. Une soirée hors du pass reste refusée au scan.
 - Aucune table changée : une ligne de plus par soirée, numéro suivant (…-V14).
 - Tests : `qr-pass` (15).
+
+## 36. Landings : achat, titres affiche (17/12)
+
+- Une soirée encore « en annonce » se vend sur sa landing dès que sa destination est en vente (et que la date d'ouverture des ventes est passée), comme dans The Programme.
+- Titres de section de la landing au style « affiche » de la page destination (autocollant, dernier mot en couleur), à la demande du propriétaire. Remplace la règle « titres simples » du § 31.
+- Dépôt inchangé : les soirées restent fermées par défaut. Les landings s'ouvrent en base (« Page ouverte » dans Admin ou requête SQL fournie à part) ; le propriétaire garde Welcome Party et All White Night ouvertes.
+- The vibe : un seul endroit. La galerie de la page destination (et la médiathèque avec son étiquette) remplit The vibe de la destination et de toutes ses landings ; nombre de photos et vidéos libre (bloc masqué sous 2).
+- Médias réservés aux landings : champ « Landings : photos et vidéos en plus dans The vibe » de la page destination (Admin). Toutes les landings de la destination les montrent, avant la galerie et sans doublon ; la page destination ne les montre pas.
+- Accueil « Coming up » : une carte en vente (« On sale ») dont le bouton dit encore « Get notified » affiche « Get tickets → » tout seul (texte réglable : Textes du site › Page d'accueil). Un texte de vente choisi (« See the events → ») reste. Repasse en annonce : « Get notified » revient.
+- Aperçu (deploy-preview, branch-deploy) : les liens des e-mails et des paiements (paiement groupé, paiement en plusieurs fois, retour Stripe) prennent l'adresse de l'aperçu (`DEPLOY_PRIME_URL`). Avant, ils allaient sur makenaevents.com, encore l'ancien site : le lien du paiement groupé tombait en 404. En production, rien ne change.
+- Tests : `landing-soiree` (21), `accueil-bouton-vente` (3), `url-site` (5).

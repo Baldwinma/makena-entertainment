@@ -53,12 +53,13 @@ test('HTML : billet en haut, releases avec quantité, sections et barre ; textes
   assert.doesNotMatch(h, /class="ev-bil"/, 'plus de billet « What to expect » sur la landing');
 });
 
-test('LE1 : titres simples (pas d’affiche ni d’autocollant), description longue en paragraphes, Know before you go sans paragraphe', async () => {
+test('titres « affiche » comme la page destination (autocollant, dernier mot en couleur), description longue en paragraphes, Know before you go sans paragraphe', async () => {
   const h = await rendu(PAGE, lecteur());
-  assert.doesNotMatch(h.slice(h.indexOf('class="ld"'), h.indexOf('class="mk-sb')), /mk-tt/, 'aucun titre « affiche » sur la landing');
-  assert.match(h, /<h2 class="ld-h2" data-brut>Prices go up<\/h2>/);
+  assert.match(h, /<div class="mk-tt[^"]*"[^>]*><div class="mk-tt-l"><span class="mk-tt-ic"[^]*?<h2 class="ld-h2 mk-tt-h">Prices go <em>up<\/em><\/h2>/);
+  assert.match(h, /<h2 class="ld-h2 mk-tt-h">The <em>vibe<\/em><\/h2>/);
+  assert.doesNotMatch(h.slice(h.indexOf('class="ld"'), h.indexOf('class="mk-sb')), /<h2 class="ld-h2" data-brut>/, 'plus de titre simple');
   const desc = h.slice(h.indexOf('id="soiree"'), h.indexOf('id="vibe"'));
-  assert.match(desc, /<h2 class="ld-h2" data-brut>The first night\.<\/h2>/);
+  assert.match(desc, /<h2 class="ld-h2 mk-tt-h">The first <em>night\.<\/em><\/h2>/);
   assert.equal((desc.match(/<p>/g) || []).length, 5, 'cinq paragraphes');
   assert.match(desc, /sold out editions in the Dominican Republic, Paris and Portimão/);
   const infos = h.slice(h.indexOf('id="infos"'), h.indexOf('id="semaine"'));
@@ -210,4 +211,69 @@ test('The vibe : vidéos muettes de la galerie de la destination (médiathèque 
   const vibe = h.slice(h.indexOf('id="vibe"'), h.indexOf('id="tickets"'));
   assert.match(vibe, /<video class="mk-vd" data-muet src="\/images\/videos\/clip\.mp4" poster="\/images\/accueil\/boat\.webp"/);
   assert.equal((vibe.match(/<video [^>]*aria-label="Bateau"/g) || []).length, 1, 'une seule vidéo lisible, les copies de la boucle sont muettes pour les lecteurs');
+});
+
+test('page soirée en annonce, destination en vente : la landing vend (quantité et Checkout), pas « Not on sale yet »', async () => {
+  const h = await rendu(PAGE, lecteur({ statut: 'annonce' }));
+  const rel = h.slice(h.indexOf('id="tickets"'), h.indexOf('</section>', h.indexOf('id="tickets"')));
+  assert.match(rel, /class="ld-buy"/);
+  assert.match(rel, /data-ticket-id="pt27_welcome_party"/);
+  assert.doesNotMatch(rel, /Not on sale yet/);
+});
+
+test('page soirée en annonce, ventes de la destination pas encore ouvertes : prix seuls', async () => {
+  const lire = async k => {
+    if (k === 'site:page:en:portimao') { const v = JSON.parse(await enVente(k)); return JSON.stringify({ ...v, ouverture: '2999-01-01' }); }
+    return lecteur({ statut: 'annonce' })(k);
+  };
+  const h = await rendu(PAGE, lire);
+  const rel = h.slice(h.indexOf('id="tickets"'), h.indexOf('</section>', h.indexOf('id="tickets"')));
+  assert.doesNotMatch(rel, /class="ld-buy"/);
+  assert.match(rel, /Not on sale yet/);
+});
+
+test('The vibe : un seul endroit (galerie de la destination), mêmes photos sur toutes les landings, nombre libre', async () => {
+  const dest = JSON.parse(readFileSync(new URL('../donnees/pages/portimao.json', import.meta.url), 'utf8'));
+  const soiree = id => JSON.parse(readFileSync(new URL(`../donnees/pages/${id}.json`, import.meta.url), 'utf8'));
+  const photos = n => Array.from({ length: n }, (_, i) => ({ photo: `/images/accueil/vibe-test-${i}.webp`, alt: `Vibe ${i}` }));
+  const lire = galerie => async k => {
+    if (k === 'site:page:en:portimao') return JSON.stringify({ ...dest, galerie });
+    for (const id of ['portimao-2027-welcome-party', 'portimao-2027-all-white-night'])
+      if (k === `site:page:en:${id}`) return JSON.stringify({ ...soiree(id), statut: 'en_vente', ouverture: '', landing: true,
+        galerie: [{ photo: '/images/accueil/propre-a-la-soiree.webp', alt: 'ignorée' }] });
+    return enVente(k);
+  };
+  const srcs = h => [...h.slice(h.indexOf('id="vibe"'), h.indexOf('</section>', h.indexOf('id="vibe"'))).matchAll(/vibe-test-(\d+)/g)].map(m => +m[1]);
+  for (const n of [2, 9]) {
+    const a = await rendu('/events/portimao-2027-welcome-party', lire(photos(n)));
+    const w = await rendu('/events/portimao-2027-all-white-night', lire(photos(n)));
+    assert.deepEqual([...new Set(srcs(a))].sort((x, y) => x - y), [...Array(n).keys()], `${n} photos de la destination sur la Welcome Party`);
+    assert.deepEqual([...new Set(srcs(w))].sort((x, y) => x - y), [...Array(n).keys()], `${n} photos de la destination sur All White Night`);
+    assert.doesNotMatch(a + w, /propre-a-la-soiree/, 'la galerie propre à une soirée n’est pas utilisée');
+  }
+});
+
+test('The vibe : médias réservés aux landings (réglés sur la destination), les mêmes sur toutes ses landings, absents de la destination', async () => {
+  const dest = JSON.parse(readFileSync(new URL('../donnees/pages/portimao.json', import.meta.url), 'utf8'));
+  const soiree = id => JSON.parse(readFileSync(new URL(`../donnees/pages/${id}.json`, import.meta.url), 'utf8'));
+  const galerie = [0, 1, 2].map(i => ({ photo: `/images/accueil/vibe-dest-${i}.webp`, alt: `Dest ${i}` }));
+  const vibe_landing = [{ photo: '/images/accueil/vibe-plus-0.webp', alt: 'Plus 0' }, { photo: '/images/accueil/vibe-plus-1.webp', alt: 'Plus 1', video: '' },
+    { photo: '/images/accueil/vibe-dest-0.webp', alt: 'doublon de la galerie' }];
+  const lire = async k => {
+    if (k === 'site:page:en:portimao') return JSON.stringify({ ...dest, galerie, vibe_landing });
+    for (const id of ['portimao-2027-welcome-party', 'portimao-2027-all-white-night'])
+      if (k === `site:page:en:${id}`) return JSON.stringify({ ...soiree(id), statut: 'en_vente', ouverture: '', landing: true });
+    return enVente(k);
+  };
+  const vus = h => [...new Set([...h.slice(h.indexOf('id="vibe"'), h.indexOf('</section>', h.indexOf('id="vibe"')))
+    .matchAll(/vibe-(dest|plus)-(\d)\.webp" /g)].map(m => `${m[1]}${m[2]}`))].sort();
+  const tout = ['dest0', 'dest1', 'dest2', 'plus0', 'plus1'];
+  const a = await rendu('/events/portimao-2027-welcome-party', lire);
+  assert.deepEqual(vus(a), tout, 'Welcome Party : médias des landings + galerie, sans doublon');
+  assert.deepEqual(vus(await rendu('/events/portimao-2027-all-white-night', lire)), tout, 'All White Night : la même galerie');
+  assert.ok(a.indexOf('vibe-plus-0') < a.indexOf('vibe-dest-1'), 'médias des landings en premier');
+  assert.doesNotMatch(await rendu('/portimao', lire), /vibe-plus-/, 'pas sur la page destination');
+  const { MODELES } = await import('../netlify/functions/lib/site/modeles/index.mjs');
+  assert.ok(MODELES.festival.schema.some(c => c.cle === 'vibe_landing' && c.type === 'liste'), 'modifiable dans Admin (page destination)');
+  assert.ok(!MODELES.evenement.schema.some(c => c.cle === 'vibe_plus'), 'rien à régler soirée par soirée');
 });

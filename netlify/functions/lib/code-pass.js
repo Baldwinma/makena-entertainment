@@ -50,6 +50,7 @@ const couleurQr = code => COULEURS[genre(code)] || '#000000';
  *  du pass (le scan dira « mauvaise soirée »). Un autre code est rendu tel quel. */
 async function resoudreCode(supabase, code, choix, bonneSoiree) {
     if (!estCodeVip(code)) return code;
+    await require('./vip-soirees').completerVip(supabase, code); /* soirée ajoutée au pass après l'achat */
     const { data, error } = await supabase.from('event_tickets').select('ticket_code, ticket_id, event_name, status').like('ticket_code', code + '%');
     if (error) throw error;
     const lignes = (data || []).filter(l => codeVip(l.ticket_code) === code).sort((a, b) => String(a.ticket_code).localeCompare(String(b.ticket_code)));

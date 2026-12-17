@@ -143,3 +143,44 @@ test('page /ticket : le code VIP montre un seul billet avec ses soirées et leur
   assert.equal(t.soirees.length, lignes.length);
   assert.equal(t.soirees[0].checkedIn, true); assert.equal(t.soirees[1].checkedIn, false);
 });
+
+/* Soirée ajoutée au VIP après l'achat : les VIP déjà vendus y ont accès, avec le même QR. */
+const vipAncien = (statut = 'valid') => vipLignes(statut).map(l => ({ ...l, order_id: 7, holder_email: 'ama@example.com', ticket_tier_id: 'pass_r1', ticket_tier_name: 'Release 1', ticket_tier_amount: 14900 }));
+const vs = () => require('../netlify/functions/lib/vip-soirees.js');
+
+test('soirée ajoutée : un VIP acheté avant reçoit toutes les soirées actuelles du pass, même code VIP', async () => {
+  const b = fausseBase({ event_tickets: vipAncien(), app_settings: [] }, { reel: true }); utiliserBase(b);
+  const ajout = await vs().completerVip(null, 'MKN-ABCDEFGHJK-V');
+  const t = b.tables.event_tickets;
+  assert.ok(ajout > 0, 'lignes ajoutées : ' + ajout);
+  assert.equal(new Set(t.map(l => l.ticket_id)).size, t.length, 'une ligne par soirée, sans doublon');
+  t.forEach(l => assert.equal(cp().codeVip(l.ticket_code), 'MKN-ABCDEFGHJK-V'));
+  assert.ok(t.some(l => l.ticket_code === 'MKN-ABCDEFGHJK-V03'), 'numérotation qui suit');
+  const n = t.find(l => l.ticket_code === 'MKN-ABCDEFGHJK-V03');
+  assert.equal(n.order_id, 7); assert.equal(n.holder_name, 'Ama'); assert.equal(n.status, 'valid');
+  assert.equal(await vs().completerVip(null, 'MKN-ABCDEFGHJK-V'), 0, 'deuxième passage : rien à ajouter');
+});
+
+test('soirée ajoutée : le QR VIP d’avant entre à la nouvelle soirée dès le scan', async () => {
+  const b = fausseBase({ event_tickets: vipAncien(), app_settings: [] }, { reel: true }); utiliserBase(b);
+  const r = await entrer('MKN-ABCDEFGHJK-V', 'pt27_all_white_night');
+  assert.equal(r.statusCode, 200, r.body);
+  assert.equal(b.tables.event_tickets.find(l => l.ticket_id === 'pt27_all_white_night').checked_in, true);
+});
+
+test('soirée ajoutée : un VIP remboursé ne reçoit rien ; une soirée hors du pass reste refusée', async () => {
+  const b = fausseBase({ event_tickets: vipAncien('refunded'), app_settings: [] }, { reel: true }); utiliserBase(b);
+  assert.equal(await vs().completerVip(null, 'MKN-ABCDEFGHJK-V'), 0);
+  assert.equal(b.tables.event_tickets.length, 2);
+  utiliserBase(fausseBase({ event_tickets: vipAncien(), app_settings: [] }, { reel: true }));
+  const r = await entrer('MKN-ABCDEFGHJK-V', 'dc_welcome_party');
+  assert.equal(r.statusCode, 409); assert.equal(JSON.parse(r.body).status, 'wrong_event');
+});
+
+test('tâche horaire : tous les VIP vendus sont complétés', async () => {
+  const autre = vipAncien().map(l => ({ ...l, ticket_code: l.ticket_code.replace('ABCDEFGHJK', 'ZZZZZZZZZZ'), order_id: 8 }));
+  const b = fausseBase({ event_tickets: [...vipAncien(), ...autre], app_settings: [] }, { reel: true }); utiliserBase(b);
+  const r = await appeler('vip-soirees.js', { httpMethod: 'POST', body: '{}' });
+  assert.equal(r.statusCode, 200, r.body);
+  for (const c of ['MKN-ABCDEFGHJK-V', 'MKN-ZZZZZZZZZZ-V']) assert.ok(b.tables.event_tickets.filter(l => cp().codeVip(l.ticket_code) === c).length > 2, c);
+});

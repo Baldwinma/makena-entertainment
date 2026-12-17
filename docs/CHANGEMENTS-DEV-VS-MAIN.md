@@ -328,3 +328,11 @@ Confirmation selon la maquette 3.
 - Confirmation d'un VIP : plus aucune autre soirée proposée (il a déjà tout) ; le reste de la page reste (amis, talon).
 - Textes de la carte modifiables dans Admin › Textes du site › commande (pass_elite, pass_trois, vip_soirees, vip_scan).
 - Tests : `qr-pass` (11), `confirmation-cf` (VIP sans propositions).
+
+## 35. Soirée ajoutée au pass VIP : ouverte aussi aux VIP déjà vendus (17/12)
+
+- Une ou plusieurs soirées ajoutées au VIP après des ventes : chaque VIP déjà vendu et toujours valable y a accès, avec le même QR doré. Rien à renvoyer.
+- Au scan, c'est immédiat. Chaque heure (fonction planifiée `vip-soirees`, minute 53), tous les VIP sont complétés : la nouvelle soirée apparaît dans leur billet, leur e-mail renvoyé et Find my tickets, et compte dans le stock de la soirée.
+- Un VIP remboursé ou annulé ne reçoit rien. Une soirée hors du pass reste refusée au scan.
+- Aucune table changée : une ligne de plus par soirée, numéro suivant (…-V14).
+- Tests : `qr-pass` (15).

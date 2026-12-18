@@ -21,7 +21,7 @@ export const VERSIONS = {
  "/assets/site/groupe.js": "2eb2002d85",
  "/assets/site/guide.css": "b36e31abb6",
  "/assets/site/landing-soiree.js": "ec2e3dcfb9",
- "/assets/site/landing.css": "3997b5188e",
+ "/assets/site/landing.css": "96d5544546",
  "/assets/site/page.css": "3d3fbb8821",
  "/assets/site/paliers.js": "bd96782fb7",
  "/assets/site/panier.js": "ea6aef9ae1",

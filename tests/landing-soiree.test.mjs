@@ -376,3 +376,19 @@ test('bande du bas : une seule soirée pour une personne, pas de proposition de 
   assert.equal(await p.$eval('.mk-sb .ld-of', x => x.hidden), true);
   await ctx.close();
 });
+
+for (const schema of ['light', 'dark']) test(`${schema} : sous-titres et mentions de frais lisibles (contraste ≥ 4,5:1)`, async () => {
+  const { ctx, p } = await ouvrir(375, { schema, reduit: true });
+  await p.waitForSelector('#tickets .ev-rl li.now .ev-stp');
+  const r = await p.evaluate(() => {
+    const rgb = c => { let m = c.match(/[\d.]+/g).map(Number); if (c.startsWith('color(srgb')) m = m.map(v => v * 255); return m; };
+    const lum = m => { const f = v => (v /= 255) <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; return .2126 * f(m[0]) + .7152 * f(m[1]) + .0722 * f(m[2]); };
+    const fond = e => { while (e) { const c = getComputedStyle(e).backgroundColor; if (!/rgba\(0, 0, 0, 0\)|transparent/.test(c) && (rgb(c)[3] ?? 1) > .9) return rgb(c); e = e.parentElement; } return [255, 255, 255]; };
+    /* couleur réellement peinte : la couleur du texte mêlée au fond selon l'opacité cumulée */
+    const peinte = e => { let o = 1, x = e; while (x) { o *= +getComputedStyle(x).opacity; x = x.parentElement; } const c = rgb(getComputedStyle(e).color), a = (c[3] ?? 1) * o, f = fond(e); return c.slice(0, 3).map((v, i) => v * a + f[i] * (1 - a)); };
+    return [...document.querySelectorAll('main .ld-sub, main .ld-fee, main .ld-note, main .ld-from small')].filter(e => e.offsetParent).map(e => { const a = lum(peinte(e)), b = lum(fond(e)); return [e.className + ':' + e.textContent.trim().slice(0, 16), +((Math.max(a, b) + .05) / (Math.min(a, b) + .05)).toFixed(2)]; });
+  });
+  await ctx.close();
+  assert.ok(r.length >= 3, 'sous-titres et frais trouvés : ' + r.length);
+  assert.deepEqual(r.filter(([, c]) => c < 4.5), []);
+});

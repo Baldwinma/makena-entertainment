@@ -24,10 +24,10 @@
  tick(); if (!RM) setInterval(() => { if (!d.hidden) tick(); }, 1000); /* onglet caché : rien à réécrire */
  d.addEventListener('visibilitychange', () => { if (!d.hidden) tick(); });
 
- /* photos de fond posées en approchant de l'écran (data-bg → background-image, data-bgi → --bgi) */
- const poser = el => { if (el.dataset.bg) el.style.backgroundImage = el.dataset.bg; if (el.dataset.bgi) el.style.setProperty('--bgi', el.dataset.bgi); if (el.dataset.src) el.src = el.dataset.src; delete el.dataset.bg; delete el.dataset.bgi; delete el.dataset.src; };
+ /* photos de fond posées en approchant de l'écran (data-bg → background-image, data-bgi → --bgi, data-poster → affiche des vidéos) */
+ const poser = el => { if (el.dataset.bg) el.style.backgroundImage = el.dataset.bg; if (el.dataset.bgi) el.style.setProperty('--bgi', el.dataset.bgi); if (el.dataset.src) el.src = el.dataset.src; if (el.dataset.poster) el.poster = el.dataset.poster; delete el.dataset.poster; delete el.dataset.bg; delete el.dataset.bgi; delete el.dataset.src; };
  /* on observe la section : ses blocs rognés (galeries, panneaux épinglés) ne croisent jamais l'écran eux-mêmes */
- const SEL = '[data-bg], [data-bgi], img[data-src]';
+ const SEL = '[data-bg], [data-bgi], img[data-src], video[data-poster]';
  const fonds = $$(SEL);
  if ('IntersectionObserver' in window) {
   const lz = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { [e.target, ...$$(SEL, e.target)].forEach(poser); lz.unobserve(e.target); } }), { rootMargin: '600px 0px' });

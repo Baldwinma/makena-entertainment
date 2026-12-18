@@ -124,17 +124,20 @@ function vente(v, auj = new Date().toISOString().slice(0, 10)) {
 
 /* Carte « Coming up » (billet sable) : grande photo calée en haut, étiquette « On sale » seulement si en vente,
    puis une bande séparée par un pointillé : dates, event, ville, bouton à droite. */
-function ligne(v) {
+function ligne(v, i) {
   const sv = vente(v);
   const ch = sv === 'ok' ? `<span class="ev-ch">${th('accueil.en_vente')}</span>` : '';
-  return `<div id="ev-${e(v.id)}" class="rowb"${sv ? ` data-vente="${sv}"` : ''} data-bgi="${urlBg(v.photo)}" style="--tc:${RGBA[v.couleur]}"><a class="bk2" href="${href(v.bouton.href)}"><span class="ev-im">${ch}</span><span class="ev-bn"><span class="ev-tx"><span class="ev-dt">${e(periodeCourte(v.debut, v.fin))}</span><span class="ev-sb">${e(v.sous_titre)}</span><span class="ev-ct">${e(v.ville)}</span>${sv === 'ok' && v.prix_des ? `<span class="ev-pr">${th('festival.des', { price: v.prix_des })}</span>` : ''}</span><span class="go">${e(texteGo(v, sv))}</span></span></a></div>`;
+  return `<div id="ev-${e(v.id)}" class="rowb"${sv ? ` data-vente="${sv}"` : ''} ${i ? `data-bgi="${urlBg(v.photo)}" ` : ''}style="--tc:${RGBA[v.couleur]}${i ? '' : `;--bgi:${urlBg(v.photo)}`}"><a class="bk2" href="${href(v.bouton.href)}"><span class="ev-im">${ch}</span><span class="ev-bn"><span class="ev-tx"><span class="ev-dt">${e(periodeCourte(v.debut, v.fin))}</span><span class="ev-sb">${e(v.sous_titre)}</span><span class="ev-ct">${e(v.ville)}</span>${sv === 'ok' && v.prix_des ? `<span class="ev-pr">${th('festival.des', { price: v.prix_des })}</span>` : ''}</span><span class="go">${e(texteGo(v, sv))}</span></span></a></div>`;
 }
 
+/* ordre de « Coming up » : d'abord en vente ; la première carte est l'élément LCP du téléphone (photo posée dans le HTML et préchargée) */
+const ordre = d => [...d.evenements.filter(v => vente(v)), ...d.evenements.filter(v => !vente(v))];
+
 function evenements(d) {
-  const tri = [...d.evenements.filter(v => vente(v)), ...d.evenements.filter(v => !vente(v))];
+  const tri = ordre(d);
   return `<section class="cmg dk" id="events"><div class="wrap">
  <h2 class="d h2 rv" style="margin:6px 0 14px">${titre2(d.evenements_titre)}</h2>
- <div class="cup rv" id="ac-cup"><div class="cscr" id="ac-cscr" tabindex="0" role="region" aria-label="${e(tt('accueil.a_venir'))}"><div id="ac-board">${tri.map(ligne).join('')}</div></div></div></div>${SEP.events}</section>`;
+ <div class="cup rv" id="ac-cup"><div class="cscr" id="ac-cscr" tabindex="0" role="region" aria-label="${e(tt('accueil.a_venir'))}"><div id="ac-board">${tri.map((v, i) => ligne(v, i)).join('')}</div></div></div></div>${SEP.events}</section>`;
 }
 
 /* Bouton d'une carte voyage : texte saisi, sinon celui du statut de la page voyage (comme sur /trips). */
@@ -181,7 +184,7 @@ function passes(d) {
 function galerie(d) {
   if (!d.galerie.length) return '';
   const n = d.galerie.length;
-  const cartes = d.galerie.map((g, i) => `<button type="button" class="cf-c" data-i="${i}" aria-current="${i === 0}" aria-label="${e(tt('accueil.photo_n', { n: i + 1, total: n }))}"><img src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" data-src="${e(reduite(img(g.photo)))}" alt="${e(g.alt)}" width="600" height="800" decoding="async" draggable="false">${videoMuette(g.video, reduite(img(g.photo)), g.alt)}<noscript><img src="${e(reduite(img(g.photo)))}" alt="" width="600" height="800" loading="lazy"></noscript></button>`).join('');
+  const cartes = d.galerie.map((g, i) => `<button type="button" class="cf-c" data-i="${i}" aria-current="${i === 0}" aria-label="${e(tt('accueil.photo_n', { n: i + 1, total: n }))}"><img src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" data-src="${e(reduite(img(g.photo)))}" alt="${e(g.alt)}" width="600" height="800" decoding="async" draggable="false">${videoMuette(g.video, reduite(img(g.photo)), g.alt, 'mk-vd', true)}<noscript><img src="${e(reduite(img(g.photo)))}" alt="" width="600" height="800" loading="lazy"></noscript></button>`).join('');
   return `<section class="glr" id="galerie"><div class="wrap"><h2 class="d h2 rv">${titre2(d.galerie_titre, 'it', ' style="color:#C93F0A"')}</h2>
  <div class="cf" id="ac-cf" tabindex="0" role="group" aria-roledescription="carousel" aria-label="${e(tt('accueil.galerie'))}"><div class="cf-st">${cartes}</div></div>
 </div></section>`;
@@ -252,6 +255,7 @@ export function rendre(d, ctx) {
     organisation: true,
     tete: (hm ? `<link rel="preload" as="image" href="${e(hm)}" media="(max-width: 767.98px)" fetchpriority="high">\n<link rel="preload" as="image" href="${e(h)}" media="(min-width: 768px)" fetchpriority="high">`
       : `<link rel="preload" as="image" href="${e(h)}" fetchpriority="high">`)
+      + (ordre(d)[0] && img(ordre(d)[0].photo) ? `\n<link rel="preload" as="image" href="${e(reduite(img(ordre(d)[0].photo)))}" fetchpriority="high">` : '')
       + `\n<link rel="stylesheet" href="/assets/accueil/accueil.css">\n<style>${fondu}${hm ? `@media (min-width:768px){.ac{--p-hero:url(${h})}}@media (max-width:767.98px){.ac{--p-hero:url(${hm})}}` : `.ac{--p-hero:url(${h})}`}</style>\n<script src="/assets/accueil/accueil.js" defer></script>`,
     classe: 'ac', sans_liste: true,
     corps: [hero(d, prochain), evenements(d), voyages(d), bande(d), records(d), galerie(d), liste(d)].filter(Boolean).join('\n'),

@@ -6,6 +6,7 @@ import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { chromium, serveur, horsLigne, enVente, rendu } from './aide.mjs';
+import { chargerOffres } from '../netlify/functions/lib/site/contenu.mjs';
 
 const PAGE = '/events/portimao-2027-welcome-party';
 const BRUT = JSON.parse(readFileSync(new URL('../donnees/pages/portimao-2027-welcome-party.json', import.meta.url), 'utf8'));
@@ -165,7 +166,7 @@ test('bande du bas : cachée sur les releases, visible quand elles quittent l’
   assert.equal(await p.$eval('.mk-sb', x => x.classList.contains('on')), false, 'releases à l’écran : pas de bande');
   await p.$eval('#infos', x => x.scrollIntoView({ block: 'start' }));
   await p.waitForFunction(() => document.querySelector('.mk-sb').classList.contains('on'));
-  await p.click('.mk-sb .ev-pl'); await p.click('.mk-sb .ev-pl');
+  await p.click('.mk-sb .ev-pl'); await p.click('.mk-sb .ld-sbl li:first-child .ld-qp');
   assert.equal(await p.$eval('.mk-sb output', x => x.textContent), '2');
   assert.equal(await p.$eval('#tickets output', x => x.textContent), '2', 'même quantité dans la release');
   assert.match(await p.$eval('.mk-sb .ld-go', x => x.textContent), /Checkout/);
@@ -276,4 +277,88 @@ test('The vibe : médias réservés aux landings (réglés sur la destination), 
   const { MODELES } = await import('../netlify/functions/lib/site/modeles/index.mjs');
   assert.ok(MODELES.festival.schema.some(c => c.cle === 'vibe_landing' && c.type === 'liste'), 'modifiable dans Admin (page destination)');
   assert.ok(!MODELES.evenement.schema.some(c => c.cle === 'vibe_plus'), 'rien à régler soirée par soirée');
+});
+
+test('Know before you go maquette C : liste en 2 colonnes, dernier élément seul sur toute la largeur, sans débord', async () => {
+  for (const w of [375, 1280]) {
+    const { ctx, p } = await ouvrir(w);
+    const r = await p.evaluate(() => {
+      const lis = [...document.querySelectorAll('#infos .ld-kl li')];
+      const ul = document.querySelector('#infos .ld-kl').getBoundingClientRect();
+      const bx = lis.map(l => l.getBoundingClientRect());
+      return { n: lis.length, cols: getComputedStyle(document.querySelector('#infos .ld-kl')).gridTemplateColumns.split(' ').length,
+        memeLigne: Math.abs(bx[0].top - bx[1].top) < 1 && bx[1].left > bx[0].right - 1,
+        dernierLarge: Math.abs(bx.at(-1).width - ul.width) < 2,
+        droiteBord: getComputedStyle(lis[1]).borderLeftWidth,
+        ov: document.documentElement.scrollWidth - document.documentElement.clientWidth };
+    });
+    assert.equal(r.cols, 2, `${w} : deux colonnes`);
+    assert.ok(r.memeLigne, `${w} : Entry et Doors côte à côte`);
+    if (r.n % 2) assert.ok(r.dernierLarge, `${w} : dernier élément sur toute la largeur`);
+    assert.equal(r.droiteBord, '1px', `${w} : trait entre les colonnes`);
+    assert.equal(r.ov, 0);
+    await ctx.close();
+  }
+});
+
+test('bande du bas : détail des lignes comme sur la destination (soirée + soirées de la semaine, − + ✕, billets · soirées)', async () => {
+  const { ctx, p } = await ouvrir(375, { reduit: true });
+  await p.waitForSelector('#tickets .ev-rl li.now .ev-stp');
+  const lignesBande = () => p.$$eval('.mk-sb .ld-sbl li', ls => ls.map(l => [l.querySelector('.ld-sbn2').textContent.trim(), l.querySelector('.ld-sbq').textContent.trim()]));
+  assert.equal(await p.$eval('.mk-sb .ld-sbl', x => x.hidden), true, 'rien de choisi : pas de liste');
+  await p.$eval('#semaine', x => x.scrollIntoView({ block: 'start' }));
+  await p.waitForFunction(() => document.querySelector('.mk-sb').classList.contains('on'));
+  await p.click('#semaine [data-ticket-id="pt27_closing_night"] button');
+  const un = await lignesBande();
+  assert.equal(un.length, 1, 'la soirée ajoutée apparaît dans la bande');
+  assert.equal(un[0][1], '× 1');
+  assert.match(await p.$eval('.mk-sb .ld-sbl li', x => x.textContent), /[A-Z][a-z]{2} [A-Z][a-z]{2} \d+/, 'date de la soirée');
+  assert.match(await p.$eval('.mk-sb .ld-sbn', x => x.textContent), /1 ticket · 1 party/);
+  await p.click('#tickets .ev-pl');
+  assert.equal((await lignesBande()).length, 2, 'cette soirée + la soirée de la semaine');
+  await p.$eval('#semaine', x => x.scrollIntoView({ block: 'start' }));
+  await p.waitForFunction(() => document.querySelector('.mk-sb').classList.contains('on'));
+  await p.click('.mk-sb .ld-sbl li:first-child .ld-qp');
+  assert.equal(await p.$eval('#tickets output', x => x.textContent), '2', '+ de la ligne = même quantité que la release');
+  assert.match(await p.$eval('.mk-sb .ld-sbn', x => x.textContent), /3 tickets · 2 parties/);
+  assert.equal(await p.$eval('.mk-sb .ev-stp', x => getComputedStyle(x).display), 'none', 'lignes affichées : le − + de la bande laisse la place');
+  await p.click('.mk-sb .ld-sbl li:last-child .ld-qx');
+  assert.equal(await p.$eval('#semaine [data-ticket-id="pt27_closing_night"] button', x => x.getAttribute('aria-pressed')), 'false', '✕ retire la soirée de la semaine');
+  assert.equal((await lignesBande()).length, 1);
+  const r = await p.evaluate(() => ({ ov: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    petit: [...document.querySelectorAll('.mk-sb button')].filter(b => b.getClientRects().length && b.getBoundingClientRect().height < 44).length }));
+  assert.equal(r.ov, 0); assert.equal(r.petit, 0, 'boutons de 44 px');
+  await ctx.close();
+});
+
+test('bande du bas : proposition de pass comme la destination (3 s après), « Switch » ouvre la destination avec le pass et ces soirées', async () => {
+  const { ctx, p } = await ouvrir(375, { reduit: true });
+  const OFF = await chargerOffres(lecteur());
+  await p.route('**/.netlify/functions/offres', r => r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(OFF) }));
+  await p.waitForSelector('#tickets .ev-rl li.now .ev-stp');
+  await p.click('#tickets .ev-pl');
+  await p.$eval('#semaine', x => x.scrollIntoView({ block: 'start' }));
+  await p.click('#semaine [data-ticket-id="pt27_closing_night"] button');
+  assert.equal(await p.$eval('.mk-sb .ld-of', x => x.hidden), true, 'pas tout de suite');
+  await p.waitForFunction(() => !document.querySelector('.mk-sb .ld-of').hidden, null, { timeout: 6000 });
+  assert.match(await p.$eval('.mk-sb .ld-of p', x => x.textContent), /One more party for €\d+\. .*Pass: 3 parties/);
+  const l = await p.$eval('.mk-sb .ld-of p', x => { const b = x.querySelector('b'), sp = x.querySelector('span'), lh = n => parseFloat(getComputedStyle(n).lineHeight); return { b: b.getClientRects().length && Math.round(b.getBoundingClientRect().height / lh(b)), plein: b.scrollWidth <= b.clientWidth, s: Math.round(sp.getBoundingClientRect().height / lh(sp)) }; });
+  assert.deepEqual(l, { b: 1, plein: true, s: 2 }, 'titre sur 1 ligne entière, détail sur 2 lignes au plus (375)');
+  await p.$eval('#semaine', x => x.scrollIntoView({ block: 'start' }));
+  await Promise.all([p.waitForURL(/\/portimao#passes$/), p.click('.mk-sb .ld-ofb')]);
+  const rep = await p.evaluate(() => sessionStorage.getItem('mk_switch'));
+  if (rep) assert.deepEqual(JSON.parse(rep).events, ['pt27_welcome_party', 'pt27_closing_night']);
+  await p.waitForFunction(() => !sessionStorage.getItem('mk_switch'), null, { timeout: 5000 });
+  await ctx.close();
+});
+
+test('bande du bas : une seule soirée pour une personne, pas de proposition de pass', async () => {
+  const { ctx, p } = await ouvrir(375, { reduit: true });
+  const OFF = await chargerOffres(lecteur());
+  await p.route('**/.netlify/functions/offres', r => r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(OFF) }));
+  await p.waitForSelector('#tickets .ev-rl li.now .ev-stp');
+  await p.click('#tickets .ev-pl');
+  await p.waitForTimeout(3500);
+  assert.equal(await p.$eval('.mk-sb .ld-of', x => x.hidden), true);
+  await ctx.close();
 });

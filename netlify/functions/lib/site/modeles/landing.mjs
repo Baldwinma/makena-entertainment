@@ -67,7 +67,7 @@ function releases(d, b, vente) {
     const etiq = k === i0 ? (vente ? 'evenement.ld_ouvert' : 'evenement.r_ouv') : k < i0 ? 'evenement.r_fini' : k === tiers.length - 1 ? 'evenement.r_der' : 'evenement.r_suite';
     return `<li data-t="${e(t.id)}"${etat ? ` class="${etat}"` : ''}><div class="ld-l"><small><span>${String(k + 1).padStart(2, '0')}</span> · <span class="ld-et">${th(etiq)}</span></small><b>${e(court(t.name))}</b></div><b class="ld-p">${e(montant(t.amount, cur))}</b>${k === i0 ? achat : ''}</li>`;
   }).join('');
-  const attrs = vente ? ` data-ticket-id="${e(d.billet_id)}" data-nom="${e(b.name)}" data-prix="${e(b.amount)}" data-devise="${e(cur)}" data-max="10"` : '';
+  const attrs = vente ? ` data-ticket-id="${e(d.billet_id)}" data-quand="${e(d.date ? dateCourte(d.date) : '')}" data-nom="${e(b.name)}" data-prix="${e(b.amount)}" data-devise="${e(cur)}" data-max="10"` : '';
   return bloc('tickets', th('evenement.ld_releases'), vente ? th('evenement.ld_choisir') : th('festival.pas_encore'),
     `<div class="ev-tt ld-tt"${attrs}><ol class="ev-rl ld-rl" aria-label="${e(tt('evenement.releases'))}">${li}</ol>${vente ? `<p class="ld-note"><span class="ld-fee">${th('evenement.ld_frais')}</span> · ${th('evenement.ld_billets_texte')}</p>` : ''}</div>`, ' ld-rel');
 }
@@ -114,7 +114,14 @@ function infos(d) {
   const l = [['id', th('evenement.ld_entree'), th('evenement.age_texte', { age: d.age_min })], ['heure', th('evenement.ld_portes'), e(horaire(d))], ['lieu', th('evenement.ld_ou'), ou],
     d.affiche && d.affiche.length ? ['musique', th('evenement.programme'), e(d.affiche.map(a => a.nom).join(' · '))] : null,
     d.tenue ? ['tenue', th('partage.tenue'), e(d.tenue)] : null, ['mail', th('evenement.ld_billets'), th('evenement.ld_billets_texte')]].filter(x => x && x[2]);
-  return bloc('infos', th('evenement.ld_infos'), '', `<ul class="ld-kl">${l.map(([i, k, v]) => `<li><span class="ld-ic">${IC[i]}</span><span><small>${k}</small><b>${v}</b></span></li>`).join('')}</ul>`);
+  // maquette C : deux colonnes ; le line-up (long) et un élément resté seul prennent toute la largeur
+  const cl = []; let g = true;
+  l.forEach(([i], k) => {
+    if (i === 'musique') { if (!g) cl[k - 1] = 'w'; cl.push('w'); g = true; return; }
+    cl.push(g ? 'g' : 'd'); g = !g;
+  });
+  if (!g) cl[cl.length - 1] = 'w';
+  return bloc('infos', th('evenement.ld_infos'), '', `<ul class="ld-kl">${l.map(([i, k, v], n) => `<li class="ld-k${cl[n]}"><span class="ld-ic">${IC[i]}</span><span><small>${k}</small><b>${v}</b></span></li>`).join('')}</ul>`);
 }
 
 function semaine(d) {
@@ -126,7 +133,7 @@ function semaine(d) {
   const fin = d.festival && lienSur(d.festival.lien) ? `<p class="ld-wkf"><a href="${e(lienSur(d.festival.lien).split('#')[0])}#programme">${th('evenement.ld_programme')} →</a></p>` : '';
   return bloc('semaine', th('evenement.ld_semaine'), th('evenement.ld_semaine_texte'), `<ul class="ld-wk">${autres.map(({ x, b }) => {
     const src = imageSure(x.photo) || '/images/accueil/boat.webp', prix = montant(b.amount, b.currency);
-    return `<li data-ticket-id="${e(x.billet_id)}" data-nom="${e(b.name)}" data-prix="${e(b.amount)}" data-devise="${e(b.currency || 'eur')}"><img src="${e(src)}"${tailles(src, '(min-width: 900px) 300px, 80vw')} alt="" width="600" height="200" loading="lazy" decoding="async"><div class="ld-w"><div><h3>${e(x.nom)}</h3><p>${e(dateCourte(x.date))}${x.debut ? ' · ' + e(heure(x.debut)) : ''}</p></div><button class="ld-add" type="button" data-ajoute="${e(tt('evenement.ld_ajoute'))}">${th('evenement.ld_ajout', { price: prix })}</button></div></li>`;
+    return `<li data-ticket-id="${e(x.billet_id)}" data-quand="${e(dateCourte(x.date))}" data-nom="${e(b.name)}" data-prix="${e(b.amount)}" data-devise="${e(b.currency || 'eur')}"><img src="${e(src)}"${tailles(src, '(min-width: 900px) 300px, 80vw')} alt="" width="600" height="200" loading="lazy" decoding="async"><div class="ld-w"><div><h3>${e(x.nom)}</h3><p>${e(dateCourte(x.date))}${x.debut ? ' · ' + e(heure(x.debut)) : ''}</p></div><button class="ld-add" type="button" data-ajoute="${e(tt('evenement.ld_ajoute'))}">${th('evenement.ld_ajout', { price: prix })}</button></div></li>`;
   }).join('')}</ul>${fin}`);
 }
 
@@ -143,7 +150,7 @@ export function landing(d, { vente }) {
   const corps = `<article class="ld">${[haut(d, b), soiree(d), vibe(d), releases(d, b, vente), qui(d), infos(d), semaine(d), amis(d, vente)].filter(Boolean).join('\n')}</article>`;
   const cur = b ? b.currency || 'eur' : 'eur', nom = d.billet_nom || tt('evenement.entree');
   const barre = vente
-    ? `<div class="mk-sb ld-sb"><span class="mk-sb-l"><span class="mk-mono ld-sbn">${e(court((b.tiers || []).find(t => t.amount === b.amount)?.name || nom))} · <span class="ev-tp">${e(montant(b.amount, cur))}</span></span><b class="ld-sbt"><span class="ld-sbv">${th('evenement.ld_des')} ${e(montant(b.amount, cur))}</span> <span class="ld-fee">${th('evenement.ld_frais')}</span></b></span>${stepper(nom)}<button class="mk-btn ld-go" type="button" disabled>${th('evenement.payer')}</button></div>`
+    ? `<div class="mk-sb ld-sb"><ul class="ld-sbl" hidden></ul><div class="ld-of" hidden><p></p><button class="ld-ofb" type="button" data-mk-ev="event_switch" data-s="${e(d.slug)}"></button></div><span class="mk-sb-l"><span class="mk-mono ld-sbn"><span class="ld-sbr">${e(court((b.tiers || []).find(t => t.amount === b.amount)?.name || nom))} · <span class="ev-tp">${e(montant(b.amount, cur))}</span></span><span class="ld-sbc"></span></span><b class="ld-sbt"><span class="ld-sbv">${th('evenement.ld_des')} ${e(montant(b.amount, cur))}</span> <span class="ld-fee">${th('evenement.ld_frais')}</span></b></span>${stepper(nom)}<button class="mk-btn ld-go" type="button" disabled>${th('evenement.payer')}</button></div>`
     : `<div class="mk-sb"><span class="mk-sb-l"><span class="mk-mono">${e(dateCourte(d.date))}</span><b>${e(d.nom)}</b></span><a class="mk-btn mk-btn--org" href="${e(lienSur(d.inscription) || '/sign-up')}" data-mk-ev="event_notify" data-s="${e(d.slug)}">${th('partage.inscrire')}</a></div>`;
   return { corps, barre };
 }

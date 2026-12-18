@@ -80,9 +80,13 @@
 @keyframes ld-vd{to{transform:translateY(calc(-50% - 4px))}}
 
 /* Know before you go */
-.ld-kl{list-style:none;margin:0;padding:0;max-width:640px}
-.ld-kl li{display:flex;gap:12px;align-items:center;padding:10px 0;border-top:1px solid var(--ln)}
-.ld-kl li:last-child{border-bottom:1px solid var(--ln)}
+/* maquette C : liste en 2 colonnes, traits fins ; le line-up et un élément seul prennent toute la largeur */
+.ld-kl{list-style:none;margin:0;padding:0;max-width:640px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);border-top:1px solid var(--ln)}
+.ld-kl li{display:flex;gap:10px;align-items:center;padding:12px 0;border-bottom:1px solid var(--ln);min-width:0}
+.ld-kl li.ld-kg{padding-right:10px}.ld-kl li.ld-kd{padding-left:12px;border-left:1px solid var(--ln)}.ld-kl li.ld-kw{grid-column:1/-1}
+.ld-kl b{overflow-wrap:anywhere}
+/* téléphone : icône au-dessus du texte pour garder chaque valeur sur une ligne */
+@media (max-width:419.98px){.ld-kl li{flex-direction:column;align-items:flex-start;gap:8px}.ld-kl li.ld-kw{flex-direction:row;align-items:center;gap:10px}.ld-kl li .ld-ic{width:36px;height:36px;border-radius:10px}.ld-kl li .ld-ic svg{width:18px;height:18px}.ld-kl b{font-size:15px}}
 .ld-kl li>span:last-child{display:grid;min-width:0}
 .ld-kl small{font:500 12px var(--mono,monospace);letter-spacing:.06em;text-transform:uppercase;opacity:.75}
 .ld-kl b{font-size:16px;font-weight:600}.ld-kl a{color:inherit}
@@ -108,6 +112,29 @@
 /* bande du bas : release ouverte, − / +, Checkout ; montée quand les releases quittent l'écran (socle) */
 .mk-sb.ld-sb{background:var(--inv,#1a1410)!important;color:var(--inv-t,#f4ede2);box-shadow:0 14px 40px -12px rgba(0,0,0,.45)!important;padding:8px 8px 8px 16px;gap:8px;max-width:560px}
 .mk-sb.ld-sb .mk-sb-l{flex:1}
+/* détail des lignes (comme la barre de la destination) : date, nom × quantité, prix, − + ✕ */
+.mk-sb.ld-sb{flex-wrap:wrap}
+.ld-sbl{list-style:none;margin:0;padding:0 0 4px;flex:0 0 100%;max-height:150px;overflow-y:auto;overscroll-behavior:contain;border-bottom:1px solid color-mix(in srgb,currentColor 18%,transparent)}
+.ld-sbl[hidden]{display:none}
+.ld-sbl li{display:flex;align-items:center;gap:6px;font-size:14px;white-space:nowrap;min-width:0}
+.ld-sbd{font:500 12px var(--mono,monospace);letter-spacing:.04em;opacity:.8;flex:none}
+.ld-sbn2{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}.ld-sbq{flex:none;opacity:.75}
+.ld-sbl b{flex:none;margin-left:auto;font-variant-numeric:tabular-nums}
+.ld-sbe{display:inline-flex;flex:none}
+.ld-sbe button{width:44px;height:44px;display:grid;place-items:center;border:0;background:none;color:inherit;font:600 17px/1 var(--txt,inherit);cursor:pointer;touch-action:manipulation;position:relative}
+.ld-sbe button::before{content:"";position:absolute;inset:9px;border-radius:50%;box-shadow:inset 0 0 0 1.5px currentColor;opacity:.4}
+.ld-sbe button:disabled{opacity:.35;cursor:default}.ld-sbe .ld-qx{font-size:14px}
+.ld-sbe button:focus-visible{outline:2px solid currentColor;outline-offset:-4px;border-radius:50%}
+.ld-sbc{display:none}.mk-sb.ld-sb.has-l .ld-sbc{display:inline}.mk-sb.ld-sb.has-l .ld-sbr{display:none}
+.mk-sb.ld-sb.has-l .ev-stp{display:none}
+/* proposition de pass dans la bande (comme la destination) */
+.ld-of{flex:0 0 100%;display:flex;align-items:center;gap:10px;margin:6px 0 2px;padding:8px 8px 8px 12px;border-radius:14px;background:var(--a);color:var(--at)}
+.ld-of[hidden]{display:none}
+.ld-of p{flex:1;min-width:0;margin:0;font:400 13px/1.3 var(--txt,inherit)}.ld-of b{display:block;font-size:15px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ld-of p span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow:hidden}
+.ld .ld-ofb,.ld-sb .ld-ofb{flex:none;min-height:44px;padding:0 14px;border:0;border-radius:999px;background:#1a1410;color:#fbf7ef;font:600 14px var(--txt,inherit);cursor:pointer;touch-action:manipulation}
+@media (max-width:419.98px){.ld .ld-ofb,.ld-sb .ld-ofb{padding:0 12px;font-size:13px}.ld-of{gap:8px;padding:8px 6px 8px 10px}.ld-of b{font-size:14px}}
+.mk-sb.ld-sb.has-l{border-radius:22px;padding:6px 8px 8px 14px}
+@media (max-width:389.98px){.ld-sbl li{font-size:13px;gap:4px}.ld-sbe button{width:44px}}
 .mk-sb.ld-sb .mk-mono{color:inherit;opacity:.75}
 .mk-sb.ld-sb .ld-sbt{font:700 17px var(--dsp,inherit);white-space:nowrap}
 .mk-sb.ld-sb .ev-stp{display:inline-flex;align-items:center;border:1.5px solid color-mix(in srgb,currentColor 40%,transparent);border-radius:999px;height:48px;flex:none}

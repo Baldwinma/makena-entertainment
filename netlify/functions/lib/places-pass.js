@@ -1,0 +1,58 @@
+// Places demandées à chaque soirée par un panier : billets simples + billets que les pass vont créer
+// (mêmes règles que lib/process-checkout-session : soirées choisies, mode groupe, soirées incluses du VIP).
+// Sert à refuser un paiement de pass dont une soirée n'a plus assez de places.
+const { choixDuPass, getTicketDefinition } = require('./ticket-catalog');
+const { getAvailabilityForTicket } = require('./tier-availability');
+
+const ajouter = (m, id, n) => m.set(id, (m.get(id) || 0) + n);
+
+/** Map soirée → places. `items` = [{ ticketId, quantity }] validés ; packageEvents / packageMeta envoyés par le panier. */
+function placesParSoiree(items, { packageEvents = {}, packageMeta = {} } = {}) {
+    const m = new Map();
+    for (const { ticketId, quantity } of items) {
+        const q = Number(quantity) || 0;
+        const def = getTicketDefinition(ticketId);
+        if (!def || q < 1) continue;
+        const choix = choixDuPass(ticketId);
+        if (choix) {
+            const g = packageMeta && packageMeta[ticketId];
+            if (g && g.group_mode && choix.soirees.includes(g.group_event_id)) {
+                ajouter(m, g.group_event_id, Math.min(Math.max(parseInt(g.group_count, 10) || 1, 1), choix.nombre * q));
+                continue;
+            }
+            const brut = packageEvents && packageEvents[ticketId];
+            const ids = (Array.isArray(brut) ? brut : []).filter(id => choix.soirees.includes(id)).slice(0, choix.nombre);
+            ids.forEach(id => ajouter(m, id, q));
+            continue;
+        }
+        if (Array.isArray(def.includedEventIds) && def.includedEventIds.length) {
+            def.includedEventIds.forEach(id => ajouter(m, id, q));
+            continue;
+        }
+        ajouter(m, ticketId, q);
+    }
+    return m;
+}
+
+/** Places restantes d'une soirée, tous paliers confondus (null = sans limite). */
+function placesRestantes(dispo) {
+    if (!dispo || dispo.soldOut) return 0;
+    let total = 0;
+    for (const t of dispo.tiers || []) {
+        if (t.remaining === null) return null;
+        total += t.remaining;
+    }
+    return total;
+}
+
+/** Première soirée qui n'a pas assez de places : { id, reste } ; null si tout passe. */
+async function soireeManquante(supabase, besoins, lireDispo = getAvailabilityForTicket) {
+    for (const [id, demande] of besoins) {
+        if (!getTicketDefinition(id)) continue;
+        const reste = placesRestantes(await lireDispo(supabase, id));
+        if (reste !== null && demande > reste) return { id, reste };
+    }
+    return null;
+}
+
+module.exports = { placesParSoiree, placesRestantes, soireeManquante };

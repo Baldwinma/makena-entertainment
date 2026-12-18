@@ -22,7 +22,9 @@
   const ref = () => { try { const r = JSON.parse(localStorage.getItem('makena_ref')); return r && Date.now() - r.t < 2592e6 ? r.code : ''; } catch (e) { return ''; } };
   d.addEventListener('click', ev => {
     const b = ev.target.closest('.fs-sh'); if (!b) return;
-    const a = b.closest('.fs-ev'), code = ref(), url = location.origin + location.pathname + (code ? '?ref=' + encodeURIComponent(code) : '') + '#' + a.id;
+    const a = b.closest('.fs-ev'), code = ref(), q = code ? '?ref=' + encodeURIComponent(code) : '';
+    /* landing ouverte : son adresse (aperçu de la soirée) ; sinon sa place dans le programme */
+    const url = /^\/[\w\/-]*$/.test(a.dataset.partage || '') ? location.origin + a.dataset.partage + q : location.origin + location.pathname + q + '#' + a.id;
     const parCopie = () => copier(url).then(() => annoncer(T('festival.copie', 'Link copied')), () => annoncer(T('festival.copie_ko', 'Copy this link: {url}', { url })));
     /* téléphone : sa propre feuille de partage (Messages, WhatsApp…) ; annulée = rien, autre échec = copie */
     if (navigator.share) navigator.share({ title: a.querySelector('h4').textContent, url }).catch(er => { if (!er || er.name !== 'AbortError') parCopie(); });
@@ -116,6 +118,8 @@
   }
   function cacher() { if (!barre || barre.hidden) return; barre.hidden = true; d.body.classList.remove('fs-cb-on'); }
   const hauteur = () => d.body.style.setProperty('--fs-cb-h', barre.offsetHeight + 'px');
+  /* apparition préparée (socle) : la place s'ouvre puis le contenu arrive ; la barre suit sa hauteur à chaque image */
+  const apparait = (el, oui) => (window.mkMontrer ? window.mkMontrer(el, oui, hauteur) : (el.hidden = !oui, hauteur()));
   /* déplier / replier : la liste grandit ou se referme en hauteur (rien en mouvement réduit) */
   /* nom trop long pour la ligne : texte réduit d'un cran (13 → 12 px) avant de couper le nom */
   const serrer = () => { const ls = barre && barre.querySelector('.fs-cb-ls'); if (!ls || ls.hidden) return;
@@ -193,7 +197,7 @@
     /* plusieurs soirées : 2 → le plus petit pass, 4 et plus → le plus grand ; une soirée à plusieurs : le plus petit pass au choix qui couvre les places */
     const cible = k >= 2 ? (k >= 4 ? ok[ok.length - 1] : ok[0]) : places >= 2 ? ok.find(p => p.choix) : null;
     const fois = cible && !cible.choix ? gens : 1, cout = cible ? cible.prix * fois : 0, unite = total / places;
-    if (!cible || cout <= total || cible.prix / cible.n >= unite) { if (!of.hidden) { of.hidden = true; hauteur(); } return; }
+    if (!cible || cout <= total || cible.prix / cible.n >= unite) { if (!of.hidden) apparait(of, false); return; }
     const plus = fmt(cout - total), tout = cible.n === Math.max(...passes().map(p => p.n)) && k >= 4, reste = cible.n - besoin(cible);
     const tete = tout ? T('festival.offre_tout', 'All {n} parties for {diff} more.', { n: cible.n, diff: plus })
       : reste === 1 ? T('festival.offre_1', 'One more party for {diff}.', { diff: plus }) : T('festival.offre_n', '{n} more parties for {diff}.', { n: reste, diff: plus });
@@ -204,7 +208,7 @@
     p.append(b, ' ' + (avant > cible.prix ? T('festival.offre_detail', '{name}: {n} parties, {price} instead of {was}', v) : T('festival.offre_detail_court', '{name}: {n} parties, {price}', v)));
     const bt = of.querySelector('button'); bt.textContent = T('festival.offre_switch', 'Switch to pass'); bt.dataset.pass = cible.id;
     of.classList.toggle('vip', cible.or);
-    if (of.hidden) minuteOffre = setTimeout(() => { of.hidden = false; hauteur(); }, DELAI_OFFRE);
+    if (of.hidden) minuteOffre = setTimeout(() => apparait(of, true), DELAI_OFFRE);
   }
   /* ── urgence : la release en cours d'un billet du panier est suivie d'une plus chère (jamais de stock affiché) ── */
   const montantDe = li => parseFloat(((li && li.querySelector('b')) || {}).textContent.replace(/[^\d.]/g, '')) || 0;
@@ -215,7 +219,7 @@
       return j >= 0 && lis.slice(j + 1).some(li => !li.classList.contains('done') && montantDe(li) > montantDe(lis[j]));
     });
     up.textContent = oui ? T('festival.hausse', 'Today’s release price. The next release costs more.') : '';
-    if (up.hidden === oui) { up.hidden = !oui; hauteur(); }
+    if (up.hidden === oui) apparait(up, oui);
   }
   /* ── « Most popular » : les 3 soirées les plus vendues de la page (ventes > 0), sans jamais montrer de chiffre ── */
   function populaires(evs) {
@@ -224,7 +228,7 @@
     evs.forEach(v => { const t = parId.get(v.ticketId); if (!t || v.soldOut || !v.rang) return; const ev = t.dataset.ev; rangs.set(ev, Math.min(rangs.get(ev) || Infinity, v.rang)); });
     const top = new Set([...rangs].sort((a, b) => a[1] - b[1]).slice(0, 3).map(([ev]) => ev));
     d.querySelectorAll('#programme .fs-pop').forEach(x => x.remove());
-    top.forEach(ev => { const a = d.getElementById('soiree-' + ev); if (!a) return; const s = d.createElement('span'); s.className = 'fs-pop'; s.textContent = T('festival.populaire', 'Most popular'); a.append(s); });
+    top.forEach(ev => { const a = d.getElementById('soiree-' + ev); if (!a) return; const s = d.createElement('span'); s.className = 'fs-pop'; s.textContent = T('festival.populaire', 'Most popular'); a.append(s); if (window.mkEntre) window.mkEntre(s); });
   }
 
   d.addEventListener('makena:cart', suivre);
@@ -252,6 +256,12 @@
         t.classList.add('is-out');
         const aj = t.querySelector('.fs-add'); aj.disabled = true; aj.textContent = T('evenement.r_fini', 'Sold out');
         const bn = t.querySelector('.fs-buy'); if (bn) bn.disabled = true;
+        /* liste d'attente : l'e-mail seul, dans la feuille de liste.js */
+        const zone = aj.closest('.fs-dab') || aj.parentNode;
+        if (!zone.querySelector('.fs-att')) {
+          const w = document.createElement('button'); w.type = 'button'; w.className = 'mk-btn mk-btn--org fs-att';
+          w.dataset.liste = 'attente:' + v.ticketId; w.textContent = T('liste.attente', 'Join the waitlist'); zone.append(w);
+        }
         lis.forEach(li => { li.className = 'done'; li.querySelector('small').textContent = T('evenement.r_fini', 'Sold out'); });
         return;
       }

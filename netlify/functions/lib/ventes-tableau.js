@@ -1,4 +1,5 @@
 // Tableau de bord des ventes : met en forme les lignes de la base pour assets/admin/ventes-calc.js.
+const { parSession } = require('./source-pub');
 // Destination d'une soirée = page destination publiée qui la vend (billet, autres billets, packages) ; sinon « autres ».
 const MOIS = ['january', 'february', 'march', 'april', 'may', 'june', 'july', 'august', 'september', 'october', 'november', 'december'];
 
@@ -34,7 +35,9 @@ function billetsDePage(p) {
     return { soirees: id(p) ? [id(p), ...soirees] : soirees, pass };
 }
 
-function normaliser({ definitions = [], pages = [], commandes = [], billets = [], ventesAmb = [], ambassadeurs = [], reservations = [], sejours = {}, promoUsages = [], codesPromo = [] } = {}) {
+function normaliser({ definitions = [], pages = [], commandes = [], billets = [], ventesAmb = [], ambassadeurs = [], reservations = [], sejours = {}, promoUsages = [], codesPromo = [], sources = [], noms = new Map() } = {}) {
+    /* nom actuel (soirée ou pass renommés dans l'admin) ; le nom du catalogue reste la clé des commandes */
+    const nomDe = d => (d && noms.get(d.id)) || (d && d.name) || '';
     const destinations = [], destDe = new Map(), passIds = new Set(), parVille = new Map();
     const cleVille = v => sansAccents(v).trim();
     /* une page de soirée (modèle evenement) n'est pas une destination : elle se range sous sa ville */
@@ -73,20 +76,40 @@ function normaliser({ definitions = [], pages = [], commandes = [], billets = []
     const defs = new Map(definitions.map(d => [d.id, d]));
     const parNom = new Map(definitions.map(d => [d.name, d.id]));
     const evenements = definitions.map(d => ({
-        id: d.id, nom: d.name, date: dateIso(d.date), annee: (/\b(20\d\d)\b/.exec(String(d.date || '')) || [])[1] || '', devise: d.currency || 'usd',
+        id: d.id, nom: nomDe(d), date: dateIso(d.date), annee: (/\b(20\d\d)\b/.exec(String(d.date || '')) || [])[1] || '', devise: d.currency || 'usd',
         destination: destDe.get(d.id) || 'autres',
         type: passIds.has(d.id) || (Array.isArray(d.includedEventIds) && d.includedEventIds.length) ? 'pass' : 'soiree',
         prix: (d.tiers || []).map(t => ({ nom: t.name, montant: Number(t.amount) || 0, capacite: Number.isFinite(t.capacity) ? t.capacity : null })),
     }));
     if (evenements.some(e => e.destination === 'autres')) destinations.push({ id: 'autres', nom: 'Autres' });
 
+    /* Billet émis par un pass (même soirée, prix du pass) : il vaut sa part du pass, pas le prix entier. */
+    const nomsCommande = new Map(commandes.map(o => [o.id, new Set(String(o.event_name || '').split(', '))]));
+    const partDuBillet = b => {
+        const montant = Number(b.ticket_tier_amount) || 0;
+        const noms = nomsCommande.get(b.order_id);
+        const pass = noms && definitions.find(d => noms.has(d.name)
+            && ((d.choix && d.choix.soirees.includes(b.ticket_id)) || (Array.isArray(d.includedEventIds) && d.includedEventIds.includes(b.ticket_id)))
+            && (d.tiers || []).some(t => Number(t.amount) === montant || t.name === b.ticket_tier_name));
+        /* même release et même prix qu'un billet simple de la soirée : c'est un billet simple */
+        const simple = (defs.get(b.ticket_id)?.tiers || []).some(t => Number(t.amount) === montant && t.name === b.ticket_tier_name);
+        const parts = pass && !simple ? (pass.choix ? pass.choix.nombre : pass.includedEventIds.length) : 1;
+        return Math.round(montant / Math.max(parts, 1));
+    };
     const emis = new Map();
     for (const b of billets) {
-        const e = emis.get(b.order_id) || { n: 0, ticket: b.ticket_id, releases: new Map(), scannes: 0, annules: 0, rembourse: 0 };
+        const e = emis.get(b.order_id) || { n: 0, ticket: b.ticket_id, releases: new Map(), soirees: new Map(), scannes: 0, annules: 0, rembourse: 0 };
         e.n += 1;
-        if (b.ticket_tier_name) e.releases.set(b.ticket_tier_name, (e.releases.get(b.ticket_tier_name) || 0) + 1);
+        /* release renommée dans Billets et prix : son nom actuel (par identifiant), sinon le nom gardé sur le billet */
+        const rel = (b.ticket_tier_id && (defs.get(b.ticket_id)?.tiers || []).find(t => t.id === b.ticket_tier_id)?.name) || b.ticket_tier_name;
+        if (rel) e.releases.set(rel, (e.releases.get(rel) || 0) + 1);
         if (b.checked_in) e.scannes += 1;
-        if (b.status === 'cancelled') { e.annules += 1; e.rembourse += Number(b.ticket_tier_amount) || 0; }
+        if (b.ticket_id) {
+            const so = e.soirees.get(b.ticket_id) || { n: 0, scannes: 0 };
+            so.n += 1; if (b.checked_in) so.scannes += 1;
+            e.soirees.set(b.ticket_id, so);
+        }
+        if (b.status === 'cancelled') { e.annules += 1; e.rembourse += partDuBillet(b); }
         emis.set(b.order_id, e);
     }
     const remises = new Map(ventesAmb.filter(v => v.stripe_session_id).map(v => [v.stripe_session_id, v]));
@@ -95,6 +118,7 @@ function normaliser({ definitions = [], pages = [], commandes = [], billets = []
         let v; try { v = JSON.parse(u && u.value); } catch { continue; }
         if (v && v.session && v.code && !remises.has(v.session)) remises.set(v.session, { discount_code: v.code, discount_amount_cents: Number(v.remise) || 0 });
     }
+    const srcs = parSession(sources);
     const lignes = commandes.map(o => {
         const evenement = parNom.get(o.event_name) || emis.get(o.id)?.ticket || '';
         const def = defs.get(evenement);
@@ -104,12 +128,16 @@ function normaliser({ definitions = [], pages = [], commandes = [], billets = []
             id: o.id, date: o.purchased_at, nom: o.customer_name || '', email: o.customer_email || '',
             montant: Number(o.amount_total) || 0, devise: String(o.currency || 'usd').toLowerCase(), quantite: q,
             reelle: emis.get(o.id)?.n || q * (def?.includedEventIds?.length || 1),
-            evenement, soiree: o.event_name || def?.name || '',
+            evenement, soiree: (parNom.has(o.event_name) ? nomDe(def) : o.event_name) || def?.name || '',
             code: vente?.discount_code ? String(vente.discount_code).toUpperCase() : '',
             remise: Number(vente?.discount_amount_cents) || 0,
             releases: [...(emis.get(o.id)?.releases || [])].map(([nom, n]) => ({ nom, n })),
             scannes: emis.get(o.id)?.scannes || 0, annules: emis.get(o.id)?.annules || 0, rembourse: emis.get(o.id)?.rembourse || 0,
             paiement: o.stripe_payment_intent_id || '',
+            source: srcs.get(o.stripe_session_id)?.source || '', campagne: srcs.get(o.stripe_session_id)?.campagne || '',
+            /* soirées de la commande (billets émis) : celles qu'un pass a choisies, dans l'ordre du programme */
+            soirees: [...(emis.get(o.id)?.soirees || [])].map(([id, v]) => ({ id, nom: nomDe(defs.get(id)) || id, date: dateIso(defs.get(id)?.date), n: v.n, scannes: v.scannes }))
+                .sort((a, z) => (a.date || '9').localeCompare(z.date || '9')),
         };
     });
     const codes = ambassadeurs.filter(a => a.discount_code).map(a => ({ code: String(a.discount_code).toUpperCase(), ambassadeur: [a.first_name, a.last_name].filter(Boolean).join(' '), source: 'ambassadeur' }));

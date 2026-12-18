@@ -65,7 +65,7 @@ function message(f) {
   return `<div class="fo-ml">
   <div class="fo-ml-h"><b>${th('formulaires.ml_nouveau')}</b><span aria-hidden="true"><i></i><i></i><i></i></span></div>
   <div class="fo-ml-l"><span class="mk-mono">${th('formulaires.ml_a')}</span><span class="fo-ml-p"><i aria-hidden="true">M</i>${th('formulaires.ml_equipe')}</span></div>
-  <div class="fo-ml-l"><label class="mk-mono" for="email">${th('formulaires.ml_de')}</label><input id="email" name="email" type="email" autocomplete="email" inputmode="email" autocapitalize="none" spellcheck="false" required placeholder="${e(tt('commun.email_exemple'))}" aria-describedby="email-err"></div>
+  <div class="fo-ml-l"><label class="mk-mono" for="email">${th('formulaires.ml_de')}</label><input id="email" name="email" type="email" autocomplete="email" inputmode="email" spellcheck="false" required placeholder="${e(tt('commun.email_exemple'))}" aria-describedby="email-err"></div>
   <div class="fo-ml-l"><span class="mk-mono">${th('formulaires.ml_objet')}</span><b>${th('formulaires.ml_sujet')}</b></div>
   <div class="fo-ml-c"><p>${corps}</p>
    <textarea id="why" name="why" rows="3" required aria-label="${e(tt('formulaires.pourquoi'))}" placeholder="${e(tt('formulaires.ml_mots'))}" aria-describedby="why-hint why-err"></textarea>
@@ -84,13 +84,13 @@ const etape = (n, question, corps) => `<div class="fo-cv-e" data-etape="${n}"><p
 
 const CHAMPS = {
   inscription: () => `<div class="vo-2">${champ('firstName', th('formulaires.prenom'), 'text', 'autocomplete="given-name" required')}${champ('lastName', th('formulaires.nom'), 'text', 'autocomplete="family-name" required')}</div>
-  ${champ('email', th('formulaires.email'), 'email', 'autocomplete="email" inputmode="email" autocapitalize="none" spellcheck="false" required')}
+  ${champ('email', th('formulaires.email'), 'email', 'autocomplete="email" inputmode="email" spellcheck="false" required')}
   <div class="vo-ch"><label for="phone">${th('formulaires.telephone')}</label><div class="fo-tel"><select id="countryCode" name="countryCode" aria-label="${e(tt('formulaires.indicatif'))}">${INDICATIFS().map(([v, t]) => `<option value="${v}">${e(t)}</option>`).join('')}</select><input id="customCountryCode" name="customCountryCode" type="text" inputmode="tel" placeholder="+212" aria-label="${e(tt('formulaires.indicatif_saisie'))}" aria-describedby="customCountryCode-err" hidden><input id="phone" name="phone" type="tel" autocomplete="tel-national" inputmode="tel" required aria-describedby="phone-err"></div>${err('customCountryCode')}${err('phone')}</div>`,
   ambassadeur: f => message(f),
   contact: () => `<div class="fo-cv" data-conversation>
   <div class="fo-cv-bar" role="progressbar" aria-label="${e(tt('formulaires.cv_avance'))}" aria-valuemin="0" aria-valuemax="4" aria-valuenow="0"><i></i></div>
   ${etape('name', th('formulaires.cv_nom'), saisie(`<input id="name" name="name" type="text" autocomplete="name" maxlength="80" required enterkeyhint="next" placeholder="${e(tt('formulaires.nom_complet'))}" aria-describedby="name-err">`) + err('name'))}
-  ${etape('email', e(tt('formulaires.cv_email')).replace('{name}', '<span data-cv-nom></span>'), saisie(`<input id="email" name="email" type="email" autocomplete="email" inputmode="email" autocapitalize="none" spellcheck="false" maxlength="160" required enterkeyhint="next" placeholder="${e(tt('commun.email_exemple'))}" aria-describedby="email-err">`) + err('email'))}
+  ${etape('email', e(tt('formulaires.cv_email')).replace('{name}', '<span data-cv-nom></span>'), saisie(`<input id="email" name="email" type="email" autocomplete="email" inputmode="email" spellcheck="false" maxlength="160" required enterkeyhint="next" placeholder="${e(tt('commun.email_exemple'))}" aria-describedby="email-err">`) + err('email'))}
   ${etape('topic', th('formulaires.cv_sujet'), saisie(`<select id="topic" name="topic" aria-describedby="topic-err">${SUJETS().map(([v, t]) => `<option value="${v}">${e(t)}</option>`).join('')}</select>`) + `<div class="fo-cv-ch" hidden>${SUJETS().map(([v, t]) => `<button type="button" data-v="${v}">${e(t)}</button>`).join('')}</div>` + err('topic'))}
   ${etape('message', th('formulaires.cv_message'), `<textarea id="message" name="message" rows="4" maxlength="3000" required aria-describedby="message-hint message-err"></textarea><p class="fo-aide" id="message-hint">${th('formulaires.message_aide')}</p>${err('message')}`)}
   </div>

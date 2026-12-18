@@ -5,7 +5,16 @@
  const TX = (() => { try { return JSON.parse(document.getElementById('mk-textes').textContent); } catch (e) { return {}; } })();
  const T = (k, d, v) => String(TX[k] || d).replace(/\{([a-z]+)\}/g, (m, x) => (v && Object.hasOwn(v, x) ? v[x] : m));
  const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
- const track = (name, props) => { try { if (typeof window.plausible === 'function') window.plausible(name, props ? { props } : undefined); } catch (e) { /* analytics never breaks the page */ } };
+ /* source des pubs : la dernière source vue (utm_*, sinon fbclid / ttclid / gclid) est gardée 30 jours pour le paiement */
+ try {
+  const q = new URLSearchParams(location.search), propre = v => String(v || '').trim().toLowerCase().replace(/\s+/g, '-').replace(/[^a-z0-9._-]/g, '').slice(0, 60);
+  const source = propre(q.get('utm_source')) || (q.get('fbclid') ? 'meta' : q.get('ttclid') ? 'tiktok' : q.get('gclid') ? 'google' : '');
+  if (source) localStorage.setItem('mk-src', JSON.stringify({ source, medium: propre(q.get('utm_medium')), campagne: propre(q.get('utm_campaign')), t: Date.now() }));
+  /* lien d'invitation d'un ami (?i=<code>) : le dernier lien valide vu est gardé 30 jours pour le paiement */
+  const invit = String(q.get('i') || '').trim().toLowerCase();
+  if (/^[a-z0-9]{8}$/.test(invit)) localStorage.setItem('mk-invit', JSON.stringify({ c: invit, t: Date.now() }));
+ } catch (e) { /* stockage refusé : pas de source */ }
+ const track = (name, props) => { try { if (typeof window.plausible === 'function') window.plausible(name, props ? { props } : undefined); if (window.mkMesure) window.mkMesure(name, props); } catch (e) { /* analytics never breaks the page */ } };
  /* titres sur une ligne : un titre trop long pour sa largeur est réduit jusqu'à tenir (12 px au plus petit).
     Recalculé quand sa largeur change (rotation, onglet affiché, police chargée). */
  const UNE_LIGNE = 'h1,h2,h3,h4,[data-1l]', largeurs = new WeakMap();
@@ -60,6 +69,9 @@
   addEventListener('storage', e => { if (e.key === 'makena_cart') majPastille(); });
   d.addEventListener('makena:cart', majPastille);
   cartBtn.addEventListener('click', () => { track('header_cart', { n: String(nbBillets()) }); chargerPanier().then(c => c.open(), () => location.assign('/#events')); });
+
+  /* lien de l'e-mail de relance (/#panier) : le panier gardé sur cet appareil s'ouvre ; vide, la page reste telle quelle */
+  if (location.hash === '#panier' && nbBillets()) chargerPanier().then(c => c.open(), () => {});
  }
  /* fenêtres qui glissent (mk-glisse) : elles redescendent avant de se fermer, Échap compris ; sans glissement en mouvement réduit */
  const fermer = dlg => {
@@ -249,7 +261,7 @@
    une flèche animée invite à descendre tant qu'il en reste dessous. */
 (() => {
  const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
- const suivre = (nom, props) => { try { if (typeof window.plausible === 'function') window.plausible(nom, { props }); } catch (e) { /* la mesure ne casse jamais la page */ } };
+ const suivre = (nom, props) => { try { if (typeof window.plausible === 'function') window.plausible(nom, { props }); if (window.mkMesure) window.mkMesure(nom, props); } catch (e) { /* la mesure ne casse jamais la page */ } };
  document.querySelectorAll('[data-mk-chat]').forEach(c => {
   const m = c.querySelector('.mk-chat-m'), l = c.querySelector('.mk-chat-l'), q = c.querySelector('.mk-chat-q'), dn = c.querySelector('.mk-chat-dn');
   const QA = [...c.querySelectorAll('.mk-chat-qa details')].map(x => [x.querySelector('summary').textContent, x.querySelector('p').innerHTML]);
@@ -265,4 +277,91 @@
    setTimeout(() => { t.className = 'mk-bub b'; t.innerHTML = x[1]; m.scrollTop = m.scrollHeight; }, RM ? 0 : 900);
    suivre(c.closest('.ac') ? 'home_faq' : 'faq', { s: 'q' + (+b.dataset.i + 1) }); });
  });
+})();
+/* Bouton qui charge (maquette « P2 Ressort + billet en bulle ») : window.mkCharge(bouton) → fin(reussi).
+   Rien de visible avant 100 ms ; ensuite le bouton se resserre en petit billet qu'une ligne de scan lit.
+   Le texte du bouton (« Sending… », réglable dans Admin) reste celui que lit le lecteur d'écran.
+   fin(true) : petit saut + éclat, sans changer de couleur ; fin(false) : le bouton dit non (secousse). */
+(() => {
+ const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const DECOR = '<i class="mkc-e mkc-g" aria-hidden="true"></i><i class="mkc-e mkc-d" aria-hidden="true"></i><i class="mkc-b" aria-hidden="true"></i><i class="mkc-s" aria-hidden="true"></i>';
+ const ote = b => b.querySelectorAll(':scope>.mkc-e,:scope>.mkc-b,:scope>.mkc-s').forEach(i => i.remove());
+ /* Le même billet, seul, pour une zone qui charge (fenêtre de paiement) : à placer avant le texte d'attente. */
+ window.mkChargeVisuel = () => (RM ? '' : '<span class="mkc-seul" aria-hidden="true">' + DECOR.replace(/ aria-hidden="true"/g, '') + '</span>');
+ window.mkCharge = (b, attente) => {
+  if (!b || b.dataset.mkc === '1') return () => {};
+  b.dataset.mkc = '1'; b.setAttribute('aria-busy', 'true'); b.classList.remove('mkc-ok', 'mkc-non', 'mkc-fin');
+  /* Le texte d'attente (« Checking… ») ne s'écrit qu'au moment où le billet paraît, la taille du bouton étant prise :
+     rien ne bouge sous 100 ms, et la ligne autour (champ voisin) garde sa place. */
+  let vu = false, w = 0;
+  const t = setTimeout(() => {
+   if (!b.isConnected) return;
+   vu = true;
+   if (attente) b.textContent = attente;
+   if (RM) { b.classList.add('mkc-rm'); return; }
+   const cs = getComputedStyle(b);
+   let p = b.parentElement, fond = '';
+   while (p && !fond) { const c = getComputedStyle(p).backgroundColor; if (c && c !== 'transparent' && !/,\s*0\)$/.test(c)) fond = c; p = p.parentElement; }
+   b.style.setProperty('--mkc-t', cs.color); b.style.setProperty('--mkc-f', cs.backgroundColor); if (fond) b.style.setProperty('--mkc-p', fond);
+   /* largeur et marges d'avant : le billet se resserre au centre de la même place (les marges comblent), rien autour ne bouge */
+   const x = Math.max(0, (w - 88) / 2);
+   b.style.setProperty('--mkc-ml', (parseFloat(cs.marginLeft) || 0) + x + 'px'); b.style.setProperty('--mkc-mr', (parseFloat(cs.marginRight) || 0) + x + 'px');
+   b.style.width = w + 'px'; void b.offsetWidth;
+   b.insertAdjacentHTML('beforeend', DECOR); b.classList.add('mkc');
+  }, 100);
+  w = b.offsetWidth;
+  return reussi => {
+   clearTimeout(t); delete b.dataset.mkc; b.removeAttribute('aria-busy');
+   if (!b.isConnected) return;
+   ote(b);
+   if (vu && !RM) {
+    /* le bouton reprend sa place en ressort, puis la largeur de son nouveau texte (« Remove »…) sans à-coup */
+    b.classList.add('mkc-fin'); b.classList.remove('mkc');
+    setTimeout(() => {
+     if (!b.isConnected || b.dataset.mkc) return;
+     const avant = b.offsetWidth; b.style.width = ''; const n = b.offsetWidth;
+     if (Math.abs(n - avant) < 2) { b.classList.remove('mkc-fin'); return; }
+     b.style.width = avant + 'px'; void b.offsetWidth; b.style.width = n + 'px';
+     setTimeout(() => { if (b.dataset.mkc) return; b.style.width = ''; b.classList.remove('mkc-fin'); }, 320);
+    }, 450);
+   } else { b.classList.remove('mkc', 'mkc-rm'); b.style.width = ''; }
+   if (reussi === undefined || RM) return;
+   const c = reussi ? 'mkc-ok' : 'mkc-non';
+   b.classList.add(c); setTimeout(() => b.classList.remove(c), reussi ? 700 : 450);
+  };
+ };
+})();
+/* Apparition préparée : window.mkMontrer(el, oui, suivre) remplace « el.hidden = !oui ».
+   L'élément s'ouvre en hauteur (la place se fait d'abord), puis son contenu monte en fondu ; il se referme pareil.
+   suivre() est rappelé à chaque image pendant le mouvement (ex. hauteur d'une barre collante). Mouvement réduit : immédiat. */
+(() => {
+ const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const E = 'cubic-bezier(.22,1,.36,1)';
+ /* Contenu qui arrive sur place (après un chargement, un changement d'état) : fondu qui monte, en cascade. */
+ window.mkEntre = (...els) => els.filter(Boolean).forEach((el, i) => {
+  if (RM || el.hidden) return;
+  el.classList.remove('mk-entre'); void el.offsetWidth; el.style.setProperty('--mk-i', i); el.classList.add('mk-entre');
+  el.addEventListener('animationend', () => el.classList.remove('mk-entre'), { once: true });
+ });
+ /* classe mk-entre posée directement dans le HTML (lignes du panier…) : retirée une fois l'entrée jouée */
+ document.addEventListener('animationend', e => { if (e.animationName === 'mk-entre') e.target.classList.remove('mk-entre'); });
+ window.mkMontrer = (el, oui, suivre) => {
+  if (!el) return;
+  const fin = () => { if (suivre) suivre(); };
+  if (!oui && el.mkSort && el.mkAnim) return;
+  if (el.mkAnim) { el.mkAnim.cancel(); el.mkAnim = null; }
+  if (oui === !el.hidden && !el.mkSort) { fin(); return; }
+  if (RM || !el.animate) { el.hidden = !oui; el.mkSort = false; fin(); return; }
+  el.hidden = false; el.mkSort = !oui;
+  const cs = getComputedStyle(el), h = el.offsetHeight, mt = cs.marginTop, mb = cs.marginBottom, pt = cs.paddingTop, pb = cs.paddingBottom;
+  const ferme = { height: '0px', marginTop: '0px', marginBottom: '0px', paddingTop: '0px', paddingBottom: '0px', opacity: 0, transform: 'translateY(10px) scale(.98)' };
+  const ouvert = { height: h + 'px', marginTop: mt, marginBottom: mb, paddingTop: pt, paddingBottom: pb, opacity: 1, transform: 'none' };
+  const debord = el.style.overflow; el.style.overflow = 'hidden';
+  const a = el.animate(oui ? [ferme, { ...ouvert, opacity: .4, offset: .55 }, ouvert] : [ouvert, ferme], { duration: oui ? 520 : 320, easing: oui ? E : 'cubic-bezier(.5,0,.9,.4)' });
+  el.mkAnim = a;
+  let vivant = true; const boucle = () => { if (!vivant) return; fin(); requestAnimationFrame(boucle); }; requestAnimationFrame(boucle);
+  const stop = () => { vivant = false; el.style.overflow = debord; el.mkAnim = null; };
+  a.onfinish = () => { stop(); if (!oui) el.hidden = true; el.mkSort = false; fin(); };
+  a.oncancel = stop;
+ };
 })();

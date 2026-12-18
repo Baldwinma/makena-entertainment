@@ -23,7 +23,7 @@
   },
   {
    "photo": "images/accueil/boat.webp",
-   "alt": "Photo from Afronation Portimão"
+   "alt": "Photo from Portimão"
   },
   {
    "photo": "images/accueil/kamer.webp",
@@ -35,7 +35,7 @@
   },
   {
    "photo": "images/accueil/wet.webp",
-   "alt": "Photo from Afronation Portimão"
+   "alt": "Photo from Portimão"
   },
   {
    "photo": "images/accueil/night.webp",
@@ -47,7 +47,7 @@
   },
   {
    "photo": "images/accueil/villa.webp",
-   "alt": "Photo from Afronation Portimão"
+   "alt": "Photo from Portimão"
   },
   {
    "photo": "images/accueil/allacc.webp",
@@ -93,10 +93,10 @@
   "debut": "2027-06-05",
   "fin": "2027-06-13",
   "lieu": "Portimão, Portugal",
-  "texte": "The most iconic parties of Afronation week: 13 day and night parties in Portimão, Algarve.",
+  "texte": "The most iconic parties of festival week: 13 day and night parties in Portimão, Algarve.",
   "photo": "images/accueil/boat.webp",
   "photo_alt": "Makena boat party in Portimão",
-  "lien": "/afronation",
+  "lien": "/portimao",
   "bouton": "See the week"
  },
  "form": {

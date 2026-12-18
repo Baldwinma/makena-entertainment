@@ -14,8 +14,8 @@
  "photo": "images/evenements/portimao-where-tall-people-meet.webp",
  "photo_alt": "Makena Where Tall People Meet",
  "festival": {
-  "nom": "Afronation week",
-  "lien": "/afronation"
+  "nom": "Festival week",
+  "lien": "/portimao"
  },
  "titre_section": "The day party.",
  "texte": "Finally, a party where you see eye to eye. Level up at Makena: Where Tall People Meet. Elite vibes, high energy, and zero limits. Experience the Makena Brunch & Day Party with great vibes, breathtaking views, local and international cuisine, refreshing cocktails, and premium shisha.",
@@ -24,10 +24,10 @@
  "billet_id": "where_tall_people_meet",
  "inscription": "/sign-up",
  "suite": {
-  "titre": "Afronation week 2027",
+  "titre": "Festival week 2027",
   "debut": "2027-06-05",
   "fin": "2027-06-13",
-  "lien": "/afronation"
+  "lien": "/portimao"
  },
- "seo_titre": "Where Tall People Meet Portimão · Afronation week | Makena"
+ "seo_titre": "Where Tall People Meet Portimão · festival week | Makena"
 }

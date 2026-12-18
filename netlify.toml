@@ -9,6 +9,20 @@
 [functions."paiement-echeances"]
   schedule = "17 9 * * *"
 
+# Paiement groupé : rappel 24 h avant le délai et bilan à l'organisateur, chaque heure.
+[functions."groupes-echeances"]
+  schedule = "23 * * * *"
+
+[functions."attente-alerte"]
+  schedule = "41 * * * *"
+
+[functions."rappels-soirees"]
+  schedule = "17 10 * * *"
+
+# Pass VIP : une soirée ajoutée au pass est ouverte aux VIP déjà vendus, chaque heure.
+[functions."vip-soirees"]
+  schedule = "53 * * * *"
+
 [dev]
   publish = "."
   functions = "netlify/functions"

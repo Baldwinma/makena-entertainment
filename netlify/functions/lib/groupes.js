@@ -1,0 +1,147 @@
+// Paiement groupé : un lien par ami. Le groupe vit dans une ligne app_settings « site:groupe:<id> » (pas de table).
+// Chaque personne a sa place bloquée dans event_ticket_reservations (stripe_session_id « grp_<id>_<n> », 1 place,
+// expire au délai) : c'est cette ligne qui dit si la part est payée (paid), en attente (pending) ou rendue (expirée).
+// Règle de la maison : l'argent encaissé reste encaissé. Une part non payée au délai est remise en vente,
+// les parts payées gardent leur billet.
+const crypto = require('crypto');
+const mails = require('./emails-site');
+const { envoyerResend } = require('./echeances');
+const { nomsSoirees, nomAffiche } = require('./noms-soirees');
+
+const PREFIXE = 'site:groupe:';
+const DELAI_H = 48;
+const RAPPEL_H = 24;
+const MAX_PERSONNES = 10;
+const ID = /^[a-f0-9]{12}$/;
+const JETON = /^[A-Za-z0-9_-]{16,40}$/;
+
+const nouvelId = () => crypto.randomBytes(6).toString('hex');
+const nouveauJeton = () => crypto.randomBytes(16).toString('base64url');
+const resaId = (id, k) => `grp_${id}_${k}`;
+const lienPart = (base, g, k) => `${base}/groupe?g=${g.id}&t=${g.parts[k].t}`;
+
+async function lire(supabase, id) {
+    if (!ID.test(String(id || ''))) return null;
+    const { data, error } = await supabase.from('app_settings').select('value').eq('key', PREFIXE + id).maybeSingle();
+    if (error) throw new Error('app_settings: ' + error.message);
+    if (!data) return null;
+    let g;
+    try { g = JSON.parse(data.value); } catch { return null; }
+    return avecNomActuel(g, await nomsSoirees());
+}
+
+/** Copie du groupe avec le nom actuel de la soirée (renommée sur le site après la création du groupe). */
+function avecNomActuel(g, noms) {
+    return g && typeof g === 'object' ? { ...g, nomSoiree: nomAffiche(noms, g.ticketId, g.nomSoiree) } : g;
+}
+
+async function ecrire(supabase, g) {
+    const { error } = await supabase.from('app_settings').upsert({ key: PREFIXE + g.id, value: JSON.stringify(g) }, { onConflict: 'key' });
+    if (error) throw new Error('app_settings: ' + error.message);
+}
+
+/** Statut de chaque part, lu sur sa réservation : 'paid', 'pending' (encore bloquée) ou 'libre' (délai passé). */
+async function statuts(supabase, g, maintenant = new Date().toISOString()) {
+    const ids = g.parts.map((_, k) => resaId(g.id, k));
+    const { data, error } = await supabase.from('event_ticket_reservations').select('stripe_session_id, status, expires_at').in('stripe_session_id', ids);
+    if (error) throw new Error('event_ticket_reservations: ' + error.message);
+    return ids.map(id => {
+        const l = (data || []).find(x => x.stripe_session_id === id);
+        if (l && l.status === 'paid') return 'paid';
+        if (l && l.status === 'pending' && l.expires_at > maintenant) return 'pending';
+        return 'libre';
+    });
+}
+
+const STATUT = { paid: 'paye', pending: 'attente', libre: 'libere' };
+
+/** Ce que voit la personne au jeton `t` : prénoms et statuts ; l'organisateur (part 0) voit aussi les jetons pour payer à la place d'un ami. */
+function vuePublique(g, t, etats) {
+    const moi = JETON.test(String(t || '')) ? g.parts.findIndex(p => p.t === t) : -1;
+    if (moi < 0) return null;
+    const organisateur = moi === 0;
+    return {
+        groupe: g.id, ticketId: g.ticketId, nomSoiree: g.nomSoiree, montant: g.montant, devise: g.devise, expire: g.expire, moi, organisateur,
+        ...(g.annule ? { annule: g.annule } : {}),
+        parts: g.parts.map((p, k) => ({ nom: p.nom, statut: STATUT[etats[k]] || 'libere', ...(organisateur && k ? { t: p.t } : {}) })),
+    };
+}
+
+/** Remet en vente tout de suite les places encore bloquées (non payées) des parts `ks` : leur réservation expire maintenant.
+    Une part payée n'est jamais touchée (filtre status = pending). */
+async function liberer(supabase, g, ks, maintenant = new Date().toISOString()) {
+    if (!ks.length) return;
+    const { error } = await supabase.from('event_ticket_reservations').update({ expires_at: maintenant, updated_at: maintenant })
+        .in('stripe_session_id', ks.map(k => resaId(g.id, k))).eq('status', 'pending');
+    if (error) throw new Error('event_ticket_reservations: ' + error.message);
+}
+
+/** Les groupes de la même équipe (mêmes personnes, autres soirées) vus par la personne au jeton `t` :
+    pour chaque soirée, SON propre lien (part au même e-mail, non retirée), le nombre de parts payées.
+    Jamais d'e-mail ni le jeton d'un autre. Rend [] si le groupe n'a pas d'équipe. */
+async function equipe(supabase, g, t) {
+    const ids = Array.isArray(g.equipe) ? g.equipe.filter(id => ID.test(id) && id !== g.id) : [];
+    const moi = g.parts.find(p => p.t === t);
+    if (!ids.length || !moi) return [];
+    const mail = String(moi.email || '').toLowerCase();
+    const autres = await Promise.all(ids.map(id => lire(supabase, id).catch(() => null)));
+    const liste = [];
+    for (const x of [g, ...autres]) {
+        if (!x || !Array.isArray(x.parts)) continue;
+        const k = x.id === g.id ? x.parts.indexOf(moi) : x.parts.findIndex(p => !p.retire && String(p.email || '').toLowerCase() === mail);
+        if (k < 0) continue;
+        const etats = await statuts(supabase, x).catch(() => null);
+        const actives = x.parts.map((p, i) => i).filter(i => !x.parts[i].retire);
+        liste.push({
+            nomSoiree: x.nomSoiree, cree: x.cree || '', lien: `/groupe?g=${x.id}&t=${x.parts[k].t}`, total: actives.length,
+            payes: etats ? actives.filter(i => etats[i] === 'paid').length : 0, ...(x.annule ? { annule: true } : {}), ...(x.id === g.id ? { actuel: true } : {}),
+        });
+    }
+    return liste.length > 1 ? liste.sort((a, b) => (a.cree < b.cree ? -1 : a.cree > b.cree ? 1 : 0)).map(({ cree, ...e }) => e) : [];
+}
+
+/** Relie le nouveau groupe `g` à toute l'équipe du groupe `src` (les deux sens). Un échec n'annule rien : le groupe existe déjà. */
+async function relier(supabase, src, g) {
+    const membres = [...new Set([...(src.equipe || []), src.id])].filter(id => ID.test(id) && id !== g.id);
+    await ecrire(supabase, { ...g, equipe: membres });
+    for (const id of membres) {
+        try {
+            const x = id === src.id ? src : await lire(supabase, id);
+            if (!x) continue;
+            const brut = { ...x, equipe: [...new Set([...(x.equipe || []), ...membres, g.id])].filter(i => i !== x.id) };
+            await ecrire(supabase, brut);
+        } catch (e) { console.error('groupe: crew link not saved', id, e && e.message); }
+    }
+}
+
+const prix = (cents, devise) => new Intl.NumberFormat('en-US', { style: 'currency', currency: String(devise || 'usd').toUpperCase(), minimumFractionDigits: cents % 100 ? 2 : 0 }).format(cents / 100);
+const dateLimite = iso => new Date(iso).toLocaleString('en-US', { weekday: 'short', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit', timeZone: 'UTC', timeZoneName: 'short' });
+
+/** E-mail du modèle `type` (Réglages › E-mails) avec un bouton vers `lien`. */
+function message(type, v, lien, extra = '') {
+    const m = mails.emails()[type];
+    const G = 'color:inherit';
+    const html = `
+        <div style="font-family:Arial,sans-serif;color:#111827;line-height:1.6;max-width:600px;margin:0 auto">
+            <h1 style="margin-bottom:8px">${mails.html(m.titre, v, G)}</h1>
+            <p style="margin-top:0">${mails.html(m.intro, v, G)}</p>${extra}
+            ${lien ? `<p style="margin:24px 0"><a href="${mails.echapper(lien)}" style="display:inline-block;padding:14px 22px;border-radius:999px;background:#111827;color:#fff;text-decoration:none;font-weight:700">${mails.html(m.bouton, v, G)}</a></p>` : ''}
+        </div>`;
+    return { subject: mails.texte(m.sujet, v), html };
+}
+
+const valeurs = (g, k) => ({ name: g.parts[k].nom, organizer: g.parts[0].nom, event: g.nomSoiree, amount: prix(g.montant, g.devise), deadline: dateLimite(g.expire), count: String(g.parts.length) });
+
+/** Invitations : chaque ami reçoit son lien, l'organisateur le sien. Rend le nombre d'e-mails refusés (jamais d'exception). */
+async function inviter(g, base, envoyer = envoyerResend) {
+    await mails.chargerEmails().catch(() => false);
+    let rates = 0;
+    for (let k = 0; k < g.parts.length; k++) {
+        const m = message(k ? 'groupe_invite' : 'groupe_orga', valeurs(g, k), lienPart(base, g, k));
+        try { await envoyer({ to: g.parts[k].email, ...m, cle: `groupe-${g.id}-${k}` }); }
+        catch (e) { rates++; console.error('groupe: invitation not sent', g.id, k, e && e.message); }
+    }
+    return rates;
+}
+
+module.exports = { liberer, PREFIXE, DELAI_H, RAPPEL_H, MAX_PERSONNES, ID, JETON, nouvelId, nouveauJeton, resaId, lienPart, lire, avecNomActuel, ecrire, equipe, relier, statuts, vuePublique, message, valeurs, inviter, prix, dateLimite };

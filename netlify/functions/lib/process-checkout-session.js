@@ -1,7 +1,10 @@
 const { chargerBilletsSite } = require('./site-tickets'); // billets ajoutés dans l'admin du site
+const sourcePub = require('./source-pub');
 const { getSupabase } = require('./supabase');
 const { noterUsage } = require('./codes-promo');
+const metaCapi = require('./meta-capi');
 const { sendTicketEmail, sendBundleTicketEmail } = require('../send-ticket-email');
+const { nomsSoirees, avecNomsAffiches } = require('./noms-soirees');
 const {
     choixDuPass,
     getTicketDefinition,
@@ -10,10 +13,36 @@ const {
     getPackageEventDefinitions,
     isPackageTicket
 } = require('./ticket-catalog');
+const codePass = require('./code-pass');
 
-function buildTicketCode(sessionId, index) {
+/* Ancien format (déductible de la session Stripe) : encore reconnu pour les commandes déjà enregistrées. */
+function legacyTicketCode(sessionId, index) {
     const suffix = sessionId.slice(-8).toUpperCase();
     return `MKN-${suffix}-${String(index + 1).padStart(2, '0')}`;
+}
+
+/* Code impossible à deviner sans le secret serveur, mais stable : le webhook et la page de succès
+   écrivent les mêmes billets (upsert sur ticket_code). Alphabet sans 0/O, 1/I/L ni U. */
+const ALPHABET_CODE = '23456789ABCDEFGHJKMNPQRSTVWXYZ';
+function buildTicketCode(sessionId, index) {
+    const secret = process.env.TICKET_CODE_SECRET || process.env.STRIPE_SECRET_KEY;
+    if (!secret) return legacyTicketCode(sessionId, index);
+    const octets = require('crypto').createHmac('sha256', secret).update(`${sessionId}:${index}`).digest();
+    let corps = '';
+    for (let i = 0; i < 10; i++) corps += ALPHABET_CODE[octets[i] % ALPHABET_CODE.length];
+    return `MKN-${corps}-${String(index + 1).padStart(2, '0')}`;
+}
+
+/** Ligne de frais de paiement ajoutée par le site : ce n'est jamais un billet. */
+const isProcessingFee = li => /^processing\s+fee$/i.test((li.description || '').trim());
+
+/** Paiement groupé : la place bloquée de cette part (« grp_<groupe>_<n> », dans les métadonnées) passe à « paid ». Rejouable. */
+async function marquerPartGroupe(supabase, session) {
+    const id = session && session.metadata && session.metadata.groupe_resa;
+    if (!id || !/^grp_[a-f0-9]{12}_\d{1,2}$/.test(id)) return;
+    const { error } = await supabase.from('event_ticket_reservations').update({ status: 'paid', updated_at: new Date().toISOString() })
+        .eq('stripe_session_id', id).neq('status', 'refunded');
+    if (error) throw error;
 }
 
 async function saveTicketsToSupabase(session, lineItems) {
@@ -21,7 +50,6 @@ async function saveTicketsToSupabase(session, lineItems) {
     const supabase = getSupabase();
     if (!supabase) return { stored: false, reason: 'Supabase is not configured.' };
 
-    const isProcessingFee = li => /^processing\s+fee$/i.test((li.description || '').trim());
     const realLineItems = lineItems.filter(li => !isProcessingFee(li));
 
     const totalQuantity = realLineItems.reduce((s, li) => s + li.quantity, 0);
@@ -49,6 +77,7 @@ async function saveTicketsToSupabase(session, lineItems) {
         const eventName = (ticketDefinition && ticketDefinition.name) || lineItem.description || 'Event';
         const tierName = metadata.tier_name || (tierDefinition && tierDefinition.name) || 'General Admission';
         return [{
+            ticketId: metadata.ticket_id || (ticketDefinition && ticketDefinition.id) || null,
             name: eventName,
             tierName,
             tierId: metadata.tier_id || (tierDefinition && tierDefinition.id) || null,
@@ -78,6 +107,13 @@ async function saveTicketsToSupabase(session, lineItems) {
     if (orderError) throw orderError;
 
     let ticketIndex = 0;
+    /* Pass (maquette QR B) : codes d'une personne liés par la lettre du pass (V, E, X) ; billet simple : code habituel. */
+    const codesDuPass = passId => {
+        const lettre = codePass.lettrePass(getTicketDefinition(passId));
+        if (!lettre) return () => buildTicketCode(session.id, ticketIndex++);
+        const suivant = codePass.unite(session.id, ticketIndex, lettre);
+        return () => { ticketIndex++; return suivant(); };
+    };
     const holderName = (session.customer_details && session.customer_details.name) || 'Guest';
     const holderEmail = session.customer_details && session.customer_details.email;
 
@@ -104,9 +140,10 @@ async function saveTicketsToSupabase(session, lineItems) {
         if (choix && session.metadata && session.metadata[groupModeKey] === 'true' && choix.soirees.includes(groupEventId)) {
             const groupCount = Math.min(Math.max(parseInt(session.metadata[`group_count_${ticketId}`], 10) || 1, 1), choix.nombre * lineItem.quantity);
             const groupEventDef = groupEventId ? getTicketDefinition(groupEventId) : null;
+            const prochain = codesDuPass(ticketId);
             return Array.from({ length: groupCount }, () => ({
                 order_id: order.id,
-                ticket_code: buildTicketCode(session.id, ticketIndex++),
+                ticket_code: prochain(),
                 event_name: (groupEventDef && groupEventDef.name) || groupEventId || 'Event',
                 event_date: (groupEventDef && groupEventDef.date) || null,
                 event_time: (groupEventDef && groupEventDef.time) || null,
@@ -134,10 +171,11 @@ async function saveTicketsToSupabase(session, lineItems) {
                         .map(id => ({ id, ...getTicketDefinition(id) }))
                         .filter(def => def && def.name);
                     if (selectedEventDefs.length > 0) {
-                        return Array.from({ length: lineItem.quantity }).flatMap(() =>
-                            selectedEventDefs.map(eventDef => ({
+                        return Array.from({ length: lineItem.quantity }).flatMap(() => {
+                            const prochain = codesDuPass(ticketId);
+                            return selectedEventDefs.map(eventDef => ({
                                 order_id: order.id,
-                                ticket_code: buildTicketCode(session.id, ticketIndex++),
+                                ticket_code: prochain(),
                                 event_name: eventDef.name,
                                 event_date: eventDef.date || null,
                                 event_time: eventDef.time || null,
@@ -150,8 +188,8 @@ async function saveTicketsToSupabase(session, lineItems) {
                                 holder_email: holderEmail,
                                 status: 'valid',
                                 updated_at: new Date().toISOString()
-                            }))
-                        );
+                            }));
+                        });
                     }
                 }
             } catch (e) {}
@@ -160,10 +198,11 @@ async function saveTicketsToSupabase(session, lineItems) {
         const packageEvents = ticketId ? getPackageEventDefinitions(ticketId) : null;
 
         if (packageEvents && packageEvents.length > 0) {
-            return Array.from({ length: lineItem.quantity }).flatMap(() =>
-                packageEvents.map(eventDef => ({
+            return Array.from({ length: lineItem.quantity }).flatMap(() => {
+                const prochain = codesDuPass(ticketId);
+                return packageEvents.map(eventDef => ({
                     order_id: order.id,
-                    ticket_code: buildTicketCode(session.id, ticketIndex++),
+                    ticket_code: prochain(),
                     event_name: eventDef.name,
                     event_date: eventDef.date || null,
                     event_time: eventDef.time || null,
@@ -176,8 +215,8 @@ async function saveTicketsToSupabase(session, lineItems) {
                     holder_email: holderEmail,
                     status: 'valid',
                     updated_at: new Date().toISOString()
-                }))
-            );
+                }));
+            });
         }
 
         return Array.from({ length: lineItem.quantity }, () => ({
@@ -198,12 +237,22 @@ async function saveTicketsToSupabase(session, lineItems) {
         }));
     })());
 
-    /* Un billet remboursé ou annulé ne redevient jamais valable (Stripe renvoie le webhook, la page de succès repasse ici). */
+    /* Un billet remboursé ou annulé ne redevient jamais valable (Stripe renvoie le webhook, la page de succès repasse ici).
+       Commande déjà enregistrée avec l'ancien format de code : on garde ces billets (pas de doublon). */
+    const anciens = ticketPayloads.map((t, i) => legacyTicketCode(session.id, i));
+    /* pass enregistré avant les codes de pass (…-V01, -E01, -X01) : ses codes d'alors sont gardés */
+    const davant = ticketPayloads.map((t, i) => buildTicketCode(session.id, i));
     const { data: existants, error: existantsErreur } = await supabase
         .from('event_tickets')
         .select('ticket_code, status')
-        .in('ticket_code', ticketPayloads.map(t => t.ticket_code));
+        .in('ticket_code', [...new Set(ticketPayloads.map(t => t.ticket_code).concat(anciens, davant))]);
     if (existantsErreur) throw existantsErreur;
+    const dejaAncien = new Set((existants || []).map(t => t.ticket_code));
+    ticketPayloads.forEach((t, i) => {
+        if (dejaAncien.has(t.ticket_code)) return;
+        if (dejaAncien.has(davant[i])) t.ticket_code = davant[i];
+        else if (dejaAncien.has(anciens[i])) t.ticket_code = anciens[i];
+    });
     const figes = new Set((existants || []).filter(t => t.status && t.status !== 'valid').map(t => t.ticket_code));
     const aEcrire = ticketPayloads.filter(t => !figes.has(t.ticket_code));
 
@@ -222,14 +271,34 @@ async function saveTicketsToSupabase(session, lineItems) {
         .eq('stripe_session_id', session.id)
         .neq('status', 'refunded');
     if (placesErreur) throw placesErreur;
+    await marquerPartGroupe(supabase, session);
+    await sourcePub.noter(supabase, session); /* source de la pub (UTM) : jamais bloquante */
 
     const { data: tickets, error: readError } = await supabase
         .from('event_tickets')
-        .select('ticket_code, event_name, event_date, event_time, event_location, ticket_tier_name, ticket_tier_amount, holder_name, holder_email, status, checked_in, checked_in_at')
+        .select('ticket_code, ticket_id, event_name, event_date, event_time, event_location, ticket_tier_name, ticket_tier_amount, holder_name, holder_email, status, checked_in, checked_in_at')
         .eq('order_id', order.id)
         .order('ticket_code', { ascending: true });
 
     if (readError) throw readError;
+
+    /* lien d'invitation (Réglages › Invitations) : lien de l'acheteur + soirées comptées pour l'ami qui l'a invité.
+       Jamais bloquant : une panne ici ne doit ni empêcher les billets ni faire rejouer le webhook. */
+    try {
+        const { envoyerResend } = require('./echeances');
+        const { getBaseUrl } = require('./url-site');
+        const billetsValides = (tickets || []).filter(t => !t.status || t.status === 'valid');
+        await require('./invitations').apresPaiement(supabase, session, billetsValides.length, { envoyer: envoyerResend, base: getBaseUrl({ headers: {} }), billets: billetsValides.map(t => t.ticket_id).filter(Boolean) });
+    } catch (e) {
+        console.error('invitations : vente non notée pour', session.id, e.message);
+    }
+
+    /* pixel Meta accepté par l'acheteur : achat envoyé aussi par le serveur (API Conversions). Jamais bloquant, ne lève jamais. */
+    {
+        const valides = (tickets || []).filter(t => !t.status || t.status === 'valid');
+        /* forfaits payés avec un séjour : le webhook du séjour envoie l'achat entier, une seule fois */
+        if (!(session.metadata && session.metadata.booking_type === 'trip')) await metaCapi.envoyerAchat(session, { quantite: valides.length, ids: valides.map(t => t.ticket_id).filter(Boolean) });
+    }
 
     return { stored: true, order, tickets, purchasedItems };
 }
@@ -260,7 +329,9 @@ async function reserverEnvoi(orderId) {
     return Boolean(data && data.length);
 }
 
-async function sendTicketsAutomatically(netlifyEvent, order, tickets) {
+async function sendTicketsAutomatically(netlifyEvent, order, billets) {
+    const noms = await nomsSoirees();
+    const tickets = avecNomsAffiches(billets, noms); // nom affiché sur le site, pas celui du catalogue
     if (!order || !order.id) {
         return { sent: false, reason: 'Ticket records are not available for automatic delivery.' };
     }
@@ -280,7 +351,7 @@ async function sendTicketsAutomatically(netlifyEvent, order, tickets) {
 
     try {
         if (isPackage) {
-            await sendBundleTicketEmail({ event: netlifyEvent, tickets, to: order.customer_email, cle: 'pass-' + order.id });
+            await sendBundleTicketEmail({ event: netlifyEvent, tickets, to: order.customer_email, cle: 'pass-' + order.id, noms });
         } else {
             for (const ticket of tickets) {
                 await sendTicketEmail({ event: netlifyEvent, ticket, to: order.customer_email, cle: 'billet-' + ticket.ticket_code });
@@ -410,8 +481,11 @@ async function recordAmbassadorSale(stripe, session, storage) {
 
 module.exports = {
     buildTicketCode,
+    legacyTicketCode,
+    isProcessingFee,
     saveTicketsToSupabase,
     markOrderEmailStatus,
     sendTicketsAutomatically,
-    recordAmbassadorSale
+    recordAmbassadorSale,
+    marquerPartGroupe
 };

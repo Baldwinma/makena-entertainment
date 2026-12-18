@@ -2,7 +2,7 @@
 // colocations, e-mail à la liste d'intérêt, export CSV. Appelle sans les changer admin-trip-bookings, admin-send-reminder,
 // admin-trip-blast, admin-resend-confirmation, admin-resend-balance-confirmation, admin-trip-balance-request, admin-delete-trip-booking.
 import { t, etendre } from './i18n.js';
-import { el, dollars, telechargerCsv, remplir } from './dom.js';
+import { el, dollars, telechargerCsv, remplir, squelette } from './dom.js';
 import { champEssai } from './essai.js';
 import { blocApercu, nombre } from './apercu.js';
 
@@ -68,7 +68,7 @@ export async function afficherVoyages(main, ctx, { integre = false } = {}) {
   const titre = integre ? 'h2' : 'h1'; // dans l'écran Ventes : une section, pas une page
   if (!integre) main.className = 'ad-main ad-main--large';
   main.setAttribute('aria-busy', 'true');
-  remplir(main, el(titre, { texte: t('vo_titre') }), el('p', { class: 'ad-sous', texte: t('chargement') }));
+  remplir(main, el(titre, { texte: t('vo_titre') }), squelette(t('chargement')));
   let res, attente, interet;
   try {
     [res, attente, interet] = await Promise.all([fonction('admin-trip-bookings'), fonction('admin-send-reminder'), fonction('admin-trip-blast').catch(() => ({ contacts: [] }))]);

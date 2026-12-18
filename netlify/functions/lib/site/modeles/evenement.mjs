@@ -7,6 +7,7 @@ import catalogue from '../../ticket-catalog.js';
 import { faits } from './faits.mjs';
 import { resoudre } from './repertoire.mjs';
 import { tailles } from '../tailles.mjs';
+import { landing } from './landing.mjs';
 
 const L = (fr, en) => ({ fr, en });
 const T = (cle, fr, en, o = {}) => ({ cle, type: 'texte', libelle: L(fr, en), ...o });
@@ -16,7 +17,7 @@ const LIEN = (cle, fr, en, o = {}) => ({ cle, type: 'lien', libelle: L(fr, en), 
 export const schema = [
   T('slug', 'Code statistiques', 'Analytics code', { requis: true, max: 60 }),
   T('nom', 'Nom de la soirée', 'Party name', { requis: true, max: 80 }),
-  TL('accroche', 'Accroche', 'Intro line', { requis: true, max: 300 }),
+  TL('accroche', 'Description courte', 'Short description', { requis: true, max: 300, aide: L('Une ou deux phrases. Affichée dans The Programme et sous le nom sur la landing.', 'One or two sentences. Shown in The Programme and under the name on the landing.') }),
   { cle: 'statut', type: 'choix', libelle: L('Statut', 'Status'), requis: true, valeurs: ['annonce', 'annonce_cache', 'en_vente', 'passe'],
     aide: L('annonce : billets affichés sans achat et bouton « Get notified » ; annonce billets cachés : aucun billet ; en vente : bouton billets ; passé : renvoi vers la prochaine édition.', 'announced: tickets shown without checkout and “Get notified” button; announced, tickets hidden: no tickets; on sale: tickets button; past: points to the next edition.') },
   { cle: 'type', type: 'choix', libelle: L('Type', 'Kind'), requis: true, valeurs: ['jour', 'nuit', 'bateau'] },
@@ -39,7 +40,7 @@ export const schema = [
   { cle: 'festival', type: 'groupe', libelle: L('Destination parente', 'Parent destination'), champs: [
     T('nom', 'Nom', 'Name', { requis: true }), LIEN('lien', 'Page de la destination', 'Destination page', { requis: true })] },
   T('titre_section', 'Titre du texte', 'Text title', { max: 80 }),
-  TL('texte', 'Texte', 'Text'),
+  TL('texte', 'Description longue', 'Long description', { aide: L('Le texte qui convainc sur la landing. Une ligne vide sépare les paragraphes.', 'The text that sells the night on the landing. A blank line separates paragraphs.') }),
   { cle: 'points', type: 'liste', libelle: L('Ce qui vous attend', 'What to expect'), champs: [T('texte', 'Point', 'Point', { requis: true, max: 140 })] },
   { cle: 'affiche', type: 'liste', libelle: L('Line-up', 'Line-up'), champs: [T('role', 'Rôle (Headliner…)', 'Role (Headliner…)', { requis: true, max: 40 }), T('nom', 'Nom', 'Name', { requis: true, max: 60 })] },
   T('prix_des', 'Prix affiché « à partir de »', '“From” price shown', { max: 20, aide: L('Ex. $20. Vide : rien.', 'E.g. $20. Empty: nothing.') }),
@@ -52,6 +53,15 @@ export const schema = [
   { cle: 'suite', type: 'groupe', libelle: L('Prochaine édition (soirée passée)', 'Next edition (past party)'), champs: [
     T('titre', 'Titre', 'Title', { requis: true }), { cle: 'debut', type: 'date', libelle: L('Premier jour', 'First day'), requis: true },
     { cle: 'fin', type: 'date', libelle: L('Dernier jour', 'Last day') }, LIEN('lien', 'Lien', 'Link', { requis: true })] },
+  { cle: 'landing', type: 'booleen', libelle: L('Page ouverte (landing de campagne)', 'Page open (campaign landing)'),
+    aide: L('Allumé : /events/… s’ouvre en page d’atterrissage (billet, releases, ambiance, infos, semaine, amis). Dans The Programme de la destination, le nom de la soirée devient un lien vers cette page. Éteint : renvoi vers la destination, sur cette soirée, et le nom reste du texte.', 'On: /events/… opens as a landing page (ticket, releases, vibe, info, week, friends). In the destination’s The Programme, the party name links to this page. Off: redirects to the destination, on this party, and the name stays plain text.') },
+  ...[['ld_qui', 'Landing : bloc « Who is Makena? » (chiffres de l’accueil)', 'Landing: “Who is Makena?” block (home numbers)'],
+    ['ld_vibe', 'Landing : bloc « The vibe » (photos de la destination)', 'Landing: “The vibe” block (destination photos)'],
+    ['ld_semaine', 'Landing : bloc « Make it a week » (autres soirées)', 'Landing: “Make it a week” block (other parties)'],
+    ['ld_amis', 'Landing : bloc « Coming with friends? »', 'Landing: “Coming with friends?” block'],
+    ['ld_infos', 'Landing : bloc « Know before you go » (entrée, portes, lieu, billets)', 'Landing: “Know before you go” block (entry, doors, venue, tickets)'],
+    ['ld_offre', 'Landing : proposition de pass dans la barre du bas', 'Landing: pass suggestion in the bottom bar']]
+    .map(([cle, fr, en]) => ({ cle, type: 'booleen', defaut: true, libelle: L(fr, en) })),
   TL('regles', 'Règles affichées en bas', 'Rules shown at the bottom', { defaut: 'By attending, you agree to respect the venue, staff and guests. Any inappropriate behaviour means immediate removal.' }),
 ];
 
@@ -157,7 +167,7 @@ function texte(d) {
   const cta = enLigne(d) ? `<a class="mk-btn mk-btn--org ev-bil-cta" href="#tickets">${ico('haut')}${th('evenement.billets')}</a>` : '';
   return `<section class="ev-tx" id="about"><div class="mk-wrap"><article class="ev-bil">
  <div class="ev-bil-top"><span class="mk-mono">Makena · ${th('evenement.admettre')}</span>${titreBillet(d.titre_section ? e(d.titre_section) : th('evenement.attendre'))}</div>
- ${d.texte || liste || lu ? `<div class="ev-bil-body">${d.texte ? `<p class="ev-p">${e(d.texte)}</p>` : ''}${liste}${lu}</div>` : ''}
+ ${d.texte || liste || lu ? `<div class="ev-bil-body">${d.texte ? String(d.texte).trim().split(/\n\s*\n/).filter(x => x.trim()).map(x => `<p class="ev-p">${e(x.trim())}</p>`).join('') : ''}${liste}${lu}</div>` : ''}
  <div class="ev-bil-tear">${regle('age', th('evenement.age'), th('evenement.age_texte', { age: d.age_min }))}${d.tenue ? regle('tenue', th('partage.tenue'), e(d.tenue)) : ''}${adr ? regle('adresse', th('evenement.adresse'), adr) : ''}${cta}</div>
 </article></div></section>`;
 }
@@ -167,6 +177,7 @@ const regles = d => (d.regles ? `<p class="mk-wrap ev-rg">${e(d.regles)}</p>` : 
 /* paliers en direct (lecture seule, montants en centimes) : prix du palier actif, prix suivant, complet (jamais de quantités) — uniquement ce que renvoie ticket-availability */
 const SCRIPT_PALIERS = '<script src="/assets/site/paliers.js" defer></script>';
 const SCRIPT_BILLETS = '<script src="/assets/site/billets-soiree.js" defer></script>';
+const SCRIPT_LANDING = '<script src="/assets/site/landing-soiree.js" defer></script>';
 
 /** Jour suivant (AAAA-MM-JJ) : une soirée qui finit après minuit. */
 const lendemain = j => { const t = new Date(j + 'T12:00:00Z'); t.setUTCDate(t.getUTCDate() + 1); return t.toISOString().slice(0, 10); };
@@ -187,6 +198,7 @@ export function rendre(d0, ctx) {
   if (d.festival && d.festival.lien) ld.superEvent = { '@type': 'Event', name: d.festival.nom, url: ctx.base + (lienSur(d.festival.lien) || '') };
   if (enLigne(d)) { const b = catalogue.getTicketDefinition(d.billet_id); ld.offers = { '@type': 'Offer', url: ctx.url, price: (b.amount / 100).toFixed(2), priceCurrency: (b.currency || 'eur').toUpperCase(), availability: 'https://schema.org/InStock' }; }
   if (d.statut === 'en_vente' && d.billets) ld.offers = { '@type': 'Offer', url: /^https?:/.test(d.billets) ? d.billets : ctx.base + d.billets, availability: 'https://schema.org/InStock' };
+  const ld1 = d.landing === true ? landing(d, { vente: enLigne(d) }) : null;
   return {
     titre: `${d.nom} · ${d.ville} · ${quand} | ${ctx.marque.nom}`,
     description: `${d.accroche} ${quand}, ${horaire(d)}${d.lieu ? ', ' + d.lieu : ''}.`.slice(0, 300),
@@ -194,8 +206,10 @@ export function rendre(d0, ctx) {
     image_alt: d.photo_alt,
     ld,
     tete: `<link rel="preload" as="image" href="${img(d.photo)}" fetchpriority="high">\n<link rel="stylesheet" href="/assets/festival/festival.css">\n<link rel="stylesheet" href="/assets/site/evenement.css">\n<script src="/assets/festival/festival.js" defer></script>`, /* panier.js et achat.css : chargés au premier clic (MK.chargerPanier dans billets-soiree.js) */
-    classe: 'fs ev',
-    corps: [haut, billets, texte, regles].map(f => f(d)).filter(Boolean).join('\n') + (enLigne(d) ? SCRIPT_BILLETS : d.statut === 'en_vente' && d.billet_id ? SCRIPT_PALIERS : ''),
-    barre: `<div class="mk-sb"><span class="mk-sb-l"><span class="mk-mono">${e(quand)}</span><b>${e(d.nom)}</b></span>${enLigne(d) ? lienBillets(d, ' ev-sbb') : `<a class="mk-btn mk-btn--org" href="${href(a.lien)}" data-mk-ev="${a.ev}" data-s="${e(d.slug)}">${e(a.texte)}</a>`}</div>`,
+    classe: ld1 ? 'fs ev ld-page' : 'fs ev',
+    ...(ld1 ? { tete: `<link rel="preload" as="image" href="${img(d.photo)}" fetchpriority="high">\n<link rel="stylesheet" href="/assets/site/landing.css">`,
+      corps: ld1.corps + regles(d) + SCRIPT_LANDING, barre: ld1.barre } : {}),
+    ...(ld1 ? {} : { corps: [haut, billets, texte, regles].map(f => f(d)).filter(Boolean).join('\n') + (enLigne(d) ? SCRIPT_BILLETS : d.statut === 'en_vente' && d.billet_id ? SCRIPT_PALIERS : '') }),
+    ...(ld1 ? {} : { barre: `<div class="mk-sb"><span class="mk-sb-l"><span class="mk-mono">${e(quand)}</span><b>${e(d.nom)}</b></span>${enLigne(d) ? lienBillets(d, ' ev-sbb') : `<a class="mk-btn mk-btn--org" href="${href(a.lien)}" data-mk-ev="${a.ev}" data-s="${e(d.slug)}">${e(a.texte)}</a>`}</div>` }),
   };
 }

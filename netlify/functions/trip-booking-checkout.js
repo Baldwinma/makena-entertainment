@@ -17,6 +17,7 @@ const { getBaseUrl } = require('./lib/url-site');
 
 const { TRIP_CONFIGS, chargerSejours, sejourTermine } = require('./lib/trips');
 const { getTicketDefinition } = require('./lib/ticket-catalog');
+const metaCapi = require('./lib/meta-capi');
 
 exports.handler = async function (event) {
     if (event.httpMethod !== 'POST') return json(405, { error: 'Method not allowed' });
@@ -261,7 +262,9 @@ async function handleBooking(event, supabase, payload) {
                 needs_roommate: wantsRoommate ? 'true' : 'false',
                 payment_type: isFullPayment ? 'full' : 'deposit',
                 currency,
-                ...(addOn ? { ski_passes: String(addOnCount) } : {})
+                ...(addOn ? { ski_passes: String(addOnCount) } : {}),
+                /* pixel Meta accepté : la réservation payée partira aussi par le serveur (API Conversions) */
+                ...metaCapi.versMeta(payload.meta, event.headers || {})
             }
         });
 

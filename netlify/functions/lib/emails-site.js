@@ -71,6 +71,49 @@ const DEFAUTS_EMAILS = {
         whatsapp: 'https://chat.whatsapp.com/JNc6URa4lsh5qwROm2Inxn?mode=gi_t',
         pied: 'You\'re receiving this because you expressed interest in a Makena group trip.'
     },
+    panier: {
+        sujet: '{name}, your Makena tickets are still in your cart',
+        titre: 'Your tickets are waiting, {name}',
+        intro: 'You started an order but didn\'t finish it. Nothing is reserved until you pay, and prices go up with each release.',
+        bouton: 'Finish my order →',
+        pied: 'You get this email because you agreed to hear from Makena at checkout. Contact {contact} to stop.'
+    },
+    groupe_orga: {
+        sujet: 'Your group for {event} is set',
+        titre: '{count} spots saved, {name}',
+        intro: 'Each friend got their own link to pay their share ({amount}). Pay yours now and follow who has paid on your group page. Spots not paid by **{deadline}** go back on sale.',
+        bouton: 'Open my group →'
+    },
+    groupe_invite: {
+        sujet: '{organizer} saved you a spot at {event}',
+        titre: 'Your spot is saved, {name}',
+        intro: '{organizer} is booking {event} for the group. Pay your share of **{amount}** before **{deadline}** to get your ticket. After that, your spot goes back on sale.',
+        bouton: 'Pay my share →'
+    },
+    groupe_rappel: {
+        sujet: '{name}, your spot at {event} is still waiting',
+        titre: 'Pay your share before {deadline}',
+        intro: '{organizer} saved you a spot at {event}. If your share ({amount}) isn’t paid by **{deadline}**, your spot goes back on sale.',
+        bouton: 'Pay my share →'
+    },
+    groupe_fin: {
+        sujet: 'Your group for {event}: final list',
+        titre: '{paid} of {count} spots paid',
+        intro: 'The payment window is closed. Paid tickets are confirmed and sent to each person. Unpaid spots went back on sale.',
+        bouton: 'See my group →'
+    },
+    groupe_retire: {
+        sujet: 'Your spot at {event} was released',
+        titre: '{organizer} updated the group',
+        intro: 'Hi {name}, {organizer} took you off the group for {event}, so your spot went back on sale. Nothing was charged. You can still get your own ticket on our site.',
+        bouton: 'See tickets →'
+    },
+    groupe_annule: {
+        sujet: 'The group for {event} was cancelled',
+        titre: '{organizer} cancelled the group',
+        intro: 'Hi {name}, the group for {event} is cancelled and your unpaid spot went back on sale. Nothing was charged. You can still get your own ticket on our site.',
+        bouton: 'See tickets →'
+    },
     ambassadeur: {
         sujet: 'Welcome to the Makena Ambassadors, {name} 🎉',
         titre: 'You\'re in, {name}!',
@@ -103,6 +146,53 @@ const DEFAUTS_EMAILS = {
         sujet: 'Your {event} tickets are cancelled',
         titre: 'Your tickets are cancelled',
         intro: 'Hey {name}, your card was declined several times, so your payment plan and your tickets for {event} are cancelled. Questions? Contact {contact}.'
+    },
+    invitation_cadeau: {
+        sujet: 'Your next Makena night is on us, {name}',
+        titre: 'You earned {nights}',
+        intro: 'Your friends booked **{count} nights** with your invite link. Thank you! Type this code in your cart at checkout to get {nights} on us.',
+        code_titre: 'Your code (one use)',
+        validite: 'Use it by {until}.',
+        bouton: 'Pick my free night',
+        ambassadeur: 'Bring friends often? Become a Makena ambassador',
+        fin: 'Questions? Contact {contact}.'
+    },
+    retrouver: {
+        sujet: 'Your Makena tickets',
+        titre: 'Here are your tickets',
+        intro: 'You asked for your tickets. Show the QR code at the door.',
+        code: 'Ticket code',
+        bouton: 'Open ticket',
+        fin: 'You did not ask for this? You can ignore this email. Questions? Contact {contact}.'
+    },
+    attente: {
+        sujet: 'A spot just opened for {event}',
+        titre: 'Good news: {event} has tickets again',
+        intro: 'You joined the waitlist for {event}. A spot just came back on sale. It goes to whoever books first.',
+        bouton: 'Get my ticket →'
+    },
+    soiree_veille: {
+        actif: true,
+        sujet: 'See you tomorrow at {event}',
+        titre: '{event} is tomorrow',
+        intro: 'Hey {name}, your ticket is ready in your inbox. Keep it handy: we scan the QR code at the door.',
+        bouton: 'See the event'
+    },
+    soiree_jour: {
+        actif: true,
+        sujet: '{event} is tonight',
+        titre: 'Tonight: {event}',
+        intro: 'Hey {name}, see you tonight. Have your QR code ready at the door, and bring a photo ID.',
+        bouton: 'See the event'
+    },
+    soiree_lendemain: {
+        actif: true,
+        sujet: 'How was {event}?',
+        titre: 'How was {event}?',
+        intro: 'Thanks for coming, {name}. Tap a star to rate the night: it takes 10 seconds and helps the next guests.',
+        bouton: 'Leave my review',
+        seuil_avis: 4,
+        mots_interdits: ''
     },
     candidature: { destinataire: 'admin@makenaevents.com' },
     messages: { destinataire: 'admin@makenaevents.com' },

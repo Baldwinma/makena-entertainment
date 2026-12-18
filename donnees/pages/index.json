@@ -9,12 +9,14 @@
  {
   "id": "portimao",
   "modele": "festival",
-  "chemin": "/afronation",
-  "titre": "Afronation Portimão",
+  "chemin": "/portimao",
+  "titre": "Portimão",
   "statut": "publie",
   "anciens": [
    "/makena-all-packages-portimao",
-   "/makena-all-packages-portimao.html"
+   "/makena-all-packages-portimao.html",
+   "/afronation",
+   "/afronation.html"
   ]
  },
  {
@@ -31,9 +33,13 @@
  {
   "id": "paris",
   "modele": "festival",
-  "chemin": "/fete-de-la-musique",
+  "chemin": "/paris",
   "titre": "Fête de la Musique Paris",
-  "statut": "publie"
+  "statut": "publie",
+  "anciens": [
+   "/fete-de-la-musique",
+   "/fete-de-la-musique.html"
+  ]
  },
  {
   "id": "dc-welcome-party",
@@ -415,14 +421,14 @@
   "id": "afronation-after-parties-portimao",
   "modele": "guide",
   "chemin": "/afronation-after-parties-portimao",
-  "titre": "Afronation after parties in Portimão",
+  "titre": "After parties in Portimão",
   "statut": "publie"
  },
  {
   "id": "afronation-after-party-portimao",
   "modele": "guide",
   "chemin": "/afronation-after-party-portimao",
-  "titre": "The best Afronation after party in Portimão",
+  "titre": "The best after party in Portimão",
   "statut": "publie"
  },
  {
@@ -443,7 +449,7 @@
   "id": "afronation-portimao-faq",
   "modele": "guide",
   "chemin": "/afronation-portimao-faq",
-  "titre": "Afronation Portimão FAQ",
+  "titre": "Portimão FAQ",
   "statut": "publie"
  },
  {
@@ -455,6 +461,20 @@
   "anciens": [
    "/privacy.html"
   ]
+ },
+ {
+  "id": "accessibility",
+  "modele": "simple",
+  "chemin": "/accessibility",
+  "titre": "Accessibility",
+  "statut": "publie"
+ },
+ {
+  "id": "cookies",
+  "modele": "simple",
+  "chemin": "/cookies",
+  "titre": "Cookies",
+  "statut": "publie"
  },
  {
   "id": "terms",
@@ -528,6 +548,13 @@
   "modele": "commande",
   "chemin": "/ticket",
   "titre": "Ticket",
+  "statut": "publie"
+ },
+ {
+  "id": "groupe",
+  "modele": "groupe",
+  "chemin": "/groupe",
+  "titre": "Your group",
   "statut": "publie"
  },
  {

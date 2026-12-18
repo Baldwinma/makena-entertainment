@@ -1,7 +1,7 @@
 // Écran « Codes promo » (propriétaire) : liste des codes, création et modification dans un panneau au-dessus de la liste.
 // Document app_settings « site:codes_promo » (admin-site ?action=reglage&nom=codes_promo) ; le paiement vérifie tout côté serveur.
 import { t, etendre } from './i18n.js';
-import { el, remplir } from './dom.js';
+import { el, remplir, squelette } from './dom.js';
 import { rangerBillets } from './billets-arbre.js';
 
 etendre({
@@ -12,7 +12,7 @@ etendre({
   cp_vide: ['Aucun code promo pour l’instant.', 'No promo code yet.'],
   cp_code: ['Code', 'Code'], cp_code_aide: ['3 à 30 caractères : lettres, chiffres et tirets. Le client peut le taper en minuscules.', '3 to 30 characters: letters, digits and dashes. Customers can type it in lowercase.'],
   cp_remise: ['Remise', 'Discount'], cp_pct: ['Pourcentage', 'Percentage'], cp_montant: ['Montant fixe', 'Fixed amount'],
-  cp_valeur_pct: ['Pourcentage (1 à 50)', 'Percentage (1 to 50)'], cp_valeur_montant: ['Montant retiré', 'Amount off'],
+  cp_valeur_pct: ['Pourcentage', 'Percentage'], cp_valeur_montant: ['Montant retiré', 'Amount off'],
   cp_montant_aide: ['Dans la devise du panier (€ ou $), jamais plus que le prix des billets concernés.', 'In the cart’s currency (€ or $), never more than the price of the tickets covered.'],
   cp_portee: ['Billets concernés', 'Tickets covered'], cp_tout: ['Tous les billets', 'All tickets'], cp_dest: ['Des destinations', 'Some destinations'], cp_billets: ['Des billets choisis', 'Chosen tickets'],
   cp_pass: ['Inclure les pass (3X, Elite, VIP…)', 'Include passes (3X, Elite, VIP…)'],
@@ -28,7 +28,7 @@ etendre({
   cp_usages: ['Utilisé {n} fois', 'Used {n} times'], cp_usages_max: ['Utilisé {n} / {m} fois', 'Used {n} / {m} times'], cp_jusque: ['jusqu’au {d}', 'until {d}'],
   cp_n_billets: ['{n} billets', '{n} tickets'], cp_plus_pass: ['pass compris', 'passes included'],
   cp_err_code: ['Entrez 3 à 30 lettres, chiffres ou tirets.', 'Enter 3 to 30 letters, digits or dashes.'], cp_err_pris: ['Ce code existe déjà.', 'This code already exists.'],
-  cp_err_pct: ['Entrez un pourcentage entre 1 et 50.', 'Enter a percentage between 1 and 50.'], cp_err_montant: ['Entrez un montant supérieur à 0.', 'Enter an amount above 0.'],
+  cp_err_pct: ['Entrez un pourcentage entre 1 et 100.', 'Enter a percentage between 1 and 100.'], cp_err_montant: ['Entrez un montant supérieur à 0.', 'Enter an amount above 0.'],
   cp_err_dest: ['Choisissez au moins une destination.', 'Pick at least one destination.'], cp_err_billets: ['Choisissez au moins un billet.', 'Pick at least one ticket.'],
   cp_err_max: ['Entrez un nombre entier, 1 ou plus.', 'Enter a whole number, 1 or more.'],
 });
@@ -51,7 +51,7 @@ export async function afficherCodesPromo(main, ctx) {
   const recharger = () => afficherCodesPromo(main, ctx);
   main.className = 'ad-main ad-main--codes';
   main.setAttribute('aria-busy', 'true');
-  remplir(main, el('h1', { texte: t('cp_titre') }), el('p', { class: 'ad-sous', texte: t('chargement') }));
+  remplir(main, el('h1', { texte: t('cp_titre') }), squelette(t('chargement')));
   let d, cfg, site;
   try {
     [d, cfg, site] = await Promise.all([api('?action=reglage&nom=codes_promo'), ctx.fonction('admin-ticket-config').catch(() => null), api('?action=billets').catch(() => null)]);
@@ -96,13 +96,31 @@ export async function afficherCodesPromo(main, ctx) {
     const code = el('input', { id: 'cp-code', value: c.code, maxlength: 30, autocomplete: 'off', autocapitalize: 'characters', spellcheck: 'false', 'aria-describedby': 'cp-code-aide cp-code-err', class: 'ad-mono' });
     code.addEventListener('input', () => { const p = code.selectionStart; code.value = code.value.toUpperCase().replace(/\s/g, ''); code.setSelectionRange(p, p); });
     const radio = (nom, v, texte, coche) => el('label', { class: 'ad-cp-choix' }, el('input', { type: 'radio', name: nom, value: v, checked: coche }), el('span', { texte }));
-    const valeur = el('input', { id: 'cp-valeur', type: 'number', min: 0, step: 'any', inputmode: 'decimal', value: c.valeur ?? '', 'aria-describedby': 'cp-valeur-aide cp-valeur-err' });
+    const valeur = el('input', { id: 'cp-valeur', type: 'number', value: c.valeur ?? '', 'aria-describedby': 'cp-valeur-aide cp-valeur-err' });
+    /* pourcentage : barre glissante 1 → 100 % et valeur en gros ; montant : case à remplir */
+    const sortie = el('output', { id: 'cp-valeur-sortie', class: 'ad-cp-pct', for: 'cp-valeur', 'aria-live': 'polite' });
+    const majSortie = () => { sortie.textContent = `${valeur.value} %`; valeur.style.setProperty('--rempli', `${(Number(valeur.value) - 1) / 99 * 100}%`); };
+    valeur.addEventListener('input', () => { if (valeur.type === 'range') majSortie(); });
     const libValeur = el('label', { for: 'cp-valeur' });
     const aideValeur = el('p', { class: 'ad-aide', id: 'cp-valeur-aide' });
     const typeFs = el('fieldset', { class: 'ad-cp-groupe' }, el('legend', { texte: t('cp_remise') }),
       el('div', { class: 'ad-cp-choix-ligne' }, radio('cp-type', 'pourcentage', t('cp_pct'), c.type === 'pourcentage'), radio('cp-type', 'montant', t('cp_montant'), c.type === 'montant')),
-      el('div', { class: 'ad-champ ad-champ--court' }, libValeur, valeur, aideValeur, champErr('cp-valeur')));
-    const majType = () => { const m = typeFs.querySelector('input:checked').value === 'montant'; libValeur.textContent = t(m ? 'cp_valeur_montant' : 'cp_valeur_pct'); aideValeur.textContent = m ? t('cp_montant_aide') : ''; aideValeur.hidden = !m; };
+      el('div', { class: 'ad-champ ad-champ--court' }, el('div', { class: 'ad-cp-val-tete' }, libValeur, sortie), valeur, aideValeur, champErr('cp-valeur')));
+    let typeAvant = null;
+    const majType = () => {
+      const m = typeFs.querySelector('input:checked').value === 'montant';
+      libValeur.textContent = t(m ? 'cp_valeur_montant' : 'cp_valeur_pct'); aideValeur.textContent = m ? t('cp_montant_aide') : ''; aideValeur.hidden = !m;
+      if (typeAvant === m) return;
+      const avant = Number(valeur.value);
+      if (m) Object.assign(valeur, { type: 'number', min: '0', step: 'any', inputMode: 'decimal', className: '' });
+      else {
+        Object.assign(valeur, { type: 'range', min: '1', max: '100', step: '1', className: 'ad-cp-curseur' });
+        valeur.value = String(avant >= 1 && avant <= 100 ? Math.round(avant) : 10);
+      }
+      if (m && typeAvant !== null) valeur.value = '';
+      if (m) valeur.removeAttribute('max');
+      sortie.hidden = m; if (!m) majSortie(); typeAvant = m;
+    };
     typeFs.addEventListener('change', majType); majType();
 
     /* portée */
@@ -133,7 +151,7 @@ export async function afficherCodesPromo(main, ctx) {
     majCompte();
     const billetsFs = el('fieldset', { class: 'ad-cp-sous', 'data-cp-billets': true }, el('legend', {}, t('cp_choisir_billets'), ' ', compte),
       el('div', { class: 'ad-champ' }, el('label', { for: 'cp-cherche', texte: t('cp_cherche') }), cherche), ...groupes, champErr('cp-billets'));
-    const pass = el('label', { class: 'ad-case', 'data-cp-pass': true }, el('input', { type: 'checkbox', id: 'cp-pass', checked: !!c.pass }), el('span', { texte: t('cp_pass') }));
+    const pass = el('label', { class: 'ad-case', 'data-cp-pass': true }, el('input', { type: 'checkbox', role: 'switch', id: 'cp-pass', checked: !!c.pass }), el('span', { texte: t('cp_pass') }));
     const porteeFs = el('fieldset', { class: 'ad-cp-groupe' }, el('legend', { texte: t('cp_portee') }),
       el('div', { class: 'ad-cp-choix-ligne' }, radio('cp-portee', 'tout', t('cp_tout'), c.portee === 'tout'), radio('cp-portee', 'destinations', t('cp_dest'), c.portee === 'destinations'), radio('cp-portee', 'billets', t('cp_billets'), c.portee === 'billets')),
       destFs, billetsFs, pass);
@@ -143,7 +161,7 @@ export async function afficherCodesPromo(main, ctx) {
     const fin = el('input', { id: 'cp-fin', type: 'date', value: c.fin || '' });
     const max = el('input', { id: 'cp-max', type: 'number', min: 1, step: 1, inputmode: 'numeric', value: c.max ?? '', 'aria-describedby': 'cp-max-err' });
     const note = el('input', { id: 'cp-note', maxlength: 200, value: c.note || '' });
-    const actifCase = el('input', { type: 'checkbox', id: 'cp-actif', checked: c.actif !== false });
+    const actifCase = el('input', { type: 'checkbox', role: 'switch', id: 'cp-actif', checked: c.actif !== false });
     const form = el('form', { class: 'ad-carte ad-cp-form', novalidate: true },
       el('h2', { texte: i === null ? t('cp_creer') : t('cp_modifier_titre', { c: c.code }) }),
       el('div', { class: 'ad-champ' }, el('label', { for: 'cp-code', texte: t('cp_code') }), code, el('p', { class: 'ad-aide', id: 'cp-code-aide', texte: t('cp_code_aide') }), champErr('cp-code')),
@@ -166,7 +184,7 @@ export async function afficherCodesPromo(main, ctx) {
       const fautes = [];
       if (!FORMAT.test(code.value)) fautes.push(['cp-code', 'cp_err_code']);
       else if (codes.some((x, j) => j !== i && x.code === code.value)) fautes.push(['cp-code', 'cp_err_pris']);
-      if (type === 'pourcentage' && !(v >= 1 && v <= 50)) fautes.push(['cp-valeur', 'cp_err_pct']);
+      if (type === 'pourcentage' && !(v >= 1 && v <= 100)) fautes.push(['cp-valeur', 'cp_err_pct']);
       if (type === 'montant' && !(v > 0 && v <= 10000)) fautes.push(['cp-valeur', 'cp_err_montant']);
       if (portee === 'destinations' && !choisisDest.size) fautes.push(['cp-dest', 'cp_err_dest']);
       if (portee === 'billets' && !choisisBillets.size) fautes.push(['cp-billets', 'cp_err_billets']);

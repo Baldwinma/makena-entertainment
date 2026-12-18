@@ -25,6 +25,10 @@
 /SEO_GOOGLE_SETUP.md /404.html 404!
 /DISCOUNT_FORM_SETUP.md /404.html 404!
 
+# Mesure d'audience Plausible servie depuis notre domaine (plus de script tiers, méthode proxy de Plausible)
+/stats/js/script.js https://plausible.io/js/script.js 200
+/stats/api/event https://plausible.io/api/event 200
+
 # Script du thème déplacé (empreinte et cache d'un an) : pages encore en cache
 /theme-init.js /assets/socle/theme-init.js 301
 
@@ -41,9 +45,9 @@
 
 # Canonical redirects from .html URLs
 /index.html / 301
-/afronation.html /afronation 301
+/afronation.html /portimao 301
 /afro-plus-dc.html /afro-plus-dc 301
-/fete-de-la-musique.html /fete-de-la-musique 301
+/fete-de-la-musique.html /paris 301
 /sign-up.html /sign-up 301
 /ticket.html /ticket 301
 /welcome-party-portimao.html /events/portimao-welcome-party 301

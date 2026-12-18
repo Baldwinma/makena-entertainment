@@ -40,8 +40,8 @@ html.mk[data-theme=dark] .ac{--sand:#000;--sand2:#0B0B0B;--ink:#F3EBDD;--ink2:#E
 .ac .dn{display:none}
 @media(min-width:960px){.ac .dn{display:flex;gap:6px}
 .ac .dn a{padding:0 16px;min-height:44px;display:inline-flex;align-items:center;font-weight:500;text-decoration:none;border-radius:99px;background:rgba(244,237,226,.94)}}
-.ac .menu{position:fixed;inset:0;z-index:90;background:var(--ink);color:var(--sand);padding:104px var(--pad) 34px;display:flex;flex-direction:column;justify-content:space-between;clip-path:circle(0 at 92% 4%);visibility:hidden;transition:clip-path .8s cubic-bezier(.7,0,.2,1),visibility 0s .8s}
-.ac .menu.open{clip-path:circle(150% at 92% 4%);visibility:visible;transition:clip-path .8s cubic-bezier(.7,0,.2,1)}
+.ac .menu{position:fixed;inset:0;z-index:90;background:var(--ink);color:var(--sand);padding:104px var(--pad) 34px;display:flex;flex-direction:column;justify-content:space-between;clip-path:circle(0px at 92% 4%);visibility:hidden;transition:clip-path .8s cubic-bezier(.7,0,.2,1),visibility 0s .8s}
+.ac .menu.open{clip-path:circle(300vmax at 92% 4%);visibility:visible;transition:clip-path .8s cubic-bezier(.7,0,.2,1)}
 .ac .menu a.m{display:block;font:700 clamp(54px,16vw,110px)/1.02 var(--dsp);letter-spacing:-.025em;text-decoration:none;border-bottom:1px solid var(--lineL);opacity:0;transform:translateY(40px);transition:opacity .5s,transform .8s var(--e)}
 .ac .menu.open a.m{opacity:1;transform:none}
 .ac .menu a.m:nth-child(1){color:var(--pink)}
@@ -989,8 +989,8 @@ html.mk[data-theme=dark] .ac .join p.t{color:#B6A798}
    sous un pointillé à encoches ; étiquette « On sale » seulement si en vente. Sélecteurs par #ac-board : passent
    devant les anciennes règles de ligne (fond photo, voile, lettres). */
 .ac #ac-board{--pg:#EADFCF}
-html.mk[data-theme=dark] .ac #ac-board{--pg:#0B0B0B}
-@media (prefers-color-scheme:dark){html.mk:not([data-theme=light]) .ac #ac-board{--pg:#0B0B0B}}
+html.mk[data-theme=dark] .ac #ac-board{--pg:#000}
+@media (prefers-color-scheme:dark){html.mk:not([data-theme=light]) .ac #ac-board{--pg:#000}}
 .ac #ac-board .rowb{background:#FBF7EF;color:#1A1410;border-radius:20px;overflow:visible;margin-bottom:16px;isolation:isolate;box-shadow:0 1px 0 rgba(26,20,16,.06),0 12px 26px -18px rgba(26,20,16,.45)}
 .ac #ac-board .rowb::before,.ac #ac-board .rowb::after{content:none}
 .ac #ac-board .rowb .bk2{display:flex;flex-direction:column;aspect-ratio:auto;justify-content:flex-start;overflow:visible;padding:0;color:inherit;text-shadow:none}
@@ -1005,13 +1005,15 @@ html.mk[data-theme=dark] .ac #ac-board{--pg:#0B0B0B}
 .ac #ac-board .ev-sb{font:500 12px/1.4 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:#5E5046;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ac #ac-board .ev-ct{font:700 20px/1.15 var(--body);letter-spacing:-.01em}
 .ac #ac-board .rowb .go{flex:none;min-height:44px;padding:0 16px;font-size:14px;background:#FF8A1F;color:#1A1410}
-html.mk[data-theme=dark] .ac #ac-board .rowb{background:#121212;color:#F4EDE2;box-shadow:inset 0 1px 0 rgba(255,255,255,.06)}
+.ac #ac-board .ev-pr{margin-top:2px;font:600 13px/1.3 var(--body);color:#0F766E}
+html.mk[data-theme=dark] .ac #ac-board .rowb{background:#1C1A18;color:#F4EDE2;border:1px solid rgba(244,237,226,.16);box-shadow:inset 0 1px 0 rgba(255,255,255,.07)}
 html.mk[data-theme=dark] .ac #ac-board .ev-bn{border-top-color:rgba(244,237,226,.2)}
 html.mk[data-theme=dark] .ac #ac-board .ev-dt{color:#FF8A1F}
 html.mk[data-theme=dark] .ac #ac-board .ev-sb{color:#CFC4B6}
-@media (prefers-color-scheme:dark){html.mk:not([data-theme=light]) .ac #ac-board .rowb{background:#121212;color:#F4EDE2;box-shadow:inset 0 1px 0 rgba(255,255,255,.06)}
+html.mk[data-theme=dark] .ac #ac-board .ev-pr{color:#5EEAD4}
+@media (prefers-color-scheme:dark){html.mk:not([data-theme=light]) .ac #ac-board .rowb{background:#1C1A18;color:#F4EDE2;border:1px solid rgba(244,237,226,.16);box-shadow:inset 0 1px 0 rgba(255,255,255,.07)}
  html.mk:not([data-theme=light]) .ac #ac-board .ev-bn{border-top-color:rgba(244,237,226,.2)}
- html.mk:not([data-theme=light]) .ac #ac-board .ev-dt{color:#FF8A1F}html.mk:not([data-theme=light]) .ac #ac-board .ev-sb{color:#CFC4B6}}
+ html.mk:not([data-theme=light]) .ac #ac-board .ev-dt{color:#FF8A1F}html.mk:not([data-theme=light]) .ac #ac-board .ev-sb{color:#CFC4B6}html.mk:not([data-theme=light]) .ac #ac-board .ev-pr{color:#5EEAD4}}
 
 /* Hero · titre en bas (maquette 11) + compte à rebours en 4 tuiles sous le bouton (K2) ; photo moins sombre */
 .ac .hero{min-height:clamp(540px,74svh,620px)}
@@ -1023,3 +1025,32 @@ html.mk[data-theme=dark] .ac #ac-board .ev-sb{color:#CFC4B6}
 .ac .hb .l0{filter:grayscale(.85) brightness(.8) contrast(1.05)}
 .ac .hb .l3{background:linear-gradient(180deg,rgba(26,20,16,.32),transparent 22%,transparent 60%,rgba(26,20,16,.4))}
 .ac .hero .hm .nx{margin:16px var(--pad) 0;align-self:auto;justify-self:auto}
+
+/* Bandeau défilant : toujours l'inverse du fond de la page (encre sur page claire, crème sur page noire),
+   puis il passe en fondu par les couleurs du thème (orange, rose, cyan) ; le texte suit la couleur pour rester lisible */
+html.mk .ac .band,html.mk .ac .band[data-c]{box-shadow:none;transition:background-color .9s var(--e),color .9s var(--e)}
+html.mk .ac .band :is(.bw,.bi,.bi svg){transition:color .9s var(--e)}
+html.mk .ac .band,html.mk .ac .band[data-c="0"]{background:#1A1410;color:#F4EDE2}
+html.mk .ac .band:not([data-c]) .bw,html.mk .ac .band[data-c="0"] .bw{color:#F4EDE2}
+html.mk .ac .band:not([data-c]) :is(.bw.v,.bi,.bi svg),html.mk .ac .band[data-c="0"] :is(.bw.v,.bi,.bi svg){color:#FF8A1F}
+html.mk .ac .band:not([data-c]) .bi:nth-child(2n) svg,html.mk .ac .band[data-c="0"] .bi:nth-child(2n) svg{color:#FF2E93}
+html.mk .ac .band[data-c="1"]{background:var(--org)}html.mk .ac .band[data-c="2"]{background:var(--pink)}html.mk .ac .band[data-c="3"]{background:var(--teal)}
+html.mk .ac .band:is([data-c="1"],[data-c="2"],[data-c="3"]),html.mk .ac .band:is([data-c="1"],[data-c="2"],[data-c="3"]) :is(.bw,.bw.v,.bi,.bi svg,.bi:nth-child(2n) svg){color:#1A1410}
+html.mk[data-theme=dark] .ac .band,html.mk[data-theme=dark] .ac .band[data-c="0"]{background:#F3EBDD;color:#1A1410;box-shadow:none}
+html.mk[data-theme=dark] .ac .band:not([data-c]) .bw,html.mk[data-theme=dark] .ac .band[data-c="0"] .bw{color:#1A1410}
+html.mk[data-theme=dark] .ac .band:not([data-c]) :is(.bw.v,.bi,.bi svg),html.mk[data-theme=dark] .ac .band[data-c="0"] :is(.bw.v,.bi,.bi svg){color:#06717F}
+html.mk[data-theme=dark] .ac .band:not([data-c]) .bi:nth-child(2n) svg,html.mk[data-theme=dark] .ac .band[data-c="0"] .bi:nth-child(2n) svg{color:#B0175F}
+html.mk[data-theme=dark] .ac .band[data-c="1"]{background:var(--teal);box-shadow:none}html.mk[data-theme=dark] .ac .band[data-c="2"]{background:var(--pink);box-shadow:none}html.mk[data-theme=dark] .ac .band[data-c="3"]{background:var(--org);box-shadow:none}
+html.mk[data-theme=dark] .ac .band:is([data-c="1"],[data-c="2"],[data-c="3"]) :is(.bw,.bw.v,.bi,.bi svg,.bi:nth-child(2n) svg){color:#000}
+@media(prefers-color-scheme:dark){
+ html.mk:not([data-theme=light]) .ac .band,html.mk:not([data-theme=light]) .ac .band[data-c="0"]{background:#F3EBDD;color:#1A1410;box-shadow:none}
+ html.mk:not([data-theme=light]) .ac .band:not([data-c]) .bw,html.mk:not([data-theme=light]) .ac .band[data-c="0"] .bw{color:#1A1410}
+ html.mk:not([data-theme=light]) .ac .band:not([data-c]) :is(.bw.v,.bi,.bi svg),html.mk:not([data-theme=light]) .ac .band[data-c="0"] :is(.bw.v,.bi,.bi svg){color:#06717F}
+ html.mk:not([data-theme=light]) .ac .band:not([data-c]) .bi:nth-child(2n) svg,html.mk:not([data-theme=light]) .ac .band[data-c="0"] .bi:nth-child(2n) svg{color:#B0175F}
+ html.mk:not([data-theme=light]) .ac .band[data-c="1"]{background:var(--teal);box-shadow:none}html.mk:not([data-theme=light]) .ac .band[data-c="2"]{background:var(--pink);box-shadow:none}html.mk:not([data-theme=light]) .ac .band[data-c="3"]{background:var(--org);box-shadow:none}
+ html.mk:not([data-theme=light]) .ac .band:is([data-c="1"],[data-c="2"],[data-c="3"]) :is(.bw,.bw.v,.bi,.bi svg,.bi:nth-child(2n) svg){color:#000}
+}
+@media(prefers-reduced-motion:reduce){html.mk .ac .band,html.mk .ac .band :is(.bw,.bi,.bi svg){transition:none}}
+/* Bandeau légèrement penché (−2°), plus large que l'écran pour que ses bouts ne se voient pas ; le cadre coupe ce qui dépasse */
+html.mk .ac .bandw{overflow:clip;padding:14px 0}
+html.mk .ac .band{rotate:-2deg;margin-inline:-4%}

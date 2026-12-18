@@ -2,6 +2,7 @@ const { chargerBilletsSite, oublierCache, CLE_PALIERS, paliersValides, lirePalie
 const { requireRole } = require('./lib/admin-auth');
 const { getSupabase } = require('./lib/supabase');
 const dispo = require('./lib/tier-availability');
+const { nomsSoirees, nomAffiche } = require('./lib/noms-soirees');
 const { listTicketDefinitions, getTicketDefinition, getTicketTiers, tiersDuCode, setPaliersSite } = require('./lib/ticket-catalog');
 
 function json(statusCode, body) {
@@ -94,11 +95,14 @@ exports.handler = async function(event) {
             overrideMap.set(`${o.ticket_id}:${o.tier_id}`, o);
         });
 
+        const noms = await nomsSoirees(); /* nom affiché sur le site (soirée ou pass renommés) ; le catalogue reste la clé */
         const tickets = listTicketDefinitions().map(ticket => ({
             id: ticket.id,
-            name: ticket.name,
+            name: nomAffiche(noms, ticket.id, ticket.name),
+            nomCatalogue: ticket.name,
             date: ticket.date,
             currency: ticket.currency,
+            pass: (ticket.includedEventIds || []).length > 0,
             catalogue: !!tiersDuCode(ticket.id),
             retirees: (tiersDuCode(ticket.id) || []).filter(c => !ticket.tiers.some(t => t.id === c.id)).map(c => ({ id: c.id, name: c.name })),
             tiers: getTicketTiers(ticket).map(tier => {

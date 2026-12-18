@@ -4,6 +4,7 @@
 // envoie le reçu ; une carte refusée est réessayée 2 jours après, avec un lien signé pour changer de carte ; au-delà
 // des relances choisies dans l'admin, le plan est annulé et les billets ne sont plus valables.
 const crypto = require('crypto');
+const { getBaseUrl } = require('./url-site');
 const fp = require('./paiement-fois');
 const mails = require('./emails-site');
 const { delai } = require('./delais');
@@ -68,7 +69,7 @@ function message(type, v, { plan, devise, bouton } = {}) {
 const signer = pi => crypto.createHmac('sha256', String(process.env.ADMIN_SESSION_SECRET || '')).update('fp-carte:' + pi).digest('base64url');
 
 function lienCarte(pi) {
-    const base = (process.env.SITE_URL || process.env.URL || 'https://makenaevents.com').replace(/\/$/, '');
+    const base = (getBaseUrl(null) || 'https://makenaevents.com');
     return `${base}/.netlify/functions/paiement-carte?pi=${encodeURIComponent(pi)}&s=${signer(pi)}`;
 }
 

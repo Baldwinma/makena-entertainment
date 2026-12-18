@@ -13,7 +13,7 @@ const TL = (cle, fr, en, o = {}) => ({ cle, type: 'texte_long', libelle: L(fr, e
 
 const EVENEMENT = [
   T('id', 'Identifiant (lettres, chiffres, tirets)', 'Id (letters, digits, dashes)', { requis: true, max: 60 }),
-  T('nom', 'Nom', 'Name', { requis: true }),
+  T('nom', 'Nom', 'Name', { requis: true, aide: L('Si l’event a sa page soirée (liée à cette destination), le site, les billets et les e-mails prennent le nom de cette page.', 'If the event has its own party page (linked to this destination), the site, tickets and emails use that page’s name.') }),
   { cle: 'date', type: 'date', libelle: L('Date', 'Date'), requis: true },
   { cle: 'debut', type: 'heure', libelle: L('Début', 'Start'), requis: true },
   { cle: 'fin', type: 'heure', libelle: L('Fin', 'End') },
@@ -57,7 +57,7 @@ export const schema = [
     aide: L('Annoncé, billets affichés : releases et prix visibles, achat fermé. Annoncé, billets cachés : aucun billet ni prix. Les deux passent en vente à la date d’ouverture.', 'Announced, tickets shown: releases and prices visible, no checkout. Announced, tickets hidden: no tickets or prices. Both go on sale on the opening date.') },
   { cle: 'ouverture', type: 'date', libelle: L('Ouverture des billets', 'Tickets open'),
     aide: L('Date passée et statut « annonce » : la page passe en vente toute seule. Date future : « Tickets on sale » et la date. Chaque event du programme et la carte de l’accueil reprennent cette date, sauf s’ils ont la leur.', 'Past date and status “announced”: the page goes on sale by itself. Future date: “Tickets on sale” and the date. Every programme event and the home page card use this date unless they have their own.') },
-  T('etiquette', 'Étiquette sur la photo', 'Photo tag', { defaut: 'Afronation week' }),
+  T('etiquette', 'Étiquette sur la photo', 'Photo tag', { defaut: 'Festival week' }),
   { cle: 'fomo', type: 'groupe', libelle: L('Preuve sociale sous le titre', 'Social proof under the title'), aide: L('Ex. « 10K+ » et « people partied with us last year. Don’t watch this one on stories. » Vide : rien ne s’affiche.', 'E.g. “10K+” and “people partied with us last year. Don’t watch this one on stories.” Empty: nothing shows.'), champs: [
     T('chiffre', 'Chiffre mis en avant', 'Highlighted number', { max: 12 }), T('texte', 'Phrase', 'Line', { max: 140 })] },
   { cle: 'carte', type: 'groupe', libelle: L('Carte de l’accueil (Coming up)', 'Home page card (Coming up)'), aide: L('Ville, dates, photo et étiquette viennent de cette page. Vide : réglages par défaut.', 'City, dates, photo and tag come from this page. Empty: defaults.'), champs: [
@@ -70,6 +70,7 @@ export const schema = [
   { cle: 'photo_haut', type: 'image', libelle: L('Photo du haut', 'Top photo'), requis: true },
   { cle: 'image_partage', type: 'image', libelle: L('Image de partage 1200×630', 'Share image 1200×630'), requis: true },
   { cle: 'inscription', type: 'lien', libelle: L('Lien « Get notified »', '“Get notified” link'), requis: true },
+  { cle: 'inscription_courte', type: 'booleen', libelle: L('Get notified : e-mail seul', 'Get notified: email only'), aide: L('Coché : Get notified ouvre une feuille avec le seul champ e-mail, sans quitter la page. Les inscrits sont dans Ventes → Listes. Décoché : le formulaire Sign up.', 'Ticked: Get notified opens a sheet with just an email field, on the page. Sign-ups are in Sales → Lists. Unticked: the Sign up form.') },
   { cle: 'packages', type: 'groupe', libelle: L('Packages (avant les billets à l’unité)', 'Passes (before single tickets)'),
     aide: L('Prix, releases et soirées incluses viennent de Billets. Affichés seulement quand la page est « en vente ». Vide : pas de section.', 'Prices, releases and included parties come from Tickets. Shown only when the page is on sale. Empty: no section.'), champs: [
     TL('accroche', 'Phrase sous le titre', 'Line under the title', { max: 240 }),
@@ -93,6 +94,11 @@ export const schema = [
   { cle: 'galerie_etiquette', type: 'texte', libelle: L('Ajouter les photos de la médiathèque qui ont l’étiquette…', 'Add media library items tagged…'), max: 40, aide: L('Ex. portimao. Elles s’ajoutent après les photos de cette galerie.', 'E.g. portimao. They come after this gallery’s own photos.') },
   { cle: 'galerie', type: 'liste', libelle: L('Galerie', 'Gallery'), champs: [
     { cle: 'photo', type: 'image', libelle: L('Photo', 'Photo'), requis: true }, T('alt', 'Description de la photo', 'Photo description', { requis: true }), { cle: 'video', type: 'video', libelle: L('Vidéo courte et muette (facultative, remplace la photo ; MP4 ou WebM, 4 Mo max)', 'Short muted video (optional, replaces the photo; MP4 or WebM, 4 MB max)') }] },
+  { cle: 'vibe_landing', type: 'liste', libelle: L('Landings : photos et vidéos en plus dans « The vibe » (toutes les landings de cette destination)', 'Landings: extra photos and videos in “The vibe” (all landings of this destination)'),
+    aide: L('Les landings des soirées de cette destination montrent ces médias, puis la galerie ci-dessus. Pas affichés sur cette page. Autant que vous voulez.', 'This destination’s party landings show these items, then the gallery above. Not shown on this page. As many as you like.'),
+    champs: [{ cle: 'photo', type: 'image', libelle: L('Photo', 'Photo'), requis: true }, T('alt', 'Description de la photo', 'Photo description', { requis: true }),
+      { cle: 'video', type: 'video', libelle: L('Vidéo courte et muette (facultative, remplace la photo ; MP4 ou WebM, 4 Mo max)', 'Short muted video (optional, replaces the photo; MP4 or WebM, 4 MB max)') }] },
+  { cle: 'avis_actif', type: 'booleen', defaut: true, libelle: L('Afficher les avis des clients (« Guest reviews ») sur la page', 'Show guest reviews on the page'), aide: L('Le bloc apparaît dès 3 avis publiés (Admin › Avis). Les clients notent la soirée depuis l’e-mail du lendemain.', 'The block shows once 3 reviews are published (Admin › Reviews). Guests rate the night from the day-after email.') },
   { cle: 'plan_actif', type: 'booleen', libelle: L('Afficher « Plan your week » (bon à savoir + guides) sur la page', 'Show “Plan your week” (good to know + guides) on the page'), aide: L('Éteint : le bloc est masqué.', 'Off: the block is hidden.') },
   { cle: 'infos', type: 'liste', libelle: L('Bon à savoir', 'Good to know'), champs: [
     { cle: 'icone', type: 'choix', libelle: L('Icône', 'Icon'), requis: true, valeurs: ['avion', 'carte', 'tshirt', 'lune', 'calendrier', 'horloge', 'billet', 'soleil'] },
@@ -167,7 +173,7 @@ function haut(d) {
   <p class="fs-accroche">${e(d.accroche)}</p>
   <div class="fs-cd" data-cible="${e(instant(d.debut, null, d.ville, d.pays))}" aria-hidden="true" hidden>${compte('festival.avant', true)}</div>
   ${annonceDe(d) && bientot(ouv(d.ouverture)) ? `<p class="fs-ouv mk-mono">${th('festival.vente_le', { date: `${jourMois(d.ouverture)}, ${d.ouverture.slice(0, 4)}` })}</p>` : ''}
-  <div class="fs-bt">${lesPasses(d).length ? `<a class="mk-btn mk-btn--org" href="#passes" data-mk-ev="fest_passes" data-s="${e(d.slug)}">${th('passes.cta')}</a>` : `<a class="mk-btn mk-btn--org" href="${href(d.inscription)}" data-nt data-mk-ev="fest_notify" data-s="${e(d.slug)}">${th('partage.inscrire')}</a>`}${(d.evenements || []).length ? `<a class="mk-btn mk-btn--line" href="#programme">${th('festival.billets_unite')}</a>` : ''}</div>
+  <div class="fs-bt">${lesPasses(d).length ? `<a class="mk-btn mk-btn--org" href="#passes" data-mk-ev="fest_passes" data-s="${e(d.slug)}">${th('passes.cta')}</a>` : `<a class="mk-btn mk-btn--org" href="${href(d.inscription)}" ${attrNotif(d)} data-mk-ev="fest_notify" data-s="${e(d.slug)}">${th('partage.inscrire')}</a>`}${(d.evenements || []).length ? `<a class="mk-btn mk-btn--line" href="#programme">${th('festival.billets_unite')}</a>` : ''}</div>
  </div></div>
 </section>`;
 }
@@ -191,8 +197,8 @@ function carte(ev) {
   /* lieu juste après l'horaire, sans libellé ; rien quand il n'est pas connu (jamais de « TBA ») */
   const lieu = [ev.lieu, ev.adresse].filter(Boolean).join(', ');
   const artistes = (ev._artistes || []).map(a => a.nom);
-  return `<article class="fs-ev" id="soiree-${e(ev.id)}" data-id="${e(ev.id)}" data-type="${e(ev.type)}"><img class="fs-th" src="${img(ev.photo)}"${tailles(imageSure(ev.photo) || '/images/accueil/boat.webp', '(min-width: 768px) 480px, 100vw')} alt="" width="480" height="160" loading="lazy" decoding="async">`
-    + `<div class="fs-eb"><div class="fs-nt"><h4>${e(ev.nom)}</h4><button class="fs-sh" type="button" data-mk-ev="fest_share" aria-label="${e(tt('festival.partager', { name: ev.nom }))}">${LIEN_ICONE}</button></div><p class="fs-m"><i aria-hidden="true"></i><span>${e(NOM_TYPE[ev.type] ? NOM_TYPE[ev.type]() : '')} · ${e(horaire(ev))}</span>${lieu ? `<span class="fs-lieu" title="${e(lieu)}">${e(lieu)}</span>` : ''}</p>`
+  return `<article class="fs-ev" id="soiree-${e(ev.id)}" data-id="${e(ev.id)}"${ev._partage ? ` data-partage="${e(ev._partage)}"` : ''} data-type="${e(ev.type)}"><img class="fs-th" src="${img(ev.photo)}"${tailles(imageSure(ev.photo) || '/images/accueil/boat.webp', '(min-width: 768px) 480px, 100vw')} alt="" width="480" height="160" loading="lazy" decoding="async">`
+    + `<div class="fs-eb"><div class="fs-nt"><h4>${ev._landing ? `<a class="fs-nl" href="${e(ev._landing)}">${e(ev.nom)}</a>` : e(ev.nom)}</h4><button class="fs-sh" type="button" data-mk-ev="fest_share" aria-label="${e(tt('festival.partager', { name: ev.nom }))}">${LIEN_ICONE}</button></div><p class="fs-m"><i aria-hidden="true"></i><span>${e(NOM_TYPE[ev.type] ? NOM_TYPE[ev.type]() : '')} · ${e(horaire(ev))}</span>${lieu ? `<span class="fs-lieu" title="${e(lieu)}">${e(lieu)}</span>` : ''}</p>`
     + (ev._prog && artistes.length ? `<p class="fs-lu">${th('festival.lineup', { names: artistes.join(' · ') })}</p>` : '') + (ev.tenue ? `<p class="fs-tag">${th('festival.tenue', { dress: ev.tenue })}</p>` : '')
     + `<p class="fs-ds">${e(ev.description)}</p>${achat(ev)}</div></article>`;
 }
@@ -215,6 +221,9 @@ const montant = (a, c) => new Intl.NumberFormat('en-US', { style: 'currency', cu
 const court = n => String(n || '').replace(/ Release$/, '');
 /** Tiroir toujours ouvert (maquette W4) : entrée et âge, 4 releases (l'en-cours d'abord), − quantité +, Add to cart.
  *  Jamais de quantité en stock. La barre de paiement est posée par programme.js au premier ajout. */
+/** Get notified : feuille e-mail seul (liste.js) quand la page le demande, sinon le formulaire Sign up (notif.js). */
+const attrNotif = d => (d.inscription_courte ? `data-liste="notif:${e(d.slug)}"` : 'data-nt');
+
 function tiroir(ev, { b, billet_id, nom, note, principal }, apercu = false) {
   const cur = b.currency || 'eur', tiers = catalogue.getTicketTiers(b);
   const i0 = Math.max(0, tiers.findIndex(t => t.amount === b.amount)), debut = Math.max(0, Math.min(i0, tiers.length - 4));
@@ -266,6 +275,9 @@ const OK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5
 const CLOCHE = '<svg class="pk-nt-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></svg>';
 const NON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"/></svg>';
 
+/** Prix par entrée d'un pass, sans frais, arrondi à l'unité (le script fait le même calcul). */
+const parEntree = (montant, n) => Math.round(montant / n / 100) * 100;
+
 function cartePass({ p, b }, d, top) {
   const apercu = d.statut === 'annonce';
   const choix = catalogue.choixDuPass(p.billet_id, d.evenements);
@@ -281,7 +293,7 @@ function cartePass({ p, b }, d, top) {
   const valeur = choix ? Math.round(seuls.reduce((a, x) => a + x, 0) / Math.max(seuls.length, 1)) * n : seuls.reduce((a, x) => a + x, 0);
   const av = String(p.avantages || '').split('\n').map(x => x.trim()).filter(Boolean);
   const pick = apercu
-    ? `<div class="pk-nt"><p class="pk-nt-k mk-mono">${th('passes.nt_k')}</p><p class="pk-nt-t">${th('passes.nt_t')}</p><a class="pk-nt-b" href="${href(d.inscription)}" data-nt data-mk-ev="fest_notify" data-s="${e(d.slug)}">${CLOCHE}<span>${th('partage.inscrire')}</span></a></div>`
+    ? `<div class="pk-nt"><p class="pk-nt-k mk-mono">${th('passes.nt_k')}</p><p class="pk-nt-t">${th('passes.nt_t')}</p><a class="pk-nt-b" href="${href(d.inscription)}" ${attrNotif(d)} data-mk-ev="fest_notify" data-s="${e(d.slug)}">${CLOCHE}<span>${th('partage.inscrire')}</span></a></div>`
     : (choix ? `<div class="pk-pick"><p class="pk-cnt mk-mono"><span class="pk-cl">${th('passes.vos')}</span><b class="pk-ctr"><span class="pk-k">0</span> / ${n}</b><b class="pk-pret" hidden>${OK}${th('passes.pret_c')}</b></p><div class="pk-sl" aria-hidden="true">${'<i></i>'.repeat(n)}</div><ol class="pk-pl" hidden></ol><p class="pk-sn">${th('passes.aucun')}</p></div>
   <button type="button" class="mk-btn mk-btn--org pk-bk" hidden>${th('passes.reserver')}</button>
   <button type="button" class="mk-btn mk-btn--org pk-ch" aria-haspopup="dialog" aria-controls="pk-sheet">${th('passes.choisir', { n })}</button>`
@@ -290,7 +302,7 @@ function cartePass({ p, b }, d, top) {
   ${p.etiquette ? `<p class="pk-tag mk-mono">${e(p.etiquette)}</p>` : ''}
   <div class="pk-hd1"><h3 class="pk-nm" data-1l="libre">${e(p.nom)}</h3>${p.accroche ? `<p class="pk-al">${e(p.accroche)}</p>` : ''}</div>
   <p class="pk-ct mk-mono">${th(choix ? 'passes.nombre' : 'passes.tout', { n })}</p>
-  <div class="pk-prix"><p class="pk-px"><b>${e(prixBillet(t1.amount, cur))}</b><span class="pk-cmp"${valeur - t1.amount >= 100 ? '' : ' hidden'}><s>${e(prixBillet(valeur, cur))}</s> ${th('passes.seuls')}</span></p>${tiers.length > 1 ? `<ol class="pk-ph" aria-label="${e(tt('passes.phases'))}">${tiers.map((t, k) => `<li data-t="${e(t.id)}"${k === 0 ? ' class="now"' : ''}${k > 2 ? ' hidden' : ''}><span>${e(String(t.name).replace(/ Release$/, ''))}</span><b>${e(prixBillet(t.amount, cur))}</b></li>`).join('')}<li class="pk-mtc"${tiers.length > 3 ? '' : ' hidden'}><span>${th('passes.suite')}</span></li></ol>` : ''}<p class="pk-rel" aria-live="polite"></p></div>
+  <div class="pk-prix"><p class="pk-px"><b>${e(prixBillet(t1.amount, cur))}</b><span class="pk-cmp"${valeur - t1.amount >= 100 ? '' : ' hidden'}><s>${e(prixBillet(valeur, cur))}</s> ${th('passes.seuls')}</span>${n ? `<span class="pk-pe">${th('passes.par_entree', { price: prixBillet(parEntree(t1.amount, n), cur) })}</span>` : ''}</p>${tiers.length > 1 ? `<ol class="pk-ph" aria-label="${e(tt('passes.phases'))}">${tiers.map((t, k) => `<li data-t="${e(t.id)}"${k === 0 ? ' class="now"' : ''}${k > 2 ? ' hidden' : ''}><span>${e(String(t.name).replace(/ Release$/, ''))}</span><b>${e(prixBillet(t.amount, cur))}</b></li>`).join('')}<li class="pk-mtc"${tiers.length > 3 ? '' : ' hidden'}><span>${th('passes.suite')}</span></li></ol>` : ''}<p class="pk-rel" aria-live="polite"></p></div>
   <ul class="pk-in">${inclus}</ul>
   ${av.length ? `<ul class="pk-li">${av.map(x => `<li>${e(x)}</li>`).join('')}</ul>` : ''}
   <div class="pk-stub">${top && !apercu ? pick.replace('<button', `<p class="pk-fomo"><i aria-hidden="true"></i>${th('passes.fomo')}</p><button`) : pick}</div>
@@ -399,9 +411,21 @@ function faq(d) {
   return section('fs-fq', 'faq', th('partage.reponses'), `${qs}\n ${plus}`);
 }
 
+/* Avis (AU6) : bloc vide rendu masqué, rempli par avis.js (dès 3 avis publiés, ou formulaire si l'adresse porte ?avis=). */
+function avisSoirees(d) {
+  if (d.avis_actif === false) return '';
+  const ids = [...new Set((d.evenements || []).flatMap(ev => [ev.billet_id, ...(ev.autres_billets || []).map(x => x.billet_id)]).filter(Boolean))];
+  if (!ids.length) return '';
+  return `<section class="fs-av" id="avis" data-avis="${e(ids.join(','))}" hidden><div class="mk-wrap">\n <h2 class="fs-h2">${th('avis.titre')}</h2>\n <div class="fs-av-in" aria-live="polite"></div>\n</div></section>`;
+}
+
 export function rendre(d0, ctx) {
   const d1 = avecOuverture(d0);
-  const d = { ...d1, evenements: (d1.evenements || []).map(ev => resoudre(ev, ctx.repertoire)) };
+  /* nom de l'event → sa landing, dès que la page de l'event est ouverte en landing (case « Page ouverte ») */
+  /* partage : la landing quand elle est ouverte (son propre aperçu), sinon la place de la soirée au programme */
+  const ouverte = ev => (ev.landing === true && lienSur(ev.page)) || '';
+  const d = { ...d1, evenements: (d1.evenements || []).map(ev => ({ ...resoudre(ev, ctx.repertoire),
+    _landing: ouverte(ev), _partage: ouverte(ev) })) };
   const quand = periode(d.debut, d.fin);
   const apercu = annonceDe(d);
   const ps = lesPasses(d);
@@ -418,11 +442,11 @@ export function rendre(d0, ctx) {
       location: { '@type': 'Place', name: `${d.ville}, ${d.pays}`, address: { '@type': 'PostalAddress', addressLocality: d.ville, addressRegion: d.region || '', addressCountry: d.code_pays || '' } },
       organizer: { '@type': 'Organization', name: ctx.marque.nom_long, url: ctx.base + '/' },
     },
-    tete: `<link rel="preload" as="image" href="${img(d.photo_haut)}" fetchpriority="high">\n<link rel="stylesheet" href="/assets/festival/festival.css">\n<script src="/assets/festival/festival.js" defer></script>\n<script src="/assets/festival/programme.js" defer></script>${!apercu && ps.length ? '\n<script src="/assets/festival/passes.js" defer></script>' : '\n<script src="/assets/festival/notif.js" defer></script>'}`,
+    tete: `<link rel="preload" as="image" href="${img(d.photo_haut)}" fetchpriority="high">\n<link rel="stylesheet" href="/assets/festival/festival.css">\n<script src="/assets/festival/festival.js" defer></script>\n<script src="/assets/festival/programme.js" defer></script>${!apercu && ps.length ? '\n<script src="/assets/festival/passes.js" defer></script>' : '\n<script src="/assets/festival/notif.js" defer></script>'}\n<script src="/assets/festival/liste.js" defer></script>${d.avis_actif === false ? '' : '\n<script src="/assets/festival/avis.js" defer></script>'}`,
     classe: 'fs',
-    corps: [haut, passes, programme, galerie, plan, faq].map(f => f(d)).filter(Boolean).join('\n'),
+    corps: [haut, passes, programme, galerie, plan, avisSoirees, faq].map(f => f(d)).filter(Boolean).join('\n'),
     barre: !apercu && ps.length
       ? `<div class="mk-sb"><span class="mk-sb-l"><span class="mk-mono">${e(quand)}</span><b>${th('passes.barre', { price: desPass(ps) })}</b></span><a class="mk-btn mk-btn--org" href="#passes" data-mk-ev="fest_passes" data-s="${e(d.slug)}">${th('passes.cta')}</a></div>`
-      : `<div class="mk-sb"><span class="mk-sb-l"><span class="mk-mono">${e(quand)}</span><b>${e(d.ville)}</b></span><a class="mk-btn mk-btn--org" href="${href(d.inscription)}" data-nt data-mk-ev="fest_notify" data-s="${e(d.slug)}">${th('partage.inscrire')}</a></div>`,
+      : `<div class="mk-sb"><span class="mk-sb-l"><span class="mk-mono">${e(quand)}</span><b>${e(d.ville)}</b></span><a class="mk-btn mk-btn--org" href="${href(d.inscription)}" ${attrNotif(d)} data-mk-ev="fest_notify" data-s="${e(d.slug)}">${th('partage.inscrire')}</a></div>`,
   };
 }

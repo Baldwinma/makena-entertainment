@@ -1,6 +1,6 @@
 // Écran « Billets et prix » : prix et places par palier (fonction existante admin-ticket-config, table ticket_config_overrides)
 // puis billets ajoutés dans l'admin (site:billets), édités avec le formulaire généré par le schéma.
-import { remplir } from './dom.js';
+import { remplir, squelette } from './dom.js';
 import { t, etendre } from './i18n.js';
 import { creerFormulaire } from './formulaire.js';
 import { ecranBillets } from './billets-vues.js';
@@ -149,7 +149,7 @@ export async function afficherBillets(main, ctx) {
   const { api, annoncer, signaler, surChangement, actif = () => true, reprises = null, restaurer = null, soiree: restaurerSoiree = null } = ctx;
   const rouvrir = (o = {}) => afficherBillets(main, { ...ctx, restaurer: null, soiree: null, ...o });
   main.className = 'ad-main ad-main--billets';
-  remplir(main, el('h1', { texte: t('bi_titre') }), el('p', { class: 'ad-sous', texte: t('chargement') }));
+  remplir(main, el('h1', { texte: t('bi_titre') }), squelette(t('chargement')));
   /* fonctions existantes : appel commun (session expirée gérée, refus du serveur lisible dans e.corps.error) */
   const config = corps => ctx.fonction('admin-ticket-config', corps ? { methode: 'POST', corps } : {});
   const reglages = corps => ctx.fonction('admin-settings', corps ? { methode: 'POST', corps } : {});

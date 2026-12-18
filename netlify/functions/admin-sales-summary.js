@@ -2,12 +2,14 @@
 // et dernières commandes. Lit seulement les commandes payées (event_orders) : aucun appel à Stripe, réponse rapide.
 // Montants bruts encaissés : les remboursements se lisent dans le détail d'une soirée (admin-event-orders).
 const { chargerBilletsSite } = require('./lib/site-tickets');
+const { nomsSoirees } = require('./lib/noms-soirees');
 const { requireRole } = require('./lib/admin-auth');
 const { getSupabase } = require('./lib/supabase');
 const { toutesLignes } = require('./lib/lignes');
 const { listTicketDefinitions } = require('./lib/ticket-catalog');
 const { normaliser, fusionnerPages } = require('./lib/ventes-tableau');
 const promo = require('./lib/codes-promo');
+const sourcePub = require('./lib/source-pub');
 const { TRIP_CONFIGS, chargerSejours } = require('./lib/trips');
 const { fetchRates } = require('./lib/currency');
 
@@ -22,7 +24,8 @@ function json(statusCode, body) {
 const jourDe = iso => String(iso || '').slice(0, 10);
 
 /** lignes : commandes payées ; ids : nom de soirée → identifiant du billet (pour ouvrir son détail). */
-function resumer(lignes, { maintenant = Date.now(), ids = {} } = {}) {
+function resumer(lignes, { maintenant = Date.now(), ids = {}, noms = new Map() } = {}) {
+    const nomDe = n => (ids[n] && noms.get(ids[n])) || n; /* soirée renommée : nom actuel */
     const fin = new Date(new Date(maintenant).toISOString().slice(0, 10) + 'T00:00:00Z').getTime();
     const jours = Array.from({ length: JOURS }, (_, i) => new Date(fin - (JOURS - 1 - i) * JOUR_MS).toISOString().slice(0, 10));
     const parJour = new Map(jours.map(j => [j, { jour: j, revenu: 0, billets: 0 }]));
@@ -38,7 +41,7 @@ function resumer(lignes, { maintenant = Date.now(), ids = {} } = {}) {
         if (d) { d.revenu += m; d.billets += q; }
         if (j >= debut) revenu30 += m; else if (j >= debutPrec) revenuPrec += m;
         const nom = o.event_name || '—';
-        const s = soirees.get(nom) || { nom, id: ids[nom] || null, revenu: 0, commandes: 0, billets: 0 };
+        const s = soirees.get(nom) || { nom: nomDe(nom), id: ids[nom] || null, revenu: 0, commandes: 0, billets: 0 };
         s.revenu += m; s.commandes += 1; s.billets += q;
         soirees.set(nom, s);
     }
@@ -49,7 +52,7 @@ function resumer(lignes, { maintenant = Date.now(), ids = {} } = {}) {
         parJour: [...parJour.values()],
         parSoiree: [...soirees.values()].sort((a, b) => b.revenu - a.revenu),
         recentes: [...lignes].sort((a, b) => String(b.purchased_at).localeCompare(String(a.purchased_at))).slice(0, RECENTES)
-            .map(o => ({ id: o.id, nom: o.customer_name || '', email: o.customer_email || '', soiree: o.event_name || '', id_soiree: ids[o.event_name] || null, montant: Number(o.amount_total) || 0, billets: Number(o.quantity) || 0, date: o.purchased_at })),
+            .map(o => ({ id: o.id, nom: o.customer_name || '', email: o.customer_email || '', soiree: nomDe(o.event_name || ''), id_soiree: ids[o.event_name] || null, montant: Number(o.amount_total) || 0, billets: Number(o.quantity) || 0, date: o.purchased_at })),
     };
 }
 
@@ -72,23 +75,26 @@ async function pagesPubliees(supabase) {
 }
 
 /** Données du tableau de bord (filtres, destinations, codes, voyages) ; null si une lecture échoue (la vue simple reste). */
-async function tableau(supabase, commandes) {
+async function tableau(supabase, commandes, noms) {
     try {
         await chargerSejours().catch(() => {});
-        const [pages, billets, ventesAmb, ambassadeurs, reservations, promoUsages, codesPromo] = await Promise.all([
+        const [pages, billets, ventesAmb, ambassadeurs, reservations, promoUsages, codesPromo, sources] = await Promise.all([
             pagesPubliees(supabase),
-            toutesLignes(() => supabase.from('event_tickets').select('order_id, ticket_id, ticket_tier_name, ticket_tier_amount, status, checked_in').order('order_id', { ascending: true }).order('ticket_code', { ascending: true })),
+            toutesLignes(() => supabase.from('event_tickets').select('order_id, ticket_id, ticket_tier_id, ticket_tier_name, ticket_tier_amount, status, checked_in').order('order_id', { ascending: true }).order('ticket_code', { ascending: true })),
             toutesLignes(() => supabase.from('ambassador_sales').select('stripe_session_id, discount_code, discount_amount_cents').order('stripe_session_id', { ascending: true })),
             toutesLignes(() => supabase.from('ambassador_applications').select('id, first_name, last_name, discount_code').order('id', { ascending: true })),
             toutesLignes(() => supabase.from('trip_bookings').select('id, booking_ref, trip_id, price_per_person, guest_count, deposit_total, payment_status, payment_type, balance_paid_total, balance_total, balance_payment_status, primary_first_name, primary_last_name, primary_email, created_at, paid_at').order('created_at', { ascending: false }).order('id', { ascending: true })),
             toutesLignes(() => supabase.from('app_settings').select('key, value').like('key', `${promo.PREFIXE_USAGE}%`).order('key', { ascending: true })),
             promo.lireCodes(supabase),
+            toutesLignes(() => supabase.from('app_settings').select('key, value').like('key', `${sourcePub.PREFIXE}%`).order('key', { ascending: true })),
         ]);
         const sejours = Object.fromEntries(Object.entries(TRIP_CONFIGS).map(([k, c]) => [k, (c && c.nom) || k]));
         /* taux du jour (repli fixe si le service ne répond pas) : l'écran affiche tout dans une seule devise */
         const r = await fetchRates();
         const taux = { usd: 1, eur: Number(r.EUR) || 0.92 };
-        return { ...normaliser({ definitions: listTicketDefinitions(), pages, commandes, billets, ventesAmb, ambassadeurs, reservations, sejours, promoUsages, codesPromo }), taux };
+        /* liens d'invitation (Réglages › Invitations) : jamais bloquant pour le tableau */
+        const invitations = await require('./lib/invitations').bilan(supabase).catch(err => { console.error('admin-sales-summary: liens d’invitation non lus', err.message); return []; });
+        return { ...normaliser({ definitions: listTicketDefinitions(), pages, commandes, billets, ventesAmb, ambassadeurs, reservations, sejours, promoUsages, codesPromo, sources, noms }), taux, invitations };
     } catch (err) {
         console.error('admin-sales-summary: tableau de bord incomplet', err.message);
         return null;
@@ -109,7 +115,8 @@ exports.handler = async function(event) {
             .order('purchased_at', { ascending: false })
             .order('id', { ascending: true }));
         const ids = Object.fromEntries(listTicketDefinitions().map(t => [t.name, t.id]));
-        return json(200, { ...resumer(lignes, { ids }), tableau: await tableau(supabase, lignes) });
+        const noms = await nomsSoirees(); /* soirées et pass renommés dans l'admin : nom actuel */
+        return json(200, { ...resumer(lignes, { ids, noms }), tableau: await tableau(supabase, lignes, noms) });
     } catch (err) {
         console.error('admin-sales-summary: lecture des commandes impossible', err.message);
         return json(500, { error: 'Could not read the orders.' });

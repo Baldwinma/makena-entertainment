@@ -59,6 +59,16 @@ export const schema = [
     T('texte_vide', 'Texte (panier vide)', 'Text (empty cart)', { max: 160 }),
     { cle: 'suggestions', type: 'liste', libelle: L('Suggestions (3 au plus ; vide : destinations du menu)', 'Suggestions (3 at most; empty: menu destinations)'), champs: [...BOUTON,
       T('info', 'Détail (dates…)', 'Detail (dates…)'), { cle: 'image', type: 'image', libelle: L('Photo', 'Photo') }] }] },
+  { cle: 'meta', type: 'groupe', requis: true, libelle: L('Pixel Meta (pubs Facebook et Instagram)', 'Meta Pixel (Facebook and Instagram ads)'),
+    aide: L('Le pixel ne se charge qu’après « Accepter » dans le bandeau cookies. L’achat est aussi envoyé par le serveur (API Conversions) quand un jeton est enregistré dans Réglages › Meta.', 'The pixel only loads after “Accept” in the cookie banner. Purchases are also sent by the server (Conversions API) when a token is saved in Settings › Meta.'), champs: [
+    { cle: 'actif', type: 'booleen', defaut: true, libelle: L('Activer le pixel Meta et le bandeau cookies', 'Turn the Meta Pixel and cookie banner on') },
+    T('pixel', 'Numéro du pixel (ID de l’ensemble de données)', 'Pixel ID (dataset ID)', { defaut: '1231363645790523', max: 20, motif: '^[0-9]{6,20}$' }),
+    T('verification', 'Code de vérification du domaine (facultatif)', 'Domain verification code (optional)', { max: 60, motif: '^[A-Za-z0-9]{10,60}$', aide: L('Le code de la balise facebook-domain-verification donnée par Meta (Paramètres de l’entreprise › Domaines).', 'The facebook-domain-verification code given by Meta (Business settings › Domains).') }),
+    T('code_test', 'Code d’événement test (facultatif)', 'Test event code (optional)', { max: 20, motif: '^TEST[0-9A-Za-z]{1,16}$', aide: L('Onglet « Tester les événements » de Meta : les achats envoyés par le serveur y apparaissent. Videz-le après le test.', 'Meta “Test events” tab: purchases sent by the server show there. Empty it after testing.') }),
+    T('bandeau_texte', 'Texte du bandeau cookies', 'Cookie banner text', { max: 220, defaut: 'We use the Meta Pixel to measure our ads and show you our events on Facebook and Instagram. It only runs if you accept.' }),
+    T('accepter', 'Bouton Accepter', 'Accept button', { max: 24, defaut: 'Accept' }),
+    T('refuser', 'Bouton Refuser', 'Decline button', { max: 24, defaut: 'Decline' }),
+    T('lien', 'Lien vers la page cookies', 'Link to the cookie page', { max: 40, defaut: 'Cookie policy' })] },
   { cle: 'mentions', type: 'groupe', requis: true, libelle: L('Mentions', 'Legal'), champs: [
     T('copyright', 'Copyright', 'Copyright', { requis: true }), { cle: 'liens', type: 'liste', libelle: L('Liens', 'Links'), champs: BOUTON }] },
 ];
@@ -89,7 +99,7 @@ const icone = m => { const h = String(m.href || '').toLowerCase(), t = String(m.
   const k = m.voyages_auto || /trip|voyage/.test(h + t) ? 'trip' : /ticket|billet/.test(h + t) ? 'billet' : /ambassad/.test(h + t) ? 'etoile' : /faq|question/.test(h + t) ? 'faq' : /event|destination|ville|cit/.test(h + t) ? 'dest' : 'autre';
   return `<svg class="mk-menu-ic" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONES[k]}</svg>`; };
 const tete = m => `${icone(m)}<span class="mk-menu-l">${e(m.texte)}</span>`;
-const sousLien = s => { const im = reduite(imageSure(s.image)); return `<a href="${href(s.href)}"><span class="mk-menu-c">${e(s.texte)}</span>${s.info ? `<span class="mk-menu-i">${e(s.info)}</span>` : ''}${im ? `<img class="mk-menu-ph" src="${e(im)}" alt="" loading="lazy" decoding="async">` : ''}</a>`; };
+const sousLien = s => { const im = reduite(imageSure(s.image)); return `<a href="${href(s.href)}"><span class="mk-menu-c">${e(s.texte)}</span>${s.info ? `<span class="mk-menu-i">${e(s.info)}</span>` : ''}${im ? `<img class="mk-menu-ph" src="${e(im)}" alt="" width="800" height="600" loading="lazy" decoding="async">` : ''}</a>`; };
 /* élément simple → lien ; élément avec sous-liens → groupe dépliable (fonctionne sans JS) */
 const lienMenu = (m, i) => Array.isArray(m.sous) && m.sous.length
   ? `  <details class="mk-menu-grp"${m.voyages_auto ? "" : " open"}><summary>${tete(m, i)}</summary><div class="mk-menu-sub">${m.sous.map(sousLien).join('')}</div></details>`
@@ -102,7 +112,7 @@ export const menu = c => `<div class="mk-menu" id="mk-menu" tabindex="-1">
 ${c.menu.map((m, i) => lienMenu(m, i)).join('\n')}
  </nav>
  <a class="mk-menu-cta" href="${href(c.entete_bouton.href)}" data-mk-ev="menu_tickets">${e(c.entete_bouton.texte)}<span aria-hidden="true">→</span></a>
- <fieldset class="mk-theme"><legend class="mk-menu-t">${e(tt('commun.theme'))}</legend>${[['auto', 'theme_auto'], ['light', 'theme_clair'], ['dark', 'theme_sombre']].map(([v, k]) => `<label><input type="radio" name="mk-theme" value="${v}"${v === 'auto' ? ' checked' : ''}><span>${e(tt('commun.' + k))}</span></label>`).join('')}</fieldset>
+ <fieldset class="mk-theme"><legend class="mk-menu-t">${e(tt('commun.theme'))}</legend>${[['auto', 'theme_auto'], ['light', 'theme_clair'], ['dark', 'theme_sombre']].map(([v, k]) => `<label for="mk-theme-${v}"><input type="radio" id="mk-theme-${v}" name="mk-theme" value="${v}"${v === 'auto' ? ' checked' : ''}><span>${e(tt('commun.' + k))}</span></label>`).join('')}</fieldset>
  <span class="mk-menu-disc" aria-hidden="true"></span>
 </div>`;
 
@@ -122,7 +132,7 @@ export function pied(c, sansListe = false) {
  <nav class="vy-sa" aria-label="${e(tt('commun.nav_pied'))}"><p class="vy-sh"><span>${th('commun.face_a')}</span><span>${e(c.marque.nom.split(' ')[0])}</span></p><ol class="vy-tkr" id="vytrk">${pistes}</ol></nav>
  <nav class="vy-sb2" aria-label="${e(tt('commun.nav_aide'))}"><span>${th('commun.face_b')}</span>${b}</nav>
 ${sansListe ? '' : ` <section class="vy-gl3 vy-cp" aria-labelledby="vyglt"><h2 id="vyglt">${e(l.titre)}${l.accent ? ` <em>${e(l.accent)}</em>` : ''}${l.fin ? ' ' + e(l.fin) : ''}</h2>
-  <form id="vyglform" action="/sign-up" method="get" novalidate><label class="vy-vh" for="vyglm">${th('commun.email')}</label><div class="vy-glf" id="vyglf"><input id="vyglm" type="email" placeholder="${e(tt('commun.email_exemple'))}" autocomplete="email" inputmode="email" autocapitalize="none" spellcheck="false" enterkeyhint="send" aria-describedby="vygle"><button type="submit">${e(l.bouton)}</button></div><p class="vy-gle" id="vygle" aria-live="polite"></p></form>
+  <form id="vyglform" action="/sign-up" method="get" novalidate><label class="vy-vh" for="vyglm">${th('commun.email')}</label><div class="vy-glf" id="vyglf"><input id="vyglm" type="email" placeholder="${e(tt('commun.email_exemple'))}" autocomplete="email" inputmode="email" spellcheck="false" enterkeyhint="send" aria-describedby="vygle"><button type="submit">${e(l.bouton)}</button></div><p class="vy-gle" id="vygle" aria-live="polite"></p></form>
  </section>
 `} <div class="vy-bt">
   <div class="vy-soc">${soc}</div>

@@ -14,8 +14,8 @@
  "photo": "images/evenements/portimao-makena-boat-party.webp",
  "photo_alt": "Makena Boat Party",
  "festival": {
-  "nom": "Afronation week",
-  "lien": "/afronation"
+  "nom": "Festival week",
+  "lien": "/portimao"
  },
  "titre_section": "On the water.",
  "texte": "Drifting along the Algarve coast, this is where Portimão’s sun-soaked energy turns into pure euphoria. On July 2nd, as the sun sets over the Atlantic and the golden cliffs glow, the marina and open sea become the backdrop for the ultimate celebration. Summer vibes, music on deck, and endless horizons — Portimão at its finest.",
@@ -24,10 +24,10 @@
  "billet_id": "makena_boat_party",
  "inscription": "/sign-up",
  "suite": {
-  "titre": "Afronation week 2027",
+  "titre": "Festival week 2027",
   "debut": "2027-06-05",
   "fin": "2027-06-13",
-  "lien": "/afronation"
+  "lien": "/portimao"
  },
- "seo_titre": "Makena Boat Party Portimão · Afronation week | Makena"
+ "seo_titre": "Makena Boat Party Portimão · festival week | Makena"
 }

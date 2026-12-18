@@ -5,10 +5,12 @@
 // admin-issue-refund, admin-event-blast.
 import { t, etendre } from './i18n.js';
 import { champEssai } from './essai.js';
-import { el, dollars, telechargerCsv, remplir } from './dom.js';
+import { el, dollars, telechargerCsv, remplir, squelette } from './dom.js';
 import { tuiles, histogramme, classement } from './apercu.js';
 import { tableauVentes } from './ventes-tableau.js';
 import { afficherVoyages } from './voyages.js';
+import { afficherListes } from './listes.js';
+import { afficherGroupes } from './groupes.js';
 
 etendre({
   ventes: ['Ventes', 'Sales'],
@@ -29,7 +31,7 @@ etendre({
   ve_classement_d: ['{c} commandes · {b} billets', '{c} orders · {b} tickets'],
   ve_ouvrir_detail: ['Ouvrir le détail', 'Open the detail'],
   ve_recentes: ['Dernières commandes', 'Latest orders'],
-  ve_detail: ['Détail d’une soirée', 'Event detail'], ve_o_soiree: ['Une soirée', 'One event'], ve_o_voyages: ['Voyages', 'Trips'],
+  ve_detail: ['Détail d’une soirée', 'Event detail'], ve_o_soiree: ['Une soirée', 'One event'], ve_o_voyages: ['Voyages', 'Trips'], ve_o_listes: ['Listes', 'Lists'],
   ve_soiree: ['Soirée ou pass', 'Event or pass'], ve_choisir: ['Choisir', 'Choose'],
   ve_chargement: ['Chargement des commandes (lecture des remboursements chez Stripe)…', 'Loading orders (reading refunds from Stripe)…'],
   ve_commandes: ['Commandes payées', 'Paid orders'], ve_partielles: ['Pass complets : remboursement partiel', 'Full passes: partial refund'],
@@ -76,7 +78,7 @@ function evolution(actuel, avant) {
 export async function afficherVentes(main, { fonction, annoncer, signaler }) {
   main.className = 'ad-main ad-main--large';
   main.setAttribute('aria-busy', 'true');
-  remplir(main, el('h1', { texte: t('ve_titre') }), el('p', { class: 'ad-sous', texte: t('chargement') }));
+  remplir(main, el('h1', { texte: t('ve_titre') }), squelette(t('chargement'), 'tuiles'));
   const [rSoirees, rResume] = await Promise.allSettled([fonction('admin-event-content'), fonction('admin-sales-summary')]);
   main.removeAttribute('aria-busy');
   // Liste des soirées indisponible : on le signale, le reste de l'écran (ventes, voyages) s'affiche quand même
@@ -98,12 +100,18 @@ export async function afficherVentes(main, { fonction, annoncer, signaler }) {
     choix.focus({ preventScroll: true });
   };
   const voyages = el('section', { class: 'ad-ve-voyages', id: 've-voyages', 'data-ve-voyages': true });
+  const listes = el('section', { class: 'ad-ve-listes', id: 've-listes', 'data-ve-listes': true });
+  const groupes = el('section', { class: 'ad-ve-listes ad-ve-groupes', id: 've-groupes', 'data-ve-groupes': true });
+  /* Listes d'inscrits et paiements groupés : deux listes de personnes, un seul onglet (6 onglets ne tiennent pas sur téléphone) */
+  const personnes = el('div', { class: 'ad-ve-personnes' }, listes, groupes);
   const voirVoyages = () => principal?.ouvrirOnglet ? principal.ouvrirOnglet('voyages') : voyages.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
-  const vue = r => (r.tableau ? tableauVentes(r.tableau, { ouvrir, extras: [{ cle: 'soiree', nom: t('ve_o_soiree'), noeud: detail }, { cle: 'voyages', nom: t('ve_o_voyages'), noeud: voyages }] }) : apercu(r, ouvrir));
+  const vue = r => (r.tableau ? tableauVentes(r.tableau, { ouvrir, extras: [{ cle: 'soiree', nom: t('ve_o_soiree'), noeud: detail }, { cle: 'voyages', nom: t('ve_o_voyages'), noeud: voyages }, { cle: 'listes', nom: t('ve_o_listes'), noeud: personnes }] }) : apercu(r, ouvrir));
   const principal = rResume.status === 'fulfilled' ? vue(rResume.value) : apercuErreur();
   /* le tableau de bord porte le détail d'une soirée et les voyages dans leurs onglets ; sinon ils suivent l'aperçu */
   remplir(main, el('h1', { texte: t('ve_titre') }), el('p', { class: 'ad-sous', texte: t('ve_intro') }),
-    principal, principal.matches?.('[data-vt]') ? null : detail, principal.matches?.('[data-vt]') ? null : voyages);
+    principal, principal.matches?.('[data-vt]') ? null : detail, principal.matches?.('[data-vt]') ? null : voyages, principal.matches?.('[data-vt]') ? null : personnes);
+  afficherListes(listes, { fonction, annoncer, signaler });
+  afficherGroupes(groupes, { fonction, annoncer, signaler });
   afficherVoyages(voyages, { fonction, annoncer, signaler }, { integre: true }).then(() => { if (location.hash.startsWith('#/voyages')) voirVoyages(); });
 
   function apercuErreur() {
@@ -119,7 +127,7 @@ export async function afficherVentes(main, { fonction, annoncer, signaler }) {
 
   async function charger(id) {
     zone.setAttribute('aria-busy', 'true');
-    remplir(zone, el('p', { class: 'ad-sous', texte: t('ve_chargement') }));
+    remplir(zone, squelette(t('ve_chargement'), 'tuiles'));
     let commandes, acheteurs;
     try {
       [commandes, acheteurs] = await Promise.all([fonction('admin-event-orders', { query: '?eventId=' + encodeURIComponent(id) }), fonction('admin-event-blast', { query: '?eventId=' + encodeURIComponent(id) })]);

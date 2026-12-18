@@ -1,6 +1,7 @@
 // Lien « Update my card » de l'e-mail de carte refusée (signé, lib/echeances.js) : ouvre une page Stripe qui enregistre
 // une nouvelle carte pour le client ; le webhook la garde sur le plan et l'échéance refusée est réessayée.
 const { creerStripe } = require('./lib/stripe');
+const { getBaseUrl } = require('./lib/url-site');
 const { lienValide } = require('./lib/echeances');
 
 const page = (statut, texte) => ({ statusCode: statut, headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store' }, body: texte });
@@ -12,7 +13,7 @@ async function traiter({ pi, s }, stripe) {
     catch { return page(404, 'Payment plan not found.'); }
     const etat = paiement.metadata?.fp_etat;
     if (etat !== 'actif') return page(410, etat === 'solde' ? 'This payment plan is fully paid.' : 'This payment plan is no longer active.');
-    const base = (process.env.SITE_URL || process.env.URL || 'https://makenaevents.com').replace(/\/$/, '');
+    const base = (getBaseUrl(null) || 'https://makenaevents.com');
     const session = await stripe.checkout.sessions.create({
         mode: 'setup',
         customer: paiement.customer,

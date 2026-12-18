@@ -4,6 +4,7 @@ import auth from '../admin-auth.js';
 import comptes from '../comptes.js';
 import { MODELES } from './modeles/index.mjs';
 import { DEFAUTS, STATIQUES } from './defauts.gen.mjs';
+import { ANCIENS } from './anciens.gen.mjs';
 import { valider, completer } from './champs.mjs';
 import { cle, lireIndex, normaliser } from './contenu.mjs';
 import { SCHEMA_BILLETS } from './billets.mjs';
@@ -77,6 +78,25 @@ async function parents(base, index, enLigne) {
   return new Map(paires);
 }
 
+/** Soirée en ligne dont le nom publié a changé mais dont l'adresse porte encore le nom d'origine (renommée avant que
+ *  l'adresse suive le nom) : prend l'adresse de son nom, l'ancienne redirige. Une adresse choisie à la main n'est pas touchée.
+ *  Un échec ne bloque jamais la liste. */
+async function rattraperAdresses(base, purger, qui) {
+  try {
+    const index = await lireIndex(async k => (await base.lire(k))?.value ?? null);
+    const soirees = index.filter(p => p.modele === 'evenement' && p.statut === 'publie' && typeof p.chemin === 'string' && p.chemin.startsWith('/events/') && DEFAUTS[p.id]?.nom);
+    let bouge = false;
+    for (const p of soirees) {
+      const nouveauNom = String(valeur(await base.lire(cle.page('en', p.id)))?.nom || '').trim();
+      const ancienNom = String(DEFAUTS[p.id].nom).trim(), seg = p.chemin.split('/').pop();
+      if (!nouveauNom || nouveauNom === ancienNom || !vers(ancienNom) || !seg.endsWith(vers(ancienNom)) || seg.endsWith(vers(nouveauNom))) continue;
+      const avant = p.chemin;
+      bouge = ((await majIndex(base, qui, p.id, null, { ancienNom, nouveauNom })) || avant) !== avant || bouge;
+    }
+    if (bouge) await purgerSansEchec(purger, ['site']);
+  } catch (e) { console.error('admin-site : adresses non rattrapées :', e.message); }
+}
+
 async function liste(base) {
   const [index, publiees, brouillons, ligneIndex] = await Promise.all([
     lireIndex(async k => (await base.lire(k))?.value ?? null), base.lister('site:page:en:'), base.lister('site:brouillon:en:'), base.lire(cle.index),
@@ -142,10 +162,19 @@ async function enregistrer(base, purger, qui, corps) {
   await base.supprimer(garde(cle.brouillon(langue, id)));
   const enLigne = id !== 'commun' && p.statut !== 'publie';
   const titre = nomPublie(p, langue, contenu);
-  if (enLigne || titre) await majIndex(base, qui, id, titre);
+  /* soirée en ligne renommée : son adresse suit le nouveau nom (l'ancienne redirige) */
+  /* l'ancien nom est celui que l'adresse porte encore : nom publié avant, ou nom d'origine (un nom changé avant que
+     l'adresse suive le nom est rattrapé à la publication suivante, même sans nouveau changement de nom) */
+  const nouveauNom = typeof contenu.nom === 'string' ? contenu.nom.trim() : '';
+  const seg = typeof p.chemin === 'string' ? p.chemin.split('/').pop() : '';
+  const ancienNom = [avant ? valeur(avant)?.nom : null, DEFAUTS[id]?.nom].map(x => String(x || '').trim())
+    .find(x => x && x !== nouveauNom && vers(x) && seg.endsWith(vers(x)) && !seg.endsWith(vers(nouveauNom))) || '';
+  const renomme = p.modele === 'evenement' && langue === 'en' && !enLigne && ancienNom && nouveauNom ? { ancienNom, nouveauNom } : null;
+  let chemin = p.chemin;
+  if (enLigne || titre || renomme) chemin = (await majIndex(base, qui, id, titre, renomme)) || chemin;
   /* page reprise ailleurs (destination, voyage, soirée, commun) ou nouvelle page : tout le site ; sinon la page seule */
   const purge = await purgerSansEchec(purger, [id === 'commun' || enLigne || ['festival', 'voyage', 'evenement'].includes(p.modele) ? 'site' : `page-${id}`]);
-  return json(200, { ok: true, version: r.version, purge });
+  return json(200, { ok: true, version: r.version, purge, chemin });
 }
 
 /** Ajoute la version remplacée en tête de l'historique (10 au plus). Un échec n'empêche pas la publication. */
@@ -220,16 +249,64 @@ function nomPublie(p, langue, contenu) {
   return nom && nom !== p.titre ? nom.slice(0, 120) : null;
 }
 
-/** Page publiée : passe « publie » dans l'index et, pour une soirée renommée, prend son nouveau nom (deux essais en cas d'écriture concurrente). */
-async function majIndex(base, qui, id, titre) {
+/** Adresse tirée d'un titre (comme à la création d'une page). */
+const vers = t => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60).replace(/-+$/, '');
+
+/** Nouvelle adresse d'une soirée renommée : le nom remplace l'ancien à la fin de l'adresse (sinon après le préfixe
+ *  de la ville, ex. « dc- »), avec -2, -3… si elle est prise ; null si l'adresse n'est pas une adresse de soirée. */
+function adresseRenommee(p, { ancienNom, nouveauNom }, index) {
+  if (typeof p.chemin !== 'string' || !p.chemin.startsWith('/events/')) return null;
+  const seg = p.chemin.slice('/events/'.length), a = vers(ancienNom), n = vers(nouveauNom);
+  if (!n) return null;
+  const prefixe = a && seg.endsWith(a) ? seg.slice(0, seg.length - a.length) : (seg.includes('-') ? seg.slice(0, seg.indexOf('-') + 1) : '');
+  const racine = '/events/' + prefixe + n;
+  const autres = index.filter(x => x.id !== p.id);
+  for (let i = 1; i < 50; i++) {
+    const c = i === 1 ? racine : `${racine}-${i}`;
+    const raison = cheminRefuse(c, autres);
+    if (!raison) return c;
+    if (raison !== 'pris') return null;
+  }
+  return null;
+}
+
+/** Entrée d'index déplacée à une nouvelle adresse : l'ancienne rejoint les adresses qui redirigent. */
+function deplacer(p, chemin) {
+  if (!chemin || chemin === p.chemin) return p;
+  const anciens = [...new Set([...(p.anciens || []), p.chemin].filter(c => c && normaliser(c) !== normaliser(chemin)))];
+  return { ...p, chemin, anciens };
+}
+
+/** Page publiée : passe « publie » dans l'index et, pour une soirée renommée, prend son nouveau nom et sa nouvelle
+ *  adresse (deux essais en cas d'écriture concurrente). Rend l'adresse de la page. */
+async function majIndex(base, qui, id, titre, renomme = null) {
   for (let essai = 0; essai < 2; essai++) {
     const { index, version } = await indexAvecVersion(base);
     const p = index.find(x => x.id === id);
-    if (!p || (p.statut === 'publie' && (!titre || p.titre === titre))) return;
-    const r = await base.ecrire(garde(cle.index), JSON.stringify(index.map(x => (x.id === id ? { ...x, statut: 'publie', ...(titre ? { titre } : {}) } : x))), { version, qui });
-    if (!r.conflit) return;
+    if (!p) return null;
+    const chemin = renomme ? adresseRenommee(p, renomme, index) : null;
+    if (p.statut === 'publie' && (!titre || p.titre === titre) && (!chemin || chemin === p.chemin)) return p.chemin;
+    const maj = deplacer({ ...p, statut: 'publie', ...(titre ? { titre } : {}) }, chemin);
+    const r = await base.ecrire(garde(cle.index), JSON.stringify(index.map(x => (x.id === id ? maj : x))), { version, qui });
+    if (!r.conflit) return maj.chemin;
   }
   throw new Error('index modifié pendant la publication');
+}
+
+/** Change à la main l'adresse d'une page (fiche de la page) ; l'ancienne redirige vers la nouvelle. */
+async function changerAdresse(base, purger, qui, { id, chemin, versionIndex }) {
+  const { index } = await indexAvecVersion(base);
+  const p = index.find(x => x.id === id);
+  if (!p) return json(404, { erreur: 'introuvable' });
+  if (typeof p.chemin !== 'string' || p.chemin === '/' || STATIQUES.includes(p.chemin)) return json(400, { erreur: 'chemin', raison: 'fixe' });
+  if (typeof chemin !== 'string') return json(400, { erreur: 'chemin', raison: 'format' });
+  if (chemin === p.chemin) return json(200, { ok: true, chemin, versionIndex: versionIndex ?? null });
+  const raison = cheminRefuse(chemin, index.filter(x => x.id !== id));
+  if (raison) return json(400, { erreur: 'chemin', raison });
+  const r = await base.ecrire(garde(cle.index), JSON.stringify(index.map(x => (x.id === id ? deplacer(x, chemin) : x))), { version: versionIndex ?? null, qui });
+  if (r.conflit) return conflit(r.conflit);
+  const purge = await purgerSansEchec(purger, ['site']);
+  return json(200, { ok: true, chemin, versionIndex: r.version, purge });
 }
 
 const idBillet = x => (x && typeof x.billet_id === 'string' && x.billet_id ? x.billet_id : '');
@@ -344,7 +421,7 @@ async function lireReglageAdmin(base, nom, n = null, le = null) {
   const v = valeur(l);
   /* codes promo : nombre de paiements par code (une clé par paiement, écrite par le webhook) */
   const usages = r.usages ? promo.usagesParCode((await base.lister(r.usages)).map(x => x.key)) : undefined;
-  return json(200, { schema: r.schema, contenu: completer(r.schema, v && typeof v === 'object' ? v : r.defauts()), version: l?.updated_at ?? null, usages });
+  return json(200, { schema: r.schema, contenu: completer(r.schema, v && typeof v === 'object' ? (r.fusionner ? { ...r.defauts(), ...v } : v) : r.defauts()), version: l?.updated_at ?? null, usages });
 }
 
 async function historiqueReglage(base, nom) {
@@ -356,7 +433,8 @@ async function historiqueReglage(base, nom) {
 async function enregistrerReglage(base, purger, qui, { nom, contenu, version }) {
   const r = reglage(nom);
   if (!r) return json(400, { erreur: 'reglage' });
-  const c = contenu && typeof contenu === 'object' && !Array.isArray(contenu) ? contenu : {};
+  const brut = contenu && typeof contenu === 'object' && !Array.isArray(contenu) ? contenu : {};
+  const c = r.fusionner ? { ...r.defauts(), ...brut } : brut; /* réglage enrichi au fil du temps : champ absent = sa valeur par défaut */
   const v = valider(r.schema, c);
   const erreurs = [...v.erreurs, ...(v.ok && r.erreurs ? r.erreurs(c) : [])];
   if (erreurs.length) return json(400, { erreur: 'validation', erreurs });
@@ -367,6 +445,24 @@ async function enregistrerReglage(base, purger, qui, { nom, contenu, version }) 
   if (JSON.stringify(ancien) !== JSON.stringify(c)) await garderVersion(base, cleHistoriqueReglage(nom), ancien && typeof ancien === 'object' ? { contenu: ancien, le: avant.updated_at, par: avant.updated_by } : { contenu: r.defauts(), le: null, par: null }, qui);
   const purge = r.purge ? await purgerSansEchec(purger, r.purge) : null;
   return json(200, { ok: true, version: e.version, purge });
+}
+
+/** Jeton de l'API Conversions de Meta (Réglages › Meta) : écrit seulement. La lecture dit s'il existe, jamais sa valeur. */
+const CLE_META = 'site:secret:meta-capi';
+const JETON_META = /^[A-Za-z0-9_-]{20,500}$/;
+async function lireJetonMeta(base) {
+  const l = await base.lire(CLE_META);
+  return json(200, l ? { enregistre: true, le: l.updated_at, par: l.updated_by } : { enregistre: false });
+}
+async function ecrireJetonMeta(base, qui, { jeton }) {
+  if (typeof jeton !== 'string') return json(400, { erreur: 'jeton' });
+  const j = jeton.trim();
+  if (!j) { await base.supprimer(CLE_META); return json(200, { ok: true, enregistre: false }); }
+  if (!JETON_META.test(j)) return json(400, { erreur: 'jeton' });
+  const avant = await base.lire(CLE_META);
+  const e = await base.ecrire(CLE_META, JSON.stringify({ jeton: j }), { version: avant?.updated_at ?? null, qui });
+  if (e.conflit) return json(409, { erreur: 'conflit' });
+  return json(200, { ok: true, enregistre: true });
 }
 
 /** Comptes : ceux de l'environnement (propriétaires, non modifiables ici) puis les comptes stockés, sans empreinte. */
@@ -410,11 +506,50 @@ async function ecrireCompte(base, admin, corps, supprimer = false) {
   return json(200, { ok: true, version: r.version });
 }
 
+/** Remplace chaque texte égal à un ancien texte du dépôt par le texte actuel ; rend le contenu et le nombre de textes changés. */
+export function reprendreTextes(v, paires) {
+  /* comparaison sans tenir compte de la façon dont les accents sont enregistrés (ã composé ou décomposé) */
+  if (typeof v === 'string') { const k = v.normalize('NFC'); return paires.has(k) ? { contenu: paires.get(k), n: 1 } : { contenu: v, n: 0 }; }
+  if (!v || typeof v !== 'object') return { contenu: v, n: 0 };
+  let n = 0;
+  const sortie = Array.isArray(v) ? [] : {};
+  for (const [k, x] of Object.entries(v)) { const r = reprendreTextes(x, paires); sortie[k] = r.contenu; n += r.n; }
+  return { contenu: sortie, n };
+}
+
+/** Pages publiées et brouillons (anglais) restés à un ancien texte du dépôt : aperçu (GET) ou mise à jour (POST).
+    Les textes écrits dans l'admin et les réglages ne changent pas ; la version publiée remplacée va dans l'historique. */
+async function reprise(base, purger, qui, appliquer) {
+  const index = await lireIndex(async k => (await base.lire(k))?.value ?? null);
+  const pages = [];
+  let textes = 0, conflits = 0;
+  for (const [id, l] of Object.entries(ANCIENS)) {
+    const paires = new Map(l.map(([a, n]) => [a.normalize('NFC'), n]));
+    let n = 0;
+    for (const k of [cle.page('en', id), cle.brouillon('en', id)]) {
+      const ligne = await base.lire(garde(k));
+      const avant = valeur(ligne);
+      if (!avant) continue;
+      const r = reprendreTextes(avant, paires);
+      if (!r.n) continue;
+      if (appliquer) {
+        const e = await base.ecrire(k, JSON.stringify(r.contenu), { version: ligne.updated_at ?? null, qui });
+        if (e.conflit) { conflits++; continue; }
+        if (k === cle.page('en', id)) await garderVersion(base, cle.historique('en', id), { contenu: avant, le: ligne.updated_at, par: ligne.updated_by }, qui);
+      }
+      n += r.n;
+    }
+    if (n) { pages.push({ id, titre: id === 'commun' ? COMMUN.titre : index.find(p => p.id === id)?.titre || id, textes: n }); textes += n; }
+  }
+  const purge = appliquer && textes ? await purgerSansEchec(purger, ['site']) : true;
+  return json(200, { ok: true, pages, textes, conflits, purge });
+}
+
 /** Permission demandée par une requête de l'admin du site. */
 function permission(methode, action) {
   if (action === 'moi') return null;
   if (action === 'billets') return 'billets';
-  if (action === 'reglage') return 'reglages';
+  if (action === 'reglage' || action === 'meta-jeton') return 'reglages';
   if (action === 'comptes' || action === 'compte' || action === 'compte-supprimer') return 'comptes';
   return 'pages';
 }
@@ -434,9 +569,15 @@ export async function traiter(req, { base, purger }) {
       if (!peut(action === 'historique' && u.searchParams.has('reglage') ? 'reglage' : action)) return json(403, { erreur: 'droits' });
       if (action === 'moi') return json(200, { nom: admin.username, role: admin.role });
       if (action === 'comptes') return await listeComptes(base);
-      if (action === 'liste') return await liste(base);
+      if (action === 'liste') {
+        /* soirées renommées avant que l'adresse suive le nom : rattrapées à l'ouverture de la liste (même droit « pages » que publier) */
+        await rattraperAdresses(base, purger, admin.username);
+        return await liste(base);
+      }
+      if (action === 'reprise') return await reprise(base, purger, admin.username, false);
       if (action === 'page') return await page(base, u.searchParams.get('id'), langue);
       if (action === 'billets') return await lireBillets(base);
+      if (action === 'meta-jeton') return await lireJetonMeta(base);
       if (action === 'reglage') return await lireReglageAdmin(base, u.searchParams.get('nom'), u.searchParams.get('n'), u.searchParams.get('le'));
       if (action === 'historique' && u.searchParams.has('reglage')) return await historiqueReglage(base, u.searchParams.get('reglage'));
       if (action === 'historique') return await historique(base, u.searchParams.get('id'), langue);
@@ -453,7 +594,9 @@ export async function traiter(req, { base, purger }) {
     if (corps.action === 'compte') return await ecrireCompte(base, admin, corps);
     if (corps.action === 'compte-supprimer') return await ecrireCompte(base, admin, corps, true);
     if (corps.action === 'billets') return await enregistrerBillets(base, admin.username, corps);
+    if (corps.action === 'meta-jeton') return await ecrireJetonMeta(base, admin.username, corps);
     if (corps.action === 'reglage') return await enregistrerReglage(base, purger, admin.username, corps);
+    if (corps.action === 'reprise') return await reprise(base, purger, admin.username, true);
     if (!LANGUES.includes(langue) || (corps.action !== 'creer' && typeof corps.id !== 'string')) return json(400, { erreur: 'requete' });
     const args = { ...corps, langue };
     if (corps.action === 'brouillon' || corps.action === 'publier') return await enregistrer(base, purger, admin.username, args);
@@ -467,6 +610,7 @@ export async function traiter(req, { base, purger }) {
     if (corps.action === 'archiver') return await archiver(base, purger, admin.username, args);
     if (corps.action === 'restaurer') return await restaurer(base, admin.username, args);
     if (corps.action === 'creer') return await creer(base, admin.username, corps, langue);
+    if (corps.action === 'adresse') return await changerAdresse(base, purger, admin.username, corps);
     return json(400, { erreur: 'action' });
   } catch (e) {
     console.error('admin-site :', e.message);

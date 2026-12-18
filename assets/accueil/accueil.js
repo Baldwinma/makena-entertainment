@@ -8,7 +8,7 @@
  const clamp = (v, a, b) => Math.min(b, Math.max(a, v)), ez = x => x * x * (3 - 2 * x);
  const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
  const now = () => (typeof window.__acNow === 'number' ? window.__acNow : Date.now());
- const track = (name, props) => { try { if (typeof window.plausible === 'function') window.plausible(name, props ? { props } : undefined); } catch (e) { /* analytics never breaks the page */ } };
+ const track = (name, props) => { try { if (typeof window.plausible === 'function') window.plausible(name, props ? { props } : undefined); if (window.mkMesure) window.mkMesure(name, props); } catch (e) { /* analytics never breaks the page */ } };
  if (!RM) root.classList.add('ac-js');
 
  /* comptes à rebours vers le prochain événement (date posée par la page : data-cible) */

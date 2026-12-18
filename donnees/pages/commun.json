@@ -105,8 +105,16 @@
     "href": "/terms"
    },
    {
-    "texte": "Refund policy",
+    "texte": "Refunds",
     "href": "/refunds"
+   },
+   {
+    "texte": "Cookies",
+    "href": "/cookies"
+   },
+   {
+    "texte": "Accessibility",
+    "href": "/accessibility"
    }
   ]
  },
@@ -119,5 +127,15 @@
   "titre_vide": "Before you go…",
   "texte_vide": "These are on sale now.",
   "suggestions": []
+ },
+ "meta": {
+  "actif": true,
+  "pixel": "1231363645790523",
+  "verification": "",
+  "code_test": "",
+  "bandeau_texte": "We use the Meta Pixel to measure our ads and show you our events on Facebook and Instagram. It only runs if you accept.",
+  "accepter": "Accept",
+  "refuser": "Decline",
+  "lien": "Cookie policy"
  }
 }

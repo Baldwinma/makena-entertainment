@@ -1,5 +1,15 @@
 const { getSupabase } = require('./lib/supabase');
 const { requireRole } = require('./lib/admin-auth');
+const { chargerBilletsSite } = require('./lib/site-tickets');
+const { bonneSoiree } = require('./lib/scan-soiree');
+const { nomsSoirees, nomAffiche } = require('./lib/noms-soirees');
+const { resoudreCode } = require('./lib/code-pass');
+
+/** Réponse du scan avec le nom de soirée affiché sur le site (renommée dans l'admin), jamais le nom gardé à l'achat. */
+async function nomActuel(billet, lu) {
+    if (!billet) return billet;
+    return { ...billet, event_name: nomAffiche(await nomsSoirees(), billet.ticket_id || (lu && lu.ticket_id), billet.event_name) };
+}
 
 function json(statusCode, body) {
     return {
@@ -13,10 +23,6 @@ function json(statusCode, body) {
 
 function cleanCode(code) {
     return String(code || '').trim().toUpperCase();
-}
-
-function normalizeEventName(name) {
-    return String(name || '').trim().toLowerCase();
 }
 
 exports.handler = async function(event) {
@@ -41,15 +47,26 @@ exports.handler = async function(event) {
         return json(400, { error: 'Invalid request body.' });
     }
 
-    const code = cleanCode(payload.ticket);
+    const lu = cleanCode(payload.ticket);
     const selectedEventName = String(payload.eventName || '').trim();
-    if (!code) {
+    const selectedEventId = String(payload.eventId || '').trim();
+    if (!lu) {
         return json(400, { error: 'Missing ticket code.' });
+    }
+
+    /* QR VIP (…-V) : une seule image pour toutes les soirées → la ligne de la soirée choisie */
+    let code;
+    try {
+        if (selectedEventId) await chargerBilletsSite();
+        code = await resoudreCode(supabase, lu, { eventId: selectedEventId, eventName: selectedEventName }, bonneSoiree);
+    } catch (e) {
+        console.error('VIP code lookup error:', e);
+        return json(500, { error: 'Unable to look up ticket.' });
     }
 
     const { data: ticket, error: lookupError } = await supabase
         .from('event_tickets')
-        .select('ticket_code, event_name, holder_name, holder_email, status, checked_in, checked_in_at')
+        .select('ticket_code, ticket_id, event_name, holder_name, holder_email, status, checked_in, checked_in_at')
         .eq('ticket_code', code)
         .maybeSingle();
 
@@ -62,11 +79,13 @@ exports.handler = async function(event) {
         return json(404, { status: 'not_found', error: 'Ticket not found.' });
     }
 
-    if (selectedEventName && normalizeEventName(ticket.event_name) !== normalizeEventName(selectedEventName)) {
+    if (selectedEventId) await chargerBilletsSite(); // soirées ajoutées dans l'admin (site_…)
+    if (!bonneSoiree(ticket, { eventId: selectedEventId, eventName: selectedEventName })) {
+        const noms = await nomsSoirees();
         return json(409, {
             status: 'wrong_event',
-            error: `Wrong event ticket. This ticket is for ${ticket.event_name}, not ${selectedEventName}.`,
-            ticket
+            error: `Wrong event ticket. This ticket is for ${nomAffiche(noms, ticket.ticket_id, ticket.event_name)}, not ${nomAffiche(noms, selectedEventId, selectedEventName)}.`,
+            ticket: { ...ticket, event_name: nomAffiche(noms, ticket.ticket_id, ticket.event_name) }
         });
     }
 
@@ -75,7 +94,7 @@ exports.handler = async function(event) {
     }
 
     if (ticket.checked_in) {
-        return json(409, { status: 'already_checked_in', error: 'Ticket has already been checked in.', ticket });
+        return json(409, { status: 'already_checked_in', error: 'Ticket has already been checked in.', ticket: await nomActuel(ticket, ticket) });
     }
 
     const checkedInAt = new Date().toISOString();
@@ -105,12 +124,12 @@ exports.handler = async function(event) {
             .select('ticket_code, event_name, holder_name, holder_email, status, checked_in, checked_in_at, checked_in_by')
             .eq('ticket_code', code)
             .maybeSingle();
-        return json(409, { status: 'already_checked_in', error: 'Ticket has already been checked in.', ticket: deja || ticket });
+        return json(409, { status: 'already_checked_in', error: 'Ticket has already been checked in.', ticket: await nomActuel(deja || ticket, ticket) });
     }
 
     return json(200, {
         status: 'checked_in',
         message: 'Ticket checked in successfully.',
-        ticket: updatedTicket
+        ticket: await nomActuel(updatedTicket, ticket)
     });
 };

@@ -3,10 +3,11 @@ import { INDEX, DEFAUTS } from './defauts.gen.mjs';
 import { accueilAuto } from './accueil-auto.mjs';
 import { MODELES } from './modeles/index.mjs';
 import { completer, sansMasques } from './champs.mjs';
-import { periodeCourte } from './format.mjs';
+import { periodeCourte, prixBillet } from './format.mjs';
 import { imageSure } from './echappe.mjs';
 import catalogue from '../ticket-catalog.js';
 import { programmeAuto } from './programme-auto.mjs';
+import { guideAuto, besoinProgramme } from './guide-auto.mjs';
 import { voyagesAuto } from './voyages-auto.mjs';
 import { voyagesAccueil } from './voyages-accueil.mjs';
 import { cibleAuto, suggestionDe } from './cible-auto.mjs';
@@ -70,6 +71,7 @@ export async function chargerPage({ chemin, id, langue = 'en', apercu = false, l
     const soirees = await pagesLiees(lireReglage, ['evenement'], { index }).catch(() => ({}));
     return { page, contenu: { ...complet, evenements: programmeAuto(complet, [page.chemin, ...(page.anciens || [])], soirees) } };
   }
+  if (page.modele === 'evenement' && complet.landing === true) return { page, contenu: await landingLiee(complet, lireReglage, index) };
   if (page.modele === 'voyages') {
     /* /trips (et le menu Trips) : dates et statut repris des pages voyage publiées, voyages absents ajoutés */
     const voyages = await pagesLiees(lireReglage, ['voyage'], { index }).catch(() => ({}));
@@ -101,9 +103,11 @@ export const lier = (pages, id) => (typeof id === 'string' && id && pages && Obj
  *  (une seule saisie des soirées et des billets). Page illisible ou autre modèle : le guide reste sans soirées. */
 async function festivalLie(contenu, lireReglage) {
   const lien = normaliser(String(contenu?.cible?.lien || '').replace(SITE, '/'));
-  if (!contenu.filtre || !lien.startsWith('/')) return contenu;
+  if (!(contenu.filtre || besoinProgramme(contenu)) || !lien.startsWith('/')) return contenu;
   const r = await chargerPage({ chemin: lien, lireReglage }).catch(() => null);
-  return r && r.page.modele === 'festival' ? { ...contenu, _festival: { ...r.contenu, page_lien: lien } } : contenu;
+  if (!r || r.page.modele !== 'festival') return contenu;
+  const f = { ...r.contenu, page_lien: lien };
+  return { ...guideAuto(contenu, f), _festival: f }; /* FAQ automatique : soirées et chiffres tirés du programme */
 }
 
 /** Une seule saisie des dates : une carte de l'accueil dont le bouton mène à une page destination ou voyage
@@ -119,8 +123,20 @@ async function datesLiees(contenu, index, lireReglage) {
     return d && /^\d{4}-\d{2}-\d{2}$/.test(d.debut || '') ? [p.chemin, d] : null;
   }))).filter(Boolean));
   if (!dates.size) return contenu;
-  const relier = l => (Array.isArray(l) ? l.map(e => { const d = dates.get(normaliser(String(e?.bouton?.href || '').replace(SITE, '/'))); return d ? { ...e, debut: d.debut, fin: d.fin || null, ...venteLiee(e, d) } : e; }) : l);
+  const relier = l => (Array.isArray(l) ? l.map(e => { const d = dates.get(normaliser(String(e?.bouton?.href || '').replace(SITE, '/'))); return d ? { ...e, debut: d.debut, fin: d.fin || null, ...venteLiee(e, d), ...prixDes(d) } : e; }) : l);
   return { ...contenu, evenements: relier(contenu.evenements), voyages: relier(contenu.voyages) };
+}
+
+/** Plus petit prix des billets d'une destination (soirées du programme et autres billets), pour « From … » : { prix_des } ou rien. */
+export function prixDes(page) {
+  const ids = (page.evenements || []).flatMap(ev => [ev.billet_id, ...(ev.autres_billets || []).map(x => x.billet_id)]).filter(Boolean);
+  let min = null;
+  for (const id of ids) {
+    const b = catalogue.getTicketDefinition(id);
+    if (!b) continue;
+    for (const t of catalogue.getTicketTiers(b)) if (Number.isFinite(t.amount) && (!min || t.amount < min.a)) min = { a: t.amount, c: b.currency || 'eur' };
+  }
+  return min ? { prix_des: prixBillet(min.a, min.c) } : {};
 }
 
 /** Vente d'une carte de l'accueil liée à une page : statut de la page (en vente dès sa date d'ouverture atteinte)
@@ -129,6 +145,37 @@ export function venteLiee(carte, page, auj = new Date().toISOString().slice(0, 1
   const o = /^\d{4}-\d{2}-\d{2}$/.test(page.ouverture || '') ? page.ouverture : '';
   const statut_lie = (page.statut === 'annonce' || page.statut === 'annonce_cache') && o && o <= auj ? 'en_vente' : page.statut || '';
   return o && !carte.ouverture ? { statut_lie, ouverture: o } : { statut_lie };
+}
+
+/** Landing d'une soirée : chiffres de l'accueil, photos et programme de sa destination. Une lecture en échec retire seulement son bloc. */
+async function landingLiee(contenu, lireReglage, index) {
+  const out = { ...contenu };
+  try {
+    const a = await chargerPage({ id: 'accueil', lireReglage, sansLiens: true });
+    if (a?.contenu?.records) out._records = (await chiffresAuto(a.contenu, index, lireReglage)).records;
+  } catch { /* pas de chiffres : bloc « Who is Makena? » absent */ }
+  const lien = typeof contenu.festival?.lien === 'string' ? contenu.festival.lien.split('#')[0] : '';
+  if (lien.startsWith('/') && !lien.startsWith('//')) {
+    try {
+      const f = await chargerPage({ chemin: lien, lireReglage });
+      if (f?.page?.modele === 'festival') {
+        /* The vibe, réglé sur la destination pour toutes ses landings : médias réservés aux landings d'abord, puis la
+           galerie de la destination, sans doublon ; étendue ensuite par la médiathèque au rendu (même étiquette) */
+        const cle = g => g.photo + '|' + (g.video || ''), vu = new Set();
+        out.galerie = [...(Array.isArray(f.contenu.vibe_landing) ? f.contenu.vibe_landing : []), ...(f.contenu.galerie || [])]
+          .filter(g => g && g.photo && !vu.has(cle(g)) && vu.add(cle(g)));
+        out.galerie_etiquette = f.contenu.galerie_etiquette || '';
+        out._programme = f.contenu.evenements || [];
+        out._dest_statut = f.contenu.statut || ''; /* « Make it a week » : seulement si la destination est en vente */
+        /* soirée en annonce vendue par le programme de sa destination (ventes ouvertes) : la landing vend aussi */
+        const auj = new Date().toISOString().slice(0, 10), jour = /^\d{4}-\d{2}-\d{2}$/;
+        const o = [contenu.ouverture, f.contenu.ouverture].find(x => jour.test(x || ''));
+        if ((contenu.statut === 'annonce' || contenu.statut === 'annonce_cache') && f.contenu.statut === 'en_vente'
+          && (!o || o <= auj) && (!jour.test(contenu.date || '') || contenu.date >= auj)) out.statut = 'en_vente';
+      }
+    } catch { /* destination illisible : ni ambiance ni semaine */ }
+  }
+  return out;
 }
 
 /** Chiffres clés de l'accueil marqués « auto » : comptés depuis les pages publiées (une page illisible est ignorée). */
@@ -230,7 +277,7 @@ export async function chargerOffres(lireReglage, { maintenant = new Date() } = {
       const b = d.statut === 'en_vente' && !d.billets && d.billet_id && catalogue.getTicketDefinition(d.billet_id);
       if (!b || !jour.test(d.date || '') || d.date < auj) continue;
       soirees.push({ id: d.billet_id, nom: String(d.nom || b.name), date: d.date, quand: periodeCourte(d.date), href: page.chemin, image: imageSure(d.photo) || '',
-        groupe: (d.festival && d.festival.lien) || '', prix: b.amount, devise: b.currency || 'eur' });
+        groupe: (d.festival && d.festival.lien) || '', ville: String(d.ville || ''), prix: b.amount, devise: b.currency || 'eur' });
     } else if (d.statut === 'en_vente' && jour.test(d.debut || '') && (d.fin || d.debut) >= auj) {
       for (const p of (d.packages && d.packages.liste) || []) {
         const b = catalogue.getTicketDefinition(p.billet_id), choix = catalogue.choixDuPass(p.billet_id, d.evenements);
@@ -245,7 +292,7 @@ export async function chargerOffres(lireReglage, { maintenant = new Date() } = {
         const o = [ev.ouverture, d.ouverture].find(x => jour.test(x || ''));
         if (!b || !jour.test(ev.date || '') || ev.date < auj || (o && o > auj)) continue;
         soirees.push({ id: ev.billet_id, nom: String(ev.nom || b.name), date: ev.date, quand: periodeCourte(ev.date), href: ev.page || page.chemin + '#programme',
-          image: imageSure(ev.photo) || '', groupe: page.chemin, prix: b.amount, devise: b.currency || 'eur' });
+          image: imageSure(ev.photo) || '', groupe: page.chemin, ville: String(d.ville || ''), prix: b.amount, devise: b.currency || 'eur' });
       }
     }
   }
@@ -253,4 +300,36 @@ export async function chargerOffres(lireReglage, { maintenant = new Date() } = {
   const uniques = soirees.filter(o => !vues.has(o.id) && vues.add(o.id));
   uniques.sort((a, b) => a.date.localeCompare(b.date) || a.nom.localeCompare(b.nom));
   return { soirees: uniques, passes };
+}
+
+/** Nom affiché de chaque billet (soirée ou pass), lu dans les pages publiées : Map billet_id → nom.
+ *  Le programme de la destination l'emporte (les pages soirée renvoient vers lui) ; la page de la soirée complète. Base en panne ou page illisible : ignorée. */
+/** Map billet_id → lien de la soirée : programme de la destination (#soiree-id), sinon sa propre page. Pages publiées seules. */
+export async function liensSoirees(lireReglage) {
+  const liens = new Map(), propres = new Map();
+  const index = (await lireIndex(lireReglage)).filter(p => ['evenement', 'festival'].includes(p.modele) && p.statut === 'publie');
+  const pages = (await Promise.all(index.map(p => chargerPage({ id: p.id, lireReglage, sansLiens: p.modele === 'evenement' }).catch(() => null)))).filter(Boolean);
+  const ok = id => typeof id === 'string' && id;
+  for (const { page, contenu: d } of pages) {
+    if (typeof page.chemin !== 'string' || !page.chemin.startsWith('/')) continue;
+    if (page.modele === 'evenement') { if (ok(d.billet_id)) propres.set(d.billet_id, page.chemin); continue; }
+    for (const ev of d.evenements || []) if (ok(ev.billet_id) && /^[\w-]+$/.test(String(ev.id || '')) && !liens.has(ev.billet_id)) liens.set(ev.billet_id, `${page.chemin}#soiree-${ev.id}`);
+  }
+  for (const [id, chemin] of propres) if (!liens.has(id)) liens.set(id, chemin);
+  return liens;
+}
+
+export async function nomsAffiches(lireReglage) {
+  const noms = new Map(), deSoiree = new Map();
+  const index = (await lireIndex(lireReglage)).filter(p => ['evenement', 'festival'].includes(p.modele) && p.statut === 'publie');
+  /* destination lue entière : son programme reprend le nom des pages soirée, comme sur le site (une seule source) */
+  const pages = (await Promise.all(index.map(p => chargerPage({ id: p.id, lireReglage, sansLiens: p.modele === 'evenement' }).catch(() => null)))).filter(Boolean);
+  const noter = (carte, id, nom) => { if (typeof id === 'string' && id && typeof nom === 'string' && nom.trim()) carte.set(id, nom.trim()); };
+  for (const { page, contenu: d } of pages) {
+    if (page.modele === 'evenement') { noter(deSoiree, d.billet_id, d.nom); continue; }
+    for (const ev of d.evenements || []) noter(noms, ev.billet_id, ev.nom);
+    for (const p of (d.packages && d.packages.liste) || []) noter(noms, p.billet_id, p.nom);
+  }
+  for (const [id, nom] of deSoiree) if (!noms.has(id)) noms.set(id, nom);
+  return noms;
 }

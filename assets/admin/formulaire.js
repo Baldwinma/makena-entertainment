@@ -8,6 +8,7 @@ import { centrerImage, lireCentre } from './centrer.js';
 const MAX = { texte: 300, texte_long: 5000 };
 /** Libellé d'une valeur de liste de choix ; la valeur brute si elle n'a pas de traduction. */
 const nomChoix = x => { const s = t('choix.' + x); return s === 'choix.' + x ? x : s; };
+const normal = x => String(x || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 const vide = v => v === undefined || v === null || v === '';
 const idDe = chemin => chemin.replace(/[^a-zA-Z0-9]+/g, '-').replace(/-$/, '');
 const cles = chemin => chemin.split(/\.|\[(\d+)\]/).filter(x => x !== undefined && x !== '').map(x => (/^\d+$/.test(x) ? Number(x) : x));
@@ -58,7 +59,9 @@ export function creerFormulaire(schema, contenu, { surChangement = () => {}, lie
     if (err) err.textContent = message || '';
     if (x) { if (message) x.input.setAttribute('aria-invalid', 'true'); else x.input.removeAttribute('aria-invalid'); }
   };
-  const changer = (chemin, v) => { ecrire(etat, chemin, v); surChangement(); };
+  const conditions = []; /* champs affichés selon un autre champ (« si: [cle, valeur] ») */
+  const majConditions = () => { for (const { noeud, voisin, valeur } of conditions) noeud.hidden = lire(etat, voisin) !== valeur; };
+  const changer = (chemin, v) => { ecrire(etat, chemin, v); majConditions(); surChangement(); };
 
   function champSimple(c, chemin) {
     const id = 'c-' + idDe(chemin);
@@ -73,7 +76,7 @@ export function creerFormulaire(schema, contenu, { surChangement = () => {}, lie
       input = el('select', commun, el('option', { value: '', texte: '—' }), ...opts.map(o => el('option', { value: o.id, texte: o.info ? `${o.nom} · ${o.info}` : o.nom })),
         v && !opts.some(o => o.id === v) ? el('option', { value: v, texte: `${v} (${t('ref_inconnue')})` }) : null);
     }
-    else if (c.type === 'booleen') input = el('input', { ...commun, type: 'checkbox' });
+    else if (c.type === 'booleen') input = el('input', { ...commun, type: 'checkbox', role: 'switch' });
     else {
       const type = { date: 'date', heure: 'time', nombre: 'number' }[c.type] || 'text';
       input = el('input', { ...commun, type, ...(type === 'text' ? { maxlength: c.max || MAX.texte } : {}), ...(c.type === 'nombre' ? { step: 'any', inputmode: 'decimal' } : {}), ...(c.type === 'lien' ? { inputmode: 'url', autocapitalize: 'none', spellcheck: 'false', list: liens.length ? 'ad-liens' : null } : {}) });
@@ -104,7 +107,7 @@ export function creerFormulaire(schema, contenu, { surChangement = () => {}, lie
       } });
     }
     const err = el('p', { class: 'ad-err', id: 'err-' + idDe(chemin) });
-    if (c.type === 'booleen') return el('div', { class: 'ad-champ ad-champ--case' }, el('div', { class: 'ad-case' }, input, libelle), aide, err);
+    if (c.type === 'booleen') return el('div', { class: 'ad-champ ad-champ--case' }, el('div', { class: 'ad-case ad-case--switch' }, libelle, input), aide, err);
     /* centre de la photo : champ voisin « <cle>_centre », appliqué partout où la photo est affichée */
     let centrer = null;
     if (c.type === 'image') {
@@ -196,10 +199,59 @@ export function creerFormulaire(schema, contenu, { surChangement = () => {}, lie
     return el('fieldset', { class: 'ad-groupe ad-groupe--liste' }, el('legend', { texte: lib(c.libelle) }), c.aide ? el('p', { class: 'ad-aide', texte: lib(c.aide) }) : null, boite, ajouter);
   }
 
+  /** Cases à cocher : identifiants choisis dans une liste fournie par l'écran (references[c.source] : { id, nom, groupe? }).
+   *  Rangées par groupe (repliable), avec recherche quand la liste est longue ; un identifiant inconnu reste visible. */
+  function cases(c, chemin) {
+    const id = 'c-' + idDe(chemin);
+    if (!Array.isArray(lire(etat, chemin))) ecrire(etat, chemin, []);
+    const choisis = new Set(lire(etat, chemin));
+    const opts = [...(references[c.source] || [])];
+    for (const x of choisis) if (!opts.some(o => o.id === x)) opts.push({ id: x, nom: `${x} (${t('ref_inconnue')})` });
+    const compte = el('span', { class: 'ad-meta', 'aria-live': 'polite' });
+    const valeur = () => opts.map(o => o.id).filter(x => choisis.has(x));
+    const majCompte = () => { compte.textContent = choisis.size === 1 ? t('cases_choisi_1') : t('cases_choisis', { n: choisis.size }); };
+    const caseDe = o => el('label', { class: 'ad-case', 'data-nom': normal(`${o.nom} ${o.detail || ''} ${o.id}`) },
+      el('input', { type: 'checkbox', value: o.id, 'data-case': chemin, checked: choisis.has(o.id), onchange: e => {
+        if (e.target.checked) choisis.add(o.id); else choisis.delete(o.id);
+        majCompte(); changer(chemin, valeur()); montrer(chemin, '');
+      } }), el('span', { class: 'ad-case-nom', texte: o.nom }), o.detail ? el('span', { class: 'ad-meta ad-case-detail', texte: o.detail }) : null);
+    const groupes = [...new Set(opts.map(o => o.groupe || ''))];
+    const corps = groupes.length > 1
+      ? groupes.map(g => { const liste = opts.filter(o => (o.groupe || '') === g); return el('details', { class: 'ad-cases-groupe', open: liste.some(o => choisis.has(o.id)) },
+        el('summary', {}, el('span', { texte: g || t('cases_autres') }), el('span', { class: 'ad-meta', texte: String(liste.length) })), el('div', { class: 'ad-cases-liste' }, ...liste.map(caseDe))); })
+      : [el('div', { class: 'ad-cases-liste' }, ...opts.map(caseDe))];
+    let cherche = null;
+    if (opts.length > 8) {
+      cherche = el('input', { id: id + '-cherche', type: 'search', autocomplete: 'off', oninput: () => {
+        const q = normal(cherche.value.trim());
+        for (const l of boite.querySelectorAll('[data-nom]')) l.hidden = !!q && !l.dataset.nom.includes(q);
+        for (const d of boite.querySelectorAll('.ad-cases-groupe')) { const n = d.querySelectorAll('[data-nom]:not([hidden])').length; d.hidden = n === 0; if (q && n) d.open = true; }
+      } });
+    }
+    const boite = el('div', { class: 'ad-cases' }, ...corps);
+    const err = el('p', { class: 'ad-err', id: 'err-' + idDe(chemin) });
+    const fs = el('fieldset', { class: 'ad-champ ad-champ--large ad-champ--cases', id, 'data-chemin': chemin, 'aria-describedby': 'err-' + idDe(chemin) },
+      el('legend', {}, lib(c.libelle), ' ', compte),
+      c.aide ? el('p', { class: 'ad-aide', texte: lib(c.aide) }) : null,
+      cherche ? el('div', { class: 'ad-champ' }, el('label', { for: cherche.id, texte: t('cases_chercher') }), cherche) : null,
+      opts.length ? boite : el('p', { class: 'ad-aide', texte: t('cases_vide') }), err);
+    majCompte();
+    champs.set(chemin, { c, input: fs, valeur });
+    return fs;
+  }
+
   function champ(c, chemin) {
-    if (c.type === 'groupe') return groupe(c, chemin);
-    if (c.type === 'liste') return liste(c, chemin);
-    return champSimple(c, chemin);
+    let noeud;
+    if (c.type === 'groupe') noeud = groupe(c, chemin);
+    else if (c.type === 'liste') noeud = liste(c, chemin);
+    else if (c.type === 'cases') noeud = cases(c, chemin);
+    else noeud = champSimple(c, chemin);
+    if (Array.isArray(c.si)) {
+      const voisin = chemin.replace(/[^.\]]+$/, '') + c.si[0];
+      conditions.push({ noeud, voisin, valeur: c.si[1] });
+      noeud.hidden = lire(etat, voisin) !== c.si[1];
+    }
+    return noeud;
   }
 
   /* Sections : champs simples d'abord, puis un bloc par groupe ou liste, Google à la fin. */

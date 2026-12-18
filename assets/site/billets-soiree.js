@@ -152,7 +152,7 @@
       const fort = document.createElement('b');
       fort.textContent = vendu >= VU ? T('vendu', '{pct}% sold', { pct: Math.min(vendu, 99) }) : T('peu', 'A few left at this price');
       lv.querySelector('.ev-lt').append(fort, suivante ? T('ensuite', ' · {name} next', { name: suivante }) : '');
-      lv.hidden = false;
+      lv.hidden = false; if (window.mkEntre) window.mkEntre(lv);
     }
   }
   tout();

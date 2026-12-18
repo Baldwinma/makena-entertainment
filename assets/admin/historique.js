@@ -1,11 +1,11 @@
 // « Versions précédentes » d'une page : les 10 dernières versions publiées, chacune peut revenir dans le brouillon.
 import { t } from './i18n.js';
-import { el, remplir } from './dom.js';
+import { el, remplir, squelette } from './dom.js';
 
 /** Bloc repliable chargé à l'ouverture. `restaurer(n, libelle)` remet la version n dans le brouillon.
  *  Réglages : `url` donne la liste, `suffixe` ('_rg') choisit les textes « formulaire » au lieu de « brouillon ». */
 export function blocHistorique(id, { api, signaler, heure, restaurer, url = '?action=historique&id=' + encodeURIComponent(id), suffixe = '' }) {
-  const liste = el('div', { class: 'ad-historique-corps' }, el('p', { class: 'ad-meta', texte: t('chargement') }));
+  const liste = el('div', { class: 'ad-historique-corps' }, squelette(t('chargement'), 'court'));
   const bloc = el('details', { class: 'ad-historique', 'data-ad-historique': true }, el('summary', { texte: t('hi_titre') }), liste);
   let charge = false;
   bloc.addEventListener('toggle', async () => {

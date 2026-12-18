@@ -1,8 +1,8 @@
 {
  "slug": "guide-after-parties",
  "etiquette": "Portimão guide",
- "titre": "Afronation after parties in Portimão",
- "intro": "Nine Makena night parties during Afronation week 2027 in Portimão, one every night from June 5 to 13. Doors open at 10 PM and the music runs till 4 AM. Tickets for every night are on sale below.",
+ "titre": "After parties in Portimão",
+ "intro": "Nine Makena night parties during festival week 2027 in Portimão, one every night from June 5 to 13. Doors open at 10 PM and the music runs till 4 AM. Tickets for every night are on sale below.",
  "sections": [
   {
    "titre": "How the nights run",
@@ -16,14 +16,14 @@
   },
   {
    "titre": "One night or the whole week",
-   "texte": "You can buy a single night straight from the list above. If you plan three nights or more, look at the passes on the Afronation page first: 3X Access, Elite and VIP Infinite group several parties under one ticket, and you pick the nights yourself.\n\nIn 2026 Makena ran 14 parties in 7 days in Portimão. Some of last year's nights are below, so you can see what the week looked like.",
+   "texte": "You can buy a single night straight from the list above. If you plan three nights or more, look at the passes on the Portimão page first: 3X Access, Elite and VIP Infinite group several parties under one ticket, and you pick the nights yourself.\n\nIn 2026 Makena ran 14 parties in 7 days in Portimão. Some of last year's nights are below, so you can see what the week looked like.",
    "cartes": []
   }
  ],
  "faq": [
   {
-   "q": "When is Afronation week 2027?",
-   "r": "Makena's Afronation week runs June 5 to 13, 2027, in Portimão on the Algarve coast. Tickets are on sale now, party by party or as a pass."
+   "q": "When is the festival week 2027?",
+   "r": "Makena's festival week runs June 5 to 13, 2027, in Portimão on the Algarve coast. Tickets are on sale now, party by party or as a pass."
   },
   {
    "q": "How old do I need to be?",
@@ -64,14 +64,14 @@
    "lien": "/afronation-portimao-faq"
   }
  ],
- "seo_titre": "Afronation After Parties Portimão 2027 | Makena",
- "seo_description": "Nine Makena after parties during Afronation week in Portimão, June 5 to 13, 2027. 10 PM to 4 AM, 18+, tickets for every night.",
+ "seo_titre": "After Parties Portimão 2027 | Makena",
+ "seo_description": "Nine Makena after parties during festival week in Portimão, June 5 to 13, 2027. 10 PM to 4 AM, 18+, tickets for every night.",
  "cible": {
   "destination": "portimao",
-  "titre": "Afronation week 2027",
+  "titre": "Festival week 2027",
   "debut": "2027-06-05",
   "fin": "2027-06-13",
-  "lien": "/afronation",
+  "lien": "/portimao",
   "bouton": "See the week",
   "inscription": "/sign-up"
  },

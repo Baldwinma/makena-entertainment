@@ -33,6 +33,9 @@
     const part = a && a.reste != null ? a.reste : 100; /* arrondie à 5 % par le serveur */
     rel.textContent = a && a.lowInventory ? T('peu', 'A few tickets left at this price') : part <= 80 ? T('pct', '{pct}% left at this price', { pct: Math.max(5, Math.round(part / 5) * 5) }) : '';
     c.querySelector('.pk-px b').textContent = fmt(p, cur);
+    /* prix par entrée (sans frais), arrondi à l'unité comme le serveur */
+    const pe = c.querySelector('.pk-pe'), ne = n || ids.length;
+    if (pe && ne) pe.textContent = T('par_entree', '{price} per party', { price: fmt(Math.round(p / ne / 100) * 100, cur) });
     /* échelle : toutes les releases passées, l'en-cours, les deux suivantes, puis « More to come » s'il en reste plus */
     const t = v && v.tiers ? v.tiers : [], i = t.findIndex(x => x.active);
     const lis = [...c.querySelectorAll('.pk-ph li[data-t]')], ph = c.querySelector('.pk-ph'), mtc = c.querySelector('.pk-mtc');
@@ -53,7 +56,7 @@
     const seuls = ids.map(prixSeul).filter(x => x > 0);
     const valeur = n ? Math.round(seuls.reduce((s, x) => s + x, 0) / Math.max(seuls.length, 1)) * n : seuls.reduce((s, x) => s + x, 0);
     const cmp = c.querySelector('.pk-cmp');
-    if (cmp) { cmp.hidden = valeur - p < 100; cmp.querySelector('s').textContent = fmt(valeur, cur); }
+    if (cmp) { const etait = cmp.hidden; cmp.hidden = valeur - p < 100; cmp.querySelector('s').textContent = fmt(valeur, cur); if (etait && !cmp.hidden && window.mkEntre) window.mkEntre(cmp); }
   }
 
   function carteChoix(c) {
@@ -64,12 +67,15 @@
     c.querySelector('.pk-sn').textContent = s.length ? resume(s) : T('aucun', 'No party picked yet');
     /* tout est choisi : liste numérotée des soirées, « Ready », « Book your spot » en premier, changer ses choix juste dessous */
     const plein = s.length >= n, bk = c.querySelector('.pk-bk'), ch = c.querySelector('.pk-ch'), pl = c.querySelector('.pk-pl');
+    const change = c.classList.contains('pk-plein') !== plein;
     c.classList.toggle('pk-plein', plein);
     [c.querySelector('.pk-sl'), c.querySelector('.pk-sn'), c.querySelector('.pk-ctr')].forEach(x => { if (x) x.hidden = plein; });
     c.querySelector('.pk-pret').hidden = !plein; pl.hidden = !plein; bk.hidden = !plein;
     c.querySelector('.pk-cl').textContent = plein ? T('vos_n', 'Your {n} parties', { n }) : T('vos', 'Your parties');
     pl.replaceChildren(...(plein ? s.map(id => { const li = d.createElement('li'), o = sh.querySelector(`.pk-o[data-e="${id}"]`), pt = d.createElement('i');
       pt.className = 'pk-pt ' + ((o && o.dataset.type) || ''); pt.setAttribute('aria-hidden', 'true'); li.append(pt, nomDe(id)); return li; }) : []));
+    /* l'état change (tout choisi ↔ choix en cours) : le nouveau contenu arrive en cascade, pas d'un coup */
+    if (change && window.mkEntre) window.mkEntre(...(plein ? [c.querySelector('.pk-pret'), pl, bk] : [c.querySelector('.pk-sl'), c.querySelector('.pk-sn'), c.querySelector('.pk-ctr')]));
     bk.textContent = T('reserver', 'Book your spot') + ' · ' + fmt(PRIX[c.dataset.pass] || +c.dataset.prix, c.dataset.devise);
     ch.classList.toggle('pk-ton', plein);
     ch.innerHTML = plein ? SWAP : ''; ch.append(s.length ? T('changer', 'Change my picks') : T('choisir', 'Choose your {n} parties', { n }));

@@ -1,7 +1,7 @@
 // Sélecteur d'images de l'admin : images du site et images envoyées, recherche, envoi converti en WebP 1600 px.
 // choisirImage() ouvre le panneau et rend { url, description } ou null si on ferme sans choisir ;
 // choisirImage({ video: true }) fait de même pour les petites vidéos MP4/WebM.
-import { remplir, bloquerFond } from './dom.js';
+import { remplir, bloquerFond, squelette } from './dom.js';
 import { t } from './i18n.js';
 
 const API = '/.netlify/functions/admin-images';
@@ -137,7 +137,7 @@ export function choisirImage({ video = false } = {}) {
     });
 
     const cherche = el('input', { id: 'ad-img-cherche', type: 'search', autocomplete: 'off', placeholder: t('img_cherche_aide') });
-    const grilles = el('div', { class: 'ad-img-grilles', 'aria-busy': 'true' }, el('p', { class: 'ad-sous', texte: t('chargement') }));
+    const grilles = el('div', { class: 'ad-img-grilles', 'aria-busy': 'true' }, squelette(t('chargement'), 'grille'));
     remplir(panneau, 
       el('div', { class: 'ad-panneau-tete' }, el('h2', { id: 'ad-images-t', texte: tx('titre') }), el('button', { type: 'button', class: 'ad-bt', 'data-images-fermer': true, texte: t('fermer_panneau'), onclick: () => fermer(null) })),
       el('div', { class: 'ad-panneau-corps' }, formEnvoi,

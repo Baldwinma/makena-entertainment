@@ -40,16 +40,17 @@
   const piece = f.querySelector('[name="roomPreference"]:checked');
   const corps = { firstName: val('firstName'), lastName: val('lastName'), email: val('email'), phone: val('phone'), country: val('country'), guests: val('guests') || '1', trip: f.dataset.trip };
   if (piece) corps.roomPreference = piece.value;
-  const texte = btn.textContent; btn.disabled = true; btn.textContent = T('formulaires.envoi', 'Sending…');
+  const texte = btn.textContent; btn.disabled = true;
+  const fin = window.mkCharge ? window.mkCharge(btn, T('formulaires.envoi', 'Sending…')) : (btn.textContent = T('formulaires.envoi', 'Sending…'), () => {});
   try {
    const r = await fetch('/.netlify/functions/trip-interest', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(corps) });
    const d = await r.json().catch(() => ({}));
    if (!r.ok || d.error) throw new Error(d.error || 'send');
-   f.hidden = true; ok.hidden = false; ok.focus();
-   try { if (typeof window.plausible === 'function') window.plausible('trip_interest_sent', { props: { trip: f.dataset.trip } }); } catch (e) { /* les statistiques ne bloquent jamais */ }
+   fin(true); f.hidden = true; ok.hidden = false; if (window.mkEntre) window.mkEntre(ok); ok.focus();
+   try { if (typeof window.plausible === 'function') window.plausible('trip_interest_sent', { props: { trip: f.dataset.trip } }); if (window.mkMesure) window.mkMesure('trip_interest_sent', { trip: f.dataset.trip }); } catch (e) { /* les statistiques ne bloquent jamais */ }
   } catch (e) {
    errG.textContent = T('voyage.erreur_envoi', 'We could not save your details. Check your connection and try again.');
-   btn.disabled = false; btn.textContent = texte;
+   btn.disabled = false; btn.textContent = texte; fin(false);
   }
  });
 })();

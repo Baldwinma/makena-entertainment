@@ -1,14 +1,17 @@
 const { creerStripe } = require('./lib/stripe');
 const { chargerBilletsSite } = require('./lib/site-tickets');
 const QRCode = require('qrcode');
+const codePass = require('./lib/code-pass');
 const { summarizePurchasedItems } = require('./lib/ticket-catalog');
 const {
     buildTicketCode,
+    isProcessingFee,
     saveTicketsToSupabase,
     markOrderEmailStatus,
     sendTicketsAutomatically,
     recordAmbassadorSale
 } = require('./lib/process-checkout-session');
+const { nomsSoirees, avecNomsAffiches } = require('./lib/noms-soirees');
 
 function json(statusCode, body) {
     return {
@@ -52,12 +55,11 @@ exports.handler = async function(event) {
             return json(404, { error: 'This is not a ticket order.' });
         }
 
-        if (session.payment_status !== 'paid') {
+        if (session.payment_status !== 'paid' && session.payment_status !== 'no_payment_required') { /* gratuite : code promo à 100 % */
             return json(402, { error: 'Payment is not complete yet.' });
         }
 
         const lineItems = session.line_items.data;
-        const totalQuantity = lineItems.reduce((s, li) => s + li.quantity, 0);
         const storage = await saveTicketsToSupabase(session, lineItems);
 
         try { await recordAmbassadorSale(stripe, session, storage); } catch (e) {
@@ -71,7 +73,7 @@ exports.handler = async function(event) {
         };
 
         let fallbackIndex = 0;
-        const sourceTickets = storage.stored ? storage.tickets : lineItems.flatMap(lineItem =>
+        const sourceTickets = storage.stored ? storage.tickets : lineItems.filter(li => !isProcessingFee(li)).flatMap(lineItem =>
             Array.from({ length: lineItem.quantity }, () => ({
                 ticket_code: buildTicketCode(session.id, fallbackIndex++),
                 holder_name: (session.customer_details && session.customer_details.name) || 'Guest',
@@ -100,7 +102,10 @@ exports.handler = async function(event) {
             emailDelivery = { sent: false, reason: emailError.message || 'Unable to send ticket email.' };
         }
 
-        const tickets = await Promise.all(sourceTickets.map(async ticket => {
+        const noms = await nomsSoirees();
+        /* VIP : un seul billet et un QR (or) pour toutes ses soirées ; Elite / 3X : un QR par soirée (orange / cyan) */
+        const affiches = codePass.regrouper(avecNomsAffiches(sourceTickets, noms), codePass.nomVip(noms));
+        const tickets = await Promise.all(affiches.map(async ticket => {
             const checkInUrl = `${baseUrl}/admin?ticket=${encodeURIComponent(ticket.ticket_code)}`;
             const ticketPageUrl = `${baseUrl}/ticket?ticket=${encodeURIComponent(ticket.ticket_code)}`;
             return {
@@ -116,9 +121,19 @@ exports.handler = async function(event) {
                 status: ticket.checked_in ? 'Already Checked In' : 'Valid',
                 checkInUrl,
                 ticketPageUrl,
-                qrCode: await QRCode.toDataURL(checkInUrl, { margin: 1, width: 220 })
+                genre: ticket.genre || null,
+                ...(ticket.soirees ? { soirees: ticket.soirees.map(x => ({ name: x.event_name, date: x.event_date })) } : {}),
+                qrCode: await QRCode.toDataURL(checkInUrl, { margin: 1, width: 220, color: { dark: codePass.couleurQr(ticket.ticket_code), light: '#FFFFFF' } })
             };
         }));
+
+        let invitation = null;
+        try {
+            const supabase = require('./lib/supabase').getSupabase();
+            if (supabase) invitation = await require('./lib/invitations').pourCommande(supabase, session.customer_details && session.customer_details.email);
+        } catch (e) {
+            console.error('invitations : lien non lu pour', session.id, e.message); /* jamais bloquant : la page reste sans bloc */
+        }
 
         return json(200, {
             order: {
@@ -127,13 +142,17 @@ exports.handler = async function(event) {
                 customerName: session.customer_details && session.customer_details.name,
                 customerEmail: session.customer_details && session.customer_details.email,
                 amountPaid: formatAmount(session.amount_total, session.currency),
-                quantity: totalQuantity,
+                amountTotal: session.amount_total,
+                currency: session.currency,
+                quantity: tickets.length, /* billets réellement émis : jamais la ligne de frais */
+                vip: tickets.some(t => t.genre === 'vip'), /* VIP : toutes les soirées déjà à lui, la page ne propose pas d'autres soirées */
                 purchasedAt: new Date(session.created * 1000).toISOString(),
                 storedInSupabase: storage.stored,
                 storageNote: storage.reason,
                 emailDelivery,
                 itemsPurchased: storage.purchasedItems || [],
-                itemsPurchasedSummary: summarizePurchasedItems(storage.purchasedItems || [])
+                itemsPurchasedSummary: summarizePurchasedItems(storage.purchasedItems || []),
+                ...(invitation ? { invitation } : {})
             },
             tickets
         });

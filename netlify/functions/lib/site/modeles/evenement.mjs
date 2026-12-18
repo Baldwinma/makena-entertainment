@@ -58,7 +58,9 @@ export const schema = [
   ...[['ld_qui', 'Landing : bloc « Who is Makena? » (chiffres de l’accueil)', 'Landing: “Who is Makena?” block (home numbers)'],
     ['ld_vibe', 'Landing : bloc « The vibe » (photos de la destination)', 'Landing: “The vibe” block (destination photos)'],
     ['ld_semaine', 'Landing : bloc « Make it a week » (autres soirées)', 'Landing: “Make it a week” block (other parties)'],
-    ['ld_amis', 'Landing : bloc « Coming with friends? »', 'Landing: “Coming with friends?” block']]
+    ['ld_amis', 'Landing : bloc « Coming with friends? »', 'Landing: “Coming with friends?” block'],
+    ['ld_infos', 'Landing : bloc « Know before you go » (entrée, portes, lieu, billets)', 'Landing: “Know before you go” block (entry, doors, venue, tickets)'],
+    ['ld_offre', 'Landing : proposition de pass dans la barre du bas', 'Landing: pass suggestion in the bottom bar']]
     .map(([cle, fr, en]) => ({ cle, type: 'booleen', defaut: true, libelle: L(fr, en) })),
   TL('regles', 'Règles affichées en bas', 'Rules shown at the bottom', { defaut: 'By attending, you agree to respect the venue, staff and guests. Any inappropriate behaviour means immediate removal.' }),
 ];

@@ -80,6 +80,20 @@ test('sections éteintes dans l’admin : absentes', async () => {
   assert.match(h, /id="tickets"/); assert.match(h, /id="infos"/);
 });
 
+test('Know before you go et proposition de pass : interrupteurs dans l’admin (allumés par défaut)', async () => {
+  const { schema: champs } = await import('../netlify/functions/lib/site/modeles/evenement.mjs');
+  for (const cle of ['ld_infos', 'ld_offre']) {
+    const c = champs.find(x => x.cle === cle);
+    assert.ok(c, cle + ' dans l’admin'); assert.equal(c.type, 'booleen'); assert.equal(c.defaut, true);
+  }
+  const on = await rendu(PAGE, lecteur());
+  assert.match(on, /id="infos"/); assert.match(on, /class="ld-of"/);
+  const off = await rendu(PAGE, lecteur({ ld_infos: false, ld_offre: false }));
+  assert.doesNotMatch(off, /id="infos"/, 'Know before you go absent');
+  assert.doesNotMatch(off, /class="ld-of"/, 'pas de proposition de pass');
+  assert.match(off, /id="tickets"/); assert.match(off, /class="mk-sb ld-sb"/, 'la barre reste');
+});
+
 test('Make it a week : les autres soirées de la destination, sans celle-ci', async () => {
   const h = await rendu(PAGE, lecteur());
   const sem = h.slice(h.indexOf('id="semaine"'), h.indexOf('id="amis"'));

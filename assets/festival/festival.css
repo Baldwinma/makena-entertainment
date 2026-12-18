@@ -446,7 +446,7 @@ html.mk[data-theme=dark] .fs-cb-of:not(.vip){background:var(--teal);color:#14100
 /* conversion : urgence de release dans la barre, « Most popular » sur la photo de la soirée */
 .fs-cb-up{margin:8px 0 0;font:400 13px/1.35 var(--body);color:var(--mut)}
 .fs-cb-up[hidden]{display:none}
-.fs-pop{grid-row:1;grid-column:1;align-self:end;justify-self:end;margin:0 10px 10px 0;z-index:1;padding:4px 10px;border-radius:999px;background:var(--pink);color:#fff;font:600 12px/1.3 var(--body);letter-spacing:.02em;pointer-events:none}
+.fs-pop{grid-row:1;grid-column:1;align-self:end;justify-self:end;margin:0 10px 10px 0;z-index:1;padding:4px 10px;border-radius:999px;background:var(--pink);color:#1A1410;font:600 12px/1.3 var(--body);letter-spacing:.02em;pointer-events:none}
 html.mk[data-theme=dark] .fs-pop{background:var(--teal);color:#14100d}
 @media(prefers-color-scheme:dark){html.mk:not([data-theme=light]) .fs-pop{background:var(--teal);color:#14100d}}
 .fs-ev>.fs-th{grid-row:1;grid-column:1}

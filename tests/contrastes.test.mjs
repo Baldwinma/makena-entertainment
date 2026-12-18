@@ -35,3 +35,15 @@ for (const [chemin, sel] of [
     await ctx.close();
   });
 }
+
+// Pastille « Most popular » du programme (Lighthouse /portimao : blanc sur rose = 3,46:1).
+for (const theme of ['light', 'dark']) {
+  test(`contrastes AA : /portimao pastille Most popular (${theme})`, async () => {
+    const ctx = await b.newContext({ viewport: { width: 375, height: 800 }, reducedMotion: 'reduce', colorScheme: theme }); await horsLigne(ctx);
+    const p = await ctx.newPage();
+    await p.goto(srv.url + '/portimao', { waitUntil: 'domcontentloaded' });
+    await p.evaluate(t => { document.documentElement.dataset.theme = t; const a = document.querySelector('#programme [id^="soiree-"]'); const s = document.createElement('span'); s.className = 'fs-pop'; s.textContent = 'Most popular'; a.append(s); }, theme);
+    assert.deepEqual(await faibles(p, '.fs-pop'), []);
+    await ctx.close();
+  });
+}

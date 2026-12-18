@@ -33,7 +33,7 @@ export const GROUPES = [
     ['ajouter', 'Add to cart'], ['payer', 'Checkout', 1], ['plus', 'Add one, {name}'], ['moins', 'Remove one, {name}'],
     ['ld_kicker', 'Makena · {city} {year}'], ['ld_date', 'Date'], ['ld_portes', 'Doors'], ['ld_ville', 'City'], ['ld_entree', 'Entry'],
     ['ld_des', 'From'], ['ld_frais', '+ fee', 1], ['ld_confiance', 'Secure payment · Apple Pay · Google Pay · Tickets by email'],
-    ['ld_releases', 'Prices go up'], ['ld_choisir', 'Pick how many in the open release.'], ['ld_payer', 'Checkout · {total}', 1], ['ld_ouvert', 'Now', 1],
+    ['ld_releases', 'Prices go up'], ['ld_choisir', 'Pick how many in the open release.'], ['ld_payer', 'Checkout · {total}', 1], ['ld_soiree_1', '1 party', 1], ['ld_soirees_n', '{n} parties', 1], ['ld_ligne_moins', 'One less for {name}', 1], ['ld_ligne_plus', 'One more for {name}', 1], ['ld_ligne_retirer', 'Remove {name}', 1], ['ld_offre_1', 'One more party for {diff}.', 1], ['ld_offre_n', '{n} more parties for {diff}.', 1], ['ld_offre_tout', 'All {n} parties for {diff} more.', 1], ['ld_offre_detail', '{name}: {n} parties, {price} instead of {was}', 1], ['ld_offre_detail_court', '{name}: {n} parties, {price}', 1], ['ld_offre_switch', 'Switch to pass', 1], ['ld_ouvert', 'Now', 1],
     ['ld_qui', 'Who is Makena?'], ['ld_qui_titre', 'Join *{n}* people who party with Makena.'], ['ld_qui_texte', 'Afrobeats & Caribbean parties and group trips, from {from} to {city}.'],
     ['ld_evenements', 'events'], ['ld_villes', 'cities'], ['ld_voyages', 'group trips'], ['ld_encore', '{city} again'],
     ['ld_soiree', 'The night'], ['ld_vibe', 'The vibe'], ['ld_vibe_texte', 'Photos from past Makena nights.'],
@@ -76,7 +76,7 @@ export const GROUPES = [
   ] },
   { cle: 'groupe', fr: 'Paiement groupé (un lien par ami)', en: 'Group payment (one link per friend)', champs: [
     ['nouveau_t', 'Split it with your friends', 1], ['nouveau_p', 'Each friend gets their own link and pays their share. We hold the spots for 48 hours at today’s price.', 1],
-    ['vous', 'You', 1], ['ami', 'Friend {n}', 1], ['prenom', 'First name', 1], ['email', 'Email', 1],
+    ['vous', 'You', 1], ['ami', 'Friend {n}', 1], ['compte', '{n} people · each pays their share', 1], ['prenom', 'First name', 1], ['email', 'Email', 1],
     ['creer', 'Hold our spots', 1], ['envoi', 'Saving…', 1], ['prenom_requis', 'Enter a first name.', 1], ['email_invalide', 'Enter a valid email address.', 1],
     ['titre', 'Your group', 1], ['equipe', 'This crew’s parties', 1], ['delai', 'Unpaid spots go back on sale on {deadline}.', 1], ['part', 'Your share: {amount} + card fee', 1],
     ['payer', 'Pay my share', 1], ['payer_pour', 'Pay for {name}', 1], ['copier', 'Copy {name}’s link', 1], ['copie', 'Link copied', 1], ['partager', 'Share {name}’s link', 1],

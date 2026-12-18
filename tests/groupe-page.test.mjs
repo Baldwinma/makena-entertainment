@@ -44,8 +44,8 @@ for (const largeur of [375, 1280]) {
     await p.goto(`${srv.url}/groupe?nouveau=pt27_welcome_party&n=3&pe=s1,s2`);
     await p.waitForSelector('form.grp-f');
     assert.equal(await p.locator('.grp-z fieldset').count(), 3);
-    assert.equal(await p.locator('.grp-z legend').first().textContent(), 'You');
-    assert.equal(await p.locator('.grp-z legend').nth(2).textContent(), 'Friend 2');
+    assert.equal(await p.locator('.grp-z legend > span:last-child').first().textContent(), 'You');
+    assert.equal(await p.locator('.grp-z legend > span:last-child').nth(2).textContent(), 'Friend 2');
     await p.fill('#gp-e1', 'pas-un-email'); await p.locator('#gp-n1').focus();
     assert.equal(await p.textContent('#gp-e1-e'), 'Enter a valid email address.');
     await p.fill('#gp-e1', 'ana@example.com');
@@ -233,4 +233,48 @@ test('même équipe : onglets des soirées en haut (sans étiquette répétée),
     assert.equal(await debordement(p), false);
     await ctx.close();
   }
+});
+
+test('création : « Add a friend » ajoute une personne (jusqu’à 10), « Remove » retire un ami ajouté', async () => {
+  const { p, ctx, appels } = await page(375, { 'groupe-creer': { body: { lien: '/fin-test' } } });
+  await p.goto(`${srv.url}/groupe?nouveau=pt27_welcome_party&n=2`);
+  const nb = () => p.locator('form.grp-f fieldset').count();
+  assert.equal(await nb(), 2);
+  const plus = p.getByRole('button', { name: /Add a friend/ });
+  await plus.click();
+  assert.equal(await nb(), 3);
+  assert.equal(await p.evaluate(() => document.activeElement.id), 'gp-n2', 'le focus va sur le prénom du nouvel ami');
+  const h = await plus.evaluate(e => e.getBoundingClientRect().height); assert.ok(h >= 44, 'cible 44px');
+  await p.getByRole('button', { name: /Remove/ }).click();
+  assert.equal(await nb(), 2);
+  for (let k = 0; k < 8; k++) await plus.click();
+  assert.equal(await nb(), 10);
+  assert.equal(await plus.isHidden(), true, 'plus de bouton à 10 personnes');
+  assert.equal(await debordement(p), false);
+  await p.getByRole('button', { name: /Remove/ }).last().click();
+  for (let k = 0; k < 9; k++) { await p.fill(`#gp-n${k}`, 'P' + k); await p.fill(`#gp-e${k}`, `p${k}@exemple.com`); }
+  await p.getByRole('button', { name: /Hold our spots/ }).click();
+  await p.waitForURL('**/fin-test');
+  const corps = appels.find(a => a.nom === 'groupe-creer').corps;
+  assert.equal(corps.amis.length, 8);
+  assert.deepEqual(corps.amis.map(a => a.nom), ['P1', 'P2', 'P3', 'P4', 'P5', 'P6', 'P7', 'P8']);
+  await ctx.close();
+});
+
+test('création maquette C : avatars du groupe suivent les prénoms, compte de personnes, cartes numérotées', async () => {
+  const { p, ctx } = await page(375);
+  await p.goto(`${srv.url}/groupe?nouveau=pt27_welcome_party&n=2`);
+  const av = () => p.locator('.grp-av span').allTextContents();
+  assert.deepEqual(await av(), ['1', '2']);
+  await p.fill('#gp-n0', 'lionel');
+  assert.deepEqual(await av(), ['L', '2']);
+  await p.getByRole('button', { name: /Add a friend/ }).click();
+  assert.deepEqual(await av(), ['L', '2', '3']);
+  assert.match(await p.locator('.grp-av p').textContent(), /^3 people/);
+  assert.deepEqual(await p.locator('.grp-p1 legend .grp-num').allTextContents(), ['1', '2', '3']);
+  assert.equal(await p.locator('.grp-av').getAttribute('aria-hidden'), null);
+  const b = await p.locator('form.grp-f button[type=submit]').evaluate(e => [e.getBoundingClientRect().width, e.parentElement.getBoundingClientRect().width]);
+  assert.ok(b[0] >= b[1] - 1, 'bouton pleine largeur');
+  assert.equal(await debordement(p), false);
+  await ctx.close();
 });

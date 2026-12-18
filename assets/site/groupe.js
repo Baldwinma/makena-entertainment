@@ -22,12 +22,37 @@
   const pe = (q.get('pe') || '').split(',').filter(Boolean).slice(0, 20);
   titre.textContent = T('nouveau_t', 'Split it with your friends');
   intro.textContent = T('nouveau_p', 'Each friend gets their own link and pays their share.');
-  const ligne = k => `<fieldset class="grp-p1"><legend>${x(k ? T('ami', 'Friend {n}', { n: k }) : T('vous', 'You'))}</legend>
+  const MAX = 10;
+  const ligne = k => `<fieldset class="grp-p1"><legend><span class="grp-num${k ? '' : ' grp-num--moi'}" aria-hidden="true">${k + 1}</span><span>${x(k ? T('ami', 'Friend {n}', { n: k }) : T('vous', 'You'))}</span></legend>${k >= 2 ? `<button class="grp-moins" type="button" data-retirer="${k}" aria-label="${x(T('retirer', 'Remove'))} · ${x(T('ami', 'Friend {n}', { n: k }))}">${x(T('retirer', 'Remove'))}</button>` : ''}
    <div class="grp-ch"><label for="gp-n${k}">${x(T('prenom', 'First name'))}</label><input id="gp-n${k}" name="nom" autocomplete="${k ? 'off' : 'given-name'}" maxlength="60" required aria-describedby="gp-n${k}-e"><p class="grp-err" id="gp-n${k}-e"></p></div>
    <div class="grp-ch"><label for="gp-e${k}">${x(T('email', 'Email'))}</label><input id="gp-e${k}" name="email" type="email" inputmode="email" autocomplete="${k ? 'off' : 'email'}" maxlength="254" required aria-describedby="gp-e${k}-e"><p class="grp-err" id="gp-e${k}-e"></p></div>
   </fieldset>`;
-  zone.innerHTML = `<form class="grp-f" novalidate>${Array.from({ length: n }, (_, k) => ligne(k)).join('')}<button class="mk-btn mk-btn--org grp-b" type="submit">${x(T('creer', 'Hold our spots'))}</button></form>`;
-  const form = zone.querySelector('form'), bouton = form.querySelector('button');
+  zone.innerHTML = `<form class="grp-f" novalidate><div class="grp-av"><div aria-hidden="true"></div><p aria-live="polite"></p></div><div class="grp-gens"></div><button class="grp-bt grp-bt--ligne grp-plus1" type="button">+ ${x(T('ajouter', 'Add a friend'))}</button><button class="mk-btn mk-btn--org grp-b" type="submit">${x(T('creer', 'Hold our spots'))}</button></form>`;
+  const gensZone = zone.querySelector('.grp-gens'), plus1 = zone.querySelector('.grp-plus1');
+  const avatars = zone.querySelector('.grp-av div'), compte = zone.querySelector('.grp-av p');
+  /* pastilles du groupe : initiale du prénom saisi, sinon le numéro de la personne */
+  const majAvatars = () => {
+   const noms = [...gensZone.querySelectorAll('[name=nom]')].map(i => i.value.trim());
+   avatars.innerHTML = noms.map((v, k) => `<span${k ? '' : ' class="grp-av-moi"'}>${x(v ? v[0].toUpperCase() : String(k + 1))}</span>`).join('');
+   compte.textContent = T('compte', '{n} people · each pays their share', { n: noms.length });
+  };
+  gensZone.addEventListener('input', ev => { if (ev.target.name === 'nom') majAvatars(); });
+  /* redessine les personnes en gardant ce qui est déjà saisi (les numéros restent suivis) */
+  const dessiner = valeurs => {
+   gensZone.innerHTML = valeurs.map((_, k) => ligne(k)).join('');
+   valeurs.forEach((v, k) => { document.getElementById('gp-n' + k).value = v.nom; document.getElementById('gp-e' + k).value = v.email; });
+   plus1.hidden = valeurs.length >= MAX;
+   majAvatars();
+  };
+  const lire = () => [...gensZone.querySelectorAll('fieldset')].map(f => ({ nom: f.querySelector('[name=nom]').value, email: f.querySelector('[name=email]').value }));
+  dessiner(Array.from({ length: n }, () => ({ nom: '', email: '' })));
+  plus1.addEventListener('click', () => { const v = lire(); if (v.length >= MAX) return; v.push({ nom: '', email: '' }); dessiner(v); document.getElementById('gp-n' + (v.length - 1)).focus(); });
+  gensZone.addEventListener('click', ev => {
+   const b = ev.target.closest('[data-retirer]'); if (!b) return;
+   const v = lire(); const k = Number(b.dataset.retirer); v.splice(k, 1); dessiner(v);
+   (document.getElementById('gp-n' + Math.min(k, v.length - 1)) || plus1).focus();
+  });
+  const form = zone.querySelector('form'), bouton = form.querySelector('button[type=submit]');
   const erreurDe = i => (i.name === 'nom' ? (i.value.trim() ? '' : T('prenom_requis', 'Enter a first name.')) : (EMAIL.test(i.value.trim()) ? '' : T('email_invalide', 'Enter a valid email address.')));
   const montrer = (i, e) => { document.getElementById(i.id + '-e').textContent = e; i.setAttribute('aria-invalid', e ? 'true' : 'false'); };
   form.addEventListener('focusout', ev => { const i = ev.target; if (i.matches('input') && i.value !== '') montrer(i, erreurDe(i)); });

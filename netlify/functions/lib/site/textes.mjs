@@ -76,7 +76,7 @@ export const GROUPES = [
   ] },
   { cle: 'groupe', fr: 'Paiement groupé (un lien par ami)', en: 'Group payment (one link per friend)', champs: [
     ['nouveau_t', 'Split it with your friends', 1], ['nouveau_p', 'Each friend gets their own link and pays their share. We hold the spots for 48 hours at today’s price.', 1],
-    ['vous', 'You', 1], ['ami', 'Friend {n}', 1], ['prenom', 'First name', 1], ['email', 'Email', 1],
+    ['vous', 'You', 1], ['ami', 'Friend {n}', 1], ['compte', '{n} people · each pays their share', 1], ['prenom', 'First name', 1], ['email', 'Email', 1],
     ['creer', 'Hold our spots', 1], ['envoi', 'Saving…', 1], ['prenom_requis', 'Enter a first name.', 1], ['email_invalide', 'Enter a valid email address.', 1],
     ['titre', 'Your group', 1], ['equipe', 'This crew’s parties', 1], ['delai', 'Unpaid spots go back on sale on {deadline}.', 1], ['part', 'Your share: {amount} + card fee', 1],
     ['payer', 'Pay my share', 1], ['payer_pour', 'Pay for {name}', 1], ['copier', 'Copy {name}’s link', 1], ['copie', 'Link copied', 1], ['partager', 'Share {name}’s link', 1],

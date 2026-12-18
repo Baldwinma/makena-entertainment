@@ -79,11 +79,13 @@ const ouvrir = async o => {
 
 test('accueil : la vidéo remplace la photo, muette, en boucle, sans contrôles ; lue une fois à l’écran', async () => {
   const p = await ouvrir();
-  const v = await p.$eval('#galerie .cf-c video', x => ({ m: x.muted, l: x.loop, i: x.playsInline, c: x.controls, a: x.autoplay, poster: x.getAttribute('poster'), pre: x.preload, src: x.getAttribute('src') }));
+  const v = await p.$eval('#galerie .cf-c video', x => ({ m: x.muted, l: x.loop, i: x.playsInline, c: x.controls, a: x.autoplay, poster: x.getAttribute('poster'), attente: x.dataset.poster, pre: x.preload, src: x.getAttribute('src') }));
   assert.deepEqual({ m: v.m, l: v.l, i: v.i, c: v.c, a: v.a, pre: v.pre }, { m: true, l: true, i: true, c: false, a: false, pre: 'none' });
-  assert.ok(v.poster, 'la photo sert d’affiche'); assert.equal(v.src, VIDEO);
+  /* l'affiche (la photo) ne se télécharge qu'en approchant, comme la photo qu'elle couvre (LCP du téléphone) */
+  assert.ok(!v.poster && v.attente, 'affiche différée hors écran'); assert.equal(v.src, VIDEO);
   assert.equal(await p.$eval('#galerie .cf-c video', x => x.paused), true, 'rien ne joue hors écran');
   await p.locator('#galerie').scrollIntoViewIfNeeded();
+  await p.waitForFunction(() => document.querySelector('#galerie .cf-c video').getAttribute('poster'), null, { timeout: 5000 });
   await p.waitForFunction(() => !document.querySelector('#galerie .cf-c video').paused, null, { timeout: 5000 });
   assert.deepEqual(p.errs, []);
 });

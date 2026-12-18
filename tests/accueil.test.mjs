@@ -279,3 +279,39 @@ test('menu de l’accueil : « Events » mène bien à sa section', async () => 
     assert.deepEqual(p.errs, []);
   }
 });
+
+/* LCP mobile = photo de la première carte « Coming up » : posée dans le HTML et préchargée, pas découverte par le script */
+test('Coming up : la photo de la première carte est dans le HTML et préchargée (LCP)', async () => {
+  const html = await (await fetch(srv.url + '/')).text();
+  const carte = html.match(/<div id="ev-[^"]+" class="rowb"[^>]*>/);
+  assert.ok(carte, 'première carte trouvée');
+  assert.doesNotMatch(carte[0], /data-bgi=/, 'pas de chargement différé sur la première carte');
+  const u = carte[0].match(/--bgi:url\(([^)]+)\)/);
+  assert.ok(u, 'image posée directement : ' + carte[0]);
+  assert.match(html, new RegExp(`<link rel="preload" as="image" href="${u[1].replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}"[^>]*fetchpriority="high"`), 'préchargée en priorité');
+  const autres = html.match(/<div id="ev-[^"]+" class="rowb"[^>]*>/g).slice(1);
+  assert.ok(autres.every(x => /data-bgi=/.test(x)), 'les autres cartes restent différées');
+});
+
+/* l'affiche d'une vidéo de galerie se télécharge dès l'ouverture : elle attend l'approche, comme la photo qu'elle couvre */
+test('galerie : affiche des vidéos différée jusqu’à l’approche de la section', async () => {
+  const { readFileSync } = await import('node:fs');
+  const { enVente, serveur: serveur2 } = await import('./aide.mjs');
+  const base = JSON.parse(readFileSync(new URL('../donnees/pages/accueil.json', import.meta.url), 'utf8'));
+  const lire = async k => k === 'site:page:en:accueil' ? JSON.stringify({ ...base, galerie: base.galerie.map((g, i) => i ? g : { ...g, video: 'images/accueil/essai.mp4' }) }) : enVente(k);
+  const s2 = await serveur2(lire);
+  try {
+    const html = await (await fetch(s2.url + '/')).text();
+    const v = html.match(/<video class="mk-vd"[^>]*>/);
+    assert.ok(v, 'vidéo de galerie rendue');
+    assert.doesNotMatch(v[0], / poster=/, 'pas d’affiche chargée d’office');
+    assert.match(v[0], /data-poster="[^"]+"/, 'affiche gardée pour plus tard');
+    const p = await b.newPage({ viewport: { width: 375, height: 800 } });
+    await p.route(u => u.hostname !== '127.0.0.1', r => r.abort());
+    await p.goto(s2.url + '/');
+    assert.equal(await p.$eval('video.mk-vd', x => x.getAttribute('poster')), null, 'en haut de page : pas d’affiche');
+    await p.evaluate(() => document.querySelector('video.mk-vd').closest('section').scrollIntoView({ behavior: 'instant' }));
+    await p.waitForFunction(() => document.querySelector('video.mk-vd').getAttribute('poster'), null, { timeout: 5000 });
+    await p.close();
+  } finally { s2.close(); }
+});

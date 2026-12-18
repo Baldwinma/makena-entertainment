@@ -361,3 +361,11 @@ Confirmation selon la maquette 3.
 - Squelettes de chargement : tous les écrans de l'admin (listes, tuiles + liste pour Ventes et Scan, grille pour Médias) et la page de confirmation de commande montrent des blocs à la forme du contenu au lieu de « Chargement… ». Pulsation seulement si le mouvement est permis.
 - Tests : `groupe-annuler` (6), `admin-groupes` (3), `groupe-page` (13), `groupe-ajouter` (3), `groupe-panier` (2), `squelettes` (3).
 - Même équipe : un groupe ouvert pour une autre soirée est relié aux autres (champ `equipe`). En haut de /groupe, un onglet par soirée avec « x of y paid » ; chacun voit son propre lien (même e-mail), jamais celui d'un autre. Texte « This crew’s parties » modifiable (Réglages › Textes › groupe).
+
+## 20. Invitations : e-mail de progrès à chaque réservation d'un ami (18/12)
+
+- Quand un ami réserve avec le lien d'invitation, le propriétaire du lien reçoit un e-mail « 2 of 4: 2 more for a free night » : des points (verts = soirées faites), son lien à repartager et un bouton.
+- Pas envoyé quand la réservation fait gagner le code : l'e-mail du code part à la place. Après un code, le compte repart (5 soirées → « 1 of 4 »).
+- Jamais en double : un webhook rejoué ou une page de succès rechargée retrouvent la vente déjà notée. Un e-mail refusé est écrit au journal ; la vente reste comptée et le paiement n'est jamais bloqué.
+- Admin : interrupteur « E-mail de progrès à chaque réservation d'un ami » dans Réglages › Invitations (allumé par défaut) ; textes dans Réglages › E-mails › « Lien d'invitation : un ami a réservé (progrès) ».
+- Tests : `invitations` (4 nouveaux).

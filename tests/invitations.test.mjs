@@ -56,10 +56,12 @@ test('4 soirées achetées par des amis avec le lien → 1 code « soirée offer
   const b = base([REGLE(), { key: inv.PREFIXE + lea, value: JSON.stringify({ email: 'lea@exemple.com', nom: 'Léa' }) }]);
   const mails = [];
   const envoyer = async m => { mails.push(m); };
-  await inv.apresPaiement(b, session('cs_a', 'sam@exemple.com', lea), 3, { envoyer });
-  assert.equal(mails.length, 0, '3 soirées : pas encore');
+  const envoyerTout = envoyer;
+  await inv.apresPaiement(b, session('cs_a', 'sam@exemple.com', lea), 3, { envoyer: envoyerTout });
+  assert.equal(mails.filter(m => m.cle.startsWith('invit-cadeau-')).length, 0, '3 soirées : pas encore');
+  mails.length = 0;
   await inv.apresPaiement(b, session('cs_b', 'ines@exemple.com', lea), 1, { envoyer });
-  assert.equal(mails.length, 1, '4 soirées : un cadeau');
+  assert.equal(mails.length, 1, '4 soirées : un cadeau (pas d’e-mail de progrès en plus)');
   assert.equal(mails[0].to, 'lea@exemple.com');
   const cadeau = inv.cadeauDe(lea, 1);
   assert.match(cadeau, /^FREE-[A-Z0-9]{6}$/);
@@ -247,4 +249,54 @@ test('bilan des liens : nom du parrain, soirées et codes gagnés, du plus actif
   const l = await inv.bilan(b);
   assert.equal(l.length, 1);
   assert.deepEqual([l[0].code, l[0].nom, l[0].soirees, l[0].cadeaux], [LEA(), 'Léa', 3, 1]);
+});
+
+test('progrès : un ami réserve 1 soirée → e-mail « 1 sur 4 » à la marraine avec son lien ; rejoué → pas de second e-mail', async () => {
+  const lea = inv.codeDe('lea@exemple.com');
+  const b = base([REGLE(), { key: inv.PREFIXE + lea, value: JSON.stringify({ email: 'lea@exemple.com', nom: 'Léa' }) }]);
+  const mails = [];
+  const envoyer = async m => { mails.push(m); };
+  const s = session('cs_a', 'sam@exemple.com', lea);
+  await inv.apresPaiement(b, s, 1, { envoyer, base: 'https://makenaevents.com' });
+  assert.equal(mails.length, 1);
+  const m = mails[0];
+  assert.equal(m.to, 'lea@exemple.com');
+  assert.equal(m.cle, 'invit-progres-cs_a');
+  assert.match(m.subject, /1 of 4/);
+  assert.ok(m.html.includes('Léa'));
+  assert.ok(m.html.includes('https://makenaevents.com/?i=' + lea), 'lien à repartager');
+  assert.match(m.html, /3 more/);
+  await inv.apresPaiement(b, s, 1, { envoyer, base: 'https://makenaevents.com' });
+  assert.equal(mails.length, 1, 'webhook rejoué : rien de plus');
+  await inv.apresPaiement(b, session('cs_b', 'ines@exemple.com', lea), 2, { envoyer, base: 'https://makenaevents.com' });
+  assert.equal(mails.length, 2);
+  assert.match(mails[1].subject, /3 of 4/);
+});
+
+test('progrès : après un cadeau, le compte repart (5 soirées → « 1 sur 4 » vers le prochain)', async () => {
+  const lea = inv.codeDe('lea@exemple.com');
+  const b = base([REGLE(), { key: inv.PREFIXE + lea, value: JSON.stringify({ email: 'lea@exemple.com' }) }]);
+  const mails = [];
+  await inv.apresPaiement(b, session('cs_a', 'sam@exemple.com', lea), 4, { envoyer: async m => { mails.push(m); } });
+  assert.deepEqual(mails.map(m => m.cle.replace(/-[^-]+$/, '')), ['invit-cadeau-FREE']);
+  await inv.apresPaiement(b, session('cs_b', 'ines@exemple.com', lea), 1, { envoyer: async m => { mails.push(m); } });
+  assert.equal(mails.length, 2);
+  assert.match(mails[1].subject, /1 of 4/);
+});
+
+test('progrès coupé dans Réglages › Invitations : seul le cadeau part', async () => {
+  const lea = inv.codeDe('lea@exemple.com');
+  const b = base([{ key: inv.CLE, value: JSON.stringify({ actif: true, seuil: 4, progres: false }) }, { key: inv.PREFIXE + lea, value: JSON.stringify({ email: 'lea@exemple.com' }) }]);
+  await inv.apresPaiement(b, session('cs_a', 'sam@exemple.com', lea), 2, { envoyer: async () => assert.fail('pas d’e-mail de progrès') });
+  assert.equal(inv.normaliser({}).progres, true, 'allumé par défaut');
+});
+
+test('progrès : e-mail refusé → la vente reste comptée, erreur au journal, paiement jamais bloqué', async () => {
+  const lea = inv.codeDe('lea@exemple.com');
+  const b = base([REGLE(), { key: inv.PREFIXE + lea, value: JSON.stringify({ email: 'lea@exemple.com' }) }]);
+  const err = console.error; const journal = []; console.error = (...a) => journal.push(a.join(' '));
+  try { await inv.apresPaiement(b, session('cs_a', 'sam@exemple.com', lea), 1, { envoyer: async () => { throw new Error('Resend 500'); } }); }
+  finally { console.error = err; }
+  assert.equal(cles(b).filter(k => k.startsWith(inv.PREFIXE_VENTE)).length, 1);
+  assert.ok(journal.some(l => l.includes('Resend 500')));
 });

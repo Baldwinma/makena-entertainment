@@ -157,6 +157,13 @@ const DEFAUTS_EMAILS = {
         ambassadeur: 'Bring friends often? Become a Makena ambassador',
         fin: 'Questions? Contact {contact}.'
     },
+    invitation_progres: {
+        sujet: '{done} of {count}: {left} more for {nights}',
+        titre: 'A friend just booked with your link',
+        intro: 'Hey {name}, your friends have booked **{done} of {count} nights** with your invite link. **{left} more** and {nights} is on us.',
+        bouton: 'Share my link again',
+        fin: 'Questions? Contact {contact}.'
+    },
     retrouver: {
         sujet: 'Your Makena tickets',
         titre: 'Here are your tickets',

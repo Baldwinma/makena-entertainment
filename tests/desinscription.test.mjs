@@ -67,3 +67,45 @@ test('ensembleDesinscrits renvoie les clés', async () => {
     const s = await D.ensembleDesinscrits({ lireTout });
     assert.deepEqual([...s].sort(), ['site:desinscrit:aa', 'site:desinscrit:bb']);
 });
+
+// --- défauts de production, avec fetch injecté ---
+const PENV = { SUPABASE_URL: 'https://x.supabase.test', SUPABASE_SERVICE_ROLE_KEY: 'k'.repeat(20) };
+const rep = (ok, corps, status = ok ? 200 : 500) => ({ ok, status, json: async () => corps });
+
+test('lireToutProd lit toutes les pages (page pleine puis page courte)', async () => {
+    const urls = [];
+    const pleine = Array.from({ length: D.PAGE }, (_, i) => ({ key: 'site:desinscrit:' + String(i).padStart(4, '0') }));
+    const f = async u => { urls.push(u); return rep(true, urls.length === 1 ? pleine : [{ key: 'site:desinscrit:zzzz' }]); };
+    const cles = await D.lireToutProd('site:desinscrit:', { env: PENV, f });
+    assert.equal(cles.length, D.PAGE + 1);
+    assert.equal(urls.length, 2);
+    assert.ok(urls[0].includes('order=key') && urls[0].includes('offset=0'));
+    assert.ok(urls[1].includes(`offset=${D.PAGE}`));
+});
+test('lireToutProd lève si une page échoue ou sans configuration', async () => {
+    let n = 0;
+    const pleine = Array.from({ length: D.PAGE }, () => ({ key: 'a' }));
+    const f = async () => rep(++n === 1, pleine);
+    await assert.rejects(D.lireToutProd('p', { env: PENV, f }), /liste 500/);
+    await assert.rejects(D.lireToutProd('p', { env: {}, f }), /non configurée/);
+});
+test('ecrireProd : URL, upsert, corps sans adresse ; lève si !ok ou sans configuration', async () => {
+    let appel;
+    const f = async (u, o) => { appel = { u, o }; return rep(true, []); };
+    await D.ecrireProd('site:desinscrit:ab', { t: 'T', source: 'lien' }, { env: PENV, f });
+    assert.equal(appel.u, 'https://x.supabase.test/rest/v1/app_settings?on_conflict=key');
+    assert.equal(appel.o.method, 'POST');
+    assert.match(appel.o.headers.Prefer, /merge-duplicates/);
+    assert.deepEqual(JSON.parse(appel.o.body), { key: 'site:desinscrit:ab', value: JSON.stringify({ t: 'T', source: 'lien' }) });
+    await assert.rejects(D.ecrireProd('c', {}, { env: PENV, f: async () => rep(false, null, 503) }), /écriture 503/);
+    await assert.rejects(D.ecrireProd('c', {}, { env: {}, f }), /non configurée/);
+});
+test('lireProd : URL et valeur ; lève si la base répond !ok', async () => {
+    let u;
+    const f = async x => { u = x; return rep(true, [{ value: JSON.stringify({ t: 'T', source: 'lien' }) }]); };
+    assert.deepEqual(await D.lireProd('site:desinscrit:lp1', { env: PENV, f }), { t: 'T', source: 'lien' });
+    assert.equal(u, 'https://x.supabase.test/rest/v1/app_settings?select=value&key=eq.site%3Adesinscrit%3Alp1');
+    const mute = console.error; console.error = () => {};
+    try { await assert.rejects(D.lireProd('site:desinscrit:lp2', { env: PENV, f: async () => rep(false, null) }), /lecture impossible/); }
+    finally { console.error = mute; }
+});

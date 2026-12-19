@@ -8,6 +8,7 @@ const BASE = 'https://makenaevents.com';
 const PREFIXE = 'site:desinscrit:';
 const SOURCES = new Set(['lien', 'paiement', 'admin']);
 const DELAI_MS = 2500;
+const PAGE = 1000;
 
 const normaliser = v => String(v || '').trim().toLowerCase();
 
@@ -69,15 +70,20 @@ async function ecrireProd(c, valeur, { env = process.env, f = fetch } = {}) {
     oublierReglages(c);
 }
 
-/** Production : liste des clés app_settings commençant par `prefixe` → string[]. */
+/** Production : liste des clés app_settings commençant par `prefixe` → string[]. Pagine (PostgREST plafonne à max-rows sans erreur) ; lève au moindre échec. */
 async function lireToutProd(prefixe, { env = process.env, f = fetch } = {}) {
     const { url, k } = connexion(env);
     if (!url || !k) throw new Error('desinscription : base non configurée');
-    const r = await f(`${url}/rest/v1/app_settings?select=key&key=like.${encodeURIComponent(prefixe)}*&limit=100000`, {
-        headers: { apikey: k, Authorization: `Bearer ${k}` }, signal: AbortSignal.timeout(DELAI_MS * 4)
-    });
-    if (!r.ok) throw new Error('desinscription : liste ' + r.status);
-    return (await r.json()).map(l => l.key);
+    const cles = [];
+    for (let debut = 0; ; debut += PAGE) {
+        const r = await f(`${url}/rest/v1/app_settings?select=key&key=like.${encodeURIComponent(prefixe)}*&order=key&limit=${PAGE}&offset=${debut}`, {
+            headers: { apikey: k, Authorization: `Bearer ${k}` }, signal: AbortSignal.timeout(DELAI_MS * 4)
+        });
+        if (!r.ok) throw new Error('desinscription : liste ' + r.status);
+        const lignes = await r.json();
+        cles.push(...lignes.map(l => l.key));
+        if (lignes.length < PAGE) return cles;
+    }
 }
 
 /** `lire(cle)` → valeur ou null. */
@@ -97,4 +103,4 @@ async function ensembleDesinscrits({ lireTout = lireToutProd } = {}) {
     return new Set(lignes.map(l => (typeof l === 'string' ? l : l.key)));
 }
 
-module.exports = { jeton, jetonValide, cle, lien, entetes, estDesinscrit, desinscrire, ensembleDesinscrits, PREFIXE };
+module.exports = { jeton, jetonValide, cle, lien, entetes, estDesinscrit, desinscrire, ensembleDesinscrits, PREFIXE, lireProd, ecrireProd, lireToutProd, PAGE };

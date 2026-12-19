@@ -69,6 +69,8 @@ export const schema = [
     T('accepter', 'Bouton Accepter', 'Accept button', { max: 24, defaut: 'Accept' }),
     T('refuser', 'Bouton Refuser', 'Decline button', { max: 24, defaut: 'Decline' }),
     T('lien', 'Lien vers la page cookies', 'Link to the cookie page', { max: 40, defaut: 'Cookie policy' })] },
+  { cle: 'google', type: 'groupe', requis: true, libelle: L('Google Search Console', 'Google Search Console'), champs: [
+    T('verification', 'Code de vérification Google', 'Google verification code', { defaut: 'yBpuUzDXCjU8nNPFwSTHvBLBMgnTwze81XJvWHx8y0E', max: 80, motif: '^[A-Za-z0-9_-]{20,80}$', aide: L('Le code « content » de la balise google-site-verification (Search Console › Ajouter une propriété › Balise HTML). Vide : pas de balise.', 'The “content” code of the google-site-verification tag (Search Console › Add property › HTML tag). Empty: no tag.') })] },
   { cle: 'mentions', type: 'groupe', requis: true, libelle: L('Mentions', 'Legal'), champs: [
     T('copyright', 'Copyright', 'Copyright', { requis: true }), { cle: 'liens', type: 'liste', libelle: L('Liens', 'Links'), champs: BOUTON }] },
 ];

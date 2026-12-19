@@ -42,7 +42,7 @@ function releasesDetaillees(tiers, billets, maintenant = Date.now()) {
     });
 }
 
-function resumerPourAgent({ definitions = [], commandes = [], billets = [], listes = [], maintenant = Date.now() }) {
+function resumerPourAgent({ definitions = [], commandes = [], billets = [], listes = [], desinscrits = new Set(), maintenant = Date.now() }) {
     const jourDeCommande = new Map(commandes.map(c => [c.id, String(c.purchased_at || '').slice(0, 10)]));
     const parSoiree = new Map();
     const soiree = (id, nom) => {
@@ -79,7 +79,7 @@ function resumerPourAgent({ definitions = [], commandes = [], billets = [], list
         };
     });
     const slugs = events.map(e => e.slug);
-    return { generated_at: new Date(maintenant).toISOString(), events, segments: calculerSegments({ commandes, billets, listes, slugs }) };
+    return { generated_at: new Date(maintenant).toISOString(), events, segments: calculerSegments({ commandes, billets, listes, slugs, desinscrits }) };
 }
 
 /** Comparaison à temps constant (empreintes de même longueur). */

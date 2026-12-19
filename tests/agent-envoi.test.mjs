@@ -164,5 +164,7 @@ test('traiterEnvoi: recipients excludes unsubscribed, footer mentions the unsubs
     assert.deepEqual(JSON.parse(r.body), { sent: 1, already: false, recipients: 1 });
     assert.equal(d.envoyes[0].to, 'pat@makena.test');
     assert.match(d.envoyes[0].html, /Les vrais envois porteront un lien de désinscription/);
-    assert.ok(!/desinscription|unsubscribe\?|List-Unsubscribe/i.test(d.envoyes[0].html.replace(/Les vrais envois porteront un lien de désinscription/, '')));
+    assert.ok(!/href\s*=\s*["']?[^"'\s>]*\/\.netlify\/functions\/desinscription/i.test(d.envoyes[0].html));
+    assert.ok(!/desinscription\?|[?&]j=/i.test(d.envoyes[0].html));
+    assert.ok(!('headers' in d.envoyes[0]) && !/List-Unsubscribe/i.test(JSON.stringify(d.envoyes[0])));
 });

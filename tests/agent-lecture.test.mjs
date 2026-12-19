@@ -97,3 +97,12 @@ test('sold_last_7d counts only tickets bought in the 7 days before now', () => {
     assert.equal(t1.sold, 4);
     assert.equal(t1.sold_last_7d, 3, 'le 13/12 est hors fenêtre (20/12 − 7 jours), le 14/12 dedans');
 });
+
+test('an unsubscribed buyer is not counted in the agent segments', () => {
+    const { cle } = require('../netlify/functions/lib/desinscription.js');
+    const com = [{ id: 1, customer_email: 'Ana@Mail.com ', purchased_at: '2026-06-10T10:00:00Z' }, { id: 2, customer_email: 'bob@mail.com', purchased_at: '2026-06-10T10:00:00Z' }];
+    const bil = [{ order_id: 1, ticket_id: 'portimao_welcome_2027', status: 'valid' }, { order_id: 2, ticket_id: 'portimao_welcome_2027', status: 'valid' }];
+    const base = { definitions: DEFS, commandes: com, billets: bil, maintenant: MAINTENANT };
+    assert.equal(resumerPourAgent(base).segments['acheteurs:portimao_welcome_2027'], 2);
+    assert.equal(resumerPourAgent({ ...base, desinscrits: new Set([cle('ana@mail.com')]) }).segments['acheteurs:portimao_welcome_2027'], 1);
+});

@@ -109,3 +109,81 @@ test('lireProd : URL et valeur ; lève si la base répond !ok', async () => {
     try { await assert.rejects(D.lireProd('site:desinscrit:lp2', { env: PENV, f: async () => rep(false, null) }), /lecture impossible/); }
     finally { console.error = mute; }
 });
+
+// --- Fonction desinscription (handler pur) ---
+const F = require('../netlify/functions/desinscription.js');
+
+const faux = () => {
+    const m = new Map();
+    return { m, ecrire: async (k, v) => { m.set(k, v); } };
+};
+const req = (methode, email, jt, extra = {}) => ({
+    httpMethod: methode,
+    queryStringParameters: { e: email, j: jt },
+    ...extra
+});
+
+test('GET n\'écrit rien', async () => {
+    const s = faux();
+    const e = req('GET', 'pat@mail.com', D.jeton('pat@mail.com', S));
+    for (let i = 0; i < 2; i++) {
+        const r = await F.traiterDesinscription(e, { env: ENV, ecrire: s.ecrire });
+        assert.equal(r.statusCode, 200);
+        assert.ok(r.body.includes('<form method="post"'));
+    }
+    assert.equal(s.m.size, 0);
+});
+test('POST désinscrit', async () => {
+    const s = faux();
+    const r = await F.traiterDesinscription(req('POST', 'Pat@Mail.com ', D.jeton('pat@mail.com', S)), { env: ENV, ecrire: s.ecrire });
+    assert.equal(r.statusCode, 200);
+    assert.ok(s.m.has(D.cle('pat@mail.com')));
+    assert.equal(s.m.get(D.cle('pat@mail.com')).source, 'lien');
+});
+test('POST One-Click', async () => {
+    const s = faux();
+    const e = req('POST', 'pat@mail.com', D.jeton('pat@mail.com', S), { body: 'List-Unsubscribe=One-Click' });
+    const r = await F.traiterDesinscription(e, { env: ENV, ecrire: s.ecrire });
+    assert.equal(r.statusCode, 200);
+    assert.ok(s.m.has(D.cle('pat@mail.com')));
+});
+test('POST formulaire en base64 sans query', async () => {
+    const s = faux();
+    const body = Buffer.from(`e=${encodeURIComponent('pat@mail.com')}&j=${D.jeton('pat@mail.com', S)}`).toString('base64');
+    const r = await F.traiterDesinscription({ httpMethod: 'POST', body, isBase64Encoded: true }, { env: ENV, ecrire: s.ecrire });
+    assert.equal(r.statusCode, 200);
+    assert.ok(s.m.has(D.cle('pat@mail.com')));
+});
+test('jeton d\'une autre adresse refusé', async () => {
+    const s = faux();
+    for (const m of ['GET', 'POST']) {
+        const r = await F.traiterDesinscription(req(m, 'pat@mail.com', D.jeton('autre@mail.com', S)), { env: ENV, ecrire: s.ecrire });
+        assert.equal(r.statusCode, 400);
+    }
+    const r = await F.traiterDesinscription({ httpMethod: 'POST' }, { env: ENV, ecrire: s.ecrire });
+    assert.equal(r.statusCode, 400);
+    assert.equal(s.m.size, 0);
+});
+test('secret absent : 503', async () => {
+    const s = faux();
+    const r = await F.traiterDesinscription(req('POST', 'pat@mail.com', 'x'), { env: { UNSUBSCRIBE_SECRET: 'court' }, ecrire: s.ecrire });
+    assert.equal(r.statusCode, 503);
+    assert.equal(s.m.size, 0);
+});
+test('PUT : 405', async () => {
+    const r = await F.traiterDesinscription(req('PUT', 'pat@mail.com', D.jeton('pat@mail.com', S)), { env: ENV, ecrire: faux().ecrire });
+    assert.equal(r.statusCode, 405);
+});
+test('adresse masquée, en-têtes de sécurité', async () => {
+    const r = await F.traiterDesinscription(req('GET', 'pat@mail.com', D.jeton('pat@mail.com', S)), { env: ENV, ecrire: faux().ecrire });
+    assert.ok(r.body.includes('p***@mail.com'));
+    assert.ok(!r.body.includes('pat@mail.com'));
+    assert.equal(r.headers['Cache-Control'], 'no-store');
+    assert.equal(r.headers['X-Robots-Tag'], 'noindex');
+    assert.equal(r.headers['Content-Security-Policy'], "default-src 'none'; style-src 'unsafe-inline'; form-action 'self'");
+});
+test('échec d\'écriture : 500, pas de succès affiché', async () => {
+    const r = await F.traiterDesinscription(req('POST', 'pat@mail.com', D.jeton('pat@mail.com', S)), { env: ENV, ecrire: async () => { throw new Error('x'); } });
+    assert.equal(r.statusCode, 500);
+    assert.ok(!r.body.includes('anymore'));
+});

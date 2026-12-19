@@ -395,7 +395,7 @@ Confirmation selon la maquette 3.
 
 ## 41. Admin : onglets du bas refaits, animations et transitions partout (19/12)
 
-- Téléphone : la barre d'onglets devient une barre flottante arrondie. Une seule bulle orange glisse d'un onglet à l'autre. L'icône active se remplit d'un fond teinté et se redessine quand on arrive dessus ; chaque icône s'enfonce légèrement au toucher. « Plus » a une vraie icône (grille).
+- Téléphone : la barre d'onglets devient une barre flottante arrondie. Version « bulle pleine » choisie : un rond orange plein dépasse de la barre et glisse d'un onglet à l'autre, l'icône active monte dedans et se redessine quand on arrive dessus ; chaque icône s'enfonce légèrement au toucher. « Plus » a une vraie icône (grille).
 - Ordinateur : la même bulle glisse en hauteur dans le tiroir, avec son trait orange.
 - Feuille « Plus » : poignée, voile qui fond, liens en cascade, fermeture animée ; langue et thème sur une ligne, Sécurité et Se déconnecter dessous.
 - Chaque écran arrive en fondu, bloc après bloc. Message d'état qui monte du bas. Sélecteurs FR/EN et thème avec bulle qui glisse. Changement de thème en fondu. Boutons et champs avec transitions douces.

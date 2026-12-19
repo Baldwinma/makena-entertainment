@@ -21,7 +21,12 @@ test('téléphone : une seule bulle, posée sur l’onglet actif, qui glisse ver
     assert.equal(await p.locator('.ad-nav-curseur').count(), 1);
     let e = await posee(p);
     assert.ok(e.dx < 2 && e.dy < 2, JSON.stringify(e));
-    assert.ok(e.l >= 44 && e.h >= 28, JSON.stringify(e));
+    assert.ok(e.l >= 44 && Math.abs(e.l - e.h) < 1, 'bulle ronde ' + JSON.stringify(e));
+    /* bulle pleine : orange uni, elle dépasse au-dessus de la barre, l'icône active est sombre dedans */
+    const pleine = await p.evaluate(() => { const c = document.querySelector('.ad-nav-curseur'), n = document.querySelector('.ad-nav'); const i = [...document.querySelectorAll('.ad-nav [aria-current="page"] .ad-ico')].find(x => x.getBoundingClientRect().width > 0); return { fond: getComputedStyle(c).backgroundColor, depasse: n.getBoundingClientRect().top - c.getBoundingClientRect().top, ico: getComputedStyle(i).color }; });
+    assert.equal(pleine.fond, 'rgb(255, 138, 31)');
+    assert.ok(pleine.depasse > 8, JSON.stringify(pleine));
+    assert.equal(pleine.ico, 'rgb(26, 15, 0)');
     /* la bulle glisse : une transition sur transform, et elle part de l'ancien onglet */
     assert.match(await p.evaluate(() => getComputedStyle(document.querySelector('.ad-nav-curseur')).transitionProperty), /transform/);
     const avant = await p.evaluate(() => document.querySelector('.ad-nav-curseur').getBoundingClientRect().left);
@@ -33,10 +38,10 @@ test('téléphone : une seule bulle, posée sur l’onglet actif, qui glisse ver
     const apres = await p.evaluate(() => document.querySelector('.ad-nav-curseur').getBoundingClientRect().left);
     assert.ok(apres > avant + 40, `${avant} → ${apres}`);
     assert.ok(depart < apres - 1, `la bulle part de l’ancien onglet (${depart} → ${apres})`);
-    /* icône : fond teinté visible sur l'onglet actif seulement */
-    const fonds = await p.evaluate(() => [...document.querySelectorAll('.ad-nav a[data-ad-ecran]')].filter(a => a.getBoundingClientRect().width > 0).map(a => ({ k: a.dataset.adEcran, o: Number(getComputedStyle(a.querySelector('.ad-ico-fond')).opacity), cible: Number(a.getAttribute('aria-current') === 'page') })));
-    await p.waitForFunction(() => Number(getComputedStyle(document.querySelector('.ad-nav [aria-current="page"] .ad-ico-fond')).opacity) > 0.1);
-    for (const f of fonds.filter(f => !f.cible)) assert.equal(f.o, 0, f.k);
+    /* les icônes des autres onglets restent à leur place, sans fond */
+    await p.waitForFunction(() => [...document.querySelectorAll('.ad-nav a[data-ad-ecran]:not([aria-current="page"]) .ad-ico')].every(i => /none|matrix\(1, 0, 0, 1, 0, 0\)/.test(getComputedStyle(i).transform)));
+    const autres = await p.evaluate(() => [...document.querySelectorAll('.ad-nav a[data-ad-ecran]:not([aria-current="page"])')].filter(a => a.getBoundingClientRect().width > 0).map(a => ({ k: a.dataset.adEcran, o: Number(getComputedStyle(a.querySelector('.ad-ico-fond')).opacity), t: getComputedStyle(a.querySelector('.ad-ico')).transform })));
+    for (const f of autres) { assert.equal(f.o, 0, f.k); assert.match(f.t, /none|matrix\(1, 0, 0, 1, 0, 0\)/, f.k); }
     /* l'écran arrive avec une animation */
     assert.equal(await p.evaluate(() => document.querySelector('#ad-main').hasAttribute('data-ad-arrive')), true);
     /* « Plus » : la bulle se pose sur Plus quand l'écran courant y est rangé, la feuille se ferme en douceur */

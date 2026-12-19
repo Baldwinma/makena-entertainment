@@ -19,7 +19,7 @@
   "lien": "/portimao"
  },
  "titre_section": "The night.",
- "texte": "Flags up. On June 11th from 10 PM till 4 AM, we celebrate where we come from at the Red Flag Party.\n\nBring your flag, wear your colours and represent your heritage on the dancefloor. That's the dress code.\n\nEvery flag in the room tells someone's story, and at some point in the night they're all in the air together. It's the night of the week about pride and unity.\n\nCome with the people who share your flag, and leave knowing people from a dozen others. The photos from this one always need a second look to count all the colours.\n\nFind your flag now. Prices go up with every release, so book before the next one opens.",
+ "texte": "Flags up. On June 11th from 10 PM till 4 AM, we celebrate where we come from at the Red Flag Party.\n\nRed Flag Party is one of the Makena day and night parties in Portimão during Afro Nation week 2027, from June 5 to 13.\n\nBring your flag, wear your colours and represent your heritage on the dancefloor. That's the dress code.\n\nEvery flag in the room tells someone's story, and at some point in the night they're all in the air together. It's the night of the week about pride and unity.\n\nCome with the people who share your flag, and leave knowing people from a dozen others. The photos from this one always need a second look to count all the colours.\n\nFind your flag now. Prices go up with every release, so book before the next one opens.",
  "points": [
   {
    "texte": "Bring your flag"
@@ -35,6 +35,7 @@
  "prix_des": "€15",
  "billet_id": "pt27_red_flag_party",
  "inscription": "/sign-up",
- "seo_titre": "Red Flag Party · Portimão 2027 | Makena",
- "tenue": "Red flag"
+ "seo_titre": "Red Flag Party · Afro Nation Festival Week Portimão 2027",
+ "tenue": "Red flag",
+ "seo_description": "Red Flag Party: a Makena night party in Portimão during Afro Nation week. June 11, 2027, 10 PM to 4 AM. 18+."
 }

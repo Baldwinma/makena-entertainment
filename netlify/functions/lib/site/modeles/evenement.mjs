@@ -188,7 +188,7 @@ export function rendre(d0, ctx) {
   const a = action(d), quand = dateLongue(d.date);
   const debut = `${d.date}T${d.debut}`;
   const ld = {
-    '@context': 'https://schema.org', '@type': 'Event', name: d.nom, description: d.accroche, startDate: debut, url: ctx.url,
+    '@context': 'https://schema.org', '@type': 'Event', name: d.nom, description: d.seo_description || d.accroche, startDate: debut, url: ctx.url,
     eventStatus: 'https://schema.org/EventScheduled', eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode',
     image: absolue(ctx.base, imageSure(d.photo) || ''),
     location: { '@type': 'Place', name: d.lieu || d.ville, address: { '@type': 'PostalAddress', streetAddress: d.adresse || '', addressLocality: d.ville_google || d.ville, ...(d.region ? { addressRegion: d.region } : {}), addressCountry: d.code_pays || '' } },

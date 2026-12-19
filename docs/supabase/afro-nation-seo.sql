@@ -1,7 +1,8 @@
 -- Afro Nation (référencement) : met à jour les pages Portimão déjà publiées dans Admin.
 -- À lancer une fois dans Supabase (SQL Editor). Ne crée ni ne modifie aucune table : seulement des lignes existantes
 -- de app_settings (site:page:en:…). Peut être relancé sans risque.
--- - Titre et description Google (seo_titre, seo_description) : toujours écrits.
+-- - Guides, FAQ et page Portimão : titre et description Google (seo_titre, seo_description) toujours écrits.
+-- - Soirées : noms et titres Google inchangés ; seule la description Google (seo_description) est écrite.
 -- - Textes visibles (accroche, intro, texte) : remplacés seulement s'ils n'ont pas été modifiés dans Admin.
 -- - FAQ : la question « Is this the official Afro Nation after party? » ajoutée une seule fois.
 -- Les pages jamais publiées dans Admin prennent déjà le contenu du dépôt : aucune ligne n'est touchée pour elles.
@@ -33,7 +34,7 @@ update app_settings set value = (jsonb_set(value::jsonb, '{intro}', to_jsonb('Th
 update app_settings set value = (jsonb_insert(value::jsonb, '{faq,1}', '{"q":"Is this the official Afro Nation after party?","r":"No. Makena is an independent organiser, not affiliated with Afro Nation. Our parties take place in Portimão during the same week, and a festival ticket does not give entry to Makena parties."}'::jsonb))::text, updated_at = now()
   where key = 'site:page:en:afronation-portimao-faq' and jsonb_typeof(value::jsonb -> 'faq') = 'array'
   and not (value::jsonb -> 'faq') @> '[{"q":"Is this the official Afro Nation after party?"}]'::jsonb;
-update app_settings set value = (jsonb_set(jsonb_set(value::jsonb, '{seo_titre}', to_jsonb('All White Day · Afro Nation Week Portimão 2027 | Makena'::text)), '{seo_description}', to_jsonb('All White Day: a Makena day party in Portimão during Afro Nation week. June 8, 2027, 12 PM to 8 PM. 18+.'::text)))::text, updated_at = now()
+update app_settings set value = (jsonb_set(value::jsonb, '{seo_description}', to_jsonb('All White Day: a Makena day party in Portimão during Afro Nation week. June 8, 2027, 12 PM to 8 PM. 18+.'::text)))::text, updated_at = now()
   where key = 'site:page:en:portimao-2027-all-white-day';
 update app_settings set value = (jsonb_set(value::jsonb, '{texte}', to_jsonb('June 8th is all white, from noon to night. The All White Day runs from 12 PM to 8 PM in Portimão: sun, music and cocktails, with everyone dressed to impress in white.
 
@@ -55,7 +56,7 @@ The dress code is the point. Linen, cotton, silk, sneakers or heels: it all work
 Then go back, freshen up and return for the All White Night at 10 PM. Same dress code, a different energy, and the best way to spend the whole of June 8th.
 
 Each release costs more than the last, so book early and pay less. Plan the outfit now and you''ll be ready on the day.';
-update app_settings set value = (jsonb_set(jsonb_set(value::jsonb, '{seo_titre}', to_jsonb('All White Night · Afro Nation Week Portimão 2027 | Makena'::text)), '{seo_description}', to_jsonb('All White Night: a Makena night party in Portimão during Afro Nation week. June 8, 2027, 10 PM to 4 AM. 18+.'::text)))::text, updated_at = now()
+update app_settings set value = (jsonb_set(value::jsonb, '{seo_description}', to_jsonb('All White Night: a Makena night party in Portimão during Afro Nation week. June 8, 2027, 10 PM to 4 AM. 18+.'::text)))::text, updated_at = now()
   where key = 'site:page:en:portimao-2027-all-white-night';
 update app_settings set value = (jsonb_set(value::jsonb, '{texte}', to_jsonb('Pure white, pure elegance, no second chances. After the All White Day, the night takes over on June 8th from 10 PM till 4 AM.
 
@@ -77,7 +78,7 @@ White under the lights looks different from white in the sun. The day was relaxe
 If you did the day party, you already know half the room. If you skipped it, this is where you catch up, and it''s the night everyone remembers when they show their photos.
 
 Plan the outfit now and book the ticket with it. Prices rise with each release, and a night like this doesn''t wait for anyone.';
-update app_settings set value = (jsonb_set(jsonb_set(value::jsonb, '{seo_titre}', to_jsonb('Amapiano vs Afrobeat Night · Afro Nation Week Portimão 2027'::text)), '{seo_description}', to_jsonb('Amapiano vs Afrobeat Night: a Makena night party in Portimão during Afro Nation week. June 9, 2027, 10 PM to 4 AM. 18+.'::text)))::text, updated_at = now()
+update app_settings set value = (jsonb_set(value::jsonb, '{seo_description}', to_jsonb('Amapiano vs Afrobeat Night: a Makena night party in Portimão during Afro Nation week. June 9, 2027, 10 PM to 4 AM. 18+.'::text)))::text, updated_at = now()
   where key = 'site:page:en:portimao-2027-amapiano-vs-afrobeat';
 update app_settings set value = (jsonb_set(value::jsonb, '{texte}', to_jsonb('Amapiano on one side, Afrobeats on the other, back to back all night. On June 9th from 10 PM till 4 AM, Makena runs the sound clash of the week.
 
@@ -99,7 +100,7 @@ Both sides go at it all night. One track pulls the room toward the log drum, the
 Come with your team and argue about it on the dancefloor. Nobody leaves this one agreeing, and nobody leaves early either.
 
 So, which side are you on? Pick it before the price moves: each release costs more than the one before.';
-update app_settings set value = (jsonb_set(jsonb_set(value::jsonb, '{seo_titre}', to_jsonb('Brunch & Day Party · Afro Nation Week Portimão 2027 | Makena'::text)), '{seo_description}', to_jsonb('Brunch & Day Party: a Makena day party in Portimão during Afro Nation week. June 13, 2027, 12 PM to 8 PM. 18+.'::text)))::text, updated_at = now()
+update app_settings set value = (jsonb_set(value::jsonb, '{seo_description}', to_jsonb('Brunch & Day Party: a Makena day party in Portimão during Afro Nation week. June 13, 2027, 12 PM to 8 PM. 18+.'::text)))::text, updated_at = now()
   where key = 'site:page:en:portimao-2027-brunch-day-party-june-13';
 update app_settings set value = (jsonb_set(value::jsonb, '{texte}', to_jsonb('The last day party of the week. Brunch, cocktails and music from 12 PM to 8 PM on June 13th: one more afternoon in Portimão''s sun before it''s over.
 
@@ -121,7 +122,7 @@ Take it slow at the start. Eat, catch up and order one more cocktail, because th
 The Closing Night follows at 10 PM. Go from one to the other and June 13th becomes the longest and best day of the whole run.
 
 Prices rise with each release, so don''t leave it to the last day.';
-update app_settings set value = (jsonb_set(jsonb_set(value::jsonb, '{seo_titre}', to_jsonb('Brunch & Day Party · Afro Nation Week Portimão 2027 | Makena'::text)), '{seo_description}', to_jsonb('Brunch & Day Party: a Makena day party in Portimão during Afro Nation week. June 6, 2027, 12 PM to 8 PM. 18+.'::text)))::text, updated_at = now()
+update app_settings set value = (jsonb_set(value::jsonb, '{seo_description}', to_jsonb('Brunch & Day Party: a Makena day party in Portimão during Afro Nation week. June 6, 2027, 12 PM to 8 PM. 18+.'::text)))::text, updated_at = now()
   where key = 'site:page:en:portimao-2027-brunch-day-party-june-6';
 update app_settings set value = (jsonb_set(value::jsonb, '{texte}', to_jsonb('Sunday in the Algarve starts slow and ends loud. On June 6th, the Brunch & Day Party runs from 12 PM to 8 PM: brunch, cold cocktails and music that climbs a little more every hour.
 
@@ -143,7 +144,7 @@ Come hungry and stay for the afternoon. The plates go first, then the drinks, th
 When it ends at 8 PM you have two hours to change. Sunday Funday picks up the same night at 10 PM, so the day never really stops.
 
 Prices rise with each release, so the earlier you book, the less you pay.';
-update app_settings set value = (jsonb_set(jsonb_set(value::jsonb, '{seo_titre}', to_jsonb('Makena Closing Night · Afro Nation Week Portimão 2027'::text)), '{seo_description}', to_jsonb('Makena Closing Night: a Makena night party in Portimão during Afro Nation week. June 13, 2027, 10 PM to 4 AM. 18+.'::text)))::text, updated_at = now()
+update app_settings set value = (jsonb_set(value::jsonb, '{seo_description}', to_jsonb('Makena Closing Night: a Makena night party in Portimão during Afro Nation week. June 13, 2027, 10 PM to 4 AM. 18+.'::text)))::text, updated_at = now()
   where key = 'site:page:en:portimao-2027-closing-night';
 update app_settings set value = (jsonb_set(value::jsonb, '{texte}', to_jsonb('It''s going down. The last party of the Makena run in Portimão takes over June 13th, from 10 PM till 4 AM. Dress to kill, vibe to thrill.
 
@@ -165,7 +166,7 @@ You''ll see the friends from the Welcome Party, the brunch table, the all white 
 It''s the night you''ll talk about until the next edition. The last song, the last group photo and the promise to come back next year all happen here.
 
 There''s no night after this one, and the price goes up with every release. Don''t hear about it the next morning.';
-update app_settings set value = (jsonb_set(jsonb_set(value::jsonb, '{seo_titre}', to_jsonb('Red Flag Party · Afro Nation Week Portimão 2027 | Makena'::text)), '{seo_description}', to_jsonb('Red Flag Party: a Makena night party in Portimão during Afro Nation week. June 11, 2027, 10 PM to 4 AM. 18+.'::text)))::text, updated_at = now()
+update app_settings set value = (jsonb_set(value::jsonb, '{seo_description}', to_jsonb('Red Flag Party: a Makena night party in Portimão during Afro Nation week. June 11, 2027, 10 PM to 4 AM. 18+.'::text)))::text, updated_at = now()
   where key = 'site:page:en:portimao-2027-red-flag-party';
 update app_settings set value = (jsonb_set(value::jsonb, '{texte}', to_jsonb('Flags up. On June 11th from 10 PM till 4 AM, we celebrate where we come from at the Red Flag Party.
 
@@ -187,7 +188,7 @@ Every flag in the room tells someone''s story, and at some point in the night th
 Come with the people who share your flag, and leave knowing people from a dozen others. The photos from this one always need a second look to count all the colours.
 
 Find your flag now. Prices go up with every release, so book before the next one opens.';
-update app_settings set value = (jsonb_set(jsonb_set(value::jsonb, '{seo_titre}', to_jsonb('RnB Day Party · Afro Nation Week Portimão 2027 | Makena'::text)), '{seo_description}', to_jsonb('RnB Day Party: a Makena day party in Portimão during Afro Nation week. June 12, 2027, 12 PM to 8 PM. 18+.'::text)))::text, updated_at = now()
+update app_settings set value = (jsonb_set(value::jsonb, '{seo_description}', to_jsonb('RnB Day Party: a Makena day party in Portimão during Afro Nation week. June 12, 2027, 12 PM to 8 PM. 18+.'::text)))::text, updated_at = now()
   where key = 'site:page:en:portimao-2027-rnb-day-party';
 update app_settings set value = (jsonb_set(value::jsonb, '{texte}', to_jsonb('June 12th is R&B only. Smooth R&B, slow jams and the classics you forgot you loved, under the sun from 12 PM to 8 PM.
 
@@ -209,7 +210,7 @@ It''s the softest day of the week, and that''s why people love it. A drink in ha
 Then stay for the night. Throwback 2000 Hits starts at 10 PM, so June 12th becomes a full day of songs you know by heart.
 
 Book this one before the next release raises the price. With a limited crowd, it won''t stay open long.';
-update app_settings set value = (jsonb_set(jsonb_set(value::jsonb, '{seo_titre}', to_jsonb('Soca, Dancehall, Kompa & Reggaeton · Afro Nation Week 2027'::text)), '{seo_description}', to_jsonb('Soca · Dancehall · Kompa · Reggaeton Night: a Makena night party in Portimão during Afro Nation week. June 10, 2027, 10 PM to 4 AM. 18+.'::text)))::text, updated_at = now()
+update app_settings set value = (jsonb_set(value::jsonb, '{seo_description}', to_jsonb('Soca · Dancehall · Kompa · Reggaeton Night: a Makena night party in Portimão during Afro Nation week. June 10, 2027, 10 PM to 4 AM. 18+.'::text)))::text, updated_at = now()
   where key = 'site:page:en:portimao-2027-soca-dancehall-kompa-reggaeton';
 update app_settings set value = (jsonb_set(value::jsonb, '{texte}', to_jsonb('Midweek, the Caribbean takes over. On June 10th from 10 PM till 4 AM, it''s Soca, Dancehall, Kompa and Reggaeton: Caribbean energy, all night.
 
@@ -231,7 +232,7 @@ The crowd is limited and the vibes are real. Pull up with your people, or come o
 It lands right in the middle of the week, when everyone has found their rhythm and their friends. That''s why it feels like the loosest night of the run.
 
 Tickets are sold in releases, and the price climbs with each one. With a limited crowd, the last release can go before you decide.';
-update app_settings set value = (jsonb_set(jsonb_set(value::jsonb, '{seo_titre}', to_jsonb('Sunday Funday · Afro Nation Week Portimão 2027 | Makena'::text)), '{seo_description}', to_jsonb('Sunday Funday: a Makena night party in Portimão during Afro Nation week. June 6, 2027, 10 PM to 4 AM. 18+.'::text)))::text, updated_at = now()
+update app_settings set value = (jsonb_set(value::jsonb, '{seo_description}', to_jsonb('Sunday Funday: a Makena night party in Portimão during Afro Nation week. June 6, 2027, 10 PM to 4 AM. 18+.'::text)))::text, updated_at = now()
   where key = 'site:page:en:portimao-2027-sunday-funday';
 update app_settings set value = (jsonb_set(value::jsonb, '{texte}', to_jsonb('The brunch was the warm-up. On Sunday June 6th the weekend refuses to end: Sunday Funday runs from 10 PM till 4 AM, with global sounds and the crowd that came for the full week.
 
@@ -253,7 +254,7 @@ Sunday Funday is the night the week finds its rhythm. The people you met at the 
 Come straight from the day party or take a nap and arrive fresh. Either way, you''ll want to be there when the room fills up.
 
 One date, one night, and the price goes up with every release. Book it now and you''re set for the whole Sunday.';
-update app_settings set value = (jsonb_set(jsonb_set(value::jsonb, '{seo_titre}', to_jsonb('Throwback 2000 Hits · Afro Nation Week Portimão 2027'::text)), '{seo_description}', to_jsonb('Throwback 2000 Hits: a Makena night party in Portimão during Afro Nation week. June 12, 2027, 10 PM to 4 AM. 18+.'::text)))::text, updated_at = now()
+update app_settings set value = (jsonb_set(value::jsonb, '{seo_description}', to_jsonb('Throwback 2000 Hits: a Makena night party in Portimão during Afro Nation week. June 12, 2027, 10 PM to 4 AM. 18+.'::text)))::text, updated_at = now()
   where key = 'site:page:en:portimao-2027-throwback-2000-hits';
 update app_settings set value = (jsonb_set(value::jsonb, '{texte}', to_jsonb('After the RnB Day Party, the night goes back in time. On June 12th from 10 PM till 4 AM, it''s 2000s hits only, played loud for the crowd that grew up on them.
 
@@ -275,7 +276,7 @@ Every track is one you had on repeat at some point. Some take you back to a summ
 Bring the friends you used to sing these with. If they can''t come, you''ll find new ones by the second chorus.
 
 The price goes up with each release. Book now and the only thing left to plan is your voice for the next morning.';
-update app_settings set value = (jsonb_set(jsonb_set(value::jsonb, '{seo_titre}', to_jsonb('Welcome Party · Afro Nation Week Portimão 2027 | Makena'::text)), '{seo_description}', to_jsonb('Welcome Party: a Makena night party in Portimão during Afro Nation week. June 5, 2027, 10 PM to 4 AM. 18+.'::text)))::text, updated_at = now()
+update app_settings set value = (jsonb_set(value::jsonb, '{seo_description}', to_jsonb('Welcome Party: a Makena night party in Portimão during Afro Nation week. June 5, 2027, 10 PM to 4 AM. 18+.'::text)))::text, updated_at = now()
   where key = 'site:page:en:portimao-2027-welcome-party';
 update app_settings set value = (jsonb_set(value::jsonb, '{texte}', to_jsonb('Every week has a first night, and this is the one people still talk about on the flight home. On Saturday June 5th, Makena opens Portimão 2027 with the official Welcome Party, from 10 PM till 4 AM.
 
@@ -298,33 +299,6 @@ The friends you spend the rest of the week with, you usually meet right here. By
 
 Tickets are sold in releases, and each release costs more than the last. If you''re coming for the week, the price of this night only goes up from here, so lock it in now.';
 
--- Soirées 2026 de Portimão : titre Google seulement (le kick-off garde son titre).
-update app_settings set value = (jsonb_set(value::jsonb, '{seo_titre}', to_jsonb('Afro Beats vs Amapiano Portimão · Afro Nation week 2026'::text)))::text, updated_at = now()
-  where key = 'site:page:en:portimao-afro-beats-vs-amapiano';
-update app_settings set value = (jsonb_set(value::jsonb, '{seo_titre}', to_jsonb('All Orange Day Party Portimão · Afro Nation week 2026'::text)))::text, updated_at = now()
-  where key = 'site:page:en:portimao-all-orange-day-party';
-update app_settings set value = (jsonb_set(value::jsonb, '{seo_titre}', to_jsonb('All White Party Portimão · Afro Nation week 2026 | Makena'::text)))::text, updated_at = now()
-  where key = 'site:page:en:portimao-all-white-party';
-update app_settings set value = (jsonb_set(value::jsonb, '{seo_titre}', to_jsonb('Closing Party in Style Portimão · Afro Nation week 2026'::text)))::text, updated_at = now()
-  where key = 'site:page:en:portimao-closing-party';
-update app_settings set value = (jsonb_set(value::jsonb, '{seo_titre}', to_jsonb('French Connection Portimão · Afro Nation week 2026 | Makena'::text)))::text, updated_at = now()
-  where key = 'site:page:en:portimao-french-connection';
-update app_settings set value = (jsonb_set(value::jsonb, '{seo_titre}', to_jsonb('Makena Boat Party Portimão · Afro Nation week 2026 | Makena'::text)))::text, updated_at = now()
-  where key = 'site:page:en:portimao-makena-boat-party';
-update app_settings set value = (jsonb_set(value::jsonb, '{seo_titre}', to_jsonb('Red Flag Party Portimão · Afro Nation week 2026 | Makena'::text)))::text, updated_at = now()
-  where key = 'site:page:en:portimao-red-flag-party';
-update app_settings set value = (jsonb_set(value::jsonb, '{seo_titre}', to_jsonb('RnB & Old School Day Party Portimão · Afro Nation week 2026'::text)))::text, updated_at = now()
-  where key = 'site:page:en:portimao-rnb-old-school';
-update app_settings set value = (jsonb_set(value::jsonb, '{seo_titre}', to_jsonb('SEXIEST PRE GAME Portimão · Afro Nation week 2026 | Makena'::text)))::text, updated_at = now()
-  where key = 'site:page:en:portimao-sexiest-pre-game';
-update app_settings set value = (jsonb_set(value::jsonb, '{seo_titre}', to_jsonb('Soca × Reggaeton × Kompa Party · Afro Nation week 2026'::text)))::text, updated_at = now()
-  where key = 'site:page:en:portimao-soca-reggaeton-kompa';
-update app_settings set value = (jsonb_set(value::jsonb, '{seo_titre}', to_jsonb('Welcome Party Portimão · Afro Nation week 2026 | Makena'::text)))::text, updated_at = now()
-  where key = 'site:page:en:portimao-welcome-party';
-update app_settings set value = (jsonb_set(value::jsonb, '{seo_titre}', to_jsonb('Wet Dreams Pool Party Portimão · Afro Nation week 2026'::text)))::text, updated_at = now()
-  where key = 'site:page:en:portimao-wet-dreams';
-update app_settings set value = (jsonb_set(value::jsonb, '{seo_titre}', to_jsonb('Where Tall People Meet Portimão · Afro Nation week 2026'::text)))::text, updated_at = now()
-  where key = 'site:page:en:portimao-where-tall-people-meet';
 -- Portimão, Quick answers : réponse « next edition », seulement si elle n'a pas été modifiée dans Admin.
 update app_settings a set value = (jsonb_set(a.value::jsonb, array['faq', (x.i - 1)::text, 'r'], to_jsonb('June 5–13, 2027, in Portimão, during Afro Nation week. Tap Get notified to hear first when tickets open.'::text)))::text, updated_at = now()
   from (select s.key, e.i from app_settings s, jsonb_array_elements(s.value::jsonb -> 'faq') with ordinality e(el, i)

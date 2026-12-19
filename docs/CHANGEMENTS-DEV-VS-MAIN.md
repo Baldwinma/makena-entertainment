@@ -372,12 +372,13 @@ Confirmation selon la maquette 3.
 
 ## 39. Afro Nation dans le référencement, sans jamais laisser croire à un lien officiel (19/12)
 
-- Titre et description Google avec « Afro Nation » : page Portimão, guides (after parties, best after party, FAQ, pool parties, boat parties) et 12 soirées 2027. Ex. « Welcome Party · Afro Nation Week Portimão 2027 | Makena ». Tout reste modifiable dans Admin (champs Titre Google / Description Google).
+- Titre et description Google avec « Afro Nation » : page Portimão et guides (after parties, best after party, FAQ, pool parties, boat parties). Tout reste modifiable dans Admin (champs Titre Google / Description Google).
+- Soirées (2026 et 2027) : noms et titres Google inchangés, comme avant. Pour les 12 soirées 2027, « Afro Nation » va seulement dans la description Google (ex. « Welcome Party: a Makena night party in Portimão during Afro Nation week. June 5, 2027, 10 PM to 4 AM. 18+. ») et dans le texte.
 - Une phrase visible par page : accroche de Portimão, intro des guides (« during Afro Nation week 2027 »), deuxième paragraphe de chaque soirée (« … is one of the Makena day and night parties in Portimão during Afro Nation week 2027, from June 5 to 13. »).
 - Formulations neutres seulement : « Afro Nation after parties », « during Afro Nation week ». Jamais official, partner, affiliated, sponsor, presents à côté du nom. Les dates d'Afro Nation ne sont pas écrites ; seules celles de Makena (June 5 to 13).
-- Soirées 2026 de Portimão (13 pages, sauf le kick-off) : titre Google « … · Afro Nation week 2026 | Makena ». Page Portimão, Quick answers : « …during Afro Nation week ».
+- Page Portimão, Quick answers : « …during Afro Nation week ».
 - Une seule phrase d'indépendance, dans la FAQ Portimão : « Is this the official Afro Nation after party? » → « No. Makena is an independent organiser, not affiliated with Afro Nation… ».
 - Le kick-off s'appelle « Official Festival Kick-Off » : il ne porte pas le nom Afro Nation, pour ne jamais suggérer un lancement officiel du festival.
 - JSON-LD des soirées : la description Google remplace l'accroche quand elle est remplie.
-- Pages déjà publiées dans Admin : lancer `docs/supabase/afro-nation-seo.sql` une fois (titres/descriptions écrits ; textes visibles remplacés seulement s'ils n'ont pas été modifiés dans Admin ; question FAQ ajoutée une fois). Testé deux fois de suite sur un Postgres local.
-- Tests : `sans-afronation` réécrit (aucune phrase avec Afro Nation + official/partner/affiliat/sponsor/presents/collab sauf la réponse FAQ ; question unique ; titres et descriptions présents ; soirées 2026 ; kick-off sans le nom), `seo-details` (1 nouveau).
+- Pages déjà publiées dans Admin : lancer `docs/supabase/afro-nation-seo.sql` une fois (titres et descriptions des guides, descriptions des soirées ; titres des soirées jamais touchés ; textes visibles remplacés seulement s'ils n'ont pas été modifiés dans Admin ; question FAQ ajoutée une fois). Testé deux fois de suite sur un Postgres local.
+- Tests : `sans-afronation` réécrit (aucune phrase avec Afro Nation + official/partner/affiliat/sponsor/presents/collab sauf la réponse FAQ ; question unique ; titres et descriptions des guides ; noms et titres des soirées sans Afro Nation, description et texte des soirées 2027 avec ; kick-off sans le nom), `seo-details` (1 nouveau).

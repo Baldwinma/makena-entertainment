@@ -44,10 +44,8 @@ test('la question d\'indépendance existe une seule fois, dans la FAQ Portimão'
 });
 
 test('les pages SEO de Portimão portent Afro Nation dans le titre et la description Google', () => {
-  const cles = ['portimao', 'afronation-after-parties-portimao', 'afronation-after-party-portimao', 'afronation-portimao-faq',
-    'pool-parties-portimao', 'boat-parties-portimao',
-    ...pages().filter(f => f.startsWith('portimao-2027-') && f !== 'portimao-2027-festival-kick-off.json').map(f => f.slice(0, -5))];
-  for (const c of cles) {
+  for (const c of ['portimao', 'afronation-after-parties-portimao', 'afronation-after-party-portimao', 'afronation-portimao-faq',
+    'pool-parties-portimao', 'boat-parties-portimao']) {
     const p = lire(c + '.json');
     assert.match(p.seo_titre || '', NOM, `${c} seo_titre`);
     assert.match(p.seo_description || '', NOM, `${c} seo_description`);
@@ -55,15 +53,18 @@ test('les pages SEO de Portimão portent Afro Nation dans le titre et la descrip
   }
 });
 
-test('les soirées 2026 de Portimão portent « Afro Nation week 2026 » dans le titre Google', () => {
-  const s = pages().filter(f => /^portimao-(?!2027-)/.test(f) && f !== 'portimao.json' && f !== 'portimao-festival-kick-off.json');
-  assert.ok(s.length >= 10);
-  for (const f of s) {
-    const t = lire(f).seo_titre || '';
-    assert.match(t, /Afro Nation week 2026/, f);
-    assert.ok(t.length <= 70, f);
+test('les noms et titres des soirées restent ceux d\'avant ; Afro Nation va dans la description Google et le texte', () => {
+  for (const f of pages().filter(f => /^portimao-/.test(f) && f !== 'portimao.json')) {
+    const p = lire(f);
+    assert.doesNotMatch(p.nom || '', NOM, `${f} nom`);
+    assert.doesNotMatch(p.seo_titre || '', NOM, `${f} seo_titre`);
   }
-  assert.doesNotMatch(lire('portimao-festival-kick-off.json').seo_titre, NOM);
+  for (const f of pages().filter(f => f.startsWith('portimao-2027-') && f !== 'portimao-2027-festival-kick-off.json')) {
+    const p = lire(f);
+    assert.match(p.seo_description || '', NOM, `${f} seo_description`);
+    assert.ok(p.seo_description.length <= 170, `${f} longueur`);
+    assert.match(p.texte, NOM, `${f} texte`);
+  }
 });
 
 test('la réponse « next edition » de Portimão parle d\'Afro Nation week', () => {

@@ -545,6 +545,38 @@ async function reprise(base, purger, qui, appliquer) {
   return json(200, { ok: true, pages, textes, conflits, purge });
 }
 
+/* ---- Écriture par les agents IA de Makena Business (rôle « agent », permission « pages » seulement) ---- */
+export const QUI_AGENT = 'agent';
+
+/** Page et contenu en ligne (ou par défaut) pour un agent : { page, contenu, version, brouillon } ou null. */
+export async function lireParAgent(base, id, langue) {
+  const p = await trouver(base, id);
+  if (!p || !MODELES[p.modele] || id === 'commun') return null;
+  const [pub, brouillon] = await Promise.all([base.lire(cle.page(langue, id)), base.lire(cle.brouillon(langue, id))]);
+  const schema = MODELES[p.modele].schema;
+  return { page: p, contenu: completer(schema, valeur(pub) || DEFAUTS[id] || {}), version: pub?.updated_at ?? null, brouillon: !!brouillon };
+}
+
+/** Publication directe par un agent (décision D3) ; l'historique garde la version remplacée (retour en arrière possible). */
+export async function publierParAgent(base, purger, { id, langue, contenu, version }) {
+  if (!comptes.autorise(QUI_AGENT, 'pages')) return json(403, { erreur: 'droits' });
+  return enregistrer(base, purger, QUI_AGENT, { action: 'publier', id, langue, contenu, version });
+}
+
+/** Pages en ligne (hors Commun et archives), par langue, avec leurs textes de premier niveau et leur version. */
+export async function pagesPubliees(base) {
+  const index = await lireIndex(async k => (await base.lire(k))?.value ?? null);
+  const enLigne = index.filter(p => p.statut === 'publie' && MODELES[p.modele]);
+  const pages = await Promise.all(enLigne.flatMap(p => LANGUES.map(async langue => {
+    const l = await base.lire(cle.page(langue, p.id));
+    const c = valeur(l) || (langue === 'en' ? DEFAUTS[p.id] : null);
+    if (!c) return null;
+    const textes = Object.fromEntries(Object.entries(c).filter(([, v]) => typeof v === 'string' && v.length <= 4000));
+    return { id: p.id, modele: p.modele, chemin: p.chemin, langue, titre: p.titre, version: l?.updated_at ?? null, textes };
+  })));
+  return pages.filter(Boolean);
+}
+
 /** Permission demandée par une requête de l'admin du site. */
 function permission(methode, action) {
   if (action === 'moi') return null;

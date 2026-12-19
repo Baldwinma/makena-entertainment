@@ -392,3 +392,12 @@ Confirmation selon la maquette 3.
 - Bascule lune / soleil à côté de FR/EN : barre latérale, feuille « Plus » sur téléphone, écran de connexion. Choix gardé sur l'appareil (`mk-admin-theme`), appliqué avant l'affichage (`assets/admin/theme.js`), donc sans flash.
 - La page partenaire Afriskii charge aussi `admin.css` : elle passe aussi au noir.
 - Test : `admin-theme` (fond noir, bascule clair, choix gardé après rechargement, téléphone sans débordement).
+
+## 41. Admin : onglets du bas refaits, animations et transitions partout (19/12)
+
+- Téléphone : la barre d'onglets devient une barre flottante arrondie. Une seule bulle orange glisse d'un onglet à l'autre. L'icône active se remplit d'un fond teinté et se redessine quand on arrive dessus ; chaque icône s'enfonce légèrement au toucher. « Plus » a une vraie icône (grille).
+- Ordinateur : la même bulle glisse en hauteur dans le tiroir, avec son trait orange.
+- Feuille « Plus » : poignée, voile qui fond, liens en cascade, fermeture animée ; langue et thème sur une ligne, Sécurité et Se déconnecter dessous.
+- Chaque écran arrive en fondu, bloc après bloc. Message d'état qui monte du bas. Sélecteurs FR/EN et thème avec bulle qui glisse. Changement de thème en fondu. Boutons et champs avec transitions douces.
+- « Animations réduites » du téléphone ou de l'ordinateur : tout est immédiat.
+- Test : `admin-animations` (3).

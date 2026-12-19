@@ -27,7 +27,8 @@ export function baseMemoire() {
 /* contexte : options du contexte navigateur (userAgent…) ; avant : script lancé avant la page. */
 /* sections : 'toutes' (par défaut, l'éditeur montre toutes ses sections comme avant) ou 'une' (une section à la fois). */
 export async function ouvrirAdmin(b, srv, { largeur = 1280, connecte = true, jeton, base = baseMemoire(), api, langue, routes = {}, sections = 'toutes', contexte = {}, avant } = {}) {
-  const ctx = await b.newContext({ viewport: { width: largeur, height: 900 }, ...contexte }); await horsLigne(ctx);
+  /* animations réduites par défaut : les tests mesurent la mise en page, pas un écran en train d'arriver (contexte: { reducedMotion: 'no-preference' } pour tester une animation) */
+  const ctx = await b.newContext({ viewport: { width: largeur, height: 900 }, reducedMotion: 'reduce', ...contexte }); await horsLigne(ctx);
   const p = await ctx.newPage(); p.errs = []; p.on('pageerror', e => p.errs.push(e.message)); if (process.env.DBG) { p.on('pageerror', e => console.log('ERR', e.message)); p.on('console', m => console.log('CON', m.text())); }
   p.requetes = [];
   await p.route('**/.netlify/functions/admin-login', r => {

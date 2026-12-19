@@ -2,7 +2,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
-const fond = p => p.evaluate(() => getComputedStyle(document.body).backgroundColor);
+/* le thème change en fondu : la couleur est lue une fois le fondu fini */
+const fond = async p => { await p.waitForFunction(() => !document.documentElement.classList.contains('ad-theme-change')); return p.evaluate(() => getComputedStyle(document.body).backgroundColor); };
 
 test('Admin : sombre = fond noir ; bouton Clair → fond clair, gardé après rechargement ; retour Sombre', async () => {
   const { serveur, chromium } = await import('./aide.mjs');

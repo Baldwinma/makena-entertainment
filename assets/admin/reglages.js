@@ -105,6 +105,16 @@ async function listesCases(ctx) {
   return { destinations: destinations.map(d => ({ id: d.id, nom: d.titre })), soirees };
 }
 
+/* Vider le cache du site (étiquette « site ») : après un changement fait directement dans Supabase. */
+async function viderCache(bouton, { api, annoncer, signaler }) {
+  bouton.disabled = true;
+  bouton.setAttribute('aria-busy', 'true');
+  try {
+    const r = await api('', { action: 'vider-cache' });
+    annoncer(t(r.purge ? 'vc_fait' : 'vc_rate'), { ton: r.purge ? 'ok' : 'erreur' });
+  } catch (e) { signaler(e); } finally { if (bouton.isConnected) { bouton.disabled = false; bouton.removeAttribute('aria-busy'); } }
+}
+
 export async function afficherReglages(main, ctx, nom = 'sejours', { n = null, quand = '', le = null, restaurer = null } = {}) {
   const { api, annoncer, signaler, heure = x => x, actif = () => true } = ctx;
   let sale = false;
@@ -120,7 +130,8 @@ export async function afficherReglages(main, ctx, nom = 'sejours', { n = null, q
     ...ONGLETS.map(o => el('a', { href: '#/reglages/' + o, class: 'ad-rg-lien', 'aria-current': o === nom ? 'page' : null, 'data-rg-onglet': o },
       el('span', { class: 'ad-rg-ico' }, icone(o)),
       el('span', { class: 'ad-rg-txt' }, el('span', { class: 'ad-rg-nom', texte: t('rg_' + o) }), el('span', { class: 'ad-rg-resume', texte: t('rg_' + o + '_court') })))));
-  const entete = [el('h1', { texte: t('rg_titre') }), el('p', { class: 'ad-sous', texte: t('rg_intro') })];
+  const vider = el('button', { type: 'button', class: 'ad-bt', 'data-rg-vider-cache': true, texte: t('vc_bouton'), title: t('vc_aide'), onclick: () => viderCache(vider, ctx) });
+  const entete = [el('div', { class: 'ad-titre ad-titre--actions' }, el('h1', { texte: t('rg_titre') }), el('div', { class: 'ad-titre-boutons' }, vider)), el('p', { class: 'ad-sous', texte: t('rg_intro') })];
   const cadre = (...contenu) => el('div', { class: 'ad-rg' }, onglets, el('div', { class: 'ad-rg-panneau' }, ...contenu));
   remplir(main, ...entete, cadre(squelette(t('chargement'))));
   if (nom === 'meta') return afficherMeta(main, ctx, entete, cadre, () => afficherReglages(main, ctx, 'meta'));

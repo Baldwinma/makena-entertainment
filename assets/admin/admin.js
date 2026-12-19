@@ -135,6 +135,24 @@ function boutonsLangue() {
     onclick: () => { if (langue !== l && peutQuitter()) { sale = false; changerLangue(l); route(); } },
   })));
 }
+/* Thème de l'admin : sombre (noir, par défaut) ou clair, gardé sur l'appareil (appliqué avant l'affichage par theme.js). */
+const THEME = 'mk-admin-theme';
+const themeCourant = () => document.documentElement.dataset.adTheme === 'clair' ? 'clair' : 'sombre';
+function changerTheme(th) {
+  const h = document.documentElement; h.classList.add('ad-theme-change'); clearTimeout(changerTheme.fin); changerTheme.fin = setTimeout(() => h.classList.remove('ad-theme-change'), 400);
+  if (th === 'clair') document.documentElement.dataset.adTheme = 'clair'; else delete document.documentElement.dataset.adTheme;
+  try { localStorage.setItem(THEME, th); } catch { /* rien */ }
+  document.querySelector('meta[name=theme-color]')?.setAttribute('content', th === 'clair' ? '#FFFFFF' : '#000000');
+  document.querySelector('meta[name=color-scheme]')?.setAttribute('content', th === 'clair' ? 'light' : 'dark');
+  for (const b of document.querySelectorAll('[data-ad-theme-bt]')) b.setAttribute('aria-pressed', String(b.dataset.adThemeBt === th));
+}
+function boutonsTheme() {
+  return el('div', { class: 'ad-langue ad-theme', role: 'group', 'aria-label': t('theme') }, ...['sombre', 'clair'].map(th => el('button', {
+    type: 'button', class: 'ad-langue-bt', 'data-ad-theme-bt': th, 'aria-pressed': String(themeCourant() === th), 'aria-label': t('theme_' + th), title: t('theme_' + th),
+    onclick: () => changerTheme(th),
+  }, icone(th === 'clair' ? 'soleil' : 'lune'))));
+}
+const boutonsVue = () => el('div', { class: 'ad-vue' }, boutonsLangue(), boutonsTheme());
 /* ───────── Coque : tiroir à gauche (ordinateur, se replie en rail) ; onglets en bas + « Plus » (mobile) ───────── */
 const ECRANS = ['pages', 'billets', 'ventes', 'scan', 'images', 'ambassadeurs', 'codes', 'avis', 'reglages', 'comptes'];
 const LIEN = { pages: '#/', images: '#/images', billets: '#/billets', ventes: '#/ventes', scan: '#/scan', ambassadeurs: '#/ambassadeurs', codes: '#/codes', avis: '#/avis', reglages: '#/reglages', comptes: '#/comptes' };
@@ -147,12 +165,58 @@ function deconnecter() { if (!peutQuitter()) return; try { localStorage.removeIt
 function lienEcran(k, i) {
   return el('a', { href: LIEN[k], 'data-ad-ecran': k, class: i >= 4 ? 'ad-nav-sup' : null, title: t(NOM[k]), 'aria-current': ecranCourant() === k ? 'page' : null }, icone(k), el('span', { class: 'ad-nav-t' }, ...(COURT[k] ? [el('span', { class: 'ad-nav-long', texte: t(NOM[k]) }), el('span', { class: 'ad-nav-court', texte: t(COURT[k]) })] : [t(NOM[k])])));
 }
+/* Bulle de l'onglet actif : un seul élément, qui glisse de l'ancien onglet au nouveau (le menu est reconstruit à chaque écran). */
+let ongletAvant = null, veilleNav = null;
+const petitEcran = () => matchMedia('(max-width:767.98px)').matches;
+const placerCurseur = (c, pos) => { c.style.setProperty('--cx', pos.x + 'px'); c.style.setProperty('--cy', pos.y + 'px'); c.style.setProperty('--ch', pos.h + 'px'); };
+function poserCurseur(nav, c) {
+  const actif = [...nav.querySelectorAll('a[aria-current="page"], .ad-nav-plus.ad-on')].find(e => e.offsetWidth > 0);
+  c.classList.toggle('ad-nav-curseur--vide', !actif);
+  if (!actif) return null;
+  const tel = petitEcran();
+  /* téléphone : bulle centrée sur l'onglet (glisse en largeur) ; ordinateur : bulle sur toute la ligne (glisse en hauteur) */
+  const pos = tel ? { x: actif.offsetLeft + (actif.offsetWidth - c.offsetWidth) / 2, y: 0, h: c.offsetHeight, tel } : { x: 0, y: actif.offsetTop, h: actif.offsetHeight, tel };
+  placerCurseur(c, pos);
+  return pos;
+}
+/** Où la bulle se trouve à l'écran en ce moment (même en pleine glissade), pour repartir de là. */
+function curseurVisible(tete) {
+  const v = tete.querySelector('.ad-nav-curseur');
+  if (!v || v.classList.contains('ad-nav-curseur--vide')) return null;
+  const m = new DOMMatrixReadOnly(getComputedStyle(v).transform);
+  return { x: m.m41, y: m.m42, h: v.offsetHeight, tel: petitEcran() };
+}
+function animerOnglets(nav, depart) {
+  const c = el('span', { class: 'ad-nav-curseur ad-nav-curseur--fixe', 'aria-hidden': 'true' });
+  nav.prepend(c);
+  const cle = location.hash.startsWith('#/securite') ? 'securite' : ecranCourant();
+  if (depart && depart.tel === petitEcran()) placerCurseur(c, depart); else poserCurseur(nav, c);
+  void c.offsetWidth; /* la position de départ est prise en compte avant de lancer la glissade */
+  c.classList.remove('ad-nav-curseur--fixe');
+  poserCurseur(nav, c);
+  if (ongletAvant !== null && ongletAvant !== cle) [...nav.querySelectorAll('a[aria-current="page"], .ad-nav-plus.ad-on')].forEach(a => a.classList.add('ad-nav-arrive'));
+  ongletAvant = cle;
+  veilleNav?.disconnect();
+  if (typeof ResizeObserver === 'function') {
+    /* largeur de l'écran ou tiroir replié : la bulle se recale sans glisser */
+    let premier = true;
+    veilleNav = new ResizeObserver(() => { if (premier) { premier = false; return; } c.classList.add('ad-nav-curseur--fixe'); poserCurseur(nav, c); void c.offsetWidth; c.classList.remove('ad-nav-curseur--fixe'); });
+    veilleNav.observe(nav);
+  }
+}
+/* Arrivée d'un écran : son contenu monte en fondu (classe retirée ensuite : les mises à jour de l'écran ne rejouent pas l'animation). */
+function arriver() {
+  /* attribut et non classe : les écrans remplacent main.className */
+  main.removeAttribute('data-ad-arrive'); void main.offsetWidth; main.setAttribute('data-ad-arrive', '');
+  clearTimeout(arriver.fin); arriver.fin = setTimeout(() => main.removeAttribute('data-ad-arrive'), 1500);
+}
 function coque() {
   document.documentElement.lang = langue;
   $('.ad-saut').textContent = t('saut');
   document.body.classList.add('ad-avec-nav');
   document.body.classList.toggle('ad-rail', enRail());
   const tete = $('.ad-tete');
+  const depart = tete.hidden ? null : curseurVisible(tete);
   tete.hidden = false;
   const ecrans = ECRANS.filter(peut);
   const courantSup = ecrans.indexOf(ecranCourant()) >= 4;
@@ -165,10 +229,10 @@ function coque() {
     el('div', { class: 'ad-marque' }, el('a', { class: 'ad-logo', href: ACCUEIL[moi().role] || '#/', 'aria-label': 'Makena ' + t('admin') }, el('img', { class: 'ad-logo-m', src: '/assets/socle/logo-120.webp', srcset: '/assets/socle/logo-120.webp 120w, /assets/socle/logo.webp 240w', sizes: '40px', width: 40, height: 36, alt: '' }), el('span', { class: 'ad-logo-t' }, el('span', { texte: 'Makena' }), el('span', { class: 'ad-logo-s', texte: t('admin') }))), replier),
     el('nav', { class: 'ad-nav', 'aria-label': t('admin') }, ...ecrans.map(lienEcran),
       el('button', { type: 'button', class: 'ad-nav-plus' + (courantSup ? ' ad-on' : ''), 'data-ad-plus': true, 'aria-haspopup': 'dialog', onclick: ouvrirFeuille }, icone('plus'), el('span', { class: 'ad-nav-t', texte: t('nav_plus') }))),
-    el('div', { class: 'ad-tete-pied' }, boutonsLangue(),
+    el('div', { class: 'ad-tete-pied' }, boutonsVue(),
       el('a', { class: 'ad-bt ad-bt--discret ad-sortir', href: '#/securite', 'data-ad-securite': true, title: t('securite'), 'aria-current': location.hash.startsWith('#/securite') ? 'page' : null }, icone('cadenas'), el('span', { class: 'ad-nav-t', texte: t('securite') })),
       el('button', { type: 'button', class: 'ad-bt ad-bt--discret ad-sortir', 'data-ad-sortir': true, title: t('deconnexion'), onclick: deconnecter }, icone('sortir'), el('span', { class: 'ad-nav-t', texte: t('deconnexion') }))),
-  );
+  );  animerOnglets(tete.querySelector('.ad-nav'), depart);
 }
 /* Feuille « Plus » (mobile) : écrans restants, installation de l'appli, langue, déconnexion */
 let retourFeuille = null;
@@ -180,7 +244,8 @@ function ouvrirFeuille() {
     el('div', { class: 'ad-feuille-tete' }, el('h2', { id: 'ad-feuille-t', texte: t('nav_plus') }), el('button', { type: 'button', class: 'ad-bt ad-bt--discret ad-bt--icone', 'aria-label': t('nav_fermer'), onclick: fermerFeuille }, icone('fermer'))),
     ecrans.length ? el('nav', { class: 'ad-feuille-nav', 'aria-label': t('admin') }, ...ecrans.map(k => el('a', { href: LIEN[k], 'aria-current': ecranCourant() === k ? 'page' : null, onclick: fermerFeuille }, icone(k), el('span', { texte: t(NOM[k]) })))) : null,
     blocInstaller(el, t),
-    el('div', { class: 'ad-feuille-pied' }, boutonsLangue(), el('a', { class: 'ad-bt', href: '#/securite', onclick: fermerFeuille, texte: t('securite') }), el('button', { type: 'button', class: 'ad-bt', texte: t('deconnexion'), onclick: deconnecter }))));
+    el('div', { class: 'ad-feuille-pied' }, boutonsVue(), el('a', { class: 'ad-bt', href: '#/securite', onclick: fermerFeuille, texte: t('securite') }), el('button', { type: 'button', class: 'ad-bt', texte: t('deconnexion'), onclick: deconnecter }))));
+  clearTimeout(fermerFeuille.fin); fermerFeuille.fin = 0;
   f.hidden = false;
   requestAnimationFrame(() => f.classList.add('ad-ouvert'));
   bloquerFond(true);
@@ -189,7 +254,12 @@ function ouvrirFeuille() {
 function fermerFeuille() {
   const f = $('#ad-feuille');
   if (!f || f.hidden) return;
-  f.classList.remove('ad-ouvert'); f.hidden = true; f.replaceChildren();
+  if (!f.classList.contains('ad-ouvert') && fermerFeuille.fin) return;
+  f.classList.remove('ad-ouvert');
+  /* la feuille redescend et le voile s'efface avant de la retirer */
+  const finir = () => { fermerFeuille.fin = 0; f.hidden = true; f.replaceChildren(); };
+  clearTimeout(fermerFeuille.fin);
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) finir(); else fermerFeuille.fin = setTimeout(finir, 260);
   bloquerFond(false);
   retourFeuille?.focus?.();
 }
@@ -217,7 +287,7 @@ function afficherConnexion() {
       } })),
     err,
     el('button', { type: 'submit', class: 'ad-bt ad-bt--principal ad-bt--plein', texte: t('se_connecter') }),
-    boutonsLangue(),
+    boutonsVue(),
   );
   form.addEventListener('input', () => { err.textContent = ''; });
   form.addEventListener('submit', async ev => {
@@ -527,6 +597,7 @@ const JAMAIS = () => new Promise(() => {});
 function route() {
   formCourant = null;
   navigation++;
+  arriver();
   fermerApercu();
   quitterScan();
   if (!jeton()) return afficherConnexion();

@@ -57,7 +57,7 @@ function normaliser(v) {
     const destinations = liste(o.destinations), billets = liste(o.billets);
     let portee = PORTEES.includes(o.portee) ? o.portee : 'tout';
     if ((portee === 'destinations' && !destinations.length) || (portee === 'billets' && !billets.length)) portee = 'tout'; /* rien de choisi : toutes les soirées */
-    return { actif: o.actif === true, seuil, offertes, validite_mois, portee, destinations, billets, ambassadeur: o.ambassadeur !== false };
+    return { actif: o.actif === true, seuil, offertes, validite_mois, portee, destinations, billets, ambassadeur: o.ambassadeur !== false, progres: o.progres !== false };
 }
 
 /** Destination (page festival) la plus présente parmi les billets achetés par l'ami ; null si aucune connue. */
@@ -121,6 +121,24 @@ function messageCadeau({ nom, cadeau, seuil, offertes = 1, lien, fin = '', ambas
     return { subject: mails.texte(m.sujet, v), html };
 }
 
+/** E-mail de progrès (modèle « invitation_progres ») : « 2 sur 4 » avec des points, et le lien à repartager. */
+function messageProgres({ nom, faites, seuil, offertes = 1, lien }) {
+    const m = mails.emails().invitation_progres;
+    const v = { name: nom || 'there', done: faites, count: seuil, left: seuil - faites, free: offertes, nights: nuits(offertes), contact: mails.emails().contact, year: new Date().getFullYear() };
+    const G = 'color:inherit';
+    const pts = Array.from({ length: seuil }, (_, i) => `<span style="display:inline-block;width:14px;height:14px;border-radius:50%;margin:0 4px 0 0;background:${i < faites ? '#16a34a' : '#e5e7eb'}"></span>`).join('');
+    const html = `
+        <div style="font-family:Arial,sans-serif;color:#111827;line-height:1.6;max-width:600px;margin:0 auto">
+            <h1 style="margin-bottom:8px;font-size:22px">${mails.html(m.titre, v, G)}</h1>
+            <p style="margin:0 0 16px" role="img" aria-label="${mails.echapper(mails.texte(m.sujet, v))}">${pts}</p>
+            <p style="margin-top:0">${mails.html(m.intro, v, G)}</p>
+            ${lien ? `<p style="margin:24px 0 8px"><a href="${mails.echapper(lien)}" style="display:inline-block;background:#111827;color:#fff;padding:12px 20px;border-radius:10px;text-decoration:none;font-weight:600">${mails.html(m.bouton, v, G)}</a></p>
+            <p style="margin:0 0 20px;font-size:13px;color:#6b7280;word-break:break-all">${mails.echapper(lien)}</p>` : ''}
+            <p style="font-size:12px;color:#6b7280">${mails.html(m.fin, v, G)}</p>
+        </div>`;
+    return { subject: mails.texte(m.sujet, v), html };
+}
+
 /**
  * Après un paiement de billets (webhook ou page de succès, rejouable) :
  * 1. l'acheteur a son lien (site:invit:<code>) ;
@@ -142,11 +160,27 @@ async function apresPaiement(supabase, session, nbSoirees, { envoyer, base = '',
     const parrain = await lire(supabase, PREFIXE + via);
     if (!parrain || !parrain.email || courriel(parrain.email) === acheteur) return { code };
 
-    await ecrire(supabase, `${PREFIXE_VENTE}${via}:${session.id}`, { n, email: acheteur, le: new Date().toISOString() });
+    /* insert et non upsert : un webhook rejoué retrouve la vente déjà notée et n'envoie pas un second e-mail de progrès */
+    const cleVente = `${PREFIXE_VENTE}${via}:${session.id}`;
+    let nouvelle = !(await lire(supabase, cleVente));
+    if (nouvelle) {
+        const { error: e0 } = await supabase.from('app_settings').insert({ key: cleVente, value: JSON.stringify({ n, email: acheteur, le: new Date().toISOString() }), updated_at: new Date().toISOString(), updated_by: 'invitations' });
+        if (e0) { if (e0.code !== '23505') throw new Error('app_settings: ' + e0.message); nouvelle = false; } /* notée en parallèle par l'autre appel */
+    }
     const { data: ventes, error } = await supabase.from('app_settings').select('value').like('key', `${PREFIXE_VENTE}${via}:%`);
     if (error) throw new Error('app_settings: ' + error.message);
     const total = (ventes || []).reduce((s, l) => s + (Number((lireJson(l.value) || {}).n) || 0), 0);
     const dus = Math.floor(total / reglages.seuil);
+    /* progrès : seulement si cette vente ne fait pas gagner de cadeau (l'e-mail du cadeau suffit alors) */
+    if (nouvelle && reglages.progres && dus === Math.floor((total - n) / reglages.seuil)) {
+        try {
+            const lien = base ? base.replace(/\/$/, '') + '/?i=' + via : '';
+            const m = messageProgres({ nom: parrain.nom, faites: total % reglages.seuil, seuil: reglages.seuil, offertes: reglages.offertes, lien });
+            await envoyer({ to: parrain.email, subject: m.subject, html: m.html, cle: 'invit-progres-' + session.id });
+        } catch (err) {
+            console.error(`invitations : e-mail de progrès (${session.id}) non envoyé :`, err.message);
+        }
+    }
     if (dus < 1) return { code };
 
     const voulus = Array.from({ length: dus }, (_, i) => ({ k: i + 1, cadeau: cadeauDe(via, i + 1) }));

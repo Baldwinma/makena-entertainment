@@ -5,6 +5,7 @@ const { getSupabase } = require('./lib/supabase');
 const { getAvailabilityForTicket } = require('./lib/tier-availability');
 const codesPromo = require('./lib/codes-promo');
 const paiementFois = require('./lib/paiement-fois');
+const desinscription = require('./lib/desinscription');
 const { fetchRates } = require('./lib/currency');
 const { nomsSoirees, nomAffiche } = require('./lib/noms-soirees');
 const { placesParSoiree, soireeManquante } = require('./lib/places-pass');
@@ -250,6 +251,9 @@ exports.handler = async function(event) {
     Object.assign(sessionMetadata, versMeta(payload.source));
     // Pixel Meta accepté par le visiteur : de quoi envoyer l'achat à Meta par le serveur (API Conversions)
     Object.assign(sessionMetadata, metaCapi.versMeta(payload.meta, event.headers || {}));
+
+    // Case « pas d'actus » cochée : l'acheteur sera désinscrit des e-mails marketing à la confirmation du paiement
+    Object.assign(sessionMetadata, desinscription.versMetaNews(payload));
 
     // Lien d'invitation d'un ami (?i=<code>, gardé par le site) : compté après paiement s'il est actif dans l'admin
     if (typeof payload.invit === 'string' && invitations.FORMAT.test(payload.invit)) sessionMetadata.invit = payload.invit;

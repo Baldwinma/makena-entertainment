@@ -37,7 +37,8 @@ export function videoSure(u, supabaseUrl = process.env.SUPABASE_URL) {
 }
 
 /** Vidéo courte et muette d'une galerie : jouée par socle.js seulement à l'écran, jamais en mouvement réduit ; la photo sert d'affiche. */
-export function videoMuette(src, affiche, alt, classe = 'mk-vd') {
+export function videoMuette(src, affiche, alt, classe = 'mk-vd', differe = false) {
   const v = videoSure(src);
-  return v ? `<video class="${classe}" data-muet src="${echappe(v)}"${affiche ? ` poster="${echappe(affiche)}"` : ''} muted loop playsinline preload="none" disablepictureinpicture tabindex="-1" aria-label="${echappe(alt)}"></video>` : '';
+  /* différé : l'affiche attend data-poster → poster (posé en approchant par le script de la page), sinon elle se télécharge à l'ouverture */
+  return v ? `<video class="${classe}" data-muet src="${echappe(v)}"${affiche ? ` ${differe ? 'data-poster' : 'poster'}="${echappe(affiche)}"` : ''} muted loop playsinline preload="none" disablepictureinpicture tabindex="-1" aria-label="${echappe(alt)}"></video>` : '';
 }

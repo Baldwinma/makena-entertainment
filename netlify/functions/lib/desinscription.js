@@ -103,4 +103,24 @@ async function ensembleDesinscrits({ lireTout = lireToutProd } = {}) {
     return new Set(lignes.map(l => (typeof l === 'string' ? l : l.key)));
 }
 
-module.exports = { jeton, jetonValide, cle, lien, entetes, estDesinscrit, desinscrire, ensembleDesinscrits, PREFIXE, lireProd, ecrireProd, lireToutProd, PAGE };
+const CLE_CONSENTEMENT = 'site:consentement:depuis';
+
+/** Métadonnée Stripe de la case « pas d'actus » : mk_news '0' seulement si sansActus === true (booléen strict), absente sinon. */
+function versMetaNews(payload) {
+    return payload && payload.sansActus === true ? { mk_news: '0' } : {};
+}
+
+/** Après un paiement confirmé : désinscrit l'acheteur si la case était cochée, et date le début du consentement (une fois).
+ *  Ne lève jamais : une panne ici ne doit bloquer ni les billets, ni les e-mails, ni la commande. Aucune adresse dans les journaux. */
+async function apresPaiement(session, { ecrire = ecrireProd, lire = lireProd } = {}) {
+    const email = session && session.customer_details && session.customer_details.email;
+    if (session && session.metadata && session.metadata.mk_news === '0' && email) {
+        try { await desinscrire(email, { ecrire }, 'paiement'); }
+        catch (e) { console.error('désinscription au paiement : échec pour', session.id, e && e.message); }
+    }
+    try {
+        if ((await lire(CLE_CONSENTEMENT)) == null) await ecrire(CLE_CONSENTEMENT, new Date().toISOString().slice(0, 10));
+    } catch (e) { console.error('consentement : date non écrite pour', session && session.id, e && e.message); }
+}
+
+module.exports = { versMetaNews, apresPaiement, CLE_CONSENTEMENT, jeton, jetonValide, cle, lien, entetes, estDesinscrit, desinscrire, ensembleDesinscrits, PREFIXE, lireProd, ecrireProd, lireToutProd, PAGE };

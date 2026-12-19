@@ -667,6 +667,7 @@ document.addEventListener('keydown', (e) => {
                     '<p class="cart-panel__referral-ok" id="makena-code-ok" role="status" hidden></p>' +
                     '<p class="cart-panel__referral-err" id="makena-promo-err" role="alert" hidden></p>' +
                 '</div>' +
+                '<label class="cart-actus" for="makena-sans-actus"><input type="checkbox" id="makena-sans-actus"><span>' + escapeHtml(T('sans_actus', "I don't want MAKENA news by e-mail")) + '</span></label>' +
                 '<button type="button" class="btn btn-primary cart-panel__checkout-btn" id="makena-cart-checkout"><span class="cart-go__l">' + escapeHtml(T('payer', 'Checkout')) + '</span><span class="cart-go__f" aria-hidden="true">→</span></button>' +
                 '<p class="cart-go__aide" id="makena-cart-aide" hidden>' + escapeHtml(T('glisser', 'Slide right or tap to pay')) + '</p>' +
             '</div>';
@@ -925,6 +926,9 @@ document.addEventListener('keydown', (e) => {
             var body = items ? { items: items } : { ticketId: ticketId, quantity: quantity };
             try { var _tz = Intl && Intl.DateTimeFormat && Intl.DateTimeFormat().resolvedOptions().timeZone; if (_tz && _tz.startsWith('America/')) body.pays_client = 'US'; } catch (e) {}
             if (items && foisChoisi()) body.plusieursFois = true;
+            /* case « pas d'actus » : envoyée seulement si cochée (décochée par défaut) */
+            var sansActus = document.getElementById('makena-sans-actus');
+            if (sansActus && sansActus.checked) body.sansActus = true;
 
             // Include referral code from cart panel input (package purchases only)
             var referralInput = document.getElementById('makena-referral-code');

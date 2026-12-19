@@ -61,7 +61,7 @@ test('titres « affiche » comme la page destination (autocollant, dernier mot e
   assert.doesNotMatch(h.slice(h.indexOf('class="ld"'), h.indexOf('class="mk-sb')), /<h2 class="ld-h2" data-brut>/, 'plus de titre simple');
   const desc = h.slice(h.indexOf('id="soiree"'), h.indexOf('id="vibe"'));
   assert.match(desc, /<h2 class="ld-h2 mk-tt-h">The first <em>night\.<\/em><\/h2>/);
-  assert.equal((desc.match(/<p>/g) || []).length, 5, 'cinq paragraphes');
+  assert.equal((desc.match(/<p>/g) || []).length, 6, 'un paragraphe <p> par paragraphe du texte (6)');
   assert.match(desc, /sold out editions in the Dominican Republic, Paris and Portimão/);
   const infos = h.slice(h.indexOf('id="infos"'), h.indexOf('id="semaine"'));
   assert.doesNotMatch(infos, /ld-sub/, 'Know before you go : lignes seules');

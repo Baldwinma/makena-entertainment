@@ -62,3 +62,9 @@ test('balise de vérification du profil d’entreprise (référencement ChatGPT)
   const tete = html.split('</head>')[0];
   assert.match(tete, /<meta name="business-profile-verification" content="BuaBKWuUTDFFqgwpEjYEjrciFgAwYoEppPl4tmQkqNI">/);
 });
+
+test('JSON-LD Event : la description Google remplace l\'accroche quand elle existe', () => {
+  const ev = o => ld(soiree(o)).find(x => x['@type'] === 'Event');
+  assert.equal(ev({ accroche: 'Accroche.', seo_description: 'A Makena night party during Afro Nation week.' }).description, 'A Makena night party during Afro Nation week.');
+  assert.equal(ev({ accroche: 'Accroche.', seo_description: '' }).description, 'Accroche.');
+});

@@ -2,7 +2,7 @@
  "slug": "guide-faq",
  "etiquette": "Portimão",
  "titre": "Portimão FAQ",
- "intro": "Everything about Makena's festival week 2027 in Portimão: the {nombre} parties, ticket releases, prices, entry and refunds.",
+ "intro": "Everything about Makena's {nombre} parties in Portimão during Afro Nation week 2027: ticket releases, prices, entry and refunds.",
  "sections": [
   {
    "titre": "The 2027 night parties",
@@ -129,6 +129,10 @@
    "r": "Makena's festival week runs June 5–13, 2027 in Portimão, Algarve, Portugal: {nombre} parties in 9 days."
   },
   {
+   "q": "Is this the official Afro Nation after party?",
+   "r": "No. Makena is an independent organiser, not affiliated with Afro Nation. Our parties take place in Portimão during the same week, and a festival ticket does not give entry to Makena parties."
+  },
+  {
    "q": "Which parties are on the programme?",
    "r": "{soirees}."
   },
@@ -210,8 +214,8 @@
    "lien": "/pool-parties-portimao"
   }
  ],
- "seo_titre": "Portimão FAQ 2027 | Makena",
- "seo_description": "Portimão 2027 FAQ: 13 Makena parties June 5–13, ticket releases from €15, entry, dress codes and refunds.",
+ "seo_titre": "Afro Nation Week Portimão 2027 FAQ | Makena",
+ "seo_description": "Afro Nation week 2027 in Portimão: 13 Makena parties June 5–13, ticket releases from €15, entry, dress codes and refunds.",
  "cible": {
   "destination": "portimao",
   "titre": "Festival week 2027",

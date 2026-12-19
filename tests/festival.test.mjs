@@ -23,7 +23,7 @@ test('festival : titre, dates, 13 soirées 2027 dans l\'ordre', async () => {
     sections: ['top', 'programme', 'gal', 'faq'].map(id => !!document.getElementById(id)),
   }));
   assert.equal(r.h1, 'Makena returns to Portimão');
-  assert.match(r.title, /Makena returns to Portimão/);
+  assert.match(r.title, /^Afro Nation Week Portimão 2027/, 'titre Google de la page (champ seo_titre)');
   assert.match(r.quand, /Jun 5–13, 2027/);
   assert.deepEqual(r.ids, IDS);
   assert.equal(r.jours.length, 9);

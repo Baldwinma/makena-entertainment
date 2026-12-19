@@ -362,10 +362,22 @@ Confirmation selon la maquette 3.
 - Tests : `groupe-annuler` (6), `admin-groupes` (3), `groupe-page` (13), `groupe-ajouter` (3), `groupe-panier` (2), `squelettes` (3).
 - Même équipe : un groupe ouvert pour une autre soirée est relié aux autres (champ `equipe`). En haut de /groupe, un onglet par soirée avec « x of y paid » ; chacun voit son propre lien (même e-mail), jamais celui d'un autre. Texte « This crew’s parties » modifiable (Réglages › Textes › groupe).
 
-## 20. Invitations : e-mail de progrès à chaque réservation d'un ami (18/12)
+## 38. Invitations : e-mail de progrès à chaque réservation d'un ami (18/12)
 
 - Quand un ami réserve avec le lien d'invitation, le propriétaire du lien reçoit un e-mail « 2 of 4: 2 more for a free night » : des points (verts = soirées faites), son lien à repartager et un bouton.
 - Pas envoyé quand la réservation fait gagner le code : l'e-mail du code part à la place. Après un code, le compte repart (5 soirées → « 1 of 4 »).
 - Jamais en double : un webhook rejoué ou une page de succès rechargée retrouvent la vente déjà notée. Un e-mail refusé est écrit au journal ; la vente reste comptée et le paiement n'est jamais bloqué.
 - Admin : interrupteur « E-mail de progrès à chaque réservation d'un ami » dans Réglages › Invitations (allumé par défaut) ; textes dans Réglages › E-mails › « Lien d'invitation : un ami a réservé (progrès) ».
 - Tests : `invitations` (4 nouveaux).
+
+## 39. Afro Nation dans le référencement, sans jamais laisser croire à un lien officiel (19/12)
+
+- Titre et description Google avec « Afro Nation » : page Portimão, guides (after parties, best after party, FAQ, pool parties, boat parties) et 12 soirées 2027. Ex. « Welcome Party · Afro Nation Week Portimão 2027 | Makena ». Tout reste modifiable dans Admin (champs Titre Google / Description Google).
+- Une phrase visible par page : accroche de Portimão, intro des guides (« during Afro Nation week 2027 »), deuxième paragraphe de chaque soirée (« … is one of the Makena day and night parties in Portimão during Afro Nation week 2027, from June 5 to 13. »).
+- Formulations neutres seulement : « Afro Nation after parties », « during Afro Nation week ». Jamais official, partner, affiliated, sponsor, presents à côté du nom. Les dates d'Afro Nation ne sont pas écrites ; seules celles de Makena (June 5 to 13).
+- Soirées 2026 de Portimão (13 pages, sauf le kick-off) : titre Google « … · Afro Nation week 2026 | Makena ». Page Portimão, Quick answers : « …during Afro Nation week ».
+- Une seule phrase d'indépendance, dans la FAQ Portimão : « Is this the official Afro Nation after party? » → « No. Makena is an independent organiser, not affiliated with Afro Nation… ».
+- Le kick-off s'appelle « Official Festival Kick-Off » : il ne porte pas le nom Afro Nation, pour ne jamais suggérer un lancement officiel du festival.
+- JSON-LD des soirées : la description Google remplace l'accroche quand elle est remplie.
+- Pages déjà publiées dans Admin : lancer `docs/supabase/afro-nation-seo.sql` une fois (titres/descriptions écrits ; textes visibles remplacés seulement s'ils n'ont pas été modifiés dans Admin ; question FAQ ajoutée une fois). Testé deux fois de suite sur un Postgres local.
+- Tests : `sans-afronation` réécrit (aucune phrase avec Afro Nation + official/partner/affiliat/sponsor/presents/collab sauf la réponse FAQ ; question unique ; titres et descriptions présents ; soirées 2026 ; kick-off sans le nom), `seo-details` (1 nouveau).

@@ -1,5 +1,6 @@
 // Segments de destinataires pour les agents IA de Makena Business : des NOMBRES seulement, jamais une adresse.
 // Sources : commandes payées (event_orders) et leurs billets valides (event_tickets), listes courtes (app_settings site:liste:*).
+const { cle: cleDesinscrit } = require('./desinscription');
 const ADRESSE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const DEBUT_2027 = '2027-01-01';
 const FIXES = ['liste:notif', 'liste:attente', 'liste:membres', 'anciens'];
@@ -15,12 +16,14 @@ function segmentConnu(cle, slugs = []) {
     return !!m && slugs.includes(m[2]);
 }
 
-/** { commandes, billets, listes, slugs } → { <clé>: nombre de personnes distinctes }. */
-function calculerSegments({ commandes = [], billets = [], listes = [], slugs = [] } = {}) {
+/** { commandes, billets, listes, slugs, desinscrits } → { <clé>: nombre de personnes distinctes }.
+ *  desinscrits : Set de clés (desinscription.cle) ; ces adresses ne sont comptées dans aucun segment. */
+function calculerSegments({ commandes = [], billets = [], listes = [], slugs = [], desinscrits = new Set() } = {}) {
+    const actif = email => valide(email) && !desinscrits.has(cleDesinscrit(email));
     const commande = new Map();
     for (const c of commandes) {
         const email = normaliser(c.customer_email);
-        if (valide(email)) commande.set(c.id, { email, jour: String(c.purchased_at || '').slice(0, 10) });
+        if (actif(email)) commande.set(c.id, { email, jour: String(c.purchased_at || '').slice(0, 10) });
     }
     const parSoiree = new Map(slugs.map(s => [s, new Set()]));
     const tous = new Set(), recents = new Set(), anciens = new Set();
@@ -36,7 +39,7 @@ function calculerSegments({ commandes = [], billets = [], listes = [], slugs = [
     const parListe = { notif: new Set(), attente: new Set(), membres: new Set() };
     for (const l of listes) {
         const type = String(l.liste || '').split(':')[0], email = normaliser(l.email);
-        if (parListe[type] && valide(email)) parListe[type].add(email);
+        if (parListe[type] && actif(email)) parListe[type].add(email);
     }
     const r = {
         'liste:notif': parListe.notif.size, 'liste:attente': parListe.attente.size, 'liste:membres': parListe.membres.size,

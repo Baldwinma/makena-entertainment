@@ -5,12 +5,13 @@ const { traiterEnvoi } = require('./lib/agent-envoi');
 const { envoyerResend } = require('./lib/echeances');
 const { getSupabase } = require('./lib/supabase');
 const { lire: lireVentes } = require('./agent-lecture');
+const { ensembleDesinscrits } = require('./lib/desinscription');
 
 const cle = id => `site:envoi:${id}`;
 
 async function lire() {
-    const d = await lireVentes();
-    return { ...d, slugs: d.definitions.map(x => x.id) };
+    const [d, desinscrits] = await Promise.all([lireVentes(), ensembleDesinscrits()]); // lève si illisible : traiterEnvoi répond 500 « read »
+    return { ...d, slugs: d.definitions.map(x => x.id), desinscrits };
 }
 
 const etat = {

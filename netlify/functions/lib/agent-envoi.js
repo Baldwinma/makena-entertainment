@@ -36,11 +36,12 @@ const destinatairesTest = env => [...new Set(String(env.AGENT_TEST_EMAILS || '')
 
 function pied(segment, n) {
     return `<hr style="margin:32px 0 12px;border:0;border-top:1px solid #e5e7eb"><p style="font-size:12px;color:#6b7280">` +
-        `Draft from the MAKENA agents, sent to you only. Target: ${segment} (${n} people).</p>`;
+        `Draft from the MAKENA agents, sent to you only. Target: ${segment} (${n} people).</p>` +
+        `<p style="font-size:12px;color:#6b7280">Les vrais envois porteront un lien de désinscription.</p>`;
 }
 
 /**
- * Requête → réponse. deps : env, lire() → { commandes, billets, listes, slugs },
+ * Requête → réponse. deps : env, lire() → { commandes, billets, listes, slugs, desinscrits },
  * envoyer({ to, subject, html, cle }) (lève si Resend refuse), etat.lire(id) / etat.ecrire(id, valeur).
  */
 async function traiterEnvoi(event, { env = process.env, lire, envoyer, etat } = {}) {

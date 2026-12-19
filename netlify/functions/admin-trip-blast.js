@@ -1,6 +1,7 @@
 const { envoyerParLots, adresseValide, idEnvoi } = require('./lib/envoi-lots');
 const { requireRole } = require('./lib/admin-auth');
-const { getSupabase } = require('./lib/supabase');
+/* chargé à l'usage : les tests injectent leur base et n'ont pas le client Supabase */
+const getSupabase = () => require('./lib/supabase').getSupabase();
 
 function json(statusCode, body) {
     return {
@@ -11,6 +12,7 @@ function json(statusCode, body) {
 }
 
 const mails = require('./lib/emails-site');
+const { ensembleDesinscrits, cle, lien, entetes } = require('./lib/desinscription');
 const { TRIP_CONFIGS, chargerSejours, sejourTermine } = require('./lib/trips');
 
 /** Lien de l'annonce : adresse du site (/page) complétée, ou lien https tel quel. */
@@ -22,7 +24,7 @@ function lienAnnonce(lien, siteUrl) {
 }
 
 /** E-mail « We're live » : textes de Réglages › E-mails › Annonce ; mise en page fixe (modèle). */
-function buildEmail(firstName, siteUrl) {
+function buildEmail(firstName, siteUrl, desinscription) {
     const a = mails.emails().annonce;
     const v = { name: firstName };
     const h = t => mails.html(t, v);
@@ -90,6 +92,7 @@ function buildEmail(firstName, siteUrl) {
   <div style="text-align:center;color:rgba(255,255,255,0.2);font-size:11px;line-height:1.8">
     <p style="margin:0">${h(mails.emails().pied)}</p>
     <p style="margin:4px 0 0">${h(a.pied)}</p>
+    <p style="margin:12px 0 0"><a href="${e(desinscription)}" style="color:rgba(255,255,255,0.35);font-size:11px">Unsubscribe</a></p>
   </div>
 </div>
 </div>
@@ -97,11 +100,16 @@ function buildEmail(firstName, siteUrl) {
 </html>`;
 }
 
-exports.handler = async function (event) {
-    const admin = await requireRole(event, 'gestion');
+/** Requête → réponse. deps (tests) : env, charger(), requireRole, getSupabase, envoyer = envoyerParLots, lireDesinscrits = ensembleDesinscrits. */
+async function traiter(event, {
+    env = process.env, requireRole: exigerRole = requireRole, getSupabase: base = getSupabase,
+    envoyer = envoyerParLots, lireDesinscrits = ensembleDesinscrits,
+    charger = async () => { await mails.chargerEmails(); await chargerSejours(); }
+} = {}) {
+    const admin = await exigerRole(event, 'gestion');
     if (!admin) return json(401, { error: 'Unauthorized' });
 
-    const supabase = getSupabase();
+    const supabase = base();
     if (!supabase) return json(500, { error: 'Database not configured.' });
 
     // GET — return interest list
@@ -117,10 +125,10 @@ exports.handler = async function (event) {
 
     // POST — send blast
     if (event.httpMethod === 'POST') {
-        if (!process.env.RESEND_API_KEY)    return json(500, { error: 'RESEND_API_KEY not set.' });
-        if (!process.env.TICKET_FROM_EMAIL) return json(500, { error: 'TICKET_FROM_EMAIL not set.' });
+        if (!env.RESEND_API_KEY)    return json(500, { error: 'RESEND_API_KEY not set.' });
+        if (!env.TICKET_FROM_EMAIL) return json(500, { error: 'TICKET_FROM_EMAIL not set.' });
 
-        const siteUrl = (process.env.SITE_URL || 'https://makenaevents.com').replace(/\/$/, '');
+        const siteUrl = (env.SITE_URL || 'https://makenaevents.com').replace(/\/$/, '');
 
         // If specific emails are provided in the body, only send to those
         let targetEmails = null;
@@ -137,6 +145,8 @@ exports.handler = async function (event) {
             return json(400, { error: 'Invalid request body.' });
         }
         if (essai !== null && !adresseValide(essai)) return json(400, { error: 'Invalid test email address.' });
+        /* e-mail marketing : jamais sans lien de désinscription */
+        if (!lien('probe@makena.test', env)) return json(424, { error: 'unsubscribe_not_configured' });
 
         const { data: allContacts, error } = await supabase
             .from('trip_interests')
@@ -161,26 +171,36 @@ exports.handler = async function (event) {
             contacts = allContacts.filter(c => { const k = String(c.email || '').toLowerCase().trim(); if (!k || vus.has(k)) return false; vus.add(k); return true; });
         }
 
-        await mails.chargerEmails();
+        await charger();
         /* Annonce jamais réécrite depuis Punta Cana 2026, séjour fini : on n'annonce pas à toute la liste un séjour terminé. */
-        await chargerSejours();
         if (essai === null && mails.emails().annonce.sujet === mails.DEFAUTS_EMAILS.annonce.sujet && sejourTermine(TRIP_CONFIGS.PC2026)) {
             return json(409, { error: 'The announcement still describes Punta Cana 2026, which has ended. Update it in Settings › Emails › Announcement before sending.' });
         }
-        const results = await envoyerParLots(contacts.map(contact => {
+        /* jamais à un désinscrit : lecture impossible = aucun envoi */
+        let desinscrits;
+        try { desinscrits = await lireDesinscrits(); } catch (e) { console.error('admin-trip-blast, désinscrits :', e.message); return json(500, { error: 'unsubscribe_read' }); }
+        const destinataires = contacts.filter(c => !desinscrits.has(cle(c.email)));
+        const excluded = contacts.length - destinataires.length;
+        if (!destinataires.length) return json(200, { sent: 0, failed: [], total: 0, excluded });
+
+        const results = await envoyer(destinataires.map(contact => {
             const firstName = contact.first_name || 'Hey';
             return {
-                from: process.env.TICKET_FROM_EMAIL,
+                from: env.TICKET_FROM_EMAIL,
                 to: contact.email,
                 subject: (essai !== null ? '[TEST] ' : '') + mails.texte(mails.emails().annonce.sujet, { name: firstName }),
-                html: buildEmail(firstName, siteUrl)
+                html: buildEmail(firstName, siteUrl, lien(contact.email, env)),
+                headers: entetes(contact.email, env)
             };
         }), { idempotence: essai === null && (envoi || true) });
 
         const sent = results.filter(r => r.ok).length;
         const failed = results.filter(r => !r.ok);
-        return json(200, { sent, failed, total: contacts.length, ...(essai !== null ? { test: true } : {}) });
+        return json(200, { sent, failed, total: destinataires.length, excluded, ...(essai !== null ? { test: true } : {}) });
     }
 
     return json(405, { error: 'Method not allowed' });
-};
+}
+
+exports.traiter = traiter;
+exports.handler = event => traiter(event);

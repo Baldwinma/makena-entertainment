@@ -6,6 +6,7 @@ import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
 const { calculerSegments, segmentConnu } = require('../netlify/functions/lib/agent-segments.js');
 const { traiterEnvoi, verifierHtml } = require('../netlify/functions/lib/agent-envoi.js');
+const { cle: cleDesinscrit } = require('../netlify/functions/lib/desinscription.js');
 const { resumerPourAgent } = require('../netlify/functions/lib/agent-lecture.js');
 
 const COMMANDES = [
@@ -144,4 +145,24 @@ test('a Resend failure is reported (502) and nothing is marked as sent', async (
     const r = await traiterEnvoi(req(corps()), d);
     assert.equal(r.statusCode, 502);
     assert.equal(d.memoire.size, 0);
+});
+
+test('segments exclude unsubscribed addresses (case-insensitive) everywhere', () => {
+    const desinscrits = new Set([cleDesinscrit('ana@mail.com'), cleDesinscrit('c@mail.com')]);
+    const s = calculerSegments({ ...DONNEES, desinscrits });
+    assert.equal(s['acheteurs:pt27_welcome'], 0);          /* ana, écrite en majuscules dans la commande */
+    assert.equal(s['acheteurs:pt27_white'], 1);            /* bob seul */
+    assert.equal(s['acheteurs_sauf:pt27_welcome'], 1);
+    assert.equal(s['anciens'], 0);
+    assert.equal(s['liste:notif'], 0);                     /* c@mail.com, écrite en majuscules */
+    assert.equal(s['liste:attente'], 1);
+});
+
+test('traiterEnvoi: recipients excludes unsubscribed, footer mentions the unsubscribe link without adding it, still test addresses only', async () => {
+    const d = deps({ lire: async () => ({ ...DONNEES, desinscrits: new Set([cleDesinscrit('ana@mail.com')]) }) });
+    const r = await traiterEnvoi(req(corps({ segment: 'acheteurs:pt27_white' })), d);
+    assert.deepEqual(JSON.parse(r.body), { sent: 1, already: false, recipients: 1 });
+    assert.equal(d.envoyes[0].to, 'pat@makena.test');
+    assert.match(d.envoyes[0].html, /Les vrais envois porteront un lien de désinscription/);
+    assert.ok(!/desinscription|unsubscribe\?|List-Unsubscribe/i.test(d.envoyes[0].html.replace(/Les vrais envois porteront un lien de désinscription/, '')));
 });

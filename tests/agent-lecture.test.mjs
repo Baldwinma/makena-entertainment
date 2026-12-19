@@ -40,8 +40,8 @@ test('sold, revenue, releases and days come from valid tickets of paid orders on
     assert.equal(e.revenue, 8500);
     assert.equal(e.currency, 'eur');
     assert.deepEqual(e.releases, [
-        { id: 'tier_1', name: 'Early Bird', price: 2500, quantity: 100, sold: 2 },
-        { id: 'tier_2', name: 'Release 2', price: 3500, quantity: 200, sold: 1 },
+        { id: 'tier_1', name: 'Early Bird', price: 2500, quantity: 100, sold: 2, remaining: 98, active: true, seuil: null },
+        { id: 'tier_2', name: 'Release 2', price: 3500, quantity: 200, sold: 1, remaining: 199, active: false, seuil: null },
     ]);
     assert.deepEqual(e.days, [{ date: '2026-12-19', sold: 2, revenue: 5000 }, { date: '2026-12-20', sold: 1, revenue: 3500 }]);
 });

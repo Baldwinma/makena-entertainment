@@ -3,6 +3,7 @@
 // Aucune donnée personnelle ne sort : ni nom, ni e-mail, ni téléphone, ni identifiant de commande ou de client.
 // Montants en centimes, dans la devise de la soirée.
 const crypto = require('crypto');
+const { calculerSegments } = require('./agent-segments');
 
 const JETON_MIN = 24;
 const ENTETES = { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' };
@@ -24,7 +25,21 @@ function jauge(tiers) {
     return tiers.reduce((s, t) => s + t.capacity, 0);
 }
 
-function resumerPourAgent({ definitions = [], commandes = [], billets = [], maintenant = Date.now() }) {
+/** Releases dans l'ordre : vendus, restant (null si illimitée), release active (la première non épuisée), seuil d'alerte. */
+function releasesDetaillees(tiers, billets) {
+    let activeTrouvee = false;
+    return tiers.map(t => {
+        const quantity = Number.isInteger(t.capacity) ? t.capacity : null;
+        const sold = billets.filter(b => b.palier === t.id).length;
+        const remaining = quantity == null ? null : Math.max(0, quantity - sold);
+        const active = !activeTrouvee && remaining !== 0;
+        if (active) activeTrouvee = true;
+        return { id: t.id, name: t.name, price: entier(t.amount), quantity, sold, remaining, active,
+            seuil: Number.isInteger(t.lowInventoryThreshold) ? t.lowInventoryThreshold : null };
+    });
+}
+
+function resumerPourAgent({ definitions = [], commandes = [], billets = [], listes = [], maintenant = Date.now() }) {
     const jourDeCommande = new Map(commandes.map(c => [c.id, String(c.purchased_at || '').slice(0, 10)]));
     const parSoiree = new Map();
     const soiree = (id, nom) => {
@@ -56,15 +71,12 @@ function resumerPourAgent({ definitions = [], commandes = [], billets = [], main
             currency: (def && def.currency) || null,
             sold: l.length,
             revenue: l.reduce((s, b) => s + b.montant, 0),
-            releases: tiers.map(t => ({
-                id: t.id, name: t.name, price: entier(t.amount),
-                quantity: Number.isInteger(t.capacity) ? t.capacity : null,
-                sold: l.filter(b => b.palier === t.id).length,
-            })),
+            releases: releasesDetaillees(tiers, l),
             days: [...jours.values()].sort((a, b) => a.date.localeCompare(b.date)),
         };
     });
-    return { generated_at: new Date(maintenant).toISOString(), events };
+    const slugs = events.map(e => e.slug);
+    return { generated_at: new Date(maintenant).toISOString(), events, segments: calculerSegments({ commandes, billets, listes, slugs }) };
 }
 
 /** Comparaison à temps constant (empreintes de même longueur). */

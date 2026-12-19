@@ -99,10 +99,10 @@ test('same proposal twice → already, nothing sent again', async () => {
     assert.equal(d.envoyes.length, 1);
 });
 
-test('empty test list → 503, nothing sent', async () => {
+test('empty test list → 424 (configuration, not retried), nothing sent', async () => {
     const d = deps({ env: { SITE_AGENT_WRITE_TOKEN: JETON, AGENT_TEST_EMAILS: ' , pas-une-adresse' } });
     const r = await traiterEnvoi(req(corps()), d);
-    assert.equal(r.statusCode, 503);
+    assert.equal(r.statusCode, 424);
     assert.equal(JSON.parse(r.body).error, 'test_emails_absent');
     assert.equal(d.envoyes.length, 0);
 });
@@ -133,9 +133,9 @@ test('links to makenaevents.com and MAKENA networks are allowed', () => {
     assert.equal(verifierHtml('<a href="http://makenaevents.com/x">a</a>'), false);
 });
 
-test('token: wrong → 401, missing config → 503, GET → 405', async () => {
+test('token: wrong → 401, missing config → 424, GET → 405', async () => {
     assert.equal((await traiterEnvoi(req(corps(), 'mauvais-jeton-de-32-caracteres-xx'), deps())).statusCode, 401);
-    assert.equal((await traiterEnvoi(req(corps(), JETON), deps({ env: { AGENT_TEST_EMAILS: 'pat@makena.test' } }))).statusCode, 503);
+    assert.equal((await traiterEnvoi(req(corps(), JETON), deps({ env: { AGENT_TEST_EMAILS: 'pat@makena.test' } }))).statusCode, 424);
     assert.equal((await traiterEnvoi(req(corps(), JETON, 'GET'), deps())).statusCode, 405);
 });
 

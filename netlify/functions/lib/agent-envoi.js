@@ -46,7 +46,8 @@ function pied(segment, n) {
 async function traiterEnvoi(event, { env = process.env, lire, envoyer, etat } = {}) {
     if (event.httpMethod !== 'POST') return json(405, { error: 'Method not allowed' });
     const attendu = String(env.SITE_AGENT_WRITE_TOKEN || '');
-    if (attendu.length < JETON_MIN) return json(503, { error: 'Agent access not configured.' });
+    /* configuration absente : 424, définitif (agent-apply ne réessaie pas un 4xx) */
+    if (attendu.length < JETON_MIN) return json(424, { error: 'Agent access not configured.' });
     const entetes = Object.fromEntries(Object.entries(event.headers || {}).map(([k, v]) => [k.toLowerCase(), v]));
     const recu = String(entetes['x-agent-token'] || '');
     if (!recu || !memeJeton(recu, attendu)) return json(401, { error: 'Unauthorized' });
@@ -58,7 +59,7 @@ async function traiterEnvoi(event, { env = process.env, lire, envoyer, etat } = 
     if (!sujet || sujet.length > SUJET_MAX) return json(400, { error: 'subject' });
     if (!html || html.length > HTML_MAX || !verifierHtml(html)) return json(400, { error: 'html' });
     const a = destinatairesTest(env);
-    if (!a.length) return json(503, { error: 'test_emails_absent' });
+    if (!a.length) return json(424, { error: 'test_emails_absent' });
     let donnees;
     try { donnees = await lire(); } catch (err) {
         console.error('agent-envoi : lecture impossible', err.message);

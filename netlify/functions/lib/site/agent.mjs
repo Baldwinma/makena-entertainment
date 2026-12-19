@@ -51,6 +51,8 @@ async function marquer(base, pid, resultat) {
 async function preparer(base, b, langue) {
   const actuel = await lireParAgent(base, b.id, langue);
   if (!actuel) return { erreur: json(404, { erreur: 'introuvable' }) };
+  /* une page en brouillon ou archivée n'est jamais mise en ligne par un agent (publier change son statut) */
+  if (actuel.page.statut !== 'publie') return { erreur: json(409, { erreur: 'non_publie' }) };
   if (actuel.brouillon) return { erreur: json(409, { erreur: 'brouillon_en_cours' }) };
   if (b.cible === 'evenement') {
     if (actuel.page.modele !== 'evenement') return { erreur: json(404, { erreur: 'introuvable' }) };
@@ -76,7 +78,7 @@ async function preparer(base, b, langue) {
 /** Point d'entrée : (Request, { env, base, purger }) → Response JSON. */
 export async function traiterAgent(req, { env = process.env, base, purger }) {
   const attendu = String(env.SITE_AGENT_WRITE_TOKEN || '');
-  if (attendu.length < JETON_MIN) return json(503, { erreur: 'non_configure' });
+  if (attendu.length < JETON_MIN) return json(424, { erreur: 'non_configure' }); /* définitif, pas de nouvel essai */
   const recu = String(req.headers.get('x-agent-token') || '');
   if (!recu || !memeJeton(recu, attendu)) return json(401, { erreur: 'connexion' });
   try {

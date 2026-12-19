@@ -34,7 +34,7 @@ const deps = base => ({ env: ENV, base, purger: async () => true });
 
 test('jeton absent ou faux : refusé', async () => {
   const base = fausseBase();
-  assert.equal((await appeler({}, { ...deps(base), env: {} })).statut, 503);
+  assert.equal((await appeler({}, { ...deps(base), env: {} })).statut, 424, 'configuration absente : erreur définitive, pas de nouvel essai');
   assert.equal((await appeler({}, deps(base), { jeton: 'faux' })).statut, 401);
 });
 
@@ -125,4 +125,35 @@ test('GET ?pages=1 : pages publiées avec leurs textes et leur version', async (
   assert.equal(p.textes.intro, 'En ligne.');
   assert.ok(pages.some(x => x.id === 'dc-welcome-party'));
   assert.ok(pages.every(x => !('prix_des' in x.textes) || typeof x.textes.prix_des === 'string'));
+});
+
+test('revue 1 : une page en brouillon ou archivée ne passe jamais en ligne par un agent', async () => {
+  for (const statut of ['brouillon', 'archive']) {
+    const { lireIndex } = await import('../netlify/functions/lib/site/contenu.mjs');
+    const index = (await lireIndex(async () => null)).map(p => p.id === 'dc-welcome-party' ? { ...p, statut } : p);
+    const base = fausseBase({ 'site:index': index });
+    const r = await appeler({ proposal_id: PID, cible: 'evenement', id: 'dc-welcome-party', champs: { description: 'Une nuit à part.' } }, deps(base));
+    assert.equal(r.statut, 409, statut);
+    assert.equal(r.corps.erreur, 'non_publie');
+    assert.equal(JSON.parse(base.lignes.get('site:index').value).find(p => p.id === 'dc-welcome-party').statut, statut);
+    assert.ok(!base.lignes.has('site:page:en:dc-welcome-party'));
+  }
+});
+
+test('revue 5 : un brouillon humain ouvert entre la lecture et l’écriture n’est pas effacé', async () => {
+  const base = fausseBase();
+  const lire = base.lire;
+  let vu = 0;
+  base.lire = async k => {
+    if (k === 'site:brouillon:en:privacy' && vu++ === 0) {
+      const r = await lire(k);
+      base.lignes.set(k, { key: k, value: JSON.stringify({ ...DEFAUTS.privacy, intro: 'Brouillon de Pat.' }), updated_at: 'tb', updated_by: 'pat' });
+      return r;
+    }
+    return lire(k);
+  };
+  const r = await appeler({ proposal_id: PID, cible: 'page', id: 'privacy', langue: 'en', version: null, contenu: { intro: 'Après.' } }, deps(base));
+  assert.equal(r.statut, 409);
+  assert.ok(base.lignes.has('site:brouillon:en:privacy'), 'le brouillon de Pat est toujours là');
+  assert.ok(!base.lignes.has('site:page:en:privacy'));
 });

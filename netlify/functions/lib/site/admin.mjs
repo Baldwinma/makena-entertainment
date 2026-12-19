@@ -560,7 +560,8 @@ export async function lireParAgent(base, id, langue) {
 /** Publication directe par un agent (décision D3) ; l'historique garde la version remplacée (retour en arrière possible). */
 export async function publierParAgent(base, purger, { id, langue, contenu, version }) {
   if (!comptes.autorise(QUI_AGENT, 'pages')) return json(403, { erreur: 'droits' });
-  return enregistrer(base, purger, QUI_AGENT, { action: 'publier', id, langue, contenu, version });
+  /* versionBrouillon null : un brouillon humain apparu depuis la lecture fait échouer (409), jamais effacé */
+  return enregistrer(base, purger, QUI_AGENT, { action: 'publier', id, langue, contenu, version, versionBrouillon: null });
 }
 
 /** Pages en ligne (hors Commun et archives), par langue, avec leurs textes de premier niveau et leur version. */

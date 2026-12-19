@@ -66,7 +66,9 @@ test('+ : la release se vide selon le nombre, un billet vole, le total ne se col
 
 test('− : le billet ressort du total et retourne dans la release', async () => {
   const { ctx, p } = await page();
-  for (let i = 0; i < 2; i++) { await p.click('#tickets .ev-pl'); await p.waitForTimeout(1600); }
+  for (let i = 0; i < 2; i++) await p.click('#tickets .ev-pl');
+  /* la couleur du total ne se pose qu'à la fin de l'onde (vol 800 ms + onde 900 ms) : on attend que tout soit fini */
+  await p.waitForFunction(() => !document.querySelector('.ev-fly, #tickets .ev-sp') && document.querySelector('#tickets .ev-tot b').textContent.includes('50'), null, { timeout: 5000 });
   const avant = await etat(p);
   await p.click('#tickets .ev-mi');
   await p.waitForTimeout(120);

@@ -76,12 +76,19 @@ const liens = d => (d.liens.length ? `<section class="fs-gu gd-s"><div class="mk
 export function rendre(d, ctx) {
   const c = d.cible;
   const ld = d.faq.length ? { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: d.faq.map(q => ({ '@type': 'Question', name: q.q, acceptedAnswer: { '@type': 'Answer', text: q.r } })) } : null;
+  /* fil d'Ariane (Google) : Accueil › destination liée › ce guide */
+  const lien = lienSur(c.lien || '');
+  const ariane = { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
+    { name: 'Home', item: ctx.base + '/' },
+    ...(lien && lien.startsWith('/') && lien !== '/' ? [{ name: d._festival?.ville || c.titre, item: ctx.base + lien }] : []),
+    { name: d.titre, item: ctx.url },
+  ].map((x, i) => ({ '@type': 'ListItem', position: i + 1, ...x })) };
   const premiere = d.sections.flatMap(s => s.cartes).find(k => k.photo && imageSure(k.photo));
   return {
     titre: `${d.titre} | ${ctx.marque.nom}`,
     description: d.intro.slice(0, 300),
     image: premiere ? imageSure(premiere.photo) : (imageSure(d._festival?.image_partage) || imageSure(d._festival?.photo_haut) || null),
-    ld,
+    ld: [ld, ariane].filter(Boolean),
     classe: 'fs ev vo gd',
     tete: '<link rel="stylesheet" href="/assets/festival/festival.css">\n<link rel="stylesheet" href="/assets/site/voyage.css">\n<link rel="stylesheet" href="/assets/site/guide.css">\n<link rel="stylesheet" href="/assets/site/formulaire.css">\n<script src="/assets/festival/festival.js" defer></script>\n<script src="/assets/festival/programme.js" defer></script>',
     corps: (() => { const v = d.filtre ? soireesGuide(d._festival, { type: d.filtre, passees: Number.isFinite(d.passees) ? d.passees : 4, repertoire: ctx.repertoire }) : { avenir: '', passe: '' };

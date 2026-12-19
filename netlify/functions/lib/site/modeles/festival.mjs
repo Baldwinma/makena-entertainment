@@ -419,6 +419,37 @@ function avisSoirees(d) {
   return `<section class="fs-av" id="avis" data-avis="${e(ids.join(','))}" hidden><div class="mk-wrap">\n <h2 class="fs-h2">${th('avis.titre')}</h2>\n <div class="fs-av-in" aria-live="polite"></div>\n</div></section>`;
 }
 
+/* SEO : chaque soirée du programme déclarée à Google (Event schema.org), avec la fourchette de prix de ses releases.
+   Sans lieu saisi : la ville de la destination. Annonce cachée : pas de prix. */
+const lendemainDe = j => { const t = new Date(j + 'T12:00:00Z'); t.setUTCDate(t.getUTCDate() + 1); return t.toISOString().slice(0, 10); };
+function offreDe(ev, d, url) {
+  if (d.statut === 'annonce_cache') return null;
+  const b = ev.billet_id && catalogue.getTicketDefinition(ev.billet_id);
+  const prix = b ? catalogue.getTicketTiers(b).map(t => t.amount).filter(Number.isFinite) : [];
+  if (!prix.length) return null;
+  return { '@type': 'AggregateOffer', url, priceCurrency: (b.currency || 'eur').toUpperCase(),
+    lowPrice: (Math.min(...prix) / 100).toFixed(2), highPrice: (Math.max(...prix) / 100).toFixed(2),
+    availability: annonceDe(d) ? 'https://schema.org/PreOrder' : 'https://schema.org/InStock' };
+}
+function soireesLd(d, ctx, organizer) {
+  return (d.evenements || []).filter(ev => ev.nom && /^\d{4}-\d{2}-\d{2}$/.test(ev.date || '') && /^[\w-]+$/.test(String(ev.id || ''))).map(ev => {
+    const url = ev._landing ? ctx.base + ev._landing : `${ctx.url}#soiree-${ev.id}`;
+    const debut = /^\d{2}:\d{2}$/.test(ev.debut || '') ? ev.debut : '';
+    const s = { '@type': 'Event', name: ev.nom, startDate: debut ? `${ev.date}T${debut}` : ev.date, url,
+      eventStatus: 'https://schema.org/EventScheduled', eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode',
+      location: { '@type': 'Place', name: ev.lieu || `${d.ville}, ${d.pays}`, address: { '@type': 'PostalAddress', ...(ev.adresse ? { streetAddress: ev.adresse } : {}), addressLocality: d.ville, ...(d.region ? { addressRegion: d.region } : {}), addressCountry: d.code_pays || '' } },
+      organizer };
+    if (ev.description) s.description = ev.description;
+    if (debut && /^\d{2}:\d{2}$/.test(ev.fin || '')) s.endDate = `${ev.fin <= debut ? lendemainDe(ev.date) : ev.date}T${ev.fin}`;
+    const photo = imageSure(ev.photo);
+    if (photo) s.image = absolue(ctx.base, photo);
+    if (d.age_min) s.typicalAgeRange = `${d.age_min}-`;
+    const o = offreDe(ev, d, url);
+    if (o) s.offers = o;
+    return s;
+  });
+}
+
 export function rendre(d0, ctx) {
   const d1 = avecOuverture(d0);
   /* nom de l'event → sa landing, dès que la page de l'event est ouverte en landing (case « Page ouverte ») */
@@ -441,6 +472,7 @@ export function rendre(d0, ctx) {
       image: absolue(ctx.base, imageSure(d.photo_haut) || ''),
       location: { '@type': 'Place', name: `${d.ville}, ${d.pays}`, address: { '@type': 'PostalAddress', addressLocality: d.ville, addressRegion: d.region || '', addressCountry: d.code_pays || '' } },
       organizer: { '@type': 'Organization', name: ctx.marque.nom_long, url: ctx.base + '/' },
+      subEvent: soireesLd(d, ctx, { '@type': 'Organization', name: ctx.marque.nom_long, url: ctx.base + '/' }),
     },
     tete: `<link rel="preload" as="image" href="${img(d.photo_haut)}" fetchpriority="high">\n<link rel="stylesheet" href="/assets/festival/festival.css">\n<script src="/assets/festival/festival.js" defer></script>\n<script src="/assets/festival/programme.js" defer></script>${!apercu && ps.length ? '\n<script src="/assets/festival/passes.js" defer></script>' : '\n<script src="/assets/festival/notif.js" defer></script>'}\n<script src="/assets/festival/liste.js" defer></script>${d.avis_actif === false ? '' : '\n<script src="/assets/festival/avis.js" defer></script>'}`,
     classe: 'fs',

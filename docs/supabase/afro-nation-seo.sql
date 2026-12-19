@@ -278,7 +278,7 @@ Bring the friends you used to sing these with. If they can''t come, you''ll find
 The price goes up with each release. Book now and the only thing left to plan is your voice for the next morning.';
 update app_settings set value = (jsonb_set(value::jsonb, '{seo_description}', to_jsonb('Welcome Party: a Makena night party in Portimão during Afro Nation week. June 5, 2027, 10 PM to 4 AM. 18+.'::text)))::text, updated_at = now()
   where key = 'site:page:en:portimao-2027-welcome-party';
-update app_settings set value = (jsonb_set(value::jsonb, '{texte}', to_jsonb('Every week has a first night, and this is the one people still talk about on the flight home. On Saturday June 5th, Makena opens Portimão 2027 with the official Welcome Party, from 10 PM till 4 AM.
+update app_settings set value = (jsonb_set(value::jsonb, '{texte}', to_jsonb('Every week has a first night, and this is the one people still talk about on the flight home. On Saturday June 5th, Makena opens Portimão 2027 with the Welcome Party, from 10 PM till 4 AM.
 
 Welcome Party is one of the Makena day and night parties in Portimão during Afro Nation week 2027, from June 5 to 13.
 
@@ -362,3 +362,39 @@ update app_settings set value = (jsonb_set(value::jsonb, '{seo_titre}', to_jsonb
   where key = 'site:page:en:portimao-wet-dreams' and value::jsonb ->> 'seo_titre' in ('Wet Dreams Pool Party Portimão · festival week | Makena', 'Wet Dreams Pool Party Portimão · Afro Nation week 2026', 'Wet Dreams Pool Party');
 update app_settings set value = (jsonb_set(value::jsonb, '{seo_titre}', to_jsonb('Where Tall People Meet · Afro Nation Festival Week 2026'::text)))::text, updated_at = now()
   where key = 'site:page:en:portimao-where-tall-people-meet' and value::jsonb ->> 'seo_titre' in ('Where Tall People Meet Portimão · festival week | Makena', 'Where Tall People Meet Portimão · Afro Nation week 2026', 'Where Tall People Meet');
+
+-- Welcome Party (2026 et 2027) : mot « official » retiré de l'accroche et du texte, seulement si le champ n'a pas été modifié dans Admin.
+update app_settings set value = (jsonb_set(value::jsonb, '{accroche}', to_jsonb('Festival week starts here. The Makena welcome night opens Portimão 2027.'::text)))::text, updated_at = now()
+  where key = 'site:page:en:portimao-2027-welcome-party' and value::jsonb ->> 'accroche' in ('Festival week starts here. The official Makena welcome night opens Portimão 2027.');
+update app_settings set value = (jsonb_set(value::jsonb, '{texte}', to_jsonb('Every week has a first night, and this is the one people still talk about on the flight home. On Saturday June 5th, Makena opens Portimão 2027 with the Welcome Party, from 10 PM till 4 AM.
+
+Welcome Party is one of the Makena day and night parties in Portimão during Afro Nation week 2027, from June 5 to 13.
+
+Makena has sold out editions in the Dominican Republic, Paris and Portimão. This is where the 2027 run starts, and where the tone for the whole week gets set.
+
+The music moves between Afrobeats, Amapiano and Caribbean sounds all night. The crowd is curated, and most of the people in the room came to Portimão for the same reason you did.
+
+The friends you spend the rest of the week with, you usually meet right here. By the end of the night you have a group chat, plans for the brunch and a reason to come back the next evening.
+
+Tickets are sold in releases, and each release costs more than the last. If you''re coming for the week, the price of this night only goes up from here, so lock it in now.'::text)))::text, updated_at = now()
+  where key = 'site:page:en:portimao-2027-welcome-party' and value::jsonb ->> 'texte' in ('Every week has a first night, and this is the one people still talk about on the flight home. On Saturday June 5th, Makena opens Portimão 2027 with the official Welcome Party, from 10 PM till 4 AM.
+
+Welcome Party is one of the Makena day and night parties in Portimão during Afro Nation week 2027, from June 5 to 13.
+
+Makena has sold out editions in the Dominican Republic, Paris and Portimão. This is where the 2027 run starts, and where the tone for the whole week gets set.
+
+The music moves between Afrobeats, Amapiano and Caribbean sounds all night. The crowd is curated, and most of the people in the room came to Portimão for the same reason you did.
+
+The friends you spend the rest of the week with, you usually meet right here. By the end of the night you have a group chat, plans for the brunch and a reason to come back the next evening.
+
+Tickets are sold in releases, and each release costs more than the last. If you''re coming for the week, the price of this night only goes up from here, so lock it in now.', 'Every week has a first night, and this is the one people still talk about on the flight home. On Saturday June 5th, Makena opens Portimão 2027 with the official Welcome Party, from 10 PM till 4 AM.
+
+Makena has sold out editions in the Dominican Republic, Paris and Portimão. This is where the 2027 run starts, and where the tone for the whole week gets set.
+
+The music moves between Afrobeats, Amapiano and Caribbean sounds all night. The crowd is curated, and most of the people in the room came to Portimão for the same reason you did.
+
+The friends you spend the rest of the week with, you usually meet right here. By the end of the night you have a group chat, plans for the brunch and a reason to come back the next evening.
+
+Tickets are sold in releases, and each release costs more than the last. If you''re coming for the week, the price of this night only goes up from here, so lock it in now.');
+update app_settings set value = (jsonb_set(value::jsonb, '{texte}', to_jsonb('After sold-out editions in the Dominican Republic and Paris with 1,000+ guests, Makena opened festival week in Carvoeiro with its welcome experience.'::text)))::text, updated_at = now()
+  where key = 'site:page:en:portimao-welcome-party' and value::jsonb ->> 'texte' in ('After sold-out editions in the Dominican Republic and Paris with 1,000+ guests, Makena opened festival week in Carvoeiro with the official welcome experience.');

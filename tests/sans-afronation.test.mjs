@@ -91,3 +91,11 @@ test('les descriptions longues des soirées 2027 ont au moins cinq paragraphes',
     assert.ok(p.texte.split(/\n\s*\n/).length >= 5, f);
   }
 });
+
+test('soirée avec Afro Nation dans le titre Google : le mot « official » n\'apparaît nulle part sur la page', () => {
+  for (const f of pages().filter(f => /^portimao-/.test(f) && f !== 'portimao.json')) {
+    const p = lire(f);
+    if (!NOM.test(p.seo_titre || '')) continue;
+    assert.doesNotMatch(JSON.stringify(p), /official/i, `${f} contient « official »`);
+  }
+});

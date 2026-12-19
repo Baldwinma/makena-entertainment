@@ -70,7 +70,7 @@ test('titres « affiche » comme la page destination (autocollant, dernier mot e
 
 test('The Programme garde la description courte, la landing la longue', async () => {
   const h = await rendu('/portimao', lecteur());
-  assert.match(h, /Festival week starts here\. The official Makena welcome night opens Portimão 2027\./);
+  assert.match(h, /Festival week starts here\. The Makena welcome night opens Portimão 2027\./);
   assert.doesNotMatch(h, /sold out editions in the Dominican Republic/);
 });
 

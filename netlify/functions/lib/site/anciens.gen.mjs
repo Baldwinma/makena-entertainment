@@ -768,6 +768,14 @@ export const ANCIENS = {
  ],
  "portimao-2027-welcome-party": [
   [
+   "Festival week starts here. The official Makena welcome night opens Portimão 2027.",
+   "Festival week starts here. The Makena welcome night opens Portimão 2027."
+  ],
+  [
+   "Every week has a first night, and this is the one people still talk about on the flight home. On Saturday June 5th, Makena opens Portimão 2027 with the official Welcome Party, from 10 PM till 4 AM.\n\nWelcome Party is one of the Makena day and night parties in Portimão during Afro Nation week 2027, from June 5 to 13.\n\nMakena has sold out editions in the Dominican Republic, Paris and Portimão. This is where the 2027 run starts, and where the tone for the whole week gets set.\n\nThe music moves between Afrobeats, Amapiano and Caribbean sounds all night. The crowd is curated, and most of the people in the room came to Portimão for the same reason you did.\n\nThe friends you spend the rest of the week with, you usually meet right here. By the end of the night you have a group chat, plans for the brunch and a reason to come back the next evening.\n\nTickets are sold in releases, and each release costs more than the last. If you're coming for the week, the price of this night only goes up from here, so lock it in now.",
+   "Every week has a first night, and this is the one people still talk about on the flight home. On Saturday June 5th, Makena opens Portimão 2027 with the Welcome Party, from 10 PM till 4 AM.\n\nWelcome Party is one of the Makena day and night parties in Portimão during Afro Nation week 2027, from June 5 to 13.\n\nMakena has sold out editions in the Dominican Republic, Paris and Portimão. This is where the 2027 run starts, and where the tone for the whole week gets set.\n\nThe music moves between Afrobeats, Amapiano and Caribbean sounds all night. The crowd is curated, and most of the people in the room came to Portimão for the same reason you did.\n\nThe friends you spend the rest of the week with, you usually meet right here. By the end of the night you have a group chat, plans for the brunch and a reason to come back the next evening.\n\nTickets are sold in releases, and each release costs more than the last. If you're coming for the week, the price of this night only goes up from here, so lock it in now."
+  ],
+  [
    "Welcome Party · Portimão 2027 | Makena",
    "Welcome Party · Afro Nation Festival Week Portimão 2027"
   ],
@@ -777,11 +785,11 @@ export const ANCIENS = {
   ],
   [
    "Every week has a first night, and this is the one people still talk about on the flight home. On Saturday June 5th, Makena opens Portimão 2027 with the official Welcome Party, from 10 PM till 4 AM.\n\nMakena has sold out editions in the Dominican Republic, Paris and Portimão. This is where the 2027 run starts, and where the tone for the whole week gets set.\n\nThe music moves between Afrobeats, Amapiano and Caribbean sounds all night. The crowd is curated, and most of the people in the room came to Portimão for the same reason you did.\n\nThe friends you spend the rest of the week with, you usually meet right here. By the end of the night you have a group chat, plans for the brunch and a reason to come back the next evening.\n\nTickets are sold in releases, and each release costs more than the last. If you're coming for the week, the price of this night only goes up from here, so lock it in now.",
-   "Every week has a first night, and this is the one people still talk about on the flight home. On Saturday June 5th, Makena opens Portimão 2027 with the official Welcome Party, from 10 PM till 4 AM.\n\nWelcome Party is one of the Makena day and night parties in Portimão during Afro Nation week 2027, from June 5 to 13.\n\nMakena has sold out editions in the Dominican Republic, Paris and Portimão. This is where the 2027 run starts, and where the tone for the whole week gets set.\n\nThe music moves between Afrobeats, Amapiano and Caribbean sounds all night. The crowd is curated, and most of the people in the room came to Portimão for the same reason you did.\n\nThe friends you spend the rest of the week with, you usually meet right here. By the end of the night you have a group chat, plans for the brunch and a reason to come back the next evening.\n\nTickets are sold in releases, and each release costs more than the last. If you're coming for the week, the price of this night only goes up from here, so lock it in now."
+   "Every week has a first night, and this is the one people still talk about on the flight home. On Saturday June 5th, Makena opens Portimão 2027 with the Welcome Party, from 10 PM till 4 AM.\n\nWelcome Party is one of the Makena day and night parties in Portimão during Afro Nation week 2027, from June 5 to 13.\n\nMakena has sold out editions in the Dominican Republic, Paris and Portimão. This is where the 2027 run starts, and where the tone for the whole week gets set.\n\nThe music moves between Afrobeats, Amapiano and Caribbean sounds all night. The crowd is curated, and most of the people in the room came to Portimão for the same reason you did.\n\nThe friends you spend the rest of the week with, you usually meet right here. By the end of the night you have a group chat, plans for the brunch and a reason to come back the next evening.\n\nTickets are sold in releases, and each release costs more than the last. If you're coming for the week, the price of this night only goes up from here, so lock it in now."
   ],
   [
    "Afronation week starts here. The official Makena welcome night opens Portimão 2027.",
-   "Festival week starts here. The official Makena welcome night opens Portimão 2027."
+   "Festival week starts here. The Makena welcome night opens Portimão 2027."
   ],
   [
    "Afronation week",
@@ -789,11 +797,11 @@ export const ANCIENS = {
   ],
   [
    "Every Afronation week has a first night, and this is the one people still talk about on the flight home. Makena has sold out editions in the Dominican Republic, Paris and Portimão. On Saturday June 5th we open Portimão 2027 with the official welcome party, from 10 PM till 4 AM.\n\nExpect Afrobeats, Amapiano and Caribbean sounds, and a curated crowd that came to Portimão for the same reason you did. The people you spend the rest of the week with, you usually meet right here.\n\nTickets are sold in releases, and each release costs more than the last. If you're coming for the week, the price of this night only goes up from here.",
-   "Every week has a first night, and this is the one people still talk about on the flight home. On Saturday June 5th, Makena opens Portimão 2027 with the official Welcome Party, from 10 PM till 4 AM.\n\nWelcome Party is one of the Makena day and night parties in Portimão during Afro Nation week 2027, from June 5 to 13.\n\nMakena has sold out editions in the Dominican Republic, Paris and Portimão. This is where the 2027 run starts, and where the tone for the whole week gets set.\n\nThe music moves between Afrobeats, Amapiano and Caribbean sounds all night. The crowd is curated, and most of the people in the room came to Portimão for the same reason you did.\n\nThe friends you spend the rest of the week with, you usually meet right here. By the end of the night you have a group chat, plans for the brunch and a reason to come back the next evening.\n\nTickets are sold in releases, and each release costs more than the last. If you're coming for the week, the price of this night only goes up from here, so lock it in now."
+   "Every week has a first night, and this is the one people still talk about on the flight home. On Saturday June 5th, Makena opens Portimão 2027 with the Welcome Party, from 10 PM till 4 AM.\n\nWelcome Party is one of the Makena day and night parties in Portimão during Afro Nation week 2027, from June 5 to 13.\n\nMakena has sold out editions in the Dominican Republic, Paris and Portimão. This is where the 2027 run starts, and where the tone for the whole week gets set.\n\nThe music moves between Afrobeats, Amapiano and Caribbean sounds all night. The crowd is curated, and most of the people in the room came to Portimão for the same reason you did.\n\nThe friends you spend the rest of the week with, you usually meet right here. By the end of the night you have a group chat, plans for the brunch and a reason to come back the next evening.\n\nTickets are sold in releases, and each release costs more than the last. If you're coming for the week, the price of this night only goes up from here, so lock it in now."
   ],
   [
    "After sold-out editions in the Dominican Republic, Paris and Portimão, Makena opens Afronation week 2027 with the official welcome experience. June 5th, 10 PM till 4 AM. Find your people, set the tone, start the week right.",
-   "Every week has a first night, and this is the one people still talk about on the flight home. On Saturday June 5th, Makena opens Portimão 2027 with the official Welcome Party, from 10 PM till 4 AM.\n\nWelcome Party is one of the Makena day and night parties in Portimão during Afro Nation week 2027, from June 5 to 13.\n\nMakena has sold out editions in the Dominican Republic, Paris and Portimão. This is where the 2027 run starts, and where the tone for the whole week gets set.\n\nThe music moves between Afrobeats, Amapiano and Caribbean sounds all night. The crowd is curated, and most of the people in the room came to Portimão for the same reason you did.\n\nThe friends you spend the rest of the week with, you usually meet right here. By the end of the night you have a group chat, plans for the brunch and a reason to come back the next evening.\n\nTickets are sold in releases, and each release costs more than the last. If you're coming for the week, the price of this night only goes up from here, so lock it in now."
+   "Every week has a first night, and this is the one people still talk about on the flight home. On Saturday June 5th, Makena opens Portimão 2027 with the Welcome Party, from 10 PM till 4 AM.\n\nWelcome Party is one of the Makena day and night parties in Portimão during Afro Nation week 2027, from June 5 to 13.\n\nMakena has sold out editions in the Dominican Republic, Paris and Portimão. This is where the 2027 run starts, and where the tone for the whole week gets set.\n\nThe music moves between Afrobeats, Amapiano and Caribbean sounds all night. The crowd is curated, and most of the people in the room came to Portimão for the same reason you did.\n\nThe friends you spend the rest of the week with, you usually meet right here. By the end of the night you have a group chat, plans for the brunch and a reason to come back the next evening.\n\nTickets are sold in releases, and each release costs more than the last. If you're coming for the week, the price of this night only goes up from here, so lock it in now."
   ],
   [
    "/afronation",
@@ -1072,6 +1080,10 @@ export const ANCIENS = {
  ],
  "portimao-welcome-party": [
   [
+   "After sold-out editions in the Dominican Republic and Paris with 1,000+ guests, Makena opened festival week in Carvoeiro with the official welcome experience.",
+   "After sold-out editions in the Dominican Republic and Paris with 1,000+ guests, Makena opened festival week in Carvoeiro with its welcome experience."
+  ],
+  [
    "Welcome Party Portimão · festival week | Makena",
    "Welcome Party · Afro Nation Festival Week Portimão 2026"
   ],
@@ -1089,7 +1101,7 @@ export const ANCIENS = {
   ],
   [
    "After sold-out editions in the Dominican Republic and Paris with 1,000+ guests, Makena opened Afronation week in Carvoeiro with the official welcome experience.",
-   "After sold-out editions in the Dominican Republic and Paris with 1,000+ guests, Makena opened festival week in Carvoeiro with the official welcome experience."
+   "After sold-out editions in the Dominican Republic and Paris with 1,000+ guests, Makena opened festival week in Carvoeiro with its welcome experience."
   ],
   [
    "Afronation week 2027",

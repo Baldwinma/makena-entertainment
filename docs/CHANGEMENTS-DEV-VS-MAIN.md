@@ -378,6 +378,7 @@ Confirmation selon la maquette 3.
 - Formulations neutres seulement : « Afro Nation after parties », « during Afro Nation week ». Jamais official, partner, affiliated, sponsor, presents à côté du nom. Les dates d'Afro Nation ne sont pas écrites ; seules celles de Makena (June 5 to 13).
 - Page Portimão, Quick answers : « …during Afro Nation week ».
 - Une seule phrase d'indépendance, dans la FAQ Portimão : « Is this the official Afro Nation after party? » → « No. Makena is an independent organiser, not affiliated with Afro Nation… ».
+- Welcome Party 2026 et 2027 : le mot « official » est retiré de l'accroche et du texte (« The Makena welcome night opens Portimão 2027. »), pour qu'avec Afro Nation dans le titre Google personne ne croie à la soirée officielle du festival.
 - Le kick-off s'appelle « Official Festival Kick-Off » : il ne porte pas le nom Afro Nation, pour ne jamais suggérer un lancement officiel du festival.
 - JSON-LD des soirées : la description Google remplace l'accroche quand elle est remplie.
 - Pages déjà publiées dans Admin : lancer `docs/supabase/afro-nation-seo.sql` une fois (titres et descriptions des guides, descriptions des soirées ; titres des soirées remplacés seulement s'ils n'ont pas été modifiés dans Admin ; textes visibles remplacés seulement s'ils n'ont pas été modifiés dans Admin ; question FAQ ajoutée une fois). Testé deux fois de suite sur un Postgres local.

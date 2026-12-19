@@ -52,9 +52,9 @@ test('known segments: fixed keys and per-event keys of existing events only', ()
 test('agent-lecture adds segments and release detail, still without any address', () => {
     const defs = [{ id: 'pt27_white', name: 'All White', date: '2027-06-10', currency: 'eur',
         tiers: [{ id: 't1', name: 'Early', amount: 2000, capacity: 2, lowInventoryThreshold: 1 }, { id: 't2', name: 'R2', amount: 3000, capacity: null }] }];
-    const r = resumerPourAgent({ definitions: defs, commandes: COMMANDES, billets: BILLETS.map(b => ({ ...b, ticket_tier_id: 't1' })), listes: LISTES });
+    const r = resumerPourAgent({ definitions: defs, commandes: COMMANDES, billets: BILLETS.map(b => ({ ...b, ticket_tier_id: 't1' })), listes: LISTES, maintenant: Date.parse('2027-01-06T12:00:00Z') });
     const e = r.events.find(x => x.slug === 'pt27_white');
-    assert.deepEqual(e.releases[0], { id: 't1', name: 'Early', price: 2000, quantity: 2, sold: 3, remaining: 0, active: false, seuil: 1 });
+    assert.deepEqual(e.releases[0], { id: 't1', name: 'Early', price: 2000, quantity: 2, sold: 3, remaining: 0, active: false, seuil: 1, sold_last_7d: 1 });
     assert.equal(e.releases[1].remaining, null);
     assert.equal(e.releases[1].active, true);
     assert.equal(r.segments['acheteurs:pt27_white'], 2);

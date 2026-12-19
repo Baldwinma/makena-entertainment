@@ -26,8 +26,10 @@ function jauge(tiers) {
 }
 
 /** Releases dans l'ordre : vendus, restant (null si illimitée), release active (la première non épuisée), seuil d'alerte. */
-function releasesDetaillees(tiers, billets) {
+function releasesDetaillees(tiers, billets, maintenant = Date.now()) {
     let activeTrouvee = false;
+    /* rythme : billets des 7 derniers jours (jour d'achat strictement après aujourd'hui − 7) */
+    const depuis = new Date(maintenant - 7 * 864e5).toISOString().slice(0, 10);
     return tiers.map(t => {
         const quantity = Number.isInteger(t.capacity) ? t.capacity : null;
         const sold = billets.filter(b => b.palier === t.id).length;
@@ -35,7 +37,8 @@ function releasesDetaillees(tiers, billets) {
         const active = !activeTrouvee && remaining !== 0;
         if (active) activeTrouvee = true;
         return { id: t.id, name: t.name, price: entier(t.amount), quantity, sold, remaining, active,
-            seuil: Number.isInteger(t.lowInventoryThreshold) ? t.lowInventoryThreshold : null };
+            seuil: Number.isInteger(t.lowInventoryThreshold) ? t.lowInventoryThreshold : null,
+            sold_last_7d: billets.filter(b => b.palier === t.id && b.jour > depuis).length };
     });
 }
 
@@ -71,7 +74,7 @@ function resumerPourAgent({ definitions = [], commandes = [], billets = [], list
             currency: (def && def.currency) || null,
             sold: l.length,
             revenue: l.reduce((s, b) => s + b.montant, 0),
-            releases: releasesDetaillees(tiers, l),
+            releases: releasesDetaillees(tiers, l, maintenant),
             days: [...jours.values()].sort((a, b) => a.date.localeCompare(b.date)),
         };
     });

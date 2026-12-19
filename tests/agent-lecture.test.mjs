@@ -40,8 +40,8 @@ test('sold, revenue, releases and days come from valid tickets of paid orders on
     assert.equal(e.revenue, 8500);
     assert.equal(e.currency, 'eur');
     assert.deepEqual(e.releases, [
-        { id: 'tier_1', name: 'Early Bird', price: 2500, quantity: 100, sold: 2, remaining: 98, active: true, seuil: null },
-        { id: 'tier_2', name: 'Release 2', price: 3500, quantity: 200, sold: 1, remaining: 199, active: false, seuil: null },
+        { id: 'tier_1', name: 'Early Bird', price: 2500, quantity: 100, sold: 2, remaining: 98, active: true, seuil: null, sold_last_7d: 2 },
+        { id: 'tier_2', name: 'Release 2', price: 3500, quantity: 200, sold: 1, remaining: 199, active: false, seuil: null, sold_last_7d: 1 },
     ]);
     assert.deepEqual(e.days, [{ date: '2026-12-19', sold: 2, revenue: 5000 }, { date: '2026-12-20', sold: 1, revenue: 3500 }]);
 });
@@ -85,4 +85,15 @@ test('a database failure → 500 without detail', async () => {
     const r = await traiter(requete(BON), { env: { SITE_AGENT_TOKEN: BON }, lire: async () => { throw new Error('secret db detail'); } });
     assert.equal(r.statusCode, 500);
     assert.ok(!r.body.includes('secret'));
+});
+
+test('sold_last_7d counts only tickets bought in the 7 days before now', () => {
+    const commandes = [...COMMANDES, { id: 3, purchased_at: '2026-12-13T10:00:00Z' }, { id: 4, purchased_at: '2026-12-14T10:00:00Z' }];
+    const billets = [...BILLETS,
+        { order_id: 3, ticket_id: 'portimao_welcome_2027', ticket_tier_id: 'tier_1', ticket_tier_amount: 2500, status: 'valid' },
+        { order_id: 4, ticket_id: 'portimao_welcome_2027', ticket_tier_id: 'tier_1', ticket_tier_amount: 2500, status: 'valid' }];
+    const r = resumerPourAgent({ definitions: DEFS, commandes, billets, maintenant: MAINTENANT });
+    const t1 = r.events.find(e => e.slug === 'portimao_welcome_2027').releases[0];
+    assert.equal(t1.sold, 4);
+    assert.equal(t1.sold_last_7d, 3, 'le 13/12 est hors fenêtre (20/12 − 7 jours), le 14/12 dedans');
 });

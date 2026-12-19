@@ -17,6 +17,8 @@ const TRACES = {
   replier: 'M4 4h16v16H4zM9 4v16M15 9l-3 3 3 3',
   sortir: 'M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10',
   cadenas: 'M6 11h12v9H6zM8.5 11V8a3.5 3.5 0 0 1 7 0v3M12 15v2',
+  lune: 'M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z',
+  soleil: 'M12 8a4 4 0 1 0 0 8a4 4 0 1 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4',
   fermer: 'M6 6l12 12M18 6 6 18',
 };
 export function icone(nom) {

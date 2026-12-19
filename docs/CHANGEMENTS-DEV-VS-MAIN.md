@@ -383,3 +383,12 @@ Confirmation selon la maquette 3.
 - JSON-LD des soirées : la description Google remplace l'accroche quand elle est remplie.
 - Pages déjà publiées dans Admin : lancer `docs/supabase/afro-nation-seo.sql` une fois (titres et descriptions des guides, descriptions des soirées ; titres des soirées remplacés seulement s'ils n'ont pas été modifiés dans Admin ; textes visibles remplacés seulement s'ils n'ont pas été modifiés dans Admin ; question FAQ ajoutée une fois). Testé deux fois de suite sur un Postgres local.
 - Tests : `sans-afronation` réécrit (aucune phrase avec Afro Nation + official/partner/affiliat/sponsor/presents/collab sauf la réponse FAQ ; question unique ; titres et descriptions des guides ; noms des soirées sans Afro Nation, titre Google avec (sauf kick-off), description et texte des soirées 2027 avec ; kick-off sans le nom), `seo-details` (1 nouveau).
+
+## 40. Admin : thème noir par défaut et thème clair (19/12)
+
+- Admin seulement ; le site public ne change pas.
+- Thème sombre : fond noir pur, surfaces gris neutres (plus de teinte chaude), accent cyan. Toutes les couleurs écrites en dur passent par des variables.
+- Thème clair : fond sable très clair, cartes et barre latérale blanches, texte sombre, accent bleu canard lisible.
+- Bascule lune / soleil à côté de FR/EN : barre latérale, feuille « Plus » sur téléphone, écran de connexion. Choix gardé sur l'appareil (`mk-admin-theme`), appliqué avant l'affichage (`assets/admin/theme.js`), donc sans flash.
+- La page partenaire Afriskii charge aussi `admin.css` : elle passe aussi au noir.
+- Test : `admin-theme` (fond noir, bascule clair, choix gardé après rechargement, téléphone sans débordement).

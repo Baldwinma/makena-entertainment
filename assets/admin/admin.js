@@ -135,6 +135,23 @@ function boutonsLangue() {
     onclick: () => { if (langue !== l && peutQuitter()) { sale = false; changerLangue(l); route(); } },
   })));
 }
+/* Thème de l'admin : sombre (noir, par défaut) ou clair, gardé sur l'appareil (appliqué avant l'affichage par theme.js). */
+const THEME = 'mk-admin-theme';
+const themeCourant = () => document.documentElement.dataset.adTheme === 'clair' ? 'clair' : 'sombre';
+function changerTheme(th) {
+  if (th === 'clair') document.documentElement.dataset.adTheme = 'clair'; else delete document.documentElement.dataset.adTheme;
+  try { localStorage.setItem(THEME, th); } catch { /* rien */ }
+  document.querySelector('meta[name=theme-color]')?.setAttribute('content', th === 'clair' ? '#FFFFFF' : '#000000');
+  document.querySelector('meta[name=color-scheme]')?.setAttribute('content', th === 'clair' ? 'light' : 'dark');
+  for (const b of document.querySelectorAll('[data-ad-theme-bt]')) b.setAttribute('aria-pressed', String(b.dataset.adThemeBt === th));
+}
+function boutonsTheme() {
+  return el('div', { class: 'ad-langue ad-theme', role: 'group', 'aria-label': t('theme') }, ...['sombre', 'clair'].map(th => el('button', {
+    type: 'button', class: 'ad-langue-bt', 'data-ad-theme-bt': th, 'aria-pressed': String(themeCourant() === th), 'aria-label': t('theme_' + th), title: t('theme_' + th),
+    onclick: () => changerTheme(th),
+  }, icone(th === 'clair' ? 'soleil' : 'lune'))));
+}
+const boutonsVue = () => el('div', { class: 'ad-vue' }, boutonsLangue(), boutonsTheme());
 /* ───────── Coque : tiroir à gauche (ordinateur, se replie en rail) ; onglets en bas + « Plus » (mobile) ───────── */
 const ECRANS = ['pages', 'billets', 'ventes', 'scan', 'images', 'ambassadeurs', 'codes', 'avis', 'reglages', 'comptes'];
 const LIEN = { pages: '#/', images: '#/images', billets: '#/billets', ventes: '#/ventes', scan: '#/scan', ambassadeurs: '#/ambassadeurs', codes: '#/codes', avis: '#/avis', reglages: '#/reglages', comptes: '#/comptes' };
@@ -165,7 +182,7 @@ function coque() {
     el('div', { class: 'ad-marque' }, el('a', { class: 'ad-logo', href: ACCUEIL[moi().role] || '#/', 'aria-label': 'Makena ' + t('admin') }, el('img', { class: 'ad-logo-m', src: '/assets/socle/logo-120.webp', srcset: '/assets/socle/logo-120.webp 120w, /assets/socle/logo.webp 240w', sizes: '40px', width: 40, height: 36, alt: '' }), el('span', { class: 'ad-logo-t' }, el('span', { texte: 'Makena' }), el('span', { class: 'ad-logo-s', texte: t('admin') }))), replier),
     el('nav', { class: 'ad-nav', 'aria-label': t('admin') }, ...ecrans.map(lienEcran),
       el('button', { type: 'button', class: 'ad-nav-plus' + (courantSup ? ' ad-on' : ''), 'data-ad-plus': true, 'aria-haspopup': 'dialog', onclick: ouvrirFeuille }, icone('plus'), el('span', { class: 'ad-nav-t', texte: t('nav_plus') }))),
-    el('div', { class: 'ad-tete-pied' }, boutonsLangue(),
+    el('div', { class: 'ad-tete-pied' }, boutonsVue(),
       el('a', { class: 'ad-bt ad-bt--discret ad-sortir', href: '#/securite', 'data-ad-securite': true, title: t('securite'), 'aria-current': location.hash.startsWith('#/securite') ? 'page' : null }, icone('cadenas'), el('span', { class: 'ad-nav-t', texte: t('securite') })),
       el('button', { type: 'button', class: 'ad-bt ad-bt--discret ad-sortir', 'data-ad-sortir': true, title: t('deconnexion'), onclick: deconnecter }, icone('sortir'), el('span', { class: 'ad-nav-t', texte: t('deconnexion') }))),
   );
@@ -180,7 +197,7 @@ function ouvrirFeuille() {
     el('div', { class: 'ad-feuille-tete' }, el('h2', { id: 'ad-feuille-t', texte: t('nav_plus') }), el('button', { type: 'button', class: 'ad-bt ad-bt--discret ad-bt--icone', 'aria-label': t('nav_fermer'), onclick: fermerFeuille }, icone('fermer'))),
     ecrans.length ? el('nav', { class: 'ad-feuille-nav', 'aria-label': t('admin') }, ...ecrans.map(k => el('a', { href: LIEN[k], 'aria-current': ecranCourant() === k ? 'page' : null, onclick: fermerFeuille }, icone(k), el('span', { texte: t(NOM[k]) })))) : null,
     blocInstaller(el, t),
-    el('div', { class: 'ad-feuille-pied' }, boutonsLangue(), el('a', { class: 'ad-bt', href: '#/securite', onclick: fermerFeuille, texte: t('securite') }), el('button', { type: 'button', class: 'ad-bt', texte: t('deconnexion'), onclick: deconnecter }))));
+    el('div', { class: 'ad-feuille-pied' }, boutonsVue(), el('a', { class: 'ad-bt', href: '#/securite', onclick: fermerFeuille, texte: t('securite') }), el('button', { type: 'button', class: 'ad-bt', texte: t('deconnexion'), onclick: deconnecter }))));
   f.hidden = false;
   requestAnimationFrame(() => f.classList.add('ad-ouvert'));
   bloquerFond(true);
@@ -217,7 +234,7 @@ function afficherConnexion() {
       } })),
     err,
     el('button', { type: 'submit', class: 'ad-bt ad-bt--principal ad-bt--plein', texte: t('se_connecter') }),
-    boutonsLangue(),
+    boutonsVue(),
   );
   form.addEventListener('input', () => { err.textContent = ''; });
   form.addEventListener('submit', async ev => {

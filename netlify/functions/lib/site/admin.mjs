@@ -549,7 +549,7 @@ async function reprise(base, purger, qui, appliquer) {
 function permission(methode, action) {
   if (action === 'moi') return null;
   if (action === 'billets') return 'billets';
-  if (action === 'reglage' || action === 'meta-jeton') return 'reglages';
+  if (action === 'reglage' || action === 'meta-jeton' || action === 'vider-cache') return 'reglages';
   if (action === 'comptes' || action === 'compte' || action === 'compte-supprimer') return 'comptes';
   return 'pages';
 }
@@ -597,6 +597,8 @@ export async function traiter(req, { base, purger }) {
     if (corps.action === 'meta-jeton') return await ecrireJetonMeta(base, admin.username, corps);
     if (corps.action === 'reglage') return await enregistrerReglage(base, purger, admin.username, corps);
     if (corps.action === 'reprise') return await reprise(base, purger, admin.username, true);
+    /* Réglages › Vider le cache : tout le site relu depuis Supabase à la prochaine visite (après un SQL lancé à la main). */
+    if (corps.action === 'vider-cache') return json(200, { ok: true, purge: await purgerSansEchec(purger, ['site']) });
     if (!LANGUES.includes(langue) || (corps.action !== 'creer' && typeof corps.id !== 'string')) return json(400, { erreur: 'requete' });
     const args = { ...corps, langue };
     if (corps.action === 'brouillon' || corps.action === 'publier') return await enregistrer(base, purger, admin.username, args);

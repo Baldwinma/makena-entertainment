@@ -2,7 +2,7 @@
 -- À lancer une fois dans Supabase (SQL Editor). Ne crée ni ne modifie aucune table : seulement des lignes existantes
 -- de app_settings (site:page:en:…). Peut être relancé sans risque.
 -- - Guides, FAQ et page Portimão : titre et description Google (seo_titre, seo_description) toujours écrits.
--- - Soirées : noms et titres Google inchangés ; seule la description Google (seo_description) est écrite.
+-- - Soirées : noms inchangés ; titre Google « nom · Afro Nation Festival Week … » (kick-off : nom seul), seulement si jamais modifié dans Admin ; description Google écrite.
 -- - Textes visibles (accroche, intro, texte) : remplacés seulement s'ils n'ont pas été modifiés dans Admin.
 -- - FAQ : la question « Is this the official Afro Nation after party? » ajoutée une seule fois.
 -- Les pages jamais publiées dans Admin prennent déjà le contenu du dépôt : aucune ligne n'est touchée pour elles.
@@ -304,3 +304,61 @@ update app_settings a set value = (jsonb_set(a.value::jsonb, array['faq', (x.i -
   from (select s.key, e.i from app_settings s, jsonb_array_elements(s.value::jsonb -> 'faq') with ordinality e(el, i)
         where s.key = 'site:page:en:portimao' and jsonb_typeof(s.value::jsonb -> 'faq') = 'array' and e.el ->> 'r' = 'June 5–13, 2027, in Portimão, during festival week. Tap Get notified to hear first when tickets open.') x
   where a.key = x.key;
+
+
+-- Soirées de Portimão (2026 et 2027) : nom inchangé ; titre Google « nom · Afro Nation Festival Week … » (kick-off : nom seul).
+-- Seulement si le titre est encore un ancien titre du dépôt (jamais modifié dans Admin).
+update app_settings set value = (jsonb_set(value::jsonb, '{seo_titre}', to_jsonb('All White Day · Afro Nation Festival Week Portimão 2027'::text)))::text, updated_at = now()
+  where key = 'site:page:en:portimao-2027-all-white-day' and value::jsonb ->> 'seo_titre' in ('All White Day · Portimão 2027 | Makena', 'All White Day · Afro Nation Week Portimão 2027 | Makena', 'All White Day');
+update app_settings set value = (jsonb_set(value::jsonb, '{seo_titre}', to_jsonb('All White Night · Afro Nation Festival Week Portimão 2027'::text)))::text, updated_at = now()
+  where key = 'site:page:en:portimao-2027-all-white-night' and value::jsonb ->> 'seo_titre' in ('All White Night · Portimão 2027 | Makena', 'All White Night · Afro Nation Week Portimão 2027 | Makena', 'All White Night');
+update app_settings set value = (jsonb_set(value::jsonb, '{seo_titre}', to_jsonb('Amapiano vs Afrobeat Night · Afro Nation Festival Week 2027'::text)))::text, updated_at = now()
+  where key = 'site:page:en:portimao-2027-amapiano-vs-afrobeat' and value::jsonb ->> 'seo_titre' in ('Amapiano vs Afrobeat Night · Portimão 2027 | Makena', 'Amapiano vs Afrobeat Night · Afro Nation Week Portimão 2027', 'Amapiano vs Afrobeat Night');
+update app_settings set value = (jsonb_set(value::jsonb, '{seo_titre}', to_jsonb('Brunch & Day Party · Afro Nation Festival Week Portimão 2027'::text)))::text, updated_at = now()
+  where key = 'site:page:en:portimao-2027-brunch-day-party-june-13' and value::jsonb ->> 'seo_titre' in ('Brunch & Day Party · Portimão 2027 | Makena', 'Brunch & Day Party · Afro Nation Week Portimão 2027 | Makena', 'Brunch & Day Party');
+update app_settings set value = (jsonb_set(value::jsonb, '{seo_titre}', to_jsonb('Brunch & Day Party · Afro Nation Festival Week Portimão 2027'::text)))::text, updated_at = now()
+  where key = 'site:page:en:portimao-2027-brunch-day-party-june-6' and value::jsonb ->> 'seo_titre' in ('Brunch & Day Party · Portimão 2027 | Makena', 'Brunch & Day Party · Afro Nation Week Portimão 2027 | Makena', 'Brunch & Day Party');
+update app_settings set value = (jsonb_set(value::jsonb, '{seo_titre}', to_jsonb('Makena Closing Night · Afro Nation Festival Week 2027'::text)))::text, updated_at = now()
+  where key = 'site:page:en:portimao-2027-closing-night' and value::jsonb ->> 'seo_titre' in ('Makena Closing Night · Portimão 2027 | Makena', 'Makena Closing Night · Afro Nation Week Portimão 2027', 'Makena Closing Night');
+update app_settings set value = (jsonb_set(value::jsonb, '{seo_titre}', to_jsonb('Official Festival Kick-Off'::text)))::text, updated_at = now()
+  where key = 'site:page:en:portimao-2027-festival-kick-off' and value::jsonb ->> 'seo_titre' in ('Official Festival Kick-Off · Portimão 2027 | Makena');
+update app_settings set value = (jsonb_set(value::jsonb, '{seo_titre}', to_jsonb('Red Flag Party · Afro Nation Festival Week Portimão 2027'::text)))::text, updated_at = now()
+  where key = 'site:page:en:portimao-2027-red-flag-party' and value::jsonb ->> 'seo_titre' in ('Red Flag Party · Portimão 2027 | Makena', 'Red Flag Party · Afro Nation Week Portimão 2027 | Makena', 'Red Flag Party');
+update app_settings set value = (jsonb_set(value::jsonb, '{seo_titre}', to_jsonb('RnB Day Party · Afro Nation Festival Week Portimão 2027'::text)))::text, updated_at = now()
+  where key = 'site:page:en:portimao-2027-rnb-day-party' and value::jsonb ->> 'seo_titre' in ('RnB Day Party · Portimão 2027 | Makena', 'RnB Day Party · Afro Nation Week Portimão 2027 | Makena', 'RnB Day Party');
+update app_settings set value = (jsonb_set(value::jsonb, '{seo_titre}', to_jsonb('Soca, Dancehall, Kompa & Reggaeton · Afro Nation Week 2027'::text)))::text, updated_at = now()
+  where key = 'site:page:en:portimao-2027-soca-dancehall-kompa-reggaeton' and value::jsonb ->> 'seo_titre' in ('Soca, Dancehall, Kompa & Reggaeton · Portimão 2027', 'Soca · Dancehall · Kompa · Reggaeton Night');
+update app_settings set value = (jsonb_set(value::jsonb, '{seo_titre}', to_jsonb('Sunday Funday · Afro Nation Festival Week Portimão 2027'::text)))::text, updated_at = now()
+  where key = 'site:page:en:portimao-2027-sunday-funday' and value::jsonb ->> 'seo_titre' in ('Sunday Funday · Portimão 2027 | Makena', 'Sunday Funday · Afro Nation Week Portimão 2027 | Makena', 'Sunday Funday');
+update app_settings set value = (jsonb_set(value::jsonb, '{seo_titre}', to_jsonb('Throwback 2000 Hits · Afro Nation Festival Week 2027'::text)))::text, updated_at = now()
+  where key = 'site:page:en:portimao-2027-throwback-2000-hits' and value::jsonb ->> 'seo_titre' in ('Throwback 2000 Hits · Portimão 2027 | Makena', 'Throwback 2000 Hits · Afro Nation Week Portimão 2027', 'Throwback 2000 Hits');
+update app_settings set value = (jsonb_set(value::jsonb, '{seo_titre}', to_jsonb('Welcome Party · Afro Nation Festival Week Portimão 2027'::text)))::text, updated_at = now()
+  where key = 'site:page:en:portimao-2027-welcome-party' and value::jsonb ->> 'seo_titre' in ('Welcome Party · Portimão 2027 | Makena', 'Welcome Party · Afro Nation Week Portimão 2027 | Makena', 'Welcome Party');
+update app_settings set value = (jsonb_set(value::jsonb, '{seo_titre}', to_jsonb('Afro Beats vs Amapiano · Afro Nation Festival Week 2026'::text)))::text, updated_at = now()
+  where key = 'site:page:en:portimao-afro-beats-vs-amapiano' and value::jsonb ->> 'seo_titre' in ('Afro Beats vs Amapiano Portimão · festival week | Makena', 'Afro Beats vs Amapiano Portimão · Afro Nation week 2026', 'Afro Beats vs Amapiano');
+update app_settings set value = (jsonb_set(value::jsonb, '{seo_titre}', to_jsonb('All Orange Day Party · Afro Nation Festival Week 2026'::text)))::text, updated_at = now()
+  where key = 'site:page:en:portimao-all-orange-day-party' and value::jsonb ->> 'seo_titre' in ('All Orange Day Party Portimão · festival week | Makena', 'All Orange Day Party Portimão · Afro Nation week 2026', 'All Orange Day Party');
+update app_settings set value = (jsonb_set(value::jsonb, '{seo_titre}', to_jsonb('All White Party · Afro Nation Festival Week Portimão 2026'::text)))::text, updated_at = now()
+  where key = 'site:page:en:portimao-all-white-party' and value::jsonb ->> 'seo_titre' in ('All White Party Portimão · festival week | Makena', 'All White Party Portimão · Afro Nation week 2026 | Makena', 'All White Party');
+update app_settings set value = (jsonb_set(value::jsonb, '{seo_titre}', to_jsonb('Makena Closing Party in Style · Afro Nation Festival Week'::text)))::text, updated_at = now()
+  where key = 'site:page:en:portimao-closing-party' and value::jsonb ->> 'seo_titre' in ('Closing Party in Style · Portimão | Makena', 'Closing Party in Style Portimão · Afro Nation week 2026', 'Makena Closing Party in Style');
+update app_settings set value = (jsonb_set(value::jsonb, '{seo_titre}', to_jsonb('Festival Kick OFF'::text)))::text, updated_at = now()
+  where key = 'site:page:en:portimao-festival-kick-off' and value::jsonb ->> 'seo_titre' in ('Festival Kick OFF Portimão · festival week | Makena');
+update app_settings set value = (jsonb_set(value::jsonb, '{seo_titre}', to_jsonb('French Connection · Afro Nation Festival Week Portimão 2026'::text)))::text, updated_at = now()
+  where key = 'site:page:en:portimao-french-connection' and value::jsonb ->> 'seo_titre' in ('French Connection Portimão · festival week | Makena', 'French Connection Portimão · Afro Nation week 2026 | Makena', 'French Connection');
+update app_settings set value = (jsonb_set(value::jsonb, '{seo_titre}', to_jsonb('Makena Boat Party · Afro Nation Festival Week Portimão 2026'::text)))::text, updated_at = now()
+  where key = 'site:page:en:portimao-makena-boat-party' and value::jsonb ->> 'seo_titre' in ('Makena Boat Party Portimão · festival week | Makena', 'Makena Boat Party Portimão · Afro Nation week 2026 | Makena', 'Makena Boat Party');
+update app_settings set value = (jsonb_set(value::jsonb, '{seo_titre}', to_jsonb('Red Flag Party · Afro Nation Festival Week Portimão 2026'::text)))::text, updated_at = now()
+  where key = 'site:page:en:portimao-red-flag-party' and value::jsonb ->> 'seo_titre' in ('Red Flag Party Portimão · festival week | Makena', 'Red Flag Party Portimão · Afro Nation week 2026 | Makena', 'Red Flag Party');
+update app_settings set value = (jsonb_set(value::jsonb, '{seo_titre}', to_jsonb('RnB & Old School Day Party · Afro Nation Festival Week 2026'::text)))::text, updated_at = now()
+  where key = 'site:page:en:portimao-rnb-old-school' and value::jsonb ->> 'seo_titre' in ('RnB & Old School Day Party · Portimão | Makena', 'RnB & Old School Day Party Portimão · Afro Nation week 2026', 'RnB & Old School Day Party');
+update app_settings set value = (jsonb_set(value::jsonb, '{seo_titre}', to_jsonb('SEXIEST PRE GAME · Afro Nation Festival Week Portimão 2026'::text)))::text, updated_at = now()
+  where key = 'site:page:en:portimao-sexiest-pre-game' and value::jsonb ->> 'seo_titre' in ('SEXIEST PRE GAME Portimão · festival week | Makena', 'SEXIEST PRE GAME Portimão · Afro Nation week 2026 | Makena', 'SEXIEST PRE GAME');
+update app_settings set value = (jsonb_set(value::jsonb, '{seo_titre}', to_jsonb('Soca X Reggaeton X Kompa Caribbean Energy · Afro Nation Week'::text)))::text, updated_at = now()
+  where key = 'site:page:en:portimao-soca-reggaeton-kompa' and value::jsonb ->> 'seo_titre' in ('Soca × Reggaeton × Kompa Party · Portimão | Makena', 'Soca × Reggaeton × Kompa Party · Afro Nation week 2026', 'Soca X Reggaeton X Kompa Caribbean Energy');
+update app_settings set value = (jsonb_set(value::jsonb, '{seo_titre}', to_jsonb('Welcome Party · Afro Nation Festival Week Portimão 2026'::text)))::text, updated_at = now()
+  where key = 'site:page:en:portimao-welcome-party' and value::jsonb ->> 'seo_titre' in ('Welcome Party Portimão · festival week | Makena', 'Welcome Party Portimão · Afro Nation week 2026 | Makena', 'Welcome Party');
+update app_settings set value = (jsonb_set(value::jsonb, '{seo_titre}', to_jsonb('Wet Dreams Pool Party · Afro Nation Festival Week 2026'::text)))::text, updated_at = now()
+  where key = 'site:page:en:portimao-wet-dreams' and value::jsonb ->> 'seo_titre' in ('Wet Dreams Pool Party Portimão · festival week | Makena', 'Wet Dreams Pool Party Portimão · Afro Nation week 2026', 'Wet Dreams Pool Party');
+update app_settings set value = (jsonb_set(value::jsonb, '{seo_titre}', to_jsonb('Where Tall People Meet · Afro Nation Festival Week 2026'::text)))::text, updated_at = now()
+  where key = 'site:page:en:portimao-where-tall-people-meet' and value::jsonb ->> 'seo_titre' in ('Where Tall People Meet Portimão · festival week | Makena', 'Where Tall People Meet Portimão · Afro Nation week 2026', 'Where Tall People Meet');

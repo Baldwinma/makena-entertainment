@@ -53,11 +53,13 @@ test('les pages SEO de Portimão portent Afro Nation dans le titre et la descrip
   }
 });
 
-test('les noms et titres des soirées restent ceux d\'avant ; Afro Nation va dans la description Google et le texte', () => {
+test('noms des soirées sans Afro Nation, titre Google avec (sauf kick-off) ; Afro Nation va dans la description Google et le texte', () => {
   for (const f of pages().filter(f => /^portimao-/.test(f) && f !== 'portimao.json')) {
     const p = lire(f);
     assert.doesNotMatch(p.nom || '', NOM, `${f} nom`);
-    assert.doesNotMatch(p.seo_titre || '', NOM, `${f} seo_titre`);
+    if (/kick-off/.test(f)) { assert.equal(p.seo_titre, p.nom, `${f} : kick-off, titre = nom seul`); continue; }
+    assert.match(p.seo_titre || '', /Afro Nation/, `${f} : titre Google avec Afro Nation`);
+    assert.ok(p.seo_titre.length <= 60, `${f} titre <= 60`);
   }
   for (const f of pages().filter(f => f.startsWith('portimao-2027-') && f !== 'portimao-2027-festival-kick-off.json')) {
     const p = lire(f);

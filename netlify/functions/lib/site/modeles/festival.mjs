@@ -429,8 +429,20 @@ function offreDe(ev, d, url) {
   if (!prix.length) return null;
   return { '@type': 'AggregateOffer', url, priceCurrency: (b.currency || 'eur').toUpperCase(),
     lowPrice: (Math.min(...prix) / 100).toFixed(2), highPrice: (Math.max(...prix) / 100).toFixed(2),
-    availability: annonceDe(d) ? 'https://schema.org/PreOrder' : 'https://schema.org/InStock' };
+    availability: annonceDe(d) ? 'https://schema.org/PreOrder' : 'https://schema.org/InStock',
+    ...(ouv(ev.ouverture) || ouv(d.ouverture) ? { validFrom: ouv(ev.ouverture) || ouv(d.ouverture) } : {}) };
 }
+/* La destination : fourchette de toutes ses soirées (même devise), ouverture des ventes de la page. */
+function offreDestination(soirees, d, url) {
+  const o = soirees.map(s => s.offers).filter(Boolean);
+  const devises = new Set(o.map(x => x.priceCurrency));
+  if (!o.length || devises.size !== 1) return null;
+  return { '@type': 'AggregateOffer', url, priceCurrency: [...devises][0],
+    lowPrice: Math.min(...o.map(x => +x.lowPrice)).toFixed(2), highPrice: Math.max(...o.map(x => +x.highPrice)).toFixed(2),
+    availability: o[0].availability, ...(ouv(d.ouverture) ? { validFrom: ouv(d.ouverture) } : {}) };
+}
+/* Artistes du line-up (répertoire) : seulement ceux saisis, jamais inventés. */
+const performers = ev => (ev._artistes || []).filter(a => a && a.nom).map(a => ({ '@type': 'Person', name: a.nom }));
 function soireesLd(d, ctx, organizer) {
   return (d.evenements || []).filter(ev => ev.nom && /^\d{4}-\d{2}-\d{2}$/.test(ev.date || '') && /^[\w-]+$/.test(String(ev.id || ''))).map(ev => {
     const url = ev._landing ? ctx.base + ev._landing : `${ctx.url}#soiree-${ev.id}`;
@@ -446,6 +458,8 @@ function soireesLd(d, ctx, organizer) {
     if (d.age_min) s.typicalAgeRange = `${d.age_min}-`;
     const o = offreDe(ev, d, url);
     if (o) s.offers = o;
+    const p = performers(ev);
+    if (p.length) s.performer = p;
     return s;
   });
 }
@@ -460,6 +474,7 @@ export function rendre(d0, ctx) {
   const quand = periode(d.debut, d.fin);
   const apercu = annonceDe(d);
   const ps = lesPasses(d);
+  const soirees = soireesLd(d, ctx, { '@type': 'Organization', name: ctx.marque.nom_long, url: ctx.base + '/' });
   return {
     titre: `${d.titre} · ${quand} | ${ctx.marque.nom}`,
     description: `${d.accroche} ${quand}.`,
@@ -472,7 +487,8 @@ export function rendre(d0, ctx) {
       image: absolue(ctx.base, imageSure(d.photo_haut) || ''),
       location: { '@type': 'Place', name: `${d.ville}, ${d.pays}`, address: { '@type': 'PostalAddress', addressLocality: d.ville, addressRegion: d.region || '', addressCountry: d.code_pays || '' } },
       organizer: { '@type': 'Organization', name: ctx.marque.nom_long, url: ctx.base + '/' },
-      subEvent: soireesLd(d, ctx, { '@type': 'Organization', name: ctx.marque.nom_long, url: ctx.base + '/' }),
+      subEvent: soirees,
+      ...(offreDestination(soirees, d, ctx.url) ? { offers: offreDestination(soirees, d, ctx.url) } : {}),
     },
     tete: `<link rel="preload" as="image" href="${img(d.photo_haut)}" fetchpriority="high">\n<link rel="stylesheet" href="/assets/festival/festival.css">\n<script src="/assets/festival/festival.js" defer></script>\n<script src="/assets/festival/programme.js" defer></script>${!apercu && ps.length ? '\n<script src="/assets/festival/passes.js" defer></script>' : '\n<script src="/assets/festival/notif.js" defer></script>'}\n<script src="/assets/festival/liste.js" defer></script>${d.avis_actif === false ? '' : '\n<script src="/assets/festival/avis.js" defer></script>'}`,
     classe: 'fs',

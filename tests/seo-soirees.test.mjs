@@ -54,3 +54,52 @@ test('guide : fil d’Ariane Accueil › destination › guide, en plus de la FA
   assert.equal(b.itemListElement[2].name, 'After parties in Portimão');
   assert.ok(b.itemListElement[1].name);
 });
+
+/* Search Console : « validFrom » (ouverture des ventes), « performer » (line-up du répertoire), offres de la destination. */
+import { readFileSync } from 'node:fs';
+const brut = f => JSON.parse(readFileSync(new URL(`../donnees/pages/${f}.json`, import.meta.url), 'utf8'));
+function lecteur(modif) {
+  return async k => {
+    const m = /^site:page:en:(.+)$/.exec(k);
+    if (!m) return null;
+    let d; try { d = brut(m[1]); } catch { return null; }
+    return JSON.stringify(modif(m[1], d));
+  };
+}
+
+test('offres : validFrom = ouverture des ventes ; la destination a sa fourchette de prix', async () => {
+  const lire = lecteur((s, d) => (s === 'portimao' ? { ...d, statut: 'annonce', ouverture: '2027-01-15' } : d));
+  const f = lds(await rendu('/portimao', lire)).find(o => o['@type'] === 'Event' && Array.isArray(o.subEvent));
+  const avec = f.subEvent.filter(s => s.offers);
+  assert.ok(avec.length > 0);
+  for (const s of avec) assert.equal(s.offers.validFrom, '2027-01-15', s.name);
+  assert.equal(f.offers['@type'], 'AggregateOffer');
+  assert.equal(f.offers.priceCurrency, 'EUR');
+  assert.equal(f.offers.validFrom, '2027-01-15');
+  assert.equal(f.offers.lowPrice, String(Math.min(...avec.map(s => +s.offers.lowPrice)).toFixed(2)));
+  assert.equal(f.offers.highPrice, String(Math.max(...avec.map(s => +s.offers.highPrice)).toFixed(2)));
+});
+
+test('performer : artistes du line-up (répertoire) sur la soirée, jamais inventés', async () => {
+  const lire = lecteur((s, d) => {
+    if (s === 'commun') return { ...d, artistes: [{ id: 'dj-test', nom: 'DJ Test' }] };
+    if (s === 'portimao') return { ...d, evenements: d.evenements.map(e => (e.id === 'welcome-party' ? { ...e, lineup: [{ artiste: 'dj-test' }] } : e)) };
+    return d;
+  });
+  const f = lds(await rendu('/portimao', lire)).find(o => o['@type'] === 'Event' && Array.isArray(o.subEvent));
+  const w = f.subEvent.find(s => s.name === 'Welcome Party');
+  assert.deepEqual(w.performer, [{ '@type': 'Person', name: 'DJ Test' }]);
+  assert.ok(f.subEvent.filter(s => s.name !== 'Welcome Party').every(s => !s.performer), 'pas de performer sans line-up');
+});
+
+test('page d’une soirée (landing) : performer du line-up, validFrom à l’ouverture', async () => {
+  const lire = lecteur((s, d) => {
+    if (s === 'commun') return { ...d, artistes: [{ id: 'dj-test', nom: 'DJ Test' }] };
+    if (s === 'portimao-2027-welcome-party') return { ...d, landing: true, lineup: [{ artiste: 'dj-test' }], ouverture: '2027-01-15' };
+    return d;
+  });
+  const ev = lds(await rendu('/events/portimao-2027-welcome-party', lire)).find(o => o['@type'] === 'Event');
+  assert.ok(ev, 'Event');
+  assert.deepEqual(ev.performer, [{ '@type': 'Person', name: 'DJ Test' }]);
+  if (ev.offers) assert.equal(ev.offers.validFrom, '2027-01-15');
+});

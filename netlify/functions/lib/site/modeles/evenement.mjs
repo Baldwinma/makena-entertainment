@@ -198,6 +198,10 @@ export function rendre(d0, ctx) {
   if (d.festival && d.festival.lien) ld.superEvent = { '@type': 'Event', name: d.festival.nom, url: ctx.base + (lienSur(d.festival.lien) || '') };
   if (enLigne(d)) { const b = catalogue.getTicketDefinition(d.billet_id); ld.offers = { '@type': 'Offer', url: ctx.url, price: (b.amount / 100).toFixed(2), priceCurrency: (b.currency || 'eur').toUpperCase(), availability: 'https://schema.org/InStock' }; }
   if (d.statut === 'en_vente' && d.billets) ld.offers = { '@type': 'Offer', url: /^https?:/.test(d.billets) ? d.billets : ctx.base + d.billets, availability: 'https://schema.org/InStock' };
+  /* Search Console : artistes du line-up (jamais inventés) et ouverture des ventes quand elle est connue */
+  const artistes = r._artistes.filter(x => x && x.nom).map(x => ({ '@type': 'Person', name: x.nom }));
+  if (artistes.length) ld.performer = artistes;
+  if (ld.offers && /^\d{4}-\d{2}-\d{2}$/.test(d.ouverture || '')) ld.offers.validFrom = d.ouverture;
   const ld1 = d.landing === true ? landing(d, { vente: enLigne(d) }) : null;
   return {
     titre: `${d.nom} · ${d.ville} · ${quand} | ${ctx.marque.nom}`,

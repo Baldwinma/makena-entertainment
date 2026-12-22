@@ -1,0 +1,107 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { liensAuto } from '../netlify/functions/lib/site/liens-auto.mjs';
+
+const AUJ = '2027-01-10';
+const portimao = { _id: 'portimao', _modele: 'festival', _chemin: '/portimao', _anciens: ['/afronation'], ville: 'Portimão', titre: 'Makena returns to Portimão', debut: '2027-06-05', fin: '2027-06-13', photo_haut: 'https://x.test/p.webp',
+  evenements: [
+    { id: 'welcome', nom: 'Welcome Party', date: '2027-06-05', debut: '22:00', fin: '04:00', page: '/events/welcome' },
+    { id: 'white', nom: 'All White Night', date: '2027-06-08', debut: '22:00', fin: '04:00' },
+    { id: 'closing', nom: 'Closing Night', date: '2027-06-13', debut: '22:00' }] };
+const jamaica = { _id: 'jamaica', _modele: 'voyage', _chemin: '/jamaica', titre: 'Jamaica group trip', lieu: 'Jamaica', debut: '2027-04-21', fin: '2027-04-27', photo: 'https://x.test/j.webp' };
+const punta = { _id: 'punta-cana', _modele: 'voyage', _chemin: '/punta-cana', lieu: 'Punta Cana', debut: '2026-11-11', fin: '2026-11-15', photo: 'https://x.test/pc.webp' };
+const pages = { portimao, jamaica, 'punta-cana': punta };
+const pick = (o, k) => Object.fromEntries(k.map(x => [x, o[x]]));
+
+test('destination publiée sans réglage : visible, à valider, valeurs de la page', () => {
+  const r = liensAuto({}, { portimao }, {}, AUJ);
+  assert.deepEqual(pick(r.destinations[0], ['ref', 'nom', 'lien', 'visible', 'valide', 'auto']),
+    { ref: 'portimao', nom: 'Portimão', lien: '/portimao', visible: true, valide: false, auto: true });
+  assert.deepEqual(r.destinations[0].photos, ['https://x.test/p.webp']);
+  assert.equal(r.destinations[0].bouton, 'More Portimão');
+});
+
+test('dates affichées : « Jun 5–13, 2027 »', () => {
+  assert.equal(liensAuto({}, { portimao }, {}, AUJ).destinations[0].dates, 'Jun 5–13, 2027');
+});
+
+test('voyage : nom = lieu, photo = photo du haut', () => {
+  const d = liensAuto({}, { jamaica }, {}, AUJ).destinations[0];
+  assert.equal(d.nom, 'Jamaica');
+  assert.deepEqual(d.photos, ['https://x.test/j.webp']);
+});
+
+test('surcharge vide = valeur de la page ; surcharge remplie la remplace', () => {
+  const c = { destinations: [{ ref: 'portimao', nom: '', dates: 'June 2027', sous_titre: 'Afro Nation week after parties', photos: [{ image: 'https://x.test/a.webp' }], lien: '/afronation-after-party-portimao', bouton: 'See the week' }] };
+  const d = liensAuto(c, { portimao }, {}, AUJ).destinations[0];
+  assert.deepEqual(pick(d, ['nom', 'dates', 'sous_titre', 'lien', 'bouton']), { nom: 'Portimão', dates: 'June 2027', sous_titre: 'Afro Nation week after parties', lien: '/afronation-after-party-portimao', bouton: 'See the week' });
+  assert.deepEqual(d.photos, ['https://x.test/a.webp']);
+});
+
+test('dernier jour passé : passe=true, absent du site, présent pour l’Admin', () => {
+  assert.equal(liensAuto({}, pages, {}, AUJ).destinations.some(d => d.ref === 'punta-cana'), false);
+  const d = liensAuto({}, pages, {}, AUJ, { tout: true }).destinations.find(x => x.ref === 'punta-cana');
+  assert.equal(d.passe, true);
+  assert.equal(d.visible, false);
+});
+
+test('masquée dans l’Admin : absente du site', () => {
+  const r = liensAuto({ destinations: [{ ref: 'jamaica', visible: false }] }, pages, {}, AUJ);
+  assert.equal(r.destinations.some(d => d.ref === 'jamaica'), false);
+});
+
+test('réglage dont la page n’est plus publiée : absente=true, non visible', () => {
+  const c = { destinations: [{ ref: 'afriskii', nom: 'Afriskii', visible: true }] };
+  assert.equal(liensAuto(c, pages, {}, AUJ).destinations.some(d => d.ref === 'afriskii'), false);
+  const d = liensAuto(c, pages, {}, AUJ, { tout: true }).destinations.find(x => x.ref === 'afriskii');
+  assert.equal(d.absente, true);
+  assert.equal(d.visible, false);
+});
+
+test('soirées ★ seulement, passées retirées, ordre par date, format court', () => {
+  const c = { destinations: [{ ref: 'portimao', avant: ['closing', 'welcome', 'disparue'] }] };
+  const d = liensAuto(c, { portimao }, {}, AUJ).destinations[0];
+  assert.deepEqual(d.avant.map(s => s.id), ['welcome', 'closing']);
+  assert.deepEqual(pick(d.avant[0], ['jour', 'mois', 'nom', 'horaire', 'lien']), { jour: '05', mois: 'JUN', nom: 'Welcome Party', horaire: '10 PM – 4 AM', lien: '/events/welcome' });
+  assert.equal(d.avant[1].lien, '/portimao#programme');
+  const tard = liensAuto(c, { portimao }, {}, '2027-06-10').destinations[0];
+  assert.deepEqual(tard.avant.map(s => s.id), ['closing']);
+});
+
+test('Admin : toutes les soirées à venir proposées pour les ★', () => {
+  const d = liensAuto({}, { portimao }, {}, AUJ, { tout: true }).destinations[0];
+  assert.deepEqual(d.possibles.map(s => s.id), ['welcome', 'white', 'closing']);
+});
+
+test('ordre par date, puis ordre manuel qui l’emporte', () => {
+  assert.deepEqual(liensAuto({}, pages, {}, AUJ).destinations.map(d => d.ref), ['jamaica', 'portimao']);
+  const c = { destinations: [{ ref: 'portimao', ordre: 1 }, { ref: 'jamaica', ordre: 2 }] };
+  assert.deepEqual(liensAuto(c, pages, {}, AUJ).destinations.map(d => d.ref), ['portimao', 'jamaica']);
+});
+
+test('annonce sans page validée : mêlée aux destinations, triée par date', () => {
+  const c = { annonces: [{ nom: 'Berlin', debut: '2027-05-14', dates: 'May 14–17, 2027', sous_titre: 'Makena × KDK', lien: '/sign-up', bouton: 'Get notified', photos: [], visible: true, valide: true },
+    { nom: 'London', debut: '2027-08-01', lien: '/sign-up', visible: true, valide: false }] };
+  const r = liensAuto(c, pages, {}, AUJ);
+  assert.deepEqual(r.destinations.map(d => d.nom), ['Jamaica', 'Berlin', 'Portimão']);
+  assert.equal(r.destinations[1].auto, false);
+});
+
+test('externes et réseaux : seulement validés, visibles et sûrs', () => {
+  const c = { externes: [
+    { nom: 'Eventbrite', url: 'https://www.eventbrite.com/o/x', icone: 'eventbrite', visible: true, valide: true },
+    { nom: 'Bad', url: 'javascript:alert(1)', visible: true, valide: true },
+    { nom: 'Vide', url: '', visible: true, valide: true },
+    { nom: 'Shotgun', url: 'https://shotgun.live/x', visible: false, valide: true },
+    { nom: 'Wait', url: 'https://x.test', visible: true, valide: false }],
+  reseaux: [{ nom: 'Instagram', url: 'https://www.instagram.com/makena_entertainment', icone: 'instagram', visible: true, valide: true }] };
+  const r = liensAuto(c, {}, {}, AUJ);
+  assert.deepEqual(r.externes.map(x => x.nom), ['Eventbrite']);
+  assert.deepEqual(r.reseaux.map(x => x.nom), ['Instagram']);
+  assert.equal(liensAuto(c, {}, {}, AUJ, { tout: true }).externes.length, 5);
+});
+
+test('pages null ou illisibles : aucune erreur', () => {
+  assert.deepEqual(liensAuto({}, null, null, AUJ).destinations, []);
+  assert.deepEqual(liensAuto({}, { x: null, y: { _id: 'y', _modele: 'festival' } }, {}, AUJ).destinations, []);
+});

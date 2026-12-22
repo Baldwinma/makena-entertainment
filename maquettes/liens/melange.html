@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Maquettes — page Liens · Billets × Platine</title>
+<link rel="stylesheet" href="../../assets/socle/polices.css">
+<style>
+:root{--org:#FF7A3D;--org2:#FF8A1F;--teal:#10B5B0;--pink:#FF2E93;--ink:#1A1410;--mut:#6B5B4E;--cr:#F3EBDD;--cm:#B6A798;--paper:#FBF7EF;--sand:#F4EDE2;--sand2:#EADFCF;
+--e:cubic-bezier(.22,1,.36,1);--titre:'Unbounded Titres','Unbounded',system-ui,sans-serif;--body:'DM Sans',system-ui,sans-serif;--mono:'DM Mono',ui-monospace,monospace}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-tap-highlight-color:transparent}
+body{font-family:var(--body);background:#E9E2D6;color:var(--ink);padding:28px 16px 60px}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;touch-action:manipulation;text-align:left}
+.intro{max-width:1100px;margin:0 auto 26px}
+.intro h1{font-family:var(--titre);font-size:28px;line-height:1.15}
+.intro p{margin-top:8px;color:var(--mut);max-width:72ch;line-height:1.55}
+.grille{display:flex;flex-wrap:wrap;gap:34px 26px;justify-content:center;max-width:1900px;margin:0 auto}
+.bloc{width:360px}
+.bloc h2{font-family:var(--titre);font-size:18px;margin-bottom:4px}
+.bloc .q{font-size:14px;color:var(--mut);line-height:1.45;margin-bottom:12px;min-height:80px}
+.tel{width:360px;height:760px;border-radius:44px;background:#111;padding:10px;box-shadow:0 30px 60px -30px rgba(0,0,0,.45)}
+.ecran{width:100%;height:100%;border-radius:35px;overflow:hidden auto;position:relative;scrollbar-width:none;overscroll-behavior:contain;background:#0F0D0C;color:var(--cr)}
+.ecran::-webkit-scrollbar{display:none}
+.rev{opacity:0;transform:translateY(14px);animation:rev .6s var(--e) forwards;animation-delay:calc(var(--i,0)*55ms + 120ms)}
+@keyframes rev{to{opacity:1;transform:none}}
+.fade{animation:rev .45s var(--e) both}
+@media (prefers-reduced-motion:reduce){.rev,.fade{animation:none!important;opacity:1;transform:none}*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+.press{transition:transform .16s var(--e)}
+.press:active{transform:scale(.97)}
+.mono{font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase}
+.ico{width:20px;height:20px;flex:none}
+.soc{display:flex;gap:10px;justify-content:center;margin:18px 0 6px}
+.soc a{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:#1E1A17}
+.logo{border-radius:50%;background:var(--cr) url(../../assets/socle/logo-120.webp) center/72% no-repeat;flex:none}
+.tete{display:flex;gap:12px;align-items:center;padding:26px 18px 0}
+.tete .logo{width:52px;height:52px}
+.tete h3{font-family:var(--titre);font-size:17px;line-height:1.2}
+.tete p{font-size:13px;color:var(--cm);line-height:1.4;margin-top:2px}
+
+/* vinyle commun */
+.vinyle{border-radius:50%;flex:none;position:relative;background:radial-gradient(circle,var(--lab,#FF7A3D) 0 17%,#0b0b0b 18% 20%,#1c1c1c 21% 100%);box-shadow:inset 0 0 0 5px #0b0b0b;animation:tourne 3.6s linear infinite}
+.vinyle::before{content:"";position:absolute;inset:12%;border-radius:50%;box-shadow:0 0 0 7px rgba(255,255,255,.035),0 0 0 15px rgba(255,255,255,.03),0 0 0 23px rgba(255,255,255,.025)}
+.vinyle::after{content:"";position:absolute;left:50%;top:50%;width:6px;height:6px;margin:-3px;border-radius:50%;background:#0b0b0b}
+.vinyle.stop{animation-play-state:paused}
+@keyframes tourne{to{transform:rotate(1turn)}}
+.eq{display:inline-flex;gap:3px;align-items:flex-end;height:12px}
+.eq i{width:3px;background:var(--org);animation:eq .9s ease-in-out infinite}
+.eq i:nth-child(2){animation-delay:.2s}.eq i:nth-child(3){animation-delay:.4s}
+@keyframes eq{0%,100%{height:3px}50%{height:12px}}
+
+/* billet commun */
+.tk{display:grid;grid-template-columns:1fr 84px;border-radius:16px;margin-bottom:10px;position:relative;background:var(--cr);color:var(--ink);overflow:hidden;width:100%;min-height:64px}
+.tk .a{padding:11px 14px;display:flex;flex-direction:column;justify-content:center}
+.tk .a b{font-family:var(--titre);font-size:14px;line-height:1.2}
+.tk .a em{font-style:normal;font-size:13px;color:var(--mut);margin-top:2px}
+.tk .b{border-left:2px dashed rgba(26,20,16,.25);display:grid;place-items:center;text-align:center;font-family:var(--mono);font-size:12px;letter-spacing:.06em}
+.tk::before,.tk::after{content:"";position:absolute;right:77px;width:14px;height:14px;border-radius:50%;background:var(--trou,#0F0D0C)}
+.tk::before{top:-7px}.tk::after{bottom:-7px}
+.tk.on{background:linear-gradient(120deg,var(--org2),var(--org))}
+.tk .n{font-family:var(--mono);font-size:12px;color:var(--mut)}
+.seg{position:relative;display:flex;border-radius:99px;padding:4px;background:#1E1A17;margin:0 0 12px}
+.seg button{position:relative;z-index:1;flex:1;height:36px;font-size:14px;font-weight:500;border-radius:99px;text-align:center;color:var(--cm);transition:color .25s}
+.seg button[aria-pressed=true]{color:var(--ink)}
+.seg .bulle{position:absolute;top:4px;bottom:4px;left:4px;border-radius:99px;background:var(--cr);transition:transform .45s var(--e),width .45s var(--e)}
+.btn{display:inline-flex;align-items:center;justify-content:center;height:44px;padding:0 18px;border-radius:99px;background:var(--org);color:var(--ink);font-weight:600;font-size:14px;position:relative;overflow:hidden}
+.btn::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.5),transparent 70%);transform:translateX(-100%);animation:brille 2.8s var(--e) infinite 1s}
+@keyframes brille{60%,100%{transform:translateX(100%)}}
+
+/* ===== A · Deck + billets ===== */
+.A .deck{margin:16px;border-radius:24px;background:#1D1B1A;padding:16px;display:flex;gap:14px;align-items:center;border:1px solid rgba(243,235,221,.1)}
+.A .vinyle{width:104px;height:104px}
+.A .np b{display:block;font-family:var(--titre);font-size:16px;line-height:1.2;margin:4px 0}
+.A .np em{font-style:normal;font-size:13px;color:var(--cm);display:block;margin-bottom:10px}
+.A .corps{padding:0 16px 24px}
+.A .grp{color:var(--cm);margin:14px 4px 8px}
+
+/* ===== B · Talon vinyle ===== */
+.B .hero{padding:30px 18px 6px;text-align:center}
+.B .hero .logo{width:76px;height:76px;margin:0 auto 10px;box-shadow:0 0 0 3px #0F0D0C,0 0 0 5px var(--org)}
+.B .hero h3{font-family:var(--titre);font-size:20px}
+.B .hero p{color:var(--cm);font-size:14px;line-height:1.45;margin-top:4px}
+.B .corps{padding:14px 16px 24px}
+.B .tk{grid-template-columns:1fr 92px}
+.B .tk::before,.B .tk::after{right:85px}
+.B .tk .b{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:6px 0}
+.B .tk .b .vinyle{width:40px;height:40px;--lab:#1A1410;animation-play-state:paused;transition:transform .5s var(--e)}
+.B .tk.on .b .vinyle{animation-play-state:running;--lab:#FFF}
+.B .tk .b>span:last-child{font-size:12px}
+@media (hover:hover) and (pointer:fine){.B .tk:hover .b .vinyle{animation-play-state:running}}
+
+.B .vedette{border-radius:22px;overflow:hidden;background:#1D1B1A;margin-bottom:14px;border:1px solid rgba(243,235,221,.1)}
+.B .vedette .ph{height:150px;background:url(../../images/festival/portimao-2027/all-white-night.webp) center/cover;position:relative}
+.B .vedette .ph .vinyle{position:absolute;right:-40px;bottom:-40px;width:130px;height:130px}
+.B .vedette .in{padding:12px 14px 14px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.B .vedette b{font-family:var(--titre);font-size:15px;display:block}
+.B .vedette em{font-style:normal;color:var(--cm);font-size:13px}
+
+/* ===== C · Pochette ===== */
+.C{background:linear-gradient(180deg,#1A120D,#0F0D0C 50%)!important}
+.C .pochette{position:relative;margin:18px 16px 8px;height:250px}
+.C .sleeve{position:absolute;left:0;top:0;width:230px;height:230px;border-radius:8px;background:url(../../images/festival/portimao-2027/closing-night.webp) center/cover;z-index:2;box-shadow:12px 0 30px -12px rgba(0,0,0,.8)}
+.C .pochette .vinyle{position:absolute;left:40px;top:10px;width:210px;height:210px;z-index:1;transition:transform .9s var(--e)}
+.C .pochette.sorti .vinyle{transform:translateX(100px)}
+.C .tic{position:absolute;left:12px;bottom:0;right:12px;z-index:3;display:grid;grid-template-columns:1fr auto;align-items:center;gap:10px;background:var(--cr);color:var(--ink);border-radius:14px;padding:10px 12px;box-shadow:0 10px 30px -10px rgba(0,0,0,.6)}
+.C .tic b{font-family:var(--titre);font-size:14px;display:block}
+.C .tic em{font-style:normal;font-size:12px;color:var(--mut)}
+.C .corps{padding:10px 16px 24px}
+.C .face{color:var(--cm);margin:6px 4px 10px;display:flex;justify-content:space-between}
+.C .tk .a{flex-direction:row;align-items:center;gap:12px;justify-content:flex-start}
+.C .tk .a .n{width:22px}
+
+/* ===== D · Bras de lecture ===== */
+.D .plat{position:relative;margin:16px;height:220px;border-radius:24px;background:#1D1B1A;border:1px solid rgba(243,235,221,.1);overflow:hidden}
+.D .plat .vinyle{position:absolute;left:-60px;top:20px;width:180px;height:180px}
+.D .bras{position:absolute;right:40px;top:22px;width:10px;height:150px;transform-origin:5px 8px;transform:rotate(18deg);transition:transform .8s var(--e)}
+.D .bras::before{content:"";position:absolute;left:0;top:0;width:10px;height:10px;border-radius:50%;background:#555}
+.D .bras i{position:absolute;left:3px;top:8px;width:4px;height:130px;background:linear-gradient(#777,#aaa);border-radius:2px}
+.D .bras b{position:absolute;left:-4px;bottom:0;width:18px;height:22px;border-radius:4px;background:var(--org)}
+.D .np{position:absolute;left:140px;right:18px;top:24px}
+.D .np b{font-family:var(--titre);font-size:15px;line-height:1.2;display:block;margin:6px 0 2px}
+.D .np em{font-style:normal;font-size:13px;color:var(--cm);display:block}
+.D .np .btn{margin-top:12px}
+.D .prog{position:absolute;left:18px;right:18px;bottom:16px;height:4px;border-radius:4px;background:rgba(243,235,221,.12);overflow:hidden}
+.D .prog i{display:block;height:100%;width:0;background:var(--org);animation:prog 6s linear infinite}
+@keyframes prog{to{width:100%}}
+.D .corps{padding:0 16px 24px}
+.D .tk{transition:transform .35s var(--e),opacity .35s}
+.D .tk .onde{display:flex;gap:2px;align-items:center;height:16px;margin-top:6px}
+.D .tk .onde i{width:3px;border-radius:2px;background:rgba(26,20,16,.25)}
+.D .tk.on .onde i{background:var(--ink)}
+
+/* ===== E · Clair, billet déchiré ===== */
+.E{background:var(--sand)!important;color:var(--ink)!important;--trou:var(--sand)}
+.E .tete p{color:var(--mut)}
+.E .deck{margin:16px;border-radius:24px;background:var(--ink);color:var(--cr);padding:14px;display:flex;gap:14px;align-items:center;position:relative;overflow:hidden;min-height:132px}
+.E .vinyle{width:100px;height:100px}
+.E .np b{font-family:var(--titre);font-size:15px;display:block;line-height:1.2;margin:4px 0 2px}
+.E .np em{font-style:normal;font-size:13px;color:var(--cm);display:block;margin-bottom:10px}
+.E .vol{position:absolute;z-index:5;pointer-events:none;width:84px;height:64px;border-radius:12px;background:var(--org);display:grid;place-items:center;font-family:var(--mono);font-size:12px;transition:transform .7s var(--e),opacity .7s var(--e)}
+.E .corps{padding:0 16px 24px}
+.E .tk{background:#fff;border:1px solid rgba(26,20,16,.12)}
+.E .tk .b{transition:transform .5s var(--e),opacity .5s}
+.E .tk.dechire .b{transform:translate(18px,-6px) rotate(8deg);opacity:.0}
+.E .seg{background:var(--sand2)}
+.E .seg button{color:var(--mut)}
+.E .seg .bulle{background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.E .soc a{background:var(--sand2)}
+.tk[hidden]{display:none}
+</style>
+</head>
+<body>
+<header class="intro">
+  <h1>Billets × Platine · 5 maquettes</h1>
+  <p>Chaque maquette mélange les billets (les liens) et la platine (le lien vedette « en lecture »). Tout est cliquable : touche un billet, il passe sur la platine. Ce sont les vrais liens du site, et le vedette par défaut est Portimão.</p>
+</header>
+<div class="grille">
+
+<!-- A -->
+<section class="bloc">
+  <h2>A · Platine en haut, billets dessous</h2>
+  <p class="q">La base la plus simple. La platine joue le lien vedette. Les billets sont rangés par groupe (Events, Trips, Join us). Toucher un billet le met en lecture : le vinyle repart et le billet devient orange.</p>
+  <div class="tel"><div class="ecran A" data-m>
+    <div class="tete rev"><div class="logo"></div><div><h3>Makena Entertainment</h3><p>Afrobeats & Caribbean events, group trips and festival weekends.</p></div></div>
+    <div class="deck rev" style="--i:1"><div class="vinyle" data-v></div><div class="np" data-np><span class="eq"><i></i><i></i><i></i></span><b>Portimão 2027</b><em>June 5–13 · 13 parties</em><a class="btn press" href="#">Get tickets</a></div></div>
+    <div class="corps">
+      <p class="grp mono rev" style="--i:2">Events</p>
+      <button class="tk on press rev" style="--i:3" data-t="Portimão 2027" data-s="June 5–13 · 13 parties" data-a="Get tickets" data-c="#FF7A3D"><span class="a"><b>Portimão 2027</b><em>June 5–13</em></span><span class="b">TICKETS</span></button>
+      <button class="tk press rev" style="--i:4" data-t="Fête de la Musique · Paris" data-s="Join the list" data-a="Join the list" data-c="#FF2E93"><span class="a"><b>Paris</b><em>Fête de la Musique</em></span><span class="b">LIST</span></button>
+      <button class="tk press rev" style="--i:5" data-t="AfroPlusFest · D.C." data-s="Events" data-a="See events" data-c="#10B5B0"><span class="a"><b>AfroPlusFest · D.C.</b><em>Events</em></span><span class="b">SEE</span></button>
+      <p class="grp mono rev" style="--i:6">Trips</p>
+      <button class="tk press rev" style="--i:7" data-t="Afriskii" data-s="Feb 4–8, 2027 · ski trip" data-a="Book now" data-c="#33C3D6"><span class="a"><b>Afriskii</b><em>Feb 4–8, 2027</em></span><span class="b">BOOK</span></button>
+      <button class="tk press rev" style="--i:8" data-t="Jamaica 2027" data-s="Group trip" data-a="See the trip" data-c="#FFB74D"><span class="a"><b>Jamaica 2027</b><em>Group trip</em></span><span class="b">SEE</span></button>
+      <p class="grp mono rev" style="--i:9">Join us</p>
+      <button class="tk press rev" style="--i:10" data-t="Guest list" data-s="Early access and drops" data-a="Sign up" data-c="#F3EBDD"><span class="a"><b>Guest list</b><em>Early access</em></span><span class="b">JOIN</span></button>
+      <button class="tk press rev" style="--i:11" data-t="Become an ambassador" data-s="Earn with your code" data-a="Apply" data-c="#FF2E93"><span class="a"><b>Ambassador</b><em>Earn with your code</em></span><span class="b">APPLY</span></button>
+      <div class="soc rev" style="--i:12" data-soc></div>
+    </div>
+  </div></div>
+</section>
+
+<!-- B -->
+<section class="bloc">
+  <h2>B · Le talon est un vinyle</h2>
+  <p class="q">Le talon de chaque billet est un petit disque. Il tourne au survol, et en continu sur le billet choisi. En haut, une carte vedette avec photo, où un grand vinyle dépasse du coin.</p>
+  <div class="tel"><div class="ecran B" data-m>
+    <div class="hero rev"><div class="logo"></div><h3>Makena Entertainment</h3><p>Afrobeats & Caribbean events, group trips and festival weekends.</p></div>
+    <div class="corps">
+      <a class="vedette press rev" style="--i:1;display:block" href="#"><div class="ph"><div class="vinyle"></div></div><div class="in"><span><span class="mono" style="color:#FFB27F">Now playing</span><b>Portimão 2027</b><em>June 5–13 · 13 parties</em></span><span class="btn">Tickets</span></div></a>
+      <button class="tk on press rev" style="--i:2"><span class="a"><b>Portimão 2027</b><em>June 5–13</em></span><span class="b"><span class="vinyle"></span><span>TICKETS</span></span></button>
+      <button class="tk press rev" style="--i:3"><span class="a"><b>Afriskii</b><em>Feb 4–8, 2027</em></span><span class="b"><span class="vinyle"></span><span>BOOK</span></span></button>
+      <button class="tk press rev" style="--i:4"><span class="a"><b>Paris</b><em>Fête de la Musique</em></span><span class="b"><span class="vinyle"></span><span>LIST</span></span></button>
+      <button class="tk press rev" style="--i:5"><span class="a"><b>Jamaica 2027</b><em>Group trip</em></span><span class="b"><span class="vinyle"></span><span>SEE</span></span></button>
+      <button class="tk press rev" style="--i:6"><span class="a"><b>WhatsApp community</b><em>News first</em></span><span class="b"><span class="vinyle"></span><span>JOIN</span></span></button>
+      <button class="tk press rev" style="--i:7"><span class="a"><b>Ambassador</b><em>Earn with your code</em></span><span class="b"><span class="vinyle"></span><span>APPLY</span></span></button>
+      <div class="soc rev" style="--i:8" data-soc></div>
+    </div>
+  </div></div>
+</section>
+
+<!-- C -->
+<section class="bloc">
+  <h2>C · Pochette et faces A / B</h2>
+  <p class="q">L'affiche de la soirée vedette sert de pochette, le vinyle en sort tout seul et le billet est posé devant. Plus bas, la liste se lit comme un disque : Face A pour les events, Face B pour les trips et le reste. Un sélecteur avec bulle passe d'une face à l'autre.</p>
+  <div class="tel"><div class="ecran C" data-m>
+    <div class="tete rev"><div class="logo"></div><div><h3>Makena Entertainment</h3><p>Afrobeats & Caribbean events, group trips and festival weekends.</p></div></div>
+    <div class="pochette rev" style="--i:1" data-poch><div class="sleeve"></div><div class="vinyle"></div><a class="tic press" href="#"><span><b>Portimão 2027</b><em>June 5–13 · 13 parties</em></span><span class="btn">Tickets</span></a></div>
+    <div class="corps">
+      <div class="seg rev" style="--i:2" data-seg><span class="bulle"></span><button aria-pressed="true" data-f="a">Face A · Events</button><button aria-pressed="false" data-f="b">Face B · More</button></div>
+      <button class="tk on press rev" style="--i:3" data-c="a"><span class="a"><span class="n">A1</span><span><b>Portimão 2027</b><br><em>June 5–13</em></span></span><span class="b">TICKETS</span></button>
+      <button class="tk press rev" style="--i:4" data-c="a"><span class="a"><span class="n">A2</span><span><b>Paris</b><br><em>Fête de la Musique</em></span></span><span class="b">LIST</span></button>
+      <button class="tk press rev" style="--i:5" data-c="a"><span class="a"><span class="n">A3</span><span><b>AfroPlusFest · D.C.</b><br><em>Events</em></span></span><span class="b">SEE</span></button>
+      <button class="tk press rev" style="--i:6" data-c="a"><span class="a"><span class="n">A4</span><span><b>After parties</b><br><em>Portimão guide</em></span></span><span class="b">READ</span></button>
+      <button class="tk press" data-c="b" hidden><span class="a"><span class="n">B1</span><span><b>Afriskii</b><br><em>Feb 4–8, 2027</em></span></span><span class="b">BOOK</span></button>
+      <button class="tk press" data-c="b" hidden><span class="a"><span class="n">B2</span><span><b>Jamaica 2027</b><br><em>Group trip</em></span></span><span class="b">SEE</span></button>
+      <button class="tk press" data-c="b" hidden><span class="a"><span class="n">B3</span><span><b>Guest list</b><br><em>Early access</em></span></span><span class="b">JOIN</span></button>
+      <button class="tk press" data-c="b" hidden><span class="a"><span class="n">B4</span><span><b>Ambassador</b><br><em>Earn with your code</em></span></span><span class="b">APPLY</span></button>
+      <div class="soc rev" style="--i:7" data-soc></div>
+    </div>
+  </div></div>
+</section>
+
+<!-- D -->
+<section class="bloc">
+  <h2>D · Bras de lecture</h2>
+  <p class="q">Une vraie platine : le bras se lève puis se pose quand on change de billet. Une barre de progression avance sous le disque. Chaque billet porte une petite onde sonore, pleine sur le billet en lecture.</p>
+  <div class="tel"><div class="ecran D" data-m>
+    <div class="tete rev"><div class="logo"></div><div><h3>Makena Entertainment</h3><p>Afrobeats & Caribbean events, group trips and festival weekends.</p></div></div>
+    <div class="plat rev" style="--i:1"><div class="vinyle" data-v></div><div class="bras" data-bras><i></i><b></b></div>
+      <div class="np" data-np><span class="eq"><i></i><i></i><i></i></span><b>Portimão 2027</b><em>June 5–13 · 13 parties</em><a class="btn press" href="#">Get tickets</a></div>
+      <div class="prog"><i></i></div></div>
+    <div class="corps">
+      <button class="tk on press rev" style="--i:2" data-t="Portimão 2027" data-s="June 5–13 · 13 parties" data-a="Get tickets" data-c="#FF7A3D"><span class="a"><b>Portimão 2027</b><span class="onde" data-onde></span></span><span class="b">TICKETS</span></button>
+      <button class="tk press rev" style="--i:3" data-t="Afriskii" data-s="Feb 4–8, 2027 · ski trip" data-a="Book now" data-c="#33C3D6"><span class="a"><b>Afriskii</b><span class="onde" data-onde></span></span><span class="b">BOOK</span></button>
+      <button class="tk press rev" style="--i:4" data-t="Fête de la Musique · Paris" data-s="Join the list" data-a="Join the list" data-c="#FF2E93"><span class="a"><b>Paris</b><span class="onde" data-onde></span></span><span class="b">LIST</span></button>
+      <button class="tk press rev" style="--i:5" data-t="Jamaica 2027" data-s="Group trip" data-a="See the trip" data-c="#FFB74D"><span class="a"><b>Jamaica 2027</b><span class="onde" data-onde></span></span><span class="b">SEE</span></button>
+      <button class="tk press rev" style="--i:6" data-t="Guest list" data-s="Early access and drops" data-a="Sign up" data-c="#F3EBDD"><span class="a"><b>Guest list</b><span class="onde" data-onde></span></span><span class="b">JOIN</span></button>
+      <button class="tk press rev" style="--i:7" data-t="Become an ambassador" data-s="Earn with your code" data-a="Apply" data-c="#FF2E93"><span class="a"><b>Ambassador</b><span class="onde" data-onde></span></span><span class="b">APPLY</span></button>
+      <div class="soc rev" style="--i:8" data-soc></div>
+    </div>
+  </div></div>
+</section>
+
+<!-- E -->
+<section class="bloc">
+  <h2>E · Version claire, talon déchiré</h2>
+  <p class="q">Fond sable, comme le thème clair du site. Toucher un billet détache son talon, qui vole jusqu'à la platine : l'étiquette du disque prend la couleur du lien. Des onglets avec bulle filtrent la liste.</p>
+  <div class="tel"><div class="ecran E" data-m>
+    <div class="tete rev"><div class="logo" style="background-color:#fff"></div><div><h3>Makena Entertainment</h3><p>Afrobeats & Caribbean events, group trips and festival weekends.</p></div></div>
+    <div class="deck rev" style="--i:1" data-deck><div class="vinyle" data-v></div><div class="np" data-np><span class="eq"><i></i><i></i><i></i></span><b>Portimão 2027</b><em>June 5–13 · 13 parties</em><a class="btn press" href="#">Get tickets</a></div></div>
+    <div class="corps">
+      <div class="seg rev" style="--i:2" data-seg><span class="bulle"></span><button aria-pressed="true" data-f="tout">All</button><button aria-pressed="false" data-f="ev">Events</button><button aria-pressed="false" data-f="tr">Trips</button><button aria-pressed="false" data-f="in">Join</button></div>
+      <button class="tk press rev" style="--i:3" data-c="ev" data-t="Portimão 2027" data-s="June 5–13 · 13 parties" data-a="Get tickets" data-col="#FF7A3D"><span class="a"><b>Portimão 2027</b><em>June 5–13</em></span><span class="b">TICKETS</span></button>
+      <button class="tk press rev" style="--i:4" data-c="ev" data-t="Fête de la Musique · Paris" data-s="Join the list" data-a="Join the list" data-col="#FF2E93"><span class="a"><b>Paris</b><em>Fête de la Musique</em></span><span class="b">LIST</span></button>
+      <button class="tk press rev" style="--i:5" data-c="tr" data-t="Afriskii" data-s="Feb 4–8, 2027 · ski trip" data-a="Book now" data-col="#33C3D6"><span class="a"><b>Afriskii</b><em>Feb 4–8, 2027</em></span><span class="b">BOOK</span></button>
+      <button class="tk press rev" style="--i:6" data-c="tr" data-t="Jamaica 2027" data-s="Group trip" data-a="See the trip" data-col="#FFB74D"><span class="a"><b>Jamaica 2027</b><em>Group trip</em></span><span class="b">SEE</span></button>
+      <button class="tk press rev" style="--i:7" data-c="in" data-t="Guest list" data-s="Early access and drops" data-a="Sign up" data-col="#10B5B0"><span class="a"><b>Guest list</b><em>Early access</em></span><span class="b">JOIN</span></button>
+      <button class="tk press rev" style="--i:8" data-c="in" data-t="Become an ambassador" data-s="Earn with your code" data-a="Apply" data-col="#FF2E93"><span class="a"><b>Ambassador</b><em>Earn with your code</em></span><span class="b">APPLY</span></button>
+      <div class="soc rev" style="--i:9" data-soc></div>
+    </div>
+  </div></div>
+</section>
+</div>
+
+<script>
+const SOC = ['<rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/>', '<path d="M14 3v11a4 4 0 1 1-4-4M14 3c0 3 2 5 5 5"/>', '<path d="M4 20l1.4-4A8 8 0 1 1 8 19z"/>', '<path d="M5 12h14M12 5l7 7-7 7"/>'];
+const NOMS = ['Instagram', 'TikTok', 'WhatsApp', 'Eventbrite'];
+document.querySelectorAll('[data-soc]').forEach(el => el.innerHTML = SOC.map((p, i) => `<a class="press" href="#" aria-label="${NOMS[i]}"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">${p}</svg></a>`).join(''));
+document.querySelectorAll('[data-onde]').forEach((el, k) => { el.innerHTML = Array.from({ length: 26 }, (_, i) => `<i style="height:${4 + Math.round(12 * Math.abs(Math.sin(i * 0.7 + k)))}px"></i>`).join(''); });
+const rejoue = el => { el.classList.remove('fade'); void el.offsetWidth; el.classList.add('fade'); };
+const charge = (m, tk) => {
+  const np = m.querySelector('[data-np]'); if (!np) return;
+  np.querySelector('b').textContent = tk.dataset.t; np.querySelector('em').textContent = tk.dataset.s; np.querySelector('a').textContent = tk.dataset.a; rejoue(np);
+  const v = m.querySelector('[data-v]'); if (v) { v.style.setProperty('--lab', tk.dataset.c || tk.dataset.col || '#FF7A3D'); v.style.animation = 'none'; void v.offsetWidth; v.style.animation = ''; }
+};
+/* A et D : toucher un billet le met en lecture */
+document.querySelectorAll('.A .tk, .D .tk').forEach(tk => tk.addEventListener('click', () => {
+  const m = tk.closest('[data-m]'); m.querySelectorAll('.tk').forEach(x => x.classList.toggle('on', x === tk));
+  const bras = m.querySelector('[data-bras]');
+  if (bras) { bras.style.transform = 'rotate(4deg)'; setTimeout(() => { charge(m, tk); bras.style.transform = 'rotate(18deg)'; }, 420); } else charge(m, tk);
+}));
+/* B : le talon choisi tourne */
+document.querySelectorAll('.B .tk').forEach(tk => tk.addEventListener('click', () => tk.closest('[data-m]').querySelectorAll('.tk').forEach(x => x.classList.toggle('on', x === tk))));
+/* C : le vinyle sort de la pochette */
+setTimeout(() => document.querySelector('[data-poch]').classList.add('sorti'), 900);
+document.querySelectorAll('.C .tk').forEach(tk => tk.addEventListener('click', () => tk.closest('[data-m]').querySelectorAll('.tk').forEach(x => x.classList.toggle('on', x === tk))));
+/* segmentés avec bulle */
+document.querySelectorAll('[data-seg]').forEach(seg => {
+  const bulle = seg.querySelector('.bulle'), btns = [...seg.querySelectorAll('button')];
+  const place = b => { bulle.style.width = b.offsetWidth + 'px'; bulle.style.transform = `translateX(${b.offsetLeft - 4}px)`; };
+  setTimeout(() => place(btns[0]), 300);
+  btns.forEach(b => b.addEventListener('click', () => {
+    btns.forEach(x => x.setAttribute('aria-pressed', x === b)); place(b);
+    seg.closest('[data-m]').querySelectorAll('.tk').forEach(t => { const ok = b.dataset.f === 'tout' || t.dataset.c === b.dataset.f; t.hidden = !ok; if (ok) { t.classList.remove('rev'); rejoue(t); } });
+  }));
+});
+/* E : le talon se détache et vole jusqu'à la platine */
+document.querySelectorAll('.E .tk').forEach(tk => tk.addEventListener('click', () => {
+  const m = tk.closest('[data-m]'), deck = m.querySelector('[data-deck]'), talon = tk.querySelector('.b');
+  const r = talon.getBoundingClientRect(), e = m.getBoundingClientRect(), d = m.querySelector('[data-v]').getBoundingClientRect();
+  const vol = document.createElement('span'); vol.className = 'vol'; vol.textContent = talon.textContent; vol.style.background = tk.dataset.col;
+  vol.style.left = (r.left - e.left) + 'px'; vol.style.top = (r.top - e.top + m.scrollTop) + 'px'; m.appendChild(vol);
+  tk.classList.add('dechire');
+  requestAnimationFrame(() => requestAnimationFrame(() => { vol.style.transform = `translate(${d.left - r.left + 8}px,${d.top - r.top + 18}px) rotate(-20deg) scale(.5)`; vol.style.opacity = '0'; }));
+  setTimeout(() => { vol.remove(); charge(m, tk); m.scrollTo({ top: 0, behavior: 'smooth' }); }, 650);
+  setTimeout(() => tk.classList.remove('dechire'), 1400);
+}));
+</script>
+</body>
+</html>

@@ -411,3 +411,14 @@ Confirmation selon la maquette 3.
 - Admin › Pages › Links : une ligne par destination, tout sur la même ligne, téléphone compris. Poignée pour glisser (et ↑↓ sur ordinateur) : l'ordre choisi est celui de /links (ex. Paris tout en haut). Interrupteur Visible, ★ pour choisir les soirées, ✎ renommer sur place (Entrée enregistre, Échap annule), ✓ Valider, 🗑 Supprimer en rouge avec « Supprimer X ? ». Ajouter une annonce (ex. Berlin), liens externes et réseaux de la même façon. Adresse `javascript:` refusée : https:// ou /page seulement.
 - Sur téléphone, l'état (validé, à valider, passé, page absente) est un point de couleur.
 - Tests : `site-liens`, `liens-auto`, `admin-liens-auto`, `admin-liens-lignes`.
+
+## 43. Passe « mobile natif » sur tout le site et l'Admin (22/12)
+
+- Audit au téléphone (375 px, tactile) des 64 pages publiques et de 14 écrans de l'Admin : aucun champ sous 16 px (pas de zoom iPhone), aucun débordement de page.
+- Déjà en place, vérifié : flash bleu au toucher coupé, `touch-action: manipulation`, texte des boutons non sélectionnable, zones de l'encoche (`viewport-fit=cover`), couleur de la barre d'état claire et sombre, hauteurs en `dvh`.
+- Ajouté : `interactive-widget=resizes-content` sur toutes les pages (Android : le clavier réduit la page, la barre de paiement reste au-dessus).
+- Prénom et nom : majuscule automatique en début de mot (inscription, voyage, réservation, groupe). Pseudo Instagram : sans correction automatique.
+- Dernier survol non protégé (`.vo-igc:hover` en animations réduites) mis sous `(hover: hover)` : plus d'effet collé après un toucher.
+- Admin : panneaux collants en `dvh`.
+- Test : `mobile-natif` (balise viewport, champs, aucun `:hover` hors `(hover: hover)`).
+- À confirmer sur un vrai téléphone : clavier Android, zoom des champs iPhone, toucher sans effet collé.

@@ -284,7 +284,7 @@ kbd{font:500 var(--t-meta) ui-monospace,monospace;border:1px solid var(--ligne2)
   .ad-edit{display:grid;grid-template-columns:240px minmax(0,760px);gap:32px;justify-content:center}
   .ad-main--form>.ad-retour,.ad-main--form>.ad-edit-tete{margin-left:max(0px,calc((100% - 1032px)/2 + 272px))}
   .ad-main--form>.ad-edit-tete{max-width:760px}
-  .ad-edit .ad-som{display:flex;flex-direction:column;align-items:stretch;position:sticky;top:96px;align-self:start;max-height:calc(100vh - 200px);overflow:auto;margin:0;background:var(--papier);border:1px solid var(--ligne);border-radius:var(--r);padding:12px}
+  .ad-edit .ad-som{display:flex;flex-direction:column;align-items:stretch;position:sticky;top:96px;align-self:start;max-height:calc(100vh - 200px);max-height:calc(100dvh - 200px);overflow:auto;margin:0;background:var(--papier);border:1px solid var(--ligne);border-radius:var(--r);padding:12px}
   .ad-som-t{display:block;margin:4px 8px 8px;font-size:var(--t-meta);font-weight:600;text-transform:uppercase;letter-spacing:.04em;color:var(--mut)}
   .ad-edit .ad-som-liste{flex-direction:column;overflow:visible}
   .ad-edit .ad-som-bt{text-align:left;border-radius:8px;white-space:normal;padding:8px 12px}
@@ -1129,7 +1129,7 @@ button.ad-classement-bt,button.ad-recentes-bt{cursor:pointer}
 .ad-bp-corps .ad-table--paliers .ad-rel-champ{min-width:120px}
 @media (min-width:900px){
   .ad-bp-split{grid-template-columns:240px minmax(0,1fr)}
-  .ad-bp-liste{display:block;position:sticky;top:16px;max-height:calc(100vh - 32px);overflow:auto;padding:12px;background:var(--papier);border:1px solid var(--ligne);border-radius:16px}
+  .ad-bp-liste{display:block;position:sticky;top:16px;max-height:calc(100vh - 32px);max-height:calc(100dvh - 32px);overflow:auto;padding:12px;background:var(--papier);border:1px solid var(--ligne);border-radius:16px}
   .ad-bp-liste .ad-champ{margin:0 0 8px}
 }
 .ad-bp-groupe>summary{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 4px;cursor:pointer;font-size:var(--t-meta);font-weight:600;text-transform:uppercase;letter-spacing:.04em;color:var(--mut)}

@@ -55,10 +55,10 @@ const choix = (n, lib, opts) => `<div class="vo-ch"><label for="${n}">${lib}</la
 const blanc = (n, nom, exemple, o = '') => `<input id="${n}" name="${n}" type="text" aria-label="${e(nom)}" placeholder="${e(exemple)}" aria-describedby="${n}-err" ${o}>`;
 function message(f) {
   const blancs = {
-    first: blanc('firstName', tt('formulaires.prenom'), tt('formulaires.prenom'), 'autocomplete="given-name" required'),
-    last: blanc('lastName', tt('formulaires.nom'), tt('formulaires.nom'), 'autocomplete="family-name" required'),
+    first: blanc('firstName', tt('formulaires.prenom'), tt('formulaires.prenom'), 'autocomplete="given-name" autocapitalize="words" required'),
+    last: blanc('lastName', tt('formulaires.nom'), tt('formulaires.nom'), 'autocomplete="family-name" autocapitalize="words" required'),
     city: blanc('city', tt('formulaires.ville'), tt('formulaires.ville'), 'autocomplete="address-level2" required'),
-    handle: blanc('instagram', tt('formulaires.instagram'), tt('formulaires.instagram_exemple'), 'autocapitalize="none" spellcheck="false" autocomplete="off"'),
+    handle: blanc('instagram', tt('formulaires.instagram'), tt('formulaires.instagram_exemple'), 'autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="off"'),
   };
   let corps = e(tt('formulaires.ml_corps'));
   for (const [k, champ] of Object.entries(blancs)) corps = corps.includes(`{${k}}`) ? corps.replace(`{${k}}`, champ) : `${corps} ${champ}`;
@@ -83,7 +83,7 @@ const saisie = champ => `<div class="fo-cv-c">${champ}<button type="button" clas
 const etape = (n, question, corps) => `<div class="fo-cv-e" data-etape="${n}"><p class="fo-cv-q"><label for="${n}">${question}</label></p><button type="button" class="fo-cv-a" hidden></button><div class="fo-cv-r vo-ch">${corps}</div></div>`;
 
 const CHAMPS = {
-  inscription: () => `<div class="vo-2">${champ('firstName', th('formulaires.prenom'), 'text', 'autocomplete="given-name" required')}${champ('lastName', th('formulaires.nom'), 'text', 'autocomplete="family-name" required')}</div>
+  inscription: () => `<div class="vo-2">${champ('firstName', th('formulaires.prenom'), 'text', 'autocomplete="given-name" autocapitalize="words" required')}${champ('lastName', th('formulaires.nom'), 'text', 'autocomplete="family-name" autocapitalize="words" required')}</div>
   ${champ('email', th('formulaires.email'), 'email', 'autocomplete="email" inputmode="email" spellcheck="false" required')}
   <div class="vo-ch"><label for="phone">${th('formulaires.telephone')}</label><div class="fo-tel"><select id="countryCode" name="countryCode" aria-label="${e(tt('formulaires.indicatif'))}">${INDICATIFS().map(([v, t]) => `<option value="${v}">${e(t)}</option>`).join('')}</select><input id="customCountryCode" name="customCountryCode" type="text" inputmode="tel" placeholder="+212" aria-label="${e(tt('formulaires.indicatif_saisie'))}" aria-describedby="customCountryCode-err" hidden><input id="phone" name="phone" type="tel" autocomplete="tel-national" inputmode="tel" required aria-describedby="phone-err"></div>${err('customCountryCode')}${err('phone')}</div>`,
   ambassadeur: f => message(f),

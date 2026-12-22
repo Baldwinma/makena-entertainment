@@ -6,7 +6,8 @@ import { MODELES } from './modeles/index.mjs';
 import { DEFAUTS, STATIQUES } from './defauts.gen.mjs';
 import { ANCIENS } from './anciens.gen.mjs';
 import { valider, completer } from './champs.mjs';
-import { cle, lireIndex, normaliser } from './contenu.mjs';
+import { cle, lireIndex, normaliser, chargerPage, pagesLiees } from './contenu.mjs';
+import { liensAuto } from './liens-auto.mjs';
 import { SCHEMA_BILLETS } from './billets.mjs';
 import { REGLAGES } from './reglages.mjs';
 import billetsSite from '../site-tickets.js';
@@ -545,6 +546,18 @@ async function reprise(base, purger, qui, appliquer) {
   return json(200, { ok: true, pages, textes, conflits, purge });
 }
 
+/** Admin › Pages › Links : toutes les lignes (masquées, passées, pages disparues) et les soirées proposées pour les ★. */
+async function lignesLiens(base) {
+  const lire = async k => (await base.lire(k))?.value ?? null;
+  const index = await lireIndex(lire);
+  const [r, pages, soirees] = await Promise.all([
+    chargerPage({ id: 'liens', lireReglage: lire, sansLiens: true }).catch(() => null),
+    pagesLiees(lire, ['festival', 'voyage'], { index }).catch(() => ({})),
+    pagesLiees(lire, ['evenement'], { index }).catch(() => ({})),
+  ]);
+  return json(200, liensAuto(r?.contenu || {}, pages, soirees, new Date().toISOString().slice(0, 10), { tout: true }));
+}
+
 /** Permission demandée par une requête de l'admin du site. */
 function permission(methode, action) {
   if (action === 'moi') return null;
@@ -577,6 +590,7 @@ export async function traiter(req, { base, purger }) {
       if (action === 'reprise') return await reprise(base, purger, admin.username, false);
       if (action === 'page') return await page(base, u.searchParams.get('id'), langue);
       if (action === 'billets') return await lireBillets(base);
+      if (action === 'liens-auto') return await lignesLiens(base);
       if (action === 'meta-jeton') return await lireJetonMeta(base);
       if (action === 'reglage') return await lireReglageAdmin(base, u.searchParams.get('nom'), u.searchParams.get('n'), u.searchParams.get('le'));
       if (action === 'historique' && u.searchParams.has('reglage')) return await historiqueReglage(base, u.searchParams.get('reglage'));

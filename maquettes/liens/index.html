@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Maquettes — page Liens (/links)</title>
+<link rel="stylesheet" href="../../assets/socle/polices.css">
+<style>
+:root{--org:#FF7A3D;--teal:#10B5B0;--pink:#FF2E93;--ink:#1A1410;--mut:#6B5B4E;--paper:#FBF7EF;--sand:#F4EDE2;--sand2:#EADFCF;--line:rgba(26,20,16,.14);
+--e:cubic-bezier(.22,1,.36,1);--titre:'Unbounded Titres','Unbounded',system-ui,sans-serif;--body:'DM Sans',system-ui,sans-serif;--mono:'DM Mono',ui-monospace,monospace}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-tap-highlight-color:transparent}
+body{font-family:var(--body);background:#E9E2D6;color:var(--ink);padding:28px 16px 60px}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;touch-action:manipulation}
+.intro{max-width:1100px;margin:0 auto 26px}
+.intro h1{font-family:var(--titre);font-size:28px;line-height:1.15}
+.intro p{margin-top:8px;color:var(--mut);max-width:70ch;line-height:1.55}
+.grille{display:flex;flex-wrap:wrap;gap:34px 26px;justify-content:center;max-width:1900px;margin:0 auto}
+.bloc{width:360px}
+.bloc h2{font-family:var(--titre);font-size:18px;margin-bottom:4px}
+.bloc .q{font-size:14px;color:var(--mut);line-height:1.45;margin-bottom:12px;min-height:60px}
+.tel{width:360px;height:760px;border-radius:44px;background:#111;padding:10px;box-shadow:0 30px 60px -30px rgba(0,0,0,.45)}
+.ecran{width:100%;height:100%;border-radius:35px;overflow:hidden auto;position:relative;scrollbar-width:none;overscroll-behavior:contain}
+.ecran::-webkit-scrollbar{display:none}
+.rev{opacity:0;transform:translateY(14px);animation:rev .6s var(--e) forwards;animation-delay:calc(var(--i,0)*60ms + 120ms)}
+@keyframes rev{to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.rev{animation:none;opacity:1;transform:none}*{transition-duration:.01ms!important}}
+.press{transition:transform .16s var(--e),box-shadow .2s var(--e),background .2s}
+.press:active{transform:scale(.97)}
+.ico{width:20px;height:20px;flex:none}
+.soc{display:flex;gap:10px;justify-content:center}
+.soc a{width:44px;height:44px;border-radius:50%;display:grid;place-items:center}
+.mono{font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase}
+/* Segmenté avec bulle qui glisse */
+.seg{position:relative;display:flex;border-radius:99px;padding:4px}
+.seg button{position:relative;z-index:1;flex:1;height:36px;font-size:14px;font-weight:500;border-radius:99px;transition:color .25s}
+.seg .bulle{position:absolute;top:4px;bottom:4px;left:4px;border-radius:99px;transition:transform .45s var(--e),width .45s var(--e)}
+.lien[hidden]{display:none}
+.fade-in{animation:rev .45s var(--e) both}
+
+/* ===== M1 Affiche ===== */
+.m1{background:var(--paper)}
+.m1 .aff{position:relative;height:330px;background:#000 url(../../images/accueil/hero-800.webp) center/cover}
+.m1 .aff::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.05) 30%,rgba(0,0,0,.78))}
+.m1 .aff .tx{position:absolute;left:20px;right:20px;bottom:18px;z-index:1;color:#fff}
+.m1 .logo{width:62px;height:62px;border-radius:50%;background:#fff url(../../assets/socle/logo-120.webp) center/70% no-repeat;border:3px solid #fff;margin-bottom:10px}
+.m1 h3{font-family:var(--titre);font-size:24px;line-height:1.1}
+.m1 .bio{font-size:15px;line-height:1.45;opacity:.92;margin-top:6px}
+.m1 .partager{position:absolute;top:16px;right:16px;z-index:2;width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,.9);display:grid;place-items:center}
+.m1 .corps{padding:16px 16px 24px}
+.m1 .vedette{display:block;border-radius:22px;overflow:hidden;background:var(--ink);color:#fff;position:relative}
+.m1 .vedette .ph{height:130px;background:url(../../images/festival/portimao-2027/closing-night.webp) center/cover}
+.m1 .vedette .in{padding:14px 16px 16px}
+.m1 .vedette .t{font-family:var(--titre);font-size:18px}
+.m1 .cpt{display:flex;gap:6px;margin-top:10px}
+.m1 .cpt span{background:rgba(255,255,255,.12);border-radius:10px;padding:6px 8px;font-family:var(--mono);font-size:14px;min-width:46px;text-align:center}
+.m1 .cpt small{display:block;font-size:12px;opacity:.7}
+.m1 .vedette .go{margin-top:12px;display:flex;align-items:center;justify-content:center;height:46px;border-radius:99px;background:var(--org);color:#1A1410;font-weight:600;position:relative;overflow:hidden}
+.m1 .go::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.55),transparent 70%);transform:translateX(-100%);animation:brille 2.6s var(--e) infinite 1s}
+@keyframes brille{60%,100%{transform:translateX(100%)}}
+.m1 .seg{background:var(--sand2);margin:16px 0 12px}
+.m1 .seg .bulle{background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.m1 .lien{display:flex;align-items:center;gap:12px;min-height:56px;padding:8px 14px 8px 8px;border-radius:16px;background:#fff;border:1px solid var(--line);margin-bottom:8px}
+.m1 .lien .v{width:40px;height:40px;border-radius:12px;background:center/cover;flex:none}
+.m1 .lien b{font-weight:600;font-size:15px;display:block}
+.m1 .lien em{font-style:normal;font-size:13px;color:var(--mut)}
+.m1 .lien .fl{margin-left:auto;transition:transform .3s var(--e)}
+@media (hover:hover) and (pointer:fine){.m1 .lien:hover{border-color:rgba(26,20,16,.3)}.m1 .lien:hover .fl{transform:translateX(4px)}}
+.m1 .soc{margin-top:18px}.m1 .soc a{background:var(--sand2)}
+
+/* ===== M2 Billets ===== */
+.m2{background:#0F0D0C;color:#F3EBDD}
+.m2 .tete{padding:34px 20px 10px;text-align:center}
+.m2 .logo{width:78px;height:78px;margin:0 auto 12px;border-radius:50%;background:#F3EBDD url(../../assets/socle/logo-120.webp) center/72% no-repeat;box-shadow:0 0 0 3px #0F0D0C,0 0 0 5px var(--org)}
+.m2 h3{font-family:var(--titre);font-size:22px}
+.m2 .bio{color:#B6A798;font-size:15px;line-height:1.45;margin-top:6px}
+.m2 .corps{padding:12px 16px 28px}
+.m2 .grp{color:#B6A798;margin:18px 4px 8px}
+.m2 .tk{display:grid;grid-template-columns:1fr 86px;border-radius:16px;margin-bottom:10px;position:relative;background:#F3EBDD;color:#1A1410;overflow:hidden}
+.m2 .tk .a{padding:12px 14px}
+.m2 .tk .a b{display:block;font-family:var(--titre);font-size:15px;line-height:1.2}
+.m2 .tk .a em{font-style:normal;font-size:13px;color:var(--mut)}
+.m2 .tk .b{border-left:2px dashed rgba(26,20,16,.25);display:grid;place-items:center;text-align:center;font-family:var(--mono);font-size:12px;letter-spacing:.06em;position:relative}
+.m2 .tk::before,.m2 .tk::after{content:"";position:absolute;right:79px;width:14px;height:14px;border-radius:50%;background:#0F0D0C}
+.m2 .tk::before{top:-7px}.m2 .tk::after{bottom:-7px}
+.m2 .tk.or{background:linear-gradient(120deg,#FF8A1F,#FF7A3D)}
+.m2 .tk.or .b{font-weight:600}
+.m2 .tk .dech{position:absolute;inset:0 0 0 auto;width:86px;background:inherit;transform-origin:left center;transition:transform .5s var(--e)}
+.m2 .tk:active .b{animation:dechire .5s var(--e)}
+@keyframes dechire{40%{transform:translateX(8px) rotate(4deg)}}
+.m2 .soc a{background:#1E1A17}
+
+/* ===== M3 Bento ===== */
+.m3{background:var(--sand)}
+.m3 .tete{display:flex;gap:12px;align-items:center;padding:26px 18px 6px}
+.m3 .logo{width:58px;height:58px;border-radius:18px;background:#fff url(../../assets/socle/logo-120.webp) center/72% no-repeat;border:1px solid var(--line);flex:none}
+.m3 h3{font-family:var(--titre);font-size:18px}
+.m3 .bio{font-size:14px;color:var(--mut);line-height:1.4;padding:6px 18px 0}
+.m3 .bento{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:14px 14px 26px}
+.m3 .t{border-radius:20px;background:#fff;border:1px solid var(--line);padding:12px;min-height:110px;position:relative;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end}
+.m3 .t b{font-weight:600;font-size:15px;line-height:1.25}
+.m3 .t em{font-style:normal;font-size:13px;color:var(--mut)}
+.m3 .t.ph{color:#fff;border:0;background:center/cover}
+.m3 .t.ph::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 35%,rgba(0,0,0,.72))}
+.m3 .t.ph>*{position:relative}.m3 .t.ph em{color:rgba(255,255,255,.85)}
+.m3 .t.l{grid-column:1/-1;min-height:200px}
+.m3 .t.h{grid-row:span 2}
+.m3 .t .pastille{position:absolute;top:10px;left:10px;background:var(--org);color:#1A1410;border-radius:99px;padding:4px 10px;font-weight:600;font-size:12px}
+.m3 .t.soc2{background:var(--ink);color:#F3EBDD;flex-direction:row;align-items:center;justify-content:space-between;min-height:72px}
+.m3 .t .ig{width:34px;height:34px;border-radius:10px;background:linear-gradient(45deg,#FEDA75,#FA7E1E,#D62976,#962FBF);display:grid;place-items:center}
+@media (hover:hover) and (pointer:fine){.m3 .t:hover{transform:translateY(-3px);box-shadow:0 12px 24px -14px rgba(0,0,0,.35)}}
+.m3 .t.ouvre{animation:rev .6s var(--e) calc(var(--i,0)*60ms + 120ms) forwards,pulse 2.4s var(--e) 1s infinite}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(255,122,61,.55)}50%{box-shadow:0 0 0 8px rgba(255,122,61,0)}}
+
+/* ===== M4 Story ===== */
+.m4{background:#fff}
+.m4 .tete{padding:26px 18px 0;text-align:center}
+.m4 .logo{width:84px;height:84px;margin:0 auto 10px;border-radius:50%;padding:3px;background:conic-gradient(var(--org),var(--pink),var(--org))}
+.m4 .logo i{display:block;width:100%;height:100%;border-radius:50%;background:#fff url(../../assets/socle/logo-120.webp) center/70% no-repeat;border:3px solid #fff}
+.m4 h3{font-family:var(--titre);font-size:20px}
+.m4 .bio{color:var(--mut);font-size:15px;line-height:1.45;margin:6px 6px 0}
+.m4 .stories{display:flex;gap:12px;overflow-x:auto;padding:16px 18px 6px;scrollbar-width:none;scroll-snap-type:x mandatory}
+.m4 .st{flex:none;width:68px;text-align:center;font-size:12px;scroll-snap-align:start}
+.m4 .st i{display:block;width:64px;height:64px;margin:0 auto 6px;border-radius:50%;padding:2px;background:var(--org)}
+.m4 .st i span{display:block;width:100%;height:100%;border-radius:50%;background:center/cover;border:2px solid #fff}
+.m4 .st.vu i{background:var(--sand2)}
+.m4 .corps{padding:10px 16px 26px}
+.m4 .lien{display:flex;align-items:center;justify-content:center;min-height:54px;border-radius:99px;border:1.5px solid var(--ink);font-weight:600;margin-bottom:10px;position:relative;overflow:hidden;font-size:15px}
+.m4 .lien::before{content:"";position:absolute;inset:0;background:var(--ink);transform:scaleX(0);transform-origin:left;transition:transform .45s var(--e)}
+.m4 .lien span{position:relative;transition:color .3s}
+@media (hover:hover) and (pointer:fine){.m4 .lien:hover::before{transform:scaleX(1)}.m4 .lien:hover span{color:#fff}}
+.m4 .lien.v{background:var(--org);border-color:var(--org);animation:rev .6s var(--e) calc(var(--i,0)*60ms + 120ms) forwards,secoue 4s var(--e) 1.2s infinite}
+@keyframes secoue{0%,86%,100%{transform:none}89%{transform:rotate(-2deg)}92%{transform:rotate(2deg)}95%{transform:rotate(-1deg)}}
+.m4 .vid{border-radius:20px;overflow:hidden;height:180px;background:url(../../images/accueil/boat.webp) center/cover;margin-bottom:12px;position:relative}
+.m4 .vid button{position:absolute;inset:auto auto 12px 12px;width:44px;height:44px;border-radius:50%;background:#fff;display:grid;place-items:center}
+.m4 .story-plein{position:absolute;inset:0;background:#000 center/cover;z-index:5;opacity:0;pointer-events:none;transform:scale(.92);transition:opacity .35s var(--e),transform .45s var(--e)}
+.m4 .story-plein.ok{opacity:1;pointer-events:auto;transform:none}
+.m4 .story-plein .barre{position:absolute;top:14px;left:14px;right:14px;height:3px;background:rgba(255,255,255,.35);border-radius:3px;overflow:hidden}
+.m4 .story-plein .barre i{display:block;height:100%;background:#fff;width:0}
+.m4 .story-plein.ok .barre i{animation:barre 5s linear forwards}
+@keyframes barre{to{width:100%}}
+.m4 .story-plein .bas{position:absolute;left:16px;right:16px;bottom:20px;color:#fff}
+.m4 .story-plein .bas b{font-family:var(--titre);font-size:22px;display:block;margin-bottom:12px}
+.m4 .story-plein .bas a{display:flex;height:50px;border-radius:99px;background:#fff;color:#1A1410;align-items:center;justify-content:center;font-weight:600}
+.m4 .story-plein .x{position:absolute;top:26px;right:12px;width:44px;height:44px;color:#fff;font-size:22px}
+
+/* ===== M5 Platine ===== */
+.m5{background:#121212;color:#F3EBDD}
+.m5 .tete{padding:28px 18px 4px;display:flex;gap:12px;align-items:center}
+.m5 .logo{width:52px;height:52px;border-radius:50%;background:#F3EBDD url(../../assets/socle/logo-120.webp) center/70% no-repeat;flex:none}
+.m5 h3{font-family:var(--titre);font-size:18px}
+.m5 .bio{color:#B6A798;font-size:14px;line-height:1.45;padding:6px 18px 0}
+.m5 .deck{margin:16px;border-radius:24px;background:#1D1B1A;padding:16px;display:flex;gap:14px;align-items:center;border:1px solid rgba(243,235,221,.1)}
+.m5 .vinyle{width:110px;height:110px;border-radius:50%;flex:none;background:radial-gradient(circle,#FF7A3D 0 18%,#111 19% 21%,#222 22% 100%);position:relative;animation:tourne 4s linear infinite;box-shadow:inset 0 0 0 6px #111}
+.m5 .vinyle::after{content:"";position:absolute;inset:14%;border-radius:50%;border:1px solid rgba(255,255,255,.06);box-shadow:0 0 0 8px rgba(255,255,255,.03),0 0 0 16px rgba(255,255,255,.03)}
+.m5.pause .vinyle{animation-play-state:paused}
+@keyframes tourne{to{transform:rotate(1turn)}}
+.m5 .np b{display:block;font-family:var(--titre);font-size:16px;line-height:1.2;margin:4px 0}
+.m5 .np em{font-style:normal;font-size:13px;color:#B6A798}
+.m5 .np a{margin-top:10px;display:inline-flex;align-items:center;height:40px;padding:0 16px;border-radius:99px;background:var(--org);color:#1A1410;font-weight:600;font-size:14px}
+.m5 .eq{display:flex;gap:3px;align-items:flex-end;height:14px}
+.m5 .eq i{width:3px;background:var(--org);animation:eq .9s ease-in-out infinite}
+.m5 .eq i:nth-child(2){animation-delay:.2s}.m5 .eq i:nth-child(3){animation-delay:.4s}
+@keyframes eq{0%,100%{height:4px}50%{height:14px}}
+.m5 .liste{padding:4px 16px 26px}
+.m5 .piste{width:100%;text-align:left;display:grid;grid-template-columns:28px 1fr auto;gap:10px;align-items:center;min-height:58px;padding:6px 8px;border-radius:14px;border-bottom:1px solid rgba(243,235,221,.08)}
+.m5 .piste .n{font-family:var(--mono);color:#B6A798;font-size:14px}
+.m5 .piste b{font-weight:600;font-size:15px;display:block}
+.m5 .piste em{font-style:normal;font-size:13px;color:#B6A798}
+.m5 .piste.on{background:rgba(255,122,61,.12)}
+.m5 .piste.on .n{color:var(--org)}
+@media (hover:hover) and (pointer:fine){.m5 .piste:hover{background:rgba(243,235,221,.06)}}
+.m5 .soc a{background:#1D1B1A}
+
+/* Admin */
+.admin{max-width:1100px;margin:46px auto 0;background:#151515;color:#F3EBDD;border-radius:28px;padding:22px}
+.admin h2{font-family:var(--titre);font-size:20px}
+.admin p.q{color:#B6A798;font-size:14px;margin:4px 0 16px;line-height:1.5}
+.ad-l{display:grid;grid-template-columns:44px 1fr auto auto auto;gap:10px;align-items:center;padding:10px 12px;border-radius:14px;background:#1E1E1E;border:1px solid rgba(243,235,221,.08);margin-bottom:8px;transition:transform .3s var(--e),background .2s}
+.ad-l .g{color:#6E6259;text-align:center;cursor:grab}
+.ad-l b{font-weight:600;font-size:15px}.ad-l em{font-style:normal;font-size:13px;color:#B6A798;display:block}
+.ad-l .etat{font-size:12px;padding:4px 10px;border-radius:99px}
+.ad-l .etat.a{background:rgba(255,183,77,.15);color:#FFB74D}.ad-l .etat.ok{background:rgba(16,181,176,.18);color:#33C3D6}
+.ad-l button{min-width:44px;height:44px;border-radius:12px;background:#262626;font-size:13px;padding:0 10px}
+.ad-l button.st{color:#FFB74D}
+.ad-l.vedette{background:#2A1E16;border-color:rgba(255,122,61,.4)}
+</style>
+</head>
+<body>
+<header class="intro">
+  <h1>Page Liens · 5 maquettes</h1>
+  <p>Adresse proposée : <b>makenaevents.com/links</b>, à mettre en bio Instagram et TikTok. Tout est cliquable : onglets, lien vedette, stories, bouton lecture. Les liens sont les vrais liens du site. Plus bas, la vue Admin pour les valider ensemble et choisir les liens mis en avant.</p>
+</header>
+
+<div class="grille">
+
+<!-- M1 -->
+<section class="bloc">
+  <h2>1 · Affiche</h2>
+  <p class="q">Grande photo avec la bio dessus. Une carte vedette Portimão avec un compte à rebours. Des onglets qui filtrent la liste. Le plus proche de Linktree, version premium.</p>
+  <div class="tel"><div class="ecran m1">
+    <div class="aff">
+      <button class="partager press" aria-label="Share this page"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="#1A1410" stroke-width="2"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7M16 6l-4-4-4 4M12 2v14"/></svg></button>
+      <div class="tx rev">
+        <div class="logo"></div>
+        <h3>Makena Entertainment</h3>
+        <p class="bio">Afrobeats & Caribbean events, group trips and festival weekends.</p>
+      </div>
+    </div>
+    <div class="corps">
+      <a class="vedette press rev" style="--i:1" href="#">
+        <div class="ph"></div>
+        <div class="in">
+          <span class="mono" style="color:#FFB27F">Next · Portimão</span>
+          <div class="t">Portimão 2027 · June 5–13</div>
+          <div class="cpt" data-cpt="2027-06-05T22:00:00"><span><b>–</b><small>days</small></span><span><b>–</b><small>hrs</small></span><span><b>–</b><small>min</small></span><span><b>–</b><small>sec</small></span></div>
+          <span class="go">Get tickets</span>
+        </div>
+      </a>
+      <div class="seg rev" style="--i:2" data-seg>
+        <span class="bulle"></span>
+        <button aria-pressed="true" data-f="tout">All</button><button aria-pressed="false" data-f="ev">Events</button><button aria-pressed="false" data-f="tr">Trips</button><button aria-pressed="false" data-f="in">Info</button>
+      </div>
+      <div class="liste">
+        <a class="lien press rev" style="--i:3" data-c="ev" href="#"><span class="v" style="background-image:url(../../images/accueil/paris.webp)"></span><span><b>Fête de la Musique · Paris</b><em>Join the list</em></span><svg class="ico fl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+        <a class="lien press rev" style="--i:4" data-c="ev" href="#"><span class="v" style="background-image:url(../../images/accueil/dc.webp)"></span><span><b>AfroPlusFest · D.C.</b><em>Events</em></span><svg class="ico fl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+        <a class="lien press rev" style="--i:5" data-c="tr" href="#"><span class="v" style="background-image:url(../../images/accueil/ski-800.webp)"></span><span><b>Afriskii · Feb 4–8, 2027</b><em>Ski trip · book now</em></span><svg class="ico fl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+        <a class="lien press rev" style="--i:6" data-c="tr" href="#"><span class="v" style="background-image:url(../../images/accueil/villa.webp)"></span><span><b>Jamaica 2027</b><em>Group trip</em></span><svg class="ico fl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+        <a class="lien press rev" style="--i:7" data-c="in" href="#"><span class="v" style="background-image:url(../../images/accueil/night.webp)"></span><span><b>After parties in Portimão</b><em>Guide</em></span><svg class="ico fl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+        <a class="lien press rev" style="--i:8" data-c="in" href="#"><span class="v" style="background:var(--sand2)"></span><span><b>Guest list</b><em>Early access and drops</em></span><svg class="ico fl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+        <a class="lien press rev" style="--i:9" data-c="in" href="#"><span class="v" style="background:var(--sand2)"></span><span><b>Become an ambassador</b><em>Earn with your code</em></span><svg class="ico fl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+      </div>
+      <div class="soc rev" style="--i:10" data-soc></div>
+    </div>
+  </div></div>
+</section>
+
+<!-- M2 -->
+<section class="bloc">
+  <h2>2 · Billets</h2>
+  <p class="q">Chaque lien est un billet avec son talon, dans le même esprit que les cartes d'embarquement du site. Le billet vedette est orange. Au toucher, le talon se détache.</p>
+  <div class="tel"><div class="ecran m2">
+    <div class="tete rev"><div class="logo"></div><h3>Makena Entertainment</h3><p class="bio">Afrobeats & Caribbean events, group trips and festival weekends.</p></div>
+    <div class="corps">
+      <p class="grp mono rev" style="--i:1">Events</p>
+      <a class="tk or press rev" style="--i:2" href="#"><span class="a"><b>Portimão 2027</b><em>13 parties · June 5–13</em></span><span class="b">GET<br>TICKETS</span></a>
+      <a class="tk press rev" style="--i:3" href="#"><span class="a"><b>Fête de la Musique · Paris</b><em>Join the list</em></span><span class="b">LIST</span></a>
+      <a class="tk press rev" style="--i:4" href="#"><span class="a"><b>AfroPlusFest · D.C.</b><em>Events</em></span><span class="b">SEE</span></a>
+      <p class="grp mono rev" style="--i:5">Trips</p>
+      <a class="tk press rev" style="--i:6" href="#"><span class="a"><b>Afriskii</b><em>Feb 4–8, 2027</em></span><span class="b">BOOK</span></a>
+      <a class="tk press rev" style="--i:7" href="#"><span class="a"><b>Jamaica 2027</b><em>Group trip</em></span><span class="b">SEE</span></a>
+      <p class="grp mono rev" style="--i:8">Join us</p>
+      <a class="tk press rev" style="--i:9" href="#"><span class="a"><b>WhatsApp community</b><em>News first</em></span><span class="b">JOIN</span></a>
+      <a class="tk press rev" style="--i:10" href="#"><span class="a"><b>Become an ambassador</b><em>Earn with your code</em></span><span class="b">APPLY</span></a>
+      <div class="soc rev" style="--i:11;margin-top:18px" data-soc></div>
+    </div>
+  </div></div>
+</section>
+
+<!-- M3 -->
+<section class="bloc">
+  <h2>3 · Bento</h2>
+  <p class="q">Une grille de tuiles de tailles différentes, comme Bento. Les photos portent le visuel. La tuile vedette est en grand avec un halo qui pulse.</p>
+  <div class="tel"><div class="ecran m3">
+    <div class="tete rev"><div class="logo"></div><h3>Makena Entertainment</h3></div>
+    <p class="bio rev" style="--i:1">Afrobeats & Caribbean events, group trips and festival weekends.</p>
+    <div class="bento">
+      <a class="t ph l ouvre press rev" style="--i:2;background-image:url(../../images/festival/portimao-2027/all-white-night.webp)" href="#"><span class="pastille">On sale</span><b>Portimão 2027</b><em>June 5–13 · 13 parties</em></a>
+      <a class="t ph h press rev" style="--i:3;background-image:url(../../images/accueil/ski-800.webp)" href="#"><b>Afriskii</b><em>Feb 4–8, 2027</em></a>
+      <a class="t press rev" style="--i:4" href="#"><b>Guest list</b><em>Early access</em></a>
+      <a class="t ph press rev" style="--i:5;background-image:url(../../images/accueil/paris.webp)" href="#"><b>Paris</b><em>Fête de la Musique</em></a>
+      <a class="t ph press rev" style="--i:6;background-image:url(../../images/accueil/villa.webp)" href="#"><b>Jamaica 2027</b><em>Group trip</em></a>
+      <a class="t press rev" style="--i:7" href="#"><b>After parties</b><em>Portimão guide</em></a>
+      <a class="t soc2 press rev" style="--i:8" href="#"><span><b>@makena_entertainment</b><br><em style="color:#B6A798">Instagram</em></span><span class="ig"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/></svg></span></a>
+      <a class="t press rev" style="--i:9" href="#"><b>TikTok</b><em>Party recaps</em></a>
+      <a class="t press rev" style="--i:10" href="#"><b>WhatsApp</b><em>Community</em></a>
+    </div>
+  </div></div>
+</section>
+
+<!-- M4 -->
+<section class="bloc">
+  <h2>4 · Story</h2>
+  <p class="q">Des bulles façon Instagram, une par destination : elles s'ouvrent en story plein écran avec un bouton. Un bloc vidéo, puis des boutons pilule. Le bouton vedette se secoue de temps en temps.</p>
+  <div class="tel"><div class="ecran m4">
+    <div class="tete rev"><div class="logo"><i></i></div><h3>Makena Entertainment</h3><p class="bio">Afrobeats & Caribbean events, group trips and festival weekends.</p></div>
+    <div class="stories rev" style="--i:1">
+      <button class="st press" data-story="portimao"><i><span style="background-image:url(../../images/festival/portimao-2027/closing-night.webp)"></span></i>Portimão</button>
+      <button class="st press" data-story="afriskii"><i><span style="background-image:url(../../images/accueil/ski-800.webp)"></span></i>Afriskii</button>
+      <button class="st press" data-story="paris"><i><span style="background-image:url(../../images/accueil/paris.webp)"></span></i>Paris</button>
+      <button class="st press" data-story="jamaica"><i><span style="background-image:url(../../images/accueil/villa.webp)"></span></i>Jamaica</button>
+      <button class="st press" data-story="dc"><i><span style="background-image:url(../../images/accueil/dc.webp)"></span></i>D.C.</button>
+    </div>
+    <div class="corps">
+      <div class="vid rev" style="--i:2"><button aria-label="Play the recap"><svg class="ico" viewBox="0 0 24 24" fill="#1A1410"><path d="M7 4v16l13-8z"/></svg></button></div>
+      <a class="lien v press rev" style="--i:3" href="#"><span>Portimão 2027 · Get tickets</span></a>
+      <a class="lien press rev" style="--i:4" href="#"><span>Afriskii · Book the ski trip</span></a>
+      <a class="lien press rev" style="--i:5" href="#"><span>Paris · Join the list</span></a>
+      <a class="lien press rev" style="--i:6" href="#"><span>Guest list</span></a>
+      <a class="lien press rev" style="--i:7" href="#"><span>WhatsApp community</span></a>
+      <a class="lien press rev" style="--i:8" href="#"><span>Become an ambassador</span></a>
+      <div class="soc rev" style="--i:9;margin-top:10px" data-soc></div>
+    </div>
+    <div class="story-plein" data-plein><div class="barre"><i></i></div><button class="x" aria-label="Close">✕</button><div class="bas"><b></b><a href="#">See more</a></div></div>
+  </div></div>
+</section>
+
+<!-- M5 -->
+<section class="bloc">
+  <h2>5 · Platine</h2>
+  <p class="q">Le lien vedette est le disque « en lecture », avec un vinyle qui tourne. Les autres liens forment la tracklist. Toucher une piste la met en lecture. Ça rappelle la platine du pied de page.</p>
+  <div class="tel"><div class="ecran m5">
+    <div class="tete rev"><div class="logo"></div><h3>Makena Entertainment</h3></div>
+    <p class="bio rev" style="--i:1">Afrobeats & Caribbean events, group trips and festival weekends.</p>
+    <div class="deck rev" style="--i:2">
+      <div class="vinyle"></div>
+      <div class="np"><span class="eq"><i></i><i></i><i></i></span><b data-np-t>Portimão 2027</b><em data-np-s>June 5–13 · 13 parties</em><br><a href="#" data-np-a>Get tickets</a></div>
+    </div>
+    <div class="liste">
+      <button class="piste on press rev" style="--i:3" data-t="Portimão 2027" data-s="June 5–13 · 13 parties" data-a="Get tickets"><span class="n">01</span><span><b>Portimão 2027</b><em>June 5–13</em></span><span class="mono">Tickets</span></button>
+      <button class="piste press rev" style="--i:4" data-t="Afriskii" data-s="Feb 4–8, 2027 · ski trip" data-a="Book now"><span class="n">02</span><span><b>Afriskii</b><em>Feb 4–8, 2027</em></span><span class="mono">Trip</span></button>
+      <button class="piste press rev" style="--i:5" data-t="Fête de la Musique · Paris" data-s="Join the list" data-a="Join the list"><span class="n">03</span><span><b>Paris</b><em>Fête de la Musique</em></span><span class="mono">List</span></button>
+      <button class="piste press rev" style="--i:6" data-t="Jamaica 2027" data-s="Group trip" data-a="See the trip"><span class="n">04</span><span><b>Jamaica 2027</b><em>Group trip</em></span><span class="mono">Trip</span></button>
+      <button class="piste press rev" style="--i:7" data-t="Guest list" data-s="Early access and drops" data-a="Sign up"><span class="n">05</span><span><b>Guest list</b><em>Early access</em></span><span class="mono">Join</span></button>
+      <button class="piste press rev" style="--i:8" data-t="Become an ambassador" data-s="Earn with your code" data-a="Apply"><span class="n">06</span><span><b>Ambassador</b><em>Earn with your code</em></span><span class="mono">Apply</span></button>
+      <div class="soc rev" style="--i:9;margin-top:18px" data-soc></div>
+    </div>
+  </div></div>
+</section>
+</div>
+
+<section class="admin">
+  <h2>Admin · Pages › Links</h2>
+  <p class="q">Tous les liens dispo sont mis d'office, avec l'état « À valider ». On valide ensemble, on glisse pour changer l'ordre, ★ met en avant (un seul lien vedette, ou plusieurs avec un badge). On peut ajouter une date de début et de fin pour qu'un lien apparaisse et disparaisse tout seul. Les clics de chaque lien sont comptés (PostHog).</p>
+  <div id="ad"></div>
+</section>
+
+<script>
+const SOC = [
+  ['Instagram','<rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor"/>'],
+  ['TikTok','<path d="M14 3v11a4 4 0 1 1-4-4M14 3c0 3 2 5 5 5"/>'],
+  ['WhatsApp','<path d="M4 20l1.4-4A8 8 0 1 1 8 19z"/>'],
+  ['Eventbrite','<path d="M5 12h14M12 5l7 7-7 7"/>'],
+];
+document.querySelectorAll('[data-soc]').forEach(el => { el.innerHTML = SOC.map(([n, p]) => `<a class="press" href="#" aria-label="${n}"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">${p}</svg></a>`).join(''); });
+
+/* compte à rebours */
+document.querySelectorAll('[data-cpt]').forEach(el => {
+  const fin = new Date(el.dataset.cpt).getTime(), b = el.querySelectorAll('b');
+  const tic = () => { let s = Math.max(0, (fin - Date.now()) / 1000) | 0; const v = [s / 86400 | 0, s / 3600 % 24 | 0, s / 60 % 60 | 0, s % 60]; v.forEach((x, i) => b[i].textContent = String(x).padStart(2, '0')); };
+  tic(); setInterval(tic, 1000);
+});
+
+/* sélecteur segmenté : bulle qui glisse + filtre */
+document.querySelectorAll('[data-seg]').forEach(seg => {
+  const bulle = seg.querySelector('.bulle'), btns = [...seg.querySelectorAll('button')];
+  const place = b => { bulle.style.width = b.offsetWidth + 'px'; bulle.style.transform = `translateX(${b.offsetLeft - 4}px)`; };
+  requestAnimationFrame(() => place(btns[0]));
+  btns.forEach(b => b.addEventListener('click', () => {
+    btns.forEach(x => x.setAttribute('aria-pressed', x === b)); place(b);
+    seg.parentElement.querySelectorAll('.liste .lien').forEach(l => {
+      const ok = b.dataset.f === 'tout' || l.dataset.c === b.dataset.f;
+      l.hidden = !ok; if (ok) { l.classList.remove('rev', 'fade-in'); void l.offsetWidth; l.classList.add('fade-in'); }
+    });
+  }));
+});
+
+/* stories plein écran */
+const STORY = { portimao: ['Portimão 2027 · June 5–13', 'images/festival/portimao-2027/closing-night.webp', 'Get tickets'], afriskii: ['Afriskii · Feb 4–8, 2027', 'images/accueil/ski.webp', 'Book the trip'], paris: ['Fête de la Musique · Paris', 'images/accueil/paris.webp', 'Join the list'], jamaica: ['Jamaica 2027', 'images/accueil/villa.webp', 'See the trip'], dc: ['AfroPlusFest · D.C.', 'images/accueil/dc.webp', 'See events'] };
+const plein = document.querySelector('[data-plein]');
+let minu;
+document.querySelectorAll('[data-story]').forEach(b => b.addEventListener('click', () => {
+  const [t, img, a] = STORY[b.dataset.story];
+  plein.style.backgroundImage = `linear-gradient(180deg,rgba(0,0,0,.2),rgba(0,0,0,.65)),url(../../${img})`;
+  plein.querySelector('b').textContent = t; plein.querySelector('.bas a').textContent = a;
+  const i = plein.querySelector('.barre i'); plein.classList.remove('ok'); void i.offsetWidth; plein.classList.add('ok'); b.classList.add('vu');
+  clearTimeout(minu); minu = setTimeout(() => plein.classList.remove('ok'), 5000);
+}));
+plein.querySelector('.x').addEventListener('click', () => plein.classList.remove('ok'));
+
+/* platine */
+document.querySelectorAll('.m5 .piste').forEach(p => p.addEventListener('click', () => {
+  const m5 = p.closest('.m5'); m5.querySelectorAll('.piste').forEach(x => x.classList.toggle('on', x === p));
+  const np = m5.querySelector('.np'); np.classList.remove('fade-in'); void np.offsetWidth; np.classList.add('fade-in');
+  m5.querySelector('[data-np-t]').textContent = p.dataset.t; m5.querySelector('[data-np-s]').textContent = p.dataset.s; m5.querySelector('[data-np-a]').textContent = p.dataset.a;
+  const v = m5.querySelector('.vinyle'); v.style.animation = 'none'; void v.offsetWidth; v.style.animation = '';
+}));
+
+/* Admin : liens trouvés sur le site, à valider */
+const LIENS = [
+  ['Portimão 2027 · June 5–13', '/portimao', true], ['Afriskii · Feb 4–8, 2027', '/afriskii', false], ['Fête de la Musique · Paris', '/paris', false], ['AfroPlusFest · D.C.', '/afro-plus-dc', false],
+  ['Group trips', '/trips', false], ['Jamaica 2027', '/jamaica', false], ['Punta Cana 2026', '/punta-cana', false],
+  ['After parties in Portimão', '/afronation-after-parties-portimao', false], ['Pool parties in Portimão', '/pool-parties-portimao', false], ['Boat parties in Portimão', '/boat-parties-portimao', false], ['Portimão FAQ', '/afronation-portimao-faq', false],
+  ['Guest list', '/sign-up', false], ['Become an ambassador', '/ambassador', false], ['Contact', '/contact', false], ['FAQ', '/faq', false],
+  ['Instagram @makena_entertainment', 'instagram.com/makena_entertainment', false], ['TikTok', 'tiktok.com/@makena_entertainment', false], ['WhatsApp community', 'chat.whatsapp.com/…', false], ['Eventbrite', 'eventbrite.com/o/makena-entertainment…', false],
+];
+const ad = document.getElementById('ad');
+const dessine = () => { ad.innerHTML = LIENS.map(([t, h, v], i) => `<div class="ad-l${v ? ' vedette' : ''}" data-i="${i}"><span class="g" aria-hidden="true">⋮⋮</span><span><b>${t}</b><em>${h}</em></span><span class="etat ${v || i < 1 ? 'ok' : 'a'}">${v || i < 1 ? 'Validé' : 'À valider'}</span><button class="st" aria-pressed="${v}" aria-label="Mettre en avant">${v ? '★' : '☆'}</button><button>Masquer</button></div>`).join(''); };
+dessine();
+ad.addEventListener('click', e => { const b = e.target.closest('.st'); if (!b) return; const i = +b.closest('.ad-l').dataset.i; LIENS[i][2] = !LIENS[i][2]; dessine(); });
+</script>
+</body>
+</html>

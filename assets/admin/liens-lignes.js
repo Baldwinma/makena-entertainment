@@ -37,6 +37,8 @@ etendre({
   lk_nouveau: ['Nouveau lien', 'New link'],
 });
 
+/** Chemin d'image du site : relatif à la racine, pas à /admin. */
+const image = s => (!s || /^(https?:|data:|\/)/.test(s) ? s : '/' + s);
 const URL_OK = /^(https:\/\/[^\s]+|\/[^\s/][^\s]*|\/)$/;
 
 /** Bouton icône 44 × 44 avec libellé accessible. */
@@ -100,7 +102,8 @@ function rang(r, f) {
   const poignee = el('span', { class: 'lk-ad-poignee', 'data-lk-poignee': '', title: t('lk_glisser'), 'aria-hidden': 'true', texte: '⠿' });
   poignee.addEventListener('pointerdown', () => { li.draggable = true; });
   li.addEventListener('dragend', () => { li.draggable = false; });
-  const vg = el('span', { class: 'lk-ad-vg' }, r.vignette ? el('img', { src: r.vignette, alt: '', loading: 'lazy' }) : el('span', { 'aria-hidden': 'true', texte: (r.nom || '?').charAt(0).toUpperCase() }));
+  const initiale = () => el('span', { 'aria-hidden': 'true', texte: (r.nom || '?').charAt(0).toUpperCase() });
+  const vg = el('span', { class: 'lk-ad-vg' }, r.vignette ? el('img', { src: image(r.vignette), alt: '', loading: 'lazy', onerror: e => e.target.replaceWith(initiale()) }) : initiale());
   remplir(li, poignee, bouton({ 'data-lk-haut': '', class: 'lk-ad-bt lk-ad-bt--fl' }, '↑', t('lk_haut')), bouton({ 'data-lk-bas': '', class: 'lk-ad-bt lk-ad-bt--fl' }, '↓', t('lk_bas')), vg, nom, etat, actions);
   li.querySelector('[data-lk-haut]').onclick = () => f.bouger(-1);
   li.querySelector('[data-lk-bas]').onclick = () => f.bouger(1);

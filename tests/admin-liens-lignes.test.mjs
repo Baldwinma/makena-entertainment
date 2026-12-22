@@ -94,3 +94,23 @@ test('pas de débordement à 375 px, aucune erreur', async () => {
   assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth));
   assert.deepEqual(p.errs, []);
 });
+
+test('vignettes : chemin du site (pas /admin/images), image chargée', async () => {
+  const p = await ouvrir();
+  await p.waitForFunction(() => document.querySelector('[data-lk-rang="portimao"] img')?.complete);
+  const [src, w] = await p.$eval('[data-lk-rang="portimao"] img', i => [i.getAttribute('src'), i.naturalWidth]);
+  assert.match(src, /^\/images\//);
+  assert.ok(w > 0, 'image chargée');
+});
+
+test('375 px : nom et boutons sur une seule ligne (Portimão et Berlin avec 🗑)', async () => {
+  const p = await ouvrir(375);
+  for (const ref of ['portimao', 'annonce-0']) {
+    const r = await p.$eval(`[data-lk-rang="${ref}"]`, li => {
+      const c = x => { const b = li.querySelector(x).getBoundingClientRect(); return Math.round(b.top + b.height / 2); };
+      return ['[data-lk-poignee]', '[data-lk-titre]', '[role="switch"]', '[data-lk-modifier]', '[data-lk-valider]'].map(c)
+        .concat(li.querySelector('[data-lk-supprimer]') ? [c('[data-lk-supprimer]')] : []);
+    });
+    assert.ok(Math.max(...r) - Math.min(...r) <= 14, ref + ' : ' + r);
+  }
+});

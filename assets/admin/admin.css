@@ -1896,5 +1896,24 @@ html.ad-theme-change *,html.ad-theme-change *::before,html.ad-theme-change *::af
 .lk-ad-soiree{min-height:40px;padding:0 12px;border-radius:99px;border:1px solid color-mix(in srgb,currentColor 20%,transparent);background:transparent;color:inherit;font:inherit;font-size:.875rem;cursor:pointer}
 .lk-ad-soiree[aria-pressed=true]{background:rgba(214,138,18,.18);border-color:#D68A12}
 .lk-ad-ajout{display:flex;align-items:center;min-height:48px;width:100%;padding:0 14px;border-radius:12px;border:1px dashed color-mix(in srgb,currentColor 30%,transparent);background:transparent;color:inherit;font:inherit;cursor:pointer}
-@media (max-width:767.98px){.lk-ad-bt--fl{display:none}.lk-ad-actions{margin-left:30px}}
+@media (max-width:767.98px){
+  .lk-ad-bt--fl{display:none}
+  .lk-ad-rang{gap:4px;padding:6px 6px 6px 2px}
+  .lk-ad-poignee{width:14px}
+  .lk-ad-vg{width:32px;height:32px;border-radius:8px}
+  .lk-ad-nom{flex:1 1 0;gap:2px}
+  .lk-ad-nom small{font-size:.75rem}
+  .lk-ad-titre{font-size:.875rem}
+  /* état : point de couleur (texte gardé pour les lecteurs d'écran) */
+  .lk-ad-etat{width:8px;height:8px;padding:0;font-size:0;background:currentColor}
+  .lk-ad-etat--ok{color:#3DB77E}.lk-ad-etat--att{color:#D68A12}.lk-ad-etat--abs,.lk-ad-etat--passe{color:color-mix(in srgb,currentColor 45%,transparent)}
+  .lk-ad-actions{gap:4px}
+  .lk-ad-bt{width:34px;border-radius:10px}
+  .lk-ad-sw{width:40px;height:24px;margin:0 2px}
+  .lk-ad-sw::after{width:18px;height:18px}
+  .lk-ad-sw[aria-checked=true]::after{transform:translateX(16px)}
+  /* en modification : les champs prennent la ligne, les boutons passent dessous */
+  .lk-ad-nom:has(.lk-ad-input){flex-basis:100%;order:9}
+  .lk-ad-etoiles{padding-left:0}
+}
 @media (prefers-reduced-motion:reduce){.lk-ad-sw::after{transition:none}}

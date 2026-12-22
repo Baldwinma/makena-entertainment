@@ -401,3 +401,13 @@ Confirmation selon la maquette 3.
 - Chaque écran arrive en fondu, bloc après bloc. Message d'état qui monte du bas. Sélecteurs FR/EN et thème avec bulle qui glisse. Changement de thème en fondu. Boutons et champs avec transitions douces.
 - « Animations réduites » du téléphone ou de l'ordinateur : tout est immédiat.
 - Test : `admin-animations` (3).
+
+## 42. Page Links (/links) et son éditeur en lignes dans l'Admin (22/12)
+
+- Nouvelle page `/links`, comme un Linktree : diaporama de photos en haut (sans compte à rebours), nom et bio, puis une carte par destination ou voyage. Une carte se retourne pour montrer les prochaines soirées avec TICKETS ; une seule carte ouverte à la fois ; elle se referme en touchant le vide, avec ↺ ou avec Échap. Animations réduites : simple fondu.
+- Les lignes s'ajoutent toutes seules depuis les pages destination et voyage. Une destination passée disparaît. Une ligne sans soirée à venir (voyage) est un lien direct.
+- Au dos d'une carte : les soirées marquées ★ ; sans ★, les 3 prochaines.
+- SEO neutre : titre « Makena Links · Afro Nation Week Portimão after parties ». Jamais de mot laissant croire à un lien officiel.
+- Admin › Pages › Links : une ligne par destination, tout sur la même ligne, téléphone compris. Poignée pour glisser (et ↑↓ sur ordinateur) : l'ordre choisi est celui de /links (ex. Paris tout en haut). Interrupteur Visible, ★ pour choisir les soirées, ✎ renommer sur place (Entrée enregistre, Échap annule), ✓ Valider, 🗑 Supprimer en rouge avec « Supprimer X ? ». Ajouter une annonce (ex. Berlin), liens externes et réseaux de la même façon. Adresse `javascript:` refusée : https:// ou /page seulement.
+- Sur téléphone, l'état (validé, à valider, passé, page absente) est un point de couleur.
+- Tests : `site-liens`, `liens-auto`, `admin-liens-auto`, `admin-liens-lignes`.

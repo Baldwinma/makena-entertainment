@@ -49,7 +49,7 @@ export function erreurChamp(c, v) {
   return '';
 }
 
-export function creerFormulaire(schema, contenu, { surChangement = () => {}, liens = [], references = {}, decouper = false } = {}) {
+export function creerFormulaire(schema, contenu, { surChangement = () => {}, liens = [], references = {}, decouper = false, surMesure = {} } = {}) {
   const etat = structuredClone(contenu);
   const racine = el('div', { class: 'ad-form' });
   const champs = new Map(); // chemin → { c, input }
@@ -267,7 +267,12 @@ export function creerFormulaire(schema, contenu, { surChangement = () => {}, lie
       if (liste.length) racine.append(section(t('section_' + f), ...liste.map(c => champ(c, c.cle))));
     }
   } else if (simples.length) racine.append(section(t('section_page'), ...simples.map(c => champ(c, c.cle))));
-  for (const c of blocs) racine.append(el('section', { class: 'ad-section' }, champ(c, c.cle)));
+  /* surMesure[cle](acces) : éditeur propre à un bloc (null = bloc géré par un autre éditeur, rien d'affiché) */
+  const acces = { lire: ch => lire(etat, ch), ecrire: (ch, v) => { ecrire(etat, ch, v); surChangement(); } };
+  for (const c of blocs) {
+    const n = surMesure[c.cle] ? surMesure[c.cle](acces, c) : champ(c, c.cle);
+    if (n) racine.append(el('section', { class: 'ad-section' }, n));
+  }
   if (seo.length) racine.append(section(t('section_seo'), ...seo.map(c => champ(c, c.cle))));
 
   /** Contenu à envoyer : groupes facultatifs entièrement vides → null. */

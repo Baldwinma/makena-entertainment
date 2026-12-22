@@ -3,6 +3,7 @@ import { remplir, bloquerFond, squelette } from './dom.js';
 import { icone } from './nav.js';
 import { t, lib, langue, changerLangue } from './i18n.js';
 import { creerFormulaire } from './formulaire.js';
+import { editeursLiens } from './liens-lignes.js';
 import { apercuDirect } from './apercu-direct.js';
 import { ouvrirCreation } from './creer.js';
 import { afficherBillets } from './billets.js';
@@ -373,7 +374,8 @@ async function afficherPage(id, { restaurer = null, section = 1 } = {}) {
   if (!restaurer) { try { reprise = JSON.parse(localStorage.getItem(REPRISE + id) || 'null'); } catch { /* copie illisible */ } }
   let changements = 0; /* saisie faite pendant un envoi : reste « non enregistrée » */
   let direct = null;
-  const f = creerFormulaire(d.schema, restaurer || d.contenu, { surChangement: () => { sale = true; changements++; direct?.maj(); }, liens: d.liens || [], references: d.references || {}, decouper: true });
+  const f = creerFormulaire(d.schema, restaurer || d.contenu, { surChangement: () => { sale = true; changements++; direct?.maj(); }, liens: d.liens || [], references: d.references || {}, decouper: true,
+    surMesure: d.page.modele === 'liens' ? editeursLiens({ api }) : {} });
   if (restaurer) sale = true;
   formCourant = { id, valeurs: () => f.valeurs() };
   const boutons = {};

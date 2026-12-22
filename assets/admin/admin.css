@@ -1857,3 +1857,44 @@ html.ad-theme-change *,html.ad-theme-change *::before,html.ad-theme-change *::af
 }
 /* Feuille « Plus » : langue et thème sur leur ligne, Sécurité et Se déconnecter côte à côte dessous */
 .ad-feuille-pied{flex-wrap:wrap}.ad-feuille-pied .ad-vue{flex:1 0 100%;justify-content:space-between}.ad-feuille-pied>.ad-bt{flex:1 1 0}
+
+/* ───────── Pages › Links : une ligne par destination ou lien (liens-lignes.js) ───────── */
+.lk-ad h2{margin:0 0 4px}
+.lk-ad-liste{list-style:none;margin:8px 0;padding:0;border:1px solid color-mix(in srgb,currentColor 12%,transparent);border-radius:14px;overflow:hidden}
+.lk-ad-rang{display:flex;flex-wrap:wrap;align-items:center;gap:6px;min-height:56px;padding:6px 8px;border-top:1px solid color-mix(in srgb,currentColor 10%,transparent);background:color-mix(in srgb,currentColor 3%,transparent)}
+.lk-ad-rang:first-child{border-top:0}
+.lk-ad-rang--masque .lk-ad-nom,.lk-ad-rang--masque .lk-ad-vg{opacity:.45}
+.lk-ad-poignee{width:24px;text-align:center;cursor:grab;color:color-mix(in srgb,currentColor 55%,transparent);touch-action:none;user-select:none}
+.lk-ad-vg{width:40px;height:40px;border-radius:10px;overflow:hidden;flex:none;display:grid;place-items:center;background:color-mix(in srgb,currentColor 10%,transparent);font-weight:600}
+.lk-ad-vg img{width:100%;height:100%;object-fit:cover}
+.lk-ad-nom{flex:1 1 160px;min-width:0;display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.lk-ad-titre{font-weight:600;font-size:.9375rem;flex-basis:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lk-ad-nom small{font-size:.75rem;opacity:.7;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
+.lk-ad-input{flex:1 1 140px;min-width:0;height:40px;border-radius:10px;border:1px solid color-mix(in srgb,currentColor 25%,transparent);background:transparent;color:inherit;font:inherit;font-size:16px;padding:0 10px}
+.lk-ad-err{flex-basis:100%;font-size:.8125rem;color:var(--danger)}
+.lk-ad-err:empty{display:none}
+.lk-ad-etat{font-size:.75rem;border-radius:99px;padding:3px 10px;flex:none}
+.lk-ad-etat--ok{background:rgba(48,164,108,.16);color:#3DB77E}
+.lk-ad-etat--att{background:rgba(255,183,77,.16);color:#D68A12}
+.lk-ad-etat--abs,.lk-ad-etat--passe{background:color-mix(in srgb,currentColor 10%,transparent)}
+.lk-ad-actions{display:flex;align-items:center;gap:6px;flex:none;margin-left:auto}
+.lk-ad-bt{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;border:0;background:color-mix(in srgb,currentColor 8%,transparent);color:inherit;font-size:1rem;cursor:pointer;flex:none}
+.lk-ad-bt--fl{width:32px}
+.lk-ad-bt--ok[aria-pressed=true]{background:rgba(48,164,108,.2);color:#3DB77E}
+.lk-ad-bt--etoile{color:#D68A12}
+.lk-ad-bt--sup{color:var(--danger)}
+.lk-ad-sw{position:relative;width:48px;height:28px;border-radius:99px;border:0;background:color-mix(in srgb,currentColor 25%,transparent);flex:none;cursor:pointer;margin:0 4px}
+.lk-ad-sw::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:transform .25s cubic-bezier(.22,1,.36,1)}
+.lk-ad-sw[aria-checked=true]{background:#30A46C}
+.lk-ad-sw[aria-checked=true]::after{transform:translateX(20px)}
+.lk-ad-conf{font-size:.875rem}
+.lk-ad-oui,.lk-ad-non{height:44px;padding:0 14px;border-radius:12px;border:0;font:inherit;font-weight:600;cursor:pointer}
+.lk-ad-oui{background:#E5484D;color:#fff}
+.lk-ad-non{background:color-mix(in srgb,currentColor 10%,transparent);color:inherit}
+.lk-ad-etoiles{flex-basis:100%;display:flex;flex-wrap:wrap;gap:6px;padding:4px 0 4px 30px}
+.lk-ad-etoiles .ad-aide{flex-basis:100%;margin:0}
+.lk-ad-soiree{min-height:40px;padding:0 12px;border-radius:99px;border:1px solid color-mix(in srgb,currentColor 20%,transparent);background:transparent;color:inherit;font:inherit;font-size:.875rem;cursor:pointer}
+.lk-ad-soiree[aria-pressed=true]{background:rgba(214,138,18,.18);border-color:#D68A12}
+.lk-ad-ajout{display:flex;align-items:center;min-height:48px;width:100%;padding:0 14px;border-radius:12px;border:1px dashed color-mix(in srgb,currentColor 30%,transparent);background:transparent;color:inherit;font:inherit;cursor:pointer}
+@media (max-width:767.98px){.lk-ad-bt--fl{display:none}.lk-ad-actions{margin-left:30px}}
+@media (prefers-reduced-motion:reduce){.lk-ad-sw::after{transition:none}}

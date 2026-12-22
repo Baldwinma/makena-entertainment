@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Maquettes — page Liens · corps par destination</title>
+<link rel="stylesheet" href="../../assets/socle/polices.css">
+<style>
+:root{--org:#FF7A3D;--org2:#FF8A1F;--ink:#1A1410;--mut:#6B5B4E;--cr:#F3EBDD;--cm:#B6A798;--bg:#0F0D0C;--c2:#1D1B1A;--ln:rgba(243,235,221,.1);
+--e:cubic-bezier(.22,1,.36,1);--titre:'Unbounded Titres','Unbounded',system-ui,sans-serif;--body:'DM Sans',system-ui,sans-serif;--mono:'DM Mono',ui-monospace,monospace}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-tap-highlight-color:transparent}
+body{font-family:var(--body);background:#E9E2D6;color:var(--ink);padding:28px 16px 60px}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;touch-action:manipulation;text-align:left}
+.intro{max-width:1100px;margin:0 auto 26px}
+.intro h1{font-family:var(--titre);font-size:28px;line-height:1.15}
+.intro p{margin-top:8px;color:var(--mut);max-width:78ch;line-height:1.55}
+.grille{display:flex;flex-wrap:wrap;gap:34px 26px;justify-content:center;max-width:1900px;margin:0 auto}
+.bloc{width:360px}
+.bloc h2{font-family:var(--titre);font-size:18px;margin-bottom:4px}
+.bloc .q{font-size:14px;color:var(--mut);line-height:1.45;margin-bottom:12px;min-height:80px}
+.tel{width:360px;height:760px;border-radius:44px;background:#111;padding:10px;box-shadow:0 30px 60px -30px rgba(0,0,0,.45)}
+.ecran{width:100%;height:100%;border-radius:35px;overflow:hidden auto;position:relative;scrollbar-width:none;overscroll-behavior:contain;background:var(--bg);color:var(--cr)}
+.ecran::-webkit-scrollbar{display:none}
+.rev{opacity:0;transform:translateY(14px);animation:rev .6s var(--e) forwards;animation-delay:calc(var(--i,0)*55ms + 120ms)}
+@keyframes rev{to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;animation-delay:0s!important;transition-duration:.01ms!important}}
+.press{transition:transform .16s var(--e)}
+.press:active{transform:scale(.97)}
+.mono{font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase}
+.ico{width:20px;height:20px;flex:none}
+.vinyle{display:block;border-radius:50%;flex:none;position:relative;background:radial-gradient(circle,var(--lab,#FF7A3D) 0 17%,#0b0b0b 18% 20%,#1c1c1c 21% 100%);box-shadow:inset 0 0 0 4px #0b0b0b;animation:tourne 3.6s linear infinite}
+.vinyle::before{content:"";position:absolute;inset:14%;border-radius:50%;box-shadow:0 0 0 6px rgba(255,255,255,.035),0 0 0 13px rgba(255,255,255,.03)}
+.vinyle.stop{animation-play-state:paused}
+@keyframes tourne{to{transform:rotate(1turn)}}
+
+/* haut = maquette B */
+.hero{padding:30px 18px 6px;text-align:center}
+.hero .logo{width:76px;height:76px;margin:0 auto 10px;border-radius:50%;background:var(--cr) url(../../assets/socle/logo-120.webp) center/72% no-repeat;box-shadow:0 0 0 3px var(--bg),0 0 0 5px var(--org)}
+.hero h3{font-family:var(--titre);font-size:20px}
+.hero p{color:var(--cm);font-size:14px;line-height:1.45;margin-top:4px}
+.vedette{display:block;margin:14px 16px 4px;border-radius:22px;overflow:hidden;background:var(--c2);border:1px solid var(--ln)}
+.vedette .ph{height:150px;background:url(../../images/festival/portimao-2027/all-white-night.webp) center/cover;position:relative;overflow:hidden}
+.vedette .ph .vinyle{position:absolute;right:-40px;bottom:-40px;width:130px;height:130px}
+.vedette .in{padding:12px 14px 14px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.vedette b{font-family:var(--titre);font-size:15px;display:block}
+.vedette em{font-style:normal;color:var(--cm);font-size:13px}
+.btn{display:inline-flex;align-items:center;justify-content:center;height:44px;padding:0 18px;border-radius:99px;background:var(--org);color:var(--ink);font-weight:600;font-size:14px;position:relative;overflow:hidden;flex:none}
+.btn::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.5),transparent 70%);transform:translateX(-100%);animation:brille 2.8s var(--e) infinite 1s}
+@keyframes brille{60%,100%{transform:translateX(100%)}}
+.titre-sec{color:var(--cm);margin:22px 20px 10px;display:flex;justify-content:space-between}
+.corps{padding:0 16px}
+
+/* liens externes (commun) */
+.ext{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:0 16px}
+.ext a{display:flex;align-items:center;gap:10px;min-height:56px;padding:8px 12px;border-radius:14px;background:var(--c2);border:1px solid var(--ln);font-size:14px;font-weight:600;line-height:1.2}
+.ext a small{display:block;font-weight:400;font-size:12px;color:var(--cm)}
+.ext a i{width:32px;height:32px;border-radius:10px;display:grid;place-items:center;flex:none;font-style:normal;font-weight:700;font-size:13px}
+.ext a.large{grid-column:1/-1}
+/* réseaux en bas */
+.pied{padding:22px 16px 26px;text-align:center}
+.soc{display:flex;gap:12px;justify-content:center}
+.soc a{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;background:var(--c2);border:1px solid var(--ln);transition:transform .3s var(--e),background .3s}
+@media (hover:hover) and (pointer:fine){.soc a:hover{transform:translateY(-3px);background:#2A2522}}
+.pied p{margin-top:12px;color:#6E6259;font-size:12px}
+
+/* commun : liste d'events d'une destination */
+.evs{display:grid;gap:8px}
+.ev{display:grid;grid-template-columns:48px 1fr auto;gap:10px;align-items:center;padding:8px;border-radius:14px;background:rgba(243,235,221,.06)}
+.ev .d{border-radius:10px;background:var(--cr);color:var(--ink);text-align:center;padding:5px 0;font-family:var(--mono);font-size:12px;line-height:1.15}
+.ev .d b{display:block;font-family:var(--titre);font-size:16px}
+.ev strong{font-weight:600;font-size:14px;display:block;line-height:1.25}
+.ev em{font-style:normal;font-size:12px;color:var(--cm)}
+.ev .go{font-family:var(--mono);font-size:12px;color:var(--org)}
+.plus{display:flex;align-items:center;justify-content:center;gap:8px;height:46px;border-radius:99px;border:1.5px solid rgba(243,235,221,.25);font-weight:600;font-size:14px;margin-top:10px;transition:background .25s,border-color .25s}
+@media (hover:hover) and (pointer:fine){.plus:hover{background:rgba(243,235,221,.08);border-color:rgba(243,235,221,.5)}}
+.vide{font-size:13px;color:var(--cm);padding:6px 2px}
+
+/* ===== 1 · Billets dépliables ===== */
+.v1 .dest{border-radius:18px;background:var(--cr);color:var(--ink);margin-bottom:10px;overflow:hidden;position:relative}
+.v1 .dest>button{display:grid;grid-template-columns:52px 1fr 84px;align-items:center;width:100%;min-height:72px;position:relative}
+.v1 .dest .ph{width:52px;height:72px;background:center/cover;display:block}
+.v1 .dest .a{padding:10px 12px}
+.v1 .dest .a b{font-family:var(--titre);font-size:15px;display:block;line-height:1.2}
+.v1 .dest .a em{font-style:normal;font-size:13px;color:var(--mut)}
+.v1 .dest .b{display:flex;border-left:2px dashed rgba(26,20,16,.25);height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-family:var(--mono);font-size:12px}
+.v1 .dest .b .vinyle{width:34px;height:34px;--lab:#1A1410;animation-play-state:paused}
+.v1 .dest.ouvert .b .vinyle{animation-play-state:running;--lab:var(--org)}
+.v1 .dest>button::before,.v1 .dest>button::after{content:"";position:absolute;right:77px;width:14px;height:14px;border-radius:50%;background:var(--bg)}
+.v1 .dest>button::before{top:-7px}.v1 .dest>button::after{bottom:-7px}
+.v1 .tiroir{display:grid;grid-template-rows:0fr;transition:grid-template-rows .55s var(--e);background:#171412;color:var(--cr)}
+.v1 .tiroir>div{overflow:hidden}
+.v1 .tiroir .in{padding:12px}
+.v1 .dest.ouvert .tiroir{grid-template-rows:1fr}
+.v1 .dest.ouvert .ev{animation:rev .45s var(--e) both}
+.v1 .compte{display:inline-block;background:var(--org);color:var(--ink);border-radius:99px;padding:1px 8px;font-size:12px;margin-left:6px;font-family:var(--body);font-weight:600;letter-spacing:0}
+
+/* ===== 2 · Disques-onglets ===== */
+.v2 .platines{display:flex;gap:14px;overflow-x:auto;padding:4px 16px 10px;scrollbar-width:none;scroll-snap-type:x mandatory}
+.v2 .platines::-webkit-scrollbar{display:none}
+.v2 .dq{flex:none;width:80px;text-align:center;font-size:13px;scroll-snap-align:start;color:var(--cm);transition:color .3s}
+.v2 .dq .vinyle{width:72px;height:72px;margin:0 auto 6px;animation-play-state:paused;transition:transform .5s var(--e),box-shadow .5s}
+.v2 .dq .vinyle span{position:absolute;inset:31%;border-radius:50%;background:center/cover}
+.v2 .dq[aria-pressed=true]{color:var(--cr);font-weight:600}
+.v2 .dq[aria-pressed=true] .vinyle{animation-play-state:running;transform:scale(1.06);box-shadow:inset 0 0 0 4px #0b0b0b,0 0 0 2px var(--org)}
+.v2 .panneau{margin:0 16px;border-radius:20px;background:var(--c2);border:1px solid var(--ln);padding:14px;position:relative;overflow:hidden}
+.v2 .panneau .tete{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px}
+.v2 .panneau .tete b{font-family:var(--titre);font-size:16px}
+.v2 .panneau .tete em{font-style:normal;font-size:13px;color:var(--cm)}
+.v2 .glisse{animation:glisse .5s var(--e) both}
+@keyframes glisse{from{opacity:0;transform:translateX(30px)}}
+
+/* ===== 3 · Bacs à disques ===== */
+.v3 .bac{display:flex;gap:12px;overflow-x:auto;padding:4px 16px 12px;scrollbar-width:none;scroll-snap-type:x mandatory}
+.v3 .bac::-webkit-scrollbar{display:none}
+.v3 .poch{flex:none;width:132px;scroll-snap-align:start;position:relative;height:170px}
+.v3 .poch .cov{position:absolute;inset:0 0 38px 0;border-radius:10px;background:center/cover;z-index:2;box-shadow:6px 0 18px -8px rgba(0,0,0,.8);transition:transform .5s var(--e)}
+.v3 .poch .vinyle{position:absolute;top:6px;left:12px;width:118px;height:118px;z-index:1;transition:transform .7s var(--e);animation-play-state:paused}
+.v3 .poch b{position:absolute;left:2px;right:0;bottom:16px;font-size:14px;font-weight:600}
+.v3 .poch small{position:absolute;left:2px;bottom:0;font-size:12px;color:var(--cm)}
+.v3 .poch[aria-pressed=true] .vinyle{transform:translateY(-4px) translateX(26px);animation-play-state:running}
+.v3 .poch[aria-pressed=true] .cov{transform:translateX(-6px) rotate(-3deg)}
+.v3 .poch[aria-pressed=true] b{color:var(--org)}
+.v3 .sortie{margin:4px 16px 0}
+.v3 .sortie .ev{animation:sort .5s var(--e) both}
+@keyframes sort{from{opacity:0;transform:translateY(-16px) scale(.96)}}
+
+/* ===== 4 · Portefeuille ===== */
+.v4 .pile{padding:0 16px;position:relative}
+.v4 .carte{border-radius:20px;background:var(--cr);color:var(--ink);margin-top:-16px;position:relative;box-shadow:0 -10px 24px -14px rgba(0,0,0,.8);transition:margin-top .55s var(--e),transform .55s var(--e);overflow:hidden}
+.v4 .carte:first-child{margin-top:0}
+.v4 .carte>button{width:100%;display:flex;align-items:flex-start;gap:12px;padding:16px 14px 0 18px;min-height:64px}
+.v4 .carte .bande{position:absolute;left:0;top:0;bottom:0;width:6px;background:var(--col)}
+.v4 .carte b{font-family:var(--titre);font-size:15px}
+.v4 .carte em{font-style:normal;font-size:13px;color:var(--mut);margin-left:auto;font-family:var(--mono)}
+.v4 .carte .det{display:grid;grid-template-rows:0fr;transition:grid-template-rows .55s var(--e)}
+.v4 .carte .det>div{overflow:hidden}
+.v4 .carte .det .in{padding:0 14px 14px}
+.v4 .carte .ev{background:rgba(26,20,16,.06)}
+.v4 .carte .ev em{color:var(--mut)}
+.v4 .carte .plus{border-color:rgba(26,20,16,.25)}
+.v4 .carte.ouvert{margin-top:12px}
+.v4 .carte.ouvert+.carte{margin-top:12px}
+.v4 .carte.ouvert .det{grid-template-rows:1fr}
+.v4 .carte .photo{height:0;background:center/cover;transition:height .55s var(--e)}
+.v4 .carte.ouvert .photo{height:110px}
+
+/* ===== 5 · Albums et pistes ===== */
+.v5 .album{border-bottom:1px solid var(--ln)}
+.v5 .album>button{width:100%;display:grid;grid-template-columns:64px 1fr auto;gap:12px;align-items:center;padding:12px 4px;min-height:84px}
+.v5 .cv{position:relative;width:64px;height:64px}
+.v5 .cv i{position:absolute;inset:0;border-radius:8px;background:center/cover;z-index:2}
+.v5 .cv .vinyle{position:absolute;inset:3px;z-index:1;transition:transform .6s var(--e);animation-play-state:paused}
+.v5 .album.ouvert .cv .vinyle{transform:translateX(22px);animation-play-state:running}
+.v5 .album b{font-family:var(--titre);font-size:15px;display:block;line-height:1.2}
+.v5 .album em{font-style:normal;font-size:13px;color:var(--cm)}
+.v5 .chev{transition:transform .4s var(--e);color:var(--cm)}
+.v5 .album.ouvert .chev{transform:rotate(180deg)}
+.v5 .pistes{display:grid;grid-template-rows:0fr;transition:grid-template-rows .55s var(--e)}
+.v5 .pistes>div{overflow:hidden}
+.v5 .album.ouvert .pistes{grid-template-rows:1fr}
+.v5 .piste{display:grid;grid-template-columns:26px 1fr auto;gap:10px;align-items:center;min-height:52px;padding:6px 8px;border-radius:12px}
+.v5 .piste .n{font-family:var(--mono);font-size:13px;color:var(--cm)}
+.v5 .piste strong{font-weight:600;font-size:14px;display:block}
+.v5 .piste em{font-size:12px}
+.v5 .piste .go{font-family:var(--mono);font-size:12px;color:var(--org)}
+@media (hover:hover) and (pointer:fine){.v5 .piste:hover{background:rgba(243,235,221,.06)}.v5 .piste:hover .n{color:var(--org)}}
+.v5 .album.ouvert .piste{animation:rev .45s var(--e) both}
+.v5 .plein{display:flex;align-items:center;gap:8px;min-height:48px;padding:0 8px 10px;color:var(--org);font-weight:600;font-size:14px}
+
+/* Admin */
+.admin{max-width:1100px;margin:46px auto 0;background:#151515;color:var(--cr);border-radius:28px;padding:22px}
+.admin h2{font-family:var(--titre);font-size:20px}
+.admin p.q{color:var(--cm);font-size:14px;margin:4px 0 16px;line-height:1.55}
+.admin h4{font-size:14px;margin:16px 0 8px;color:var(--cm);font-weight:500}
+.ad-d{border-radius:14px;background:#1E1E1E;border:1px solid var(--ln);margin-bottom:8px;padding:10px 12px}
+.ad-d>div{display:flex;align-items:center;gap:10px;min-height:44px}
+.ad-d b{font-weight:600}
+.ad-d .auto{font-size:12px;color:#33C3D6;background:rgba(16,181,176,.15);border-radius:99px;padding:3px 10px}
+.ad-e{display:flex;align-items:center;gap:10px;min-height:44px;padding:4px 0 4px 18px;font-size:14px;color:var(--cm)}
+.ad-e button{margin-left:auto;min-width:44px;height:40px;border-radius:10px;background:#262626;color:#FFB74D;font-size:16px;text-align:center}
+.ad-e.on{color:var(--cr)}
+.ad-x{display:grid;grid-template-columns:1fr 1.4fr auto;gap:10px;align-items:center;padding:8px 12px;border-radius:14px;background:#1E1E1E;border:1px solid var(--ln);margin-bottom:8px;font-size:14px}
+.ad-x span:nth-child(2){color:var(--cm);font-family:var(--mono);font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ad-x .a{color:#FFB74D;font-size:12px}
+/* ===== 6 · Cartes d'embarquement ===== */
+.v6 .pass{border-radius:18px;background:var(--cr);color:var(--ink);margin-bottom:10px;overflow:hidden;position:relative}
+.v6 .pass>button{width:100%;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:6px;padding:14px 16px 12px;min-height:84px}
+.v6 .code{font-family:var(--titre);font-size:24px;line-height:1}
+.v6 .code small{display:block;font-family:var(--body);font-size:12px;color:var(--mut);margin-top:4px;font-weight:400}
+.v6 .vol{text-align:center;color:var(--col);font-size:20px;position:relative;width:70px}
+.v6 .vol::before{content:"";position:absolute;left:0;right:0;top:50%;border-top:2px dashed rgba(26,20,16,.2)}
+.v6 .vol span{position:relative;background:var(--cr);padding:0 4px;display:inline-block;transition:transform .7s var(--e)}
+.v6 .pass.ouvert .vol span{transform:translateX(22px) rotate(8deg)}
+.v6 .droite{text-align:right}
+.v6 .bande{display:flex;justify-content:space-between;padding:8px 16px;border-top:2px dashed rgba(26,20,16,.18);font-family:var(--mono);font-size:12px;color:var(--mut)}
+.v6 .bande b{color:var(--col);font-weight:500}
+.v6 .det{display:grid;grid-template-rows:0fr;transition:grid-template-rows .55s var(--e);background:#171412;color:var(--cr)}
+.v6 .det>div{overflow:hidden}
+.v6 .det .in{padding:12px}
+.v6 .pass.ouvert .det{grid-template-rows:1fr}
+.v6 .pass.ouvert .ev{animation:rev .45s var(--e) both}
+
+/* ===== 7 · Bento qui s'agrandit ===== */
+.v7 .bento{display:grid;grid-template-columns:1fr 1fr;grid-auto-flow:dense;gap:8px;padding:0 16px}
+.v7 .tuile{border-radius:18px;overflow:hidden;background:var(--c2);border:1px solid var(--ln);position:relative}
+.v7 .tuile>button{display:block;width:100%;height:120px;position:relative;background:center/cover}
+.v7 .tuile>button::after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 35%,rgba(0,0,0,.78))}
+.v7 .tuile .nom{position:absolute;left:12px;bottom:10px;right:10px;z-index:1}
+.v7 .tuile .nom b{font-family:var(--titre);font-size:15px;display:block}
+.v7 .tuile .nom em{font-style:normal;font-size:12px;color:#E8DCCB}
+.v7 .tuile .pastille{position:absolute;top:8px;right:8px;z-index:1;background:var(--org);color:var(--ink);border-radius:99px;padding:2px 9px;font-size:12px;font-weight:600}
+.v7 .tuile.large{grid-column:1/-1}
+.v7 .tuile.ouvert{grid-column:1/-1}
+.v7 .tuile.ouvert>button{height:160px}
+.v7 .tuile .det{display:none;padding:12px}
+.v7 .tuile.ouvert .det{display:block}
+.v7 .tuile.ouvert .ev{animation:rev .45s var(--e) both}
+::view-transition-group(*){animation-duration:.5s;animation-timing-function:cubic-bezier(.22,1,.36,1)}
+
+/* ===== 8 · Onglets + bannière ===== */
+.v8 .onglets{position:relative;display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;margin:0 16px 12px;padding:4px;border-radius:99px;background:#1E1A17}
+.v8 .onglets::-webkit-scrollbar{display:none}
+.v8 .onglets button{position:relative;z-index:1;flex:none;height:38px;padding:0 14px;border-radius:99px;font-size:14px;font-weight:500;color:var(--cm);transition:color .3s}
+.v8 .onglets button[aria-pressed=true]{color:var(--ink)}
+.v8 .onglets .bulle{position:absolute;top:4px;bottom:4px;left:0;border-radius:99px;background:var(--cr);transition:transform .45s var(--e),width .45s var(--e)}
+.v8 .banniere{margin:0 16px;height:150px;border-radius:20px;overflow:hidden;position:relative;background:#222}
+.v8 .banniere i{position:absolute;inset:0;background:center/cover;transition:opacity .6s var(--e),transform 1.2s var(--e)}
+.v8 .banniere i.sort{opacity:0;transform:scale(1.08)}
+.v8 .banniere::after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 30%,rgba(0,0,0,.8))}
+.v8 .banniere div{position:absolute;left:14px;bottom:12px;z-index:1}
+.v8 .banniere b{font-family:var(--titre);font-size:20px;display:block}
+.v8 .banniere em{font-style:normal;font-size:13px;color:#E8DCCB}
+.v8 .liste{padding:12px 16px 0}
+.v8 .liste .ev{animation:glisse .45s var(--e) both}
+@keyframes glisse{from{opacity:0;transform:translateX(24px)}}
+
+/* ===== 9 · Ligne du temps ===== */
+.v9 .frise{position:relative;padding:0 16px 0 44px}
+.v9 .frise::before{content:"";position:absolute;left:25px;top:8px;bottom:8px;width:2px;background:rgba(243,235,221,.12)}
+.v9 .remplit{position:absolute;left:25px;top:8px;width:2px;background:var(--org);transition:height .7s var(--e);height:0}
+.v9 .etape{position:relative;margin-bottom:6px}
+.v9 .etape>button{width:100%;display:flex;align-items:center;gap:12px;min-height:64px;padding:8px 10px;border-radius:14px;transition:background .3s}
+.v9 .etape.ouvert>button{background:rgba(243,235,221,.06)}
+.v9 .point{position:absolute;left:-25px;top:26px;width:14px;height:14px;border-radius:50%;background:var(--bg);border:2px solid rgba(243,235,221,.35);transition:background .4s,border-color .4s,transform .4s var(--e)}
+.v9 .etape.passe .point,.v9 .etape.ouvert .point{background:var(--col);border-color:var(--col)}
+.v9 .etape.ouvert .point{transform:scale(1.3)}
+.v9 .mois{font-family:var(--mono);font-size:12px;color:var(--cm);width:34px;flex:none;line-height:1.2}
+.v9 .mois b{display:block;font-family:var(--titre);font-size:16px;color:var(--cr)}
+.v9 .etape .ph{width:44px;height:44px;border-radius:12px;background:center/cover;flex:none}
+.v9 .etape strong{font-family:var(--titre);font-size:15px;display:block;line-height:1.2}
+.v9 .etape em{font-style:normal;font-size:13px;color:var(--cm)}
+.v9 .det{display:grid;grid-template-rows:0fr;transition:grid-template-rows .55s var(--e)}
+.v9 .det>div{overflow:hidden}
+.v9 .det .in{padding:6px 0 12px}
+.v9 .etape.ouvert .det{grid-template-rows:1fr}
+.v9 .etape.ouvert .ev{animation:rev .45s var(--e) both}
+
+/* ===== 10 · Carrousel ===== */
+.v10 .rail{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding:0 16px;scrollbar-width:none;scroll-padding:0 16px}
+.v10 .rail::-webkit-scrollbar{display:none}
+.v10 .carte{flex:none;width:calc(100% - 44px);height:190px;border-radius:22px;position:relative;overflow:hidden;scroll-snap-align:start;background:center/cover;transition:transform .5s var(--e),opacity .5s}
+.v10 .carte:not(.actif){transform:scale(.94);opacity:.6}
+.v10 .carte::after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 35%,rgba(0,0,0,.82))}
+.v10 .carte div{position:absolute;left:16px;right:16px;bottom:14px;z-index:1;display:flex;justify-content:space-between;align-items:flex-end}
+.v10 .carte b{font-family:var(--titre);font-size:20px;display:block}
+.v10 .carte em{font-style:normal;font-size:13px;color:#E8DCCB}
+.v10 .carte span.n{font-family:var(--mono);font-size:12px;color:#E8DCCB}
+.v10 .points{display:flex;gap:6px;justify-content:center;margin:12px 0}
+.v10 .points i{width:6px;height:6px;border-radius:99px;background:rgba(243,235,221,.25);transition:width .4s var(--e),background .4s}
+.v10 .points i.on{width:22px;background:var(--org)}
+.v10 .sous{padding:0 16px}
+.v10 .sous .ev{animation:rev .45s var(--e) both}
+
+</style>
+</head>
+<body>
+<header class="intro">
+  <h1>Page Liens · corps par destination · 5 autres maquettes (6 à 10)</h1>
+  <p>Le haut garde le logo et la bio de B, sans la carte « Now playing ». Les réseaux sont tout en bas. Le corps est rangé tout seul par destination. Seules les soirées marquées ★ apparaissent, et « More » ouvre la page de la destination. Les liens externes suivent. Tout est cliquable.</p>
+</header>
+<div class="grille">
+  <section class="bloc"><h2>6 · Cartes d'embarquement</h2><p class="q">Chaque destination est une carte d'embarquement, avec son code (PTM, PAR…) et ses dates, comme sur la page Trips. Au toucher, l'avion avance et la carte s'ouvre sur les soirées mises en avant.</p><div class="tel"><div class="ecran" data-v="6"></div></div></section>
+  <section class="bloc"><h2>7 · Bento qui s'agrandit</h2><p class="q">Une grille de photos, une tuile par destination, avec une pastille pour le nombre de soirées. La tuile touchée s'agrandit en douceur sur toute la largeur et montre ses soirées. Les autres se rangent autour.</p><div class="tel"><div class="ecran" data-v="7"></div></div></section>
+  <section class="bloc"><h2>8 · Onglets et bannière</h2><p class="q">Des onglets avec une bulle qui glisse, un par destination. La photo du haut se fond dans la suivante, et les soirées arrivent de la droite. Ce sont les codes du site.</p><div class="tel"><div class="ecran" data-v="8"></div></div></section>
+  <section class="bloc"><h2>9 · Ligne du temps</h2><p class="q">Les destinations sont rangées par date, sur une ligne verticale. Au toucher, la ligne se remplit en orange jusqu'à la destination, et ses soirées se déplient. On voit tout de suite ce qui arrive en premier.</p><div class="tel"><div class="ecran" data-v="9"></div></div></section>
+  <section class="bloc"><h2>10 · Carrousel de photos</h2><p class="q">De grandes cartes photo qu'on fait glisser du doigt, avec des points en dessous. Les soirées de la carte visible s'affichent juste en dessous et changent avec elle.</p><div class="tel"><div class="ecran" data-v="10"></div></div></section>
+</div>
+
+<section class="admin">
+  <h2>Admin · Pages › Links</h2>
+  <p class="q">Les destinations arrivent seules depuis les pages destination et voyage publiées, dans l'ordre des dates. Une destination passée disparaît d'elle-même. Pour chaque soirée, ★ « Mettre en avant » la montre sur /links. Les liens externes s'ajoutent à la main avec un nom et une adresse. Les réseaux viennent de Commun › Réseaux, sans double saisie.</p>
+  <h4>Destinations (automatique)</h4><div id="ad-d"></div>
+  <h4>Liens externes</h4><div id="ad-x"></div>
+</section>
+
+<script>
+const P = '../../images/';
+const DEST = [
+  { id: 'portimao', nom: 'Portimão', dates: 'June 5–13, 2027', mois: 'JUN', photo: P + 'festival/portimao-2027/closing-night.webp', col: '#FF7A3D', lien: '/portimao', plus: 'More Portimão',
+    evs: [['05', 'JUN', 'Welcome Party', '10 PM – 4 AM', true], ['08', 'JUN', 'All White Night', '10 PM – 4 AM', true], ['09', 'JUN', 'Amapiano vs Afrobeat Night', '10 PM – 4 AM', false], ['11', 'JUN', 'Red Flag Party', '10 PM – 4 AM', false], ['13', 'JUN', 'Makena Closing Night', '10 PM – 4 AM', true]] },
+  { id: 'paris', nom: 'Paris', dates: 'June 18–22, 2027', mois: 'JUN', photo: P + 'accueil/paris.webp', col: '#FF2E93', lien: '/paris', plus: 'More Paris', evs: [] },
+  { id: 'dc', nom: 'D.C.', dates: 'AfroPlusFest', photo: P + 'accueil/dc.webp', col: '#10B5B0', lien: '/afro-plus-dc', plus: 'More D.C.', evs: [] },
+  { id: 'afriskii', nom: 'Afriskii', dates: 'Feb 4–8, 2027', photo: P + 'accueil/ski-800.webp', col: '#33C3D6', lien: '/afriskii', plus: 'See the trip', trip: true, evs: [] },
+  { id: 'jamaica', nom: 'Jamaica', dates: 'Apr 21–27, 2027', photo: P + 'accueil/villa.webp', col: '#FFB74D', lien: '/jamaica', plus: 'See the trip', trip: true, evs: [] },
+];
+const EXT = [['Eventbrite', 'All our events', '#F05537', 'E', 'eventbrite.com/o/makena-entertainment-110594774951'], ['Shotgun', 'Tickets', '#fff', 'S', 'À ajouter dans l\'Admin'], ['WhatsApp community', 'News and drops first', '#25D366', 'W', 'chat.whatsapp.com/BiAHKgTKzhQ3KXasjOwDRs', true]];
+const SOC = [['Instagram', '<rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor"/>'], ['TikTok', '<path d="M14 3v11a4 4 0 1 1-4-4M14 3c0 3 2 5 5 5"/>'], ['WhatsApp', '<path d="M4 20l1.4-4A8 8 0 1 1 8 19z"/>'], ['Eventbrite', '<path d="M5 12h14M12 5l7 7-7 7"/>']];
+
+const mis = d => d.evs.filter(e => e[4]);
+const fleche = '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
+const evHTML = (d, dark) => {
+  const l = mis(d);
+  const vides = { trip: 'Group trip · places limited', ev: 'Line-up coming soon · join the list' };
+  return (l.length ? `<div class="evs">${l.map((e, i) => `<a class="ev press" href="#" style="animation-delay:${i * 70 + 60}ms"><span class="d"><b>${e[0]}</b>${e[1]}</span><span><strong>${e[2]}</strong><em>${e[3]}</em></span><span class="go">TICKETS</span></a>`).join('')}</div>` : `<p class="vide">${d.trip ? vides.trip : vides.ev}</p>`)
+    + `<a class="plus press" href="#">${d.plus} ${fleche}</a>`;
+};
+const haut = () => `<div class="hero rev"><div class="logo"></div><h3>Makena Entertainment</h3><p>Afrobeats & Caribbean events, group trips and festival weekends.</p></div>`;
+const bas = () => `<p class="titre-sec mono rev" style="--i:8"><span>Elsewhere</span></p>
+  <div class="ext rev" style="--i:9">${EXT.map(([n, s, c, l, , g]) => `<a class="press${g ? ' large' : ''}" href="#"><i style="background:${c};color:${c === '#fff' ? '#000' : '#fff'}">${l}</i><span>${n}<small>${s}</small></span></a>`).join('')}</div>
+  <div class="pied rev" style="--i:10"><div class="soc">${SOC.map(([n, p]) => `<a href="#" aria-label="${n}"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">${p}</svg></a>`).join('')}</div><p>@makena_entertainment</p></div>`;
+const tete = t => `<p class="titre-sec mono rev" style="--i:2"><span>${t}</span><span>${DEST.length}</span></p>`;
+
+
+const ORDRE = ['afriskii', 'jamaica', 'portimao', 'paris', 'dc'];
+const CODE = { portimao: 'PTM', paris: 'PAR', dc: 'DCA', afriskii: 'SKI', jamaica: 'KIN' };
+const MOIS = { portimao: ['JUN', '05'], paris: ['JUN', '18'], dc: ['TBA', ''], afriskii: ['FEB', '04'], jamaica: ['APR', '21'] };
+const nb = d => mis(d).length;
+const V = {
+  6: () => `${tete('Boarding now')}<div class="corps v6">${DEST.map((d, i) => `<div class="pass rev${i ? '' : ' ouvert'}" style="--i:${i + 3};--col:${d.col}"><button class="press" aria-expanded="${!i}"><span class="code">MKN<small>Makena</small></span><span class="vol"><span>✈</span></span><span class="code droite">${CODE[d.id]}<small>${d.nom}</small></span></button><div class="bande"><span>${d.dates}</span><b>${d.trip ? 'TRIP' : nb(d) ? nb(d) + ' PARTIES' : 'MORE'}</b></div><div class="det"><div><div class="in">${evHTML(d)}</div></div></div></div>`).join('')}</div>`,
+  7: () => `${tete('Destinations')}<div class="v7"><div class="bento rev" style="--i:3">${DEST.map((d, i) => `<div class="tuile${i ? '' : ' large ouvert'}" style="view-transition-name:t7-${d.id}"><button style="background-image:url(${d.photo})" aria-expanded="${!i}">${nb(d) ? `<span class="pastille">${nb(d)}</span>` : ''}<span class="nom"><b>${d.nom}</b><em>${d.dates}</em></span></button><div class="det">${evHTML(d)}</div></div>`).join('')}</div></div>`,
+  8: () => `${tete('Where next')}<div class="v8"><div class="onglets rev" style="--i:3"><span class="bulle"></span>${DEST.map((d, i) => `<button aria-pressed="${!i}" data-d="${d.id}">${d.nom}</button>`).join('')}</div><div class="banniere rev" style="--i:4"><i style="background-image:url(${DEST[0].photo})"></i><div><b>${DEST[0].nom}</b><em>${DEST[0].dates}</em></div></div><div class="liste" data-p>${evHTML(DEST[0])}</div></div>`,
+  9: () => `${tete('Coming up')}<div class="v9"><div class="frise rev" style="--i:3"><span class="remplit"></span>${ORDRE.map(id => DEST.find(x => x.id === id)).map(d => `<div class="etape${d.id === 'portimao' ? ' ouvert' : ''}" style="--col:${d.col}"><span class="point"></span><button aria-expanded="${d.id === 'portimao'}"><span class="mois">${MOIS[d.id][0]}<b>${MOIS[d.id][1]}</b></span><span class="ph" style="background-image:url(${d.photo})"></span><span><strong>${d.nom}</strong><em>${d.dates}${nb(d) ? ` · ${nb(d)} parties` : ''}</em></span></button><div class="det"><div><div class="in">${evHTML(d)}</div></div></div></div>`).join('')}</div></div>`,
+  10: () => `${tete('Swipe')}<div class="v10"><div class="rail rev" style="--i:3">${DEST.map((d, i) => `<a class="carte${i ? '' : ' actif'}" href="#" data-d="${d.id}" style="background-image:url(${d.photo})"><div><span><b>${d.nom}</b><em>${d.dates}</em></span><span class="n">0${i + 1}/0${DEST.length}</span></div></a>`).join('')}</div><div class="points">${DEST.map((d, i) => `<i class="${i ? '' : 'on'}"></i>`).join('')}</div><div class="sous" data-p>${evHTML(DEST[0])}</div></div>`,
+};
+const branche = ec => {
+  /* 6 et 9 : accordéons */
+  ec.querySelectorAll('.v6 .pass>button, .v9 .etape>button').forEach(b => b.addEventListener('click', () => {
+    const box = b.parentElement, o = !box.classList.contains('ouvert');
+    box.parentElement.querySelectorAll(':scope>.ouvert').forEach(x => { x.classList.remove('ouvert'); x.querySelector('button').setAttribute('aria-expanded', 'false'); });
+    box.classList.toggle('ouvert', o); b.setAttribute('aria-expanded', o); frise(ec);
+  }));
+  /* 7 : la tuile s'agrandit (View Transitions si dispo) */
+  ec.querySelectorAll('.v7 .tuile>button').forEach(b => b.addEventListener('click', () => {
+    const t = b.parentElement, go = () => { ec.querySelectorAll('.v7 .tuile').forEach(x => { x.classList.toggle('ouvert', x === t && !x.classList.contains('ouvert')); x.classList.remove('large'); x.querySelector('button').setAttribute('aria-expanded', x.classList.contains('ouvert')); }); };
+    document.startViewTransition && !matchMedia('(prefers-reduced-motion: reduce)').matches ? document.startViewTransition(go) : go();
+  }));
+  /* 8 : onglets à bulle + bannière */
+  const on = ec.querySelector('.v8 .onglets');
+  if (on) {
+    const bulle = on.querySelector('.bulle'), place = b => { bulle.style.width = b.offsetWidth + 'px'; bulle.style.transform = `translateX(${b.offsetLeft}px)`; };
+    setTimeout(() => place(on.querySelector('[aria-pressed=true]')), 300);
+    on.querySelectorAll('button').forEach(b => b.addEventListener('click', () => {
+      on.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); place(b); b.scrollIntoView({ inline: 'nearest', block: 'nearest', behavior: 'smooth' });
+      const d = DEST.find(x => x.id === b.dataset.d), ban = ec.querySelector('.v8 .banniere'), vieux = ban.querySelector('i');
+      const neuf = document.createElement('i'); neuf.style.backgroundImage = `url(${d.photo})`; neuf.classList.add('sort'); ban.insertBefore(neuf, ban.querySelector('div'));
+      requestAnimationFrame(() => requestAnimationFrame(() => { neuf.classList.remove('sort'); vieux.classList.add('sort'); }));
+      setTimeout(() => vieux.remove(), 700);
+      ban.querySelector('b').textContent = d.nom; ban.querySelector('em').textContent = d.dates;
+      ec.querySelector('.v8 [data-p]').innerHTML = evHTML(d);
+    }));
+  }
+  /* 10 : la carte visible pilote la liste */
+  const rail = ec.querySelector('.v10 .rail');
+  if (rail) {
+    let cour = 0;
+    rail.addEventListener('scroll', () => {
+      const cartes = [...rail.children], k = Math.round(rail.scrollLeft / (cartes[0].offsetWidth + 10));
+      if (k === cour || !cartes[k]) return; cour = k;
+      cartes.forEach((c, i) => c.classList.toggle('actif', i === k));
+      ec.querySelectorAll('.v10 .points i').forEach((p, i) => p.classList.toggle('on', i === k));
+      ec.querySelector('.v10 [data-p]').innerHTML = evHTML(DEST.find(x => x.id === cartes[k].dataset.d));
+    }, { passive: true });
+  }
+  frise(ec);
+};
+/* 9 : la ligne se remplit jusqu'à l'étape ouverte */
+const frise = ec => {
+  const f = ec.querySelector('.v9 .frise'); if (!f) return;
+  const et = [...f.querySelectorAll('.etape')], k = et.findIndex(x => x.classList.contains('ouvert'));
+  et.forEach((x, i) => x.classList.toggle('passe', k >= 0 && i < k));
+  f.querySelector('.remplit').style.height = k < 0 ? '0' : (et[k].offsetTop + 34) + 'px';
+};
+const rend = () => document.querySelectorAll('[data-v]').forEach(ec => { ec.innerHTML = haut() + V[ec.dataset.v]() + bas(); branche(ec); });
+rend();
+
+/* Admin */
+const adD = document.getElementById('ad-d');
+const dessine = () => { adD.innerHTML = DEST.map(d => `<div class="ad-d"><div><b>${d.nom}</b><span style="color:var(--cm);font-size:13px">${d.dates} · ${d.lien}</span><span class="auto" style="margin-left:auto">Auto</span></div>${d.evs.map((e, k) => `<div class="ad-e${e[4] ? ' on' : ''}">${e[1]} ${e[0]} · ${e[2]}<button data-d="${d.id}" data-k="${k}" aria-pressed="${e[4]}" aria-label="Mettre en avant">${e[4] ? '★' : '☆'}</button></div>`).join('') || '<div class="ad-e">Aucune soirée publiée : la destination montre « More ».</div>'}</div>`).join(''); };
+dessine();
+adD.addEventListener('click', e => { const b = e.target.closest('button[data-k]'); if (!b) return; const d = DEST.find(x => x.id === b.dataset.d); d.evs[+b.dataset.k][4] = !d.evs[+b.dataset.k][4]; dessine();
+  rend(); });
+document.getElementById('ad-x').innerHTML = EXT.map(([n, , , , u]) => `<div class="ad-x"><span>${n}</span><span>${u}</span><span class="a">${u.startsWith('À') ? 'À remplir' : 'Validé'}</span></div>`).join('') + '<div class="ad-x" style="border-style:dashed"><span>+ Ajouter un lien</span><span>Nom · adresse · icône</span><span></span></div>';
+</script>
+</body>
+</html>

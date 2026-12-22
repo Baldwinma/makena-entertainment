@@ -50,6 +50,10 @@ export const ANCIENS = {
  ],
  "afronation-after-parties-portimao": [
   [
+   "After parties in Portimão",
+   "Afro Nation week after parties in Portimão"
+  ],
+  [
    "Nine Makena night parties during festival week 2027 in Portimão, one every night from June 5 to 13. Doors open at 10 PM and the music runs till 4 AM. Tickets for every night are on sale below.",
    "Nine Makena night parties during Afro Nation week 2027 in Portimão, one every night from June 5 to 13. Doors open at 10 PM and the music runs till 4 AM. Tickets for every night are on sale below."
   ],
@@ -63,7 +67,7 @@ export const ANCIENS = {
   ],
   [
    "Afronation after parties in Portimão",
-   "After parties in Portimão"
+   "Afro Nation week after parties in Portimão"
   ],
   [
    "Nine Makena night parties during Afronation week 2027 in Portimão, one every night from June 5 to 13. Doors open at 10 PM and the music runs till 4 AM. Tickets for every night are on sale below.",
@@ -100,6 +104,10 @@ export const ANCIENS = {
  ],
  "afronation-after-party-portimao": [
   [
+   "The best after party in Portimão",
+   "The best Afro Nation week after party in Portimão"
+  ],
+  [
    "Only one free night during festival week 2027? These are the Makena nights we would pick, based on what sold out first in 2026. Every night party is on sale below, 10 PM to 4 AM, June 5 to 13 in Portimão.",
    "Only one free night during Afro Nation week 2027? These are the Makena nights we would pick, based on what sold out first in 2026. Every night party is on sale below, 10 PM to 4 AM, June 5 to 13 in Portimão."
   ],
@@ -113,7 +121,7 @@ export const ANCIENS = {
   ],
   [
    "The best Afronation after party in Portimão",
-   "The best after party in Portimão"
+   "The best Afro Nation week after party in Portimão"
   ],
   [
    "Only one free night during Afronation week 2027? These are the Makena nights we would pick, based on what sold out first in 2026. Every night party is on sale below, 10 PM to 4 AM, June 5 to 13 in Portimão.",

@@ -171,12 +171,12 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;touch-
 <body>
 <header class="intro">
   <h1>Page Liens · liste (11) × cartes qui se retournent (15) · 5 maquettes</h1>
-  <p>Base commune : la liste premium (11). Toucher une destination la retourne en 3D (15), et le dos montre les soirées mises en avant et « More ». Les liens externes sont dans la même liste, et les réseaux sont tout en bas. Chaque maquette rend la page vivante d'une façon différente. Les destinations, les dates, les liens et les photos sont ceux du site en ligne, makenaevents.com. En bas, l'Admin : chaque groupe et chaque lien a sur une seule ligne l'interrupteur pour masquer, puis Modifier, Supprimer et Valider. Masquer ou supprimer dans l'Admin agit aussi sur les 5 téléphones.</p>
+  <p>Base commune : la liste premium (11). Toucher une destination la retourne en 3D (15), et le dos montre les soirées mises en avant et « More ». Toucher dans le vide referme la carte. Les liens externes sont dans la même liste, et les réseaux sont tout en bas. Chaque maquette rend la page vivante d'une façon différente. Les destinations, les dates, les liens et les photos sont ceux du site en ligne, makenaevents.com. En bas, l'Admin : chaque groupe et chaque lien a sur une seule ligne l'interrupteur pour masquer, puis Modifier, Supprimer et Valider. Masquer ou supprimer dans l'Admin agit aussi sur les 5 téléphones.</p>
 </header>
 <div class="grille">
   <section class="bloc"><h2>A · Bande de photos</h2><p class="q">Sous la bio, une bande de photos des anciennes soirées défile toute seule, un peu de travers comme des tirages posés. Elle s'arrête au survol de la souris. La liste vient en dessous.</p><div class="tel"><div class="ecran A" data-v="A"></div></div></section>
   <section class="bloc"><h2>B · Photos qui respirent</h2><p class="q">Chaque destination a sa photo en fond de ligne, avec un zoom très lent qui ne s'arrête jamais. Le nom passe en grand titre. C'est la plus « affiche » des cinq.</p><div class="tel"><div class="ecran B" data-v="B"></div></div></section>
-  <section class="bloc"><h2>C · Diaporama en haut</h2><p class="q">Derrière le logo, les photos se fondent l'une dans l'autre, comme une vidéo. En dessous, un compte à rebours en direct jusqu'à la prochaine destination, avec un point qui bat.</p><div class="tel"><div class="ecran C" data-v="C"></div></div></section>
+  <section class="bloc"><h2>C · Diaporama en haut ✓ choisie</h2><p class="q">Derrière le logo, les photos se fondent l'une dans l'autre, comme une vidéo. Pas de compte à rebours. Toucher une destination retourne sa carte ; toucher ailleurs, dans le vide, la referme toute seule.</p><div class="tel"><div class="ecran C" data-v="C"></div></div></section>
   <section class="bloc"><h2>D · Polaroïds</h2><p class="q">Chaque ligne porte 3 petits polaroïds en éventail, qui s'écartent au survol et quand la carte se retourne. En bas, un petit mur de photos apparaît.</p><div class="tel"><div class="ecran D" data-v="D"></div></div></section>
   <section class="bloc"><h2>E · Vignettes vivantes</h2><p class="q">La vignette de chaque ligne fait défiler 3 photos. Sous le nom, un compte à rebours en direct (jours, heures, minutes, secondes). À droite, un anneau qui se remplit à l'approche de la date.</p><div class="tel"><div class="ecran E" data-v="E"></div></div></section>
 </div>
@@ -233,7 +233,7 @@ const avantHTML = (d, v) => {
   return `<span class="ph" style="background-image:url(${P + d.photos[0]})"></span><span><b>${d.nom}</b><em>${sous}</em></span><span class="plus2">+</span>`;
 };
 const haut = v => {
-  if (v === 'C') return `<div class="hero"><div class="diapo">${GALERIE.slice(0, 4).map(p => `<i style="background-image:url(${P + p})"></i>`).join('')}</div><div class="logo rev"></div><h3 class="rev" style="--i:1">Makena Entertainment</h3><p class="rev" style="--i:2">Afrobeats & Caribbean events, group trips and festival weekends.</p><span class="compte rev" style="--i:3"><i></i><span data-cpt>Afriskii in …</span></span></div>`;
+  if (v === 'C') return `<div class="hero"><div class="diapo">${GALERIE.slice(0, 4).map(p => `<i style="background-image:url(${P + p})"></i>`).join('')}</div><div class="logo rev"></div><h3 class="rev" style="--i:1">Makena Entertainment</h3><p class="rev" style="--i:2">Afrobeats & Caribbean events, group trips and festival weekends.</p></div>`;
   const h = `<div class="hero rev"><div class="logo"></div><h3>Makena Entertainment</h3><p>Afrobeats & Caribbean events, group trips and festival weekends.</p></div>`;
   if (v === 'A') { const g = [...GALERIE, ...GALERIE]; return h + `<div class="bande rev" style="--i:1"><div class="piste">${g.map(p => `<span style="background-image:url(${P + p})"></span>`).join('')}</div></div>`; }
   return h;
@@ -262,6 +262,7 @@ document.querySelectorAll('[data-v]').forEach(ec => {
     const av = e.target.closest('.avant'), re = e.target.closest('.ret');
     if (av) { const l = av.closest('.ligne'); ec.querySelectorAll('.ligne.retourne').forEach(x => x !== l && tourne(x, false)); tourne(l, true); }
     if (re) tourne(re.closest('.ligne'), false);
+    if (!e.target.closest('.ligne')) ec.querySelectorAll('.ligne.retourne').forEach(x => tourne(x, false));
     if (e.target.closest('a')) e.preventDefault();
   });
 });

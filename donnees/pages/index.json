@@ -563,5 +563,12 @@
   "chemin": "/404",
   "titre": "Page not found",
   "statut": "publie"
+ },
+ {
+  "id": "liens",
+  "modele": "liens",
+  "chemin": "/links",
+  "titre": "Links",
+  "statut": "publie"
  }
 ]

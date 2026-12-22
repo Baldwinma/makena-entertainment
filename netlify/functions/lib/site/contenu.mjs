@@ -11,6 +11,7 @@ import { guideAuto, besoinProgramme } from './guide-auto.mjs';
 import { voyagesAuto } from './voyages-auto.mjs';
 import { voyagesAccueil } from './voyages-accueil.mjs';
 import { cibleAuto, suggestionDe } from './cible-auto.mjs';
+import { liensAuto } from './liens-auto.mjs';
 
 export const BASE = 'https://makenaevents.com';
 export const cle = { index: 'site:index', page: (l, id) => `site:page:${l}:${id}`, brouillon: (l, id) => `site:brouillon:${l}:${id}`, historique: (l, id) => `site:historique:${l}:${id}` };
@@ -72,6 +73,11 @@ export async function chargerPage({ chemin, id, langue = 'en', apercu = false, l
     return { page, contenu: { ...complet, evenements: programmeAuto(complet, [page.chemin, ...(page.anciens || [])], soirees) } };
   }
   if (page.modele === 'evenement' && complet.landing === true) return { page, contenu: await landingLiee(complet, lireReglage, index) };
+  if (page.modele === 'liens') {
+    /* /links : destinations et voyages publiés + soirées ★ (une page illisible est ignorée) */
+    const [pages, soirees] = await Promise.all([pagesLiees(lireReglage, ['festival', 'voyage'], { index }).catch(() => ({})), pagesLiees(lireReglage, ['evenement'], { index }).catch(() => ({}))]);
+    return { page, contenu: { ...complet, _lignes: liensAuto(complet, pages, soirees) } };
+  }
   if (page.modele === 'voyages') {
     /* /trips (et le menu Trips) : dates et statut repris des pages voyage publiées, voyages absents ajoutés */
     const voyages = await pagesLiees(lireReglage, ['voyage'], { index }).catch(() => ({}));

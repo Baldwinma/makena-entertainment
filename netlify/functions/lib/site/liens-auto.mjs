@@ -4,6 +4,7 @@ import { periodeCourte, horaire, MOIS } from './format.mjs';
 import { programmeAuto } from './programme-auto.mjs';
 import { lienSur } from './echappe.mjs';
 
+const PAR_DEFAUT = 3;
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
 const plein = v => typeof v === 'string' && v.trim() !== '';
 const photosDe = l => (Array.isArray(l) ? l.map(p => (typeof p === 'string' ? p : p && p.image)).filter(plein) : []);
@@ -16,13 +17,12 @@ function soiree(ev, chemin) {
 
 function ligne(d, r, soirees, auj, plus) {
   const festival = d._modele === 'festival';
-  const nom = plein(r.nom) ? r.nom : (festival ? d.ville : (d.lieu || d.titre)) || '';
+  const nom = plein(r.nom) ? r.nom : (festival ? d.ville : (d.titre || d.lieu)) || '';
   const fin = d.fin || d.debut;
   const passe = fin < auj || d.statut === 'passe';
   const possibles = festival
     ? programmeAuto(d, [d._chemin, ...(d._anciens || [])], soirees || {}).filter(ev => ev && ev.id && DATE.test(ev.date || '') && ev.date >= auj).map(ev => soiree(ev, d._chemin))
     : [];
-  const choisies = new Set(Array.isArray(r.avant) ? r.avant : []);
   const photos = photosDe(r.photos);
   return {
     ref: d._id, auto: true, modele: d._modele, debut: d.debut, nom,
@@ -31,7 +31,8 @@ function ligne(d, r, soirees, auj, plus) {
     photos: photos.length ? photos : [festival ? d.photo_haut : d.photo].filter(plein),
     lien: lienSur(r.lien) || d._chemin,
     bouton: plein(r.bouton) ? r.bouton : plus.replace('{name}', nom),
-    avant: possibles.filter(s => choisies.has(s.id)),
+    /* aucune ★ choisie dans l'Admin : les 3 prochaines soirées */
+    avant: Array.isArray(r.avant) && r.avant.length ? possibles.filter(s => r.avant.includes(s.id)) : possibles.slice(0, PAR_DEFAUT),
     possibles,
     visible: r.visible !== false && !passe,
     valide: r.valide === true, passe, absente: false,

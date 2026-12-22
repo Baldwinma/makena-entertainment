@@ -8,7 +8,7 @@ const portimao = { _id: 'portimao', _modele: 'festival', _chemin: '/portimao', _
     { id: 'welcome', nom: 'Welcome Party', date: '2027-06-05', debut: '22:00', fin: '04:00', page: '/events/welcome' },
     { id: 'white', nom: 'All White Night', date: '2027-06-08', debut: '22:00', fin: '04:00' },
     { id: 'closing', nom: 'Closing Night', date: '2027-06-13', debut: '22:00' }] };
-const jamaica = { _id: 'jamaica', _modele: 'voyage', _chemin: '/jamaica', titre: 'Jamaica group trip', lieu: 'Jamaica', debut: '2027-04-21', fin: '2027-04-27', photo: 'https://x.test/j.webp' };
+const jamaica = { _id: 'jamaica', _modele: 'voyage', _chemin: '/jamaica', titre: 'Jamaica', lieu: 'North coast, Jamaica', debut: '2027-04-21', fin: '2027-04-27', photo: 'https://x.test/j.webp' };
 const punta = { _id: 'punta-cana', _modele: 'voyage', _chemin: '/punta-cana', lieu: 'Punta Cana', debut: '2026-11-11', fin: '2026-11-15', photo: 'https://x.test/pc.webp' };
 const pages = { portimao, jamaica, 'punta-cana': punta };
 const pick = (o, k) => Object.fromEntries(k.map(x => [x, o[x]]));
@@ -25,7 +25,7 @@ test('dates affichées : « Jun 5–13, 2027 »', () => {
   assert.equal(liensAuto({}, { portimao }, {}, AUJ).destinations[0].dates, 'Jun 5–13, 2027');
 });
 
-test('voyage : nom = lieu, photo = photo du haut', () => {
+test('voyage : nom = titre de la page (pas le lieu), photo = photo du haut', () => {
   const d = liensAuto({}, { jamaica }, {}, AUJ).destinations[0];
   assert.equal(d.nom, 'Jamaica');
   assert.deepEqual(d.photos, ['https://x.test/j.webp']);
@@ -66,6 +66,13 @@ test('soirées ★ seulement, passées retirées, ordre par date, format court',
   assert.equal(d.avant[1].lien, '/portimao#programme');
   const tard = liensAuto(c, { portimao }, {}, '2027-06-10').destinations[0];
   assert.deepEqual(tard.avant.map(s => s.id), ['closing']);
+});
+
+test('aucune ★ choisie (absente ou liste vide) : les 3 prochaines soirées par défaut', () => {
+  for (const c of [{}, { destinations: [{ ref: 'portimao', avant: [] }] }]) {
+    const d = liensAuto(c, { portimao }, {}, AUJ).destinations[0];
+    assert.deepEqual(d.avant.map(s => s.id), ['welcome', 'white', 'closing']);
+  }
 });
 
 test('Admin : toutes les soirées à venir proposées pour les ★', () => {

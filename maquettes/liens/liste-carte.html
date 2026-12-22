@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Maquettes — page Liens · liste × cartes qui se retournent</title>
+<link rel="stylesheet" href="../../assets/socle/polices.css">
+<style>
+:root{--org:#FF7A3D;--org2:#FF8A1F;--ink:#1A1410;--mut:#6B5B4E;--cr:#F3EBDD;--cm:#B6A798;--bg:#0F0D0C;--c2:#1D1B1A;--ln:rgba(243,235,221,.1);--rouge:#E5484D;--vert:#30A46C;
+--e:cubic-bezier(.22,1,.36,1);--titre:'Unbounded Titres','Unbounded',system-ui,sans-serif;--body:'DM Sans',system-ui,sans-serif;--mono:'DM Mono',ui-monospace,monospace}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-tap-highlight-color:transparent}
+body{font-family:var(--body);background:#E9E2D6;color:var(--ink);padding:28px 16px 60px}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;touch-action:manipulation;text-align:left}
+.intro{max-width:1100px;margin:0 auto 26px}
+.intro h1{font-family:var(--titre);font-size:28px;line-height:1.15}
+.intro p{margin-top:8px;color:var(--mut);max-width:80ch;line-height:1.55}
+.grille{display:flex;flex-wrap:wrap;gap:34px 26px;justify-content:center;max-width:1900px;margin:0 auto}
+.bloc{width:360px}
+.bloc h2{font-family:var(--titre);font-size:18px;margin-bottom:4px}
+.bloc .q{font-size:14px;color:var(--mut);line-height:1.45;margin-bottom:12px;min-height:100px}
+.tel{width:360px;height:760px;border-radius:44px;background:#111;padding:10px;box-shadow:0 30px 60px -30px rgba(0,0,0,.45)}
+.ecran{width:100%;height:100%;border-radius:35px;overflow:hidden auto;position:relative;scrollbar-width:none;overscroll-behavior:contain;background:var(--bg);color:var(--cr)}
+.ecran::-webkit-scrollbar{display:none}
+.rev{opacity:0;transform:translateY(14px);animation:rev .6s var(--e) forwards;animation-delay:calc(var(--i,0)*55ms + 120ms)}
+@keyframes rev{to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;animation-delay:0s!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+.press{transition:transform .16s var(--e)}
+.press:active{transform:scale(.97)}
+.mono{font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase}
+.ico{width:20px;height:20px;flex:none}
+
+/* haut */
+.hero{padding:30px 18px 6px;text-align:center;position:relative}
+.logo{width:76px;height:76px;margin:0 auto 10px;border-radius:50%;background:var(--cr) url(../../assets/socle/logo-120.webp) center/72% no-repeat;box-shadow:0 0 0 3px var(--bg),0 0 0 5px var(--org);position:relative;z-index:1}
+.hero h3{font-family:var(--titre);font-size:20px;position:relative;z-index:1}
+.hero p{color:var(--cm);font-size:14px;line-height:1.45;margin-top:4px;position:relative;z-index:1}
+.titre-sec{color:var(--cm);margin:20px 20px 10px;display:flex;justify-content:space-between}
+.corps{padding:0 16px}
+
+/* ligne (11) qui se retourne (15) */
+.ligne{border-radius:20px;background:var(--c2);border:1px solid var(--ln);margin-bottom:10px;overflow:hidden;position:relative;transform-origin:center;will-change:transform}
+.ligne .avant{width:100%;display:flex;align-items:center;gap:12px;padding:8px 14px 8px 8px;min-height:72px;position:relative}
+.ligne .ph{width:56px;height:56px;border-radius:14px;background:center/cover;flex:none;position:relative;overflow:hidden}
+.ligne b{font-weight:600;font-size:16px;display:block;line-height:1.25}
+.ligne em{font-style:normal;font-size:13px;color:var(--cm)}
+.ligne .plus2{margin-left:auto;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:rgba(243,235,221,.1);font-size:18px;flex:none;transition:transform .45s var(--e),background .3s}
+.ligne .dos{display:none;padding:12px}
+.ligne.retourne .avant{display:none}
+.ligne.retourne .dos{display:block}
+.ligne.retourne{border-color:rgba(255,122,61,.45);background:#1F1A17}
+.dos .t{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.dos .t .ph{width:40px;height:40px;border-radius:12px}
+.dos .t b{font-family:var(--titre);font-size:16px}
+.dos .t .ret{margin-left:auto;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;text-align:center;font-size:18px;color:var(--cm);background:rgba(243,235,221,.06)}
+.evs{display:grid;gap:8px}
+.ev{display:grid;grid-template-columns:48px 1fr auto;gap:10px;align-items:center;padding:8px;border-radius:14px;background:rgba(243,235,221,.06)}
+.ev .d{border-radius:10px;background:var(--cr);color:var(--ink);text-align:center;padding:5px 0;font-family:var(--mono);font-size:12px;line-height:1.15}
+.ev .d b{display:block;font-family:var(--titre);font-size:16px}
+.ev strong{font-weight:600;font-size:14px;display:block;line-height:1.25}
+.ev em{font-style:normal;font-size:12px;color:var(--cm)}
+.ev .go{font-family:var(--mono);font-size:12px;color:var(--org)}
+.ligne.retourne .ev{animation:rev .45s var(--e) both}
+.plus{display:flex;align-items:center;justify-content:center;gap:8px;height:46px;border-radius:99px;background:var(--cr);color:var(--ink);font-weight:600;font-size:14px;margin-top:10px}
+.vide{font-size:13px;color:var(--cm);padding:4px 2px}
+/* liens simples (externes) dans la même liste */
+.lien{display:flex;align-items:center;gap:12px;min-height:60px;padding:8px 14px 8px 8px;border-radius:18px;background:var(--c2);border:1px solid var(--ln);margin-bottom:8px}
+.lien i{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;font-style:normal;font-weight:700;flex:none}
+.lien b{font-weight:600;font-size:15px;display:block}
+.lien em{font-style:normal;font-size:12px;color:var(--cm)}
+.lien .fl{margin-left:auto;color:var(--cm)}
+.pied{padding:18px 16px 26px;text-align:center}
+.soc{display:flex;gap:12px;justify-content:center}
+.soc a{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;background:var(--c2);border:1px solid var(--ln)}
+.pied p{margin-top:12px;color:#7A6D63;font-size:12px}
+[data-cache]{display:none!important}
+
+/* ===== A · bande de photos qui défile ===== */
+.bande{overflow:hidden;margin:16px 0 0;mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent)}
+.bande .piste{display:flex;gap:8px;width:max-content;animation:defile 40s linear infinite}
+.bande span{width:96px;height:120px;border-radius:14px;background:center/cover;flex:none}
+.bande span:nth-child(odd){transform:translateY(8px) rotate(-2deg)}
+.bande span:nth-child(even){transform:rotate(2deg)}
+@keyframes defile{to{transform:translateX(-50%)}}
+@media (hover:hover) and (pointer:fine){.bande:hover .piste{animation-play-state:paused}}
+
+/* ===== B · lignes en photo qui respire ===== */
+.B .ligne .avant{min-height:96px;padding:12px 14px}
+.B .ligne .fond{position:absolute;inset:0;background:center/cover;animation:respire 14s ease-in-out infinite alternate}
+.B .ligne .avant::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(15,13,12,.92) 30%,rgba(15,13,12,.25))}
+.B .ligne .avant>*:not(.fond){position:relative;z-index:1}
+.B .ligne .avant .ph{display:none}
+.B .ligne b{font-family:var(--titre);font-size:18px}
+.B .ligne em{color:#E3D6C4}
+@keyframes respire{from{transform:scale(1)}to{transform:scale(1.14) translateX(-3%)}}
+.B .ligne:nth-child(2) .fond{animation-delay:-4s}.B .ligne:nth-child(3) .fond{animation-delay:-8s}
+
+/* ===== C · haut en diaporama ===== */
+.C .hero{padding-top:150px;margin-bottom:0}
+.C .diapo{position:absolute;left:0;right:0;top:0;height:250px;overflow:hidden}
+.C .diapo i{position:absolute;inset:0;background:center/cover;opacity:0;animation:diapo 16s infinite}
+.C .diapo i:nth-child(2){animation-delay:4s}.C .diapo i:nth-child(3){animation-delay:8s}.C .diapo i:nth-child(4){animation-delay:12s}
+.C .diapo::after{content:"";position:absolute;inset:0;background:linear-gradient(rgba(15,13,12,.1),rgba(15,13,12,.55) 50%,var(--bg))}
+@keyframes diapo{0%{opacity:0;transform:scale(1.08)}6%,25%{opacity:1}31%,100%{opacity:0;transform:scale(1)}}
+.C .compte{display:inline-flex;align-items:center;gap:8px;margin-top:12px;padding:8px 14px;border-radius:99px;background:rgba(255,122,61,.14);border:1px solid rgba(255,122,61,.4);font-family:var(--mono);font-size:12px;color:#FFB27F;position:relative;z-index:1}
+.C .compte i{width:8px;height:8px;border-radius:50%;background:var(--org);animation:pouls 1.4s ease-in-out infinite}
+@keyframes pouls{50%{opacity:.3;transform:scale(.7)}}
+
+/* ===== D · polaroïds en éventail ===== */
+.D .ligne .eventail{position:relative;width:64px;height:56px;flex:none}
+.D .ligne .eventail span{position:absolute;top:4px;left:8px;width:44px;height:50px;border-radius:6px;background:#fff center/cover;border:3px solid #fff;box-shadow:0 4px 10px rgba(0,0,0,.4);transition:transform .5s var(--e)}
+.D .ligne .eventail span:nth-child(1){transform:rotate(-12deg) translateX(-6px)}
+.D .ligne .eventail span:nth-child(2){transform:rotate(9deg) translateX(8px)}
+.D .ligne .eventail span:nth-child(3){transform:rotate(-1deg)}
+.D .ligne .ph{display:none}
+@media (hover:hover) and (pointer:fine){.D .ligne:hover .eventail span:nth-child(1){transform:rotate(-22deg) translateX(-12px)}.D .ligne:hover .eventail span:nth-child(2){transform:rotate(20deg) translateX(16px)}}
+.D .ligne.ouvre .eventail span:nth-child(1){transform:rotate(-22deg) translateX(-12px)}
+.D .ligne.ouvre .eventail span:nth-child(2){transform:rotate(20deg) translateX(16px)}
+.D .mur{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:14px 16px 0}
+.D .mur span{aspect-ratio:4/5;border-radius:10px;background:center/cover;animation:rev .6s var(--e) both}
+
+/* ===== E · vignettes qui changent + compte à rebours ===== */
+.E .ligne .ph i{position:absolute;inset:0;background:center/cover;opacity:0;animation:vign 9s infinite}
+.E .ligne .ph i:nth-child(2){animation-delay:3s}.E .ligne .ph i:nth-child(3){animation-delay:6s}
+@keyframes vign{0%{opacity:0;transform:scale(1.15)}8%,33%{opacity:1}41%,100%{opacity:0;transform:scale(1)}}
+.E .ligne .tic{display:block;font-family:var(--mono);font-size:12px;color:#FFB27F;margin-top:2px}
+.E .ligne .anneau{margin-left:auto;width:36px;height:36px;flex:none;position:relative}
+.E .ligne .anneau svg{width:36px;height:36px;transform:rotate(-90deg)}
+.E .ligne .anneau b{position:absolute;inset:0;display:grid;place-items:center;font-size:16px;font-weight:500}
+.E .ligne .plus2{display:none}
+
+/* ================= Admin ================= */
+.admin{max-width:1180px;margin:46px auto 0;background:#151515;color:var(--cr);border-radius:28px;padding:22px}
+.admin h2{font-family:var(--titre);font-size:20px}
+.admin p.q{color:var(--cm);font-size:14px;margin:4px 0 16px;line-height:1.55;max-width:90ch}
+.admin h4{font-size:14px;margin:18px 0 8px;color:var(--cm);font-weight:500}
+.leg{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:13px;color:var(--cm);margin-bottom:6px}
+.gr{border-radius:16px;background:#1C1C1C;border:1px solid var(--ln);margin-bottom:10px;overflow:hidden}
+.rang{display:flex;align-items:center;gap:8px;min-height:56px;padding:6px 10px 6px 12px;border-top:1px solid var(--ln)}
+.gr>.rang:first-child{border-top:0;background:#222}
+.rang.enfant{padding-left:30px}
+.rang .nom{flex:1;min-width:0}
+.rang .nom b{font-weight:600;font-size:15px}
+.rang .nom small{display:block;font-family:var(--mono);font-size:12px;color:var(--cm);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rang .nom input{width:100%;height:40px;border-radius:10px;border:1px solid rgba(243,235,221,.25);background:#111;color:var(--cr);font:inherit;font-size:16px;padding:0 10px;margin:2px 0}
+.rang.masque .nom{opacity:.45}
+.etat{font-size:12px;border-radius:99px;padding:3px 10px;flex:none}
+.etat.ok{background:rgba(48,164,108,.16);color:#4CC38A}
+.etat.att{background:rgba(255,183,77,.14);color:#FFB74D}
+.etat.auto{background:rgba(16,181,176,.15);color:#33C3D6}
+.act{display:flex;gap:6px;flex:none;align-items:center}
+.act button{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;background:#262626;color:var(--cr);text-align:center}
+.act button svg{width:18px;height:18px}
+.act .sup{color:#FF8589}
+.act .val{color:#4CC38A}
+.act .val[aria-pressed=true]{background:rgba(48,164,108,.2)}
+.act .etoile{color:#FFB74D;font-size:18px}
+.sw{position:relative;width:48px;height:28px;border-radius:99px;background:#3A3A3A;flex:none;transition:background .25s;margin:0 6px}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:transform .3s var(--e)}
+.sw[aria-checked=true]{background:var(--vert)}
+.sw[aria-checked=true]::after{transform:translateX(20px)}
+.swl{font-size:12px;color:var(--cm);width:52px;flex:none}
+.conf{display:flex;align-items:center;gap:8px;font-size:14px;flex:none}
+.conf button{height:44px;padding:0 14px;border-radius:12px;font-weight:600;text-align:center}
+.conf .oui{background:var(--rouge);color:#fff}
+.conf .non{background:#262626}
+.ajout{display:flex;align-items:center;gap:8px;min-height:52px;padding:0 14px;border-radius:14px;border:1px dashed rgba(243,235,221,.25);color:var(--cm);font-size:14px;width:100%;margin-bottom:10px}
+</style>
+</head>
+<body>
+<header class="intro">
+  <h1>Page Liens · liste (11) × cartes qui se retournent (15) · 5 maquettes</h1>
+  <p>Base commune : la liste premium (11). Toucher une destination la retourne en 3D (15), et le dos montre les soirées mises en avant et « More ». Les liens externes sont dans la même liste, et les réseaux sont tout en bas. Chaque maquette rend la page vivante d'une façon différente. Les destinations, les dates, les liens et les photos sont ceux du site en ligne, makenaevents.com. En bas, l'Admin : chaque groupe et chaque lien a sur une seule ligne l'interrupteur pour masquer, puis Modifier, Supprimer et Valider. Masquer ou supprimer dans l'Admin agit aussi sur les 5 téléphones.</p>
+</header>
+<div class="grille">
+  <section class="bloc"><h2>A · Bande de photos</h2><p class="q">Sous la bio, une bande de photos des anciennes soirées défile toute seule, un peu de travers comme des tirages posés. Elle s'arrête au survol de la souris. La liste vient en dessous.</p><div class="tel"><div class="ecran A" data-v="A"></div></div></section>
+  <section class="bloc"><h2>B · Photos qui respirent</h2><p class="q">Chaque destination a sa photo en fond de ligne, avec un zoom très lent qui ne s'arrête jamais. Le nom passe en grand titre. C'est la plus « affiche » des cinq.</p><div class="tel"><div class="ecran B" data-v="B"></div></div></section>
+  <section class="bloc"><h2>C · Diaporama en haut</h2><p class="q">Derrière le logo, les photos se fondent l'une dans l'autre, comme une vidéo. En dessous, un compte à rebours en direct jusqu'à la prochaine destination, avec un point qui bat.</p><div class="tel"><div class="ecran C" data-v="C"></div></div></section>
+  <section class="bloc"><h2>D · Polaroïds</h2><p class="q">Chaque ligne porte 3 petits polaroïds en éventail, qui s'écartent au survol et quand la carte se retourne. En bas, un petit mur de photos apparaît.</p><div class="tel"><div class="ecran D" data-v="D"></div></div></section>
+  <section class="bloc"><h2>E · Vignettes vivantes</h2><p class="q">La vignette de chaque ligne fait défiler 3 photos. Sous le nom, un compte à rebours en direct (jours, heures, minutes, secondes). À droite, un anneau qui se remplit à l'approche de la date.</p><div class="tel"><div class="ecran E" data-v="E"></div></div></section>
+</div>
+
+<section class="admin">
+  <h2>Admin · Pages › Links</h2>
+  <p class="q">Une ligne par groupe ou par lien, avec tout au même endroit : l'interrupteur Visible / Masqué, ★ pour mettre une soirée en avant, ✎ Modifier, 🗑 Supprimer (en rouge, avec une confirmation sur la ligne) et ✓ Valider. Les destinations et leurs soirées arrivent seules depuis les pages publiées. Les liens externes et les photos de la page s'ajoutent à la main. Une destination passée (Punta Cana) se masque toute seule. Une page masquée sur le site (Afriskii) l'est aussi ici.</p>
+  <div class="leg"><span>Interrupteur : visible sur /links</span><span>★ mise en avant</span><span>✎ modifier</span><span style="color:#FF8589">🗑 supprimer</span><span style="color:#4CC38A">✓ valider</span></div>
+  <h4>Destinations et soirées (automatique)</h4><div id="ad-d"></div>
+  <h4>Liens externes</h4><div id="ad-x"></div>
+  <h4>Réseaux (bas de page)</h4><div id="ad-s"></div>
+</section>
+
+<script>
+const IMG = k => `https://makenaevents.com/.netlify/images?url=https%3A%2F%2Fikkqxkbolrwdzanxwlrp.supabase.co%2Fstorage%2Fv1%2Fobject%2Fpublic%2Fsite%2Fenvois%2F2026-12-${k}.webp&w=600`;
+const P = '';
+/* Données du site en ligne (makenaevents.com, 22 déc. 2026) */
+const DEST = [
+  { id: 'portimao', nom: 'Portimão', dates: 'Jun 5–13, 2027', debut: '2027-06-05T22:00', lien: '/portimao', photos: ['6-6330f015da', 'b-f93bc72cbe', 'l-4d188055c9'].map(IMG), plus: 'More Portimão', ok: true, vis: true,
+    evs: [{ j: '05', m: 'JUN', n: 'Welcome Party', h: '10 PM – 4 AM', s: true, vis: true, ok: true }, { j: '08', m: 'JUN', n: 'All White Night', h: '10 PM – 4 AM', s: true, vis: true, ok: true }, { j: '09', m: 'JUN', n: 'Amapiano vs Afrobeat Night', h: '10 PM – 4 AM', s: false, vis: true, ok: true }, { j: '11', m: 'JUN', n: 'Red Flag Party', h: '10 PM – 4 AM', s: false, vis: true, ok: false }, { j: '13', m: 'JUN', n: 'Makena Closing Night', h: '10 PM – 4 AM', s: true, vis: true, ok: true }] },
+  { id: 'berlin', nom: 'Berlin', dates: 'May 14–17, 2027 · Makena × KDK', debut: '2027-05-14T20:00', lien: '/sign-up', photos: ['e-f45a15ffcf', 'e-8b3b6cb05b', 'n-217828688c'].map(IMG), plus: 'Get notified', ok: false, vis: true, evs: [] },
+  { id: 'paris', nom: 'Paris', dates: 'Jun 18–22, 2027', debut: '2027-06-18T20:00', lien: '/paris', photos: ['f-2a63c2f0dc', 'g-8ae356bd8e', '2-7619568195'].map(IMG), plus: 'More Paris', ok: true, vis: true, evs: [] },
+  { id: 'dc', nom: 'Washington D.C.', dates: 'Sep 2–6, 2027 · AfroPlusFest', debut: '2027-09-02T20:00', lien: '/afro-plus-dc', photos: ['10-85ea407b1a', '1-c59e41221d', 'm-c534bd3631'].map(IMG), plus: 'More D.C.', ok: true, vis: true, evs: [] },
+  { id: 'jamaica', nom: 'Jamaica', dates: 'Apr 21–27, 2027 · group trip', debut: '2027-04-21T12:00', lien: '/jamaica', photos: ['f-5743d7c716', 'f-43038536ad', 'n-217828688c'].map(IMG), plus: 'See the trip', trip: true, ok: true, vis: true, evs: [] },
+  { id: 'afriskii', nom: 'Afriskii', dates: 'Feb 4–8, 2027 · ski weekend', debut: '2027-02-04T12:00', lien: '/afriskii', photos: ['../../images/accueil/ski.webp', '../../images/accueil/ski-800.webp', '../../images/accueil/hero.webp'], plus: 'See the trip', trip: true, ok: false, vis: false, note: 'Page masquée sur le site', evs: [] },
+  { id: 'punta-cana', nom: 'Punta Cana', dates: 'Nov 11–15, 2026 · group trip', debut: null, lien: '/punta-cana', photos: ['../../images/accueil/wet.webp', '../../images/accueil/villa.webp', '../../images/accueil/tall.webp'], plus: 'See the trip', trip: true, ok: true, vis: false, note: 'Passé : masqué tout seul', evs: [] },
+];
+const EXT = [
+  { id: 'eb', nom: 'Eventbrite', s: 'All our events', c: '#F05537', l: 'E', u: 'eventbrite.com/o/makena-entertainment-110594774951', ok: true, vis: true },
+  { id: 'sg', nom: 'Shotgun', s: 'Tickets', c: '#fff', l: 'S', u: 'à remplir', ok: false, vis: false },
+  { id: 'wa', nom: 'WhatsApp community', s: 'News and drops first', c: '#25D366', l: 'W', u: 'chat.whatsapp.com/BiAHKgTKzhQ3KXasjOwDRs', ok: true, vis: true },
+];
+const SOC = [
+  { id: 'ig', nom: 'Instagram', u: 'instagram.com/makena_entertainment', p: '<rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/>', ok: true, vis: true },
+  { id: 'tt', nom: 'TikTok', u: 'tiktok.com/@makena_entertainment', p: '<path d="M14 3v11a4 4 0 1 1-4-4M14 3c0 3 2 5 5 5"/>', ok: true, vis: true },
+  { id: 'wa2', nom: 'WhatsApp', u: 'chat.whatsapp.com/BiAHKgTKzhQ3KXasjOwDRs', p: '<path d="M4 20l1.4-4A8 8 0 1 1 8 19z"/>', ok: true, vis: true },
+  { id: 'eb2', nom: 'Eventbrite', u: 'eventbrite.com/o/makena-entertainment-110594774951', p: '<path d="M5 12h14M12 5l7 7-7 7"/>', ok: true, vis: true },
+];
+const GALERIE = ['6-6330f015da', 'f-2a63c2f0dc', 'b-f93bc72cbe', '10-85ea407b1a', 'g-8ae356bd8e', 'l-4d188055c9', 'f-5743d7c716', '1-c59e41221d', 'n-217828688c', 'm-c534bd3631', 'e-8b3b6cb05b', '2-7619568195'].map(IMG);
+
+const vus = d => d.evs.filter(e => e.s && e.vis);
+const fleche = '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
+const dosHTML = d => {
+  const l = vus(d);
+  return `<div class="t"><span class="ph" style="background-image:url(${P + d.photos[0]})"></span><span><b>${d.nom}</b><br><em>${d.dates}</em></span><button class="ret" aria-label="Back">↺</button></div>`
+    + (l.length ? `<div class="evs">${l.map((e, i) => `<a class="ev press" href="#" style="animation-delay:${i * 70 + 80}ms"><span class="d"><b>${e.j}</b>${e.m}</span><span><strong>${e.n}</strong><em>${e.h}</em></span><span class="go">TICKETS</span></a>`).join('')}</div>` : `<p class="vide">${d.trip ? 'Group trip · places limited' : 'Line-up coming soon · join the list'}</p>`)
+    + `<a class="plus press" href="#">${d.plus} ${fleche}</a>`;
+};
+const avantHTML = (d, v) => {
+  const n = vus(d).length, sous = `${d.dates}${n ? ` · ${n} parties` : ''}`;
+  if (v === 'B') return `<span class="fond" style="background-image:url(${P + d.photos[0]})"></span><span><b>${d.nom}</b><em>${sous}</em></span><span class="plus2">+</span>`;
+  if (v === 'D') return `<span class="eventail">${d.photos.map(p => `<span style="background-image:url(${P + p})"></span>`).join('')}</span><span><b>${d.nom}</b><em>${sous}</em></span><span class="plus2">+</span>`;
+  if (v === 'E') return `<span class="ph">${d.photos.map(p => `<i style="background-image:url(${P + p})"></i>`).join('')}</span><span><b>${d.nom}</b><em>${sous}</em><span class="tic" data-tic="${d.debut || ''}">${d.debut ? '' : 'Dates soon'}</span></span><span class="anneau" data-an="${d.debut || ''}"><svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="15" fill="none" stroke="rgba(243,235,221,.12)" stroke-width="3"/><circle cx="18" cy="18" r="15" fill="none" stroke="#FF7A3D" stroke-width="3" stroke-linecap="round" stroke-dasharray="94.2" stroke-dashoffset="94.2" style="transition:stroke-dashoffset 1.4s var(--e)"/></svg><b>+</b></span>`;
+  return `<span class="ph" style="background-image:url(${P + d.photos[0]})"></span><span><b>${d.nom}</b><em>${sous}</em></span><span class="plus2">+</span>`;
+};
+const haut = v => {
+  if (v === 'C') return `<div class="hero"><div class="diapo">${GALERIE.slice(0, 4).map(p => `<i style="background-image:url(${P + p})"></i>`).join('')}</div><div class="logo rev"></div><h3 class="rev" style="--i:1">Makena Entertainment</h3><p class="rev" style="--i:2">Afrobeats & Caribbean events, group trips and festival weekends.</p><span class="compte rev" style="--i:3"><i></i><span data-cpt>Afriskii in …</span></span></div>`;
+  const h = `<div class="hero rev"><div class="logo"></div><h3>Makena Entertainment</h3><p>Afrobeats & Caribbean events, group trips and festival weekends.</p></div>`;
+  if (v === 'A') { const g = [...GALERIE, ...GALERIE]; return h + `<div class="bande rev" style="--i:1"><div class="piste">${g.map(p => `<span style="background-image:url(${P + p})"></span>`).join('')}</div></div>`; }
+  return h;
+};
+const bas = v => `<p class="titre-sec mono"><span>Elsewhere</span></p><div class="corps">${EXT.map(x => `<a class="lien press" href="#" ${x.vis ? '' : 'data-cache'}><i style="background:${x.c};color:${x.c === '#fff' ? '#000' : '#fff'}">${x.l}</i><span><b>${x.nom}</b><em>${x.s}</em></span><span class="fl">${fleche}</span></a>`).join('')}</div>`
+  + (v === 'D' ? `<div class="mur">${GALERIE.slice(0, 6).map((p, i) => `<span style="background-image:url(${P + p});animation-delay:${i * 80}ms"></span>`).join('')}</div>` : '')
+  + `<div class="pied"><div class="soc">${SOC.filter(s => s.vis).map(s => `<a href="#" aria-label="${s.nom}"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">${s.p}</svg></a>`).join('')}</div><p>@makena_entertainment</p></div>`;
+const rendTel = ec => {
+  const v = ec.dataset.v;
+  ec.innerHTML = haut(v) + `<p class="titre-sec mono rev" style="--i:3"><span>Destinations</span><span>${DEST.filter(d => d.vis).length}</span></p><div class="corps">${DEST.map((d, i) => `<div class="ligne rev" style="--i:${i + 4}" data-d="${d.id}" ${d.vis ? '' : 'data-cache'}><button class="avant" aria-expanded="false">${avantHTML(d, v)}</button><div class="dos">${dosHTML(d)}</div></div>`).join('')}</div>` + bas(v);
+};
+/* retournement : la carte tourne à 90°, on change de face, elle revient */
+const tourne = (ligne, versDos) => {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) { ligne.classList.toggle('retourne', versDos); return; }
+  ligne.classList.toggle('ouvre', versDos);
+  const a = ligne.animate([{ transform: 'perspective(900px) rotateY(0)' }, { transform: `perspective(900px) rotateY(${versDos ? 90 : -90}deg)` }], { duration: 220, easing: 'cubic-bezier(.55,0,1,.45)' });
+  a.onfinish = () => {
+    ligne.classList.toggle('retourne', versDos);
+    ligne.querySelector('.avant').setAttribute('aria-expanded', versDos);
+    ligne.animate([{ transform: `perspective(900px) rotateY(${versDos ? -90 : 90}deg)` }, { transform: 'perspective(900px) rotateY(0)' }], { duration: 380, easing: 'cubic-bezier(.22,1,.36,1)' });
+  };
+};
+document.querySelectorAll('[data-v]').forEach(ec => {
+  rendTel(ec);
+  ec.addEventListener('click', e => {
+    const av = e.target.closest('.avant'), re = e.target.closest('.ret');
+    if (av) { const l = av.closest('.ligne'); ec.querySelectorAll('.ligne.retourne').forEach(x => x !== l && tourne(x, false)); tourne(l, true); }
+    if (re) tourne(re.closest('.ligne'), false);
+    if (e.target.closest('a')) e.preventDefault();
+  });
+});
+/* comptes à rebours (C et E) */
+const fmt = ms => { const s = Math.max(0, ms / 1000 | 0); return `${s / 86400 | 0}d ${String(s % 86400 / 3600 | 0).padStart(2, '0')}h ${String(s % 3600 / 60 | 0).padStart(2, '0')}m ${String(s % 60).padStart(2, '0')}s`; };
+const tic = () => {
+  const now = Date.now();
+  document.querySelectorAll('[data-tic]').forEach(el => { if (el.dataset.tic) el.textContent = 'In ' + fmt(new Date(el.dataset.tic) - now); });
+  const proch = DEST.filter(d => d.debut && d.vis && new Date(d.debut) > now).sort((a, b) => new Date(a.debut) - new Date(b.debut))[0];
+  document.querySelectorAll('[data-cpt]').forEach(el => el.textContent = proch ? `${proch.nom} in ${fmt(new Date(proch.debut) - now)}` : '');
+};
+tic(); setInterval(tic, 1000);
+setTimeout(() => document.querySelectorAll('[data-an]').forEach(el => { if (!el.dataset.an) return; const j = (new Date(el.dataset.an) - Date.now()) / 864e5; const part = Math.max(.05, Math.min(1, 1 - j / 365)); el.querySelector('circle:last-child').style.strokeDashoffset = 94.2 * (1 - part); }), 600);
+
+/* ================= Admin ================= */
+const IC = {
+  mod: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>',
+  sup: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>',
+  val: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M5 12l5 5 9-10"/></svg>',
+};
+let edition = null, confirme = null;
+const rang = (o, cle, nom, sous, opts = {}) => {
+  const id = cle;
+  const nomHTML = edition === id ? `<input value="${nom}" aria-label="Nom"><input value="${sous}" aria-label="Adresse">` : `<b>${nom}</b><small>${sous}</small>`;
+  const fin = confirme === id
+    ? `<span class="conf"><span>Supprimer ${nom} ?</span><button class="oui" data-a="oui" data-k="${id}">Supprimer</button><button class="non" data-a="non" data-k="${id}">Annuler</button></span>`
+    : `<span class="act">${opts.etoile ? `<button class="etoile" data-a="star" data-k="${id}" aria-pressed="${o.s}" aria-label="Mettre en avant">${o.s ? '★' : '☆'}</button>` : ''}<button data-a="mod" data-k="${id}" aria-label="Modifier">${edition === id ? IC.val : IC.mod}</button>${opts.auto ? '' : `<button class="sup" data-a="sup" data-k="${id}" aria-label="Supprimer">${IC.sup}</button>`}<button class="val" data-a="val" data-k="${id}" aria-pressed="${o.ok}" aria-label="Valider">${IC.val}</button></span>`;
+  return `<div class="rang${opts.enfant ? ' enfant' : ''}${o.vis ? '' : ' masque'}"><span class="nom">${nomHTML}</span>${opts.auto ? '<span class="etat auto">Auto</span>' : ''}<span class="etat ${o.ok ? 'ok' : 'att'}">${o.ok ? 'Validé' : 'À valider'}</span><span class="swl">${o.vis ? 'Visible' : 'Masqué'}</span><button class="sw" role="switch" aria-checked="${o.vis}" data-a="vis" data-k="${id}" aria-label="Visible sur la page"></button>${fin}</div>`;
+};
+const trouve = k => { const [t, a, b] = k.split(':'); if (t === 'd') { const d = DEST.find(x => x.id === a); return b !== undefined ? [d.evs, d.evs[+b]] : [DEST, d]; } if (t === 'x') return [EXT, EXT.find(x => x.id === a)]; return [SOC, SOC.find(x => x.id === a)]; };
+const dessine = () => {
+  document.getElementById('ad-d').innerHTML = DEST.map(d => `<div class="gr">${rang(d, 'd:' + d.id, d.nom, d.dates + ' · ' + d.lien + (d.note ? ' · ' + d.note : ''), { auto: true })}${d.evs.map((e, k) => rang(e, `d:${d.id}:${k}`, `${e.m} ${e.j} · ${e.n}`, e.h, { enfant: true, etoile: true, auto: true })).join('') || ''}</div>`).join('');
+  document.getElementById('ad-x').innerHTML = `<div class="gr">${EXT.map(x => rang(x, 'x:' + x.id, x.nom, x.u)).join('')}</div><button class="ajout">+ Ajouter un lien (nom, adresse, icône)</button>`;
+  document.getElementById('ad-s').innerHTML = `<div class="gr">${SOC.map(s => rang(s, 's:' + s.id, s.nom, s.u)).join('')}</div>`;
+};
+dessine();
+document.querySelector('.admin').addEventListener('click', e => {
+  const b = e.target.closest('button[data-a]'); if (!b) return;
+  const k = b.dataset.k, [liste, o] = trouve(k);
+  if (b.dataset.a === 'vis') o.vis = !o.vis;
+  if (b.dataset.a === 'val') o.ok = !o.ok;
+  if (b.dataset.a === 'star') o.s = !o.s;
+  if (b.dataset.a === 'mod') edition = edition === k ? null : k;
+  if (b.dataset.a === 'sup') confirme = k;
+  if (b.dataset.a === 'non') confirme = null;
+  if (b.dataset.a === 'oui') { liste.splice(liste.indexOf(o), 1); confirme = null; }
+  dessine(); if (['vis', 'star', 'oui'].includes(b.dataset.a)) { document.querySelectorAll('[data-v]').forEach(rendTel); tic(); }
+});
+</script>
+</body>
+</html>

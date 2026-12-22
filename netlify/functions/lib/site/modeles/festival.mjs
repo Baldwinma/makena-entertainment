@@ -408,7 +408,9 @@ function faq(d) {
   if (!d.faq.length) return '';
   const qs = discussion(d.faq.map(q => ({ q: q.q, r: q.r, lien: q.lien && q.lien.href ? { href: href(q.lien.href), texte: q.lien.texte } : null })), '', 'fs-rv');
   const plus = d.faq_lien && d.faq_lien.href ? `<a class="mk-btn mk-btn--line fs-plus" href="${href(d.faq_lien.href)}">${e(d.faq_lien.texte)} →</a>` : '';
-  return section('fs-fq', 'faq', th('partage.reponses'), `${qs}\n ${plus}`);
+  /* « Plan your week » masqué : les guides restent liés ici (Google et visiteurs) ; affiché, ils n'ont qu'une maison */
+  const guides = !d.plan_actif && d.guides.length ? `<p class="fs-gl"><span class="mk-mono">${th('festival.plus_loin')}</span> ${d.guides.filter(g => g.lien).map(g => `<a href="${href(g.lien)}">${e(g.titre)}</a>`).join('<i aria-hidden="true"> · </i>')}</p>` : '';
+  return section('fs-fq', 'faq', th('partage.reponses'), `${qs}\n ${plus}${guides}`);
 }
 
 /* Avis (AU6) : bloc vide rendu masqué, rempli par avis.js (dès 3 avis publiés, ou formulaire si l'adresse porte ?avis=). */

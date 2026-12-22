@@ -42,3 +42,24 @@ test('sitemap : base en panne → plan du dépôt, jamais d’erreur ; mis en ca
   assert.match(r.headers.get('netlify-cache-tag'), /\bsite\b/);
   assert.equal(config.path, '/sitemap.xml');
 });
+
+test('sitemap : une soirée dont la page est ouverte (landing) entre dans le plan, les autres non', async () => {
+  const index = [
+    { id: 'accueil', modele: 'accueil', chemin: '/', statut: 'publie' },
+    { id: 'ouverte', modele: 'evenement', chemin: '/events/ouverte', statut: 'publie' },
+    { id: 'fermee', modele: 'evenement', chemin: '/events/fermee', statut: 'publie' },
+    { id: 'brouillon', modele: 'evenement', chemin: '/events/brouillon', statut: 'brouillon' },
+  ];
+  const pages = { ouverte: { nom: 'Ouverte', date: '2027-06-05', landing: true }, fermee: { nom: 'Fermée', date: '2027-06-06' }, brouillon: { nom: 'B', date: '2027-06-07', landing: true } };
+  const lire = async k => {
+    if (k === 'site:index') return JSON.stringify(index);
+    const m = /^site:page:en:(.+)$/.exec(k);
+    return m && pages[m[1]] ? JSON.stringify(pages[m[1]]) : null;
+  };
+  const xml = await (await appel(lire)).text();
+  const l = locs(xml);
+  assert.ok(l.includes('https://makenaevents.com/events/ouverte'), 'landing ouverte');
+  assert.ok(!l.includes('https://makenaevents.com/events/fermee'), 'landing fermée : renvoi au programme');
+  assert.ok(!l.includes('https://makenaevents.com/events/brouillon'), 'brouillon');
+  assert.match(xml, /events\/ouverte<\/loc>(<lastmod>[^<]+<\/lastmod>)?<priority>0\.8<\/priority>/);
+});

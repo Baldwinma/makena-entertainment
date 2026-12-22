@@ -131,6 +131,9 @@ html.mk[data-theme=dark] .fs-dr{--q:var(--teal)}html.mk[data-theme=dark] .fs-cb{
 .fs-acc p{padding:0 0 16px;color:var(--mut);max-width:60ch}
 .fs-acc p a{color:var(--ink);font-weight:600;text-underline-offset:3px}
 .fs-plus{margin-top:18px}
+.fs-gl{margin:14px 0 0;font-size:14px;line-height:1.55;color:var(--mut)}
+.fs-gl .mk-mono{margin-right:6px}
+.fs-gl a{color:var(--ink,inherit);text-decoration:underline;text-underline-offset:3px;display:inline-block;padding:10px 0}
 
 /* ---------- guides (pages « Plan your week ») ---------- */
 .fs .fs-gu{background:var(--sand2)}
@@ -167,6 +170,7 @@ html.mk[data-theme=dark] .fs-dr{--q:var(--teal)}html.mk[data-theme=dark] .fs-cb{
  .fs-acc{margin-top:0;border-top:0;display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:start}
  .fs-acc details{border:0;border-radius:22px;background:var(--paper);box-shadow:inset 0 0 0 1px var(--line);padding:4px 20px}
  .fs-plus{grid-column:2;justify-self:start}
+ .fs-gl{grid-column:2}
 }
 
 

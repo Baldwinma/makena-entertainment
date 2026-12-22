@@ -51,7 +51,7 @@ test('guide : fil d’Ariane Accueil › destination › guide, en plus de la FA
   assert.ok(b, 'BreadcrumbList');
   assert.deepEqual(b.itemListElement.map(i => [i.position, i.item]), [
     [1, 'https://makenaevents.com/'], [2, 'https://makenaevents.com/portimao'], [3, 'https://makenaevents.com/afronation-after-parties-portimao']]);
-  assert.equal(b.itemListElement[2].name, 'After parties in Portimão');
+  assert.equal(b.itemListElement[2].name, 'Afro Nation week after parties in Portimão');
   assert.ok(b.itemListElement[1].name);
 });
 
@@ -102,4 +102,22 @@ test('page d’une soirée (landing) : performer du line-up, validFrom à l’ou
   assert.ok(ev, 'Event');
   assert.deepEqual(ev.performer, [{ '@type': 'Person', name: 'DJ Test' }]);
   if (ev.offers) assert.equal(ev.offers.validFrom, '2027-01-15');
+});
+
+test('/portimao : les guides (after parties…) restent liés quand « Plan your week » est masqué, sans doublon quand il est affiché', async () => {
+  const sans = await rendu('/portimao', lecteur((s, d) => (s === 'portimao' ? { ...d, plan_actif: false } : d)));
+  const faq = /<section[^>]*id="faq"[\s\S]*?<\/section>/.exec(sans)?.[0] || '';
+  assert.match(faq, /href="\/afronation-after-parties-portimao"/, 'lien after parties dans la FAQ');
+  assert.match(faq, /href="\/afronation-after-party-portimao"/);
+  const avec = await rendu('/portimao', lecteur((s, d) => (s === 'portimao' ? { ...d, plan_actif: true } : d)));
+  assert.equal((avec.match(/href="\/afronation-after-parties-portimao"/g) || []).length, 1, 'une seule maison quand le bloc guides est affiché');
+});
+
+test('guides after party : le titre (H1) porte la recherche « Afro Nation … after party », sans se dire officiel', async () => {
+  for (const [chemin, h1] of [['/afronation-after-parties-portimao', 'Afro Nation week after parties in Portimão'], ['/afronation-after-party-portimao', 'The best Afro Nation week after party in Portimão']]) {
+    const html = await rendu(chemin, lecteur((s, d) => d));
+    const t = /<h1[^>]*>([\s\S]*?)<\/h1>/.exec(html)?.[1].replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
+    assert.equal(t, h1, chemin);
+    assert.doesNotMatch(html.replace(/not affiliated with/gi, ''), /(official|partner|sponsor|presents|affiliated with)[^.<]{0,40}afro ?nation|afro ?nation[^.<]{0,40}(official|partner|sponsor)/i, chemin);
+  }
 });

@@ -41,7 +41,7 @@ Nouvel écran **Admin › Pages › Links** (page du modèle `liens`, éditée c
 | Annonces sans page | ajouter / modifier / supprimer (nom, dates, photos, lien, texte du bouton) |
 | Liens externes | ajouter / modifier / supprimer / masquer / valider / ordre (nom, adresse, icône, sous-titre) |
 | Réseaux | ajouter / modifier / supprimer / masquer / valider / ordre |
-| Page | SEO habituels (titre, description, image de partage), Visible dans Google (défaut : non) |
+| Page | SEO : titre et description Google, image de partage, sous-titre SEO de chaque destination, Visible dans Google (défaut : oui) |
 
 **Une ligne = tout sur une ligne** : nom + adresse, pastille Auto, pastille Validé / À valider, interrupteur Visible/Masqué, ★ (soirées), ✎ Modifier (édition sur place), 🗑 Supprimer (rouge, confirmation sur la ligne « Supprimer X ? [Supprimer] [Annuler] »), ✓ Valider.
 Les lignes automatiques n'ont pas de Supprimer : on les masque.
@@ -65,6 +65,18 @@ Un lien « À valider » n'apparaît pas sur le site tant qu'il n'est pas valid�
 - Forme du contenu (champs du schéma) : `haut { logo, nom, bio, photos[], duree, diaporama }`, `textes { … }`, `destinations[] { ref, visible, valide, ordre, nom, dates, photos[], lien, bouton, avant[] (ids de soirées ★) }`, `annonces[]`, `externes[] { nom, url, icone, sous_titre, visible, valide }`, `reseaux[]`.
 - Pas de nouvelle table.
 
+## SEO (Afro Nation et destinations)
+
+But : que /links aide les pages qui doivent ressortir sur « Afro Nation after party Portimão » et les autres destinations, sans jamais faire croire à un lien officiel.
+
+- Page indexée et dans le sitemap (priorité 0.5).
+- Titre et description par défaut, modifiables : « Makena Links · Afro Nation Week Portimão after parties, Paris, D.C. » et « Afrobeats & Caribbean parties: Afro Nation week after parties in Portimão, Fête de la Musique in Paris, AfroPlusFest in D.C., group trips. »
+- Un seul `<h1>` : le nom. Chaque destination a un sous-titre SEO facultatif (ex. « Afro Nation week after parties »), affiché en petit sous les dates et repris en texte, pas en image.
+- Liens internes en `<a href>` réels, lisibles sans JavaScript : pages destination, soirées ★, et pour Portimão le guide « Afro Nation after party Portimão » (lien saisi dans l'Admin).
+- JSON-LD : `Organization` (nom, logo, `sameAs` = réseaux) et `ItemList` des destinations visibles, chaque élément pointant vers sa page (les `Event` complets restent sur les pages destination : une seule maison).
+- Règle de texte : jamais « official », « partner », « sponsor », « presents » à côté d'Afro Nation, ni son logo. La mention « independent, not affiliated » reste seulement dans la FAQ.
+- Limite honnête : une page de liens se classe peu seule ; son rôle SEO est de renforcer /portimao et les guides par les liens internes et les données structurées.
+
 ## Mesure (PostHog, via `mkMesure`)
 
 `liens_ouvrir` (destination), `liens_soiree` (soirée, destination), `liens_plus` (destination), `liens_externe` (nom), `liens_reseau` (nom). Admin : un petit bilan des clics par ligne n'est pas prévu ici (PostHog suffit).
@@ -81,6 +93,7 @@ Un lien « À valider » n'apparaît pas sur le site tant qu'il n'est pas valid�
 - modèle `liens` : rendu (hero, lignes, dos, externes, réseaux), échappement, liens sûrs ;
 - règles auto : publiée → visible ; passée → masquée ; non publiée → absente ; ordre ; surcharges vides = valeur de la page ; ★ filtrées ; « À valider » non affiché ;
 - Admin : schéma complet (chaque zone du tableau a un champ) ;
+- SEO : titre/description par défaut, un seul h1, JSON-LD valide (Organization + ItemList), aucun mot interdit à côté d'Afro Nation, page dans le sitemap ;
 - navigateur : flip, fermeture au toucher dans le vide, réduction des animations, 375 px et 1280 px sans débordement, événements PostHog envoyés.
 
 ## Hors périmètre

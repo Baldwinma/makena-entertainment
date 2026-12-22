@@ -30,9 +30,13 @@ test('téléphone : une seule bulle, posée sur l’onglet actif, qui glisse ver
     /* la bulle glisse : une transition sur transform, et elle part de l'ancien onglet */
     assert.match(await p.evaluate(() => getComputedStyle(document.querySelector('.ad-nav-curseur')).transitionProperty), /transform/);
     const avant = await p.evaluate(() => document.querySelector('.ad-nav-curseur').getBoundingClientRect().left);
-    await p.click('.ad-nav a[data-ad-ecran="ventes"]');
+    /* position lue dans le même tour que le clic : une machine chargée ne laisse pas la transition finir avant la mesure */
+    const depart = await p.evaluate(() => {
+      /* l'attribut d'arrivée s'enlève à la fin de l'animation : on note s'il a été posé, même si la mesure arrive après */
+      window.__arrive = false;
+      new MutationObserver(() => { if (document.querySelector('#ad-main')?.hasAttribute('data-ad-arrive')) window.__arrive = true; }).observe(document.body, { attributes: true, subtree: true, attributeFilter: ['data-ad-arrive'] });
+      document.querySelector('.ad-nav a[data-ad-ecran="ventes"]').click(); return document.querySelector('.ad-nav-curseur').getBoundingClientRect().left; });
     await p.waitForSelector('.ad-nav a[data-ad-ecran="ventes"][aria-current="page"]');
-    const depart = await p.evaluate(() => document.querySelector('.ad-nav-curseur').getBoundingClientRect().left);
     e = await posee(p);
     assert.ok(e.dx < 2, JSON.stringify(e));
     const apres = await p.evaluate(() => document.querySelector('.ad-nav-curseur').getBoundingClientRect().left);
@@ -43,7 +47,7 @@ test('téléphone : une seule bulle, posée sur l’onglet actif, qui glisse ver
     const autres = await p.evaluate(() => [...document.querySelectorAll('.ad-nav a[data-ad-ecran]:not([aria-current="page"])')].filter(a => a.getBoundingClientRect().width > 0).map(a => ({ k: a.dataset.adEcran, o: Number(getComputedStyle(a.querySelector('.ad-ico-fond')).opacity), t: getComputedStyle(a.querySelector('.ad-ico')).transform })));
     for (const f of autres) { assert.equal(f.o, 0, f.k); assert.match(f.t, /none|matrix\(1, 0, 0, 1, 0, 0\)/, f.k); }
     /* l'écran arrive avec une animation */
-    assert.equal(await p.evaluate(() => document.querySelector('#ad-main').hasAttribute('data-ad-arrive')), true);
+    assert.equal(await p.evaluate(() => window.__arrive || document.querySelector('#ad-main').hasAttribute('data-ad-arrive')), true);
     /* « Plus » : la bulle se pose sur Plus quand l'écran courant y est rangé, la feuille se ferme en douceur */
     await p.click('[data-ad-plus]'); await p.waitForSelector('#ad-feuille.ad-ouvert');
     assert.match(await p.evaluate(() => getComputedStyle(document.querySelector('#ad-feuille')).transitionProperty), /opacity|background/);

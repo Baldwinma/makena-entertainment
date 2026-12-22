@@ -130,6 +130,8 @@ test('festival : pas de débordement, textes ≥ 12 px, cibles ≥ 44 px, contra
     const p = await page({ viewport: { width, height: 800 } });
     await ouvrir(p); await p.evaluate(() => document.fonts.ready);
     await p.evaluate(() => document.querySelectorAll('.fs-rv').forEach(e => e.classList.add('in'))); await p.waitForTimeout(100);
+    /* machine chargée : on attend la fin des apparitions (animations finies, pas les boucles) avant de mesurer les contrastes */
+    await p.evaluate(() => Promise.all(document.getAnimations().filter(a => Number.isFinite(a.effect?.getComputedTiming().endTime)).map(a => a.finished.catch(() => {}))));
     const r = await qualite(p);
     assert.equal(r.ov, 0, width + ' : débordement');
     assert.deepEqual(r.petits, [], width + ' : textes trop petits');

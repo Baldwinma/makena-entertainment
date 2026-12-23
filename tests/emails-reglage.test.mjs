@@ -7,6 +7,7 @@ import { fausseBase, utiliserBase, fauxModule } from './aide-fonctions.mjs';
 
 const require = createRequire(import.meta.url);
 process.env.ADMIN_SESSION_SECRET = 'secret-de-test';
+process.env.UNSUBSCRIBE_SECRET = 'secret-de-test-desinscription-0001'; // sans lien de désinscription, aucun envoi groupé (424)
 const { createAdminToken } = require('../netlify/functions/lib/admin-auth.js');
 fauxModule('qrcode', { toBuffer: async () => Buffer.from('qr') });
 const emails = require('../netlify/functions/lib/emails-site.js');

@@ -7,6 +7,7 @@ import { fausseBase, utiliserBase } from './aide-fonctions.mjs';
 
 const require = createRequire(import.meta.url);
 process.env.ADMIN_SESSION_SECRET = 'secret-de-test';
+process.env.UNSUBSCRIBE_SECRET = 'secret-de-test-desinscription-0001'; // sans lien de désinscription, aucun envoi groupé (424)
 const { createAdminToken } = require('../netlify/functions/lib/admin-auth.js');
 const { listTicketDefinitions } = require('../netlify/functions/lib/ticket-catalog.js');
 
@@ -76,7 +77,7 @@ test('envoi à tous : par lots de 100 (2 appels pour 150), chacun personnalisé'
   assert.deepEqual(n.appels.map(a => [a.url.endsWith('/emails/batch'), a.corps.length]), [[true, 100], [true, 50]]);
   assert.match(n.appels[1].corps[0].html, /Hi P100/);
   assert.equal(n.appels[1].corps[0].to, 'p100@example.com');
-  assert.deepEqual(JSON.parse(r.body), { sent: 150, failed: [], total: 150 });
+  assert.deepEqual(JSON.parse(r.body), { sent: 150, failed: [], total: 150, excluded: 0 });
 });
 
 test('envoi à tous : un lot refusé compte ses adresses en échec, les autres partent', async () => {

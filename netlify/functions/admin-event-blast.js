@@ -2,7 +2,9 @@ const mails = require('./lib/emails-site');
 const { envoyerParLots, adresseValide, idEnvoi } = require('./lib/envoi-lots');
 const { requireRole } = require('./lib/admin-auth');
 const { chargerBilletsSite } = require('./lib/site-tickets');
-const { getSupabase } = require('./lib/supabase');
+/* chargé à l'usage : les tests injectent leur base et n'ont pas le client Supabase */
+const getSupabase = () => require('./lib/supabase').getSupabase();
+const { ensembleDesinscrits, cle, lien, entetes } = require('./lib/desinscription');
 const { listTicketDefinitions, memeSoiree } = require('./lib/ticket-catalog');
 
 function json(statusCode, body) {
@@ -15,7 +17,7 @@ function json(statusCode, body) {
 
 const { echapper: escapeHtml } = require('./lib/html');
 
-function buildBlastEmailHtml({ name, subject, body }) {
+function buildBlastEmailHtml({ name, subject, body, desinscription }) {
     const lines = body.split('\n').map(line => line.trim() === '' ? '<br>' : `<p style="margin:0 0 12px">${escapeHtml(line)}</p>`).join('');
     return `
         <div style="font-family:Arial,sans-serif;color:#111827;line-height:1.6;max-width:560px">
@@ -24,6 +26,7 @@ function buildBlastEmailHtml({ name, subject, body }) {
             ${lines}
             <hr style="border:none;border-top:1px solid #e5e7eb;margin:24px 0 12px">
             <p style="font-size:12px;color:#9ca3af;margin:0">You received this email because you purchased a ticket through Makena Events. Questions? Email ${escapeHtml(mails.emails().contact)}</p>
+            <p style="font-size:12px;color:#9ca3af;margin:8px 0 0"><a href="${mails.echapper(desinscription)}" style="color:#9ca3af">Unsubscribe</a></p>
         </div>
     `;
 }
@@ -69,12 +72,17 @@ async function getBuyers(supabase, ticketId) {
     return buyers;
 }
 
-exports.handler = async function(event) {
-    await chargerBilletsSite(); // billets ajoutés dans l'admin (site:billets), sans erreur si la base est en panne
-    const admin = await requireRole(event, 'gestion');
+/** Requête → réponse. deps (tests) : env, charger(), requireRole, getSupabase, envoyer = envoyerParLots, lireDesinscrits = ensembleDesinscrits. */
+async function traiter(event, {
+    env = process.env, requireRole: exigerRole = requireRole, getSupabase: base = getSupabase,
+    envoyer = envoyerParLots, lireDesinscrits = ensembleDesinscrits,
+    charger = async () => { await chargerBilletsSite(); await mails.chargerEmails(); } // billets ajoutés dans l'admin (site:billets) et textes des e-mails, sans erreur si la base est en panne
+} = {}) {
+    await charger();
+    const admin = await exigerRole(event, 'gestion');
     if (!admin) return json(401, { error: 'Unauthorized' });
 
-    const supabase = getSupabase();
+    const supabase = base();
     if (!supabase) return json(500, { error: 'Database not configured.' });
 
     const params = new URLSearchParams(event.queryStringParameters || {});
@@ -93,41 +101,53 @@ exports.handler = async function(event) {
 
     // POST — send blast email to all buyers
     if (event.httpMethod === 'POST') {
-        if (!process.env.RESEND_API_KEY) return json(500, { error: 'RESEND_API_KEY is not set.' });
-        if (!process.env.TICKET_FROM_EMAIL) return json(500, { error: 'TICKET_FROM_EMAIL is not set.' });
+        if (!env.RESEND_API_KEY) return json(500, { error: 'RESEND_API_KEY is not set.' });
+        if (!env.TICKET_FROM_EMAIL) return json(500, { error: 'TICKET_FROM_EMAIL is not set.' });
 
         let payload;
         try { payload = JSON.parse(event.body || '{}'); } catch { return json(400, { error: 'Invalid JSON.' }); }
 
         const { subject, body } = payload;
-        await mails.chargerEmails();
         if (!subject || !body) return json(400, { error: 'subject and body are required.' });
 
         const essai = typeof payload.test === 'string' ? payload.test.trim() : null;
         if (essai !== null && !adresseValide(essai)) return json(400, { error: 'Invalid test email address.' });
 
+        /* e-mail marketing : jamais sans lien de désinscription */
+        if (!lien('probe@makena.test', env)) return json(424, { error: 'unsubscribe_not_configured' });
         let tous;
         try { tous = await getBuyers(supabase, ticketId); } catch (e) { console.error('admin-event-blast, acheteurs :', e.message); return json(500, { error: 'Failed to load buyers.' }); }
         /* essai : un seul e-mail à l'adresse donnée, rédigé comme pour le premier acheteur */
-        const buyers = essai !== null ? [{ name: tous[0]?.name || 'Guest', email: essai }] : tous;
-        if (!buyers.length) return json(200, { sent: 0, message: 'No buyers found for this event.' });
+        const cibles = essai !== null ? [{ name: tous[0]?.name || 'Guest', email: essai }] : tous;
+        if (!cibles.length) return json(200, { sent: 0, message: 'No buyers found for this event.' });
 
-        const results = await envoyerParLots(buyers.map(buyer => {
+        /* jamais à un désinscrit : lecture impossible = aucun envoi */
+        let desinscrits;
+        try { desinscrits = await lireDesinscrits(); } catch (e) { console.error('admin-event-blast, désinscrits :', e.message); return json(500, { error: 'unsubscribe_read' }); }
+        const buyers = cibles.filter(b => !desinscrits.has(cle(b.email)));
+        const excluded = cibles.length - buyers.length;
+        if (!buyers.length) return json(200, { sent: 0, failed: [], total: 0, excluded });
+
+        const results = await envoyer(buyers.map(buyer => {
             // Personalise the body: replace {name} with their first name
             const firstName = (buyer.name || 'Guest').split(' ')[0];
             const personalBody = body.replace(/\{name\}/g, firstName);
             return {
-                from: process.env.TICKET_FROM_EMAIL,
+                from: env.TICKET_FROM_EMAIL,
                 to: buyer.email,
                 subject: essai !== null ? '[TEST] ' + subject : subject,
-                html: buildBlastEmailHtml({ name: firstName, subject, body: personalBody })
+                html: buildBlastEmailHtml({ name: firstName, subject, body: personalBody, desinscription: lien(buyer.email, env) }),
+                headers: entetes(buyer.email, env)
             };
         }), { idempotence: essai === null && (idEnvoi(payload.envoi) || true) });
 
         const sent = results.filter(r => r.ok).length;
         const failed = results.filter(r => !r.ok);
-        return json(200, { sent, failed, total: buyers.length, ...(essai !== null ? { test: true } : {}) });
+        return json(200, { sent, failed, total: buyers.length, excluded, ...(essai !== null ? { test: true } : {}) });
     }
 
     return json(405, { error: 'Method not allowed' });
-};
+}
+
+exports.traiter = traiter;
+exports.handler = event => traiter(event);

@@ -5,7 +5,8 @@ const crypto = require('crypto');
 
 const CLE = 'site:comptes';
 const ROLES = ['proprietaire', 'editeur', 'accueil'];
-const PERMISSIONS = { proprietaire: ['*'], editeur: ['pages', 'images'], accueil: ['scan'] };
+// « agent » : les agents IA de Makena Business (fonction agent-ecriture) ; jamais un compte de connexion (absent de ROLES).
+const PERMISSIONS = { proprietaire: ['*'], editeur: ['pages', 'images'], accueil: ['scan'], agent: ['pages'] };
 const FORMAT_NOM = /^[a-z0-9][a-z0-9._-]{2,39}$/i;
 const MDP_MIN = 12;
 const MDP_MAX = 200;

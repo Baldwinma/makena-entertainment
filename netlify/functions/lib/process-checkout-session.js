@@ -293,6 +293,9 @@ async function saveTicketsToSupabase(session, lineItems) {
         console.error('invitations : vente non notée pour', session.id, e.message);
     }
 
+    /* case « pas d'actus » cochée au paiement : désinscription ; date de début du consentement écrite une fois. Ne lève jamais. */
+    await require('./desinscription').apresPaiement(session);
+
     /* pixel Meta accepté par l'acheteur : achat envoyé aussi par le serveur (API Conversions). Jamais bloquant, ne lève jamais. */
     {
         const valides = (tickets || []).filter(t => !t.status || t.status === 'valid');

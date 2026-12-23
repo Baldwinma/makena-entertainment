@@ -5,7 +5,7 @@ const crypto = require('crypto');
 const TAILLE = 100;
 const pause = ms => new Promise(r => setTimeout(r, ms));
 
-/** messages : [{ from, to, subject, html }] → [{ email, ok, error }] dans le même ordre.
+/** messages : [{ from, to, subject, html, headers? }] (headers facultatif, transmis tel quel à Resend) → [{ email, ok, error }] dans le même ordre.
  *  idempotence : identifiant de l'envoi (un clic) ; le même clic rejoué après une coupure ne part pas deux fois,
  *  un nouveau clic repart. Faux pour un essai. Vrai sans identifiant : un identifiant neuf (aucun rejeu possible). */
 async function envoyerParLots(messages, { idempotence = true } = {}) {

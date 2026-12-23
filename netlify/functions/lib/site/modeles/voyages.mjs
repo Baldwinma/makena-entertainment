@@ -14,6 +14,8 @@ const VOYAGE = [
   { cle: 'debut', type: 'date', libelle: L('Premier jour', 'First day'), requis: true }, { cle: 'fin', type: 'date', libelle: L('Dernier jour', 'Last day'), requis: true },
   { cle: 'statut', type: 'choix', libelle: L('Statut', 'Status'), requis: true, valeurs: ['interet', 'en_vente', 'complet', 'passe'] },
   { cle: 'age_min', type: 'nombre', libelle: L('Âge minimum', 'Minimum age'), requis: true },
+  { cle: 'age_affiche', type: 'booleen', libelle: L('Afficher l’âge et la pièce d’identité', 'Show the age and photo ID line'),
+    aide: L('Décoché : la mention n’apparaît que dans la FAQ. Son texte se change dans Réglages › Textes.', 'Off: only the FAQ mentions it. Edit the wording in Settings › Texts.') },
   T('prix_des', 'Prix « à partir de »', '“From” price', { max: 20 }), TL('texte', 'Texte', 'Text', { requis: true, max: 240 }),
   { cle: 'photo', type: 'image', libelle: L('Photo', 'Photo'), requis: true }, T('photo_alt', 'Description de la photo', 'Photo description', { requis: true }),
   LIEN('lien', 'Page du voyage', 'Trip page', { requis: true }),
@@ -39,7 +41,7 @@ const nuits = (a, b) => Math.round((Date.parse(b) - Date.parse(a)) / 864e5);
 /* Carte « carte d'embarquement » : photo, arrivée → départ, lieu et durée, puis le talon (prix + bouton). */
 function carte(v) {
   const n = nuits(v.debut, v.fin);
-  return `<li><a class="vs-c${v.statut === 'passe' ? ' is-passe' : ''}" href="${href(v.lien)}"><span class="vs-ph" style="background-image:url(${img(v.photo)})" role="img" aria-label="${e(v.photo_alt)}"><span class="fs-chip">${th(STATUT[v.statut])} · ${e(v.age_min)}+</span></span>`
+  return `<li><a class="vs-c${v.statut === 'passe' ? ' is-passe' : ''}" href="${href(v.lien)}"><span class="vs-ph" style="background-image:url(${img(v.photo)})" role="img" aria-label="${e(v.photo_alt)}"><span class="fs-chip">${th(STATUT[v.statut])}${v.age_affiche ? ` · ${e(v.age_min)}+` : ''}</span></span>`
     + `<span class="vs-b"><b class="vs-n">${e(v.titre)}</b>`
     + `<span class="vs-r"><span class="vs-j"><span class="mk-mono">${th('voyage.arrivee')}</span><b>${e(jourCourt(v.debut))}</b></span><span class="vs-tr">${AVION}</span><span class="vs-j"><span class="mk-mono">${th('voyage.depart')}</span><b>${e(jourCourt(v.fin))}</b></span></span>`
     + `<span class="vs-l"><span class="vs-lieu">${EPINGLE}${e(v.lieu)}</span>${n > 0 ? `<span class="vs-du mk-mono">${th('voyage.duree', { d: n + 1, n })}</span>` : ''}</span>`

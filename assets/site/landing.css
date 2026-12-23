@@ -25,7 +25,7 @@
 /* encoches : demi-cercles couleur de la page posés sur le bord du billet (aucun débord), trait seulement côté billet */
 .ld-cut::before,.ld-cut::after{content:"";position:absolute;top:-12px;width:22px;height:22px;border-radius:50%;background:var(--sand,#f4ede2);box-shadow:inset 0 0 0 1px var(--ln)}
 .ld-cut::before{left:-24px;clip-path:inset(0 0 0 calc(50% - 1px))}.ld-cut::after{right:-24px;clip-path:inset(0 calc(50% - 1px) 0 0)}
-.ld-f{display:grid;grid-template-columns:repeat(4,auto);justify-content:space-between;gap:8px;padding:14px 16px}
+.ld-f{display:grid;grid-auto-flow:column;grid-auto-columns:auto;justify-content:space-between;gap:8px;padding:14px 16px}
 .ld-f>div{font-size:14px;font-weight:600;white-space:nowrap}
 .ld-f small{display:block;font:500 12px var(--mono,monospace);letter-spacing:.06em;text-transform:uppercase;color:var(--mut,inherit);opacity:.9}
 .ld-c{padding:0 16px 16px}

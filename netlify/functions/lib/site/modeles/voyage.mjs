@@ -32,6 +32,8 @@ export const schema = [
   { cle: 'statut', type: 'choix', libelle: L('Statut', 'Status'), requis: true, valeurs: ['interet', 'en_vente', 'complet', 'passe'],
     aide: L('intérêt : liste d\'intérêt ; en vente : bouton de réservation ; complet / passé : renvoi vers le prochain voyage.', 'interest: interest list; on sale: booking button; sold out / past: points to the next trip.') },
   { cle: 'age_min', type: 'nombre', libelle: L('Âge minimum', 'Minimum age'), requis: true },
+  { cle: 'age_affiche', type: 'booleen', libelle: L('Afficher l’âge et la pièce d’identité', 'Show the age and photo ID line'),
+    aide: L('Décoché : la mention n’apparaît que dans la FAQ. Son texte se change dans Réglages › Textes.', 'Off: only the FAQ mentions it. Edit the wording in Settings › Texts.') },
   { cle: 'photo', type: 'image', libelle: L('Photo du haut', 'Top photo'), requis: true },
   T('photo_alt', 'Description de la photo', 'Photo description', { requis: true }),
   BOUTON('reserver', 'Bouton de réservation (en vente)', 'Booking button (on sale)'),
@@ -108,7 +110,7 @@ function prechargerHaut(d) {
 function haut(d) {
   const a = action(d);
   return `<section class="fs-hero vo-hero" id="top"><div class="fs-hg">
- <div class="fs-ph" style="background-image:url(${img(d.photo)})" role="img" aria-label="${e(d.photo_alt)}"><div class="fs-chp"><span class="fs-chip"><span class="fs-dt" aria-hidden="true"></span>${e(d.age_min)}+</span><span class="fs-chip">${th(STATUT[d.statut] || STATUT.interet)}</span></div></div>
+ <div class="fs-ph" style="background-image:url(${img(d.photo)})" role="img" aria-label="${e(d.photo_alt)}"><div class="fs-chp"><span class="fs-chip"><span class="fs-dt" aria-hidden="true"></span>${d.age_affiche ? `${e(d.age_min)}+</span><span class="fs-chip">` : ''}${th(STATUT[d.statut] || STATUT.interet)}</span></div></div>
  <div class="fs-ht mk-wrap">
   <h1>${e(d.titre)}</h1>
   ${embarquement(d, { debut: 'voyage.arrivee', fin: 'voyage.depart', lieu: lieuComplet(d) })}

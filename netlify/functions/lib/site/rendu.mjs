@@ -17,10 +17,12 @@ const SOCLE_HEAD = `<link rel="preload" as="font" type="font/woff2" href="/asset
 
 /* Mesure PostHog : seulement si la variable Netlify POSTHOG_KEY porte une clé de projet valide (publique, phc_…).
    Sans PostHog, le script reste chargé si le pixel Meta en a besoin : il relaie le tunnel d'achat (window.mkRelais). */
-const mesure = (relais = false) => {
+const mesure = (page, apercu) => {
   const cle = (globalThis.process && process.env.POSTHOG_KEY || '').trim();
-  if (/^phc_[A-Za-z0-9]{6,80}$/.test(cle)) return `    <script src="/assets/socle/mesure.js" defer data-cle="${cle}" data-lib="/assets/socle/posthog.js"></script>\n`;
-  return relais ? '    <script src="/assets/socle/mesure.js" defer></script>\n' : '';
+  const posthog = /^phc_[A-Za-z0-9]{6,80}$/.test(cle) ? ` data-cle="${cle}" data-lib="/assets/socle/posthog.js"` : '';
+  /* data-page : adresse comptée par le site (Admin › Ventes › Visiteurs) ; un aperçu n'est jamais compté */
+  if (apercu) return posthog ? `    <script src="/assets/socle/mesure.js" defer${posthog}></script>\n` : '';
+  return `    <script src="/assets/socle/mesure.js" defer${posthog} data-page="${e(page.chemin || `/${page.id}`)}"></script>\n`;
 };
 
 /* Pixel Meta (Admin › Commun › Meta) : numéro et code de vérification vérifiés, jamais recopiés s'ils sont douteux.
@@ -84,6 +86,8 @@ export function rendrePage(page, contenu, { apercu = false, commun, textes = nul
   const image = imagePartage ? absolue(BASE, imagePartage) : r.image ? absolue(BASE, r.image) : BASE + '/images/partage-accueil.jpg';
   const grande = Boolean(imagePartage || !r.image || r.image_partage);
   const robots = r.noindex || apercu ? '\n    <meta name="robots" content="noindex">' : '';
+  /* r.seule : page isolée (ex. /links, lien en bio), sans menu, en-tête, pied, titres « affiche » ni bandeau cookies :
+     sans accord déjà donné, le pixel Meta y reste éteint ; la question est posée en entrant sur le site */
   const html = `<!DOCTYPE html>
 <html lang="en" class="mk">
 <head>
@@ -107,7 +111,7 @@ ${grande ? '    <meta property="og:image:width" content="1200">\n    <meta prope
     <meta name="twitter:image" content="${e(image)}">
 ${[...(r.organisation ? [organisation(c, BASE)] : []), ...[].concat(r.ld || [])].map(o => `<script type="application/ld+json">${ld(o)}</script>`).join('\n')}
     <script>${THEME_INIT}</script>
-${mesure(!apercu && metaActif(c))}${apercu ? '' : metaScript(c, page, titre)}    <script defer data-domain="makenaevents.com" data-api="/stats/api/event" src="/stats/js/script.js"></script>
+${mesure(page, apercu)}${apercu ? '' : metaScript(c, page, titre)}    <script defer data-domain="makenaevents.com" data-api="/stats/api/event" src="/stats/js/script.js"></script>
 <style id="mk-polices">${polices}</style>
 ${SOCLE_HEAD}
 ${r.tete || ''}
@@ -115,19 +119,19 @@ ${r.tete || ''}
 </head>
 <body>
 <a class="mk-skip" href="#main">${e(tt('commun.evitement'))}</a>
-${menu(c)}
+${r.seule ? '' : menu(c)}
 <div class="mk-page" id="mk-page">
-${entete(c)}
+${r.seule ? '' : entete(c)}
 <main id="main" class="${e(r.classe || '')}">
-${affiche(r.corps)}
+${r.seule ? r.corps : affiche(r.corps)}
 </main>
 ${r.barre ? `<aside class="mk-sb-z" aria-label="${e(tt('commun.barre'))}">
 ${r.barre}
 </aside>` : ''}
-${pied(c, r.sans_liste)}
+${r.seule ? '' : pied(c, r.sans_liste)}
 </div>
 ${r.sans_sortie || apercu ? '' : sortie(c)}
-${apercu ? '' : bandeauCookies(c)}</body>
+${apercu || r.seule ? '' : bandeauCookies(c)}</body>
 </html>
 `;
   /* centre des photos choisi dans l'admin */

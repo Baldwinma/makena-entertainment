@@ -1,0 +1,39 @@
+/* Écran avis de l'admin : préfixe et règles propres à cet écran. Pièces communes (.vz-*, .mv) : admin.css. */
+.av{overflow-x:clip}
+.av #av-zone:focus{outline:none}
+.av-et{display:inline-flex;gap:3px;color:var(--vz-or)}
+.av-et svg{width:24px;height:24px;fill:currentColor}.av-et .av-et-v{color:var(--vz-haut)}
+/* un avis à lire, en grand */
+.av-carte{display:flex;flex-direction:column;align-items:flex-start;min-height:320px;padding:28px 0 24px}
+.av-carte .av-texte{flex:1;margin:20px 0;font-size:25px;font-weight:500;line-height:1.35;letter-spacing:-.01em;text-wrap:pretty;overflow-wrap:anywhere}
+.av .av-sans{color:var(--mut)}
+.av-qui b{font-weight:600}.av-mail{display:block;overflow-wrap:anywhere}
+.vz .av-retenu{padding-top:8px}
+.av-actes{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding-top:16px;border-top:1px solid var(--vz-ligne)}
+.vz .av-reste{padding-top:14px;text-align:center}
+.av-fini{display:flex;flex-direction:column;justify-content:center;gap:10px;min-height:320px}
+.vz .av-fini h2{font-size:28px}.av-fini p{color:var(--mut)}
+/* publiés et masqués */
+.av .av-ul{list-style:none}
+.av-ligne{padding:18px 0 10px;border-bottom:1px solid var(--vz-ligne)}
+.av-ligne .av-et svg{width:16px;height:16px}
+.vz .av-l-texte{margin:8px 0;overflow-wrap:anywhere}
+.av-l-bas{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.av-l-bas .vz-lien{margin:0;padding:0 4px}
+/* note en ligne */
+.av-cote{padding-top:32px;min-width:0}
+.av-bilan{display:flex;align-items:center;gap:26px}
+.av-n{flex:none;min-width:112px}.av-n small{display:block;margin-top:6px}
+.vz .av-moy{font-size:52px}
+.av .av-rep{flex:1;list-style:none;font-size:13px}
+.av-rep li{display:grid;grid-template-columns:12px minmax(0,1fr) 34px;gap:10px;align-items:center}
+.av-rep b{font-weight:500;text-align:right;white-space:nowrap}
+.av-b{height:6px;border-radius:3px;background:var(--vz-haut);overflow:hidden}
+.av-b i{display:block;height:100%;border-radius:3px;background:var(--vz-or)}
+.vz .av-regle{padding-top:18px;font-size:15px;color:var(--mut);max-width:60ch}
+.av-lien{display:inline-block;padding:12px 4px;margin:-12px -4px;color:var(--vz-lien);font-weight:500;text-decoration:none}
+@media (min-width:1024px){
+  .av-deux{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:0 72px;align-items:start}
+  .av-carte .av-texte{font-size:32px}.av-cote{position:sticky;top:56px}
+}
+@media (hover:hover) and (pointer:fine){.av-lien:hover{text-decoration:underline}}

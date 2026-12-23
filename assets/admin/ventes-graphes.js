@@ -1,7 +1,7 @@
-// Ventes, onglet Dashboard : petits graphiques SVG sans dépendance (courbe avec fenêtre glissée, mini-courbes,
-// anneaux, lignes comparées, anneau simple). Texte toujours en couleurs de texte ; couleurs de série dans le CSS
-// (--vd-c1…--vd-c5, palette vérifiée daltonisme sur la surface sombre).
+// Page Ventes : graphiques SVG sans dépendance (courbe d'une mesure, lignes comparées du rythme).
+// Texte toujours en couleurs de texte ; couleurs de série dans le CSS.
 import { el } from './dom.js';
+import { nomme } from './i18n.js';
 
 const NS = 'http://www.w3.org/2000/svg';
 export function svg(tag, attrs = {}, ...enfants) {
@@ -16,137 +16,77 @@ export function svg(tag, attrs = {}, ...enfants) {
 export const mouvementReduit = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 const f1 = n => (Math.round(n * 10) / 10).toString();
 
-/** Compteur qui monte de 0 à la valeur (sauf mouvement réduit) ; format(n) → texte. */
-export function compteur(noeud, valeur, format) {
-  noeud.textContent = format(valeur);
-  if (mouvementReduit() || !valeur || typeof requestAnimationFrame !== 'function') return noeud;
-  const debut = performance.now(), duree = 700;
-  const pas = maintenant => {
-    const p = Math.min(1, (maintenant - debut) / duree), e = 1 - (1 - p) ** 3;
-    noeud.textContent = format(p < 1 ? Math.round(valeur * e) : valeur);
-    if (p < 1 && noeud.isConnected) requestAnimationFrame(pas);
-  };
-  requestAnimationFrame(pas);
-  return noeud;
-}
-
-/** Mini-courbe (aire + trait) d'une suite de valeurs. */
-export function miniCourbe(valeurs) {
-  if (valeurs.length < 2) return null;
-  const L = 100, H = 28, max = Math.max(1, ...valeurs), pas = L / (valeurs.length - 1);
-  const pts = valeurs.map((v, i) => [i * pas, H - 2 - (v / max) * (H - 4)]);
-  const trait = 'M' + pts.map(([x, y]) => `${f1(x)} ${f1(y)}`).join('L');
-  return svg('svg', { viewBox: `0 0 ${L} ${H}`, class: 'ad-vd-spark', preserveAspectRatio: 'none', 'aria-hidden': 'true', focusable: 'false' },
-    svg('path', { d: `${trait}L${L} ${H}L0 ${H}Z`, class: 'ad-vd-spark-aire' }),
-    svg('path', { d: trait, class: 'ad-vd-spark-trait ad-vd-trace', pathLength: '1' }));
-}
-
 /** Graduations et étiquettes en HTML par-dessus le SVG étiré (le texte ne se déforme pas) ; positions en %. */
 function etiquette(classe, texte, gauche, haut) {
   return el('span', { class: 'ad-vd-et ' + classe, style: `left:${f1(gauche)}%;top:${f1(haut)}%`, texte });
 }
 
+const courbes = new Map(); // hauteurs montrées, par clé : la courbe se déforme de l'ancienne vers la nouvelle
+/** Ancienne forme lue aux `n` places de la nouvelle (la période peut avoir changé de longueur). */
+export const refaire = (ancienne, n) => Array.from({ length: n }, (_, i) => { const p = n > 1 ? i * (ancienne.length - 1) / (n - 1) : 0, k = Math.floor(p), t = p - k; return ancienne[k] + ((ancienne[k + 1] ?? ancienne[k]) - ancienne[k]) * t; });
+
 /**
- * Courbe de l'encaissé : points [{ jour, valeur }], repères [{ jour, nom }] (ouvertures de releases).
- * On glisse sur la courbe pour choisir une période : surFenetre(du, au). Survol : valeur du jour.
+ * Courbe d'une mesure : points [{ jour, valeur }], reperes [{ jour, nom }] (ouvertures de phases).
+ * Doigt ou souris : valeur du jour dans une bulle. À la souris, glisser choisit une période : surFenetre(du, au).
  */
-export function courbeEncaisse(points, { format, jourCourt, reperes = [], surFenetre, resume, fenetre }) {
+export function courbe(points, { format, jourCourt, reperes = [], surFenetre, resume, cle }) {
   const L = 1000, H = 240, n = points.length;
-  const max = Math.max(1, ...points.map(p => p.valeur));
+  const max = Math.max(1, ...points.map(p => p.valeur)) * 1.06;
   const x = i => (n > 1 ? i * L / (n - 1) : L / 2);
-  const y = v => H - (v / max) * (H - 8);
-  const pc = (vx, vy) => [vx / L * 100, vy / H * 100];
+  const y = v => H - (v / max) * H;
   const pts = points.map((p, i) => [x(i), y(p.valeur)]);
-  const trait = pts.length ? 'M' + pts.map(([a, b]) => `${f1(a)} ${f1(b)}`).join('L') : '';
-  const lignesGrad = [0.5, 1].map(k => svg('line', { class: 'ad-vd-grad', x1: 0, x2: L, y1: f1(y(max * k)), y2: f1(y(max * k)) }));
-  const indexDe = jour => points.findIndex(p => p.jour >= jour);
-  const reps = reperes.map(r => ({ ...r, i: indexDe(r.jour) })).filter(r => r.i >= 0);
-  const choix = svg('rect', { class: 'ad-vd-fenetre', y: 0, height: H, hidden: true });
-  const croix = svg('line', { class: 'ad-vd-croix', y1: 0, y2: H, hidden: true });
-  const dessin = svg('svg', { viewBox: `0 0 ${L} ${H}`, class: 'ad-vd-svg', preserveAspectRatio: 'none', 'aria-hidden': 'true', focusable: 'false' },
-    ...lignesGrad, ...reps.map(r => svg('line', { class: 'ad-vd-repere', x1: f1(x(r.i)), x2: f1(x(r.i)), y1: 0, y2: H })),
-    trait ? svg('path', { d: `${trait}L${f1(x(n - 1))} ${H}L${f1(x(0))} ${H}Z`, class: 'ad-vd-aire' }) : null,
-    trait ? svg('path', { d: trait, class: 'ad-vd-trait ad-vd-trace', pathLength: '1' }) : null,
-    choix, croix);
-  const zone = el('div', { class: 'ad-vd-zone' });
-  const plot = el('div', { class: 'ad-vd-plot', role: 'img', 'aria-label': resume }, dessin, zone,
-    ...reps.map(r => etiquette('ad-vd-et--rep', r.nom, ...pc(x(r.i), 0))));
-  const axeY = el('div', { class: 'ad-vd-axe-y', 'aria-hidden': 'true' }, ...[1, 0.5, 0].map(k => etiquette('', format(max * k, true), 100, y(max * k) / H * 100)));
-  const axeX = el('div', { class: 'ad-vd-axe-x', 'aria-hidden': 'true' }, ...(n ? [0, Math.floor((n - 1) / 2), n - 1] : []).filter((v, i, l) => l.indexOf(v) === i).map(i => etiquette('', jourCourt(points[i].jour), x(i) / L * 100, 0)));
-  const info = el('p', { class: 'ad-vd-info', 'aria-hidden': 'true' });
-  const montrer = i => { const p = points[i]; if (p) info.textContent = `${jourCourt(p.jour)} · ${format(p.valeur)}`; };
-  const indexSous = evt => {
-    const r = zone.getBoundingClientRect();
-    return Math.max(0, Math.min(n - 1, Math.round((evt.clientX - r.left) / r.width * (n - 1))));
+  const tracer = pts => pts.map(([a, b], i) => { if (!i) return `M${f1(a)} ${f1(b)}`; const [c, d] = pts[i - 1], m = f1((a + c) / 2); return `C${m} ${f1(d)} ${m} ${f1(b)} ${f1(a)} ${f1(b)}`; }).join('');
+  const fermer = d => `${d}L${f1(x(n - 1))} ${H}L${f1(x(0))} ${H}Z`, trait = tracer(pts);
+  const aire = trait ? svg('path', { d: fermer(trait), class: 'vz-aire' }) : null, ligne = trait ? svg('path', { d: trait, class: 'vz-trait' }) : null;
+  const ancienne = cle && courbes.get(cle), hauteurs = pts.map(p => p[1]);
+  if (cle && n) courbes.set(cle, hauteurs);
+  if (ancienne && n && !mouvementReduit() && ancienne.join() !== hauteurs.join()) {
+    const de = refaire(ancienne, n); let t0 = null;
+    const poser = e => { const d = tracer(pts.map(([a, b], i) => [a, de[i] + (b - de[i]) * e])); ligne.setAttribute('d', d); aire.setAttribute('d', fermer(d)); };
+    const pas = T => { t0 ??= T; const p = Math.min(1, (T - t0) / 750); poser(1 - (1 - p) ** 3); if (p < 1) requestAnimationFrame(pas); };
+    poser(0); requestAnimationFrame(pas);
+  }
+  /* repères : première phase ouverte à cet endroit, les suivantes seulement si leur nom a la place */
+  let dernier = -Infinity;
+  const reps = reperes.map(r => ({ ...r, i: points.findIndex(p => p.jour >= r.jour) })).filter(r => { const ok = r.i >= 0 && x(r.i) - dernier >= 260; if (ok) dernier = x(r.i); return ok; });
+  const choix = svg('rect', { class: 'vz-choix', y: 0, height: H, hidden: true });
+  const croix = svg('line', { class: 'vz-croix', y1: 0, y2: H, hidden: true });
+  const dessin = svg('svg', { viewBox: `0 0 ${L} ${H}`, preserveAspectRatio: 'none', 'aria-hidden': 'true', focusable: 'false' },
+    ...reps.map(r => svg('line', { class: 'vz-repere', x1: f1(x(r.i)), x2: f1(x(r.i)), y1: 0, y2: H })),
+    aire, ligne, choix, croix);
+  const point = el('i', { class: 'vz-point', hidden: true }), bulle = el('span', { class: 'vz-bulle', hidden: true });
+  const plot = el('div', { class: 'vz-plot', role: 'img', 'aria-label': resume }, dessin, point, bulle,
+    ...reps.map(r => { const g = x(r.i) / L * 100; return el('span', { class: 'vz-rep-n' + (g > 60 ? ' vz-rep-n--g' : ''), style: g > 60 ? `right:${f1(100 - g)}%` : `left:${f1(g)}%`, texte: r.nom }); }));
+  const index = e => { const r = plot.getBoundingClientRect(); return Math.max(0, Math.min(n - 1, Math.round((e.clientX - r.left) / r.width * (n - 1)))); };
+  const montrer = i => {
+    const g = x(i) / L * 100;
+    point.hidden = bulle.hidden = false; croix.removeAttribute('hidden');
+    croix.setAttribute('x1', f1(x(i))); croix.setAttribute('x2', f1(x(i)));
+    point.style.left = g + '%'; point.style.top = pts[i][1] / H * 100 + '%';
+    bulle.textContent = nomme(jourCourt(points[i].jour), format(points[i].valeur));
+    bulle.style.left = `clamp(${bulle.offsetWidth / 2 + 2}px, ${g}%, calc(100% - ${bulle.offsetWidth / 2 + 2}px))`;
   };
-  const peindre = (a, b) => { const [i, j] = a <= b ? [a, b] : [b, a]; choix.removeAttribute('hidden'); choix.setAttribute('x', f1(x(i) - 2)); choix.setAttribute('width', f1(Math.max(4, x(j) - x(i) + 4))); };
-  if (fenetre) { const i = indexDe(fenetre.du), j = points.findLastIndex(p => p.jour <= fenetre.au); if (i >= 0 && j >= i) peindre(i, j); }
+  const cacher = () => { point.hidden = bulle.hidden = true; croix.setAttribute('hidden', ''); };
   let depart = null;
-  zone.addEventListener('pointerdown', e => { if (!n) return; e.preventDefault(); depart = indexSous(e); zone.setPointerCapture?.(e.pointerId); peindre(depart, depart); });
-  zone.addEventListener('pointermove', e => {
-    if (!n) return;
-    const i = indexSous(e);
-    croix.removeAttribute('hidden'); croix.setAttribute('x1', f1(x(i))); croix.setAttribute('x2', f1(x(i)));
-    montrer(i);
-    if (depart != null) peindre(depart, i);
-  });
-  zone.addEventListener('pointerleave', () => { if (depart == null) croix.setAttribute('hidden', ''); if (n && depart == null) montrer(n - 1); });
-  const finir = e => {
-    if (depart == null) return;
-    const i = indexSous(e), [a, b] = depart <= i ? [depart, i] : [i, depart];
-    depart = null;
-    if (b > a && surFenetre) surFenetre(points[a].jour, points[b].jour); else if (!fenetre) choix.setAttribute('hidden', '');
-  };
-  zone.addEventListener('pointerup', finir);
-  zone.addEventListener('pointercancel', () => { depart = null; });
-  if (n) montrer(n - 1);
-  return { graphe: el('div', { class: 'ad-vd-graphe' }, axeY, plot, el('span'), axeX), info };
-}
-
-/** Arc d'anneau entre deux angles (radians, 0 en haut) et deux rayons. */
-function arc(a0, a1, r0, r1) {
-  const p = (a, r) => `${f1(500 + r * Math.sin(a))} ${f1(500 - r * Math.cos(a))}`;
-  const grand = a1 - a0 > Math.PI ? 1 : 0;
-  if (a1 - a0 >= Math.PI * 2 - 1e-6) a1 = a0 + Math.PI * 2 - 1e-4;
-  return `M${p(a0, r1)}A${r1} ${r1} 0 ${grand} 1 ${p(a1, r1)}L${p(a1, r0)}A${r0} ${r0} 0 ${grand} 0 ${p(a0, r0)}Z`;
-}
-
-/**
- * Anneaux : racine { nom, valeur, enfants } sur 3 niveaux au plus ; couleur(chemin) → classe de couleur ;
- * surClic(chemin) au clic d'un arc (chemin = noeuds depuis la racine affichée).
- */
-export function anneaux(racine, { couleur, surClic, libelle, centre }) {
-  const rayons = [[170, 290], [300, 400], [410, 490]];
-  const arcs = [];
-  const poser = (noeud, a0, a1, niveau, chemin) => {
-    if (niveau >= rayons.length || !noeud.valeur) return;
-    let a = a0;
-    for (const enfant of noeud.enfants || []) {
-      if (!enfant.valeur) continue;
-      const b = a + (a1 - a0) * enfant.valeur / noeud.valeur;
-      const route = [...chemin, enfant];
-      const [r0, r1] = rayons[niveau];
-      const g = svg('path', { d: arc(a + 0.004, b - 0.004, r0, r1), class: `ad-vd-arc ${couleur(route)} ad-vd-arc--n${niveau}`, tabindex: '0', role: 'button', 'aria-label': libelle(route) },
-        svg('title', { texte: libelle(route) }));
-      g.addEventListener('click', () => surClic(route));
-      g.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); surClic(route); } });
-      arcs.push(g);
-      poser(enfant, a, b, niveau + 1, route);
-      a = b;
-    }
-  };
-  poser(racine, 0, Math.PI * 2, 0, []);
-  return svg('svg', { viewBox: '0 0 1000 1000', class: 'ad-vd-anneaux-svg' }, ...arcs,
-    svg('text', { x: 500, y: 485, 'text-anchor': 'middle', class: 'ad-vd-centre-l', texte: centre.libelle }),
-    svg('text', { x: 500, y: 545, 'text-anchor': 'middle', class: 'ad-vd-centre-v', texte: centre.valeur }));
-}
-
-/** Anneau simple (part par type) : parts [{ cle, valeur, classe }]. */
-export function anneauSimple(parts, { resume }) {
-  const total = parts.reduce((a, p) => a + p.valeur, 0);
-  let a = 0;
-  const arcs = total ? parts.filter(p => p.valeur).map(p => { const b = a + Math.PI * 2 * p.valeur / total; const d = arc(a + 0.01, b - 0.01, 330, 470); a = b; return svg('path', { d, class: `ad-vd-arc ${p.classe}` }); }) : [svg('circle', { cx: 500, cy: 500, r: 400, class: 'ad-vd-anneau-vide' })];
-  return svg('svg', { viewBox: '0 0 1000 1000', class: 'ad-vd-donut-svg', role: 'img', 'aria-label': resume }, ...arcs);
+  if (n) {
+    plot.addEventListener('pointerdown', e => { montrer(index(e)); if (e.pointerType === 'mouse' && surFenetre) { e.preventDefault(); depart = index(e); plot.setPointerCapture?.(e.pointerId); } });
+    plot.addEventListener('pointermove', e => {
+      const i = index(e); montrer(i);
+      if (depart == null || depart === i) return;
+      const [a, b] = depart < i ? [depart, i] : [i, depart];
+      choix.removeAttribute('hidden'); choix.setAttribute('x', f1(x(a))); choix.setAttribute('width', f1(x(b) - x(a)));
+    });
+    plot.addEventListener('pointerup', e => {
+      if (depart == null) return;
+      const i = index(e), [a, b] = depart < i ? [depart, i] : [i, depart];
+      depart = null; choix.setAttribute('hidden', '');
+      if (b > a) surFenetre(points[a].jour, points[b].jour);
+    });
+    plot.addEventListener('pointercancel', () => { depart = null; choix.setAttribute('hidden', ''); cacher(); });
+    plot.addEventListener('pointerleave', () => { if (depart == null) cacher(); });
+  }
+  return el('div', { class: 'vz-courbe', 'data-vz-courbe': true }, plot,
+    n ? el('div', { class: 'vz-axe', 'aria-hidden': 'true' }, el('span', { texte: jourCourt(points[0].jour) }), n > 1 ? el('span', { texte: jourCourt(points[n - 1].jour) }) : null) : null);
 }
 
 /**

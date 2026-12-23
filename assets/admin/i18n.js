@@ -34,7 +34,7 @@ const T = {
   publie: ['En ligne', 'Live'], brouillon: ['Brouillon', 'Draft'], archive: ['Archivée', 'Archived'],
   modeles: {
     accueil: ['Accueil', 'Home'], festival: ['Destination (plusieurs soirées)', 'Destination (several parties)'], evenement: ['Soirée', 'Party'], voyage: ['Voyage', 'Trip'], reservation: ['Réservation de voyage', 'Trip booking'], voyages: ['Liste des voyages', 'Trips list'],
-    guide: ['Guide', 'Guide'], simple: ['Page simple', 'Simple page'], formulaire: ['Formulaire', 'Form'], commande: ['Billetterie', 'Ticketing'], commun: ['Commun', 'Shared'],
+    guide: ['Guide', 'Guide'], simple: ['Page simple', 'Simple page'], formulaire: ['Formulaire', 'Form'], commande: ['Billetterie', 'Ticketing'], commun: ['Commun', 'Shared'], liens: ['Page Links', 'Links page'],
   },
   commun_titre: ['En-tête, menu et pied de page', 'Header, menu and footer'],
   retour: ['Toutes les pages', 'All pages'],
@@ -102,7 +102,7 @@ const T = {
   err_base: ['Base indisponible, réessayez.', 'Database unavailable, try again.'],
   err_inconnue: ['La page demandée n’existe pas. Revenez à la liste.', 'This page does not exist. Go back to the list.'],
   err_reseau: ['Le serveur ne répond pas. Vérifiez la connexion et réessayez.', 'The server is not responding. Check your connection and try again.'],
-  bi_nav: ['Billets et prix', 'Tickets & prices'],
+  bi_nav: ['Billetterie', 'Tickets'],
   bi_nav_court: ['Billets', 'Tickets'],
   bi_titre: ['Billets et prix', 'Tickets & prices'],
   bi_delai_titre: ['Délai avant « complet »', 'Delay before “sold out”'],
@@ -132,6 +132,7 @@ const T = {
   bi_places_err: ['Saisissez un nombre entier de places, ou laissez vide.', 'Enter a whole number of seats, or leave empty.'],
   bi_ok: ['{n} enregistré.', '{n} saved.'],
   bi_ok_site: ['Billets enregistrés. Ils sont en vente dans la minute s’ils sont actifs.', 'Tickets saved. Active ones go on sale within a minute.'],
+  ad_nouveau: ['Il y a du nouveau.', 'Something changed.'], ad_actualiser: ['Actualiser', 'Refresh'], ad_ancien: ['Le serveur ne répond pas : ces données datent de quelques minutes.', 'No answer from the server: this data is a few minutes old.'],
   chargement: ['Chargement…', 'Loading…'],
   fermer: ['Fermer l’aperçu', 'Close preview'],
   apercu_titre: ['Aperçu du brouillon', 'Draft preview'],
@@ -339,6 +340,11 @@ export function t(cle, v = {}) {
   const s = Array.isArray(e) ? e[i()] : cle;
   return s.replace(/\{(\w+)\}/g, (m, k) => (k in v ? v[k] ?? '' : m));
 }
+/* Écriture selon la langue : « 60 % » / 60%, « 650 $ » / $650, « mot » / “mot”, « nom : valeur » / nom: valeur. */
+export const pct = x => (langue === 'en' ? `${x}%` : `${x} %`);
+export const cite = x => (langue === 'en' ? `“${x}”` : `« ${x} »`);
+export const nomme = (nom, valeur) => (langue === 'en' ? `${nom}: ${valeur}` : `${nom} : ${valeur}`);
+export const enDollars = n => { const v = (Number(n) || 0).toLocaleString(langue === 'en' ? 'en-US' : 'fr-FR'); return langue === 'en' ? '$' + v : v + ' $'; };
 /** Ajoute les textes d'un écran (mêmes règles : [fr, en]). */
 export function etendre(textes) { Object.assign(T, textes); }
 

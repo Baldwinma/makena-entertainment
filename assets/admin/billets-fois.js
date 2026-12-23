@@ -133,7 +133,7 @@ export function blocFois({ ticket, regles = [], tickets = [], prix = null, enreg
   }
   const majEtat = () => { reglages.hidden = !actif.checked; majApercu(); };
 
-  const enr = el('button', { type: 'button', class: 'ad-bt ad-bt--principal', 'data-fp-enregistrer': true, texte: t('fp_enregistrer') });
+  const enr = el('button', { type: 'button', class: 'vz-bt vz-bt--plein', 'data-fp-enregistrer': true, texte: t('fp_enregistrer') });
   const verifier = v => {
     const fautes = [];
     if (v.actif) {

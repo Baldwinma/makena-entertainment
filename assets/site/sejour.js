@@ -10,6 +10,11 @@
   var $ = function (s, r) { return (r || document).querySelector(s); };
   var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
   var usd = function (c) { return '$' + (c / 100).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); };
+  /* parcours d'achat : paiement ouvert, puis réservation (une seule fois, même si la page est rechargée) */
+  function mesurer(nom, props) { try { if (window.mkMesure) window.mkMesure(nom, props); } catch (e) { /* la mesure ne casse jamais la page */ } }
+  function reserve(ref) {
+    try { var k = 'mk_achat_' + String(ref).slice(0, 80); if (localStorage.getItem(k)) return; localStorage.setItem(k, '1'); mesurer('trip_purchase', { trip: cfg.trip }); } catch (e) { /* idem */ }
+  }
   var dlg = $('[data-sj-dialogue]');
   var bouton = $('[data-sj-reserver]');
   var choixNombre = $('[data-sj-nombre]');
@@ -206,6 +211,7 @@
     }).then(function (d) {
       b.disabled = false; b.textContent = T('reservation.payer', 'Proceed to payment'); fin(!d.error);
       if (d.error) return erreur3(d.error);
+      mesurer('trip_checkout_start', { trip: cfg.trip });
       etape(4); stripe(d.publishableKey, d.clientSecret);
     }).catch(function (e) {
       b.disabled = false; b.textContent = T('reservation.payer', 'Proceed to payment'); fin(false);
@@ -249,5 +255,5 @@
   }
   anime = true;
   if (q.get('go') === '1' && !bouton.disabled) bouton.click();
-  if (q.get('booking') === 'success' && q.get('ref')) { $('[data-sj-ref]').textContent = q.get('ref'); etape(5); ouvrir(); }
+  if (q.get('booking') === 'success' && q.get('ref')) { $('[data-sj-ref]').textContent = q.get('ref'); etape(5); ouvrir(); reserve(q.get('ref')); }
 })();

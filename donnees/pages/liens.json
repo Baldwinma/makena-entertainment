@@ -3,37 +3,26 @@
  "seo_description": "Afrobeats & Caribbean parties: Afro Nation week after parties in Portimão, Fête de la Musique in Paris, AfroPlusFest in D.C., group trips.",
  "haut": {
   "nom": "Makena Entertainment",
+  "accroche": "The most iconic parties of your life",
   "bio": "Afrobeats & Caribbean events, group trips and festival weekends.",
-  "photos": [
-   {
-    "image": "images/accueil/white.webp"
-   },
-   {
-    "image": "images/accueil/boat.webp"
-   },
-   {
-    "image": "images/accueil/roof.webp"
-   },
-   {
-    "image": "images/accueil/wet.webp"
-   },
-   {
-    "image": "images/accueil/red.webp"
-   },
-   {
-    "image": "images/accueil/villa.webp"
-   }
-  ],
-  "duree": 5,
-  "diaporama": true
+  "photo": ""
  },
  "textes": {
-  "titre_dest": "Destinations",
-  "titre_ext": "Elsewhere",
-  "repli": "Line-up coming soon · join the list",
-  "plus": "More {name}",
-  "tickets": "Tickets",
-  "soirees": "{n} parties"
+  "titre_billets": "Get *tickets.*",
+  "acheter": "Buy now",
+  "des": "from {price}",
+  "titre_groupe": "Join the *group chat.*",
+  "titre_soirees": "Next *parties.*",
+  "tout": "See all",
+  "passes": "Passes",
+  "voir": "View",
+  "complet": "Sold out",
+  "titre_lieux": "More *places.*",
+  "site": "Visit",
+  "en_vente": "Get tickets",
+  "prevenir": "Get notified",
+  "liste": "Join the list",
+  "voyage": "See the trip"
  },
  "destinations": [
   {
@@ -57,7 +46,6 @@
   {
    "ref": "jamaica",
    "sous_titre": "Group trip",
-   "bouton": "See the trip",
    "visible": true,
    "valide": true
   }
@@ -75,6 +63,7 @@
    "valide": true
   }
  ],
+ "groupes": [],
  "externes": [
   {
    "nom": "Eventbrite",

@@ -12,6 +12,7 @@ const promo = require('./lib/codes-promo');
 const sourcePub = require('./lib/source-pub');
 const { TRIP_CONFIGS, chargerSejours } = require('./lib/trips');
 const { fetchRates } = require('./lib/currency');
+const { emailsDeTest } = require('./lib/agent-ventes');
 
 const JOURS = 30;
 const RECENTES = 8;
@@ -101,6 +102,14 @@ async function lireTableau(supabase) {
     }
 }
 
+/** Achats de test (adresses de la variable Netlify SALES_TEST_EMAILS) retirés des chiffres ; `tests` : combien. */
+function sansTests({ commandes, reservations }, adresses) {
+    const liste = emailsDeTest(adresses);
+    const garder = champ => x => !liste.has(String(x[champ] || '').trim().toLowerCase());
+    const c = commandes.filter(garder('customer_email')), r = (reservations || []).filter(garder('primary_email'));
+    return { commandes: c, reservations: r, tests: commandes.length - c.length + (reservations || []).length - r.length };
+}
+
 /** Tableau de bord calculé avec les commandes et les noms actuels ; null si ses lectures ont échoué. */
 function tableau(lu, commandes, noms) {
     if (!lu) return null;
@@ -133,9 +142,10 @@ exports.handler = async function(event) {
     ]);
     try {
         if (commandes.erreur) throw commandes.erreur;
-        const { lignes } = commandes;
+        const { commandes: lignes, reservations, tests } = sansTests({ commandes: commandes.lignes, reservations: lu?.reservations }, process.env.SALES_TEST_EMAILS);
         const ids = Object.fromEntries(listTicketDefinitions().map(t => [t.name, t.id]));
-        return json(200, { ...resumer(lignes, { ids, noms }), tableau: tableau(lu, lignes, noms) });
+        const t = tableau(lu && { ...lu, reservations }, lignes, noms);
+        return json(200, { ...resumer(lignes, { ids, noms }), tableau: t && { ...t, tests } });
     } catch (err) {
         console.error('admin-sales-summary: lecture des commandes impossible', err.message);
         return json(500, { error: 'Could not read the orders.' });
@@ -143,3 +153,4 @@ exports.handler = async function(event) {
 };
 
 exports.resumer = resumer;
+exports.sansTests = sansTests;

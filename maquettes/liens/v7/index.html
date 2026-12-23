@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<title>Page Links, 5 versions de Portes</title>
+<meta name="claude:search" content="Five bold variants of a two-door link-in-bio page for an Afrobeats party brand: tickets first, WhatsApp group chats second. Swinging arches, diagonal cuts, moving waves, a giant sun and a geometric quilt, each with its own opening animation.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&family=Barlow+Condensed:ital,wght@0,600;1,800&family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Instrument+Sans:wght@400..700&family=Unbounded:wght@600;700&family=Young+Serif&display=swap">
+<style>
+:root{--e:cubic-bezier(.22,1,.36,1)}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overscroll-behavior:none}
+body{margin:0;background:#1d1b20;color:#fff;font:16px/1.4 'Instrument Sans',system-ui,sans-serif;overflow:hidden}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer;touch-action:manipulation}
+a{color:inherit;text-decoration:none;touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+img{display:block;object-fit:cover;object-position:50% 20%}
+h1,h2,p{margin:0;font-weight:inherit;font-size:inherit}
+b{font-weight:600}em{font-style:normal}
+svg{display:block;width:24px;height:24px;flex:none}
+:focus-visible{outline:3px solid currentColor;outline-offset:2px}
+.choix{display:grid;grid-template-columns:repeat(5,1fr);gap:3px;padding:6px;height:56px}
+.choix button{border-radius:12px;font-weight:600;font-size:15px;color:#cfcad6}
+.choix [aria-pressed=true]{background:#fff;color:#1d1b20}
+.desc{display:none}
+.tel{position:relative;height:calc(100dvh - 56px);overflow:hidden;isolation:isolate;background:var(--bg);color:var(--tx);container-type:inline-size}
+.tel:not(.on){display:none}
+.vue{position:relative;height:100%;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;scrollbar-width:none}
+.vue::-webkit-scrollbar{display:none}
+.haut{display:flex;align-items:center;gap:11px;padding:12px 16px;line-height:1.25}
+.haut img{width:44px;height:44px;border-radius:50%;background:#fff;object-fit:contain;padding:6px;flex:none}
+.haut h1{font-weight:600;font-size:17px}.haut p{font-size:14px}
+
+/* soirées */
+.ev{padding:20px 16px 0}
+.ev h2{font:var(--h2);letter-spacing:var(--ls,-.02em);display:flex;justify-content:space-between;align-items:baseline}
+.ev h2 a{font:600 15px 'Instrument Sans';letter-spacing:0;text-decoration:underline;text-underline-offset:4px;padding:12px 0}
+.r{display:grid;grid-template-columns:56px 1fr auto;gap:12px;align-items:center;min-height:74px;transition:transform .2s var(--e)}
+.r:active{transform:scale(.98)}
+.r+.r{border-top:1px solid var(--fil)}
+.r>img,.r>i{width:56px;height:58px;border-radius:var(--ra)}.r>i{display:grid;place-items:center;background:var(--ib);color:var(--ic)}
+.r b{display:block;font-size:18px;line-height:1.2;letter-spacing:-.01em}.r small{font-size:14px}
+.r em{font-weight:700;background:var(--ba);color:var(--bt);min-width:60px;height:44px;border-radius:var(--rp);padding:0 12px;display:grid;place-items:center}
+
+/* fin : autres villes, site, réseaux */
+.fin{padding:28px 16px 104px}
+.fin h2{font:var(--h2);letter-spacing:var(--ls,-.02em);margin-bottom:8px}
+.fin .v{display:grid;grid-template-columns:56px 1fr auto;gap:12px;align-items:center;min-height:74px;border-top:1px solid var(--fil)}
+.fin .v img{width:56px;height:58px;border-radius:var(--ra)}
+.fin .v b{display:block;font-size:17px;line-height:1.25}.fin .v small{font-size:14px}.fin .v em{font-weight:600;font-size:15px}
+.fin .site{display:flex;justify-content:space-between;align-items:center;min-height:60px;border-top:1px solid var(--fil);border-bottom:1px solid var(--fil);font-weight:600}
+.soc{display:flex;justify-content:space-around;padding-top:14px}.soc a{width:54px;height:54px;display:grid;place-items:center}
+
+.dock{position:absolute;z-index:5;left:12px;right:12px;bottom:12px;display:flex;gap:8px;transform:translateY(130%);transition:transform .45s var(--e),visibility 0s .45s;visibility:hidden}
+.dock.la{transform:none;visibility:visible;transition-delay:0s}
+.dock a{height:58px;border-radius:var(--rb);display:flex;align-items:center;font-weight:600;font-size:17px;box-shadow:0 6px 22px #0004}
+.dock .b{flex:1;justify-content:space-between;padding:0 20px;background:var(--ba);color:var(--bt)}
+.dock .c{width:62px;justify-content:center;background:var(--ca);color:var(--ct)}
+
+/* la porte s'ouvre et remplit l'écran */
+.ouvre{position:absolute;inset:0;z-index:20;display:grid;place-content:center;text-align:center;padding:24px;visibility:hidden}
+.ouvre b{font:var(--h1);letter-spacing:var(--ls,-.03em);line-height:1}.ouvre span{margin-top:12px;font-size:16px}
+.ouvre>*{position:relative;z-index:1}
+.ouvre .pa{position:absolute;inset:0;z-index:0;display:grid;grid-template-columns:repeat(6,1fr);grid-auto-rows:1fr}
+
+/* 1 · Arches : deux vraies portes qui pivotent */
+#t1{--bg:#1F2FE0;--tx:#fff;--fil:#ffffff3d;--ra:28px 28px 8px 8px;--rp:22px 22px 8px 8px;--rb:18px;--ba:#FF9FD0;--bt:#2A0320;--ca:#FFE45C;--ct:#2A2300;--ib:#fff;--ic:#1F2FE0;--h1:800 58px/1 'Bricolage Grotesque';--h2:700 25px/1.1 'Bricolage Grotesque'}
+#t1 .portes{display:grid;grid-template-columns:1.42fr 1fr;gap:10px;padding:0 12px;height:426px;align-items:end}
+#t1 .po{position:relative;display:flex;flex-direction:column;justify-content:flex-end;border-radius:200px 200px 16px 16px;overflow:hidden}
+#t1 .pr{height:100%;background:#FF9FD0;color:#2A0320}
+#t1 .gd{height:86%;background:#FFE45C;color:#2A2300}
+#t1 .in{position:relative;flex:1;overflow:hidden;perspective:620px}
+#t1 .in>img{position:absolute;inset:0;width:100%;height:100%;object-position:58% 18%}
+#t1 .ba{position:absolute;inset:0;transform-origin:0 50%;transform:rotateY(-74deg);background:#FF9FD0;box-shadow:inset -3px 0 #2a032030}
+#t1 .gd .ba{background:#FFE45C;transform-origin:100% 50%;transform:rotateY(74deg);box-shadow:inset 3px 0 #2a230030}
+#t1 .ba::before{content:"";position:absolute;inset:16px 14px 14px;border:2px solid currentColor;border-radius:200px 200px 8px 8px;opacity:.3}
+#t1 .ba::after{content:"";position:absolute;right:22px;top:58%;width:14px;height:14px;border-radius:50%;background:currentColor}
+#t1 .gd .ba::after{right:auto;left:22px}
+#t1 .gd .in{background:#0E7A3E;color:#fff;display:grid;place-items:center}
+#t1 .gd .in>svg{width:74px;height:74px;stroke-width:1.2}
+#t1 .tx{padding:14px 14px 12px}
+#t1 .pr h2{font:800 44px/.88 'Bricolage Grotesque';letter-spacing:-.05em}
+#t1 .pr p{font-weight:600;margin:9px 0 11px;font-size:15px}
+#t1 .bo{display:flex;align-items:center;justify-content:space-between;height:54px;border-radius:12px;background:#2A0320;color:#fff;padding:0 14px;font-weight:600}
+#t1 .gd .tx{padding:12px 10px 10px}#t1 .gd h2{font:800 23px/.98 'Bricolage Grotesque';letter-spacing:-.035em;margin:0 2px 10px}
+#t1 .gd .bo{height:48px;background:#2A2300;padding:0 12px;font-size:15px}#t1 .gd .bo+.bo{margin-top:6px}
+#t1 .gd .bo svg{width:18px;height:18px}
+
+/* 2 · Diagonale : tout est coupé en biais */
+#t2{--bg:#fff;--tx:#17000B;--fil:#17000b24;--ra:0;--rp:0;--rb:0;--ba:#F0145F;--bt:#17000B;--ca:#17000B;--ct:#D4FF3A;--ib:#D4FF3A;--ic:#17000B;--h1:italic 800 92px/.8 'Barlow Condensed';--h2:italic 800 36px/1 'Barlow Condensed';--ls:-.01em}
+#t2 .haut{position:absolute;z-index:2;color:#17000B}
+#t2 .pr{position:relative;display:block;height:424px;background:#F0145F;clip-path:polygon(0 0,100% 0,100% 84%,0 100%);padding:78px 16px 0}
+#t2 .pr img{position:absolute;right:0;top:0;height:100%;width:64%;object-position:52% 16%;clip-path:polygon(46% 0,100% 0,100% 100%,6% 100%);transition:transform .6s var(--e)}
+#t2 .pr h2{position:relative;font:italic 800 104px/.76 'Barlow Condensed';letter-spacing:-.025em;margin-left:-3px;color:#fff}
+#t2 .pr p{position:relative;color:#fff;font:600 21px/1.1 'Barlow Condensed';margin-top:16px}
+#t2 .bo{position:relative;display:flex;align-items:center;justify-content:space-between;height:58px;margin-top:14px;padding:0 30px 0 24px;background:#17000B;color:#fff;font-weight:600;font-size:17px;clip-path:polygon(0 0,100% 0,calc(100% - 16px) 100%,16px 100%);margin-inline:-6px}
+#t2 .gd{position:relative;margin-top:-58px;height:234px;background:#D4FF3A;clip-path:polygon(0 28.500%,100% 0,100% 80%,0 100%);padding:64px 16px 0}
+#t2 .gd h2{font:italic 800 47px/.8 'Barlow Condensed';letter-spacing:-.015em;display:flex;justify-content:space-between;align-items:center}#t2 .gd h2 svg{width:34px;height:34px}
+#t2 .gd div{display:grid;grid-template-columns:1fr 1fr;margin:14px -6px 0}
+#t2 .gd .bo{margin:0;height:54px;padding:0 26px 0 24px;font-size:16px}#t2 .gd .bo+.bo{margin-left:-8px;clip-path:polygon(16px 0,100% 0,calc(100% - 16px) 100%,0 100%);padding-left:26px}
+#t2 .gd .bo:first-child{clip-path:polygon(0 0,100% 0,calc(100% - 16px) 100%,16px 100%)}
+#t2 .ev{padding-top:2px}
+#t2 .r>img,#t2 .r>i,#t2 .fin .v img{width:66px;clip-path:polygon(14px 0,100% 0,calc(100% - 14px) 100%,0 100%)}#t2 .r,#t2 .fin .v{grid-template-columns:66px 1fr auto}
+#t2 .r b,#t2 .fin .v b{font:italic 800 25px/1 'Barlow Condensed';letter-spacing:0}
+#t2 .r em{clip-path:polygon(12px 0,100% 0,calc(100% - 12px) 100%,0 100%);min-width:76px}
+
+/* 3 · Vagues : l'océan monte */
+#t3{--bg:#06284B;--tx:#fff;--fil:#ffffff33;--ra:18px 30px 16px 32px;--rp:22px;--rb:29px;--ba:#FF8A1F;--bt:#2C0F00;--ca:#2BD4C0;--ct:#00302C;--ib:#2BD4C0;--ic:#00302C;--h1:700 38px/1.05 Unbounded;--h2:600 21px/1.2 Unbounded;--ls:-.04em}
+#t3 .haut{position:absolute;z-index:2;left:0;right:0;text-shadow:0 1px 8px #000a;padding-bottom:30px}
+#t3 .pr{display:block;position:relative;color:#2C0F00}
+#t3 .ph{height:246px;overflow:hidden}#t3 .ph img{width:100%;height:290px;object-position:50% 24%;filter:saturate(1.150)}
+#t3 .ph::before{content:"";position:absolute;inset:0 0 auto;height:110px;background:linear-gradient(#06284bb8,#06284b00);z-index:1}
+#t3 .fl{position:relative;z-index:1;background:var(--w);margin-top:-34px}
+#t3 .fl>svg{position:absolute;left:0;bottom:calc(100% - 1px);width:200%;height:34px;fill:var(--w);animation:houle 7s linear infinite}
+#t3 .fl>svg.x{opacity:.45;height:44px;animation-duration:11s;animation-direction:reverse}
+@keyframes houle{to{transform:translateX(-50%)}}
+#t3 .pr .fl{--w:#FF8A1F;padding:8px 18px 84px}
+#t3 .pr h2{font:700 39px/1 Unbounded;letter-spacing:-.065em}
+#t3 .pr p{font-weight:600;margin:9px 0 13px}
+#t3 .bo{display:flex;align-items:center;justify-content:space-between;height:56px;border-radius:28px 24px 30px 22px;padding:0 20px;background:#2C0F00;color:#fff;font-weight:600;font-size:17px}
+#t3 .gd{--w:#2BD4C0;color:#00302C;padding:4px 18px 84px}
+#t3 .gd h2{font:700 22px/1.15 Unbounded;letter-spacing:-.055em;display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}#t3 .gd h2 svg{width:30px;height:30px}
+#t3 .gd div{display:grid;grid-template-columns:1fr 1fr;gap:8px}#t3 .gd .bo{background:#00302C;height:54px;font-size:16px;padding:0 17px}
+#t3 .ev.fl{--w:#06284B;padding-top:4px}
+#t3 .ev h2 a{color:#fff}
+
+/* 4 · Soleil : tout est rond */
+#t4{--bg:#A9DBFF;--tx:#0B2140;--fil:#0b214030;--ra:50%;--rp:50%;--rb:29px;--ba:#FFD21A;--bt:#0B2140;--ca:#0B2140;--ct:#fff;--ib:#FF86B5;--ic:#0B2140;--h1:400 62px/1 'Young Serif';--h2:400 28px/1.1 'Young Serif'}
+#t4 .pr{position:relative;display:block;height:354px;margin-top:-4px}
+#t4 .so{position:absolute;left:-26px;top:0;width:354px;height:354px;border-radius:50%;background:#FFD21A}
+#t4 .so svg{position:absolute;inset:7px;width:340px;height:340px;animation:tourne 40s linear infinite;font:600 17px 'Instrument Sans';fill:#0B2140}
+@keyframes tourne{to{transform:rotate(1turn)}}
+#t4 .pr>img{position:absolute;right:12px;top:2px;width:136px;height:136px;border-radius:50%;object-position:60% 24%;border:6px solid #A9DBFF;transition:transform .5s var(--e)}
+#t4 .pr:active>img{transform:scale(1.06)}
+#t4 .pr h2{position:absolute;left:34px;top:92px;font:400 69px/.9 'Young Serif';letter-spacing:-.045em}
+#t4 .pr p{position:absolute;left:38px;top:229px;font-weight:600;font-size:17px}
+#t4 .bo{position:absolute;right:12px;bottom:0;width:134px;height:134px;border-radius:50%;background:#0B2140;color:#fff;display:grid;place-content:center;text-align:center;font-weight:600;line-height:1.15;font-size:17px}
+#t4 .bo span{display:block}#t4 .bo .x{font:400 34px/1 'Young Serif';color:#FFD21A;margin-top:3px}
+#t4 .gd{display:grid;grid-template-columns:1fr 104px 104px;gap:6px;align-items:center;padding:14px 12px 0 18px}
+#t4 .gd h2{font:400 26px/1.02 'Young Serif';letter-spacing:-.03em}
+#t4 .gd a{height:104px;border-radius:50%;background:#FF86B5;display:grid;place-content:center;justify-items:center;font-weight:600;font-size:16px;line-height:1.2;transition:transform .25s var(--e)}#t4 .gd a:active{transform:scale(.93)}
+#t4 .gd a+a{background:#FF5D3A}#t4 .gd a small{font-size:14px}
+#t4 .r em{width:56px;height:56px;min-width:0;padding:0}#t4 .r>img,#t4 .r>i,#t4 .fin .v img{height:56px}
+
+/* 5 · Mosaïque : un tissu de formes, sans marge */
+#t5{--c:16.667cqw;--bg:#fff;--tx:#15110D;--fil:#15110d;--ra:0;--rp:0;--rb:0;--ba:#FFC21A;--bt:#15110D;--ca:#0A6A3B;--ct:#fff;--ib:#0A6A3B;--ic:#fff;--h1:800 50px/1 Archivo;--h2:800 26px/1.1 Archivo;--ls:-.035em}
+#t5 .pr{display:grid;grid-template-columns:repeat(6,1fr);grid-template-rows:repeat(3,var(--c)) 62px}
+#t5 .pr .t{grid-area:1/1/4/4;background:#FFC21A;padding:16px 0 0 16px;display:flex;flex-direction:column}
+#t5 .pr h2{font:800 clamp(40px,11.300cqw,46px)/.9 Archivo;letter-spacing:-.055em}
+#t5 .pr p{margin:auto 0 14px;font-weight:600;line-height:1.3}
+#t5 .pr .i{grid-area:1/4/4/7;background:#E8321C;overflow:hidden}#t5 .pr .i img{width:100%;height:100%;object-position:56% 20%;border-radius:0 0 0 100%}
+#t5 .bo{display:flex;align-items:center;justify-content:space-between;padding:0 16px;font-weight:600;font-size:17px}
+#t5 .pr .bo{grid-column:1/-1;background:#15110D;color:#fff;font-size:19px}
+#t5 .mo{display:grid;grid-template-columns:repeat(6,1fr);height:var(--c);overflow:hidden}
+.tu{display:block;width:100%;height:100%;transition:transform .7s var(--e)}
+#t5 .gd{background:#0A6A3B;color:#fff}
+#t5 .gd h2{font:800 27px/1 Archivo;letter-spacing:-.045em;padding:17px 16px;display:flex;justify-content:space-between;align-items:center}#t5 .gd h2 svg{width:30px;height:30px}
+#t5 .gd div{display:grid;grid-template-columns:1fr 1fr}#t5 .gd .bo{height:60px;background:#fff;color:#15110D;border-bottom:1px solid #15110D}#t5 .gd .bo+.bo{border-left:1px solid #15110D}
+#t5 .ev{padding:12px 0 0}#t5 .ev h2,#t5 .fin h2{padding:0 16px}#t5 .fin{padding:26px 0 104px}
+#t5 .r,#t5 .fin .v{grid-template-columns:78px 1fr auto;min-height:78px;border-top:1px solid var(--fil)}
+#t5 .r>img,#t5 .r>i,#t5 .fin .v img{width:78px;height:78px}
+#t5 .r em{width:78px;height:78px;font-size:18px}#t5 .r:nth-of-type(2) em{background:#E8321C;border-radius:100% 0 0 0;align-content:end;justify-content:end;padding:0 12px 16px}#t5 .r:nth-of-type(1) em{border-radius:0 0 0 100%}#t5 .r:nth-of-type(3) em{border-radius:50%}
+#t5 .fin .v em{padding-right:16px}#t5 .fin .site{padding:0 16px}
+
+@media(max-height:760px){
+ .haut{padding-top:8px;padding-bottom:8px}
+ #t1 .portes{height:356px}#t1 .pr h2{font-size:38px}
+ #t2 .pr{height:364px;padding-top:66px}#t2 .pr h2{font-size:84px}#t2 .pr p{margin-top:12px}#t2 .bo{height:54px;margin-top:10px}#t2 .gd{height:216px;margin-top:-50px;padding-top:56px}#t2 .gd h2{font-size:42px}
+ #t3 .ph{height:178px}#t3 .ph img{height:215px;object-position:50% 36%}#t3 .pr h2{font-size:34px}#t3 .pr .fl,#t3 .gd{padding-bottom:80px}
+ #t4 .pr{height:292px}#t4 .so{width:292px;height:292px;left:-18px}#t4 .so svg{inset:6px;width:280px;height:280px}#t4 .pr h2{font-size:56px;top:74px;left:32px}#t4 .pr p{top:186px;left:34px;font-size:16px}#t4 .pr>img{width:116px;height:116px}#t4 .bo{width:122px;height:122px}
+ #t4 .gd{grid-template-columns:1fr 96px 96px;padding-top:10px}#t4 .gd a{height:96px;font-size:15px}#t4 .gd h2{font-size:23px}
+}
+@media(max-width:374px){#t1 .pr .bo{font-size:15px;padding:0 12px}#t1 .gd h2{font-size:21px}.r b{font-size:17px}#t3 .gd h2{font-size:20px}#t2 .r b{font-size:23px}#t3 .pr h2{font-size:33px}}
+@media(min-width:900px){
+ body{display:grid;grid-template-columns:minmax(0,400px) 400px;justify-content:center;align-content:center;gap:0 90px}
+ .choix{grid-column:1;grid-row:1;align-self:end;grid-template-columns:1fr;height:auto;gap:4px;padding:0}
+ .choix button{height:54px;font-size:18px;text-align:left;padding:0 22px}
+ .desc{display:block;grid-column:1;grid-row:2;margin:20px 22px 0;color:#d8d3df;font-size:17px;min-height:100px}
+ .scene{grid-column:2;grid-row:1/3}
+ .tel{height:min(820px,calc(100dvh - 40px));border-radius:46px;box-shadow:0 0 0 9px #000}
+}
+@media(prefers-reduced-motion:reduce){*,::before,::after{animation:none!important;transition-duration:.01ms!important}}
+</style></head><body>
+<div class="choix" role="group" aria-label="Choisir une maquette"><button data-v="1">Arches</button><button data-v="2">Biais</button><button data-v="3">Vagues</button><button data-v="4">Soleil</button><button data-v="5">Tissu</button></div>
+<p class="desc"></p>
+<main class="scene"><section class="tel" id="t1"></section><section class="tel" id="t2"></section><section class="tel" id="t3"></section><section class="tel" id="t4"></section><section class="tel" id="t5"></section></main>
+<script>
+{
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const calme=matchMedia('(prefers-reduced-motion:reduce)').matches,E='cubic-bezier(.22,1,.36,1)';
+/* 3 soirées phares : les ★ de l'Admin */
+const EV=[['welcome-party','Welcome Party','Sat, Jun 5'],['festival-kick-off','Official Festival Kick-Off','Mon, Jun 7'],['all-white-night','All White Night','Tue, Jun 8']];
+const V=[['v-paris','Paris','Jun 18–22, Fête de la Musique','Get notified'],['v-dc','D.C.','Sep 2–6, AfroPlusFest','Get notified'],['v-jamaica','Jamaica','Apr 21–27, group trip','Join the list']];
+const tr=d=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.800" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+const S=[['Instagram','<rect x="4" y="4" width="16" height="16" rx="5"/><circle cx="12" cy="12" r="3.600"/><path d="M16.700 7.300h.01"/>'],['TikTok','<path d="M13 4v11.500a3.500 3.500 0 1 1-3.500-3.500M13 4c.3 3 2.200 4.800 5 5"/>'],['Snapchat','<path d="M12 4c3 0 4.500 2 4.500 4.800V11l2 .6-2 1.600c.5 1.800 1.700 2.800 3.500 3.300l-3 1-.6 1.500c-1.800-.4-2.700 1-4.400 1s-2.600-1.400-4.400-1L7 17.500l-3-1c1.800-.5 3-1.500 3.500-3.300l-2-1.600 2-.6V8.800C7.500 6 9 4 12 4z"/>'],['WhatsApp','<path d="M12 3a9 9 0 0 0-7.800 13.500L3 21l4.600-1.200A9 9 0 1 0 12 3z"/><path d="M9 8.500c0 3.500 3 6.500 6.500 6.500l1-2-2.200-1-1 1c-1.300-.6-2-1.300-2.600-2.600l1-1L10.700 7z" stroke-width="1.300"/>']];
+const WA=tr(S[3][1]),BI=tr('<path d="M3 8a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v2a2 2 0 0 0 0 4v2a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-2a2 2 0 0 0 0-4z"/><path d="M14 6v12" stroke-dasharray="2 3"/>'),FL=tr('<path d="M6 12h12M13 7l5 5-5 5"/>');
+/* data-to : ce qui s'ouvre ; data-g : 1 si c'est un groupe */
+const A=(c,to,h,g='')=>`<a class="${c}" href="#" data-to="${to}"${g&&' data-g="1"'}>${h}</a>`;
+const haut='<header class="haut"><img src="img/logo.webp" alt=""><div><h1>Makena Entertainment</h1><p>The most iconic parties of your life</p></div></header>';
+const P0='<img src="img/v-portimao.webp" alt="">';
+const G=f=>['Portimão','Paris'].map(c=>A(f?'':'bo',c+' chat',f?f(c):`<span>${c}</span>${FL}`,1)).join('');
+const liste=(k='',av='')=>`<section class="ev ${k}">${av}<h2>Next parties ${A('','All parties','See all')}</h2>${EV.map(([i,n,d])=>A('r',n,`<img src="img/${i}.webp" alt=""><span><b>${n.replace('Kick-Off','<span style="white-space:nowrap">Kick-Off</span>')}</b><small>${d}</small></span><em>€15</em>`)).join('')}${A('r','Passes',`<i>${BI}</i><span><b>Passes</b><small>3X Access, Elite, VIP Infinite</small></span><em>View</em>`)}</section>`;
+const fin=`<section class="fin"><h2>More places</h2>${V.map(([i,k,d,b])=>A('v',k,`<img src="img/${i}.webp" alt="" loading="lazy"><span><b>${k}</b><small>${d}</small></span><em>${b}</em>`)).join('')}${A('site','makenaevents.com','<span>makenaevents.com</span><span>Visit</span>')}<nav class="soc" aria-label="Social">${S.map(([l,p])=>`<a href="#" data-to="${l}" aria-label="${l}">${tr(p)}</a>`).join('')}</nav></section>`;
+const dock=`<div class="dock" inert>${A('b','Tickets','<span>Get tickets</span><span>from €15</span>')}<a class="c" href="#" data-to="Portimão chat" data-g="1" aria-label="Join the Portimão group chat">${WA}</a></div>`;
+const BUY='<span class="bo"><span>Buy now</span><span>from €15</span></span>',QD='Portimão, Jun 5–13, 2027';
+
+/* tuiles du tissu */
+const K={j:'#FFC21A',r:'#E8321C',v:'#0A6A3B',n:'#15110D',b:'#fff'};
+const F=['<path d="M0 0h10a10 10 0 0 1-10 10z"/>','<path d="M0 0h10L0 10z"/>','<path d="M0 5a5 5 0 0 1 10 0z"/><path d="M0 10a5 5 0 0 1 10 0z"/>','<path d="M5 0l5 5-5 5-5-5z"/>','<path d="M0 0h10v2H0zM0 4h10v2H0zM0 8h10v2H0z"/>','<circle cx="5" cy="5" r="3.200"/>'];
+const tu=(f,a,b)=>`<svg class="tu" viewBox="0 0 10 10" preserveAspectRatio="none" aria-hidden="true" style="background:${K[a]}" fill="${K[b]}">${F[f]}</svg>`;
+const bande=l=>`<div class="mo" aria-hidden="true">${l.map(x=>tu(...x)).join('')}</div>`;
+/* deux périodes, pour que la vague tourne sans couture */
+const onde='<path d="M0 34V18C50 -4 100 -4 150 14S250 36 300 18S400 -4 450 14S550 36 600 18V34z"/>';
+const vag=`<svg class="x" viewBox="0 0 600 34" preserveAspectRatio="none" aria-hidden="true">${onde}</svg><svg viewBox="0 0 600 34" preserveAspectRatio="none" aria-hidden="true">${onde}</svg>`;
+
+const M={
+1:()=>haut+`<div class="portes">${A('po pr','Tickets',`<span class="in">${P0}<span class="ba"></span></span><span class="tx"><h2>Get tickets</h2><p>Portimão, Jun 5–13</p>${BUY}</span>`)}<section class="po gd"><span class="in">${WA}<span class="ba"></span></span><div class="tx"><h2>Join the group chat</h2>${G()}</div></section></div>`+liste()+fin,
+2:()=>haut+A('pr','Tickets',`${P0}<h2>Get<br>tickets</h2><p>${QD}</p>${BUY}`)+`<section class="gd"><h2>Join the group chat ${WA}</h2><div>${G()}</div></section>`+liste()+fin,
+3:()=>haut+A('pr','Tickets',`<div class="ph">${P0}</div><div class="fl">${vag}<h2>Get tickets</h2><p>${QD}</p>${BUY}</div>`)+`<section class="gd fl">${vag}<h2>Join the group chat ${WA}</h2><div>${G()}</div></section>`+liste('fl',vag)+fin,
+4:()=>haut+A('pr','Tickets',`<span class="so"><svg viewBox="0 0 340 340" aria-hidden="true"><path id="cer" d="M170 170m-150 0a150 150 0 1 1 300 0a150 150 0 1 1-300 0" fill="none"/><text textLength="930"><textPath href="#cer">Makena in Portimão ✺ 2027 ✺ Makena in Portimão ✺ 2027 ✺ Makena in Portimão ✺ 2027 ✺ </textPath></text></svg></span>${P0}<h2>Get<br>tickets</h2><p>Portimão, Jun 5–13</p><span class="bo"><span>Buy now</span><span>from</span><span class="x">€15</span></span>`)+`<section class="gd"><h2>Join the group chat</h2>${G(c=>`${WA}<span>${c}</span><small>Join</small>`)}</section>`+liste()+fin,
+5:()=>haut+A('pr','Tickets',`<span class="t"><h2>Get<br>tickets</h2><p>Portimão<br>Jun 5–13, 2027</p></span><span class="i">${P0}</span>${BUY}`)+bande([[0,'r','j'],[1,'v','b'],[2,'j','n'],[3,'n','r'],[0,'b','v'],[4,'j','r']])+`<section class="gd"><h2>Join the group chat ${WA}</h2><div>${G()}</div></section>`+liste()+bande([[2,'v','j'],[0,'n','b'],[1,'r','j'],[5,'j','n'],[4,'b','v'],[0,'v','r']])+fin};
+
+const DE={1:'Deux vraies portes en arche. Elles pivotent à l’arrivée et la fête est derrière.',2:'Tout est coupé en biais, rose vif et citron. Le plus énergique.',3:'L’océan de Portimão. Trois vagues qui bougent : billets, groupe, soirées.',4:'Un grand soleil pour les billets. Tout est rond, même les prix.',5:'Un tissu de formes, collé bord à bord. Les tuiles tournent une par une.'};
+
+/* couleur qui remplit l'écran : billets, groupe */
+const C={1:[['#FF9FD0','#2A0320'],['#FFE45C','#2A2300']],2:[['#F0145F','#17000B'],['#D4FF3A','#17000B']],3:[['#FF8A1F','#2C0F00'],['#2BD4C0','#00302C']],4:[['#FFD21A','#0B2140'],['#FF86B5','#0B2140']],5:[['#FFC21A','#15110D'],['#0A6A3B','#fff']]};
+let occupe=0;
+const ouvre=async(n,a)=>{if(occupe)return;occupe=1;const T=$('#t'+n),o=$('.ouvre',T),[bg,fg]=C[n][a.dataset.g?1:0],r=T.getBoundingClientRect(),q=(a.closest('.po')||a).getBoundingClientRect();
+ const x=q.left+q.width/2-r.left,y=q.top+q.height/2-r.top,w=r.width,h=r.height,oeuf=n===5&&!calme;
+ o.innerHTML=(oeuf?`<div class="pa">${Array.from({length:72},(_,i)=>`<i style="background:${i%7===3?K.r:bg}"></i>`).join('')}</div>`:'')+`<b>${a.dataset.to}</b><span>Maquette : la page s’ouvre ici</span>`;
+ o.style.cssText=`visibility:visible;color:${fg};background:${oeuf?'none':bg}`;
+ const f={1:[`inset(${q.top-r.top}px ${r.right-q.right}px ${r.bottom-q.bottom}px ${q.left-r.left}px round 130px 130px 16px 16px)`,'inset(0px 0px 0px 0px round 0px 0px 0px 0px)'],2:[`polygon(0 ${y+34}px,100% ${y-34}px,100% ${y-34}px,0 ${y+34}px)`,`polygon(0 0,100% -70px,100% 100%,0 ${h+70}px)`],4:[`circle(0px at ${x}px ${y}px)`,`circle(${Math.hypot(Math.max(x,w-x),Math.max(y,h-y))}px at ${x}px ${y}px)`]}[n];
+ const op={duration:calme?1:480,easing:E,fill:'both'};let an;
+ if(calme)an=[o.animate({opacity:[0,1]},op)];
+ else if(n===3)an=[o.animate({transform:['translateY(100%)','none']},{...op,duration:560})];
+ else if(oeuf)an=[...$$('.pa i',o).map((i,k)=>i.animate([{transform:'scale(0) rotate(90deg)'},{transform:'scale(1.02)'}],{...op,duration:380,delay:Math.hypot(k%6-x/w*6,(k/6|0)-y/h*12)*26})),...$$(':scope>b,:scope>span',o).map(e=>e.animate({opacity:[0,1]},{...op,duration:200,delay:260}))];
+ else an=[o.animate({clipPath:f},op)];
+ if(n===1&&!calme){const b=$('.ba',a.closest('.po')||T);if(b)b.animate({transform:[getComputedStyle(b).transform,`rotateY(${a.dataset.g?'':'-'}96deg)`]},{duration:480,easing:E})}
+ await Promise.all(an.map(z=>z.finished));await new Promise(z=>setTimeout(z,850));an.forEach(z=>z.reverse());await Promise.all(an.map(z=>z.finished));
+ an.forEach(z=>z.cancel());o.style.cssText='';o.innerHTML='';occupe=0};
+
+/* arrivée : chaque version a la sienne ; sans animation tout est déjà en place */
+const arrive=(n,T)=>{if(calme)return;const mv=(s,k,d=0,t=900)=>$$(s,T).forEach((e,i)=>e.animate(k,{duration:t,delay:d+i*110,easing:E,fill:'backwards'}));
+ if(n===1){mv('.pr .ba',{transform:['rotateY(0deg)','rotateY(-74deg)']},250,1300);mv('.gd .ba',{transform:['rotateY(0deg)','rotateY(74deg)']},450,1300)}
+ if(n===2){mv('.pr',{transform:['translateX(-100%)','none']},0,700);mv('.gd',{transform:['translateX(100%)','none']},120,700)}
+ if(n===3)mv('.vue>.pr .fl,.vue>.gd,.vue>.ev',{transform:['translateY(120px)','none']},0,1000);
+ if(n===4){mv('.so',{transform:['translateY(60%) scale(.6)','none']},0,1000);mv('.pr>img,.pr .bo,.gd a',{transform:['scale(0)','none']},250,700)}
+ if(n===5)mv('.vue>.mo:first-of-type .tu',{transform:['rotate(-180deg) scale(.4)','none']},100,800)};
+const pret={};
+const monte=n=>{const T=$('#t'+n);T.innerHTML=`<div class="vue">${M[n]()}</div>${dock}<div class="ouvre" role="status"></div>`;const v=$('.vue',T),d=$('.dock',T);
+ new IntersectionObserver(([x])=>{const la=!x.isIntersecting&&x.rootBounds&&x.boundingClientRect.bottom<=x.rootBounds.top+1;d.classList.toggle('la',la);d.inert=!la},{root:v}).observe($('.pr',v));
+ if(n===5&&!calme){const t=$$('.tu',v),g=t.map(()=>0);let k=0;setInterval(()=>{if(!T.classList.contains('on')||document.hidden)return;k=(k+5)%t.length;t[k].style.transform=`rotate(${g[k]+=90}deg)`},1100)}
+ arrive(n,T)};
+const vue=n=>{$$('.choix button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.v===n));$$('.tel').forEach(t=>t.classList.toggle('on',t.id==='t'+n));$('.desc').textContent=DE[n];if(!pret[n]){pret[n]=1;monte(n)}else arrive(n,$('#t'+n))};
+$('.choix').onclick=e=>{const b=e.target.closest('button');if(b&&!occupe){vue(+b.dataset.v);try{history.replaceState(null,'','#'+b.dataset.v)}catch{}}};
+document.addEventListener('click',e=>{const a=e.target.closest('a');if(!a)return;e.preventDefault();ouvre(+a.closest('.tel').id[1],a)});
+document.addEventListener('dragstart',e=>e.preventDefault());
+vue(/^#[1-5]$/.test(location.hash)?+location.hash[1]:1);
+}
+</script></body></html>

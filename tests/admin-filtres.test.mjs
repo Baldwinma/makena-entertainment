@@ -30,10 +30,10 @@ const routes = {
 };
 /* écran, filtre attendu, geste pour le faire apparaître */
 const ECRANS = [
-  ['ventes', '#vt-periode'],
-  ['ventes', '#vc-statut', p => p.click('[data-vt-onglet="commandes"]')],
-  ['ventes', '#ve-soiree', p => p.click('[data-vt-onglet="soiree"]')],
-  ['ventes', '#vo-cherche', p => p.click('[data-vt-onglet="voyages"]')],
+  ['ventes', '#vt-destination', p => p.click('[data-vz-filtrer]')],
+  ['ventes', '#vc-statut', async p => { await p.click('[data-vz-fermer]'); await p.click('[data-vt-onglet="commandes"]'); await p.click('[data-vc-filtres] summary'); }],
+  ['ventes', '#ve-soiree', p => p.click('[data-vt-onglet="soirees"]')],
+  ['ventes', '#vo-cherche', p => p.click('[data-ve-voyages] > summary')],
   ['', '#ad-cherche'], ['billets', '#bi-cherche'], ['images', '#ad-imgs-cherche'], ['reglages/textes', '#rg-chercher'],
   ['ambassadeurs', '#am-statut'], ['scan', '#sc-soiree'], ['avis', '.ad-av-filtres .ad-bt'],
 ];

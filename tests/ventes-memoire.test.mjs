@@ -41,12 +41,12 @@ test('onglet Voyages : lu à son ouverture, une seule fois', async () => {
   const { p, lus } = await ouvrir({ resume: resume(8000) });
   await p.waitForTimeout(300);
   assert.equal(lus.filter(x => x === 'voyages').length, 0, 'pas lu avant l’ouverture');
-  await p.click('[data-vt-onglet="voyages"]');
-  await p.waitForFunction(() => document.querySelector('#ve-voyages')?.childElementCount > 0);
+  await p.click('[data-vt-onglet="soirees"]'); await p.click('#ve-voyages > summary');
+  await p.waitForFunction(() => document.querySelector('#ve-voyages .vz-pli-corps')?.childElementCount > 0);
   await p.waitForTimeout(200);
   const n = lus.filter(x => x === 'voyages').length;
   assert.ok(n >= 1);
-  await p.click('[data-vt-onglet="dashboard"]'); await p.click('[data-vt-onglet="voyages"]');
+  await p.click('[data-vt-onglet="resume"]'); await p.click('[data-vt-onglet="soirees"]');
   await p.waitForTimeout(200);
   assert.equal(lus.filter(x => x === 'voyages').length, n);
   assert.deepEqual(p.errs, []);
@@ -80,8 +80,9 @@ test('remboursement : déjà rendu envoyé, trace visible ; refus 409 = montant 
   const envois = [];
   const { p } = await ouvrir({ resume: resume(8000) }, { '**/.netlify/functions/admin-issue-refund': r => { envois.push(JSON.parse(r.request().postData())); return json(r, { error: 'x', dejaRembourse: 8000 }, 409); } });
   p.on('dialog', d => d.accept());
-  await p.click('[data-vt-onglet="soiree"]');
+  await p.click('[data-vt-onglet="soirees"]');
   await p.selectOption('#ve-soiree', 'x');
+  await p.click('[data-vz-pli="commandes"] > summary');
   await p.waitForSelector('[data-ve-trace]');
   assert.match(await p.textContent('[data-ve-trace]'), /\$10\.00 par lea/);
   await p.click('[data-ve-ouvrir="o1"]'); await p.click('[data-ve-rembourser="o1"]');
@@ -96,8 +97,9 @@ test('remboursement : déjà rendu envoyé, trace visible ; refus 409 = montant 
 test('remboursement réussi : la trace s’affiche tout de suite, sans rouvrir la soirée', async () => {
   const { p } = await ouvrir({ resume: resume(8000) }, { '**/.netlify/functions/admin-issue-refund': r => json(r, { ok: true, amount: 7000, trace: { par: 'noe', montant: 7000, le: '2026-12-23T10:00:00Z' } }) });
   p.on('dialog', d => d.accept());
-  await p.click('[data-vt-onglet="soiree"]');
+  await p.click('[data-vt-onglet="soirees"]');
   await p.selectOption('#ve-soiree', 'x');
+  await p.click('[data-vz-pli="commandes"] > summary');
   await p.click('[data-ve-ouvrir="o1"]'); await p.click('[data-ve-rembourser="o1"]');
   await p.waitForFunction(() => document.querySelectorAll('[data-ve-trace]').length === 2);
   assert.match(await p.locator('[data-ve-trace]').last().textContent(), /\$70\.00 par noe/);

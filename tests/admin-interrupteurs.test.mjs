@@ -15,7 +15,7 @@ test('codes promo, e-mails du paiement en plusieurs fois, tuiles des ventes : in
   assert.match(lire('assets/admin/codes-promo.js'), /role: 'switch', id: 'cp-actif'/);
   assert.match(lire('assets/admin/codes-promo.js'), /role: 'switch', id: 'cp-pass'/);
   assert.match(lire('assets/admin/billets-fois.js'), /role: 'switch', 'data-fp-email'/);
-  assert.match(lire('assets/admin/ventes-tableau.js'), /role: 'switch', id: id \+ '-v'/);
+  assert.match(lire('assets/admin/ventes-filtres.js'), /role: 'switch', id: id \+ '-v'/);
 });
 
 test('style commun : piste 46×28, rond blanc, couleur d’accent quand allumé, mouvement réduit respecté', () => {

@@ -1,0 +1,47 @@
+// Page Ventes : panneau unique (feuille du bas au téléphone, à droite sur ordinateur) pour une soirée, une commande, les filtres.
+import { t, etendre } from './i18n.js';
+import { el } from './dom.js';
+
+etendre({ vz_fermer: ['Fermer', 'Close'] });
+
+let dialogue = null, rappel = null;
+const croix = () => {
+  const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  for (const [k, v] of Object.entries({ viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', 'stroke-width': '2', 'stroke-linecap': 'round', 'aria-hidden': 'true' })) s.setAttribute(k, v);
+  const p = document.createElementNS('http://www.w3.org/2000/svg', 'path'); p.setAttribute('d', 'M6 6l12 12M18 6L6 18'); s.append(p);
+  return s;
+};
+
+/* les messages de l'Admin passeraient sous un dialogue modal : ils y entrent le temps qu'il est ouvert */
+const messages = () => document.querySelector('[data-ad-etat]');
+
+function creer() {
+  dialogue = el('dialog', { class: 'vz-pan', id: 'vz-pan', 'aria-labelledby': 'vz-pan-t' });
+  dialogue.addEventListener('click', e => { if (e.target === dialogue) dialogue.close(); });
+  dialogue.addEventListener('close', () => {
+    const m = messages(); if (m && dialogue.contains(m)) document.body.append(m);
+    document.body.classList.remove('vz-fige');
+    dialogue.replaceChildren();
+    const r = rappel; rappel = null; r?.();
+  });
+  addEventListener('hashchange', () => { if (dialogue.open) dialogue.close(); });
+  document.body.append(dialogue);
+}
+
+/** Ouvre le panneau (ou remplace son contenu). `surFermeture` : prévenu une fois. */
+export function ouvrirPanneau({ titre, sous, cle, surFermeture }, ...contenu) {
+  if (!dialogue) creer();
+  const m = messages(); if (m && dialogue.contains(m)) document.body.append(m);
+  const avant = rappel; rappel = surFermeture || null; avant?.();
+  const h = el('h2', { id: 'vz-pan-t', tabindex: '-1', texte: titre });
+  dialogue.dataset.vzPan = cle;
+  dialogue.replaceChildren(
+    el('div', { class: 'vz-pan-tete' }, el('div', {}, h, sous ? el('p', { class: 'vz-s', texte: sous }) : null),
+      el('button', { type: 'button', class: 'vz-rond', 'data-vz-fermer': true, 'aria-label': t('vz_fermer'), onclick: fermerPanneau }, croix())),
+    el('div', { class: 'vz-pan-corps vz' }, ...contenu.flat().filter(Boolean)));
+  if (m) dialogue.append(m);
+  if (!dialogue.open) { dialogue.showModal(); document.body.classList.add('vz-fige'); }
+  dialogue.scrollTop = 0;
+  h.focus({ preventScroll: true });
+}
+export function fermerPanneau() { if (dialogue?.open) dialogue.close(); }

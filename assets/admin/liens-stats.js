@@ -2,7 +2,7 @@
 // Fermé : les chiffres des 7 derniers jours sur une ligne. Ouvert : période, chiffres, clics et provenance.
 import { t, etendre } from './i18n.js';
 import { el, remplir, squelette } from './dom.js';
-import { barres } from './ventes-visiteurs.js';
+import { nomSource } from './sources.js';
 
 etendre({
   ls_titre: ['Statistiques', 'Statistics'],
@@ -21,6 +21,15 @@ etendre({
 const PERIODES = [1, 7, 30, 90];
 const majuscule = s => s.charAt(0).toUpperCase() + s.slice(1);
 
+const nombre = n => Number(n || 0).toLocaleString(document.documentElement.lang === 'en' ? 'en-US' : 'fr-FR');
+
+/** Liste « nom … nombre » avec une barre proportionnelle au plus grand. */
+const barres = (titre, lignes) => (lignes.length ? el('div', {}, el('h3', { texte: titre }), el('ul', { class: 'ls-barres' }, ...lignes.map(([nom, n]) => {
+  const barre = el('i', { 'aria-hidden': 'true' });
+  barre.style.width = `${Math.round(100 * n / lignes[0][1])}%`;
+  return el('li', {}, el('span', { texte: nom }), el('b', { texte: nombre(n) }), barre);
+}))) : null);
+
 export function statsLiens({ api }) {
   const resume = el('span', { class: 'ad-meta', 'data-ls-resume': true });
   const corps = el('div', { 'data-ls-corps': true, 'aria-live': 'polite' }, squelette(t('ls_titre'), 'court'));
@@ -30,7 +39,7 @@ export function statsLiens({ api }) {
     el('dl', { class: 'ls-chiffres' }, ...[['ls_vues', d.vues], ['ls_billets', d.billets], ['ls_groupe', d.groupe]].map(([k, n]) => el('div', { 'data-ls': k.slice(3) }, el('dt', { texte: t(k) }), el('dd', { texte: String(n) })))),
     d.vues || d.clics.length ? null : el('p', { class: 'ad-meta', texte: t('ls_vide') }),
     barres(t('ls_clics'), d.clics.map(c => [[t('ls_c_' + c.type), c.type === 'liens_site' ? '' : majuscule(c.cible)].filter(Boolean).join(' · '), c.n])),
-    barres(t('ls_sources'), d.sources.map(s => [t('vv_s_' + s.source), s.n])),
+    barres(t('ls_sources'), d.sources.map(s => [nomSource(s.source), s.n])),
     el('p', { class: 'ad-aide', texte: t('ls_aide') }));
   async function charger(jours) {
     const moi = ++demande;

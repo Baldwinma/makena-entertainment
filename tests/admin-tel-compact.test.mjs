@@ -23,7 +23,7 @@ const marge = p => p.$eval('.ad-main', m => parseFloat(getComputedStyle(m).paddi
 const tops = (p, sel) => p.$$eval(sel, l => [...new Set(l.filter(x => x.getClientRects().length).map(x => Math.round(x.getBoundingClientRect().top)))]);
 
 test('marges de page à 8 px au plus et aucun débordement, sur chaque écran rempli', async () => {
-  for (const [ecran, sel] of [['ventes', '[data-vd]'], ['voyages', '.ad-section'], ['ambassadeurs', '.ad-classement'], ['codes', '.ad-cp-carte'], ['comptes', '.ad-co-carte'], ['scan', '.ad-sc-poste'], ['images', '.ad-tuile'], ['reglages', '[data-element]']]) {
+  for (const [ecran, sel] of [['ventes', '[data-vt]'], ['voyages', '.ad-section'], ['ambassadeurs', '.ad-classement'], ['codes', '.ad-cp-carte'], ['comptes', '.ad-co-carte'], ['scan', '.ad-sc-poste'], ['images', '.ad-tuile'], ['reglages', '[data-element]']]) {
     const p = await ouvrir(ecran, sel);
     assert.ok(await marge(p) <= 8, `${ecran} : marge ${await marge(p)}`);
     assert.ok(await sansDebord(p), `${ecran} : pas de débordement`);

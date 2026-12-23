@@ -137,7 +137,7 @@ test('Admin › Links : résumé, chiffres, clics et provenance ; période lisib
   assert.deepEqual(p.errs, []);
 });
 
-test('Admin › Ventes › Visiteurs : parcours, pages, provenance, billets ; lu à l’ouverture ; suit la période', async () => {
+test('Admin › Ventes › Visiteurs : parcours, pages, provenance, billets ; une lecture par période ; suit la période', async () => {
   const base = baseMemoire();
   const suite = [...Array(20)].map((_, i) => vue(i % 3 ? '/portimao' : '/', i % 2 ? 'instagram' : 'tiktok'));
   for (const x of [...suite, ...Array(5).fill(env('add_to_cart', '/portimao', { s: 'pt27_welcome_party' })), ...Array(2).fill(env('checkout_start', '/portimao')), env('purchase', '/checkout-success')]) await compter(base, x);
@@ -146,14 +146,13 @@ test('Admin › Ventes › Visiteurs : parcours, pages, provenance, billets ; lu
   for (const largeur of [390, 1280]) {
     const p = await ouvrirAdmin(b, srv, { largeur, base, routes: { '**/.netlify/functions/admin-event-content': json({ events: [] }), '**/.netlify/functions/admin-sales-summary': json({ totaux: {}, tendance: {}, parJour: [], parSoiree: [], recentes: [], tableau }) } });
     await p.goto(srv.url + '/admin#/ventes');
-    await p.waitForSelector('[data-vd-vue="visiteurs"]');
     const lus = () => p.requetes.filter(r => /action=passages/.test(r.url)).length;
-    assert.equal(lus(), 0);
-    await p.click('[data-vd-vue="visiteurs"]');
+    await p.click('[data-vt-onglet="visiteurs"]');
     await p.waitForSelector('[data-vv-page="/portimao"]');
-    assert.deepEqual(await p.$$eval('[data-vv-etape] b', l => l.map(x => x.textContent)), ['20', '5', '2', '1']);
-    assert.match(await p.textContent('[data-vv-etape="ajout"]'), /25 % de l’étape d’avant/);
-    assert.match(await p.textContent('[data-vv]'), /Instagram10.*Welcome Party5/s);
+    assert.deepEqual(await p.$$eval('[data-vz-etape] .vz-num', l => l.map(x => x.textContent)), ['20', '5', '2', '1']);
+    assert.match(await p.textContent('[data-vz-etape="visites"]'), /25 % continuent/);
+    assert.equal(lus(), 1, 'une seule lecture pour toutes les vues');
+    assert.match(await p.textContent('[data-vt]'), /Instagram10.*Welcome Party5/s);
     assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
     if (process.env.VUE) { await p.waitForTimeout(300); await p.screenshot({ path: `${process.env.VUE}-${largeur}.png`, fullPage: true }); }
     await p.selectOption('#vt-periode', '7j');

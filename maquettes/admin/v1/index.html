@@ -1,0 +1,724 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Admin Makena, nouvelles pages</title>
+<meta name="claude:search" content="Interactive mock-up of a redesigned events admin: ticketing with price phases drawn as a staircase, site page tree with a live editor, door scanner, media wall, ambassador race, promo code coupons, guest reviews, settings written as sentences and staff accounts. Dark with turquoise, magenta and orange. Event organiser back office, mobile first.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&family=Unbounded:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:dark;--fond:#000;--bloc:#101012;--haut:#1B1B1F;--encre:#F6F5F3;--mut:#A6A5AB;--ligne:rgba(255,255,255,.11);--bord:rgba(255,255,255,.4);--tq:#0DA5B5;--mg:#E0337A;--or:#D97C06;--vi:#8B6CF0;--tqt:#45D3DF;--mal:#FF7B6E;--bien:#5CD49A;--voile:rgba(0,0,0,.66);--bas:0px}
+:root[data-theme=light]{color-scheme:light;--fond:#fff;--bloc:#F4F3F1;--haut:#E7E5E2;--encre:#16120F;--mut:#625C57;--ligne:rgba(22,18,15,.14);--bord:rgba(22,18,15,.5);--tqt:#066D79;--mal:#B4231A;--bien:#1F6B3A;--voile:rgba(22,18,15,.45)}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--fond);color:var(--encre);font:400 16px/1.5 "DM Sans",system-ui,sans-serif;overflow-x:clip;font-variant-numeric:tabular-nums}
+button,input,select,textarea{font:inherit;color:inherit}button{background:none;border:0;padding:0;text-align:inherit;cursor:pointer;touch-action:manipulation}
+a{color:inherit;text-decoration:none}
+h1,h2,h3,p,ul,ol,dl,dd,fieldset,legend,figure,blockquote{margin:0;padding:0;border:0;font-weight:inherit}ul,ol{list-style:none}
+h1,h2,.gros,.num{font-family:Unbounded,"DM Sans",sans-serif;font-weight:500;line-height:1.15;letter-spacing:-.02em}
+h2{font-size:18px}h3{font-size:16px;font-weight:600}
+small,.s{font-size:13px;color:var(--mut);line-height:1.4;font-weight:400}
+b{font-weight:600}
+:focus-visible{outline:2px solid var(--tqt);outline-offset:3px;border-radius:6px}
+[tabindex="-1"]:focus{outline:0}
+[hidden]{display:none!important}
+.cache{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.ico{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+/* coque */
+.menu{position:fixed;z-index:20;inset:auto 0 0 0;background:var(--fond);border-top:1px solid var(--ligne);padding-bottom:env(safe-area-inset-bottom)}
+.menu nav{position:relative;display:grid;grid-template-columns:repeat(5,1fr)}
+.menu nav a,.menu nav button{min-height:62px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:13px;font-weight:500;color:var(--mut)}
+.menu [aria-current=page]{color:var(--encre)}
+.menu .fil{position:absolute;top:-1px;left:0;width:36px;height:3px;border-radius:2px;background:var(--mg);transition:transform .28s cubic-bezier(.2,.8,.2,1)}
+.menu .pc,.menu .pcs,.marque,.pied{display:none}
+.page{max-width:1080px;margin:auto;padding:20px 16px calc(120px + var(--bas) + env(safe-area-inset-bottom))}
+.tete{display:flex;align-items:center;gap:8px;margin-bottom:12px;min-height:44px}
+.tete h1{font-size:24px;flex:1;overflow-wrap:anywhere}
+.rond,.pil{min-height:44px;border-radius:22px;background:var(--bloc);display:inline-flex;align-items:center;justify-content:center;gap:8px;font-size:14px;font-weight:500;flex:none}
+.rond{width:44px;position:relative}.rond svg{width:20px;height:20px;stroke-width:2}.rond em{position:absolute;top:-2px;right:-2px;min-width:18px;height:18px;border-radius:9px;background:var(--mg);color:#fff;font:500 13px/18px "DM Sans",sans-serif;text-align:center}
+.pil{padding:0 16px}
+.onglets{position:sticky;top:0;z-index:6;background:var(--fond);margin:0 -16px;padding:0 16px;display:flex;border-bottom:1px solid var(--ligne)}
+.onglets button{flex:1 1 auto;min-height:48px;font-size:14px;font-weight:500;color:var(--mut);text-align:center;padding:0 4px;position:relative}
+.onglets [aria-selected=true]{color:var(--encre)}
+.onglets [aria-selected=true]::after{content:"";position:absolute;inset:auto 4px -1px;height:3px;border-radius:2px;background:var(--mg)}
+section{padding-top:36px}section>header{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px;min-height:28px}
+.lien{color:var(--tqt);font-size:14px;font-weight:500;min-height:44px;margin:-10px 0;flex:none;display:inline-flex;align-items:center}
+.gros{font-size:clamp(42px,12.5vw,64px);display:block;line-height:1}
+.quoi{font-size:15px;font-weight:500;margin-bottom:6px}
+.dire{margin-top:10px;font-size:15px;color:var(--mut);max-width:60ch}.dire b{color:var(--encre)}
+.mesures{display:grid;grid-template-columns:repeat(3,1fr);margin-top:20px;border-top:1px solid var(--ligne);border-bottom:1px solid var(--ligne)}
+.mesures button{padding:12px 6px 10px 0;min-height:68px;position:relative}.mesures span{display:block;font-size:13px;color:var(--mut);line-height:1.3}.mesures b{font-size:19px;display:block}
+.mesures [aria-pressed=true]::after{content:"";position:absolute;left:0;right:14px;bottom:-1px;height:3px;border-radius:2px;background:var(--mg)}
+.actifs{display:flex;flex-wrap:wrap;gap:8px;padding-top:12px}.actifs button{min-height:44px;padding:0 14px;border-radius:22px;border:1px solid var(--ligne);font-size:14px}
+.pt{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--c);flex:none}
+/* lignes */
+.li{display:flex;align-items:center;gap:14px;width:100%;min-height:60px;padding:10px 0;border-bottom:1px solid var(--ligne)}
+.li>span:first-of-type{flex:1}.li b,.li small{display:block}.li .v{flex:none;max-width:52%;text-align:right;font-weight:500}
+.li .fl{width:18px;height:18px;color:var(--mut)}
+.inter .ps{width:50px;height:30px;border-radius:15px;background:var(--haut);border:1px solid var(--bord);position:relative;flex:none;transition:background .2s}
+.inter .ps::after{content:"";position:absolute;top:4px;left:4px;width:20px;height:20px;border-radius:50%;background:var(--mut);transition:transform .2s cubic-bezier(.2,.8,.2,1),background .2s}
+.inter[aria-checked=true] .ps{background:var(--tq);border-color:var(--tq)}.inter[aria-checked=true] .ps::after{transform:translateX(20px);background:#fff}
+/* formulaire */
+.ch{display:grid;gap:6px;font-size:14px;color:var(--mut)}.ch>span{display:flex;justify-content:space-between;gap:8px}
+.f,select.f,textarea.f{width:100%;min-height:48px;border-radius:12px;border:1px solid var(--bord);background:var(--haut);padding:10px 14px;font-size:16px;color:var(--encre)}
+textarea.f{min-height:110px;resize:vertical;line-height:1.5}
+.f[aria-invalid=true]{border-color:var(--mal)}.err{color:var(--mal);font-size:14px}.err:empty{display:none}.acts.cote .bt{padding:0 10px}[role=radio] .coche{border-radius:50%}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.seg{display:flex;gap:4px;background:var(--haut);border-radius:14px;padding:4px}
+.seg button{flex:1;min-height:44px;border-radius:10px;text-align:center;font-size:14px;font-weight:500;color:var(--mut);padding:0 6px;line-height:1.2}
+.seg [aria-pressed=true]{background:var(--encre);color:var(--fond)}
+.pas{display:flex;align-items:center;border:1px solid var(--bord);border-radius:14px;background:var(--haut)}
+.pas button{width:46px;height:54px;font-size:22px;text-align:center;flex:none;color:var(--mut)}
+.pas input{color:var(--encre);width:100%;flex:1;border:0;background:none;text-align:center;font:500 20px Unbounded,sans-serif;min-height:54px;padding:0;letter-spacing:-.02em;appearance:textfield;-moz-appearance:textfield}.pas input::-webkit-inner-spin-button{display:none}
+.bt{min-height:48px;border-radius:24px;padding:0 20px;background:var(--haut);font-weight:600;font-size:15px;text-align:center;width:100%;display:flex;align-items:center;justify-content:center;gap:8px}
+.bt.plein{background:var(--tqt);color:var(--fond)}.bt.rouge{color:#fff;background:#C4281C}.bt[disabled]{opacity:.45;cursor:default}
+.acts{display:grid;gap:10px}.acts.cote{grid-template-columns:1fr 1fr}
+.et{font-size:13px;font-weight:500;color:var(--mut);white-space:nowrap}.et.ok{color:var(--bien)}.et.att{color:var(--or)}:root[data-theme=light] .et.att{color:#8A4B00}
+/* panneau */
+dialog{border:0;color:inherit;background:var(--bloc);padding:0;max-width:none;max-height:none;margin:0}
+dialog::backdrop{background:var(--voile)}
+#pan{position:fixed;inset:auto 0 0 0;width:100%;max-height:92dvh;border-radius:22px 22px 0 0;overflow:auto;overscroll-behavior:contain}
+#pan[open]{animation:monte .3s cubic-bezier(.2,.8,.2,1)}@keyframes monte{from{transform:translateY(60px);opacity:0}}
+.dt{position:sticky;top:0;background:var(--bloc);display:flex;gap:12px;align-items:center;padding:16px 16px 12px;z-index:3}.dt>div{flex:1}.dt .rond{background:var(--haut)}
+.dc{padding:4px 16px 28px;display:grid;gap:24px}
+.dp{position:sticky;bottom:0;background:var(--bloc);border-top:1px solid var(--ligne);padding:12px 16px calc(12px + env(safe-area-inset-bottom));z-index:3;display:grid;gap:10px}
+#conf{position:fixed;inset:auto 0 0 0;width:100%;border-radius:22px 22px 0 0;padding:24px 16px calc(20px + env(safe-area-inset-bottom));background:var(--haut)}
+#conf[open]{animation:monte .25s cubic-bezier(.2,.8,.2,1)}#conf .bt:not(.rouge){background:var(--bloc)}#conf p{margin:10px 0 20px;color:var(--mut)}
+#dit{position:fixed;z-index:30;left:16px;right:16px;bottom:calc(76px + env(safe-area-inset-bottom));display:flex;justify-content:center;pointer-events:none}
+#dit span{background:var(--encre);color:var(--fond);border-radius:14px;padding:12px 18px;font-size:15px;font-weight:500;animation:monte .25s}
+dialog #dit{bottom:90px}
+.note{margin-top:44px;color:var(--mut);font-size:13px}
+.vue{animation:parait .25s ease-out}@keyframes parait{from{opacity:0}}
+.barre-s{position:fixed;z-index:19;inset:auto 0 calc(63px + env(safe-area-inset-bottom)) 0;background:var(--haut);padding:10px 16px;display:flex;gap:10px;align-items:center}.barre-s span{flex:1;font-size:15px;font-weight:500;line-height:1.3}.barre-s .bt{width:auto}.barre-s .bt:not(.plein):not(.rouge){background:none;padding:0 8px}
+/* marches : une phase = une marche ; largeur = places (racine carrée), hauteur = prix */
+.esc{display:flex;gap:2px;height:46px;align-items:flex-end}
+.esc i{flex:var(--l) 1 0;height:var(--h);background:var(--haut);border-radius:3px 3px 0 0;position:relative;overflow:hidden}
+.esc i::after{content:"";position:absolute;inset:0;width:var(--p);background:var(--c)}
+.esc i.ici{background:color-mix(in srgb,var(--c) 42%,var(--fond))}
+.eteint .esc i{background:none;border:1px solid var(--ligne);border-bottom:0}
+.escg{display:flex;gap:3px;height:210px;align-items:stretch;margin-top:4px}
+.escg button{flex:var(--l) 1 0;min-width:44px;display:flex;flex-direction:column;justify-content:flex-end;text-align:center;font-size:14px;font-weight:600;color:var(--mut);position:relative;padding-bottom:10px}
+.escg i{display:block;height:calc((100% - 28px)*var(--h));min-height:8px;margin-top:6px;border-radius:5px 5px 0 0;background:var(--haut);position:relative;overflow:hidden;transition:height .25s cubic-bezier(.2,.8,.2,1)}
+.escg i::after{content:"";position:absolute;inset:0;width:var(--p);background:var(--c)}
+.escg .ici{color:var(--encre)}.escg .ici i{background:color-mix(in srgb,var(--c) 42%,var(--bloc))}
+.escg [aria-pressed=true]{color:var(--encre)}.escg [aria-pressed=true]::after{content:"";position:absolute;inset:auto 0 0;height:3px;border-radius:2px;background:var(--mg)}
+.escg .plus i::after{display:none}.escg .plus i{background:none;border:1.5px dashed var(--bord);border-bottom:0;display:grid;place-items:center;font-size:22px;font-weight:400;font-style:normal}
+.soir{display:grid;grid-template-columns:44px minmax(0,1fr);gap:0 12px;width:100%;padding:16px 0 0}
+.soir .j .num{font-size:20px;display:block}.soir .j small{display:block}.soir .j.meme{visibility:hidden}
+.soir .l{display:flex;justify-content:space-between;gap:12px;align-items:baseline}.soir .l>:last-child{flex:none;text-align:right}.soir .l .num{font-size:17px}
+.soir .esc{margin-top:10px}
+.soir .bord{border-bottom:1px solid var(--ligne)}
+.soir small.vite{color:var(--encre);font-weight:600}
+.coche{width:26px;height:26px;border-radius:8px;border:2px solid var(--bord);display:grid;place-items:center;margin-top:2px}.coche svg{width:18px;height:18px;stroke-width:3;opacity:0}
+[aria-pressed=true]>.j .coche,.li[aria-pressed=true] .coche,.li[aria-checked=true] .coche{background:var(--tqt);border-color:var(--tqt);color:var(--fond)}[aria-pressed=true]>.j .coche svg,.li[aria-pressed=true] .coche svg,.li[aria-checked=true] .coche svg{opacity:1}
+.li .coche{margin:0;flex:none}
+.recap{border-top:1px solid var(--ligne)}.recap div{display:flex;gap:10px;padding:10px 0;border-bottom:1px solid var(--ligne);font-size:15px}.recap div span:first-child{flex:1}.recap s{color:var(--mut)}
+.ech{position:relative;display:grid;gap:0}.ech li{display:grid;grid-template-columns:22px 1fr auto;gap:12px;padding:10px 0;align-items:baseline;position:relative}.ech li::before{content:"";width:12px;height:12px;border-radius:50%;border:2px solid var(--c);background:var(--bloc);align-self:center;position:relative;z-index:1}.ech li:first-child::before{background:var(--c)}.ech li:not(:last-child)::after{content:"";position:absolute;left:5px;top:50%;height:100%;width:2px;background:var(--ligne)}
+/* arbre des pages */
+.arbre ul{margin-left:9px;border-left:1px solid var(--ligne)}.arbre ul li{padding-left:14px;position:relative}
+.nd{display:flex;align-items:center}.nd .ouv{width:44px;height:48px;display:grid;place-items:center;margin-left:-14px;flex:none;color:var(--mut)}.nd .ouv svg{width:16px;height:16px;transition:transform .2s}.nd [aria-expanded=true] svg{transform:rotate(90deg)}
+.nd .pg{flex:1;min-height:48px;display:flex;align-items:center;gap:10px;padding:6px 0}.nd .pg>span:first-child{flex:1}.nd .pg small{display:block}
+.arbre>li>.nd .pg{font-weight:600}.nd [aria-current=true]{color:var(--tqt)}.arbre li li .nd:has(.pg:only-child)::before{content:"";width:10px;height:1px;background:var(--ligne);margin:0 10px 0 -14px}
+.gr{font-size:13px;color:var(--mut);padding:22px 0 4px;display:flex;justify-content:space-between;align-items:center;min-height:52px}
+.att2{display:flex;align-items:center;gap:12px;border-bottom:1px solid var(--ligne);min-height:68px}.att2>button:first-child{flex:1;min-height:60px}.att2 small,.att2 b{display:block}.att2 .pil{background:var(--haut)}
+/* aperçu du site */
+.tel{border-radius:26px;overflow:hidden;background:#F4EDE2;color:#1A1410;border:7px solid var(--haut);max-width:340px;width:100%;margin:auto;position:relative}
+.tel .ec{overflow:auto;max-height:560px;scrollbar-width:none}.tel .hero{position:relative}.tel .hero svg{display:block;width:100%;height:230px}.tel h4{font:600 24px/1.1 Unbounded,sans-serif;margin:0;letter-spacing:-.03em;overflow-wrap:anywhere}
+.tel .z{padding:16px;scroll-margin:8px}.tel .z.la{box-shadow:inset 0 0 0 3px #E0337A;border-radius:4px}.tel p{font-size:14px;line-height:1.45;margin-top:8px}.tel .go{display:block;background:#1A1410;color:#F4EDE2;border-radius:22px;min-height:44px;line-height:44px;text-align:center;font-weight:600;font-size:15px;margin-top:12px}
+.tel dl{display:grid;grid-template-columns:auto 1fr;gap:6px 16px;font-size:14px}.tel dt{color:#6B5F52}.tel dd{font-weight:600}.tel li{padding:8px 0;border-top:1px solid rgba(26,20,16,.16);font-size:14px}.tel .t5{font:600 16px Unbounded,sans-serif;margin-bottom:8px}
+.goo{background:#fff;color:#202124;border-radius:12px;padding:14px;font-size:14px}.goo b{display:block;color:#1a0dab;font-size:17px;font-weight:500;line-height:1.3;margin:2px 0;overflow-wrap:anywhere}
+/* éditeur */
+.fil-s{display:flex;gap:3px;margin:4px 0 0}.fil-s i{flex:1;height:4px;border-radius:2px;background:var(--haut)}.fil-s i.fait{background:var(--tq)}.fil-s i.ici{background:var(--mg)}
+.som{display:flex;gap:6px;align-items:center}.som select{flex:1;min-height:48px;border-radius:14px;background:var(--bloc);border:0;padding:0 14px;font-weight:600;font-size:16px;text-overflow:ellipsis}
+.som .rond[disabled]{opacity:.35}
+.ed .champs{display:grid;gap:20px;padding-top:20px}.ed .som-pc{display:none}
+.ed .voir{position:sticky;top:0;z-index:5;background:var(--fond);padding:10px 0;margin:0 -16px;border-bottom:1px solid var(--ligne)}.ed .voir .tel{border-width:0;border-radius:0;max-width:none}.ed .voir .ec{max-height:min(270px,34dvh)}
+.ed .voir.large .ec{max-height:62dvh}.ed .voir:not(.large) .hero svg{height:120px}
+.pt-f{position:relative;border-radius:14px;overflow:hidden;width:100%;display:block;cursor:crosshair}.pt-f svg{display:block;width:100%;height:190px}.pt-f u{position:absolute;width:38px;height:38px;margin:-19px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 2px #000,inset 0 0 0 2px #000;left:var(--x);top:var(--y)}
+.liste-e li{display:flex;gap:6px;align-items:center;padding:6px 0}.liste-e .rond{background:none}
+/* scan */
+.cpt{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin:20px 0 16px}.cpt .gros{font-size:56px}.ryt{display:flex;align-items:flex-end;gap:3px;height:52px}.ryt i{width:9px;background:var(--haut);border-radius:2px 2px 0 0;height:var(--h)}.ryt i:last-child{background:var(--tq)}
+.vis{position:relative;display:block;width:calc(100% + 32px);margin:0 -16px;aspect-ratio:1/.86;background:#0B0B0D;overflow:hidden;color:#fff}
+.vis svg{position:absolute;inset:0;width:100%;height:100%}.vis .ray{position:absolute;left:18%;right:18%;height:2px;background:var(--tqt);top:22%;animation:ray 2.6s ease-in-out infinite alternate}@keyframes ray{to{top:78%}}
+.vis span{position:absolute;left:0;right:0;bottom:16px;text-align:center;font-size:15px;font-weight:500}
+.essai{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:14px 0}.essai button{border:1px solid var(--ligne);border-radius:12px;min-height:44px;font-size:14px;text-align:center}
+#res{position:fixed;inset:0;width:100vw;height:100dvh;color:#fff;background:var(--r)}#res[open]{animation:plein .16s ease-out}@keyframes plein{from{opacity:0}}
+#res>button{width:100%;height:100%;display:flex;flex-direction:column;justify-content:space-between;padding:max(40px,env(safe-area-inset-top)) 24px max(32px,env(safe-area-inset-bottom));text-align:left}
+#res .ico{width:120px;height:120px;stroke-width:2.6;margin-left:-14px}#res .num{font-size:clamp(46px,14vw,110px);display:block;line-height:1}#res .qui{font-size:26px;font-weight:600;display:block;margin-top:18px;line-height:1.2}#res .det{font-size:18px;display:block;margin-top:6px}#res .suiv{font-size:17px;font-weight:600;border-top:2px solid currentColor;padding-top:16px;width:100%}
+/* médias */
+.mur{display:grid;grid-template-columns:repeat(3,1fr);grid-auto-rows:calc((100vw - 4px)/3);grid-auto-flow:dense;gap:2px;margin:0 -16px}
+.mur button{position:relative;overflow:hidden;background:var(--bloc)}.mur button:focus-visible{outline-offset:-4px;z-index:2}.mur svg.im{width:100%;height:100%;display:block}.mur .g{grid-column:span 2;grid-row:span 2}.mur .h{grid-row:span 2}
+.mur .du{position:absolute;right:6px;bottom:6px;background:#000;color:#fff;border-radius:6px;padding:1px 7px;font-size:13px}.mur .env{position:absolute;inset:auto 0 0;height:5px;background:var(--haut)}.mur .env::after{content:"";display:block;height:100%;background:var(--tqt);animation:env 1.6s forwards}@keyframes env{from{width:0}to{width:100%}}
+.grande svg.im{width:100%;height:320px;display:block;border-radius:14px}
+/* course des ambassadeurs */
+.course{position:relative;padding-top:30px}.course .seuil{position:absolute;top:0;bottom:0;left:var(--x);border-left:2px dashed var(--mg);pointer-events:none}.course .seuil span{position:absolute;top:-2px;left:8px;font-size:13px;white-space:nowrap;font-weight:500}
+.cou{display:block;width:100%;padding:12px 0 14px;position:relative}.cou .l{display:flex;justify-content:space-between;gap:10px;align-items:baseline}.cou .l b{background:var(--fond);padding-right:8px;position:relative;z-index:1}.cou .l span{background:var(--fond);padding-left:8px;position:relative;z-index:1}
+.cou .piste{display:block;height:14px;position:relative;margin-top:8px}.cou .piste::before{content:"";position:absolute;left:0;right:0;top:6px;height:2px;background:var(--ligne)}.cou .piste i{position:absolute;left:0;top:5px;height:4px;border-radius:2px;width:var(--x);background:var(--c)}.cou .piste u{position:absolute;left:var(--x);top:0;width:14px;height:14px;margin-left:-7px;border-radius:50%;background:var(--c);box-shadow:0 0 0 3px var(--fond)}
+.cand{border-bottom:1px solid var(--ligne);padding:16px 0}.cand p{margin:8px 0 14px}
+/* coupons */
+.cps{display:grid;gap:14px;margin-top:20px}
+.cp{display:grid;grid-template-columns:minmax(0,1fr) 104px;position:relative;border-radius:14px;background:var(--bloc);--t:var(--c)}
+.cp::before,.cp::after{content:"";position:absolute;right:95px;width:18px;height:18px;border-radius:50%;background:var(--trou,var(--fond));z-index:1}.cp::before{top:-9px}.cp::after{bottom:-9px}
+.cp>button:first-child{padding:16px 14px 16px 16px;border-right:2px dashed var(--ligne);border-radius:14px 0 0 14px}
+.cp .code{font:500 21px/1.15 Unbounded,sans-serif;letter-spacing:-.01em;display:block;overflow-wrap:anywhere}.cp .rem{font:500 22px Unbounded,sans-serif;letter-spacing:-.03em;display:block;text-align:center;color:var(--encre)}
+.cp .dr{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:10px 6px}.cp .inter{min-height:44px;min-width:60px;display:grid;place-items:center}
+.cp .us{display:block;height:5px;border-radius:3px;background:var(--haut);margin-top:12px;overflow:hidden}.cp .us i{display:block;height:100%;background:var(--c);width:var(--p)}
+.cp.off .code,.cp.off .rem{color:var(--mut)}
+input[type=range]{width:100%;height:44px;accent-color:var(--tq)}
+/* avis */
+.et5{display:inline-flex;gap:3px;color:var(--or)}.et5 svg{width:22px;height:22px;fill:currentColor;stroke:none}.et5 .vd{color:var(--haut)}
+.lu{padding:28px 0 24px;min-height:330px;display:flex;flex-direction:column}.lu blockquote{font-size:25px;line-height:1.35;font-weight:500;margin:20px 0;flex:1;letter-spacing:-.01em;text-wrap:pretty}
+.lu.part{animation:glisse-l .28s cubic-bezier(.2,.8,.2,1)}@keyframes glisse-l{from{transform:translateX(50px);opacity:0}}
+.rep{display:grid;grid-template-columns:14px 1fr 30px;gap:4px 10px;font-size:13px;align-items:center;flex:1}.rep i{height:6px;border-radius:3px;background:var(--haut);overflow:hidden}.rep i::after{content:"";display:block;height:100%;width:var(--p);background:var(--or)}.rep span:last-child{text-align:right}
+.avp{padding:18px 0;border-bottom:1px solid var(--ligne)}.avp p{margin:8px 0;font-size:16px}.avp .et5 svg{width:16px;height:16px}
+/* réglages en phrases */
+.phr{font-size:21px;line-height:2.15;font-weight:400;padding:14px 0 18px;border-bottom:1px solid var(--ligne);color:var(--mut);text-wrap:pretty}
+.phr input,.phr select{height:44px;border:0;border-bottom:2px solid var(--tq);background:none;color:var(--encre);font-weight:600;font-size:21px;text-align:center;padding:0 4px;border-radius:0;max-width:100%;appearance:none;-moz-appearance:textfield}.phr input::-webkit-inner-spin-button{display:none}.phr select{field-sizing:content;text-align:left;padding-right:4px}.phr select option{font-size:16px;background:var(--bloc)}
+.phr b{color:var(--encre);font-weight:500}
+.mail{background:#fff;color:#1A1410;border-radius:14px;padding:18px;font-size:15px}.mail .suj{border-bottom:1px solid #ddd;padding-bottom:12px;margin-bottom:14px;font-weight:600}.mail h4{font:600 20px/1.2 Unbounded,sans-serif;margin:0 0 10px}.mail .q{width:92px;height:92px;margin:16px auto 0;display:block}.mail .go{display:inline-block;background:#E0337A;background:#B81D5C;color:#fff;border-radius:22px;padding:10px 20px;margin-top:14px;font-weight:600}
+/* comptes */
+.cle{display:flex;gap:2px;margin-top:10px}.cle span{flex:1;display:grid;place-items:center;height:38px;max-width:52px;background:var(--bloc);color:var(--mut);position:relative}.cle span svg{width:19px;height:19px;opacity:.55}.cle span.o{background:color-mix(in srgb,var(--c) 26%,var(--bloc));color:var(--encre)}.cle span.o svg{opacity:1}.cle span:first-child{border-radius:9px 0 0 9px}.cle span:last-child{border-radius:0 9px 9px 0}#pan .cle span:not(.o){background:var(--haut)}
+.pers{display:block;width:100%;padding:16px 0;border-bottom:1px solid var(--ligne)}.pers .h{display:flex;align-items:center;gap:12px}.pers .h>span:nth-child(2){flex:1}.pers small,.pers b{display:block}.ini{width:40px;height:40px;border-radius:50%;background:var(--c);color:#fff;display:grid;place-items:center;font-weight:600;font-size:14px;flex:none}
+.qr{width:170px;height:170px;background:#fff;border-radius:14px;padding:12px;margin:auto;display:block}
+@media(max-width:380px){.onglets button{font-size:13px;padding:0 2px}.phr,.phr input,.phr select{font-size:19px}}
+@media(min-width:760px) and (max-width:1023.98px){.mur{grid-template-columns:repeat(5,1fr);grid-auto-rows:150px}#pan{max-width:640px;margin:0 auto}}
+@media(min-width:1024px){
+ body{padding-left:220px}
+ .menu{inset:0 auto 0 0;width:220px;border:0;border-right:1px solid var(--ligne);display:flex;flex-direction:column;padding:28px 0 16px;overflow:auto}
+ .marque{display:block;padding:0 24px 22px;font:500 19px Unbounded,sans-serif;letter-spacing:-.02em}
+ .menu .pcs{display:inline}.menu nav{display:block}.menu nav a{flex-direction:row;justify-content:flex-start;gap:12px;font-size:15px;min-height:46px;padding:0 24px}.menu nav a.pc{display:flex}.menu nav .tl{display:none}.menu nav a small{margin-left:auto}
+ .menu .fil{width:3px;height:26px;top:10px;left:0}
+ .pied{display:grid;margin-top:auto;padding:16px 24px 0}.pied button{min-height:44px;font-size:14px;color:var(--mut);display:flex;align-items:center;gap:10px}
+ .page{padding:28px 40px 80px}.tete h1{font-size:30px}.onglets{margin:0;padding:0;gap:8px}.onglets button{flex:none;padding:0 14px;font-size:16px}.onglets [aria-selected=true]::after{inset:auto 10px -1px}
+ .gros{font-size:60px}.haut2{display:grid;grid-template-columns:1fr 1fr;gap:0 64px;align-items:end}.haut2 .mesures{margin-top:0}
+ .paire{display:grid;grid-template-columns:1fr 1fr;gap:0 56px}.paire .j.meme{visibility:visible}
+ #pan{inset:0 0 0 auto;width:500px;max-height:none;height:100dvh;border-radius:0}#pan[open]{animation-name:glisse}@keyframes glisse{from{transform:translateX(60px);opacity:0}}.dt{padding:20px 28px 12px}.dc{padding:4px 28px 32px}.dp{padding:14px 28px}
+ #conf{inset:0;margin:auto;width:440px;height:fit-content;border-radius:18px;padding:28px}
+ #dit{left:220px;bottom:28px}.barre-s{inset:auto 0 0 220px;padding:12px 40px}
+ .trois{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:0 56px;align-items:start}.colle{position:sticky;top:20px}
+ .ed{display:grid;grid-template-columns:190px minmax(0,1fr) 340px;gap:0 36px;align-items:start;margin-top:12px}.som,.fil-s{display:none}.barre-s{justify-content:flex-end}.barre-s .bt{flex:none!important;padding:0 24px!important}.ed .som-pc{display:block;position:sticky;top:20px;border-right:1px solid var(--ligne)}.ed .som-pc button{display:block;width:100%;min-height:44px;font-size:15px;color:var(--mut);position:relative;padding-right:10px}.ed .som-pc [aria-current=true]{color:var(--encre);font-weight:600}.ed .som-pc [aria-current=true]::after{content:"";position:absolute;right:-2px;top:8px;bottom:8px;width:3px;border-radius:2px;background:var(--mg)}
+ .ed .voir:not(.large) .hero svg{height:230px}.ed .champs{padding-top:6px}.ed .voir{order:3;top:20px;margin:0;padding:0;border:0}.ed .voir .tel{border-width:7px;border-radius:26px}.ed .voir .ec,.ed .voir.large .ec{max-height:620px;height:calc(100dvh - 210px)}.ed .champs{order:2}
+ .poste{display:grid;grid-template-columns:440px minmax(0,1fr);gap:0 56px}.vis{width:100%;margin:0;border-radius:16px}
+ .mur{grid-template-columns:repeat(6,1fr);grid-auto-rows:162px;margin:0}
+ #res>button{padding:60px 80px}#res .num{font-size:110px}
+ .cps{grid-template-columns:1fr 1fr;gap:18px 28px}.lis2{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:0 72px}.lu blockquote{font-size:32px}
+ .phr,.phr input,.phr select{font-size:24px}
+}
+@media(hover:hover) and (pointer:fine){.soir:hover .l b,.li:is(button):hover b,.nd .pg:hover,.cou:hover b,.pers:hover b{color:var(--tqt)}.bt:hover,.rond:hover,.pil:hover{filter:brightness(1.12)}.onglets button:hover,.menu a:hover,.menu button:hover{color:var(--encre)}.mur button:hover svg.im{transform:scale(1.04)}.mur svg.im{transition:transform .3s}}
+button:active{opacity:.7}
+@media(prefers-reduced-motion:reduce){*,*::after,*::before{animation:none!important;transition:none!important}.mur .env::after{width:100%}}
+</style></head><body>
+<header class="menu" id="menu"></header>
+<div class="page"><main id="vue" tabindex="-1"></main></div>
+<div id="barre"></div>
+<div id="dit" role="status"></div>
+<dialog id="pan" aria-labelledby="pt"></dialog>
+<dialog id="conf" aria-labelledby="ct"></dialog>
+<dialog id="res" aria-label="Résultat du scan"></dialog>
+<script>
+{
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const N=n=>Math.round(n).toLocaleString('fr-FR'),X=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const AUJ='2026-12-23';
+const D=(iso,o={day:'numeric',month:'long',year:'numeric'})=>new Date(iso+'T12:00:00').toLocaleDateString('fr-FR',o);
+const clone=o=>JSON.parse(JSON.stringify(o)),borne=(n,a,b)=>Math.max(a,Math.min(b,n));
+/* ───── icônes (tracés de l'admin actuel) ───── */
+const T={pages:'M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h6',billets:'M3 8a2 2 0 0 0 0 4a2 2 0 0 0 0 4v2h18v-2a2 2 0 0 1 0-4 2 2 0 0 1 0-4V6H3zM14 6v12',scan:'M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M7 12h10',ventes:'M4 20V10M10 20V4M16 20v-7M22 20H2',ambassadeurs:'M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21c0-3.9 3.1-7 7-7s7 3.1 7 7M17 3.5a4 4 0 0 1 0 7M22 21c0-3-1.8-5.5-4.5-6.5',codes:'M3 12V4h8l10 10-8 8zM7.5 8h.01',avis:'M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z',reglages:'M4 7h10M18 7h2M4 17h4M12 17h8M16 4v6M10 14v6',comptes:'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c0-4.4 3.6-8 8-8s8 3.6 8 8',medias:'M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4M15 9.5a1.5 1.5 0 1 0 0-.01',plus:'M5 5h5v5H5zM14 5h5v5h-5zM5 14h5v5H5zM14 14h5v5h-5z',sortir:'M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10',cadenas:'M6 11h12v9H6zM8.5 11V8a3.5 3.5 0 0 1 7 0v3M12 15v2',soleil:'M12 8a4 4 0 1 0 0 8a4 4 0 1 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4',fermer:'M6 6l12 12M18 6L6 18',filtre:'M4 7h16M7 12h10M10 17h4',ajout:'M12 5v14M5 12h14',va:'M9 5l7 7-7 7',retour:'M15 5l-7 7 7 7',ok:'M5 12.5l4.5 4.5L19 7.5',non:'M6 6l12 12M18 6L6 18',alerte:'M12 5v9M12 18.5v.5',haut:'M12 19V5M6 11l6-6 6 6',agrandir:'M4 14v6h6M20 10V4h-6M4 20l7-7M20 4l-7 7',installer:'M12 4v11M7 11l5 5 5-5M5 20h14',langue:'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z'};
+const I=(n,c='')=>`<svg class="ico ${c}" viewBox="0 0 24 24" aria-hidden="true"><path d="${T[n]}"/></svg>`;
+const va=I('va','fl');
+/* ───── petites briques ───── */
+const rond=(a,ic,lib,x='',plus='')=>`<button class="rond" data-a="${a}" data-x="${x}" aria-label="${lib}">${I(ic)}${plus}</button>`;
+const tete=(t,bts='')=>`<div class="tete"><h1>${t}</h1>${bts}</div>`;
+const onglets=(a,l,act,nom)=>`<div class="onglets" role="tablist" aria-label="${nom}">${l.map(([k,n])=>`<button role="tab" data-a="${a}" data-x="${k}" aria-selected="${k===act}" tabindex="${k===act?0:-1}">${n}</button>`).join('')}</div>`;
+const sec=(t,corps,d='')=>`<section><header><h2>${t}</h2>${d}</header>${corps}</section>`;
+const ligne=(a,x,t,s,v='',ic=va)=>`<button class="li" data-a="${a}" data-x="${X(x)}"><span><b>${t}</b>${s?`<small>${s}</small>`:''}</span>${v?`<span class="v">${v}</span>`:''}${ic}</button>`;
+const inter=(a,x,on,t,s='')=>`<button class="li inter" role="switch" aria-checked="${!!on}" data-a="${a}" data-x="${X(x)}"><span><b>${t}</b>${s?`<small>${s}</small>`:''}</span><span class="ps"></span></button>`;
+const seg=(a,l,act,nom)=>`<div class="seg" role="group" aria-label="${nom}">${l.map(([k,n])=>`<button data-a="${a}" data-x="${k}" aria-pressed="${String(k)===String(act)}">${n}</button>`).join('')}</div>`;
+const pas=(id,i,v,p,lib)=>`<span class="pas"><button data-a="pas" data-x="${id}|-${p}" aria-label="Moins, ${lib}">−</button><input id="${id}" data-i="${i}" inputmode="decimal" value="${v}" aria-label="${lib}" autocomplete="off"><button data-a="pas" data-x="${id}|${p}" aria-label="Plus, ${lib}">+</button></span>`;
+const champ=(id,lib,v,i='',o='')=>`<label class="ch" for="${id}"><span>${lib}</span><input class="f" id="${id}" value="${X(v)}" ${i?`data-i="${i}"`:''} autocomplete="off" ${o}></label>`;
+const zone=(id,lib,v,i='',o='')=>`<label class="ch" for="${id}"><span>${lib}</span><textarea class="f" id="${id}" ${i?`data-i="${i}"`:''} ${o}>${X(v)}</textarea></label>`;
+const choix=(id,lib,l,v,i='')=>`<label class="ch" for="${id}"><span>${lib}</span><select class="f" id="${id}" ${i?`data-i="${i}"`:''}>${l.map(([k,n])=>`<option value="${X(k)}" ${String(k)===String(v)?'selected':''}>${n}</option>`).join('')}</select></label>`;
+const bt=(a,x,t,c='')=>`<button class="bt ${c}" data-a="${a}" data-x="${X(x)}">${t}</button>`;
+const coche=`<span class="coche">${I('ok')}</span>`;
+const note='<p class="note">Maquette : chiffres et prénoms inventés, noms des soirées repris du site.</p>';
+/* ───── dessins à plat à la place des photos ───── */
+const PAL=[['#0B5F6B','#F2B134','#E0337A'],['#7A1546','#F4EDE2','#D97C06'],['#D97C06','#1B1B1F','#F4EDE2'],['#1E2A5A','#45D3DF','#F4EDE2'],['#F4EDE2','#E0337A','#0DA5B5'],['#3A2466','#F2B134','#8B6CF0'],['#0DA5B5','#F4EDE2','#1B1B1F'],['#C93F0A','#F2B134','#1B1B1F']];
+const FORMES=[
+ (a,b)=>`<circle cx="150" cy="150" r="78" fill="${a}"/>${[0,1,2,3,4].map(i=>`<rect x="0" y="${168+i*30}" width="300" height="${8+i*4}" fill="${b}"/>`).join('')}`,
+ (a,b)=>`<path d="M70 178h160l-30 44H98z" fill="${a}"/><path d="M146 60v110H88z" fill="${b}"/><path d="M156 84v86h50z" fill="${a}"/><path d="M0 214q38-22 75 0t75 0 75 0 75 0v86H0z" fill="${b}"/>`,
+ (a,b)=>`<path d="M150 0v70" stroke="${b}" stroke-width="5"/><circle cx="150" cy="160" r="90" fill="${a}"/>${[-60,-30,0,30,60].map(y=>`<path d="M${150-Math.sqrt(8100-y*y)} ${160+y}h${2*Math.sqrt(8100-y*y)}" stroke="${b}" stroke-width="5"/>`).join('')}${[30,60,88].map(r=>`<ellipse cx="150" cy="160" rx="${r}" ry="90" fill="none" stroke="${b}" stroke-width="5"/>`).join('')}`,
+ (a,b)=>`<circle cx="218" cy="82" r="44" fill="${a}"/><path d="M140 300q-6-90 22-160l12 5q-22 70-12 155z" fill="${b}"/>${[-170,-130,-85,-40,-5].map(r=>`<path d="M0 0q46-34 104-6q-56 2-104 6z" fill="${b}" transform="translate(168 142) rotate(${r})"/>`).join('')}`,
+ (a,b)=>`<path d="M70 0l-60 300h90zM230 0l60 300h-90z" fill="${a}" opacity=".55"/>${Array.from({length:21},(_,i)=>`<circle cx="${(i%7)*50+(i>6&&i<14?25:0)}" cy="${222+Math.floor(i/7)*34}" r="24" fill="${i%3?b:a}"/>`).join('')}`,
+ (a,b)=>`<path d="M60 70h180l-90 100z" fill="${a}"/><path d="M146 165h8v76h-8zM104 238h92v10h-92z" fill="${a}"/><circle cx="196" cy="66" r="24" fill="${b}"/>`,
+ (a,b)=>`<circle cx="150" cy="130" r="62" fill="none" stroke="${a}" stroke-width="34"/>${[0,1,2,3].map(i=>`<path d="M0 ${206+i*28}q25-14 50 0t50 0 50 0 50 0 50 0 50 0" fill="none" stroke="${b}" stroke-width="8"/>`).join('')}`,
+ (a,b)=>`<circle cx="70" cy="80" r="30" fill="${a}"/><path d="M-20 300L130 80l90 130 40-50 80 140z" fill="${b}"/><path d="M130 80l-38 56 24-8 16 16 18-14 18 8z" fill="${a}"/>`];
+const art=(f,p)=>{const[a,b,c]=PAL[p%8];return `<svg class="im" viewBox="0 0 300 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="300" height="300" fill="${a}"/>${FORMES[f%8](b,c)}</svg>`};
+/* ───── état ───── */
+const st={dest:'pt',vb:'',q:'',type:'',choisir:false,sel:new Set(),page:'pt-welcome',fp:'',qp:'',sect:0,tout:false,media:'envois',qm:'',tm:'',ams:'',avis:'attente',regl:'regles',langue:'fr'};
+/* ───── billetterie : données ───── */
+const DEST={pt:{n:'Portimão',c:'var(--tq)',dev:'€',quand:'5 au 13 juin 2027',ouvre:'2026-12-18'},dc:{n:'D.C.',l:'Washington D.C.',c:'var(--mg)',dev:'$',quand:'2 au 6 septembre 2027',ouvre:'2027-03-15'},pa:{n:'Paris',c:'var(--or)',dev:'€',quand:'18 au 22 juin 2027',ouvre:'2027-02-01'},vo:{n:'Voyages',c:'var(--vi)',dev:'$',quand:'4 au 8 février 2027',ouvre:'2026-10-01'}};
+const REL=['Community Release','Early Bird','First Release','Second Release','Third Release','Final Release'];
+const six=[[15,20],[20,30],[25,80],[30,170],[40,200],[50,100]];
+const phases=(g,v,noms=REL)=>g.map(([p,k],i)=>{const x=Math.min(k,v);v-=x;return{n:noms[i],p,k,v:x}});
+const SOIR='22 h à 4 h',JOUR='12 h à 20 h',TIER=['Tier 1','Tier 2','Final Tier'];
+let EV=[];
+const ev=(id,d,nom,date,h,g,v,o={})=>EV.push({id,d,nom,date,h,lieu:o.lieu||'',type:o.type||'soiree',ouvert:o.ouvert??true,ph:phases(g,v,o.noms),ret:[],fois:o.fois||null});
+[['welcome','Welcome Party','05',SOIR,286],['brunch6','Brunch & Day Party','06',JOUR,118],['sunday','Sunday Funday','06',SOIR,64],['kick','Festival Kick-Off','07',SOIR,44],['awd','All White Day','08',JOUR,600],['awn','All White Night','08',SOIR,244],['ama','Amapiano vs Afrobeat Night','09',SOIR,126],['soca','Soca · Dancehall · Kompa · Reggaeton Night','10',SOIR,52],['red','Red Flag Party','11',SOIR,188],['rnb','RnB Day Party','12',JOUR,71],['throw','Throwback 2000 Hits','12',SOIR,23],['brunch13','Brunch & Day Party','13',JOUR,36],['closing','Makena Closing Night','13',SOIR,129]].forEach(([i,n,j,h,v])=>ev(i,'pt',n,'2027-06-'+j,h,six,v));
+const FOIS={fois:3,unite:'€',ac:20,ry:'mois',jours:30,rel:3,min:60,mails:[1,1,1,1]};
+ev('p3','pt','3X Access Pass','2027-06-05','3 soirées au choix',[[39,10],[49,15],[65,25],[79,50],[99,60],[129,40]],47,{type:'pass',fois:clone(FOIS)});
+ev('p5','pt','Elite Pass','2027-06-05','5 soirées au choix',[[59,10],[79,15],[99,25],[119,50],[159,60],[199,40]],19,{type:'pass',fois:clone(FOIS)});
+ev('pv','pt','VIP Infinite Pass','2027-06-05','Toute la semaine, bateau compris',[[149,5],[199,10],[249,15],[299,20],[349,25],[399,25]],5,{type:'pass',fois:{...clone(FOIS),fois:4,ac:50}});
+[['Welcome Party','02'],['R&B Day Party','03'],['Amapiano vs Afrobeat Party','03'],['Brunch Day Party','04'],['All White Boat Party','05'],['Last Last After Party','06']].forEach(([n,j],i)=>ev('dc'+i,'dc',n,'2027-09-'+j,i===4?'14 h à 18 h':i===3?JOUR:SOIR,i===4?[[60,60],[75,60],[90,80]]:[[20,80],[30,120],[40,150]],0,{noms:TIER,ouvert:false}));
+[['Afrobeats vs Amapiano Night','19'],['Seine Boat Party','20'],['Fête de la Musique','21']].forEach(([n,j],i)=>ev('pa'+i,'pa',n,'2027-06-'+j,i===1?'16 h à 20 h':SOIR,[[15,60],[20,90],[25,150]],0,{noms:TIER,ouvert:false}));
+ev('ski','vo','Afriskii ski pass','2027-02-04','En option avec le séjour',[[95,60]],22,{type:'pass',noms:['Ski pass']});
+[['Wet Dreams Pool Party','2026-07-01','pt',240],['French Connection','2026-07-01','pt',188],['Festival Kick Off','2026-07-02','pt',231],['Makena Boat Party','2026-07-02','pt',120],['All Orange Day Party','2026-07-04','pt',250],['Welcome Party','2026-09-03','dc',163],['Group Chat Link Up','2026-09-06','dc',97],['Last Last After Party','2026-09-06','dc',201]].forEach(([n,date,d,v],i)=>ev('ar'+i,d,n,date,SOIR,[[25,80],[30,80],[35,90]],v,{noms:TIER}));
+const archive=e=>e.date<AUJ;
+const enCours=e=>e.ph.findIndex(p=>p.v<p.k);
+const reste=e=>e.ph.reduce((s,p)=>s+p.k-p.v,0);
+const vend=e=>e.ouvert&&!archive(e);
+const etatE=e=>{const i=enCours(e),p=e.ph[i];return archive(e)?'passe':!e.ouvert?'ferme':i<0?'complet':(p.k-p.v<=6||(p.k-p.v)/p.k<=.12)&&e.ph[i+1]?'vite':'vente'};
+const prix=(e,p)=>`${N(p)} ${DEST[e.d].dev}`;
+const larg=k=>Math.sqrt(k||1).toFixed(2);
+const haut=(l,p)=>(.06+.94*p/Math.max(...l.map(x=>x.p),1)).toFixed(3);
+const marches=e=>{const ici=enCours(e);return `<span class="esc" aria-hidden="true" style="--c:${DEST[e.d].c}">${e.ph.map((p,i)=>`<i class="${i===ici&&vend(e)?'ici':''}" style="--l:${larg(p.k)};--h:${100*haut(e.ph,p.p)}%;--p:${100*p.v/p.k}%"></i>`).join('')}</span>`};
+const visE=()=>EV.filter(e=>(st.dest==='archives'?archive(e):!archive(e)&&e.d===st.dest)&&(!st.type||e.type===st.type)&&(!st.vb||etatE(e)===st.vb||(st.vb==='vente'&&etatE(e)==='vite'))&&(!st.q||e.nom.toLowerCase().includes(st.q.toLowerCase())));
+function rangE(e,avant){
+ const s=etatE(e),i=enCours(e),p=e.ph[i],fin=e.ph[e.ph.length-1],pass=e.type==='pass',on=st.sel.has(e.id);
+ const d1=s==='passe'?`${N(e.ph.reduce((a,x)=>a+x.v,0))} vendus`:s==='complet'?'Complet':s==='ferme'?'dès '+prix(e,e.ph[0].p):prix(e,p.p);
+ const g=s==='passe'?`${DEST[e.d].l||DEST[e.d].n}, ${D(e.date,{day:'numeric',month:'long'})}`:pass?e.h:`${s==='complet'?fin.n:s==='ferme'?`${e.ph.length} phases`:p.n}, ${e.h.startsWith('12')||e.h.startsWith('14')||e.h.startsWith('16')?'jour':'nuit'}`;
+ const r=s==='vite'?`<small class="vite">plus que ${p.k-p.v}</small>`:s==='vente'?`<small>encore ${N(p.k-p.v)}</small>`:s==='ferme'?`<small>${N(reste(e))} places</small>`:'<small></small>';
+ const j=st.choisir?coche:pass?`<span class="pt" style="--c:${DEST[e.d].c};margin-top:8px"></span>`:`<b class="num">${+e.date.slice(8)}</b><small>${D(e.date,{weekday:'short'})}</small>`;
+ return `<button class="soir ${s==='ferme'?'eteint':''}" data-a="${st.choisir?'cocher':'soiree'}" data-x="${e.id}" ${st.choisir?`aria-pressed="${on}"`:''}><span class="j ${!st.choisir&&!pass&&avant&&avant.date===e.date&&avant.type===e.type?'meme':''}">${j}</span><span class="bord"><span class="l"><b>${e.nom}</b><b class="${s==='complet'||s==='passe'?'':'num'}">${d1}</b></span><span class="l"><small>${g}</small>${r}</span>${marches(e)}</span></button>`}
+const V={};
+V.billets=()=>{
+ const arch=st.dest==='archives',tous=EV.filter(e=>!archive(e)&&e.d===st.dest),d=DEST[st.dest],l=visE();
+ const nb=k=>tous.filter(e=>etatE(e)===k||(k==='vente'&&etatE(e)==='vite')).length;
+ const pro=tous.filter(e=>etatE(e)==='vite').sort((a,b)=>{const r=e=>{const p=e.ph[enCours(e)];return p.k-p.v};return r(a)-r(b)})[0];
+ const ouv=tous.some(e=>e.ouvert);
+ let tt='';
+ if(!arch){const p=pro&&pro.ph[enCours(pro)],sv=pro&&pro.ph[enCours(pro)+1];
+  tt=`<section class="haut2" style="padding-top:26px"><div><p class="quoi">Places restantes</p><span class="gros">${N(tous.reduce((s,e)=>s+reste(e),0))}</span><p class="dire">${pro?`<b>${pro.nom}</b> passe à ${prix(pro,sv.p)} dans ${p.k-p.v} place${p.k-p.v>1?'s':''}.`:ouv?'Aucune phase ne se termine bientôt.':'Les ventes ne sont pas encore ouvertes.'}</p></div>
+  <div><div class="mesures">${[['vente','En vente'],['vite','Bientôt plus cher'],['complet','Complets']].map(([k,n])=>`<button data-a="vb" data-x="${k}" aria-pressed="${st.vb===k}"><b>${nb(k)}</b><span>${n}</span></button>`).join('')}</div>${ligne('ouverture',st.dest,'Ouverture des ventes',ouv?'Ouvertes depuis le '+D(d.ouvre,{day:'numeric',month:'long'}):'Prévue le '+D(d.ouvre))}</div></section>`}
+ const act=[['q',st.q],['type',st.type&&(st.type==='pass'?'Pass':'Soirées')]].filter(x=>x[1]);
+ const liste=(t,x,b='')=>x.length?sec(t,`<div class="paire">${x.map((e,i)=>rangE(e,x[i-1])).join('')}</div>`,b):'';
+ const so=l.filter(e=>e.type==='soiree').sort((a,b)=>arch?b.date.localeCompare(a.date):a.date.localeCompare(b.date)),pa=l.filter(e=>e.type==='pass');
+ const cho=arch?'':`<button class="lien" data-a="choisir">${st.choisir?'Terminer':'Choisir'}</button>`;
+ return `${tete('Billetterie',rond('ajoutE','ajout','Ajouter un billet')+rond('filtreE','filtre','Filtrer','',act.length?`<em>${act.length}</em>`:''))}
+ ${onglets('dest',[...Object.entries(DEST).map(([k,x])=>[k,x.n]),['archives','Archivés']],st.dest,'Destinations')}
+ ${act.length?`<div class="actifs">${act.map(([k,n])=>`<button data-a="oterE" data-x="${k}" aria-label="Retirer ${X(n)}">${X(n)} ✕</button>`).join('')}</div>`:''}${tt}
+ ${liste(arch?'Soirées passées':d.quand,so,cho)}${liste('Pass',pa,so.length?'':cho)}
+ ${l.length?'':`<section><p>Aucun billet ne correspond.</p><button class="lien" data-a="viderE">Effacer les filtres</button></section>`}
+ ${arch?'<p class="note">Une soirée passe ici toute seule le lendemain. Ses billets restent valables.</p>':`<section>${ligne('delai','','Affichage « complet »',`Montré ${st.delai||24} h après la dernière place vendue`)}</section>`}${note}`};
+/* fiche d'une soirée */
+let ed=null;
+function soiree(id){const e=EV.find(x=>x.id===id);ed={e,ph:clone(e.ph),sel:Math.max(0,enCours(e)),sale:false,sous:''};ouvrir(vueSoiree,()=>ed.sale)}
+const chgt=()=>{const l=[];ed.ph.forEach(p=>{const o=ed.e.ph.find(x=>x.n===(p.av||p.n));if(!o)l.push([p.n,'',`${prix(ed.e,p.p)}, ${p.k} places`]);else{if(o.p!==p.p)l.push([p.n,prix(ed.e,o.p),prix(ed.e,p.p)]);if(o.k!==p.k)l.push([p.n,o.k+' places',p.k+' places']);if(p.av&&p.av!==p.n)l.push(['Nom',p.av,p.n])}});ed.e.ph.forEach(o=>{if(!ed.ph.some(p=>(p.av||p.n)===o.n))l.push([o.n,'','retirée'])});return l};
+const ici=()=>ed.ph.findIndex(p=>p.v<p.k);
+function vueSoiree(){
+ const e=ed.e,d=DEST[e.d],s=ed.ph[ed.sel],c=ici(),arch=archive(e);
+ if(ed.sous)return SOUS[ed.sous]();
+ const gr=`<div class="escg" style="--c:${d.c}" role="group" aria-label="Phases de prix">${ed.ph.map((p,i)=>`<button data-a="phase" data-x="${i}" class="${i===c&&e.ouvert?'ici':''}" aria-pressed="${i===ed.sel}" style="--l:${larg(p.k)}" aria-label="${X(p.n)}, ${prix(e,p.p)}, ${p.v} vendus sur ${p.k}"><span>${prix(e,p.p)}</span><i style="--h:${haut(ed.ph,p.p)};--p:${100*p.v/p.k}%"></i></button>`).join('')}${arch?'':'<button class="plus" data-a="phaseAjout" aria-label="Ajouter une phase" style="flex:0 0 44px"><i style="--h:.32">+</i></button>'}</div>`;
+ const et=arch?'Terminée':ed.sel<c||c<0?'Épuisée':ed.sel===c?(e.ouvert?'En cours':'Ouvre en premier'):'À venir';
+ const l=chgt();
+ return{t:e.nom,s:`${d.l||d.n}, ${e.type==='pass'?e.h:D(e.date,{weekday:'long',day:'numeric',month:'long'})+', '+e.h}`,
+ c:`<div>${gr}</div>
+ <div style="display:grid;gap:16px"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:12px"><h3 id="phn" style="font-size:18px">${X(s.n)}</h3><span class="et ${et==='En cours'?'ok':''}">${et}</span></div>
+ <p class="s" id="phi">${phInfo()}</p>
+ ${arch?'':`<div class="duo"><div class="ch"><span>Prix (${d.dev})</span>${pas('px','phPrix',s.p,1,'prix')}</div><div class="ch"><span>Places</span>${pas('pl','phPlaces',s.k,10,'places')}</div></div><p class="err" id="phe" role="alert"></p>
+ ${champ('phnom','Nom de la phase',s.n,'phNom','maxlength="80"')}
+ ${ed.ph.length>1?`<button class="lien" style="color:var(--mal);justify-self:start" data-a="phaseRetirer">Retirer cette phase</button>`:''}`}
+ ${e.ret.length?`<div class="actifs" style="padding:0">${e.ret.map((r,i)=>`<button data-a="phaseRetablir" data-x="${i}">Remettre ${X(r.n)}</button>`).join('')}</div>`:''}</div>
+ ${arch?'<p class="s">Soirée passée. Les prix ne changent plus.</p>':`<div style="border-top:1px solid var(--ligne)">
+ ${inter('enVente','',e.ouvert,'En vente',e.ouvert?'Les clients peuvent acheter':'Achat fermé sur le site')}
+ ${ligne('sous','lieu','Lieu',X(e.lieu||'Lieu d’origine du billet'))}
+ ${ligne('sous','fois','Paiement en plusieurs fois',e.fois?`${e.fois.fois} fois, premier paiement de ${e.fois.ac} ${e.fois.unite}`:'Pas proposé')}
+ ${ligne('versPage',e.id==='welcome'?'pt-welcome':'','Nom, photo et textes','Dans Pages')}
+ ${ligne('dit','La page de la soirée s’ouvre dans un nouvel onglet.','Voir la page en ligne','')}</div>`}`,
+ pied:ed.sale?`<p class="s" id="rec">${recap(l)}</p><div class="acts cote">${bt('phAnnuler','','Annuler')}${bt('phOk','','Enregistrer','plein')}</div>`:''}}
+const recap=l=>l.slice(-2).map(([n,a,b])=>`${X(n)} : ${a?a+' → ':''}<b style="color:var(--encre)">${b}</b>`).join('<br>')+(l.length>2?`<br>et ${l.length-2} autre${l.length>3?'s':''}`:'');
+const phInfo=()=>{const p=ed.ph[ed.sel],nx=ed.ph[ed.sel+1];return `${N(p.v)} vendus, ${N(p.k-p.v)} place${p.k-p.v>1?'s':''} restante${p.k-p.v>1?'s':''}${ed.sel===ici()&&nx?`, puis ${prix(ed.e,nx.p)}`:''}`};
+/* saisie d'un prix ou d'un nombre de places : la marche bouge tout de suite, sans redessiner la fiche */
+function majMarches(){const b=$$('.escg button:not(.plus)',pan);ed.ph.forEach((p,i)=>{b[i].style.setProperty('--l',larg(p.k));$('span',b[i]).textContent=prix(ed.e,p.p);const z=$('i',b[i]);z.style.setProperty('--h',haut(ed.ph,p.p));z.style.setProperty('--p',100*p.v/p.k+'%')});$('#phi').innerHTML=phInfo();$('#phn').textContent=ed.ph[ed.sel].n;
+ const av=ed.ph[ed.sel-1],p=ed.ph[ed.sel];$('#phe').textContent=av&&p.p<av.p?`Attention : moins cher que ${av.n}.`:'';
+ const sale=chgt().length>0;if(sale!==ed.sale){ed.sale=sale;majPan()}else if(sale)$('#rec').innerHTML=recap(chgt())}
+const Ii={
+ phPrix(v){const n=parseFloat(v.replace(',','.'));if(n>=0){ed.ph[ed.sel].p=n;majMarches()}},
+ phPlaces(v){const p=ed.ph[ed.sel],n=parseInt(v,10);if(n>=Math.max(1,p.v)){p.k=n;majMarches()}else $('#phe').textContent=`Au moins ${Math.max(1,p.v)} places : elles sont déjà vendues.`},
+ phNom(v){const p=ed.ph[ed.sel];if(!v.trim())return $('#phe').textContent='Donnez un nom à la phase.';p.av=p.av||p.n;p.n=v;majMarches()},
+ lieu(v){ed.lieu=v}};
+/* sous-pages de la fiche */
+const plan=()=>{const f=ed.f,e=ed.e,i=Math.max(0,enCours(e)),p=e.ph[i].p,ac=f.unite==='%'?Math.round(p*f.ac/100):+f.ac;if(p<f.min||!(ac>0&&ac<p))return null;const lim=new Date(e.date+'T12:00');lim.setDate(lim.getDate()-f.jours);let n=+f.fois;const dt=k=>{const d=new Date(AUJ+'T12:00');if(f.ry==='mois')d.setMonth(d.getMonth()+k);else d.setDate(d.getDate()+14*k);return d};while(n>1&&dt(n-1)>lim)n--;if(n<2)return null;const r=p-ac,part=Math.floor(r/(n-1));return[['Aujourd’hui',ac],...Array.from({length:n-1},(_,k)=>[dt(k+1).toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'}),k===n-2?r-part*(n-2):part])]};
+const vuePlan=()=>{const e=ed.e,l=plan(),i=Math.max(0,enCours(e));return `<p class="s">Au prix du moment, ${prix(e,e.ph[i].p)}</p>${l?`<ol class="ech" style="--c:${DEST[e.d].c};margin-top:8px">${l.map(([q,m])=>`<li><span>${q}</span><b>${prix(e,m)}</b></li>`).join('')}</ol>`:'<p style="margin-top:8px">Pas proposé aujourd’hui : prix trop bas, ou soirée trop proche.</p>'}`};
+const SOUS={
+ lieu:()=>({t:'Lieu',s:ed.e.nom,retour:'sous',c:champ('lieu','Lieu de cette soirée',ed.e.lieu,'lieu','placeholder="Portimão, Portugal"')+'<p class="s">Vide : le lieu d’origine du billet.</p>',pied:bt('lieuOk','','Enregistrer le lieu','plein')}),
+ fois:()=>{const f=ed.f;return{t:'Plusieurs fois',s:ed.e.nom,retour:'sous',c:`<div>${inter('fOn','',f.on,'Proposé à l’acheteur','Un premier paiement, puis la carte est débitée toute seule')}</div>${f.on?`
+ <div class="ch"><span>Nombre de paiements</span>${seg('fSet',[2,3,4,5].map(n=>['fois:'+n,n]),'fois:'+f.fois,'Nombre de paiements')}</div>
+ <div class="duo"><label class="ch" for="fac"><span>Premier paiement</span>${pas('fac','fAc',f.ac,5,'premier paiement')}</label><div class="ch"><span>En</span>${seg('fSet',[['unite:'+DEST[ed.e.d].dev,DEST[ed.e.d].dev],['unite:%','%']],'unite:'+f.unite,'Unité')}</div></div>
+ <div class="ch"><span>Rythme</span>${seg('fSet',[['ry:mois','Chaque mois'],['ry:sem','Toutes les 2 semaines']],'ry:'+f.ry,'Rythme')}</div>
+ <div><h3>Ce que voit l’acheteur</h3><div id="plan">${vuePlan()}</div></div>
+ <div class="duo"><div class="ch"><span>Fini, jours avant</span>${pas('fj','fJours',f.jours,5,'jours avant la soirée')}</div><div class="ch"><span>À partir de (${DEST[ed.e.d].dev})</span>${pas('fm','fMin',f.min,10,'montant minimum')}</div></div>
+ ${choix('fr','Si un paiement échoue',[[0,'Annuler sans nouvel essai'],[1,'1 nouvel essai, puis annuler'],[2,'2 nouveaux essais, puis annuler'],[3,'3 nouveaux essais, puis annuler']],f.rel,'fRel')}
+ <div><h3>E-mails envoyés</h3>${['Confirmation et dates','Rappel 3 jours avant','Reçu après chaque paiement','Carte refusée'].map((n,i)=>inter('fMail',i,f.mails[i],n)).join('')}<button class="lien" style="margin-top:4px" data-a="aller" data-x="reglages:emails">Changer les textes</button></div>
+ <div><h3>Appliquer aussi à</h3>${EV.filter(x=>x!==ed.e&&!archive(x)&&x.d===ed.e.d&&x.type===ed.e.type).slice(0,13).map(x=>`<button class="li" role="checkbox" aria-checked="${f.aussi.includes(x.id)}" data-a="fAussi" data-x="${x.id}"><span>${x.nom}</span>${coche}</button>`).join('')||'<p class="s">Aucun autre billet du même type.</p>'}</div>`:''}`,pied:bt('fOk','',f.aussi.length?`Enregistrer pour ${f.aussi.length+1} billets`:'Enregistrer','plein')}}};
+Object.assign(Ii,{fAc(v){ed.f.ac=+v.replace(',','.')||0;$('#plan').innerHTML=vuePlan()},fJours(v){ed.f.jours=+v||0;$('#plan').innerHTML=vuePlan()},fMin(v){ed.f.min=+v||0;$('#plan').innerHTML=vuePlan()},fRel(v){ed.f.rel=+v}});
+/* changement en masse */
+let ma=null;
+const calcM=()=>{const v=parseFloat(String(ma.v).replace(',','.'));return EV.filter(e=>st.sel.has(e.id)).flatMap(e=>e.ph.map((p,i)=>({e,p,i})).filter(({p})=>!ma.ph||p.n===ma.ph).filter(({p})=>p.v<p.k).map(o=>{const a=ma.quoi==='prix'?o.p.p:o.p.k;let b=ma.mode==='fixer'?v:ma.mode==='pct'?Math.round(a*(1+v/100)):a+v;b=Math.max(ma.quoi==='prix'?0:Math.max(1,o.p.v),Math.round(b));return{...o,a,b}})).filter(o=>Number.isFinite(o.b)&&o.a!==o.b)};
+const listeM=()=>{if(ma.quoi==='lieu')return `<p class="s">Le lieu de ${st.sel.size} billet${st.sel.size>1?'s':''} change. Vide : lieu d’origine.</p>`;const l=calcM(),u=(e,x)=>ma.quoi==='prix'?prix(e,x):x+' pl.';return l.length?`<div class="recap">${l.slice(0,6).map(o=>`<div><span>${o.e.nom}<br><small>${o.p.n}</small></span><s>${u(o.e,o.a)}</s><b>${u(o.e,o.b)}</b></div>`).join('')}</div>${l.length>6?`<p class="s" style="margin-top:10px">et ${l.length-6} autres</p>`:''}`:'<p class="s">Rien ne change pour l’instant.</p>'};
+const pluriel=(n,m)=>`${N(n)} ${m}${n>1?'s':''}`;
+const vueMasse=()=>{const noms=[...new Set(EV.filter(e=>st.sel.has(e.id)).flatMap(e=>e.ph.filter(p=>p.v<p.k).map(p=>p.n)))],l=ma.quoi==='lieu'?st.sel.size:calcM().length;return{t:'Modifier en une fois',s:pluriel(st.sel.size,'billet')+' choisi'+(st.sel.size>1?'s':''),c:`${seg('mQuoi',[['prix','Prix'],['places','Places'],['lieu','Lieu']],ma.quoi,'Que changer')}
+ ${ma.quoi==='lieu'?champ('ml','Nouveau lieu',ma.lieu||'','mLieu','placeholder="Portimão, Portugal"'):`${choix('mp','Phases concernées',[['','Toutes les phases pas encore épuisées'],...noms.map(n=>[n,n])],ma.ph,'mPh')}
+ <div class="ch"><span>Comment</span>${seg('mMode',[['plus','Ajouter'],['pct','En %'],['fixer','Fixer à']],ma.mode,'Comment')}</div>
+ <div class="ch"><span>${ma.mode==='pct'?'Pourcentage':ma.quoi==='prix'?'Montant':'Places'} (négatif pour baisser)</span>${pas('mv','mVal',ma.v,ma.quoi==='places'?10:ma.mode==='pct'?5:1,'valeur')}</div>`}
+ <div><h3 style="margin-bottom:8px">Avant, après</h3><div id="ml2">${listeM()}</div></div>`,pied:`<button class="bt rouge" id="mok" data-a="mOk" ${l?'':'disabled'}>${txtM(l)}</button>`}};
+const txtM=n=>ma.quoi==='lieu'?`Changer le lieu de ${pluriel(n,'billet')}`:`Changer ${ma.quoi==='prix'?N(n)+' prix':'les places de '+pluriel(n,'phase')}`;
+const majM=()=>{$('#ml2').innerHTML=listeM();const n=calcM().length,b=$('#mok');b.disabled=!n;b.textContent=txtM(n)};
+Object.assign(Ii,{mVal(v){ma.v=v;majM()},mPh(v){ma.ph=v;majM()},mLieu(v){ma.lieu=v}});
+/* nouveau billet */
+let nv=null;
+const modeleN=()=>EV.find(e=>e.id===nv.copie);
+const vueAjoutE=()=>{const m=modeleN();return{t:'Ajouter un billet',s:DEST[nv.d].l||DEST[nv.d].n,c:`${seg('nvSet',[['type:soiree','Soirée'],['type:pass','Pass']],'type:'+nv.type,'Type')}
+ ${champ('nvn','Nom',nv.nom,'nvNom','maxlength="80"')}<p class="err" id="nve" role="alert" style="margin-top:-18px"></p>
+ ${choix('nvd','Destination',Object.entries(DEST).map(([k,x])=>[k,x.l||x.n]),nv.d,'nvDest')}
+ <div class="duo">${champ('nvj','Date',nv.date,'nvDate','type="date"')}${champ('nvh','Heures',nv.h,'nvH')}</div>
+ <div>${choix('nvc','Prix et places repris de',EV.filter(e=>!archive(e)).map(e=>[e.id,e.nom+(e.d==='pt'?'':', '+DEST[e.d].n)]),nv.copie,'nvCopie')}<div style="margin-top:14px">${marches({...m,ph:m.ph.map(p=>({...p,v:0})),ouvert:false,d:nv.d})}<div style="display:flex;justify-content:space-between;margin-top:6px"><small>dès ${m.ph[0].p} ${DEST[nv.d].dev}</small><small>${m.ph.length} phases, ${N(m.ph.reduce((s,p)=>s+p.k,0))} places</small><small>jusqu’à ${m.ph.at(-1).p} ${DEST[nv.d].dev}</small></div></div></div>
+ <p class="s">Le billet est créé fermé. Vous l’ouvrez à la vente quand vous voulez.</p>`,pied:bt('nvOk','','Créer le billet','plein')}};
+Object.assign(Ii,{nvNom(v){nv.nom=v;$('#nve').textContent=''},nvDest(v){nv.d=v;majPan()},nvDate(v){nv.date=v},nvH(v){nv.h=v},nvCopie(v){nv.copie=v;majPan()}});
+const ACT={
+ dest(x){st.dest=x;st.vb='';st.choisir=false;st.sel.clear();rendre()},
+ vb(x){st.vb=st.vb===x?'':x;rendre()},soiree,
+ choisir(){st.choisir=!st.choisir;st.sel.clear();rendre()},
+ cocher(x){st.sel.has(x)?st.sel.delete(x):st.sel.add(x);rendre()},
+ toutChoisir(){const l=visE();const t=l.every(e=>st.sel.has(e.id));st.sel=new Set(t?[]:l.map(e=>e.id));rendre()},
+ masse(){ma={quoi:'prix',mode:'plus',v:5,ph:''};ouvrir(vueMasse)},
+ mQuoi(x){ma.quoi=x;ma.v=x==='places'?20:5;ma.mode='plus';majPan()},mMode(x){ma.mode=x;majPan()},
+ mOk(){const n=ma.quoi==='lieu'?st.sel.size:calcM().length;if(ma.quoi==='lieu')EV.forEach(e=>st.sel.has(e.id)&&(e.lieu=ma.lieu||''));else calcM().forEach(o=>o.p[ma.quoi==='prix'?'p':'k']=o.b);pan.close();st.choisir=false;st.sel.clear();rendre();dire(`${pluriel(n,'changement')} enregistré${n>1?'s':''}`)},
+ filtreE(){ouvrir(()=>({t:'Filtrer',s:'Destination : '+(DEST[st.dest]?.n||'archivés'),c:champ('fq','Chercher une soirée',st.q,'eQ','type="search" placeholder="Nom de la soirée"')+`<div class="ch"><span>Type</span>${seg('eType',[['','Tout'],['soiree','Soirées'],['pass','Pass']],st.type,'Type')}</div>`,pied:`<div class="acts cote">${bt('viderE','','Tout effacer')}${bt('fermer','',`Voir ${pluriel(visE().length,'billet')}`,'plein')}</div>`}))},
+ eType(x){st.type=x;rendre();majPan()},oterE(x){st[x]='';rendre()},viderE(){st.q=st.type=st.vb='';rendre();if(pan.open)pan.close()},
+ ouverture(x){st.ouv=x;ouvrir(()=>{const d=DEST[st.ouv],o=EV.some(e=>e.d===st.ouv&&!archive(e)&&e.ouvert);return{t:'Ouverture des ventes',s:`${d.l||d.n}, ${d.quand}`,c:`<p>${o?`Les ventes sont ouvertes depuis le <b>${D(d.ouvre)}</b>.`:`Le site affiche « Get notified » jusqu’au <b>${D(d.ouvre)}</b>. Les ventes s’ouvrent toutes seules ce jour-là.`}</p>${o?'':champ('ouvd','Date d’ouverture',d.ouvre,'ouvDate','type="date"')}`,pied:o?bt('ouvrirV','0','Fermer les ventes','rouge'):bt('ouvrirV','1','Ouvrir maintenant','rouge')}})},
+ ouvrirV(x){const d=DEST[st.ouv],n=EV.filter(e=>e.d===st.ouv&&!archive(e)).length;confirmer(x==='1'?`Ouvrir les ventes de ${d.l||d.n} ?`:`Fermer les ventes de ${d.l||d.n} ?`,x==='1'?`Les ${n} billets deviennent achetables tout de suite.`:`Plus personne ne pourra acheter ces ${n} billets. Ceux déjà vendus restent valables.`,x==='1'?'Ouvrir les ventes':'Fermer les ventes',()=>{EV.forEach(e=>{if(e.d===st.ouv&&!archive(e))e.ouvert=x==='1'});if(x==='1')d.ouvre=AUJ;pan.close();rendre();dire(x==='1'?'Ventes ouvertes':'Ventes fermées')})},
+ delai(){ouvrir(()=>({t:'Affichage « complet »',s:'Pour toutes les soirées',c:`<p>Quand la dernière place est vendue, le site attend avant d’écrire « Sold out ».</p><div class="ch"><span>Heures d’attente</span>${pas('dl','dDelai',st.delai||24,1,'heures')}</div>`,pied:bt('delaiOk','','Enregistrer','plein')}))},
+ delaiOk(){pan.close();rendre();dire('Délai enregistré')},
+ phase(x){ed.sel=+x;majPan()},
+ phaseAjout(){const d=ed.ph.at(-1);let n='Nouvelle phase',i=2;while(ed.ph.some(p=>p.n===n))n='Nouvelle phase '+i++;ed.ph.push({n,p:d.p+(d.p>60?20:5),k:50,v:0});ed.sel=ed.ph.length-1;ed.sale=true;majPan();$('#phnom').select()},
+ phaseRetirer(){const p=ed.ph[ed.sel];confirmer(`Retirer ${X(p.n)} ?`,p.v?`Les ${p.v} billets déjà vendus restent valables. La phase disparaît du site à l’enregistrement.`:'La phase disparaît du site à l’enregistrement.','Retirer la phase',()=>{ed.ph.splice(ed.sel,1);ed.sel=Math.max(0,ed.sel-1);ed.sale=true;ed.ote=[...(ed.ote||[]),p];majPan()})},
+ phaseRetablir(x){const[r]=ed.e.ret.splice(+x,1);ed.ph.push(r);ed.ph.sort((a,b)=>a.p-b.p);ed.sel=ed.ph.indexOf(r);ed.sale=true;majPan()},
+ phAnnuler(){ed.ph=clone(ed.e.ph);ed.sel=Math.min(ed.sel,ed.ph.length-1);ed.sale=false;ed.ote=[];majPan()},
+ phOk(){if(ed.ph.some(p=>!p.n.trim()||!(p.p>=0)||p.k<p.v))return;ed.ph.forEach(p=>delete p.av);ed.e.ph=clone(ed.ph);ed.e.ret.push(...(ed.ote||[]));ed.ote=[];ed.sale=false;majPan();rendre();dire('Prix et places enregistrés')},
+ enVente(){const e=ed.e;const f=()=>{e.ouvert=!e.ouvert;majPan();rendre();dire(e.ouvert?'Billet en vente':'Vente fermée')};e.ouvert?confirmer(`Fermer la vente de ${e.nom} ?`,'Plus personne ne pourra l’acheter. Les billets déjà vendus restent valables.','Fermer la vente',f):f()},
+ sous(x){if(ed.sale&&x)return dire('Enregistrez d’abord les prix');ed.sous=x||'';if(x==='fois')ed.f={...(ed.e.fois?clone(ed.e.fois):{...clone(FOIS),unite:DEST[ed.e.d].dev}),on:!!ed.e.fois,aussi:[]};if(x==='lieu')ed.lieu=ed.e.lieu;majPan(true)},
+ lieuOk(){ed.e.lieu=ed.lieu.trim();ed.sous='';majPan(true);dire('Lieu enregistré')},
+ fOn(){ed.f.on=!ed.f.on;majPan()},fSet(x){const[k,v]=x.split(':');ed.f[k]=v;majPan()},fMail(i){ed.f.mails[i]=!ed.f.mails[i];majPan()},fAussi(x){const l=ed.f.aussi;l.includes(x)?l.splice(l.indexOf(x),1):l.push(x);majPan()},
+ fOk(){const{on,aussi,...f}=ed.f;[ed.e.id,...aussi].forEach(i=>EV.find(e=>e.id===i).fois=on?clone(f):null);ed.sous='';majPan(true);dire('Paiement en plusieurs fois enregistré')},
+ ajoutE(){const d=DEST[st.dest]?st.dest:'pt';nv={type:'soiree',nom:'',d,date:{pt:'2027-06-10',dc:'2027-09-04',pa:'2027-06-19',vo:'2027-02-05'}[d],h:SOIR,copie:EV.find(e=>e.d===d&&!archive(e)).id};ouvrir(vueAjoutE,()=>nv.nom.trim())},
+ nvSet(x){nv.type=x.split(':')[1];nv.h=nv.type==='pass'?'3 soirées au choix':SOIR;majPan()},
+ nvOk(){if(!nv.nom.trim()){$('#nve').textContent='Donnez un nom au billet.';return $('#nvn').focus()}const m=modeleN();EV.push({id:'n'+EV.length,d:nv.d,nom:X(nv.nom.trim()),date:nv.date||m.date,h:X(nv.h),lieu:'',type:nv.type,ouvert:false,ph:m.ph.map(p=>({...p,v:0})),ret:[],fois:null});st.dest=nv.d;P.garde=null;pan.close();rendre();dire('Billet créé, vente fermée')},
+};
+Object.assign(Ii,{eQ(v){st.q=v;rendre();$('.dp .plein',pan).textContent=`Voir ${pluriel(visE().length,'billet')}`},ouvDate(v){if(v){DEST[st.ouv].ouvre=v;rendre()}},dDelai(v){st.delai=borne(+v||24,1,999)}});
+/* ───── pages ───── */
+const PG={},GR=[['Site',['accueil','commun']],['Destinations',['portimao','dc','paris']],['Voyages',['voyages','afriskii','jamaica','vpasses']],['Pages et formulaires',['liens','faq','contact','ambassador','signup','ticket','terms']]];
+const pg=(id,t,m,c,a,o={})=>PG[id]={id,t,m,c,a,s:'ligne',k:[],maj:'2026-12-1'+(id.length%9),qui:id.length%2?'Aïcha':'Tomé',v:[['12 déc. à 18 h 20','Aïcha'],['3 déc. à 11 h 05','Tomé'],['28 nov. à 21 h 40','Aïcha']],...o};
+pg('accueil','Accueil','Site','/',[4,5]);pg('commun','En-tête, menu et pied de page','Commun à tout le site','',[2,3]);
+pg('portimao','Portimão','Destination','/portimao',[0,0],{s:'modif',maj:'2026-12-22',ac:'13 day and night parties in Portimão, Algarve.',tt:'Makena returns to Portimão'});
+EV.filter(e=>e.d==='pt'&&!archive(e)&&e.type==='soiree').forEach((e,i)=>{pg('pt-'+e.id,e.nom,'Soirée','/events/portimao-2027-'+e.id,[[0,6,5,4,6,2,4,3,2,1,7,5,0][i],[3,4,5,3,0,1,7,2,7,6,3,4,0][i]],{date:e.date,ev:e.id});PG.portimao.k.push('pt-'+e.id)});
+Object.assign(PG['pt-welcome'],{s:'modif',maj:'2026-12-23',qui:'Jade',ac:'Festival week starts here. The Makena welcome night opens Portimão 2027.'});
+Object.assign(PG['pt-red'],{s:'brouillon',maj:'2026-12-20'});
+pg('g1','Best pool parties in Portimão','Guide','/pool-parties-portimao',[6,0]);pg('g2','Boat parties in Portimão','Guide','/boat-parties-portimao',[1,6]);PG.portimao.k.push('g1','g2','ptpasses');
+pg('ptpasses','Événements passés','','',[0,0],{dossier:1});[['Wet Dreams Pool Party',6,3],['French Connection',5,1],['Makena Boat Party',1,0]].forEach(([n,f,p],i)=>{pg('pp'+i,n,'Soirée','/events/portimao-'+n.toLowerCase().replace(/ /g,'-'),[f,p],{date:'2026-07-0'+(i+1)});PG.ptpasses.k.push('pp'+i)});
+pg('dc','AfroPlusFest DC','Destination','/afro-plus-dc',[2,1],{ac:'Six nights in Washington D.C., September 2 to 6.'});pg('dcp','Événements passés','','',[0,0],{dossier:1});PG.dc.k.push('dcp');[['Group Chat Link Up',4,5],['Last Last After Party',2,7]].forEach(([n,f,p],i)=>{pg('dp'+i,n,'Soirée','/events/dc-'+n.toLowerCase().replace(/ /g,'-'),[f,p],{date:'2026-09-06'});PG.dcp.k.push('dp'+i)});
+pg('paris','Paris','Destination','/paris',[0,7],{tt:'Fête de la Musique, the Makena way',ac:'Afrobeats and Amapiano nights and a boat party on the Seine for the summer solstice.'});
+pg('voyages','Tous les voyages','Voyages','/trips',[3,6]);pg('afriskii','Afriskii x Makena','Voyage','/afriskii',[7,3],{date:'2027-02-04',ac:'A full mountain resort weekend: pool party, bonfire night, two après parties and a Sunday group dinner.'});pg('snow','Réservation Snow Escape','Réservation','/afriskii-snow-escape',[7,6]);PG.afriskii.k.push('snow');
+pg('jamaica','Jamaica','Voyage','/jamaica',[3,0],{date:'2027-04-21',ac:'An all-inclusive resort on the north coast, a boat party, beach days and group dinners.'});pg('vpasses','Voyages passés','','',[0,0],{dossier:1});pg('punta','Punta Cana','Voyage','/punta-cana',[6,7],{date:'2026-11-11'});PG.vpasses.k.push('punta');
+[['liens','Links','/links',[2,4]],['faq','FAQ','/faq',[4,3]],['contact','Contact','/contact',[5,5]],['ambassador','Ambassador','/ambassador',[4,1]],['signup','Sign up','/sign-up',[0,2]],['ticket','Retrouver ses billets','/ticket',[2,0]],['terms','Conditions, confidentialité, cookies','/terms',[1,3]]].forEach(([i,n,c,a])=>pg(i,n,i==='liens'?'Page de liens':['contact','ambassador','signup'].includes(i)?'Formulaire':'Page simple',c,a));
+pg('old','Sexiest Pre Game','Soirée','/events/portimao-sexiest-pre-game',[5,1],{s:'archive',date:'2026-07-05'});
+const reelles=()=>Object.values(PG).filter(p=>!p.dossier),attente=()=>reelles().filter(p=>p.s==='modif'||p.s==='brouillon').sort((a,b)=>b.maj.localeCompare(a.maj));
+const SP={modif:['Modifiée, pas publiée','att'],brouillon:['Brouillon','att'],archive:['Archivée',''],ligne:['En ligne','ok']};
+st.br=new Set(['portimao']);
+const ct=p=>p.ct||(p.ct={nom:p.tt||(p.date||p.m==='Destination'||p.m==='Voyage'?p.t:{accueil:'The night starts with Makena',commun:'Makena',faq:'Questions? Answers.',contact:'Write us a message.',ambassador:'Bring Makena to your city.',signup:'Get the first tickets.',liens:'Makena links',ticket:'Your tickets',voyages:'Group Trips'}[p.id]||p.t),acc:p.ac||'Day and night parties, group trips and good people. Come as you are.',photo:p.a,x:50,y:50,alt:p.t+', Makena',statut:p.ev&&EV.find(e=>e.id===p.ev).ouvert?'vente':'annonce',date:p.date||'',deb:'22:00',fin:'04:00',lieu:'Portimão, Portugal',age:18,t2:'The first night.',texte:'Every week has a first night, and this is the one people still talk about on the flight home.\n\nBy the end of the night you have a group chat, plans for the brunch and a reason to come back.',pts:['Afrobeats, Amapiano and Caribbean sounds','Curated crowd, 18+ with photo ID','Doors open at 10 PM'],aff:{points:1,texte:1,billets:1,questions:1},seo:p.t+' · Portimão 2027 | Makena',desc:'A Makena party in Portimão. Tickets, times and what to expect.'});
+const estSoiree=p=>p.m==='Soirée';
+const tel=(p,la='')=>{const c=ct(p),z=(k,h)=>`<div class="z ${la===k?'la':''}" data-z="${k}">${h}</div>`,e=EV.find(x=>x.id===p.ev),pr=e&&enCours(e)>=0?e.ph[enCours(e)].p:null;
+ return `<div class="hero" style="overflow:hidden"><div style="transform:scale(1.3);transform-origin:${c.x}% ${c.y}%">${art(...c.photo)}</div></div>${z('titre',`<h4>${X(c.nom)}</h4><p>${X(c.acc)}</p>${estSoiree(p)?`<span class="go">${c.statut==='vente'?`Get tickets${pr!=null?` · from €${pr}`:''}`:c.statut==='passe'?'See the next edition':'Get notified'}</span>`:''}`)}
+ ${estSoiree(p)?z('date',`<dl><dt>Date</dt><dd>${c.date?new Date(c.date+'T12:00').toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'long',year:'numeric'}):''}</dd><dt>Time</dt><dd>${X(c.deb)} to ${X(c.fin)}</dd><dt>Venue</dt><dd>${X(c.lieu||'To be announced')}</dd><dt>Age</dt><dd>${X(c.age)}+ with photo ID</dd></dl>`):''}
+ ${c.aff.texte?z('texte',`<p class="t5">${X(c.t2)}</p>${c.texte.split('\n').filter(Boolean).map(x=>`<p>${X(x)}</p>`).join('')}`):''}
+ ${c.aff.points?z('points',`<p class="t5">What to expect.</p><ul>${c.pts.map(x=>`<li>${X(x)||'&nbsp;'}</li>`).join('')}</ul>`):''}
+ ${c.aff.questions?z('questions','<p class="t5">Questions</p><ul><li>Can I get a refund?</li><li>What should I wear?</li></ul>'):''}`};
+const SECT=p=>[['titre','Titre et photo'],...(estSoiree(p)?[['date','Date et lieu']]:[]),['texte','Texte'],['points','Ce qui vous attend'],['aff','Blocs affichés'],['seo','Google et partage'],['plus','Historique et adresse']];
+const visP=p=>{const q=sansA(st.qp);return(!q||sansA(p.t+p.c+p.m).includes(q))&&(!st.fp||(st.fp==='attente'?p.s==='modif'||p.s==='brouillon':p.s===st.fp))};
+const sansA=s=>String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+function noeud(id){const p=PG[id],filtre=st.qp||st.fp,ks=p.k.map(noeud).join(''),o=filtre||st.br.has(id);
+ if(filtre?!(ks||(!p.dossier&&visP(p))):p.s==='archive')return'';
+ const e=SP[p.s],so=p.k.filter(k=>PG[k].m==='Soirée').length,sous=p.k.length?(so?pluriel(so,'soirée'):pluriel(p.k.length,'page')):p.date?D(p.date,{day:'numeric',month:'short'}):'';
+ return `<li><div class="nd">${p.k.length?`<button class="ouv" data-a="ouvrirBr" data-x="${id}" aria-expanded="${!!o}" aria-label="Contenu de ${X(p.t)}">${I('va')}</button>`:''}<button class="pg" data-a="${p.dossier?'ouvrirBr':'fichePg'}" data-x="${id}" ${st.page===id&&large()?'aria-current="true"':''}><span>${p.t}</span>${p.s==='ligne'||p.dossier?`<small>${sous}</small>`:`<span class="et ${e[1]}">${p.s==='modif'?'À publier':e[0]}</span>`}</button></div>${ks&&o?`<ul>${ks}</ul>`:''}</li>`}
+const large=()=>matchMedia('(min-width:1024px)').matches;
+const infoP=p=>`<p class="s"><span class="et ${SP[p.s][1]}">${SP[p.s][0]}</span>${p.c?`, ${p.c}`:''}<br>Changée le ${D(p.maj,{day:'numeric',month:'long'})} par ${p.qui}</p>`;
+const actsP=p=>`<div class="acts ${p.s==='ligne'||p.s==='archive'?'':'cote'}">${bt('editer',p.id,'Modifier',p.s==='ligne'||p.s==='archive'?'plein':'')}${p.s==='modif'||p.s==='brouillon'?bt('publier',p.id,'Publier','plein'):''}</div>`;
+const corpsP=p=>`${p.c?`<div class="tel"><div class="ec">${tel(p)}</div></div>`:''}<div style="border-top:1px solid var(--ligne)">${SECT(p).slice(0,-1).map(([k,n],i)=>`<button class="li" style="min-height:52px" data-a="editer" data-x="${p.id}/${i}"><span>${n}</span>${va}</button>`).join('')}${p.c?ligne('adresse',p.id,'Changer l’adresse',p.c):''}${ligne('editer',p.id+'/'+(SECT(p).length-1),'Versions précédentes',pluriel(p.v.length,'version'))}${ligne('dit','La page s’ouvre dans un nouvel onglet.','Voir en ligne','')}</div>`;
+const vuePg=id=>()=>{const p=PG[id];return{t:p.t,s:p.m,c:infoP(p)+corpsP(p),pied:actsP(p)}};
+V.pages=()=>{const at=attente(),p=PG[st.page]||PG.accueil,arch=reelles().filter(x=>x.s==='archive');
+ return `${tete('Pages',rond('creerP','ajout','Créer une page')+rond('filtreP','filtre','Filtrer','',st.fp?'<em>1</em>':''))}
+ <label class="cache" for="qp">Chercher une page</label><input class="f" style="background:var(--bloc)" id="qp" type="search" placeholder="Chercher une page" data-i="qp" value="${X(st.qp)}">
+ ${st.fp?`<div class="actifs"><button data-a="fpSet" data-x="">${{attente:'À publier',ligne:'En ligne',archive:'Archivées'}[st.fp]} ✕</button></div>`:''}
+ <div class="trois"><div>${at.length&&!st.qp&&!st.fp?`<section style="padding-top:28px"><div style="display:flex;align-items:center;gap:14px;margin-bottom:8px"><span class="gros">${at.length}</span><p class="quoi" style="margin:0">page${at.length>1?'s':''} à<br>publier</p></div>${at.map(x=>`<div class="att2"><button data-a="fichePg" data-x="${x.id}"><b>${x.t}</b><small>${x.qui}, ${D(x.maj,{day:'numeric',month:'long'})}</small></button><button class="pil" data-a="publier" data-x="${x.id}">Publier</button></div>`).join('')}</section>`:''}
+ ${GR.map(([g,l])=>{const h=l.map(noeud).join('');return h?`<div class="gr"><span>${g}</span>${g==='Destinations'?'<button class="lien" data-a="creerP" data-x="Soirée">Ajouter une soirée</button>':g==='Voyages'?'<button class="lien" data-a="creerP" data-x="Voyage">Ajouter un voyage</button>':''}</div><ul class="arbre">${h}</ul>`:''}).join('')||(st.fp==='archive'?'':'<section><p>Aucune page ne correspond.</p></section>')}
+ ${arch.length&&(!st.fp||st.fp==='archive')?`<div class="gr"><span>Archivées</span></div><ul class="arbre">${arch.map(x=>`<li><div class="nd"><button class="pg" data-a="fichePg" data-x="${x.id}"><span>${x.t}</span><small>${D(x.date,{month:'short',year:'numeric'})}</small></button></div></li>`).join('')}</ul>`:''}
+ <section>${ligne('reprise','','Reprendre les textes du site','Met à jour les pages restées à un ancien texte')}</section>${note}</div>
+ ${large()?`<aside class="colle" style="padding-top:28px;display:grid;gap:18px;max-height:calc(100dvh - 20px);overflow:auto;padding-bottom:24px" aria-label="Page choisie"><div><h2>${p.t}</h2>${infoP(p)}</div>${actsP(p)}${corpsP(p)}</aside>`:''}</div>`};
+/* éditeur : une section à la fois, l'aperçu bouge à chaque lettre */
+let pe=null;
+const CH={
+ titre:c=>`${champ('e1','Titre',c.nom,'pNom','maxlength="120"')}${zone('e2',`Phrase d’accroche`,c.acc,'pAcc','maxlength="300" style="min-height:90px"')}
+  <div class="ch"><span>Photo : touchez l’endroit important, il reste toujours visible</span><button class="pt-f" data-a="centrer" aria-label="Choisir le point important de la photo" style="--x:${c.x}%;--y:${c.y}%">${art(...c.photo)}<u></u></button></div>${bt('changerPhoto','','Changer la photo')}${champ('e3','Description de la photo',c.alt,'pAlt')}`,
+ date:c=>`<div class="ch"><span>Sur le site</span>${seg('pStatut',[['annonce','Annoncée'],['vente','En vente'],['passe','Passée']],c.statut,'Statut')}</div>${champ('e4','Date',c.date,'pDate','type="date"')}<div class="duo">${champ('e5','Début',c.deb,'pDeb','type="time"')}${champ('e6','Fin',c.fin,'pFin','type="time"')}</div>${champ('e7','Lieu',c.lieu,'pLieu')}${champ('e8','Âge minimum',c.age,'pAge','inputmode="numeric"')}${ligne('aller','billets','Prix et places','Se changent dans Billetterie')}`,
+ texte:c=>`${champ('e9','Titre du texte',c.t2,'pT2')}${zone('e10','Texte',c.texte,'pTexte','style="min-height:200px"')}`,
+ points:c=>`<ul class="liste-e">${c.pts.map((x,i)=>`<li><label class="cache" for="pp${i}">Point ${i+1}</label><textarea class="f" rows="1" style="min-height:48px;field-sizing:content;resize:none" id="pp${i}" data-i="pPoint" data-n="${i}" maxlength="140">${X(x)}</textarea>${i?rond('ptHaut','haut','Monter ce point',i):''}${rond('ptOter','fermer','Retirer ce point',i)}</li>`).join('')}</ul>${bt('ptAjout','','Ajouter un point')}`,
+ aff:c=>`<div>${[['texte','Texte'],['points','Ce qui vous attend'],['questions','Questions']].map(([k,n])=>inter('pAff',k,c.aff[k],n)).join('')}</div><p class="s">Un bloc masqué garde son contenu.</p>`,
+ seo:c=>`${champ('e11',`Titre dans Google <span id="n1">${c.seo.length} / 60</span>`,c.seo,'pSeo')}${zone('e12',`Description <span id="n2">${c.desc.length} / 155</span>`,c.desc,'pDesc','style="min-height:90px"')}<div><p class="s" style="margin-bottom:8px">Dans Google</p><div class="goo" id="goo">${goo(c)}</div></div>`,
+ plus:()=>{const p=pe.p;return `<div><h3>Versions précédentes</h3><p class="s">Une version revient dans le brouillon. Rien ne change en ligne tant que vous ne publiez pas.</p>${p.v.map(([q,w],i)=>`<div class="att2"><span style="flex:1"><b>${q}</b><small>publiée par ${w}</small></span><button class="pil" data-a="remettre" data-x="${i}">Remettre</button></div>`).join('')}</div><div>${p.c&&p.c!=='/'?ligne('adresse',p.id,'Changer l’adresse',p.c):''}${inter('toutes','',st.tout,'Toutes les sections d’un coup','Au lieu d’une section à la fois')}</div><div class="acts">${bt('origine','','Remettre le texte d’origine','rouge')}${['accueil','commun'].includes(p.id)?'':bt('archiver','','Archiver la page','rouge')}</div>`}};
+const goo=c=>`makenaevents.com${pe.p.c}<b>${X(c.seo)}</b>${X(c.desc)}`;
+V.page=()=>{const p=pe.p,S=SECT(p),i=borne(st.sect,0,S.length-1),[k,n]=S[i],c=ct(p),la=['titre','date','texte','points'].includes(k)?k:'';
+ return `${tete(p.t,'').replace('<h1>',rond('retourP','retour','Toutes les pages')+'<h1 style="font-size:19px">').replace('</h1>',`</h1><span class="et ${SP[p.s][1]}">${pe.sale?'Pas enregistrée':p.s==='modif'?'À publier':SP[p.s][0]}</span>`)}
+ <div class="som">${rond('sect','retour','Section précédente',i-1).replace('<button',i?'<button':'<button disabled')}<select id="ssel" data-i="ssel" aria-label="Section">${S.map(([,m],j)=>`<option value="${j}" ${j===i?'selected':''}>${m}</option>`).join('')}</select>${rond('sect','va','Section suivante',i+1).replace('<button',i<S.length-1?'<button':'<button disabled')}</div>
+ <div class="fil-s" aria-hidden="true">${S.map((_,j)=>`<i class="${j===i?'ici':j<i?'fait':''}"></i>`).join('')}</div>
+ <div class="ed"><nav class="som-pc" aria-label="Sections">${S.map(([,m],j)=>`<button data-a="sect" data-x="${j}" ${j===i?'aria-current="true"':''}>${m}</button>`).join('')}</nav>
+ <div class="voir ${st.grand?'large':''}">${p.c||p.id==='commun'?`<div class="tel"><div class="ec" id="tel" data-la="${la}" tabindex="0" aria-label="Aperçu en direct">${tel(p,la)}</div></div>`:''}<button class="lien" style="margin:0;position:absolute;right:12px;top:16px;background:#000;color:#fff;border-radius:22px;width:44px;justify-content:center" data-a="grand" aria-label="${st.grand?'Réduire':'Agrandir'} l’aperçu" ${large()?'hidden':''}>${I('agrandir')}</button></div>
+ <div class="champs">${st.tout?S.map(([q,m])=>`<h2>${m}</h2>${CH[q](c)}`).join(''):`<h2 style="font-size:20px">${n}</h2>${CH[k](c)}`}</div></div>`};
+const caler=()=>{const e=$('#tel'),z=e&&e.dataset.la&&$(`[data-z=${e.dataset.la}]`,e);if(e)e.scrollTop=z?Math.max(0,z.offsetTop-(e.dataset.la==='titre'?(large()?230:120):20)):0};
+const majTel=()=>{const e=$('#tel');e.innerHTML=tel(pe.p,e.dataset.la);if(!pe.sale){pe.sale=true;$('.tete .et').textContent='Pas enregistrée';$('.tete .et').className='et att'}};
+const ps=(k,f=x=>x)=>v=>{ct(pe.p)[k]=f(v);majTel()};
+Object.assign(Ii,{qp(v){st.qp=v;rendre()},pNom:ps('nom'),pAcc:ps('acc'),pAlt:ps('alt'),pDate:ps('date'),pDeb:ps('deb'),pFin:ps('fin'),pLieu:ps('lieu'),pAge:ps('age'),pT2:ps('t2'),pTexte:ps('texte'),
+ pPoint(v,el){ct(pe.p).pts[+el.dataset.n]=v;majTel()},pSeo(v){ct(pe.p).seo=v;$('#n1').textContent=v.length+' / 60';$('#goo').innerHTML=goo(ct(pe.p));majTel()},pDesc(v){ct(pe.p).desc=v;$('#n2').textContent=v.length+' / 155';$('#goo').innerHTML=goo(ct(pe.p));majTel()},ssel(v){ACT.sect(v)},
+ adr(v){st.adr=v;$('#adre').textContent=''},cpT(v){cp.t=v;if(!cp.main){cp.c=cheminDe();$('#cpc').value=cp.c}$('#cpe').textContent=''},cpC(v){cp.c=v;cp.main=true},cpM(v){cp.m=v;cp.de=Object.values(PG).find(p=>p.m===v)?.id||'';if(!cp.main)cp.c=cheminDe();majPan()},cpD(v){cp.de=v}});
+let cp=null;const cheminDe=()=>(cp.m==='Soirée'?'/events/':'/')+sansA(cp.t).replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'');
+Object.assign(ACT,{
+ ouvrirBr(x){st.br.has(x)?st.br.delete(x):st.br.add(x);rendre()},
+ fichePg(x){st.page=x;if(large()){rendre();$('.colle').scrollTop=0}else ouvrir(vuePg(x))},
+ fpSet(x){st.fp=x;rendre();if(pan.open)majPan()},
+ filtreP(){ouvrir(()=>({t:'Filtrer',s:'Par état de la page',c:`<div>${[['','Toutes',reelles().length],['attente','À publier',attente().length],['ligne','En ligne',reelles().filter(p=>p.s==='ligne').length],['archive','Archivées',reelles().filter(p=>p.s==='archive').length]].map(([k,n,q])=>`<button class="li" role="radio" aria-checked="${st.fp===k}" data-a="fpSet" data-x="${k}"><span>${n}</span><span class="v">${q}</span>${coche}</button>`).join('')}</div>`,pied:bt('fermer','','Voir les pages','plein')}))},
+ editer(x){const[id,s]=x.split('/');if(pan.open)pan.close();go('page/'+id+'/'+(s||0))},
+ sect(x){st.sect=+x;history.replaceState(null,'','#page/'+pe.p.id+'/'+x);rendre();if(large()||scrollY>60)scrollTo(0,0)},
+ retourP(){if(pe.sale){pe.p.s=pe.p.s==='ligne'?'modif':pe.p.s;dire('Vos modifications sont gardées en brouillon')}st.page=pe.p.id;go('pages')},
+ publier(x){const p=x?PG[x]:pe.p;if(!x){pe.sale=false}p.s='ligne';p.maj=AUJ;p.v.unshift(['23 déc. à 14 h 10','Jade']);p.v.length=Math.min(p.v.length,10);if(pan.open)majPan();rendre();dire(`${p.t} est en ligne`)},
+ garder(){pe.sale=false;if(pe.p.s==='ligne')pe.p.s='modif';rendre();dire('Brouillon enregistré, le site ne change pas')},
+ grand(){st.grand=!st.grand;rendre()},
+ pStatut(x){ct(pe.p).statut=x;pe.sale=true;rendre()},pAff(x){const a=ct(pe.p).aff;a[x]=!a[x];pe.sale=true;rendre()},
+ centrer(x,el,e){const r=el.getBoundingClientRect(),c=ct(pe.p);if(!e.clientX)return;c.x=Math.round(100*(e.clientX-r.left)/r.width);c.y=Math.round(100*(e.clientY-r.top)/r.height);el.style.setProperty('--x',c.x+'%');el.style.setProperty('--y',c.y+'%');majTel()},
+ changerPhoto(){ouvrir(()=>({t:'Choisir une photo',s:'Dans Médias',c:`<div class="mur" style="margin:0;grid-auto-rows:110px;grid-template-columns:repeat(3,1fr)">${MED.filter(m=>!m.vid).map(m=>`<button data-a="prendre" data-x="${m.id}" aria-label="${m.n}">${art(m.f,m.p)}</button>`).join('')}</div>`}))},
+ prendre(x){const m=MED.find(y=>y.id==x);ct(pe.p).photo=[m.f,m.p];pe.sale=true;pan.close();rendre()},
+ ptAjout(){ct(pe.p).pts.push('');pe.sale=true;rendre();$('#pp'+(ct(pe.p).pts.length-1)).focus()},ptOter(x){ct(pe.p).pts.splice(+x,1);pe.sale=true;rendre()},ptHaut(x){const l=ct(pe.p).pts;[l[x-1],l[x]]=[l[x],l[x-1]];pe.sale=true;rendre()},
+ toutes(){st.tout=!st.tout;rendre();scrollTo(0,0)},
+ remettre(x){pe.sale=true;rendre();dire(`Version du ${pe.p.v[x][0]} remise dans le brouillon`)},
+ origine(){confirmer('Remettre le texte d’origine ?','Tout ce qui a été écrit ici pour cette page est remplacé. L’ancienne version reste dans l’historique.','Remettre l’origine',()=>{pe.p.ct=null;pe.p.s='ligne';pe.sale=false;rendre();dire('Texte d’origine remis')})},
+ archiver(){confirmer(`Archiver ${X(pe.p.t)} ?`,'La page disparaît du site. Vous pourrez la remettre en ligne.','Archiver la page',()=>{const p=pe.p;p.s='archive';p.date=p.date||AUJ;pe.sale=false;go('pages');dire('Page archivée')})},
+ adresse(x){const p=PG[x];st.adr=p.c;ouvrir(()=>({t:'Changer l’adresse',s:p.t,c:champ('adr','Nouvelle adresse',st.adr,'adr','inputmode="url" autocapitalize="none" spellcheck="false"')+'<p class="err" id="adre" role="alert"></p><p class="s">L’ancienne adresse renvoie vers la nouvelle. Les liens déjà partagés marchent toujours.</p>',pied:bt('adrOk',x,'Enregistrer l’adresse','plein')}))},
+ adrOk(x){if(!/^\/[a-z0-9][a-z0-9/_-]*$/.test(st.adr))return $('#adre').textContent='Seulement des lettres minuscules, chiffres et tirets, après « / ».';if(Object.values(PG).some(p=>p.id!==x&&p.c===st.adr))return $('#adre').textContent='Cette adresse est déjà prise.';PG[x].c=st.adr;pan.close();rendre();dire('Adresse changée')},
+ creerP(x){cp={m:x||'Soirée',t:'',c:'',de:''};cp.de=Object.values(PG).find(p=>p.m===cp.m)?.id;ouvrir(()=>({t:'Créer une page',s:'Elle reste en brouillon jusqu’à la publication',c:`${choix('cpm','Type de page',['Soirée','Destination','Voyage','Guide','Page simple','Formulaire'].map(m=>[m,m]),cp.m,'cpM')}${choix('cpd','Partir d’une page existante',[['','Page vide'],...Object.values(PG).filter(p=>p.m===cp.m).map(p=>[p.id,p.t])],cp.de,'cpD')}${champ('cpt','Titre',cp.t,'cpT','maxlength="120"')}${champ('cpc','Adresse',cp.c||cheminDe(),'cpC','inputmode="url" autocapitalize="none"')}<p class="err" id="cpe" role="alert"></p>`,pied:bt('cpOk','','Créer et écrire','plein')}),()=>cp.t.trim())},
+ cpOk(){if(!cp.t.trim()){$('#cpe').textContent='Donnez un titre à la page.';return $('#cpt').focus()}const id='n'+Date.now(),t=X(cp.t.trim());pg(id,t,cp.m,cp.c||cheminDe(),PG[cp.de]?.a||[0,0],{s:'brouillon',maj:AUJ,qui:'Jade',v:[],tt:cp.t.trim(),date:cp.m==='Soirée'?'2027-06-10':undefined});(cp.m==='Soirée'?PG.portimao.k:GR[cp.m==='Destination'?1:cp.m==='Voyage'?2:3][1]).unshift(id);P.garde=null;pan.close();go('page/'+id+'/0')},
+ reprise(){confirmer('Reprendre les textes du site ?','4 textes seront mis à jour dans 2 pages : FAQ et Contact. Les textes écrits dans l’admin ne changent pas. L’ancienne version reste dans l’historique.','Mettre à jour 2 pages',()=>dire('2 pages mises à jour'))},
+});
+/* ───── scan ───── */
+const GENS=['Aïcha Bella','Tomé Ramos','Jade Marchand','Kofi Asante','Inès Laurent','Malik Diop','Sarah Owusu','Rui Pinto','Naomi Taylor','Yann Coste','Fatou Sané','Leïla Kaci','David Nkomo','Zoé Ferrand','Omar Guèye','Bianca Vidal'].map((n,i)=>({n,code:'MKN-'+['7KQ2XW','4HT9BR','2MD8PZ','9VF3LC','6RN5JT','3XB7QA','8PL4DW','5GC6VK'][i%8]+'-0'+(1+(i>7)),in:i%3===0?`22:${String(12+i).padStart(2,'0')}`:'',h:i%3===0?12+i:0,ty:i%5===2?'3X Access Pass':'Welcome Party'}));
+const sc={ev:'welcome',nb:112,q:'',code:'',i:0,vue:'recents',cam:true},RY=[3,8,14,11,19,24,17,16];
+const evS=()=>EV.find(e=>e.id===sc.ev),totS=()=>evS().ph.reduce((s,p)=>s+p.v,0);
+const QR=(()=>{let g=7,r='';const al=()=>(g=(g*16807)%2147483647)/2147483647;for(let y=0;y<21;y++)for(let x=0;x<21;x++){const c=(a,b)=>x>=a&&x<a+7&&y>=b&&y<b+7;if(c(0,0)||c(14,0)||c(0,14))continue;if(al()>.52)r+=`M${x} ${y}h1v1h-1z`}[[0,0],[14,0],[0,14]].forEach(([a,b])=>r+=`M${a} ${b}h7v7h-7zM${a+1} ${b+1}v5h5v-5zM${a+2} ${b+2}h3v3h-3z`);return r})();
+const qr=c=>`<svg class="${c}" viewBox="0 0 21 21" shape-rendering="crispEdges" role="img" aria-label="QR code d’exemple"><path fill-rule="evenodd" d="${QR}" fill="#16120F"/></svg>`;
+V.scan=()=>{const e=evS(),t=totS(),l=GENS.filter(g=>g.in).sort((a,b)=>b.h-a.h),a=GENS.filter(g=>!sc.q||sansA(g.n+g.code).includes(sansA(sc.q)));
+ const liste=sc.vue==='recents'?l.slice(0,8).map(g=>`<li class="li"><span><b>${g.n}</b><small>${g.ty}</small></span><span class="v">${g.in.replace(':',' h ')}</span></li>`).join(''):a.map(g=>`<li class="li"><span><b>${g.n}</b><small>${g.code}</small></span><span class="et ${g.in?'ok':''}">${g.in?'Entré':'Pas entré'}</span></li>`).join('')||'<li class="li"><span>Aucun acheteur ne correspond.</span></li>';
+ return `${tete('Scan')}<div class="poste"><div><label class="cache" for="sce">Soirée</label><select class="f" id="sce" data-i="scEv" style="background:var(--bloc);font-weight:600">${EV.filter(x=>vend(x)&&x.type==='soiree').map(x=>`<option value="${x.id}" ${x.id===sc.ev?'selected':''}>${x.nom}, ${D(x.date,{day:'numeric',month:'long'})}</option>`).join('')}</select>
+ <div class="cpt"><div><span class="gros">${N(sc.nb)}</span><p>entrés sur ${N(t)}</p></div><div><div class="ryt" aria-hidden="true">${RY.map(v=>`<i style="--h:${100*v/26}%"></i>`).join('')}</div><small>${RY.at(-1)} ces 15 min</small></div></div>
+ ${sc.cam?`<button class="vis" data-a="scanner" aria-label="Scanner le billet devant la caméra"><svg viewBox="0 0 300 258" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="300" height="258" fill="#0B0B0D"/><g transform="rotate(-7 150 124)"><rect x="98" y="48" width="104" height="152" rx="12" fill="#26262B"/><rect x="108" y="66" width="84" height="84" rx="4" fill="#F6F5F3"/><path transform="translate(113 71) scale(3.52)" fill-rule="evenodd" d="${QR}" fill="#111"/><rect x="108" y="162" width="56" height="7" rx="3" fill="#77767D"/><rect x="108" y="176" width="36" height="6" rx="3" fill="#4B4A51"/></g><path d="M56 70V46h24M220 46h24v24M244 188v24h-24M80 212H56v-24" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg><i class="ray"></i></button>`:`<button class="vis" data-a="camera"><span style="bottom:46%">${I('scan')}<br>Allumer la caméra</span></button>`}
+ <div class="essai"><button data-a="scanner" data-x="ok">Essai : valable</button><button data-a="scanner" data-x="deja">Essai : déjà entré</button><button data-a="scanner" data-x="autre">Essai : autre soirée</button><button data-a="scanner" data-x="non">Essai : inconnu</button></div>
+ <form data-f="code" style="display:grid;gap:10px;padding-top:12px">${champ('scc','Ou taper le code du billet',sc.code,'scCode','placeholder="MKN-7KQ2XW-01" autocapitalize="characters" spellcheck="false"')}<div class="acts cote"><button type="button" class="bt" data-a="verifier">Vérifier seulement</button><button class="bt plein">Faire entrer</button></div></form>${sc.cam?'<button class="lien" style="margin-top:6px" data-a="camera">Arrêter la caméra</button>':''}</div>
+ <div style="padding-top:24px">${onglets('scVue',[['recents','Dernières entrées'],['gens','Acheteurs']],sc.vue,'Listes')}${sc.vue==='gens'?`<label class="cache" for="scq">Chercher un acheteur</label><input class="f" style="background:var(--bloc);margin-top:14px" id="scq" type="search" data-i="scQ" placeholder="Nom ou code" value="${X(sc.q)}">`:''}<ul>${liste}</ul>${note}</div></div>`};
+const res=$('#res');let finRes=0;
+function resultat(k,g){const M={ok:['#17784A','ok','Entrée',g?.ty],vrai:['#17784A','ok','Valable','Pas encore entré'],deja:['#D97C06','alerte','Déjà entré',g&&'Entré à '+g.in.replace(':',' h ')],autre:['#C4281C','non','Refusé','Billet pour All White Night'],non:['#C4281C','non','Inconnu','Vérifiez le code, ou demandez la confirmation d’achat']}[k];
+ res.style.setProperty('--r',M[0]);res.style.color=k==='deja'?'#16120F':'#fff';res.innerHTML=`<button data-a="suivant">${I(M[1])}<span><span class="num">${M[2]}</span>${g?`<span class="qui">${g.n}</span>`:''}<span class="det">${M[3]}</span>${g?`<span class="det">${g.code}</span>`:''}</span><span class="suiv">Billet suivant</span></button>`;if(!res.open)res.showModal();navigator.vibrate?.(k==='ok'?80:[120,80,120]);clearTimeout(finRes);if(k==='ok')finRes=setTimeout(()=>res.open&&ACT.suivant(),4000)}
+const entre=g=>{g.in='22:47';g.h=100+sc.nb;sc.nb++;RY[7]++};
+Object.assign(ACT,{
+ scanner(x){const k=x||['ok','ok','deja','autre','non'][sc.i++%5],lib=GENS.filter(g=>!g.in),de=GENS.filter(g=>g.in);if(k==='ok'){const g=lib[0]||GENS[1];entre(g);return resultat('ok',g)}resultat(k,k==='deja'?de[0]:k==='autre'?GENS[4]:null)},
+ suivant(){clearTimeout(finRes);res.close();rendre()},scVue(x){sc.vue=x;rendre()},camera(){sc.cam=!sc.cam;rendre()},
+ verifier(){const g=GENS.find(y=>y.code===sc.code.trim().toUpperCase());if(!sc.code.trim())return dire('Tapez un code de billet');resultat(!g?'non':g.in?'deja':'vrai',g)}});
+Object.assign(Ii,{scEv(v){sc.ev=v;sc.nb=v==='welcome'?112:0;rendre()},scQ(v){sc.q=v;rendre()},scCode(v){sc.code=v}});
+const FORM={code(){const g=GENS.find(y=>y.code===sc.code.trim().toUpperCase());if(!sc.code.trim())return dire('Tapez un code de billet');if(g&&!g.in){entre(g);sc.code='';return resultat('ok',g)}resultat(g?'deja':'non',g)}};
+/* ───── médias ───── */
+const MED=[];[['coucher-portimao.webp',0,0,'g',['Portimão','Accueil']],['bateau-pont.webp',1,1,'',['Boat parties in Portimão']],['boule-disco.webp',2,5,'h',['Red Flag Party']],['plage-palmier.webp',3,3,'',[]],['foule-minuit.mp4',4,4,'h',['Accueil'],'0:24'],['verre-brunch.webp',5,7,'',['Brunch & Day Party']],['bouee-piscine.webp',6,6,'',['Best pool parties in Portimão']],['montagne-camelback.webp',7,3,'g',['Afriskii x Makena']],['lumieres-scene.webp',4,1,'',[]],['danse-lente.mp4',2,1,'',['Sunday Funday'],'0:41'],['palmiers-soir.webp',3,7,'h',['Jamaica']],['coupe-blanche.webp',5,0,'',['All White Night']],['vagues.webp',6,4,'',[]],['voilier.webp',1,6,'',['Seine Boat Party']]].forEach(([n,f,p,t,l,vid],i)=>MED.push({id:'m'+i,n,f,p,t,l,vid,d:`2026-12-${String(21-i).padStart(2,'0')}`,ko:140+i*23,g:'envois',tag:i<3?'portimao-2027':''}));
+for(let i=0;i<20;i++)MED.push({id:'s'+i,n:`site-${['hero','fete','carte','voyage','affiche'][i%5]}-${i+1}.webp`,f:(i*3+1)%8,p:(i*5+2)%8,t:i%7===0?'g':i%5===3?'h':'',l:['Page du site'],d:'2026-12-10',ko:90+i*9,g:'site',tag:''});
+V.medias=()=>{const l=MED.filter(m=>m.g===st.media&&(!st.qm||sansA(m.n+m.l.join()).includes(sansA(st.qm)))&&(!st.tm||(st.tm==='vid')===!!m.vid)),nf=(st.qm?1:0)+(st.tm?1:0);
+ return `${tete('Médias',rond('envoiM','ajout','Ajouter des photos ou vidéos')+rond('filtreM','filtre','Filtrer','',nf?`<em>${nf}</em>`:''))}${onglets('media',[['envois',`Envoyés, ${MED.filter(m=>m.g==='envois').length}`],['site',`Photos du site, ${MED.filter(m=>m.g==='site').length}`]],st.media,'Médias')}
+ ${nf?`<div class="actifs">${st.qm?`<button data-a="oterM" data-x="qm">${X(st.qm)} ✕</button>`:''}${st.tm?`<button data-a="oterM" data-x="tm">${st.tm==='vid'?'Vidéos':'Photos'} ✕</button>`:''}</div>`:''}
+ <div class="mur" style="margin-top:16px">${l.map(m=>`<button class="${m.t}" data-a="photo" data-x="${m.id}" aria-label="${m.vid?'Vidéo':'Photo'} ${X(m.n)}">${art(m.f,m.p)}${m.vid?`<span class="du">${m.vid}</span>`:''}${m.neuf?'<span class="env"></span>':''}</button>`).join('')}</div>${l.length?'':'<section><p>Aucun média ne correspond.</p></section>'}
+ <p class="note">${st.media==='site'?'Ces photos font partie du site : elles ne se suppriment pas ici. ':''}Maquette : des dessins à la place des photos.</p>`};
+const vuePhoto=id=>()=>{const m=MED.find(x=>x.id===id);return{t:m.vid?'Vidéo':'Photo',s:m.n,c:`<div class="grande">${art(m.f,m.p)}</div><div style="border-top:1px solid var(--ligne)"><div class="li"><span>Utilisée sur</span><span class="v">${m.l.join(', ')||'Aucune page'}</span></div><div class="li"><span>Ajoutée</span><span class="v">${D(m.d)}</span></div><div class="li"><span>Poids</span><span class="v">${m.vid?(m.ko/40).toFixed(1).replace('.',',')+' Mo':m.ko+' Ko'}</span></div></div>${m.g==='envois'?champ('mt','Étiquette, pour remplir une galerie toute seule',m.tag,'mTag','placeholder="portimao-2027"'):''}`,pied:`<div class="acts ${m.g==='envois'?'cote':''}">${bt('dit','Adresse de l’image copiée','Copier l’adresse')}${m.g==='envois'?bt('supprM',id,'Supprimer','rouge'):''}</div>`}};
+Object.assign(ACT,{media(x){st.media=x;rendre()},photo(x){st.mo=x;ouvrir(vuePhoto(x))},oterM(x){st[x]='';rendre()},tmSet(x){st.tm=x;rendre();majPan()},
+ filtreM(){ouvrir(()=>({t:'Filtrer',s:'Médias',c:champ('fqm','Chercher par nom ou par page',st.qm,'qm','type="search"')+seg('tmSet',[['','Tout'],['img','Photos'],['vid','Vidéos']],st.tm,'Type'),pied:bt('fermer','','Voir les médias','plein')}))},
+ envoiM(){ouvrir(()=>({t:'Ajouter des médias',s:'Plusieurs fichiers à la fois',c:`<button data-a="envoyer" style="border:2px dashed var(--bord);border-radius:18px;min-height:210px;width:100%;display:grid;place-items:center;align-content:center;gap:10px;text-align:center">${I('ajout')}<b>Choisir dans le téléphone</b><small>Photos jusqu’à 8 Mo, vidéos jusqu’à 90 secondes.<br>Tout est allégé, le son des vidéos est retiré.</small></button>`}))},
+ envoyer(){for(let i=0;i<3;i++)MED.unshift({id:'e'+Date.now()+i,n:`nouvelle-${i+1}.webp`,f:[0,4,1][i],p:[7,6,0][i],t:'',l:[],d:AUJ,ko:180+i*40,g:'envois',tag:'',neuf:1});st.media='envois';pan.close();rendre();dire('3 photos en cours d’envoi');setTimeout(()=>{MED.forEach(m=>delete m.neuf);if(ec()==='medias'){rendre();dire('3 photos ajoutées')}},1800)},
+ supprM(x){const m=MED.find(y=>y.id===x);if(m.l.length)return dire(`Encore utilisée sur ${m.l.join(' et ')}. Retirez-la d’abord.`);confirmer(`Supprimer ${X(m.n)} ?`,'Le fichier est effacé pour de bon.','Supprimer',()=>{MED.splice(MED.indexOf(m),1);pan.close();rendre();dire('Fichier supprimé')})}});
+Object.assign(Ii,{qm(v){st.qm=v;rendre()},mTag(v){MED.find(m=>m.id===st.mo).tag=v}});
+/* ───── ambassadeurs ───── */
+const RG={rem:10,c1:5,c2:8,seuil:25,coupon:'',inv:true,s1:4,s2:1,mois:6,portee:'tout',prog:true,amb:true,avis:4,mots:'spam, arnaque'};
+const AM=[['Naomi T.','NAOMI10',38,1240,'Lisbonne'],['Kofi A.','KOFI10',31,1015,'Londres'],['Jade M.','JADE10',22,705,'Paris'],['Malik D.','MALIK10',17,520,'Bruxelles'],['Rui P.','RUI10',9,265,'Porto'],['Zoé F.','ZOE10',4,110,'Lyon']].map(([n,code,b,ca,ville],i)=>({id:'a'+i,n,code,b,ca,ville,s:'ok',pq:'J’amène déjà mon groupe chaque été.',vu:'Instagram',d:'2026-10-1'+i,notes:'',ventes:[['Welcome Party','Sarah O.',2,60],['All White Night','Yann C.',3,90],['Red Flag Party','Omar G.',1,30]].slice(0,b>5?3:1)}));
+[['Leïla K.','Marseille','Je danse dans deux troupes et j’organise des sorties chaque mois.','TikTok'],['Omar G.','Dakar','Mon école part à Portimão en juin, on est quarante.','Un ami']].forEach(([n,ville,pq,vu],i)=>AM.push({id:'c'+i,n,code:'',b:0,ca:0,ville,s:'attente',pq,vu,d:'2026-12-2'+i,notes:'',ventes:[]}));
+AM.push({id:'r0',n:'David N.',code:'',b:0,ca:0,ville:'Lille',s:'refus',pq:'Pour avoir des entrées.',vu:'Google',d:'2026-11-20',notes:'',ventes:[]});
+const taux=a=>a.b>=RG.seuil?RG.c2:RG.c1,com=a=>Math.round(a.ca*taux(a)/100);
+const E2=n=>N(n)+' $';
+V.ambassadeurs=()=>{const l=AM.filter(a=>a.s==='ok').sort((a,b)=>b.b-a.b),c=AM.filter(a=>a.s==='attente'),r=AM.filter(a=>a.s==='refus'),mx=Math.max(RG.seuil*1.35,...l.map(a=>a.b))*1.04;
+ return `${tete('Ambassadeurs')}<div class="lis2"><div><section style="padding-top:14px"><p class="quoi">Commissions gagnées</p><span class="gros">${E2(l.reduce((s,a)=>s+com(a),0))}</span><p class="dire">${pluriel(l.length,'ambassadeur')}, ${N(l.reduce((s,a)=>s+a.b,0))} billets, ${E2(l.reduce((s,a)=>s+a.ca,0))} de ventes.</p></section>
+ ${sec('Billets vendus',`<div class="course" style="--x:${100*RG.seuil/mx}%"><div class="seuil" style="--x:${100*RG.seuil/mx}%"><span>Elite</span></div>${l.map(a=>`<button class="cou" data-a="amb" data-x="${a.id}" style="--c:${a.b>=RG.seuil?'var(--mg)':'var(--tq)'};--x:${100*a.b/mx}%"><span class="l"><b>${a.n}</b><span><b>${a.b}</b> <small>${E2(com(a))}</small></span></span><span class="piste"><i></i><u></u></span></button>`).join('')}</div><p class="s" style="margin-top:12px">À partir de ${RG.seuil} billets, la commission passe de ${RG.c1} à ${RG.c2} %. <button class="lien" style="margin:-12px 0" data-a="aller" data-x="reglages:regles">Changer</button></p>`)}</div>
+ <div>${sec('Candidatures',c.map(a=>`<div class="cand"><button data-a="amb" data-x="${a.id}" style="display:block;width:100%;min-height:44px"><b>${a.n}</b> <small>${a.ville}, ${D(a.d,{day:'numeric',month:'short'})}</small><p>« ${a.pq} »</p></button><div class="acts cote">${bt('refuser',a.id,'Refuser','rouge')}${bt('approuver',a.id,'Approuver','plein')}</div></div>`).join('')||'<p class="s">Aucune candidature en attente.</p>')}
+ ${r.length?`<section>${`<header><h2>Refusés</h2></header>`}${r.map(a=>ligne('amb',a.id,a.n,a.ville)).join('')}</section>`:''}</div></div>${note}`};
+const vueAmb=id=>()=>{const a=AM.find(x=>x.id===id),ok=a.s==='ok';return{t:a.n,s:`${a.ville}, candidature du ${D(a.d,{day:'numeric',month:'long'})}`,c:`${ok?`<div class="duo" style="grid-template-columns:repeat(3,1fr)">${[[a.b,'billets'],[E2(a.ca),'de ventes'],[E2(com(a)),`gagnés, ${taux(a)} %`]].map(([v,n])=>`<div><b style="font-size:19px;display:block">${v}</b><small>${n}</small></div>`).join('')}</div>`:`<p style="font-size:18px">« ${a.pq} »</p>`}
+ ${champ('ac','Code promo',a.code,'amCode',`autocapitalize="characters" spellcheck="false" placeholder="${sansA(a.n.split(' ')[0]).toUpperCase()}${RG.rem}"`)}<p class="err" id="ace" role="alert" style="margin-top:-18px"></p>${ok?'':`<p class="s" style="margin-top:-18px">Vide : le code est fait avec le prénom. Il enlève ${RG.rem} % au client, et l’e-mail de bienvenue part tout seul.</p>`}
+ ${zone('an','Notes, visibles seulement ici',a.notes,'amNotes','style="min-height:80px"')}
+ ${ok?`<div><h3>Ses ventes</h3>${a.ventes.map(([e,q,n,m])=>`<div class="li"><span><b>${e}</b><small>${q}, ${pluriel(n,'billet')}</small></span><span class="v">${E2(m)}</span></div>`).join('')}<button class="lien" style="margin-top:4px" data-a="venteAmb">Ajouter une vente hors ligne</button>${st.va?`<div style="display:grid;gap:14px;padding-top:12px">${choix('ve','Soirée',EV.filter(vend).filter(e=>e.type==='soiree').map(e=>[e.nom,e.nom]),st.va.e,'vaE')}<div class="duo"><div class="ch"><span>Billets</span>${pas('vn','vaN',st.va.n,1,'billets')}</div><div class="ch"><span>Payé ($)</span>${pas('vm','vaM',st.va.m,5,'montant payé')}</div></div>${bt('venteOk',a.id,'Ajouter la vente')}</div>`:''}</div>`:''}
+ <div>${[['Nous a connus par',a.vu],...(ok?[['Pourquoi',a.pq],['Niveau',a.b>=RG.seuil?'Elite':'Scout']]:[])].map(([k,v])=>`<div class="li"><span>${k}</span><span class="v">${v}</span></div>`).join('')}</div>`,pied:ok?`<div class="acts cote">${bt('refuser',id,'Retirer','rouge')}${bt('amOk',id,'Enregistrer','plein')}</div>`:a.s==='refus'?bt('approuver',id,'Approuver quand même','plein'):`<div class="acts cote">${bt('refuser',id,'Refuser','rouge')}${bt('approuver',id,'Approuver','plein')}</div>`}};
+const codeOk=c=>/^[A-Z0-9_-]{3,30}$/.test(c);
+Object.assign(ACT,{amb(x){st.va=null;st.am={id:x,code:null,notes:null};ouvrir(vueAmb(x))},
+ approuver(x){const a=AM.find(y=>y.id===x),c=(st.am?.id===x&&st.am.code)||sansA(a.n.split(' ')[0]).toUpperCase()+RG.rem;if(!codeOk(c))return $('#ace').textContent='3 à 30 lettres, chiffres ou tirets.';a.s='ok';a.code=c;if(st.am?.notes!=null&&st.am.id===x)a.notes=st.am.notes;if(pan.open)pan.close();rendre();dire(`${a.n} approuvé, code ${c} créé`)},
+ refuser(x){const a=AM.find(y=>y.id===x);confirmer(a.s==='ok'?`Retirer ${a.n} ?`:`Refuser ${a.n} ?`,a.s==='ok'?`Son code ${a.code} ne marchera plus. Ses ventes restent comptées.`:'La personne ne sera pas ambassadrice. Vous pourrez changer d’avis.',a.s==='ok'?'Retirer':'Refuser',()=>{a.s='refus';if(pan.open)pan.close();rendre();dire(a.n+' : c’est noté')})},
+ amOk(x){const a=AM.find(y=>y.id===x);const c=st.am.code??a.code;if(!codeOk(c))return $('#ace').textContent='3 à 30 lettres, chiffres ou tirets.';const f=()=>{a.code=c;if(st.am.notes!=null)a.notes=st.am.notes;pan.close();rendre();dire('Ambassadeur enregistré')};c!==a.code?confirmer(`Remplacer ${a.code} par ${c} ?`,'L’ancien code ne marchera plus.','Remplacer le code',f):f()},
+ venteAmb(){st.va=st.va?null:{e:'Welcome Party',n:1,m:30};majPan()},venteOk(x){const a=AM.find(y=>y.id===x);a.ventes.unshift([st.va.e,'Hors ligne',st.va.n,st.va.m]);a.b+=st.va.n;a.ca+=st.va.m;st.va=null;majPan();rendre();dire('Vente ajoutée')}});
+Object.assign(Ii,{amCode(v,el){el.value=st.am.code=v.toUpperCase().replace(/\s/g,'');$('#ace').textContent=''},amNotes(v){st.am.notes=v},vaE(v){st.va.e=v},vaN(v){st.va.n=Math.max(1,+v||1)},vaM(v){st.va.m=+v||0}});
+/* ───── codes promo ───── */
+const CO=[{code:'FESTIVAL15',type:'pct',v:15,p:'dest',dest:['pt'],bil:[],pass:true,fin:'2027-02-28',max:200,n:148,note:'Story du 20 décembre',on:true},{code:'BRUNCH5',type:'eur',v:5,p:'bil',dest:[],bil:['brunch6','brunch13'],pass:false,fin:'',max:null,n:27,note:'',on:true},{code:'DC2027',type:'pct',v:10,p:'dest',dest:['dc'],bil:[],pass:false,fin:'2027-03-31',max:100,n:0,note:'Pour l’ouverture',on:true},{code:'AMIS20',type:'pct',v:20,p:'tout',dest:[],bil:[],pass:false,fin:'',max:50,n:50,note:'',on:true},{code:'NOEL25',type:'pct',v:25,p:'tout',dest:[],bil:[],pass:true,fin:'2027-01-02',max:null,n:61,note:'',on:false}];
+const etC=c=>!c.on?'Coupé':c.fin&&c.fin<AUJ?'Expiré':c.max&&c.n>=c.max?'Épuisé':'';
+const cC=c=>c.p==='dest'&&c.dest.length===1?DEST[c.dest[0]].c:c.p==='bil'?'var(--tq)':'var(--mg)';
+const rem=c=>c.type==='pct'?`−${c.v||0} %`:`−${c.v||0} €`;
+const portee=c=>(c.p==='tout'?'Tous les billets':c.p==='dest'?c.dest.map(d=>DEST[d].l||DEST[d].n).join(', ')||'Aucune destination':c.bil.length>2||!c.bil.length?pluriel(c.bil.length,'billet'):[...new Set(c.bil.map(b=>EV.find(e=>e.id===b).nom))].join(', '))+(c.pass&&c.p!=='bil'?', pass compris':'');
+const coupon=(c,i,vif)=>`<div class="cp ${etC(c)?'off':''}" style="--c:${cC(c)}${vif?';--trou:var(--bloc);background:var(--haut)':''}">${vif?'<div style="padding:16px 14px 16px 16px;border-right:2px dashed var(--ligne)">':`<button data-a="codeP" data-x="${i}" aria-label="Modifier ${c.code}">`}<span class="code">${X(c.code)||'Votre code'}</span><small>${portee(c)}</small>${vif?'':`<span class="us" style="--p:${c.max?100*c.n/c.max:0}%"><i></i></span><small style="display:block;margin-top:6px">${etC(c)&&c.on?etC(c)+', ':''}${c.max?`${c.n} sur ${c.max}`:`utilisé ${c.n} fois`}${c.fin?`, jusqu’au ${D(c.fin,{day:'numeric',month:'short'})}`:''}</small>`}${vif?'</div>':'</button>'}<div class="dr"><span class="rem">${rem(c)}</span>${vif?'':`<button class="inter" role="switch" aria-checked="${c.on}" aria-label="${c.code} actif" data-a="codeOn" data-x="${i}"><span class="ps"></span></button>`}</div></div>`;
+V.codes=()=>`${tete('Codes promo',rond('codeP','ajout','Créer un code','n'))}<p class="dire" style="margin:0">Le client tape le code dans son panier.</p><div class="cps">${CO.map((c,i)=>coupon(c,i)).join('')||'<p>Aucun code pour l’instant.</p>'}</div>${note}`;
+let ec1=null;
+const vueCode=()=>{const c=ec1.c;return{t:ec1.i==='n'?'Créer un code':'Modifier le code',s:ec1.i==='n'?'Le coupon se remplit tout seul':`Utilisé ${c.n} fois`,c:`<div id="vif">${coupon(c,0,true)}</div>
+ ${champ('cc','Code',c.code,'cCode','maxlength="30" autocapitalize="characters" spellcheck="false"')}<p class="err" id="cce" role="alert" style="margin-top:-18px"></p>
+ <div class="ch"><span>Remise</span>${seg('cSet',[['type:pct','En %'],['type:eur','Montant fixe']],'type:'+c.type,'Type de remise')}${c.type==='pct'?`<input type="range" min="1" max="100" value="${c.v}" data-i="cVal" id="cv" aria-label="Remise en %">`:pas('cv','cVal',c.v,1,'montant retiré')}</div>
+ <div class="ch"><span>Marche sur</span>${seg('cSet',[['p:tout','Tous les billets'],['p:dest','Destinations'],['p:bil','Au choix']],'p:'+c.p,'Billets concernés')}</div>
+ ${c.p==='dest'?`<div>${Object.entries(DEST).map(([k,d])=>`<button class="li" role="checkbox" aria-checked="${c.dest.includes(k)}" data-a="cDest" data-x="${k}"><span>${d.l||d.n}</span>${coche}</button>`).join('')}</div>`:''}
+ ${c.p==='bil'?`<div>${Object.entries(DEST).map(([k,d])=>{const l=EV.filter(e=>e.d===k&&!archive(e)),n=l.filter(e=>c.bil.includes(e.id)).length;return `<details ${n?'open':''}><summary class="li" style="list-style:none;cursor:pointer"><span><b>${d.l||d.n}</b></span><span class="v">${n?`${n} choisi${n>1?'s':''}`:l.length}</span></summary>${l.map(e=>`<button class="li" role="checkbox" aria-checked="${c.bil.includes(e.id)}" data-a="cBil" data-x="${e.id}"><span>${e.nom}<small>${e.type==='pass'?'Pass':D(e.date,{day:'numeric',month:'long'})}</small></span>${coche}</button>`).join('')}</details>`}).join('')}</div>`:`<div>${inter('cPass','',c.pass,'Marche aussi sur les pass','3X, Elite, VIP')}</div>`}
+ <div class="duo">${champ('cf','Dernier jour',c.fin,'cFin','type="date"')}${champ('cm','Utilisations maximum',c.max??'','cMax','inputmode="numeric" placeholder="Sans limite"')}</div>${champ('cn','Note, visible seulement ici',c.note,'cNote','maxlength="200"')}
+ ${ec1.i==='n'?'':bt('codeSup','','Supprimer le code','rouge')}`,pied:bt('codeOk','',ec1.i==='n'?'Créer le code':'Enregistrer','plein')}};
+const vif=()=>{$('#vif').innerHTML=coupon(ec1.c,0,true)};
+Object.assign(ACT,{codeP(x){ec1={i:x,c:x==='n'?{code:'',type:'pct',v:10,p:'tout',dest:[],bil:[],pass:false,fin:'',max:null,n:0,note:'',on:true}:clone(CO[x])};const d=JSON.stringify(ec1.c);ouvrir(vueCode,()=>JSON.stringify(ec1.c)!==d)},
+ codeOn(x){const c=CO[x];c.on=!c.on;rendre();dire(`${c.code} ${c.on?'marche':'est coupé'}`)},
+ cSet(x){const[k,v]=x.split(':');ec1.c[k]=v;if(k==='type')ec1.c.v=v==='pct'?10:5;majPan()},cDest(x){const l=ec1.c.dest;l.includes(x)?l.splice(l.indexOf(x),1):l.push(x);majPan()},cBil(x){const l=ec1.c.bil;l.includes(x)?l.splice(l.indexOf(x),1):l.push(x);majPan()},cPass(){ec1.c.pass=!ec1.c.pass;majPan()},
+ codeOk(){const{i,c}=ec1,er=!/^[A-Z0-9-]{3,30}$/.test(c.code)?'Entrez 3 à 30 lettres, chiffres ou tirets.':CO.some((x,j)=>j!=i&&x.code===c.code)?'Ce code existe déjà.':c.p==='dest'&&!c.dest.length?'Choisissez au moins une destination.':c.p==='bil'&&!c.bil.length?'Choisissez au moins un billet.':'';if(er){$('#cce').textContent=er;return $('#cc').focus()}i==='n'?CO.unshift(c):CO[i]=c;P.garde=null;pan.close();rendre();dire(`Code ${c.code} enregistré`)},
+ codeSup(){const c=CO[ec1.i];confirmer(`Supprimer ${c.code} ?`,'Les clients ne pourront plus l’utiliser. Pour l’arrêter un moment, coupez-le plutôt.','Supprimer le code',()=>{CO.splice(ec1.i,1);P.garde=null;pan.close();rendre();dire('Code supprimé')})}});
+Object.assign(Ii,{cCode(v,el){el.value=ec1.c.code=v.toUpperCase().replace(/\s/g,'');$('#cce').textContent='';vif()},cVal(v){ec1.c.v=+String(v).replace(',','.')||0;vif()},cFin(v){ec1.c.fin=v},cMax(v){ec1.c.max=parseInt(v,10)||null},cNote(v){ec1.c.note=v}});
+/* ───── avis ───── */
+const AV=[[3,'Super ambiance et belle musique. Par contre, une heure de queue à l’entrée, c’est trop long.','Inès','All White Party','attente'],[2,'Le DJ était top mais il faisait très chaud à l’intérieur et le bar était vite débordé.','Yann','French Connection','attente'],[5,'Ma meilleure nuit de l’été. On est venus à quatre, on est repartis à douze. Nos photos : photos-douze.exemple','Fatou','Makena Boat Party','attente'],[5,'On a dansé du premier au dernier morceau. L’équipe est adorable, on se sent chez soi.','Naomi','Makena Boat Party','publie'],[5,'Vivement juin. J’ai déjà pris mon pass pour toute la semaine.','Kofi','Wet Dreams Pool Party','publie'],[4,'Très beau lieu, bonne organisation, et des gens venus de partout.','Leïla','All Orange Day Party','publie'],[5,'','Rui','French Connection','publie'],[1,'Je n’ai pas aimé la musique.','Omar','Last Last After Party','masque']].map(([n,x,q,e,s],i)=>({i,n,x,q,e,s,d:`2026-0${i<6?7:9}-0${1+i%6}`}));
+const pw='<path d="M12 2.8l2.8 5.8 6.4.9-4.6 4.5 1.1 6.4L12 17.3l-5.7 3.1 1.1-6.4L2.8 9.5l6.4-.9z"/>';
+const et5=n=>`<span class="et5" role="img" aria-label="${n} étoiles sur 5">${[1,2,3,4,5].map(i=>`<svg viewBox="0 0 24 24" class="${i>n?'vd':''}" aria-hidden="true">${pw}</svg>`).join('')}</span>`;
+V.avis=()=>{const c=s=>AV.filter(a=>a.s===s).length,l=AV.filter(a=>a.s===st.avis),a=l[0],p=AV.filter(x=>x.s==='publie'),moy=p.length?(p.reduce((s,x)=>s+x.n,0)/p.length).toFixed(1).replace('.',','):'0';
+ const cote=`<section style="padding-top:28px"><div style="display:flex;gap:26px;align-items:center"><div><span class="gros">${moy}</span><small>${pluriel(p.length,'avis').replace('aviss','avis')} en ligne</small></div><div style="flex:1">${[5,4,3,2,1].map(n=>`<div class="rep"><span>${n}</span><i style="--p:${p.length?100*p.filter(x=>x.n===n).length/p.length:0}%"></i><span>${p.filter(x=>x.n===n).length}</span></div>`).join('')}</div></div><p class="dire">Le site montre les avis d’une destination dès 3 publiés. À partir de ${RG.avis} étoiles, ils se publient tout seuls. <button class="lien" style="margin:-12px 0" data-a="aller" data-x="reglages:regles">Changer</button></p></section>`;
+ const corps=st.avis==='attente'?(a?`<div class="lu part">${et5(a.n)}<blockquote>${a.x?X(a.x):'Note sans commentaire'}</blockquote><p><b>${a.q}</b> <span class="s">${a.e}, ${D(a.d,{day:'numeric',month:'long'})}</span></p>${a.n>=RG.avis?'<p class="s" style="margin-top:6px">À lire parce qu’il contient un lien.</p>':''}</div><div class="acts cote" style="border-top:1px solid var(--ligne);padding-top:16px">${bt('avisM',a.i,'Masquer')}${bt('avisP',a.i,'Publier','plein')}</div><p class="s" style="margin-top:14px;text-align:center">${l.length>1?`Encore ${l.length-1} à lire après celui-ci`:'C’est le dernier'}</p>`:`<div class="lu" style="justify-content:center"><h2 style="font-size:26px">Tout est lu.</h2><p class="dire">Les prochains avis arrivent le lendemain de chaque soirée.</p></div>`):l.map(x=>`<div class="avp">${et5(x.n)}<p>${x.x?X(x.x):'<span class="s">Note sans commentaire</span>'}</p><div style="display:flex;justify-content:space-between;align-items:center;gap:12px"><small>${x.q}, ${x.e}</small><button class="lien" data-a="${x.s==='publie'?'avisM':'avisP'}" data-x="${x.i}">${x.s==='publie'?'Masquer':'Publier'}</button></div></div>`).join('')||'<section><p>Aucun avis ici.</p></section>';
+ return `${tete('Avis')}${onglets('avisV',[['attente',`À lire, ${c('attente')}`],['publie',`Publiés, ${c('publie')}`],['masque',`Masqués, ${c('masque')}`]],st.avis,'Avis')}<div class="lis2"><div>${corps}</div>${cote}</div>${note}`};
+const chA=(x,s,m)=>{const a=AV[x],av=a.s;a.s=s;rendre();dire(m,()=>{a.s=av;rendre()})};
+Object.assign(ACT,{avisV(x){st.avis=x;rendre()},avisP(x){chA(x,'publie','Avis publié')},avisM(x){chA(x,'masque','Avis masqué')}});
+/* ───── réglages ───── */
+const ML=[['Billets',[['billet','Billet d’une soirée','Your Makena ticket: {event}','Your Makena Ticket','Thank you for your purchase. Keep this email ready for entry.','',1],['pass','Pass de plusieurs soirées','Your Makena tickets, {count} events','Your Makena Pass','Hey {name}, you’re all set. Show the QR code at the door for the event you’re attending.','',1],['retrouver','Retrouver ses billets','Your Makena tickets','Here they are.','Here are the links to your {count} tickets.','See my tickets'],['panier','Panier abandonné','{name}, your tickets are waiting','Still thinking about it?','Your cart is ready. Prices go up with each release.','Finish my order'],['attente','Une place est revenue','A spot is back: {event}','You’re next.','A ticket for {event} is available again. First come, first served.','Get my ticket']]],
+['Autour de la soirée',[['veille','La veille','Tomorrow: {event}','See you tomorrow.','Doors open at {time}, {venue}. Bring your QR code and your ID.','My ticket'],['jour','Le jour même','Tonight: {event}','It’s tonight.','{venue}, {time}. Come early.','My ticket'],['lendemain','Le lendemain, demande d’avis','How was {event}?','Thank you for coming.','Tell us in one minute how your night was.','Leave a review']]],
+['Paiement en plusieurs fois',[['fpc','Dates des paiements','Your payment plan: {event}','Your plan is set.','Your card is charged automatically on each date.',''],['fpr','Rappel 3 jours avant','Payment in 3 days: {amount}','Just a heads up.','{amount} will be charged on {date}.',''],['fpo','Paiement reçu','Payment {n} of {count} received','Got it.','We received {amount}. Thank you {name}.',''],['fpe','Carte refusée','Your card was declined','Let’s fix this.','We could not charge {amount}. Next try: {retry}.','Change my card'],['fpa','Billets annulés','Your tickets were cancelled','We had to cancel.','The payment did not go through after several tries.','']]],
+['Paiement à plusieurs',[['go','À l’organisateur','Your group for {event}','Your group is open.','Share the link. Everyone pays {amount} before {deadline}.','See my group'],['gi','Invitation d’un ami','{organizer} saved you a spot','You’re invited.','Pay your part, {amount}, before {deadline}.','Pay my part'],['gr','Rappel 24 h avant','Last day for {event}','One day left.','Pay {amount} before {deadline} to keep your spot.','Pay my part'],['gf','Bilan du groupe','Your group: {paid} of {count}','Here is your crew.','{paid} friends paid for {event}.','See my group'],['gx','Ami retiré ou groupe annulé','Change in your group','A quick update.','Your spot in the group for {event} was removed.','See the party']]],
+['Séjours',[['ac','Acompte payé','Deposit confirmed: {trip}','Deposit confirmed!','You’re locked in for {trip}. Your spot is secured.',''],['col','Acompte avec colocation','You’re on the list: {trip}','You’re on the list!','We will match you with a roommate and make introductions before the trip.',''],['rel','Réservation pas terminée','{name}, your {trip} spot isn’t reserved yet','You left something behind','Your spot is not reserved yet.','Complete my booking'],['sol','Solde payé','You’re fully paid: {trip}','You’re fully paid!','You are confirmed for {trip}.',''],['ann','Annonce : réservations ouvertes','{name}, bookings are open','Bookings are open.','The full itinerary is live. Zero planning on your end.','Reserve my spot']]],
+['Ambassadeurs et invitations',[['amb','Bienvenue ambassadeur','Welcome to the team, {name}','You’re in.','Your code {code} gives {percent}% off.',''],['cad','Soirée offerte gagnée','You earned a free night','Free night unlocked.','Your friends booked {count} nights. Use {code} before {until}.',''],['prg','Un ami a réservé','{done} of {count}: {left} to go','One step closer.','A friend just booked with your link.','Share my link']]]];
+const mail=k=>ML.flatMap(g=>g[1]).find(m=>m[0]===k);
+const TX=[['En-tête et menu','Skip to content'],['En-tête et menu','Write us a message'],['En-tête et menu','Your cart'],['Plusieurs pages','Get notified'],['Plusieurs pages','Quick *answers.*'],['Plusieurs pages','Sold out'],['Plusieurs pages','Book now'],['Page d’une soirée','Get tickets · from {price}'],['Page d’une soirée','This party is over.'],['Page d’une soirée','What to expect.'],['Page d’une soirée','Venue to be announced'],['Page d’une soirée','Pick your *tickets.*'],['Panier et paiement','Checkout'],['Formulaires','Your email']].map(([g,o])=>({g,o,v:''}));
+const SJ=[{code:'AS2027',n:'Stay & Slay 2027',d:'4 au 8 février 2027',l:'Tannersville, chalet privé',ac:200,ch:[['Chambre King partagée',850],['Chambre privée',1200]],max:4,col:false},{code:'PC2026',n:'Punta Cana 2026',d:'11 au 15 novembre 2026',l:'Punta Cana, passé',ac:250,ch:[['Triple',1090],['Double',1190],['Single',1590]],max:4,col:true}];
+const nb=(id,v,l)=>`<input id="${id}" data-i="rg" data-n="${id}" type="number" inputmode="numeric" value="${v}" aria-label="${l}" style="width:${Math.max(2.1,String(v).length+1.1)}ch">`;
+let rgSale=false,rgAv=null;
+V.reglages=()=>{const o=st.regl;let c='';
+ if(o==='regles')c=`<div class="lis2" style="grid-template-columns:minmax(0,1fr)"><div>
+  ${sec('Ambassadeurs',`<p class="phr">Leur code enlève ${nb('rem',RG.rem,'Remise en %')} % au client. Ils gagnent ${nb('c1',RG.c1,'Commission de départ')} % des ventes, puis ${nb('c2',RG.c2,'Commission Elite')} % à partir de ${nb('seuil',RG.seuil,'Billets pour passer Elite')} billets.</p>${ligne('coupon','','Remise déjà créée dans Stripe',RG.coupon||'Aucune, la remise ci-dessus sert')}`)}
+  ${sec('Invitations',`${inter('rgInv','inv',RG.inv,'Lien d’invitation','Chaque acheteur reçoit le sien')}${RG.inv?`<p class="phr">Quand ses amis prennent ${nb('s1',RG.s1,'Soirées à acheter')} soirées avec son lien, l’acheteur gagne ${nb('s2',RG.s2,'Soirées offertes')} soirée offerte, valable ${nb('mois',RG.mois,'Mois de validité')} mois, <select data-i="rgPortee" aria-label="Où le code marche"><option value="tout" ${RG.portee==='tout'?'selected':''}>partout</option><option value="ami" ${RG.portee==='ami'?'selected':''}>même destination</option><option value="dest" ${RG.portee==='dest'?'selected':''}>à Portimão</option><option value="bil" ${RG.portee==='bil'?'selected':''}>soirées choisies</option></select>.</p>${inter('rgInv','prog',RG.prog,'E-mail à chaque ami qui réserve','Il voit combien il lui en manque')}${inter('rgInv','amb',RG.amb,'Proposer de devenir ambassadeur')}`:''}`)}
+  ${sec('Avis',`<p class="phr">Un avis de ${nb('avis',RG.avis,'Étoiles')} étoiles ou plus se publie tout seul. En dessous, il attend votre accord.</p>${ligne('mots','','Mots interdits',RG.mots)}`)}
+  ${sec('Qui reçoit quoi',ligne('recoit','Candidatures d’ambassadeurs','Candidatures d’ambassadeurs','Adresse enregistrée')+ligne('recoit','Messages de la page Contact','Messages de la page Contact','Adresse enregistrée')+ligne('recoit','Adresse montrée aux clients','Adresse montrée aux clients','Dans les e-mails'))}</div></div>`;
+ if(o==='emails')c=`<div class="paire">${ML.map(([g,l])=>sec(g,l.map(m=>ligne('mail',m[0],m[1],X(m[2]))).join(''))).join('')}</div>`;
+ if(o==='sejours')c=SJ.map((s,i)=>sec(s.n,`<p class="s">${s.d}, ${s.l}</p>${s.ch.map(([n,p])=>`<div class="li"><span>${n}</span><b class="num" style="font-size:18px">${N(p)} $</b></div>`).join('')}<div class="li"><span>Acompte par personne</span><b>${s.ac} $</b></div>`,`<button class="lien" data-a="sejour" data-x="${i}">Modifier</button>`)).join('')+`<section>${bt('sejour','n','Ajouter un séjour')}</section>`;
+ if(o==='textes'){const q=sansA(st.qx||''),l=TX.filter(t=>!q||sansA(t.g+t.o+t.v).includes(q));c=`<section style="padding-top:20px"><label class="cache" for="qx">Chercher un texte</label><input class="f" style="background:var(--bloc)" id="qx" data-i="qx" type="search" placeholder="Chercher un bouton, un titre, un message" value="${X(st.qx||'')}"></section>${[...new Set(l.map(t=>t.g))].map(g=>sec(g,`<div class="paire" style="display:grid;row-gap:20px">${l.filter(t=>t.g===g).map(t=>champ('t'+TX.indexOf(t),`Texte d’origine : ${X(t.o)}`,t.v,'txt',`data-n="${TX.indexOf(t)}" placeholder="${X(t.o)}"`)).join('')}</div>`)).join('')||'<section><p>Aucun texte ne correspond.</p></section>'}`}
+ if(o==='meta')c=sec('Achats envoyés à Meta',`<p>Avec ce jeton, le serveur envoie aussi chaque achat à Facebook et Instagram, même si un bloqueur de pub arrête le reste. Seulement pour les visiteurs qui ont accepté.</p><div style="display:grid;gap:14px;margin-top:20px;max-width:520px"><p><span class="et ${st.jeton?'ok':'att'}">${st.jeton?'Jeton enregistré, il n’est plus affiché':'Aucun jeton'}</span></p>${champ('jt',st.jeton?'Coller un nouveau jeton':'Coller le jeton','','jt','type="password" autocomplete="off"')}<p class="err" id="jte" role="alert"></p>${bt('jetonOk','','Enregistrer le jeton','plein')}${st.jeton?bt('jetonX','','Supprimer le jeton','rouge'):''}<p class="s">Dans Meta : Events Manager, votre pixel, Paramètres, API Conversions, Générer un jeton d’accès.</p></div>`);
+ return `${tete('Réglages')}${onglets('regl',[['regles','Règles'],['emails','E-mails'],['sejours','Séjours'],['textes','Textes'],['meta','Meta']],o,'Réglages')}${c}${o==='meta'?'':`<section>${ligne('versionsR','','Versions précédentes','Revenir à des réglages d’avant')}</section>`}${note}`};
+const marquer=()=>{if(!rgSale){rgSale=true;barres()}};
+const mots=s=>X(s).replace(/\{(\w+)\}/g,(m,k)=>({event:'Welcome Party',name:'Aïcha',count:'3',contact:'Makena',trip:'Stay &amp; Slay',amount:'€30',date:'January 23',deadline:'January 20',organizer:'Tomé',code:'AICHA10',percent:'10',n:'2',retry:'tomorrow',time:'10 PM',venue:'Portimão',paid:'4',done:'2',left:'2',until:'June 1'}[k]||m));
+const apMail=m=>`<p class="suj">${mots(m[2])}</p><h4>${mots(m[3])}</h4><p>${mots(m[4]).replace(/\n/g,'<br>')}</p>${m[6]?qr('q'):''}${m[5]?`<span class="go">${mots(m[5])}</span>`:''}`;
+Object.assign(ACT,{regl(x){st.regl=x;rendre();scrollTo(0,0)},rgInv(x){rgAv=rgAv||clone(RG);RG[x]=!RG[x];marquer();rendre()},rgOk(){rgSale=false;rgAv=null;barres();dire('Réglages enregistrés')},rgNon(){Object.assign(RG,rgAv||{});TX.forEach(t=>t.v=t.av||t.v);rgSale=false;rgAv=null;rendre()},
+ mail(k){st.ml=[...mail(k)];st.mlOn=mail(k)[7]!==false;ouvrir(()=>{const m=st.ml,auto=['veille','jour','lendemain'].includes(m[0]);return{t:m[1],s:'Les mots entre accolades se remplissent à l’envoi',c:`<div class="mail" id="am">${apMail(m)}</div>${auto?`<div>${inter('mailOn','',st.mlOn,'Envoyer cet e-mail','Part tout seul')}</div>`:''}${champ('m2','Sujet',m[2],'ml','data-n="2"')}${champ('m3','Titre',m[3],'ml','data-n="3"')}${zone('m4','Texte',m[4],'ml','data-n="4"')}${m[5]?champ('m5','Bouton',m[5],'ml','data-n="5"'):''}`,pied:`<div class="acts cote">${bt('dit','Un essai part à votre adresse','M’envoyer un essai')}${bt('mailOk','','Enregistrer','plein')}</div>`}},()=>st.ml.join()!==[...mail(k)].join())},
+ mailOn(){st.mlOn=!st.mlOn;majPan()},mailOk(){const m=mail(st.ml[0]);st.ml.forEach((v,i)=>m[i]=v);m[7]=st.mlOn;P.garde=null;pan.close();rendre();dire('E-mail enregistré')},
+ sejour(x){st.sj=x==='n'?{n:'',d:'',l:'',ac:200,ch:[['Double',900]],max:4,col:false,neuf:1}:clone(SJ[x]);st.sji=x;ouvrir(()=>{const s=st.sj;return{t:s.neuf?'Ajouter un séjour':s.n,s:'Prix par personne, en dollars',c:`${champ('sj1','Nom',s.n,'sj','data-n="n"')}${champ('sj2','Dates affichées',s.d,'sj','data-n="d"')}<div><h3 style="margin-bottom:10px">Chambres</h3>${s.ch.map(([n,p],i)=>`<div class="duo" style="margin-bottom:14px;grid-template-columns:1.9fr 1fr">${champ('chn'+i,'Chambre',n,'sjN',`data-n="${i}"`)}${champ('chp'+i,'Prix ($)',p,'sjP',`data-n="${i}" inputmode="numeric"`)}</div>`).join('')}<button class="lien" data-a="sjCh">Ajouter une chambre</button></div><div class="duo"><div class="ch"><span>Acompte</span>${pas('sja','sjA',s.ac,10,'acompte')}</div><div class="ch"><span>Personnes maximum</span>${pas('sjm','sjM',s.max,1,'personnes')}</div></div><div>${inter('sjCol','',s.col,'Colocation proposée','Une personne seule peut partager une chambre')}</div><p class="err" id="sje" role="alert"></p>`,pied:bt('sjOk','','Enregistrer le séjour','plein')}})},
+ sjCh(){st.sj.ch.push(['Nouvelle chambre',st.sj.ch.at(-1)[1]+100]);majPan()},sjCol(){st.sj.col=!st.sj.col;majPan()},sjOk(){const s=st.sj;if(!s.n.trim())return $('#sje').textContent='Donnez un nom au séjour.';if(s.ch.some(c=>!(c[1]>s.ac)))return $('#sje').textContent='Chaque prix doit être plus haut que l’acompte.';s.n=s.neuf?X(s.n):s.n;delete s.neuf;st.sji==='n'?SJ.unshift(s):SJ[st.sji]=s;pan.close();rendre();dire('Séjour enregistré')},
+ mots(){simple('Mots interdits','Un avis avec un de ces mots, ou un lien, attend votre accord.',RG.mots,v=>RG.mots=X(v),1)},coupon(){simple('Remise déjà créée dans Stripe','Son identifiant remplace la remise des ambassadeurs. Vide : la remise de la phrase sert.',RG.coupon,v=>RG.coupon=X(v))},recoit(x){simple(x,'L’adresse n’est jamais montrée ici en entier.','',()=>{})},
+ versionsR(){ouvrir(()=>({t:'Versions précédentes',s:'Réglages',c:`<div>${[['20 déc. à 16 h 12','Aïcha'],['8 déc. à 10 h 30','Tomé']].map(([q,w])=>`<div class="att2"><span style="flex:1"><b>${q}</b><small>par ${w}</small></span><button class="pil" data-a="versR" data-x="${q}">Remettre</button></div>`).join('')}</div>`}))},versR(x){pan.close();marquer();dire(`Réglages du ${x} remis, à enregistrer`)},
+ jetonOk(){if(!/^[A-Za-z0-9_-]{20,}$/.test(st.jt||''))return $('#jte').textContent='Collez le jeton en entier, sans espace.';st.jeton=true;st.jt='';rendre();dire('Jeton enregistré')},jetonX(){confirmer('Supprimer le jeton Meta ?','Les achats ne partiront plus que par le navigateur du client.','Supprimer le jeton',()=>{st.jeton=false;rendre();dire('Jeton supprimé')})}});
+let sv=null;const simple=(t,s,v,f,long)=>{sv={v,f};ouvrir(()=>({t,s,c:long?zone('sv','Texte',sv.v,'sv'):champ('sv','Valeur',sv.v,'sv'),pied:bt('svOk','','Enregistrer','plein')}))};
+ACT.svOk=()=>{sv.f(sv.v);pan.close();rendre();dire('Enregistré')};
+Object.assign(Ii,{sv(v){sv.v=v},rg(v,el){rgAv=rgAv||clone(RG);el.style.width=Math.max(2.1,v.length+1.1)+'ch';if(v!=='')RG[el.dataset.n]=Math.max(0,+v);marquer()},rgPortee(v){rgAv=rgAv||clone(RG);RG.portee=v;marquer()},ml(v,el){st.ml[+el.dataset.n]=v;$('#am').innerHTML=apMail(st.ml)},qx(v){st.qx=v;rendre()},txt(v,el){const t=TX[+el.dataset.n];if(t.av===undefined)t.av=t.v;t.v=v;marquer()},jt(v){st.jt=v},sj(v,el){st.sj[el.dataset.n]=v},sjN(v,el){st.sj.ch[+el.dataset.n][0]=v},sjP(v,el){st.sj.ch[+el.dataset.n][1]=+v||0},sjA(v){st.sj.ac=+v||0},sjM(v){st.sj.max=borne(+v||1,1,10)}});
+/* ───── comptes ───── */
+const ROLE={pro:['Propriétaire','Tout, y compris l’argent et les comptes','var(--mg)',['pages','medias','billets','scan','ventes','ambassadeurs','codes','avis','reglages','comptes']],edi:['Éditeur','Les pages et les médias du site','var(--tq)',['pages','medias']],acc:['Accueil','Le scan à l’entrée, rien d’autre','var(--or)',['scan']]};
+const CP=[{n:'jade',r:'pro',on:true,moi:1,f:true},{n:'aicha.b',r:'pro',on:true,f:true},{n:'tome.r',r:'edi',on:true,f:false},{n:'malik.d',r:'acc',on:true,f:false},{n:'ines.l',r:'acc',on:true,f:false},{n:'yann.c',r:'acc',on:false,f:false}];
+const cle=(r,on=true)=>`<span class="cle" role="img" aria-label="Accès : ${ROLE[r][3].map(k=>NOM[k]).join(', ')}" style="--c:${ROLE[r][2]}">${ROLE.pro[3].map(k=>`<span class="${on&&ROLE[r][3].includes(k)?'o':''}">${I(k)}</span>`).join('')}</span>`;
+const ini=c=>`<span class="ini" style="--c:${{pro:'#B81D5C',edi:'#0A6E79',acc:'#8A4B00'}[c.r]}">${(c.n.includes('.')?c.n[0]+c.n.split('.')[1][0]:c.n.slice(0,1)).toUpperCase()}</span>`;
+V.comptes=()=>`${tete('Comptes',rond('compteN','ajout','Ajouter un compte'))}<p class="dire" style="margin:0">Chaque barre montre les écrans que la personne peut ouvrir.</p><div class="lis2"><div>${Object.entries(ROLE).map(([r,[n,d]])=>`<section style="padding-top:28px"><h2>${n}</h2><p class="s">${d}</p>${CP.filter(c=>c.r===r).map(c=>`<button class="pers" data-a="compte" data-x="${c.n}"><span class="h">${ini(c)}<span><b>${X(c.n)}</b><small>${c.moi?'Vous':c.f?'Double vérification active':'Mot de passe seul'}</small></span><span class="et ${c.on?'':'att'}">${c.on?'':'Coupé'}</span>${va}</span>${cle(c.r,c.on)}</button>`).join('')}</section>`).join('')}</div><div>${sec('Votre connexion',ligne('aller','securite','Double vérification','Un code du téléphone, en plus du mot de passe'))}<p class="s" style="margin-top:16px">Le compte principal se change chez l’hébergeur, pas ici.</p></div></div>${note}`;
+let cx=null;
+const vueCompte=()=>{const c=cx.c,m=c.moi;return{t:cx.neuf?'Ajouter un compte':X(c.n),s:cx.neuf?'La personne se connecte à l’admin':m?'C’est vous : un autre propriétaire peut changer votre rôle':ROLE[c.r][0],c:`${cx.neuf?champ('cxn','Identifiant',c.n,'cxN','placeholder="ama.k" autocapitalize="none" spellcheck="false"'):''}
+ <div><h3>Ce que la personne voit</h3>${cle(c.r)}</div>${m?'':`<div role="radiogroup" aria-label="Rôle">${Object.entries(ROLE).map(([r,[n,d]])=>`<button class="li" role="radio" aria-checked="${c.r===r}" data-a="cxR" data-x="${r}"><span><b>${n}</b><small>${d}</small></span>${coche}</button>`).join('')}</div>`}
+ ${cx.neuf||cx.mdp?champ('cxp','Mot de passe, 12 caractères minimum',cx.p||'','cxP','type="password" autocomplete="new-password"')+'<p class="s" style="margin-top:-14px">Donnez-le en main propre, pas par e-mail.</p>':''}<p class="err" id="cxe" role="alert"></p>
+ ${cx.neuf||m?'':`<div style="border-top:1px solid var(--ligne)">${inter('cxOn','',c.on,'Compte actif','Coupé, il ne peut plus se connecter')}${cx.mdp?'':ligne('cxMdp','','Changer le mot de passe','')}</div><div class="acts">${c.f?bt('cx2f','','Remettre à zéro la double vérification','rouge'):''}${bt('cxSup','','Supprimer le compte','rouge')}</div>`}`,pied:m?'':bt('cxOk','',cx.neuf?'Créer le compte':'Enregistrer','plein')}};
+Object.assign(ACT,{compte(x){cx={o:CP.find(c=>c.n===x)};cx.c=clone(cx.o);ouvrir(vueCompte)},compteN(){cx={neuf:1,c:{n:'',r:'acc',on:true,f:false}};ouvrir(vueCompte,()=>cx.c.n)},cxR(x){cx.c.r=x;majPan()},cxOn(){cx.c.on=!cx.c.on;majPan()},cxMdp(){cx.mdp=1;majPan();$('#cxp').focus()},
+ cxOk(){const c=cx.c,e=cx.neuf&&!/^[a-z0-9.-]{3,40}$/i.test(c.n)?'3 à 40 lettres, chiffres, point ou tiret.':cx.neuf&&CP.some(y=>y.n===c.n)?'Cet identifiant est déjà pris.':(cx.neuf||cx.mdp)&&(cx.p||'').length<12?'Mot de passe trop court : 12 caractères minimum.':'';if(e)return $('#cxe').textContent=e;cx.neuf?CP.push(c):Object.assign(cx.o,c);P.garde=null;pan.close();rendre();dire(cx.neuf?'Compte créé':'Compte enregistré')},
+ cx2f(){confirmer('Remettre à zéro la double vérification ?',`${X(cx.c.n)} se connectera avec son seul mot de passe, jusqu’à ce qu’il la réactive.`,'Remettre à zéro',()=>{cx.o.f=cx.c.f=false;majPan();rendre();dire('Double vérification remise à zéro')})},
+ cxSup(){confirmer(`Supprimer ${X(cx.c.n)} ?`,'La personne est déconnectée et ne pourra plus entrer.','Supprimer le compte',()=>{CP.splice(CP.indexOf(cx.o),1);pan.close();rendre();dire('Compte supprimé')})}});
+Object.assign(Ii,{cxN(v){cx.c.n=v.trim();$('#cxe').textContent=''},cxP(v){cx.p=v;$('#cxe').textContent=''}});
+/* sécurité */
+let se={on:true,pas:0};
+V.securite=()=>{const c6=(lib,a,b,cl)=>`<form data-f="${a}" style="display:grid;gap:12px;max-width:420px">${champ('c6',lib,'','c6','inputmode="numeric" maxlength="7" autocomplete="one-time-code" placeholder="6 chiffres"')}<p class="err" id="c6e" role="alert"></p><button class="bt ${cl}">${b}</button></form>`;
+ return `${tete('Sécurité')}<section style="padding-top:14px"><p class="quoi">Double vérification</p><span class="gros">${se.on?'Active':'Coupée'}</span><p class="dire">${se.on?'Un code de votre téléphone est demandé à chaque connexion.':'Seul le mot de passe est demandé.'}</p></section>
+ ${se.codes?sec('Vos codes de secours',`<p class="s" style="margin-bottom:14px">Chacun remplace le code du téléphone, une seule fois. Ils ne seront plus affichés.</p><ul style="display:grid;grid-template-columns:1fr 1fr;gap:10px 24px;max-width:420px;font:500 17px 'DM Sans'">${['4F7K-92QA','B8TR-31MX','9ZLC-60PW','H2VD-85JN','T6XE-17GS','Q3YB-49RU','M5AF-28KH','W1PN-73CD'].map(x=>`<li>${x}</li>`).join('')}</ul><div class="acts cote" style="margin-top:20px;max-width:420px">${bt('dit','Codes copiés','Copier')}${bt('seFini','','C’est noté','plein')}</div>`):
+ se.on?sec('Codes de secours',`<p style="margin-bottom:14px">6 codes restants sur 8.</p>${se.pas===1?c6('Code affiché maintenant par votre appli','seNv','Créer de nouveaux codes','plein'):bt('sePas','1','Créer de nouveaux codes')}`)+sec('Couper',se.pas===2?c6('Code affiché maintenant par votre appli','seOff','Couper la double vérification','rouge'):`${bt('sePas','2','Couper la double vérification','rouge')}`):
+ sec('Activer',`<ol style="display:grid;gap:18px"><li>Installez une appli de codes sur votre téléphone.</li><li>Scannez ce carré avec l’appli.<div style="margin-top:14px;max-width:420px">${qr('qr')}</div></li><li>${c6('Tapez le code à 6 chiffres affiché','seOn','Activer','plein')}</li></ol>`)}${note}`};
+const c6v=f=>()=>{if(!/^\d{6}$/.test((st.c6||'').replace(/\s/g,''))){$('#c6e').textContent='Tapez les 6 chiffres affichés maintenant.';return $('#c6').focus()}st.c6='';f()};
+Ii.c6=v=>{st.c6=v;$('#c6e').textContent=''};
+Object.assign(FORM,{seNv:c6v(()=>{se.codes=1;se.pas=0;rendre()}),seOff:c6v(()=>{se={on:false,pas:0};rendre();dire('Double vérification coupée')}),seOn:c6v(()=>{se={on:true,pas:0,codes:1};rendre()})});
+Object.assign(ACT,{sePas(x){se.pas=+x;rendre();$('#c6').focus()},seFini(){se.codes=0;rendre();dire('Codes gardés')}});
+/* ventes : maquette à part */
+V.ventes=()=>`${tete('Ventes')}<section style="min-height:50dvh;display:flex;flex-direction:column;justify-content:center"><span class="gros" style="font-size:clamp(34px,9vw,56px)">Déjà validée</span><p class="dire">Cette page a sa propre maquette. Elle est en train d’être codée. Les voyages y sont aussi rangés.</p></section>`;
+/* ───── coque ───── */
+const NOM={pages:'Pages',billets:'Billetterie',ventes:'Ventes',scan:'Scan',medias:'Médias',ambassadeurs:'Ambassadeurs',codes:'Codes promo',avis:'Avis',reglages:'Réglages',comptes:'Comptes'},ORDRE=Object.keys(NOM),TEL4=ORDRE.slice(0,4);
+const pan=$('#pan'),conf=$('#conf'),P={vue:null,garde:null};
+const ec=()=>{const h=location.hash.slice(1).split('/')[0];return V[h]?h:'billets'};
+function menu(){const e=ec()==='page'?'pages':ec(),i=TEL4.indexOf(e)<0?4:TEL4.indexOf(e),sombre=document.documentElement.dataset.theme!=='light',pc=ORDRE.indexOf(e);
+ $('#menu').hidden=ec()==='page'&&!large();
+ if(!$('#menu nav'))$('#menu').innerHTML=`<div class="marque">Makena</div><nav aria-label="Admin"><i class="fil"></i>${ORDRE.map((k,j)=>`<a href="#${k}" class="${j>3?'pc':''}">${I(k)}<span>${k==='billets'?'<span class="tl">Billets</span><span class="pcs">Billetterie</span>':NOM[k]}</span>${k==='ventes'?'<small class="pcs">déjà validée</small>':''}</a>`).join('')}<button class="tl" data-a="plus">${I('plus')}<span>Plus</span></button></nav><div class="pied"></div>`;
+ $$('#menu nav a').forEach((a,j)=>j===pc?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
+ const pl=$('#menu nav button');i===4?pl.setAttribute('aria-current','page'):pl.removeAttribute('aria-current');
+ $('#menu .pied').innerHTML=`<button data-a="theme">${I('soleil')}${sombre?'Passer en clair':'Passer en sombre'}</button><button data-a="langue">${I('langue')}${st.langue==='fr'?'Français':'English'}</button><button data-a="aller" data-x="securite">${I('cadenas')}Sécurité</button><button data-a="dit" data-x="Déconnexion : l’écran de connexion s’ouvre.">${I('sortir')}Se déconnecter</button>`;
+ const f=$('#menu .fil');if(large()){f.hidden=pc<0;f.style.transform=`translateY(${Math.max(0,pc)*46}px)`}else{f.hidden=false;f.style.transform=`translateX(${(i+.5)*innerWidth/5-18}px)`}}
+function barres(){const b=$('#barre'),e=ec();let h='';
+ if(e==='billets'&&st.choisir){const l=visE();h=`<div class="barre-s"><button class="bt" data-a="toutChoisir">${l.length&&l.every(x=>st.sel.has(x.id))?'Aucun':'Tout'}</button><span>${st.sel.size?`${st.sel.size} choisi${st.sel.size>1?'s':''}`:'Touchez des soirées'}</span><button class="bt plein" data-a="masse" ${st.sel.size?'':'disabled'}>Modifier</button></div>`}
+ else if(e==='reglages'&&rgSale)h=`<div class="barre-s"><span>Pas encore enregistré</span><button class="bt" data-a="rgNon">Annuler</button><button class="bt plein" data-a="rgOk">Enregistrer</button></div>`;
+ else if(e==='page'&&pe)h=`<div class="barre-s" ${large()?'':'style="bottom:0;padding-bottom:calc(10px + env(safe-area-inset-bottom))"'}><button class="bt" style="flex:1;background:var(--bloc);padding:0 12px" data-a="garder">Garder en brouillon</button><button class="bt plein" style="flex:1" data-a="publier">Publier</button></div>`;
+ b.innerHTML=h;document.documentElement.style.setProperty('--bas',h?'70px':'0px')}
+/* redessiner sans perdre le champ ni le bouton en cours */
+const ici2=r=>{const a=document.activeElement;if(!a||!r.contains(a)||a===r)return null;return{q:a.id?'#'+a.id:a.dataset.a?`[data-a="${a.dataset.a}"][data-x="${CSS.escape(a.dataset.x||'')}"]`:null,s:a.selectionStart!=null&&a.type!=='number'?[a.selectionStart,a.selectionEnd]:null}};
+const revenir=(r,f)=>{if(!f||!f.q)return;const e=$(f.q,r);if(!e)return;e.focus({preventScroll:true});if(f.s)try{e.setSelectionRange(...f.s)}catch{}};
+let dernier='';
+function rendre(){const v=$('#vue'),e=ec(),f=ici2(v),a=location.hash;v.innerHTML=`<div class="${dernier===e?'':'vue'}">${V[e]()}</div>`;dernier=e;menu();barres();if(e==='page')caler();revenir(v,f)}
+function majPan(neuf){const v=P.vue();const y=pan.scrollTop,f=ici2(pan),d=$('#dit',pan);
+ pan.innerHTML=`<div class="dt">${v.retour?rond(v.retour,'retour','Retour'):''}<div><h2 id="pt" tabindex="-1">${v.t}</h2>${v.s?`<p class="s">${v.s}</p>`:''}</div>${rond('fermer','fermer','Fermer')}</div><div class="dc">${v.c}</div>${v.pied?`<div class="dp">${v.pied}</div>`:''}`;if(d)pan.append(d);
+ if(!pan.open)pan.showModal();pan.scrollTop=neuf?0:y;if(neuf)$('#pt').focus({preventScroll:true});else revenir(pan,f)}
+function ouvrir(vue,garde=null){P.vue=vue;P.garde=garde;majPan(true)}
+const fermer=()=>P.garde&&P.garde()?confirmer('Fermer sans enregistrer ?','Vos changements seront perdus.','Fermer sans enregistrer',()=>{P.garde=null;pan.close()}):pan.close();
+let ouiC=null;function confirmer(t,x,b,f){ouiC=f;conf.innerHTML=`<h2 id="ct">${t}</h2><p>${x}</p><div class="acts">${bt('oui','',b,'rouge')}${bt('non','','Annuler')}</div>`;conf.showModal()}
+let finD=0,annule=null;const ditE=$('#dit');function dire(t,f){(pan.open?pan:document.body).append(ditE);annule=f;ditE.innerHTML=`<span>${t}${f?` <button data-a="annuler" style="pointer-events:auto;text-decoration:underline;margin-left:10px;min-height:44px;margin-block:-12px">Annuler</button>`:''}</span>`;clearTimeout(finD);finD=setTimeout(()=>{ditE.innerHTML=''},f?5000:2600)}
+const go=h=>{if(location.hash==='#'+h)route();else location.hash=h};
+function route(){const[e,x,s]=location.hash.slice(1).split('/');if(pan.open){P.garde=null;pan.close()}st.choisir=false;st.sel.clear();
+ if(e==='page'){const p=PG[x]||PG['pt-welcome'];if(!pe||pe.p!==p)pe={p,sale:false};st.sect=+s||0;st.page=p.id}else pe=null;
+ rendre();scrollTo(0,0)}
+Object.assign(ACT,{fermer,oui(){conf.close();ouiC()},non(){conf.close()},dit(x){dire(x)},annuler(){ditE.innerHTML='';annule&&annule()},
+ aller(x){const[e,o]=x.split(':');if(o)st.regl=o;if(e==='billets'&&pe?.p.ev)st.dest=EV.find(y=>y.id===pe.p.ev).d;if(pan.open){P.garde=null;pan.close()}go(e)},versPage(x){const id=PG[x]?x:PG['pt-'+ed.e.id]?'pt-'+ed.e.id:PG[{dc:'dc',pa:'paris',vo:'afriskii',pt:'portimao'}[ed.e.d]].id;ACT.editer(id+'/0')},
+ theme(){const r=document.documentElement;r.dataset.theme=r.dataset.theme==='light'?'dark':'light';menu();if(pan.open)majPan()},langue(){st.langue=st.langue==='fr'?'en':'fr';menu();if(pan.open)majPan();dire(st.langue==='fr'?'Admin en français':'Dans le vrai admin, tout passe en anglais')},
+ plus(){ouvrir(()=>({t:'Plus',s:'',c:`<div>${ORDRE.slice(4).map(k=>`<a class="li" href="#${k}" ${ec()===k?'aria-current="page"':''}>${I(k)}<span><b>${NOM[k]}</b></span>${va}</a>`).join('')}</div><div>${ligne('aller','securite','Sécurité','Double vérification et codes de secours')}${ligne('dit','L’admin s’ajoute à l’écran d’accueil du téléphone.','Installer l’appli','Pour l’ouvrir comme une vraie appli')}${inter('theme','',document.documentElement.dataset.theme!=='light','Écran sombre')}${ligne('langue','','Langue',st.langue==='fr'?'Français':'English')}${ligne('dit','L’écran de connexion s’ouvre.','Se déconnecter','','',' ')}</div>`}))},
+ pas(x,el){const[id,p]=x.split('|'),i=document.getElementById(id);i.value=String(Math.round((parseFloat(i.value.replace(',','.'))||0)*100+p*100)/100);if(!['mv'].includes(id)&&+i.value<0)i.value='0';i.dispatchEvent(new Event('input',{bubbles:true}))}});
+addEventListener('click',e=>{const a=e.target.closest('a[href^="#"]');if(a&&pan.open){pan.close()}const b=e.target.closest('[data-a]');if(!b||b.disabled){if(e.target===pan)fermer();if(e.target===conf)conf.close();return}ACT[b.dataset.a]?.(b.dataset.x,b,e)});
+addEventListener('input',e=>{const i=e.target.dataset?.i;if(i)Ii[i]?.(e.target.value,e.target)});
+addEventListener('submit',e=>{e.preventDefault();FORM[e.target.dataset.f]?.()});
+pan.addEventListener('cancel',e=>{e.preventDefault();fermer()});res.addEventListener('close',()=>clearTimeout(finRes));
+pan.addEventListener('close',()=>{document.body.append(ditE);P.vue=null});
+addEventListener('keydown',e=>{const t=e.target.closest?.('[role=tab]'),k={ArrowRight:1,ArrowLeft:-1}[e.key];if(t&&k){const l=$$('[role=tab]',t.parentNode),n=l[(l.indexOf(t)+k+l.length)%l.length];n.focus();n.click()}});
+addEventListener('hashchange',route);let lw=innerWidth;addEventListener('resize',()=>{if(innerWidth!==lw){lw=innerWidth;rendre()}});
+route();
+}
+</script></body></html>

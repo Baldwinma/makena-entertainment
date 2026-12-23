@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Ventes Makena : 5 entonnoirs</title>
+<meta name="claude:search" content="Cinq maquettes d’entonnoir de vente pour l’Admin Makena : cocktail, foule, 100 fils, vinyles et fuites. On passe de l’une à l’autre avec cinq boutons et on touche une étape (visites, panier, paiement, achat) pour voir son détail. Fond noir, dessins animés en couleurs vives, chiffres d’exemple.">
+<style>
+@import url("https://fonts.googleapis.com/css2?family=DM+Sans:wght@400..700&family=Unbounded:wght@500&display=swap");
+:root{color-scheme:dark;--fond:#000;--bloc:#101012;--haut:#1C1C20;--encre:#F6F5F3;--mut:#A6A5AB;--ligne:rgba(255,255,255,.13);--perdu:#4B4B52;--tq:#0DA5B5;--vi:#6C86DA;--mg:#E0337A;--or:#F08C16;--lien:#45D3DF;--mal:#FF7B6E;--verre:rgba(255,255,255,.5)}
+:root[data-theme=light]{color-scheme:light;--fond:#F6F5F2;--bloc:#fff;--haut:#E9E7E3;--encre:#16120F;--mut:#625C57;--ligne:rgba(22,18,15,.16);--perdu:#BDB8B1;--lien:#066D79;--mal:#B4231A;--verre:rgba(22,18,15,.42)}
+*{box-sizing:border-box;min-width:0}html{-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--fond);color:var(--encre);font:400 16px/1.5 "DM Sans",system-ui,sans-serif;font-variant-numeric:tabular-nums;overflow-x:clip}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;text-align:left;cursor:pointer;touch-action:manipulation}
+h1,h2,p{margin:0}h1,h2,.n{font-family:Unbounded,"DM Sans",sans-serif;font-weight:500;letter-spacing:-.02em;line-height:1.15}
+:focus-visible{outline:2px solid var(--lien);outline-offset:3px;border-radius:8px}
+main{max-width:1120px;margin:auto;padding:0 16px calc(64px + env(safe-area-inset-bottom))}
+.choix{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:6px;padding:calc(10px + env(safe-area-inset-top)) 0 10px;background:var(--fond);border-bottom:1px solid var(--ligne)}
+.choix button{flex:1;min-height:44px;border-radius:12px;text-align:center;font-weight:600;color:var(--mut);background:var(--bloc)}
+.choix button[aria-pressed=true]{background:var(--encre);color:var(--fond)}
+.choix #theme{flex:none;width:44px;display:grid;place-items:center}
+.intro{padding:20px 0 24px}h1{font-size:22px}.intro p{color:var(--mut);margin-top:6px;max-width:60ch}
+.scene{display:grid;grid-template-columns:minmax(0,55%) minmax(0,1fr);column-gap:14px}
+.dessin{position:relative;height:580px;user-select:none}
+.dessin>svg,.dessin>canvas{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.etapes{display:grid;grid-template-rows:repeat(4,1fr);height:580px}
+.etapes button{align-self:stretch;padding:12px 0 10px;display:flex;flex-direction:column;justify-content:center;border-top:1px solid transparent}
+.etapes .n{font-size:22px}.etapes span{font-size:15px;line-height:1.3}.etapes small{font-size:13px;color:var(--mut);line-height:1.35;margin-top:4px}.etapes small b{color:var(--encre);font-weight:600}
+.etapes i{font-style:normal}.etapes button[data-fuite] small i{color:var(--mal)}
+.etapes button[aria-pressed=true] span{text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:5px;text-decoration-color:var(--c)}
+.detail{grid-column:1/-1;margin-top:20px;padding:20px;border-radius:18px;background:var(--bloc)}
+.detail h2{font-size:17px;display:flex;align-items:center;gap:10px}.detail h2 i{width:12px;height:12px;border-radius:50%;background:var(--c)}
+.detail dl{display:grid;grid-template-columns:1fr auto;gap:0 16px;margin:12px 0 0}.detail :is(dt,dd){margin:0;padding:10px 0;border-bottom:1px solid var(--ligne)}.detail dt{color:var(--mut);font-size:15px}.detail dd{font-weight:600;text-align:right}
+.detail p{margin-top:14px}
+.fin{margin-top:20px;display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;justify-content:space-between}
+.rejouer{min-height:44px;padding:0 18px;border-radius:22px;background:var(--haut);font-weight:600;font-size:15px}
+.note{margin-top:32px;font-size:13px;color:var(--mut)}
+.pose{transition:opacity .25s}.scene[data-vise] .pose{opacity:.3}.scene[data-vise="0"] .p0,.scene[data-vise="1"] .p1,.scene[data-vise="2"] .p2,.scene[data-vise="3"] .p3{opacity:1}
+/* vinyles */
+.axe{position:absolute;left:50%;width:6px;margin-left:-3px;top:4%;bottom:2%;border-radius:3px;background:linear-gradient(90deg,#666,#eee,#777)}
+.disque{position:absolute;left:50%;aspect-ratio:1;transform:translate(-50%,-50%) scaleY(.36)}
+.disque::before{content:"";position:absolute;inset:0;border-radius:50%;background:#050506;transform:translateY(var(--ep))}
+.disque i{position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle,transparent 0 3%,var(--c) 3.5% 34%,transparent 34.5%),conic-gradient(from 20deg,rgba(255,255,255,.0) 0 8%,rgba(255,255,255,.32) 13%,rgba(255,255,255,0) 19% 58%,rgba(255,255,255,.26) 63%,rgba(255,255,255,0) 69%),repeating-radial-gradient(circle,#17171a 0 2px,#2c2c31 2.5px 4px);box-shadow:inset 0 0 0 2px var(--c);animation:tourne 5s linear infinite}
+.disque i::after{content:"";position:absolute;left:47%;top:20%;width:6%;height:11%;border-radius:50%;background:rgba(255,255,255,.75)}
+.disque{transition:left .35s cubic-bezier(.2,.8,.2,1)}
+@keyframes tourne{to{transform:rotate(1turn)}}
+/* fils et liquides */
+.fil{stroke-dasharray:1;stroke-dashoffset:1;animation:trace 1.5s cubic-bezier(.4,0,.3,1) forwards}@keyframes trace{to{stroke-dashoffset:0}}
+.court{stroke-dasharray:.04 .96;animation:court 2.4s linear infinite}@keyframes court{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+.bulle{animation:monte linear infinite}@keyframes monte{0%{transform:translateY(0);opacity:0}15%{opacity:.8}100%{transform:translateY(var(--m));opacity:0}}
+.goutte{animation:tombe 1.8s cubic-bezier(.5,0,.9,.6) infinite}@keyframes tombe{0%{transform:translateY(0)}80%,100%{transform:translateY(var(--m));opacity:0}}
+.vague{animation:vague 3.5s ease-in-out infinite alternate;transform-origin:50% 50%;transform-box:fill-box}@keyframes vague{from{transform:rotate(-1.6deg)}to{transform:rotate(1.6deg)}}
+@media(min-width:900px){main{padding-inline:32px}h1{font-size:28px}.choix{max-width:560px}.scene{grid-template-columns:minmax(0,1.25fr) minmax(0,.8fr) minmax(0,1fr);column-gap:40px}.detail{grid-column:auto;margin:0;align-self:center;padding:26px}.etapes .n{font-size:30px}.etapes span{font-size:17px}.etapes small{font-size:14px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.fil{stroke-dashoffset:0}.court,.bulle{display:none}}
+</style></head><body><main>
+<div class="choix" role="group" aria-label="Maquettes"></div>
+<div class="intro"><h1></h1><p></p></div>
+<div class="scene"><div class="dessin" role="img"></div><div class="etapes"></div><div class="detail" aria-live="polite"></div></div>
+<div class="fin"><p><b>2,1 % des visites finissent par un achat.</b></p><button class="rejouer" type="button">Rejouer</button></div>
+<p class="note">Chiffres d’exemple. Touchez une étape pour voir le détail.</p>
+</main><script>
+const N=[2840,412,146,61],PREC=[2510,340,131,50],NOM=['Visites','Ajouts au panier','Paiements ouverts','Achats'],COL=['--tq','--vi','--mg','--or'];
+const PERTE=['sans rien ajouter','sans ouvrir le paiement','sans payer'],PANIER=195;
+const CONSEIL=['C’est sur la page que ça se joue : l’affiche, le prix et le bouton doivent se voir tout de suite.','Ils ont choisi un billet puis laissé le panier. Regardez le total et les frais affichés.','Ils étaient à un pas du billet. La relance automatique des paniers part déjà vers eux.','Au panier moyen, ces achats font environ '+(61*PANIER).toLocaleString('fr-FR')+' €.'];
+const MAQ=[['Le cocktail','Un verre de soirée. Chaque couche est une étape, et seul ce qui passe dans le pied devient un achat.',cocktail],['La foule','Un point, c’est 10 visites. On les voit tomber, et s’arrêter là où ils nous quittent.',foule],['Les 100 fils','Sur 100 visites, 100 fils. Ceux qui partent s’écartent, 2 vont jusqu’au billet.',fils],['Les vinyles','Une pile de disques qui rétrécit. Touchez-en un : il sort de la pile.',vinyles],['Les fuites','L’entonnoir et ce qu’il perd. Plus la fuite est large, plus on perd de monde.',fuites]];
+const $=s=>document.querySelector(s),fr=n=>n.toLocaleString('fr-FR'),pc=x=>x.toLocaleString('fr-FR',{maximumFractionDigits:1})+' %',css=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const B=[1,.42,.27,.17,.17]; /* demi-largeurs aux limites des étapes (racine carrée, adoucie) */
+let m=Math.max(0,(parseInt(location.hash.slice(1))||1)-1),vise=0,stop=null;
+const calme=matchMedia('(prefers-reduced-motion:reduce)').matches;
+/* profil lisse : pente continue d'une étape à l'autre */
+function demi(t){const x=Math.max(0,Math.min(3.999,t*4)),i=Math.floor(x),u=x-i,a=B[i],b=B[i+1],p=k=>k<=0?-.95:k===1?-.27:k===2?-.12:0,h=[2*u**3-3*u*u+1,u**3-2*u*u+u,-2*u**3+3*u*u,u**3-u*u];return h[0]*a+h[1]*p(i)+h[2]*b+h[3]*p(i+1)}
+const pts=(cx,R,h,t0,t1,s,n=24)=>Array.from({length:n+1},(_,k)=>{const t=t0+(t1-t0)*k/n;return[(cx+s*demi(t)*R).toFixed(1),(t*h).toFixed(1)]});
+const L=p=>p.map(q=>q.join(' ')).join('L');
+function grad(id,c){return `<linearGradient id="${id}"><stop offset="0" stop-color="${c}" stop-opacity=".72"/><stop offset=".22" stop-color="color-mix(in srgb,${c} 62%,#fff)"/><stop offset=".42" stop-color="${c}"/><stop offset="1" stop-color="color-mix(in srgb,${c} 62%,#000)"/></linearGradient>`}
+
+function cocktail(z,w,h){
+ const cx=w/2,R=w*.46,k=.15,top=34,H=h-top-26,y=t=>top+t*H; /* même profil, puis un pied fin */
+ const d=t=>{const x=demi(t)*R;return t>.75?x*(1-.62*Math.min(1,(t-.75)*9)):x};
+ const cote=(a,b,s,p=0)=>Array.from({length:31},(_,i)=>{const t=a+(b-a)*i/30;return[(cx+s*(d(t)+p)).toFixed(1),y(t).toFixed(1)]});
+ const couche=i=>{const a=i/4,b=(i+1)/4-(i===3?.03:0),ra=d(a),rb=d(b);return `<g class="pose p${i}"><path fill="url(#g${i})" d="M${L(cote(a,b,-1))}A${rb} ${rb*k} 0 0 0 ${cx+rb} ${y(b)}L${L(cote(a,b,1).reverse())}Z"/><ellipse ${i?'':'class="vague"'} cx="${cx}" cy="${y(a)}" rx="${ra}" ry="${ra*k}" fill="color-mix(in srgb,var(${COL[i]}) 62%,#fff)" opacity="${i?.75:1}"/></g>`};
+ const bul=calme?'':Array.from({length:16},(_,i)=>{const t=.12+.55*((i*37)%100)/100,x=cx+((i*53)%100/50-1)*d(t)*.7;return `<circle class="bulle" cx="${x.toFixed(1)}" cy="${y(t)}" r="${1.4+(i%3)}" fill="#fff" style="--m:${-(t*H*.85).toFixed(0)}px;animation-duration:${3+i%4}s;animation-delay:${-i*.7}s"/>`}).join('');
+ const bord=s=>`<path d="M${(cx+s*R*1.05).toFixed(1)} 12L${L(cote(0,1,s,4))}" fill="none" stroke="var(--verre)" stroke-width="2"/>`;
+ z.innerHTML=`<svg viewBox="0 0 ${w} ${h}" aria-hidden="true"><defs>${COL.map((c,i)=>grad('g'+i,`var(${c})`)).join('')}</defs>
+ ${[3,2,1,0].map(couche).join('')}${bul}${bord(-1)}${bord(1)}
+ <ellipse cx="${cx}" cy="12" rx="${R*1.05}" ry="${R*1.05*k}" fill="none" stroke="var(--verre)" stroke-width="2.5"/>
+ <path d="M${cx-R*.72} ${top+20}Q${cx-R*.4} ${y(.18)} ${cx-R*.2} ${y(.42)}" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="6" stroke-linecap="round"/>
+ <path d="M${cx-R*.62} ${h-14}Q${cx-8} ${h-26} ${cx-d(1)-4} ${y(1)-8}H${cx+d(1)+4}Q${cx+8} ${h-26} ${cx+R*.62} ${h-14}" fill="var(--verre)" fill-opacity=".25"/>
+ <ellipse cx="${cx}" cy="${h-14}" rx="${R*.62}" ry="${R*.09}" fill="var(--verre)" fill-opacity=".28" stroke="var(--verre)" stroke-width="2"/></svg>`}
+
+function foule(z,w,h){
+ const c=document.createElement('canvas'),r=devicePixelRatio||1;c.width=w*r;c.height=h*r;z.append(c);const x=c.getContext('2d');x.scale(r,r);
+ const cx=w/2,R=w*.48,col=COL.map(css),gris=css('--perdu'),lig=css('--verre'),pas=Math.max(5.4,w/46),ray=pas*.38,NB=[243,26,9,6];
+ const hasard=(s=>()=>(s=(s*16807)%2147483647)/2147483647)(77);
+ /* tas : à côté de l'entonnoir, posé sur le bas de l'étape suivante */
+ const places=[0,1,2].map(k=>{const l=[],y1=h*(k+2)/4-6;for(let j=0;l.length<NB[k]+4;j++){const y=y1-j*pas,mur=demi(y/h)*R+pas*1.3;for(const s of[-1,1])for(let q=0;mur+q*pas<R&&l.length<NB[k]+4;q++)l.push([cx+s*(mur+q*pas),y])}return l});
+ const P=[];NB.forEach((n,k)=>{for(let i=0;i<n;i++)P.push({k,u:(hasard()*2-1)*.9,t0:hasard()*5.2,o:k<3?places[k][i]:[cx+(i%3-1)*pas*1.1,h-8-Math.floor(i/3)*pas*1.1]})});
+ const V=h/3.1;let t=0,av=0,id;
+ function image(ms){t+=Math.min(.05,(ms-av)/1000||0);av=ms;if(t>14&&!calme)t=0;x.clearRect(0,0,w,h);
+  x.strokeStyle=lig;x.lineWidth=1.5;for(const s of[-1,1]){x.beginPath();pts(cx,R,h,0,1,s,60).forEach((q,i)=>i?x.lineTo(...q):x.moveTo(...q));x.stroke()}
+  x.setLineDash([3,5]);for(let i=1;i<4;i++){const d=demi(i/4)*R;x.beginPath();x.moveTo(cx-d,h*i/4);x.lineTo(cx+d,h*i/4);x.stroke()}x.setLineDash([]);
+  for(const p of P){const a=t-p.t0;if(a<0)continue;const porte=p.k<3?h*(p.k+1)/4:p.o[1],ch=porte/V;let X,Y,co;
+   if(a<ch){Y=a*V;X=cx+p.u*demi(Y/h)*R;co=col[Math.min(3,Math.floor(Y/h*4))]}
+   else if(p.k===3){[X,Y]=p.o;co=col[3]}
+   else{const e=Math.min(1,(a-ch)/.7),x0=cx+p.u*demi(porte/h)*R;X=x0+(p.o[0]-x0)*(1-(1-e)**2);Y=porte+(p.o[1]-porte)*e*e;co=gris}
+   const f=z.parentNode.dataset.vise;x.globalAlpha=f&&co!==gris&&co!==col[f]?.3:1;x.fillStyle=co;x.beginPath();x.arc(X,Y,p.k===3?ray*1.35:ray,0,7);x.fill()}
+  x.globalAlpha=1;id=requestAnimationFrame(image)}
+ if(calme)t=60;id=requestAnimationFrame(image);return()=>cancelAnimationFrame(id)}
+
+function fils(z,w,h){
+ const cx=w/2,R=w*.48,reste=[15,5,2],s=[];
+ for(let i=0;i<100;i++){const u=(i+.5)/50-1;const r=i%7===3&&i<104?(i%21===10?(i===31||i===73?3:2):1):0;s.push([u,r])}
+ const rang=[0,0,0,0];s.forEach(q=>rang[q[1]]++);
+ const fin=s.map(([u,k])=>{const g=k<3?(k+1)/4:1,cote=u<0?-1:1;let p=Array.from({length:22},(_,j)=>{const t=(g-.02)*j/21;return[(cx+u*demi(t)*R).toFixed(1),(t*h).toFixed(1)]});let d='M'+L(p);
+  if(k<3){const y=(g-.02)*h,x=cx+u*demi(g-.02)*R,e=(1-Math.abs(u))*h*.13;d+=`C${x.toFixed(1)} ${(y+h*.05).toFixed(1)} ${(cx+cote*R*.55).toFixed(1)} ${(y+h*.03+e).toFixed(1)} ${cx+cote*R} ${(y+h*.07+e).toFixed(1)}`}
+  return{d,k,u}});
+ z.innerHTML=`<svg viewBox="0 0 ${w} ${h}" aria-hidden="true"><defs><linearGradient id="f" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="${h}"><stop offset="0" stop-color="var(--tq)"/><stop offset=".3" stop-color="var(--vi)"/><stop offset=".6" stop-color="var(--mg)"/><stop offset=".85" stop-color="var(--or)"/></linearGradient>${[0,1,2].map(k=>`<linearGradient id="p${k}" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="${h}"><stop offset="0" stop-color="var(${COL[0]})"/><stop offset="${(k+.7)/4}" stop-color="var(${COL[k]})"/><stop offset="${(k+1.15)/4}" stop-color="var(--perdu)"/><stop offset="${(k+1.75)/4}" stop-color="var(--perdu)" stop-opacity=".1"/></linearGradient>`).join('')}</defs>
+ ${fin.map(({d,k,u},i)=>`<path class="fil pose p${k}" pathLength="1" d="${d}" fill="none" stroke="url(#${k<3?'p'+k:'f'})" stroke-width="${[1.1,1.6,2.2,3.6][k]}" style="animation-delay:${(Math.abs(u)*.5).toFixed(2)}s"/>`).join('')}
+ ${fin.filter(q=>q.k).map(({d},i)=>`<path class="court" pathLength="1" d="${d}" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" style="animation-delay:${(1.6+i*.37).toFixed(2)}s"/>`).join('')}
+ ${fin.filter(q=>q.k===3).map(({u})=>`<circle class="pose p3" cx="${cx+u*demi(1)*R}" cy="${h-4}" r="6" fill="var(--or)"/>`).join('')}</svg>`}
+
+function vinyles(z,w,h){
+ const D=Math.min(w*.98,h*.62),T=[1,.56,.4,.29];
+ z.innerHTML=`<svg viewBox="0 0 ${w} ${h}" aria-hidden="true">${[0,1,2].map(i=>{const a=D/2*T[i]*.99,b=D/2*T[i+1]*.99,y=h*(i+.5)/4,v=h*(i+1.5)/4,cx=w/2;return `<path d="M${cx-a} ${y}L${cx-b} ${v}H${cx+b}L${cx+a} ${y}Z" fill="var(${COL[i]})" opacity=".2"/>`}).join('')}</svg><span class="axe"></span>${T.map((t,i)=>`<div class="disque pose p${i}" data-d="${i}" style="top:${(i+.5)*25}%;width:${D*t}px;--c:var(${COL[i]});--ep:${(22/ .8).toFixed(0)}px;z-index:${4-i}"><i style="animation-duration:${5-i}s"></i></div>`).join('')}`}
+
+function fuites(z,w,h){
+ const cx=w/2,R=w*.48,ecart=[.0,.055,.045];
+ const peau=k=>[-1,1].map(s=>{const y=h*(k+1)/4,e=B[k]*R,i=B[k+1]*R,a=k===0?.62:k===1?.5:.46,x0=cx+s*(i+(e-i)*(k?0:.0)),ep=(B[k]-B[k+1])*h*.2,X=cx+s*R;
+  return `<path class="pose p${k}" d="M${x0} ${y-ep*1.1}C${cx+s*(i+(R-i)*.35)} ${y-ep*.6} ${cx+s*(i+(R-i)*.5)} ${y+ep*.1} ${X} ${y+ep*.25}V${y+ep*1.25}C${cx+s*(i+(R-i)*.45)} ${y+ep*1.1} ${cx+s*(i+(R-i)*.12)} ${y+ep*.8} ${x0} ${y+2}Z" fill="url(#q${k}${s<0?'g':'d'})"/>${calme?'':[.2,.5,.8].map((f,j)=>`<path class="court" pathLength="1" d="M${x0} ${y-ep*(1-f)}C${cx+s*(i+(R-i)*.4)} ${y-ep*.3+ep*f} ${cx+s*(i+(R-i)*.5)} ${y+ep*(.1+f)} ${X} ${y+ep*(.25+f)}" fill="none" stroke="var(--encre)" stroke-opacity=".55" stroke-width="1.6" stroke-linecap="round" style="animation-delay:${j*.8+k*.3}s"/>`).join('')}`}).join('');
+ z.innerHTML=`<svg viewBox="0 0 ${w} ${h}" aria-hidden="true"><defs><linearGradient id="v" x2="0" y2="1"><stop offset="0" stop-color="var(--tq)"/><stop offset=".3" stop-color="var(--vi)"/><stop offset=".6" stop-color="var(--mg)"/><stop offset=".85" stop-color="var(--or)"/></linearGradient><linearGradient id="o"><stop offset="0" stop-color="#000" stop-opacity=".3"/><stop offset=".3" stop-color="#fff" stop-opacity=".25"/><stop offset=".55" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".38"/></linearGradient>
+ ${[0,1,2].flatMap(k=>['g','d'].map(s=>`<linearGradient id="q${k}${s}" ${s==='g'?'x1="1" x2="0"':''}><stop offset="0" stop-color="color-mix(in srgb,var(${COL[k]}) 25%,var(${COL[k+1]}))"/><stop offset=".55" stop-color="var(--mal)" stop-opacity=".75"/><stop offset="1" stop-color="var(--mal)" stop-opacity=".08"/></linearGradient>`)).join('')}</defs>
+ ${[2,1,0].map(peau).join('')}<path d="M${L(pts(cx,R,h,0,1,-1,60))}L${L(pts(cx,R,h,0,1,1,60).reverse())}Z" fill="url(#v)"/><path d="M${L(pts(cx,R,h,0,1,-1,60))}L${L(pts(cx,R,h,0,1,1,60).reverse())}Z" fill="url(#o)"/>
+ ${calme?'':[-.5,0,.5].map((u,j)=>`<path class="court" pathLength="1" d="M${L(Array.from({length:30},(_,i)=>[(cx+u*demi(i/29)*R).toFixed(1),(i/29*h).toFixed(1)]))}" fill="none" stroke="#fff" stroke-opacity=".85" stroke-width="3" stroke-linecap="round" style="animation-delay:${j*.7}s"/>`).join('')}</svg>`}
+
+function dessiner(){stop?.();stop=null;const z=$('.dessin');z.replaceChildren();z.setAttribute('aria-label','Entonnoir : '+N.map((n,i)=>fr(n)+' '+NOM[i].toLowerCase()).join(', '));stop=MAQ[m][2](z,z.clientWidth,z.clientHeight)||null;pousser()}
+function pousser(){document.querySelectorAll('.disque').forEach(d=>{d.style.left=touche&&+d.dataset.d===vise?(vise?'66%':'56%'):'50%'})}
+let touche=false;
+function detail(){const i=vise,t=i<3?100*N[i+1]/N[i]:null,tp=i<3?100*PREC[i+1]/PREC[i]:null,ev=Math.round(100*(N[i]-PREC[i])/PREC[i]),el=$('.detail');el.style.setProperty('--c',`var(${COL[i]})`);
+ const l=[['Nombre',fr(N[i])],['Par rapport à la période d’avant','+'+ev+' %']];if(i<3){l.push(['Continuent',pc(t)],['Avant, ils étaient',pc(tp)],['Perdus',fr(N[i]-N[i+1])])}if(i===2)l.push(['Argent laissé, environ',fr((N[2]-N[3])*PANIER)+' €']);
+ el.innerHTML=`<h2><i></i>${NOM[i]}</h2><dl>${l.map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join('')}</dl><p>${CONSEIL[i]}</p>`;
+ document.querySelectorAll('.etapes button').forEach((b,j)=>b.setAttribute('aria-pressed',j===i));if(touche)$('.scene').dataset.vise=i;else delete $('.scene').dataset.vise;pousser()}
+function choisir(k){m=k;touche=false;vise=0;history.replaceState(0,'','#'+(k+1));document.querySelectorAll('.choix [data-m]').forEach((b,j)=>b.setAttribute('aria-pressed',j===k));$('h1').textContent=(k+1)+'. '+MAQ[k][0];$('.intro p').textContent=MAQ[k][1];detail();dessiner()}
+$('.choix').innerHTML=MAQ.map((q,i)=>`<button type="button" data-m="${i}" aria-label="Maquette ${i+1}, ${q[0]}">${i+1}</button>`).join('')+'<button type="button" id="theme" aria-label="Changer le thème"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/></svg></button>';
+$('.etapes').innerHTML=N.map((n,i)=>`<button type="button" ${i===0?'data-fuite':''} style="--c:var(${COL[i]})"><b class="n">${fr(n)}</b><span>${NOM[i]}</span>${i<3?`<small><b>${pc(100*N[i+1]/n)} continuent</b><br><i>${fr(n-N[i+1])} ${PERTE[i]}</i></small>`:''}</button>`).join('');
+document.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>choisir(+b.dataset.m));
+document.querySelectorAll('.etapes button').forEach((b,i)=>b.onclick=()=>{touche=!(touche&&vise===i);vise=i;detail()});
+$('.rejouer').onclick=dessiner;$('#theme').onclick=()=>{const c=getComputedStyle(document.documentElement).colorScheme;document.documentElement.dataset.theme=c==='light'?'dark':'light';dessiner()};
+let l=innerWidth;addEventListener('resize',()=>{if(innerWidth!==l){l=innerWidth;dessiner()}});choisir(Math.min(m,4));
+</script></body></html>

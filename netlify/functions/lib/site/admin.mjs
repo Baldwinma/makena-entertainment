@@ -58,37 +58,36 @@ async function trouver(base, id) {
    réservation (d'après le lien saisi dans la page, version en ligne sinon celle du code), la page Trips d'un voyage */
 const SITE = /^https?:\/\/(www\.)?makenaevents\.com(?=\/|$)/i;
 const LIEN_PARENT = { evenement: c => c?.festival?.lien, guide: c => c?.cible?.lien, reservation: c => c?.retour?.href };
-async function parents(base, index, enLigne) {
+function parents(index, enLigne) {
   const parChemin = new Map(index.flatMap(p => [p.chemin, ...(p.anciens || [])].filter(Boolean).map(c => [normaliser(c), p.id])));
   const trips = index.find(p => p.modele === 'voyages')?.id ?? null;
-  const paires = await Promise.all(index.map(async p => {
+  const paires = index.map(p => {
     if (p.modele === 'voyage' || p.modele === 'festival') { /* fin du séjour ou de la semaine : range ce qui est passé */
-      const c = (enLigne.has(p.id) ? valeur(await base.lire(cle.page('en', p.id))) : null) || DEFAUTS[p.id] || {};
+      const c = valeur(enLigne.get(p.id)) || DEFAUTS[p.id] || {};
       const fin = [c.fin, c.debut].find(x => /^\d{4}-\d{2}-\d{2}$/.test(x || '')) || null;
       return [p.id, { ...(p.modele === 'voyage' ? { parent: trips } : {}), fin }];
     }
     if (!LIEN_PARENT[p.modele]) return [p.id, {}];
-    const c = (enLigne.has(p.id) ? valeur(await base.lire(cle.page('en', p.id))) : null) || DEFAUTS[p.id] || {};
+    const c = valeur(enLigne.get(p.id)) || DEFAUTS[p.id] || {};
     const lien = LIEN_PARENT[p.modele](c);
     const parent = typeof lien === 'string' && lien ? parChemin.get(normaliser(lien.replace(SITE, ''))) ?? null : null;
     const date = p.modele === 'evenement' && /^\d{4}-\d{2}-\d{2}$/.test(c.date || '') ? c.date : null;
     /* soirée : la liste affiche le nom publié (une page renommée garde sinon son nom de création) */
     const nom = p.modele === 'evenement' && enLigne.has(p.id) && typeof c.nom === 'string' && c.nom.trim() ? { titre: c.nom.trim() } : {};
     return [p.id, { parent: parent === p.id ? null : parent, date, ...nom }];
-  }));
+  });
   return new Map(paires);
 }
 
 /** Soirée en ligne dont le nom publié a changé mais dont l'adresse porte encore le nom d'origine (renommée avant que
  *  l'adresse suive le nom) : prend l'adresse de son nom, l'ancienne redirige. Une adresse choisie à la main n'est pas touchée.
  *  Un échec ne bloque jamais la liste. */
-async function rattraperAdresses(base, purger, qui) {
+async function rattraperAdresses(base, purger, qui, index, enLigne) {
+  let bouge = false;
   try {
-    const index = await lireIndex(async k => (await base.lire(k))?.value ?? null);
     const soirees = index.filter(p => p.modele === 'evenement' && p.statut === 'publie' && typeof p.chemin === 'string' && p.chemin.startsWith('/events/') && DEFAUTS[p.id]?.nom);
-    let bouge = false;
     for (const p of soirees) {
-      const nouveauNom = String(valeur(await base.lire(cle.page('en', p.id)))?.nom || '').trim();
+      const nouveauNom = String(valeur(enLigne.get(p.id))?.nom || '').trim();
       const ancienNom = String(DEFAUTS[p.id].nom).trim(), seg = p.chemin.split('/').pop();
       if (!nouveauNom || nouveauNom === ancienNom || !vers(ancienNom) || !seg.endsWith(vers(ancienNom)) || seg.endsWith(vers(nouveauNom))) continue;
       const avant = p.chemin;
@@ -96,16 +95,24 @@ async function rattraperAdresses(base, purger, qui) {
     }
     if (bouge) await purgerSansEchec(purger, ['site']);
   } catch (e) { console.error('admin-site : adresses non rattrapées :', e.message); }
+  return bouge;
 }
 
-async function liste(base) {
-  const [index, publiees, brouillons, ligneIndex] = await Promise.all([
-    lireIndex(async k => (await base.lire(k))?.value ?? null), base.lister('site:page:en:'), base.lister('site:brouillon:en:'), base.lire(cle.index),
-  ]);
-  const maj = new Map(publiees.map(l => [l.key.slice('site:page:en:'.length), l]));
+const PAGES_EN = 'site:page:en:';
+/** Index et pages en ligne (anglais, valeurs comprises) en deux requêtes, au lieu d'une lecture par page. */
+async function lireListe(base) {
+  const [ligneIndex, lignes] = await Promise.all([base.lire(cle.index), base.lireTout(PAGES_EN)]);
+  const index = await lireIndex(async () => ligneIndex?.value ?? null);
+  return { index, ligneIndex, maj: new Map(lignes.map(l => [l.key.slice(PAGES_EN.length), l])) };
+}
+
+async function liste(base, purger, qui) {
+  const [lu, brouillons] = await Promise.all([lireListe(base), base.lister('site:brouillon:en:')]);
+  /* soirées renommées avant que l'adresse suive le nom : rattrapées à l'ouverture de la liste ; relue seulement si une adresse a bougé */
+  const { index, ligneIndex, maj } = (await rattraperAdresses(base, purger, qui, lu.index, lu.maj)) ? await lireListe(base) : lu;
   /* brouillon enregistré mais pas publié : signalé dans la liste pour ne pas l'oublier */
   const enAttente = new Set(brouillons.map(l => l.key.slice('site:brouillon:en:'.length)));
-  const liens = await parents(base, index, new Set(maj.keys()));
+  const liens = parents(index, maj);
   const pages = [...index, COMMUN].map(p => ({ id: p.id, modele: p.modele, chemin: p.chemin, titre: p.titre, statut: p.statut, brouillon: enAttente.has(p.id), maj: maj.get(p.id)?.updated_at ?? null, par: maj.get(p.id)?.updated_by ?? null, ...liens.get(p.id) }));
   return json(200, { pages, versionIndex: ligneIndex?.updated_at ?? null });
 }
@@ -320,9 +327,8 @@ function billetsDeDestination(c) {
 
 /** Rangement des billets pour l'écran Billets : billet → destination (page festival qui le vend, ou parent de la page soirée). */
 async function rangementBillets(base) {
-  const [index, publiees] = await Promise.all([lireIndex(async k => (await base.lire(k))?.value ?? null), base.lister('site:page:en:')]);
-  const enLigne = new Set(publiees.map(l => l.key.slice('site:page:en:'.length)));
-  const lire = async p => (enLigne.has(p.id) ? valeur(await base.lire(cle.page('en', p.id))) : null) || DEFAUTS[p.id] || {};
+  const { index, maj } = await lireListe(base);
+  const lire = async p => valeur(maj.get(p.id)) || DEFAUTS[p.id] || {};
   const festivals = index.filter(p => p.modele === 'festival' && p.statut !== 'archive');
   const evenements = index.filter(p => p.modele === 'evenement');
   const [contenus, evs] = await Promise.all([Promise.all(festivals.map(lire)), Promise.all(evenements.map(lire))]);
@@ -547,8 +553,19 @@ async function reprise(base, purger, qui, appliquer) {
 }
 
 /** Admin › Pages › Links : toutes les lignes (masquées, passées, pages disparues) et les soirées proposées pour les ★. */
+/** Lecteur pour les écrans qui chargent beaucoup de pages : pages en ligne lues en une requête, chaque autre clé une fois. */
+async function lecteurGroupe(base) {
+  const pages = new Map((await base.lireTout(PAGES_EN)).map(l => [l.key, l.value ?? null]));
+  const memo = new Map();
+  return k => {
+    if (k.startsWith(PAGES_EN)) return Promise.resolve(pages.get(k) ?? null);
+    if (!memo.has(k)) memo.set(k, base.lire(k).then(l => l?.value ?? null));
+    return memo.get(k);
+  };
+}
+
 async function lignesLiens(base) {
-  const lire = async k => (await base.lire(k))?.value ?? null;
+  const lire = await lecteurGroupe(base);
   const index = await lireIndex(lire);
   const [r, pages, soirees] = await Promise.all([
     chargerPage({ id: 'liens', lireReglage: lire, sansLiens: true }).catch(() => null),
@@ -584,8 +601,7 @@ export async function traiter(req, { base, purger }) {
       if (action === 'comptes') return await listeComptes(base);
       if (action === 'liste') {
         /* soirées renommées avant que l'adresse suive le nom : rattrapées à l'ouverture de la liste (même droit « pages » que publier) */
-        await rattraperAdresses(base, purger, admin.username);
-        return await liste(base);
+        return await liste(base, purger, admin.username);
       }
       if (action === 'reprise') return await reprise(base, purger, admin.username, false);
       if (action === 'page') return await page(base, u.searchParams.get('id'), langue);

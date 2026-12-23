@@ -13,6 +13,7 @@ export function baseMemoire() {
     m, appels: [],
     async lire(k) { return m.has(k) ? { key: k, ...m.get(k) } : null; },
     /* comme la vraie base : clé, date et auteur seulement, jamais la valeur */
+    async lireTout(pre) { return [...m].filter(([k]) => k.startsWith(pre)).map(([key, v]) => ({ key, ...v })); },
     async lister(pre) { return [...m].filter(([k]) => k.startsWith(pre)).map(([key, v]) => ({ key, updated_at: v.updated_at, updated_by: v.updated_by })); },
     async ecrire(k, value, { version, qui }) {
       if ((m.get(k)?.updated_at ?? null) !== (version ?? null)) return { conflit: { key: k, ...m.get(k) } };

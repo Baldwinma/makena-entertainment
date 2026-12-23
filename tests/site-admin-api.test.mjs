@@ -18,6 +18,7 @@ function baseMemoire(depart = {}, { enPanne = false } = {}) {
   const b = {
     ecrites: [], supprimees: [],
     async lire(cle) { if (enPanne) throw new Error('panne'); return m.has(cle) ? { key: cle, ...m.get(cle) } : null; },
+    async lireTout(pre) { if (enPanne) throw new Error('panne'); return [...m].filter(([k]) => k.startsWith(pre)).map(([key, v]) => ({ key, ...v })); },
     async lister(prefixe) { if (enPanne) throw new Error('panne'); return [...m].filter(([k]) => k.startsWith(prefixe)).map(([key, v]) => ({ key, updated_at: v.updated_at, updated_by: v.updated_by })); },
     async ecrire(cle, valeur, { version, qui }) {
       if (enPanne) throw new Error('panne');

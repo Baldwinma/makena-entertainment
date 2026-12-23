@@ -114,3 +114,15 @@ test('375 px : nom et boutons sur une seule ligne (Portimão et Berlin avec 🗑
     assert.ok(Math.max(...r) - Math.min(...r) <= 14, ref + ' : ' + r);
   }
 });
+
+test('groupes par ville : ajoutés dans l’Admin, écrits dans le contenu', async () => {
+  const p = await ouvrir();
+  await p.click('[data-lk-ajouter="groupes"]');
+  const r = '[data-lk-liste="groupes"] [data-lk-rang]:nth-child(1)';
+  await p.fill(`${r} input[data-lk-nom]`, 'Paris');
+  await p.fill(`${r} input[data-lk-url]`, 'https://chat.whatsapp.com/test');
+  await p.press(`${r} input[data-lk-url]`, 'Enter');
+  await p.click(`${r} [data-lk-valider]`);
+  const g = (await enregistrer(p)).groupes;
+  assert.deepEqual([g.length, g[0].nom, g[0].url, g[0].valide], [1, 'Paris', 'https://chat.whatsapp.com/test', true]);
+});

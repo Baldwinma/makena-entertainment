@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { liensAuto } from '../netlify/functions/lib/site/liens-auto.mjs';
+import { liensAuto, composerLiens } from '../netlify/functions/lib/site/liens-auto.mjs';
 
 const AUJ = '2027-01-10';
 const portimao = { _id: 'portimao', _modele: 'festival', _chemin: '/portimao', _anciens: ['/afronation'], ville: 'Portimão', titre: 'Makena returns to Portimão', debut: '2027-06-05', fin: '2027-06-13', photo_haut: 'https://x.test/p.webp',
@@ -18,7 +18,6 @@ test('destination publiée sans réglage : visible, à valider, valeurs de la pa
   assert.deepEqual(pick(r.destinations[0], ['ref', 'nom', 'lien', 'visible', 'valide', 'auto']),
     { ref: 'portimao', nom: 'Portimão', lien: '/portimao', visible: true, valide: false, auto: true });
   assert.deepEqual(r.destinations[0].photos, ['https://x.test/p.webp']);
-  assert.equal(r.destinations[0].bouton, 'More Portimão');
 });
 
 test('dates affichées : « Jun 5–13, 2027 »', () => {
@@ -111,4 +110,71 @@ test('externes et réseaux : seulement validés, visibles et sûrs', () => {
 test('pages null ou illisibles : aucune erreur', () => {
   assert.deepEqual(liensAuto({}, null, null, AUJ).destinations, []);
   assert.deepEqual(liensAuto({}, { x: null, y: { _id: 'y', _modele: 'festival' } }, {}, AUJ).destinations, []);
+});
+
+/* ---------- page « Courant » : une destination en vedette, ses soirées, les autres lieux, les groupes ---------- */
+const vente = { ...portimao, statut: 'en_vente', photo_haut: 'images/accueil/boat.webp', evenements: [
+  { id: 'welcome', nom: 'Welcome Party', date: '2027-06-05', debut: '22:00', photo: 'images/accueil/boat.webp', billet_id: 'pt27_welcome_party' },
+  { id: 'white', nom: 'All White Night', date: '2027-06-08', debut: '22:00' }],
+  packages: { liste: [{ billet_id: 'pt27_pass_3', nom: '3X Access Pass' }, { billet_id: 'pt27_pass_all', nom: 'VIP Infinite Pass' }] } };
+const paris = { _id: 'paris', _modele: 'festival', _chemin: '/paris', ville: 'Paris', debut: '2027-06-18', fin: '2027-06-22', statut: 'annonce', photo_haut: 'images/accueil/roof.webp' };
+const compose = (c, p, auj = AUJ) => composerLiens(liensAuto(c, p, {}, auj));
+
+test('vedette : la destination en vente passe devant, même si une autre est plus proche', () => {
+  const r = compose({}, { jamaica, portimao: vente, paris });
+  assert.equal(r.vedette.ref, 'portimao');
+  assert.equal(r.vedette.prix, 1500);
+  assert.equal(r.vedette.devise, 'eur');
+  assert.equal(r.vedette.billets, '/portimao#programme');
+  assert.deepEqual(r.lieux.map(x => x.ref), ['jamaica', 'paris']);
+});
+
+test('soirées : jour en clair, photo et prix automatiques ; sans billet, pas de prix', () => {
+  const [a, b] = compose({}, { portimao: vente }).soirees;
+  assert.deepEqual(pick(a, ['quand', 'photo', 'prix', 'billet']), { quand: 'Sat, Jun 5', photo: 'images/accueil/boat.webp', prix: 1500, billet: 'pt27_welcome_party' });
+  assert.equal(b.prix, null);
+});
+
+test('ventes pas ouvertes : pas en vente ; ouvertes toutes seules à la date', () => {
+  const p = { portimao: { ...vente, statut: 'annonce', ouverture: '2027-02-01' } };
+  assert.equal(compose({}, p).vedette.enVente, false);
+  assert.equal(compose({}, p, '2027-02-01').vedette.enVente, true);
+  const cache = compose({}, { portimao: { ...vente, statut: 'annonce_cache' } });
+  assert.equal(cache.vedette.prix, null);
+  assert.equal(cache.soirees[0].prix, null);
+  assert.deepEqual(cache.vedette.passes, []);
+});
+
+test('pass : noms repris de la page, sans le mot « Pass »', () => {
+  assert.deepEqual(compose({}, { portimao: vente }).vedette.passes, ['3X Access', 'VIP Infinite']);
+});
+
+test('photo 3/4 : celle choisie dans l’Admin, sinon celle du dépôt, sinon celle de la page', () => {
+  const c = { destinations: [{ ref: 'portimao', photos: [{ image: 'images/accueil/red.webp' }] }] };
+  assert.equal(compose(c, { portimao: vente }).vedette.photo, 'images/accueil/red.webp');
+  assert.equal(compose({}, { portimao: vente }).vedette.photo, 'images/liens/portimao.webp');
+  assert.equal(compose({}, { rome: { ...vente, _id: 'rome' } }).vedette.photo, 'images/accueil/boat.webp');
+});
+
+test('groupes : ceux de l’Admin ; sinon le lien WhatsApp déjà saisi, jamais répété plus bas', () => {
+  const wa = { nom: 'WhatsApp community', url: 'https://chat.whatsapp.com/abc', visible: true, valide: true };
+  const eb = { nom: 'Eventbrite', url: 'https://www.eventbrite.com/o/x', visible: true, valide: true };
+  const sans = compose({ externes: [wa, eb], reseaux: [eb] }, {});
+  assert.deepEqual(sans.groupes.map(g => g.nom), ['WhatsApp community']);
+  assert.deepEqual(sans.externes, []);
+  const avec = compose({ externes: [eb], groupes: [{ nom: 'Paris', url: 'https://chat.whatsapp.com/p', visible: true, valide: true }, { nom: 'Off', url: 'https://chat.whatsapp.com/o', visible: false, valide: true }] }, {});
+  assert.deepEqual(avec.groupes.map(g => g.nom), ['Paris']);
+  assert.deepEqual(avec.externes.map(g => g.nom), ['Eventbrite']);
+});
+
+test('aucune destination : pas de vedette, aucune erreur', () => {
+  const r = compose({}, {});
+  assert.equal(r.vedette, null);
+  assert.deepEqual([r.soirees, r.lieux], [[], []]);
+});
+
+test('visuel provisoire (titre écrit) : la vignette prend la photo ; une vraie photo de l’Admin l’emporte', () => {
+  const avec = photo => compose({}, { portimao: { ...vente, evenements: [{ id: 'w', nom: 'W', date: '2027-06-05', photo }] } }).soirees[0].photo;
+  assert.equal(avec('images/festival/portimao-2027/welcome-party.webp'), 'images/liens/soirees/welcome-party.webp');
+  assert.equal(avec('images/accueil/red.webp'), 'images/accueil/red.webp');
 });

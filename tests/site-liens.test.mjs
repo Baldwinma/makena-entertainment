@@ -1,6 +1,7 @@
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
-import { rendu, serveur, chromium, horsLigne } from './aide.mjs';
+import { rendu, serveur, chromium, horsLigne, enVente, enAnnonce } from './aide.mjs';
+import { DEFAUTS } from '../netlify/functions/lib/site/defauts.gen.mjs';
 import { MODELES } from '../netlify/functions/lib/site/modeles/index.mjs';
 import { valider } from '../netlify/functions/lib/site/champs.mjs';
 import { construire } from '../netlify/functions/sitemap.mjs';
@@ -9,30 +10,88 @@ import { lireIndex, chargerPage } from '../netlify/functions/lib/site/contenu.mj
 const lds = h => [...h.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map(m => JSON.parse(m[1]));
 const INTERDIT = /(official|partner|sponsor|presents)[^.<]{0,40}afro ?nation|afro ?nation[^.<]{0,40}(official|partner|sponsor|presents)/i;
 
-test('/links : un seul h1 avec le nom, bio, diaporama', async () => {
+test('/links : un seul h1 avec le nom, phrase courte, billets puis groupe puis soirées puis réseaux', async () => {
   const h = await rendu('/links');
   assert.ok(h, 'page rendue');
   assert.equal((h.match(/<h1[\s>]/g) || []).length, 1);
   assert.match(h, /<h1[^>]*>Makena Entertainment<\/h1>/);
-  assert.match(h, /Afrobeats &amp; Caribbean events, group trips and festival weekends\./);
-  assert.ok((h.match(/class="lk-dia-ph/g) || []).length >= 2, 'photos du diaporama');
+  assert.match(h, /The most iconic parties of your life/);
+  const ordre = ['class="lk-pr', 'class="lk-gd', 'class="lk-ev', 'class="lk-fin', 'class="lk-soc'].map(x => h.indexOf(x));
+  assert.ok(ordre.every((x, i) => x > 0 && (!i || x > ordre[i - 1])), 'ordre : ' + ordre);
 });
 
-test('/links : destinations avec liens réels, passées absentes', async () => {
+test('/links : le haut mène aux billets de Portimão, prix automatique', async () => {
   const h = await rendu('/links');
-  assert.match(h, /<li class="lk-ligne[^"]*" data-ref="portimao"/);
-  assert.match(h, /href="\/portimao"/);
-  assert.match(h, /More Portimão/);
-  assert.doesNotMatch(h, /data-ref="punta-cana"/);
-  assert.match(h, /Afro Nation week after parties/);
+  const pr = h.match(/<a class="lk-pr[\s\S]*?<\/a>/)[0];
+  assert.match(pr, /href="\/portimao#programme"/);
+  assert.match(pr, /Buy now/);
+  assert.match(pr, /from €15/);
+  assert.match(pr, /Jun 5–13, 2027/);
+  assert.match(pr, /src="\/images\/liens\/portimao\.webp"/);
 });
 
-test('/links : liens externes (nouvel onglet) et réseaux', async () => {
+test('/links : 3 soirées, les pass, les autres lieux ; passées absentes', async () => {
+  const h = await rendu('/links', async () => null);
+  assert.equal((h.match(/data-lk-ev="liens_soiree"/g) || []).length, 3);
+  assert.match(h, /3X Access, Elite, VIP Infinite/);
+  assert.match(h, /href="\/portimao#passes"/);
+  assert.match(h, /data-s="paris"[\s\S]*?Get notified/);
+  assert.match(h, /data-s="jamaica"[\s\S]*?Join the list/);
+  assert.doesNotMatch(h, /punta-cana/);
+});
+
+test('/links : ni stock, ni compte à rebours, ni remise, ni carte à retourner', async () => {
+  const h = (await rendu('/links')).replace(/<script[\s\S]*?<\/script>/g, '');
+  assert.doesNotMatch(h, /10 ?%|\bleft\b|remaining|countdown|lk-dos|lk-bt/i);
+});
+
+test('/links : groupe et réseaux s’ouvrent dans un nouvel onglet', async () => {
   const h = await rendu('/links');
-  assert.match(h, /<a class="lk-ext"[^>]*href="https:\/\/www\.eventbrite\.com\/o\/makena-entertainment-110594774951"[^>]*target="_blank" rel="noopener"/);
-  assert.match(h, /href="https:\/\/chat\.whatsapp\.com\/BiAHKgTKzhQ3KXasjOwDRs"/);
+  assert.match(h, /<a class="lk-bo[^"]*"[^>]*href="https:\/\/chat\.whatsapp\.com\/BiAHKgTKzhQ3KXasjOwDRs"[^>]*target="_blank" rel="noopener"[^>]*data-lk-ev="liens_groupe"/);
   assert.match(h, /class="lk-soc"[\s\S]*instagram\.com\/makena_entertainment/);
-  for (const ev of ['liens_ouvrir', 'liens_plus', 'liens_externe', 'liens_reseau']) assert.match(h, new RegExp(`data-lk-ev="${ev}"`));
+  for (const ev of ['liens_billets', 'liens_groupe', 'liens_soiree', 'liens_pass', 'liens_plus', 'liens_reseau']) assert.match(h, new RegExp(`data-lk-ev="${ev}"`));
+});
+
+const avec = f => { const c = structuredClone(DEFAUTS.liens); f(c); return async k => (k === 'site:page:en:liens' ? JSON.stringify(c) : enVente(k)); };
+
+test('Admin : photo du haut, groupes par ville, Snapchat reconnu par son adresse, textes', async () => {
+  const lien = (nom, url) => ({ nom, url, icone: 'lien', visible: true, valide: true });
+  const h = await rendu('/links', avec(c => {
+    c.haut.photo = 'images/accueil/red.webp';
+    c.groupes = [lien('Portimão', 'https://chat.whatsapp.com/aaa'), lien('Paris', 'https://chat.whatsapp.com/bbb')];
+    c.reseaux.push(lien('Snapchat', 'https://www.snapchat.com/add/test'));
+    c.textes.titre_billets = 'Grab *yours.*';
+  }));
+  assert.match(h, /<a class="lk-pr[\s\S]*?src="\/images\/accueil\/red\.webp"/);
+  assert.match(h, /chat\.whatsapp\.com\/aaa[\s\S]*?Portimão[\s\S]*?chat\.whatsapp\.com\/bbb[\s\S]*?Paris/);
+  assert.match(h, /aria-label="Snapchat"[^>]*data-ic="snapchat"/);
+  assert.match(h, /Grab<br><em>yours\.<\/em>/);
+});
+
+test('ancien contenu enregistré (diaporama, anciens textes) : la nouvelle page s’affiche quand même', async () => {
+  const h = await rendu('/links', avec(c => {
+    delete c.groupes; delete c.haut.accroche;
+    c.haut = { nom: 'Makena Entertainment', bio: 'Old bio', photos: [{ image: 'images/accueil/white.webp' }], duree: 5, diaporama: true };
+    c.textes = { titre_dest: 'Destinations', repli: 'x', plus: 'More {name}' };
+    c.destinations = [{ ref: 'dc', visible: false }, { ref: 'jamaica', visible: false }];
+  }));
+  assert.match(h, /Get<br><em>tickets\.<\/em>/);
+  assert.match(h, /Buy now/);
+  assert.doesNotMatch(h, /data-s="(dc|jamaica)"/);
+});
+
+test('ventes fermées : « Get notified » sans prix dans le haut', async () => {
+  const h = await rendu('/links', enAnnonce('portimao'));
+  const pr = h.match(/<a class="lk-pr[\s\S]*?<\/a>/)[0];
+  assert.match(pr, /Get notified/);
+  assert.doesNotMatch(pr, /Buy now|€/);
+});
+
+test('rubans : ils commencent au-dessus du bord, cachés sous l’en-tête', async () => {
+  const h = await rendu('/links');
+  const pr = h.match(/<a class="lk-pr[\s\S]*?<\/a>/)[0];
+  const y = [...pr.matchAll(/ d="M[\d.-]+ (-?[\d.]+)/g)].map(m => Number(m[1]));
+  assert.equal(y.filter(v => v <= -20).length, 3, 'trois rubans : ' + y);
 });
 
 test('/links : SEO — titre, JSON-LD Organization + ItemList, aucun mot interdit près d’Afro Nation', async () => {
@@ -56,7 +115,7 @@ test('/links : dans le sitemap', async () => {
 test('schéma : tout facultatif sauf le nom ; lien javascript: refusé', () => {
   const m = MODELES.liens;
   assert.ok(m, 'modèle enregistré');
-  for (const cle of ['haut', 'textes', 'destinations', 'annonces', 'externes', 'reseaux', 'seo_titre', 'indexer']) assert.ok(m.schema.some(c => c.cle === cle), cle);
+  for (const cle of ['haut', 'textes', 'destinations', 'annonces', 'groupes', 'externes', 'reseaux', 'seo_titre', 'indexer']) assert.ok(m.schema.some(c => c.cle === cle), cle);
   const ok = valider(m.schema, { haut: { nom: 'Makena' } });
   assert.deepEqual(ok.erreurs.filter(e => !/^seo_/.test(e.champ)), []);
   const r = valider(m.schema, { haut: { nom: 'Makena' }, externes: [{ nom: 'X', url: 'javascript:alert(1)', visible: true, valide: true }] });
@@ -69,54 +128,63 @@ test('base en panne : page rendue depuis le défaut du dépôt', async () => {
   assert.ok(r.contenu._lignes.destinations.length >= 1);
 });
 
-test('voyage sans soirées : lien direct vers sa page, pas de carte qui se retourne', async () => {
-  const h = await rendu('/links');
-  const li = h.match(/<li class="lk-ligne[^"]*" data-ref="jamaica"[\s\S]*?<\/li>/)[0];
-  assert.match(li, /lk-ann/);
-  assert.match(li, /href="\/jamaica"/);
-  assert.doesNotMatch(li, /lk-bt/);
-});
-
-/* ---------- navigateur : flip, fermeture dans le vide, diaporama, mesure ---------- */
+/* ---------- navigateur : achat, thème, rubans, barre du bas, mesure ---------- */
 let srv, b;
 before(async () => { srv = await serveur(); b = await chromium.launch(); });
 after(async () => { await b.close(); srv.close(); });
-const ouvrir = async (o = {}) => {
+const ouvrir = async (o = {}, avant = null) => {
   const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, ...o }); await horsLigne(ctx);
   const p = await ctx.newPage(); p.setDefaultTimeout(10000); p.errs = []; p.on('pageerror', e => p.errs.push(e.message));
   await p.addInitScript(() => { window.__ev = []; Object.defineProperty(window, 'mkMesure', { configurable: true, get: () => (n, x) => window.__ev.push([n, x]), set: () => {} }); });
+  if (avant) await avant(p);
   await p.goto(srv.url + '/links', { waitUntil: 'load' });
   return p;
 };
-const ouvertes = p => p.$$eval('.lk-ligne.retourne', l => l.map(x => x.dataset.ref));
 
-test('carte : une seule ouverte, reste ouverte sur une soirée, se ferme dans le vide', async () => {
-  const p = await ouvrir();
-  /* une seule destination a des soirées dans le dépôt : une copie sert de seconde carte */
-  await p.evaluate(() => { const li = document.querySelector('.lk-ligne[data-ref="portimao"]'); const c = li.cloneNode(true); c.dataset.ref = 'copie'; li.after(c); });
-  await p.click('.lk-ligne[data-ref="portimao"] .lk-bt');
-  await p.waitForTimeout(700);
-  assert.deepEqual(await ouvertes(p), ['portimao']);
-  assert.equal(await p.getAttribute('.lk-ligne[data-ref="portimao"] .lk-bt', 'aria-expanded'), 'true');
-  await p.click('.lk-ligne[data-ref="copie"] .lk-bt');
-  await p.waitForTimeout(700);
-  assert.deepEqual(await ouvertes(p), ['copie']);
-  await p.click('.lk-ligne[data-ref="copie"] .lk-dos-h');
-  await p.waitForTimeout(300);
-  assert.deepEqual(await ouvertes(p), ['copie']);
-  await p.click('h1');
-  await p.waitForTimeout(700);
-  assert.deepEqual(await ouvertes(p), []);
-  assert.deepEqual(p.errs, []);
+test('premier écran : acheter et rejoindre le groupe visibles sans descendre', async () => {
+  for (const [width, height] of [[390, 844], [360, 660]]) {
+    const p = await ouvrir({ viewport: { width, height }, reducedMotion: 'reduce' });
+    const [achat, groupe, larg] = await p.evaluate(() => [document.querySelector('.lk-pr .lk-bo').getBoundingClientRect().bottom, document.querySelector('.lk-gd .lk-bo').getBoundingClientRect().bottom, (i => i.width / i.height)(document.querySelector('.lk-pr img').getBoundingClientRect())]);
+    assert.ok(achat < height && groupe < height, `${width} × ${height} : ${achat}, ${groupe}`);
+    assert.ok(Math.abs(larg - .75) < .01, 'photo 3/4 : ' + larg);
+    assert.deepEqual(p.errs, []);
+  }
 });
 
-test('mouvement réduit : pas de rotation, la carte s’ouvre quand même', async () => {
+test('fond clair et fond sombre : ceux du site', async () => {
+  const fond = async colorScheme => { const p = await ouvrir({ colorScheme }); return p.$eval('.lk', x => getComputedStyle(x).backgroundColor); };
+  assert.equal(await fond('light'), 'rgb(244, 237, 226)');
+  assert.equal(await fond('dark'), 'rgb(0, 0, 0)');
+});
+
+test('barre du bas : cachée en haut, visible une fois les billets passés', async () => {
   const p = await ouvrir({ reducedMotion: 'reduce' });
-  await p.click('.lk-ligne[data-ref="portimao"] .lk-bt');
-  const rot = await p.evaluate(() => document.getAnimations().some(a => JSON.stringify(a.effect?.getKeyframes?.() || []).includes('rotateY')));
-  assert.equal(rot, false);
-  await p.waitForTimeout(300);
-  assert.deepEqual(await ouvertes(p), ['portimao']);
+  assert.equal(await p.$eval('.lk-dock', x => x.inert), true);
+  await p.evaluate(() => scrollTo({ top: 700, behavior: 'instant' }));
+  await p.waitForFunction(() => !document.querySelector('.lk-dock').inert);
+  assert.match(await p.textContent('.lk-dock'), /Get tickets/);
+});
+
+test('mouvement réduit : aucune animation', async () => {
+  const p = await ouvrir({ reducedMotion: 'reduce' });
+  assert.equal(await p.evaluate(() => document.getAnimations().filter(a => a.effect?.target?.closest('.lk')).length), 0);
+});
+
+test('prix en direct : la release en cours remplace le prix, une soirée complète le dit', async () => {
+  const p = await ouvrir({}, async p => p.route('**/ticket-availability', r => r.fulfill({ json: { events: [
+    { ticketId: 'pt27_welcome_party', soldOut: true, tiers: [], activeTier: null },
+    { ticketId: 'pt27_brunch_day_party_june_6', soldOut: false, tiers: [], activeTier: { amount: 2500, currency: 'eur' } }] } })));
+  await p.waitForFunction(() => /Sold out/.test(document.querySelector('[data-lk-prix="pt27_welcome_party"]').textContent));
+  assert.equal(await p.textContent('[data-lk-prix="pt27_brunch_day_party_june_6"]'), '€25');
+});
+
+test('ouvrir une page : les vagues couvrent l’écran sans retarder le départ', async () => {
+  const p = await ouvrir();
+  /* le départ est retenu après le script de la page : on voit ce qu'il a fait */
+  await p.evaluate(() => addEventListener('click', e => { window.__retenu = e.defaultPrevented; e.preventDefault(); }));
+  await p.click('.lk-pr');
+  assert.equal(await p.evaluate(() => window.__retenu), false, 'le lien part tout de suite');
+  await p.waitForSelector('.lk-ouvre.on');
 });
 
 test('pas de débordement à 375 et 1280 px', async () => {
@@ -126,23 +194,12 @@ test('pas de débordement à 375 et 1280 px', async () => {
   }
 });
 
-test('diaporama : la photo suivante apparaît', async () => {
-  const p = await ouvrir();
-  await p.evaluate(() => { document.querySelector('.lk-dia').dataset.duree = '2'; window.dispatchEvent(new Event('lk-dia')); });
-  await p.waitForTimeout(2600);
-  assert.equal(await p.evaluate(() => [...document.querySelectorAll('.lk-dia-ph')].findIndex(x => x.classList.contains('on'))), 1);
-});
-
-test('mesure : ouvrir, soirée/plus, externe, réseau', async () => {
+test('mesure : billets, groupe, soirée, réseau', async () => {
   const p = await ouvrir();
   await p.evaluate(() => document.addEventListener('click', e => { if (e.target.closest('a')) e.preventDefault(); }, true));
-  await p.click('.lk-ligne[data-ref="portimao"] .lk-bt');
-  await p.waitForTimeout(700);
-  await p.click('.lk-ligne[data-ref="portimao"] .lk-plus');
-  await p.click('.lk-ext >> nth=0');
-  await p.click('.lk-soc a >> nth=0');
+  for (const x of ['.lk-pr', '.lk-gd .lk-bo', '[data-lk-ev="liens_soiree"]', '.lk-soc a']) await p.click(x + ' >> nth=0');
   const ev = await p.evaluate(() => window.__ev);
-  assert.deepEqual(ev.map(x => x[0]), ['liens_ouvrir', 'liens_plus', 'liens_externe', 'liens_reseau']);
+  assert.deepEqual(ev.map(x => x[0]), ['liens_billets', 'liens_groupe', 'liens_soiree', 'liens_reseau']);
   assert.deepEqual(ev[0][1], { s: 'portimao' });
 });
 
@@ -155,9 +212,8 @@ test('/links : page isolée — ni en-tête, ni menu, ni pied, titres simples ; 
   assert.match(autre, /id="mk-top"/); assert.match(autre, /<footer/);
 });
 
-test('/links : petits titres de section, et réseaux accessibles au-dessus du bandeau cookies', async () => {
+test('/links : réseaux accessibles au-dessus du bandeau cookies', async () => {
   const p = await ouvrir();
-  assert.equal(await p.$eval('.lk-h', x => getComputedStyle(x).fontSize), '12px');
   await p.waitForSelector('#mk-cookies:not([hidden])');
   await p.evaluate(() => scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' }));
   await p.waitForTimeout(600);

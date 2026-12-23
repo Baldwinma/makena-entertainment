@@ -6,7 +6,9 @@ import { el, remplir } from './dom.js';
 
 etendre({
   lk_dest: ['Destinations et voyages', 'Destinations and trips'],
-  lk_dest_aide: ['Ajoutées toutes seules depuis les pages destination et voyage. Glissez pour trier : la première ligne s’affiche en haut de /links.', 'Added on their own from destination and trip pages. Drag to sort: the first row shows at the top of /links.'],
+  lk_dest_aide: ['Ajoutées toutes seules depuis les pages destination et voyage. Glissez pour trier : la première en vente passe en grand, en haut de /links.', 'Added on their own from destination and trip pages. Drag to sort: the first one on sale is shown large at the top of /links.'],
+  lk_groupes: ['Groupes WhatsApp par ville', 'WhatsApp groups by city'],
+  lk_groupes_aide: ['Un groupe par ville : nom de la ville, puis son lien d’invitation. Les deux premiers se voient dès l’ouverture. Vide : le lien WhatsApp des liens externes.', 'One group per city: city name, then its invite link. The first two show on opening. Empty: the WhatsApp link from the external links.'],
   lk_externes: ['Liens externes', 'External links'],
   lk_reseaux: ['Réseaux (bas de page)', 'Socials (page bottom)'],
   lk_charge: ['Chargement des destinations…', 'Loading destinations…'],
@@ -199,8 +201,8 @@ function destinations({ api }, acces) {
   return bloc(t('lk_dest'), t('lk_dest_aide'), ul, statut, ajout);
 }
 
-/** Liens externes ou réseaux : liste simple du contenu, triée par sa position. */
-function liensSimples(cle, titre) {
+/** Groupes, liens externes ou réseaux : liste simple du contenu, triée par sa position. */
+function liensSimples(cle, titre, aide = () => null) {
   return acces => {
     const ul = el('ul', { class: 'lk-ad-liste', 'data-lk-liste': cle });
     const items = () => { const v = acces.lire(cle); return Array.isArray(v) ? v : []; };
@@ -230,7 +232,7 @@ function liensSimples(cle, titre) {
       a.push(x); sauver();
       const li = ligne(x); ul.append(li); li.querySelector('[data-lk-modifier]').click();
     } });
-    return bloc(titre(), null, ul, ajout);
+    return bloc(titre(), aide(), ul, ajout);
   };
 }
 
@@ -239,6 +241,7 @@ export function editeursLiens({ api }) {
   return {
     destinations: acces => destinations({ api }, acces),
     annonces: () => null, /* mêlées aux destinations */
+    groupes: liensSimples('groupes', () => t('lk_groupes'), () => t('lk_groupes_aide')),
     externes: liensSimples('externes', () => t('lk_externes')),
     reseaux: liensSimples('reseaux', () => t('lk_reseaux')),
   };

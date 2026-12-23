@@ -1,6 +1,7 @@
 # Page Links (/links, lien en bio)
-En cours : validation de la maquette finale `maquettes/liens/v10/index.html` (Courant), puis codage dans le modèle `liens` + Admin (photo 3/4, ★ soirées, groupes, Snapchat, clair et sombre). Branche `DEV/vente-billets`. Fait : page isolée (à fusionner dans main).
+En cours : à fusionner. La vraie page `/links` suit la maquette v10 (Courant), clair et sombre, sur `DEV/vente-billets`. Reste : validation du propriétaire, puis dans Admin › Pages › Links les groupes par ville, Snapchat et la grande photo.
 
+- 2026-12-23 : v10 validée et codée. Les trois rubans partent au-dessus du cadre (y = -24) : ils passent sous l'en-tête, aucun bout visible. Vedette = première destination en vente ; prix = catalogue, puis release en cours (`ticket-availability`) ; ventes fermées = « Get notified » sans prix ; groupes vides = lien WhatsApp des liens externes ; un lien déjà en bas n'est pas répété. Dessins : `modeles/liens-dessins.mjs`. Photos 3/4 par défaut : `images/liens/`. Le diaporama et les cartes qui se retournent sont retirés.
 - 2026-12-23 : base = Courant ; photo entière au format 3/4, élargie vers la gauche ; groupe en carte posée sur le ruban, comme dans Ruban. Coder seulement après validation de v10.
 - 2026-12-23 : appliquer aux 5 propositions les fonds, la police et l'architecture du site, en clair et en sombre. v9 : valeurs de `assets/socle/socle.css` (sable / noir, Unbounded + DM Sans + DM Mono, pilules orange / cyan, cartes Halo, pastille ronde des titres).
 - 2026-12-23 : mélanger Biais et Vagues (v7), aux couleurs du logo Makena : magenta #E0007A, corail #FF3A46, orange #FF9A0A, turquoise #0DB4C6. v8 : 5 propositions.

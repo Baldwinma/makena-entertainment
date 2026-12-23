@@ -137,6 +137,12 @@ test('Admin › Links : résumé, chiffres, clics et provenance ; période lisib
   assert.deepEqual(p.errs, []);
 });
 
+test('visite juste avant minuit UTC : comptée le même jour que les ventes et la période de l’Admin', async () => {
+  const base = baseMemoire(), date = new Date('2026-12-23T23:47:00Z');
+  await compter(base, vue('/portimao', 'instagram'), { date });
+  assert.equal((await lirePassages(base, { du: '2026-12-17', au: '2026-12-23' }, date)).parcours.visites, 1);
+});
+
 test('Admin › Ventes › Visiteurs : parcours, pages, provenance, billets ; une lecture par période ; suit la période', async () => {
   const base = baseMemoire();
   const suite = [...Array(20)].map((_, i) => vue(i % 3 ? '/portimao' : '/', i % 2 ? 'instagram' : 'tiktok'));

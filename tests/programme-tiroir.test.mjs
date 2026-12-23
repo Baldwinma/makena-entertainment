@@ -37,7 +37,7 @@ test('chaque soirée du programme a son tiroir ouvert : entrée, 4 releases, qua
   assert.equal(r.length, 13);
   for (const c of r) {
     assert.ok(c.dr, 'tiroir : ' + c.id);
-    assert.match(c.ga, /^General admission · 18\+ with photo ID$/, c.id);
+    assert.match(c.ga, /^General admission$/, c.id);
     assert.equal(c.rel.length, 4, c.id + ' : ' + c.rel.join('|'));
     assert.match(c.rel[0], /On sale.*€15/, c.id);
     assert.equal(c.btn, 'Add to cart');

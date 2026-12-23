@@ -6,6 +6,7 @@ import { periode, horaire, jour, MOIS, MOIS_LONG, JOURS, JOURS_LONG, prixBillet,
 import catalogue from '../../ticket-catalog.js';
 import { resoudre } from './repertoire.mjs';
 import { tailles } from '../tailles.mjs';
+import { pastilles } from './pastilles.mjs';
 
 const L = (fr, en) => ({ fr, en });
 const T = (cle, fr, en, o = {}) => ({ cle, type: 'texte', libelle: L(fr, en), ...o });
@@ -67,6 +68,8 @@ export const schema = [
     T('bouton', 'Texte du bouton (ex. See the week →)', 'Button text (e.g. See the week →)', { max: 40 }),
     { cle: 'masquer', type: 'booleen', libelle: L('Masquer de l’accueil', 'Hide from the home page'), aide: L('La carte et la pastille « Next » ne montrent plus cette destination. Sa page reste en ligne.', 'The card and the “Next” pill no longer show this destination. Its page stays online.') }] },
   { cle: 'age_min', type: 'nombre', libelle: L('Âge minimum', 'Minimum age'), requis: true },
+  { cle: 'age_affiche', type: 'booleen', libelle: L('Afficher l’âge et la pièce d’identité', 'Show the age and photo ID line'),
+    aide: L('Décoché : la mention n’apparaît que dans la FAQ. Son texte se change dans Réglages › Textes.', 'Off: only the FAQ mentions it. Edit the wording in Settings › Texts.') },
   { cle: 'photo_haut', type: 'image', libelle: L('Photo du haut', 'Top photo'), requis: true },
   { cle: 'image_partage', type: 'image', libelle: L('Image de partage 1200×630', 'Share image 1200×630'), requis: true },
   { cle: 'inscription', type: 'lien', libelle: L('Lien « Get notified »', '“Get notified” link'), requis: true },
@@ -166,7 +169,7 @@ function haut(d) {
   const ed = d.edition_passee || {};
   return `<section class="fs-hero" id="top">
  <div class="fs-hg">
- <div class="fs-ph" style="background-image:url(${img(d.photo_haut)})" role="img" aria-label="${e(tt('festival.photo', { city: d.ville }))}"><div class="fs-chp"><span class="fs-chip"><span class="fs-dt" aria-hidden="true"></span>${e(d.age_min)}+</span>${d.etiquette ? `<span class="fs-chip">${e(d.etiquette)}</span>` : ''}</div></div>
+ <div class="fs-ph" style="background-image:url(${img(d.photo_haut)})" role="img" aria-label="${e(tt('festival.photo', { city: d.ville }))}">${pastilles([d.age_affiche ? `${e(d.age_min)}+` : '', e(d.etiquette || '')])}</div>
  <div class="fs-ht mk-wrap">
   <h1>${titreStyle(d)}</h1>
   ${embarquement(d)}${fomo(d)}
@@ -230,10 +233,10 @@ function tiroir(ev, { b, billet_id, nom, note, principal }, apercu = false) {
   const t = jour(ev.date);
   const rl = tiers.length > 1 ? `<ol class="fs-rl" aria-label="${e(tt('evenement.releases'))}">${tiers.map((x, k) => `<li data-t="${e(x.id)}"${k === i0 ? ' class="now"' : k < i0 ? ' class="done"' : ''}${k < debut || k > debut + 3 ? ' hidden' : ''}><small>${th(k === i0 ? (apercu ? 'evenement.r_ouv' : 'evenement.r_vente') : k < i0 ? 'evenement.r_fini' : k === tiers.length - 1 ? 'evenement.r_der' : 'evenement.r_suite')}</small><span>${e(court(x.name))}</span><b>${e(montant(x.amount, cur))}</b></li>`).join('')}</ol>` : '';
   /* annonce, billets affichés : releases et prix, pas d'achat (la date d'ouverture si elle est connue) */
-  if (apercu) return `<div class="fs-dr fs-dr--ap" data-ev="${e(ev.id)}"><p class="fs-ga mk-mono">${e(nom)} · ${th('festival.age_id', { age: ev._age || 18 })}</p>${note ? `<p class="fs-gn">${e(note)}</p>` : ''}${rl}`
+  if (apercu) return `<div class="fs-dr fs-dr--ap" data-ev="${e(ev.id)}"><p class="fs-ga mk-mono">${e(nom)}${ev._age ? ` · ${th('festival.age_id', { age: ev._age })}` : ''}</p>${note ? `<p class="fs-gn">${e(note)}</p>` : ''}${rl}`
     + `<p class="fs-px fs-bientot">${bientot(ev._ouv) ? th('festival.bientot', { date: jourMois(ev._ouv) }) : th('festival.pas_encore')}</p></div>`;
   return `<div class="fs-dr" data-ticket-id="${e(billet_id)}" data-ev="${e(ev.id)}" data-nom="${e(b.name)}" data-prix="${e(b.amount)}" data-devise="${e(cur)}" data-max="10" data-quand="${e(`${JOURS[t.js]} ${t.j}`.toUpperCase())}" data-soiree="${e(principal ? ev.nom : `${ev.nom} · ${nom}`)}" data-nuit="${ev.type === 'jour' ? '0' : '1'}">`
-    + `<p class="fs-ga mk-mono">${e(nom)} · ${th('festival.age_id', { age: ev._age || 18 })}</p>${note ? `<p class="fs-gn">${e(note)}</p>` : ''}${rl}`
+    + `<p class="fs-ga mk-mono">${e(nom)}${ev._age ? ` · ${th('festival.age_id', { age: ev._age })}` : ''}</p>${note ? `<p class="fs-gn">${e(note)}</p>` : ''}${rl}`
     + `<div class="fs-da"><span class="fs-stp"><button class="fs-qm" type="button" aria-label="${e(tt('evenement.moins', { name: principal ? ev.nom : `${ev.nom} · ${nom}` }))}" disabled>−</button><output aria-live="polite">1</output><button class="fs-qp" type="button" aria-label="${e(tt('evenement.plus', { name: principal ? ev.nom : `${ev.nom} · ${nom}` }))}">+</button></span>`
     + `<div class="fs-dab"><button class="mk-btn fs-buy" type="button" data-mk-ev="fest_event_buy">${th('partage.reserver')}</button><button class="mk-btn fs-add" type="button" data-mk-ev="fest_event_cart">${th('evenement.ajouter')}</button></div></div></div>`;
 }
@@ -354,7 +357,7 @@ const desPass = ps => { const l = ps.map(({ b }) => ({ a: catalogue.getTicketTie
 /** Programme de l'édition à venir. */
 function programme(d) {
   if (!(d.evenements || []).length) return '';
-  const { n, html } = parJour(d.evenements.map(ev => ({ ...ev, _ouv: ouv(ev.ouverture) || ouv(d.ouverture), _prog: true, _vente: venteDe(d), _age: d.age_min })), String(d.debut).slice(0, 4));
+  const { n, html } = parJour(d.evenements.map(ev => ({ ...ev, _ouv: ouv(ev.ouverture) || ouv(d.ouverture), _prog: true, _vente: venteDe(d), _age: d.age_affiche ? d.age_min : 0 })), String(d.debut).slice(0, 4));
   return `<section class="fs-rc fs-pg" id="programme"><div class="mk-wrap">
  <h2 class="fs-h2 fs-rv">${th('festival.programme')}</h2>
  <p class="mk-mono fs-sub">${e(periode(d.debut, d.fin))} · ${th(n === 1 ? 'festival.un' : 'festival.plusieurs', { n })}</p>
@@ -368,7 +371,7 @@ export function soireesGuide(f0, { type = 'tout', passees = 4, repertoire } = {}
   if (!f0 || typeof f0 !== 'object') return { avenir: '', passe: '' };
   const f = avecOuverture(f0);
   const du = l => (type === 'tout' ? l : l.filter(ev => ev.type === type));
-  const prog = (f.evenements || []).map(ev => ({ ...resoudre(ev, repertoire), _ouv: ouv(ev.ouverture) || ouv(f.ouverture), _prog: true, _vente: venteDe(f), _age: f.age_min }));
+  const prog = (f.evenements || []).map(ev => ({ ...resoudre(ev, repertoire), _ouv: ouv(ev.ouverture) || ouv(f.ouverture), _prog: true, _vente: venteDe(f), _age: f.age_affiche ? f.age_min : 0 }));
   const choix = du(prog);
   const liste = choix.length ? choix : prog;
   const annee = String(f.debut || '').slice(0, 4);

@@ -17,8 +17,8 @@ const JOUR = /^\d{4}-\d{2}-\d{2}$/;
 const ROBOT = /bot|crawl|spider|slurp|preview|headless|lighthouse|facebookexternalhit|whatsapp\//i;
 const SOURCES = [['instagram', /instagram/i], ['tiktok', /tiktok|musical_ly|bytedance/i], ['whatsapp', /whatsapp|wa\.me/i], ['facebook', /facebook|fban|fbav|fb\.me/i], ['google', /google/i]];
 
-/** Jour (AAAA-MM-JJ) à l'heure de Paris. */
-const jourDe = d => new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Paris', year: 'numeric', month: '2-digit', day: '2-digit' }).format(d);
+/** Jour (AAAA-MM-JJ) en temps universel, comme les ventes et les périodes de l'Admin : visites et achats tombent le même jour. */
+const jourDe = d => d.toISOString().slice(0, 10);
 const reculer = (jour, n) => { const d = new Date(jour + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() - n); return d.toISOString().slice(0, 10); };
 const objet = v => { try { const o = JSON.parse(v); return o && typeof o === 'object' ? o : {}; } catch { return {}; } };
 const propre = v => String(v || '').replace(/[\u0000-\u001f|<>]/g, ' ').trim().slice(0, 60);

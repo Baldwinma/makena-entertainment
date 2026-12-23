@@ -49,8 +49,9 @@ test('un texte enregistré remplace l’origine sur la page et dans les scripts'
 });
 
 test('page d’une soirée et d’une réservation : libellés venant du réglage', async () => {
-  const ev = await rendu('/events/portimao-all-white-party', { evenement: { programme: 'Who plays', age_texte: '{age}+ only' } });
-  assert.match(ev, /\d+\+ only/);
+  const ev = await rendu('/events/portimao-all-white-party', { evenement: { admettre: 'Let in', age_texte: '{age}+ only' } });
+  assert.match(ev, /Makena · Let in</);
+  assert.doesNotMatch(ev, /\d+\+ only/, 'âge masqué tant que la case de la page est décochée');
   const sj = await rendu('/afriskii-snow-escape', { reservation: { choisir: 'Pick a room', payer: 'Pay now' } });
   assert.match(sj, />Pick a room</);
   assert.match(sj, /"reservation\.payer":"Pay now"/);

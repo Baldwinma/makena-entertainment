@@ -7,6 +7,7 @@ import catalogue from '../../ticket-catalog.js';
 import { faits } from './faits.mjs';
 import { resoudre } from './repertoire.mjs';
 import { tailles } from '../tailles.mjs';
+import { pastilles } from './pastilles.mjs';
 import { landing } from './landing.mjs';
 
 const L = (fr, en) => ({ fr, en });
@@ -35,6 +36,8 @@ export const schema = [
   T('region', 'Région ou État (MD, VA…)', 'Region or state (MD, VA…)', { max: 40 }),
   T('tenue', 'Tenue', 'Dress code'),
   { cle: 'age_min', type: 'nombre', libelle: L('Âge minimum', 'Minimum age'), requis: true },
+  { cle: 'age_affiche', type: 'booleen', libelle: L('Afficher l’âge et la pièce d’identité', 'Show the age and photo ID line'),
+    aide: L('Décoché : la mention n’apparaît que dans la FAQ. Son texte se change dans Réglages › Textes.', 'Off: only the FAQ mentions it. Edit the wording in Settings › Texts.') },
   { cle: 'photo', type: 'image', libelle: L('Affiche ou photo', 'Flyer or photo'), requis: true },
   T('photo_alt', 'Description de l\'image', 'Image description', { requis: true }),
   { cle: 'festival', type: 'groupe', libelle: L('Destination parente', 'Parent destination'), champs: [
@@ -131,7 +134,7 @@ function haut(d) {
   const a = action(d), lieu = [d.lieu, d.ville].filter(Boolean).join(' · ');
   const avenir = d.statut !== 'passe';
   return `<section class="fs-hero ev-hero" id="top"><div class="fs-hg">
- <div class="fs-ph ev-ph" style="--ev-img:url(${img(d.photo)})"><img src="${img(d.photo)}"${tailles(imageSure(d.photo) || '/images/accueil/boat.webp', '(min-width: 1024px) 900px, 100vw')} alt="${e(d.photo_alt)}" width="900" height="450" fetchpriority="high" decoding="async"><div class="fs-chp"><span class="fs-chip"><span class="fs-dt" aria-hidden="true"></span>${e(d.age_min)}+</span><span class="fs-chip">${NOM_TYPE[d.type] ? th(NOM_TYPE[d.type]) : ''}</span></div></div>
+ <div class="fs-ph ev-ph" style="--ev-img:url(${img(d.photo)})"><img src="${img(d.photo)}"${tailles(imageSure(d.photo) || '/images/accueil/boat.webp', '(min-width: 1024px) 900px, 100vw')} alt="${e(d.photo_alt)}" width="900" height="450" fetchpriority="high" decoding="async">${pastilles([d.age_affiche ? `${e(d.age_min)}+` : '', NOM_TYPE[d.type] ? th(NOM_TYPE[d.type]) : ''])}</div>
  <div class="fs-ht mk-wrap">
   <h1>${e(d.nom)}</h1>
   ${faits([['date', dateLongue(d.date)], ['duree', horaire(d)], ['lieu', d.lieu ? lieu : [tt('evenement.lieu_annonce'), d.ville].filter(Boolean).join(' · ')]])}
@@ -168,7 +171,7 @@ function texte(d) {
   return `<section class="ev-tx" id="about"><div class="mk-wrap"><article class="ev-bil">
  <div class="ev-bil-top"><span class="mk-mono">Makena · ${th('evenement.admettre')}</span>${titreBillet(d.titre_section ? e(d.titre_section) : th('evenement.attendre'))}</div>
  ${d.texte || liste || lu ? `<div class="ev-bil-body">${d.texte ? String(d.texte).trim().split(/\n\s*\n/).filter(x => x.trim()).map(x => `<p class="ev-p">${e(x.trim())}</p>`).join('') : ''}${liste}${lu}</div>` : ''}
- <div class="ev-bil-tear">${regle('age', th('evenement.age'), th('evenement.age_texte', { age: d.age_min }))}${d.tenue ? regle('tenue', th('partage.tenue'), e(d.tenue)) : ''}${adr ? regle('adresse', th('evenement.adresse'), adr) : ''}${cta}</div>
+ ${d.age_affiche || d.tenue || adr || cta ? `<div class="ev-bil-tear">${d.age_affiche ? regle('age', th('evenement.age'), th('evenement.age_texte', { age: d.age_min })) : ''}${d.tenue ? regle('tenue', th('partage.tenue'), e(d.tenue)) : ''}${adr ? regle('adresse', th('evenement.adresse'), adr) : ''}${cta}</div>` : ''}
 </article></div></section>`;
 }
 

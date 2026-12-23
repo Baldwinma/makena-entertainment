@@ -1,6 +1,7 @@
 # Page Links (/links, lien en bio)
 En cours : à fusionner. La vraie page `/links` suit la maquette v10 (Courant) sur `DEV/vente-billets`. Reste : vitesse vérifiée (1,7 s sur téléphone lent simulé, rien ne bouge), validation du propriétaire (pas encore en ligne à sa demande), puis dans Admin › Pages › Links les groupes par ville et la grande photo.
 
+- 2026-12-23 : DEV mis dans `migrate-new-site` à la demande du propriétaire (prévisualisation). « Première destination ouverte à l'arrivée » (autre session, anciennes cartes) : couvert par la page Courant, qui montre d'emblée les soirées de la destination vedette.
 - 2026-12-23 : statistiques de `/links` lues dans l'Admin (Pages › Links › Statistiques), comptées par le site sans cookies ni Meta : visites, clics par lien, provenance. Même compteur que tout le site : voir `ventes-visiteurs.md`.
 - 2026-12-23 : pas de bandeau cookies sur `/links` ; il s'affiche en entrant sur le site. Sans accord déjà donné, le pixel Meta reste éteint sur `/links`.
 - 2026-12-23 : nombre de soirées choisi dans l'Admin (1 à 20, 3 au départ) : les ★ se voient toujours, les prochaines complètent. Un interrupteur par élément de la page (bloc « Afficher ou masquer », champ `affichage`). Snapchat proposé dans Réseaux, masqué par défaut.

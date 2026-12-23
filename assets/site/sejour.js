@@ -113,7 +113,7 @@
     var c = cfg.chambres[chambre], n = compte(), r = $('[data-sj-resume]');
     r.replaceChildren();
     ligne(r, c.label, true);
-    ligne(r, cfg.lieu + ' · ' + cfg.dates + ' · ' + cfg.age + '+');
+    ligne(r, cfg.lieu + ' · ' + cfg.dates + (cfg.age ? ' · ' + cfg.age + '+' : ''));
     ligne(r, (c.fixe ? '' : n + (n === 1 ? ' person · ' : ' people · ')) + usd(c.prix * n) + ' trip cost');
     var m = montants();
     if (m.k) ligne(r, T('reservation.recap_ski', 'Ski day pass × {n}: {amount}', { n: m.k, amount: usd0(m.ski) }));

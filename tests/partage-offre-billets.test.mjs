@@ -140,8 +140,8 @@ test('billets d’une soirée (B1) : description facultative et autre billet ave
     const p = await ctx.newPage(); await p.goto(s2.url + '/portimao', { waitUntil: 'load' });
     const r = await p.$eval(`#soiree-${ev0.id}`, a => [...a.querySelectorAll('.fs-dr')].map(t => ({ id: t.dataset.ticketId, ga: t.querySelector('.fs-ga').textContent, note: (t.querySelector('.fs-gn') || {}).textContent || '', rl: t.querySelectorAll('.fs-rl li').length, add: !!t.querySelector('.fs-add'), soiree: t.dataset.soiree })));
     assert.equal(r.length, 2);
-    assert.match(r[0].ga, /^General admission · 18\+/); assert.equal(r[0].note, 'Entry before 1 AM. Free welcome shot at the bar.');
-    assert.equal(r[1].id, autre); assert.match(r[1].ga, /^VIP table · 18\+/); assert.equal(r[1].note, 'Private table, bottle included.');
+    assert.match(r[0].ga, /^General admission$/); assert.equal(r[0].note, 'Entry before 1 AM. Free welcome shot at the bar.');
+    assert.equal(r[1].id, autre); assert.match(r[1].ga, /^VIP table$/); assert.equal(r[1].note, 'Private table, bottle included.');
     assert.ok(r[1].add); assert.ok(r[1].rl >= 2, 'releases du second billet');
     assert.equal(r[1].soiree, `${ev0.nom} · VIP table`);
     /* sans description : pas de paragraphe vide */

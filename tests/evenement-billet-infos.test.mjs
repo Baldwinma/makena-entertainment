@@ -22,8 +22,8 @@ test('toutes les soirées : un billet vertical, sans date, horaire, lieu ni prix
     assert.ok(m, `${chemin} : section billet`);
     const bil = m[1];
     assert.match(bil, /class="ev-bil"/, chemin);
-    assert.match(bil, /class="ev-bil-tear"/, chemin);
-    assert.match(bil, /\d+\+/, `${chemin} : âge dans la bande détachable`);
+    assert.doesNotMatch(bil, /class="ev-bil-tear"><\/div>/, `${chemin} : pas de bande vide`);
+    assert.doesNotMatch(bil.split('class="ev-bil-tear"')[1] || '', /\d\d\+/, `${chemin} : âge masqué, sauf case cochée dans l’admin (sans-mention-age.test.mjs)`);
     const pts = [...bil.matchAll(/<li class="ev-ck">([\s\S]*?)<\/li>/g)].map(x => x[1].replace(/<[^>]+>/g, ''));
     for (const p of pts) {
       assert.doesNotMatch(p, HEURE, `${chemin} : point horaire répété « ${p} »`);
@@ -34,11 +34,11 @@ test('toutes les soirées : un billet vertical, sans date, horaire, lieu ni prix
   }
 });
 
-test('All White Night : tenue et âge sur la bande, « Get tickets » renvoie aux billets de la page', async () => {
+test('All White Night : tenue sur la bande, âge masqué, « Get tickets » renvoie aux billets de la page', async () => {
   const h = await rendu('/events/portimao-2027-all-white-night');
   const tear = h.match(/<div class="ev-bil-tear">([\s\S]*?)<\/div><\/div>\s*<\/div>/)?.[1] || h.split('class="ev-bil-tear"')[1];
   assert.match(tear, /All white/i);
-  assert.match(tear, /18\+/);
+  assert.doesNotMatch(tear.split('</article>')[0], /18\+/);
   assert.match(tear, /href="#tickets"[^>]*>[\s\S]*?Get tickets/);
 });
 

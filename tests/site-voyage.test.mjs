@@ -22,7 +22,7 @@ test('trips : les voyages, et les événements rappelés en premier', async () =
   assert.ok(h.includes('href="/jamaica"') && h.includes('href="/afriskii"'));
   assert.match(h, /href="\/#events"/);
   assert.ok(h.indexOf('href="/#events"') < h.indexOf('href="/jamaica"'), 'les événements avant les voyages');
-  assert.match(h, /21\+/);
+  assert.doesNotMatch(h, /<span class="fs-chip">[^<]*\d\d\+/, 'âge masqué par défaut');
 });
 
 test('punta cana passée : le dire, renvoyer vers Jamaica, les anciennes pages redirigent', async () => {

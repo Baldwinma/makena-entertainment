@@ -1,6 +1,6 @@
 // Nom affiché d'une soirée (renommée dans l'admin) pour le billet, l'e-mail, Stripe et le scan.
 // Le nom du catalogue reste la clé en base (stocks, listes, remboursements) : seul l'affichage change.
-const { lireReglage } = require('./reglages-site');
+const { lireReglage, prechargerPrefixe } = require('./reglages-site');
 
 /** Lecteur des réglages au format des pages (texte JSON) ; base indisponible = erreur, la page est alors ignorée. */
 async function lireTexte(cle) {
@@ -13,6 +13,8 @@ async function lireTexte(cle) {
 async function nomsSoirees({ lire = lireTexte } = {}) {
     try {
         await require('./site-tickets').chargerBilletsSite().catch(() => false); /* releases renommées (site:paliers) */
+        /* pages en ligne lues en une requête (sinon une par page) ; un échec laisse la lecture page par page */
+        if (lire === lireTexte) await prechargerPrefixe('site:page:en:');
         const { nomsAffiches } = await import('./site/contenu.mjs');
         return await nomsAffiches(lire);
     } catch (e) {

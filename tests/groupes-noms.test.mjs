@@ -4,7 +4,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import { readFileSync } from 'node:fs';
-import { fausseBase, utiliserBase } from './aide-fonctions.mjs';
+import { fausseBase, utiliserBase, lignesReglages } from './aide-fonctions.mjs';
 
 const require = createRequire(import.meta.url);
 Object.assign(process.env, { ADMIN_SESSION_SECRET: 'secret-de-test', SUPABASE_URL: 'https://base.test', SUPABASE_SERVICE_ROLE_KEY: 'cle' });
@@ -21,8 +21,7 @@ async function avecPageRenommee(f) {
   const reglages = { 'site:page:en:portimao-2027-sunday-funday': { ...sunday, nom: 'Old School Music Party' } };
   const vrai = globalThis.fetch;
   globalThis.fetch = async url => {
-    const k = decodeURIComponent(String(url).split('key=eq.')[1] || '');
-    return new Response(JSON.stringify(reglages[k] ? [{ value: JSON.stringify(reglages[k]) }] : []));
+    return new Response(JSON.stringify(lignesReglages(url, reglages)));
   };
   try { return await f(); } finally { globalThis.fetch = vrai; }
 }

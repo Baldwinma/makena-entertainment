@@ -18,7 +18,8 @@ before(() => {
   /* lecture REST de app_settings par site-tickets.js : servie depuis la fausse base */
   globalThis.fetch = async url => {
     const u = decodeURIComponent(String(url));
-    const lignes = (base.tables.app_settings || []).filter(l => u.includes(`key=eq.${l.key}`) || (u.includes('key=in.') && u.includes(`"${l.key}"`)));
+    const like = /key=like\.([^*&]*)\*/.exec(decodeURIComponent(u))?.[1];
+    const lignes = (base.tables.app_settings || []).filter(l => u.includes(`key=eq.${l.key}`) || (u.includes('key=in.') && u.includes(`"${l.key}"`)) || (like !== undefined && l.key.startsWith(like)));
     return new Response(JSON.stringify(lignes), { status: 200 });
   };
 });

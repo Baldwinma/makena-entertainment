@@ -4,7 +4,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
-import { fausseBase, utiliserBase, fauxModule } from './aide-fonctions.mjs';
+import { fausseBase, utiliserBase, fauxModule, lignesReglages } from './aide-fonctions.mjs';
 
 let SESSION;
 fauxModule('stripe', function Stripe() { return { checkout: { sessions: { retrieve: async () => SESSION } } }; });
@@ -21,8 +21,7 @@ function reseau() {
   const vrai = globalThis.fetch;
   globalThis.fetch = async (url, o) => {
     if (String(url).includes('api.resend.com')) { envois.push(JSON.parse(o.body)); return new Response(JSON.stringify({ id: 'em' })); }
-    const k = decodeURIComponent(String(url).split('key=eq.')[1] || '');
-    return new Response(JSON.stringify(reglages[k] ? [{ value: JSON.stringify(reglages[k]) }] : []));
+    return new Response(JSON.stringify(lignesReglages(url, reglages)));
   };
   return () => { globalThis.fetch = vrai; };
 }

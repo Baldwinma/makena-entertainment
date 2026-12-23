@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import { readFileSync } from 'node:fs';
 /* faux modules (base, Stripe) avant tout chargement des fonctions */
-import { fausseBase, utiliserBase, fauxModule } from './aide-fonctions.mjs';
+import { fausseBase, utiliserBase, fauxModule, lignesReglages } from './aide-fonctions.mjs';
 const req = createRequire(import.meta.url);
 const { normaliser } = req('../netlify/functions/lib/ventes-tableau.js');
 const { resumer } = req('../netlify/functions/admin-sales-summary.js');
@@ -52,8 +52,7 @@ test('remboursements d’une soirée : soirée et pass au nom actuel, commandes 
     event_tickets: [{ order_id: 'd1', ticket_id: 'pt27_sunday_funday', event_date: '' }, { order_id: 'p1', ticket_id: 'pt27_sunday_funday', event_date: '' }], app_settings: [] }));
   const vrai = globalThis.fetch;
   globalThis.fetch = async url => {
-    const k = decodeURIComponent(String(url).split('key=eq.')[1] || '');
-    return new Response(JSON.stringify(reglages[k] ? [{ value: JSON.stringify(reglages[k]) }] : []));
+    return new Response(JSON.stringify(lignesReglages(url, reglages)));
   };
   try {
     const { createAdminToken } = req('../netlify/functions/lib/admin-auth.js');

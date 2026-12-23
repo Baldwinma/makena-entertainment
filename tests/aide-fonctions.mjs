@@ -54,3 +54,12 @@ let base = fausseBase();
 export const utiliserBase = b => { base = b; };
 fauxModule('@supabase/supabase-js', { createClient: () => base });
 fauxModule('ws', function WebSocket() {});
+
+/** Réponse simulée de app_settings (REST Supabase) : key=eq.x, key=in.("x","y") et key=like.préfixe* comme la vraie base.
+ *  `valeurs` : { clé: objet } ; renvoie [{ key, value }] avec la valeur en texte JSON. */
+export function lignesReglages(url, valeurs) {
+  const u = decodeURIComponent(String(url));
+  const like = /key=like\.([^*&]*)\*/.exec(u), eq = /key=eq\.([^&]*)/.exec(u);
+  const garde = k => (like ? k.startsWith(like[1]) : eq ? k === eq[1] : u.includes('key=in.') && u.includes(`"${k}"`));
+  return Object.entries(valeurs).filter(([k, v]) => v != null && garde(k)).map(([key, v]) => ({ key, value: JSON.stringify(v) }));
+}

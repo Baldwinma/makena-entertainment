@@ -4,7 +4,7 @@ import { test, mock } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
-import { fausseBase, utiliserBase, fauxModule } from './aide-fonctions.mjs';
+import { fausseBase, utiliserBase, fauxModule, lignesReglages } from './aide-fonctions.mjs';
 
 const sessions = [];
 fauxModule('stripe', function Stripe() {
@@ -29,7 +29,7 @@ async function payer(items) {
   utiliserBase(fausseBase({ event_tickets: [], event_ticket_reservations: [], ticket_config_overrides: [],
     app_settings: Object.entries(reglages).map(([key, v]) => ({ key, value: JSON.stringify(v) })) }));
   const vrai = globalThis.fetch;
-  globalThis.fetch = async url => { const k = decodeURIComponent(String(url).split('key=eq.')[1] || ''); return new Response(JSON.stringify(reglages[k] ? [{ value: JSON.stringify(reglages[k]) }] : [])); };
+  globalThis.fetch = async url => new Response(JSON.stringify(lignesReglages(url, reglages)));
   const err = console.error; console.error = () => {};
   try { return await require('../netlify/functions/create-checkout-session.js').handler({ httpMethod: 'POST', headers: {}, body: JSON.stringify({ items }) }); }
   finally { globalThis.fetch = vrai; console.error = err; mock.timers.reset(); }

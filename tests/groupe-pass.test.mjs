@@ -2,6 +2,7 @@
 // partout — carte du pass, choix des soirées, propositions du panier, validation du paiement et billets émis.
 import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
+import { lignesReglages } from './aide-fonctions.mjs';
 import { createRequire } from 'node:module';
 import { DEFAUTS, INDEX } from '../netlify/functions/lib/site/defauts.gen.mjs';
 process.env.MK_SOIREES_OUVERTES = '1';
@@ -41,8 +42,7 @@ test('les billets du site chargent aussi le programme des destinations (paiement
   const vals = { 'site:billets': [NOUVEAU], 'site:index': INDEX, 'site:page:en:portimao': PAGE };
   const f = async u => {
     const url = decodeURIComponent(String(u));
-    const lignes = Object.entries(vals).filter(([k]) => url.includes(`key=eq.${k}`) || (url.includes('key=in.') && url.includes(`"${k}"`)))
-      .map(([key, v]) => ({ key, value: JSON.stringify(v) }));
+    const lignes = lignesReglages(url, vals);
     return new Response(JSON.stringify(lignes), { status: 200 });
   };
   assert.equal(await site.chargerBilletsSite({ env: { SUPABASE_URL: 'https://b.test', SUPABASE_SERVICE_ROLE_KEY: 'k' }, f, maintenant: 5e9 }), true);

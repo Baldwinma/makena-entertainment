@@ -1,6 +1,7 @@
 # Admin (vitesse, remboursements, accès)
-En cours : à fusionner. Branche `claude/admin-optimisation`, partie de `DEV/vente-billets`. Reste : accord du propriétaire, `npm run suite -- --tout`, puis un remboursement réel d'essai après la mise en ligne.
+En cours : en ligne depuis le 2026-12-23. Reste : un petit remboursement réel d'essai.
 
+- 2026-12-23 : fusion dans `main` demandée par le propriétaire, puis `main` recopié dans `DEV/vente-billets` : les prochains travaux partent de cette branche. Les envois des agents et la désinscription, écrits à part dans `main`, y sont maintenant aussi ; tout correctif fait dans `main` doit revenir dans DEV.
 - 2026-12-23 : le propriétaire demande les cinq points (remboursements, démarrage, Ventes, accès, préparation de la mise en ligne), sans commit dans `main`.
 - Remboursé réel : `latest_charge.amount_refunded` (lib `remboursement.js`, `dejaRembourse`). Un PaymentIntent n'a pas de champ `amount_refunded` : avant, l'admin affichait toujours 0. Stripe est relu juste avant de rembourser, refus 409 si l'écran n'est pas à jour. Tests : `remboursement-double`, `ventes-statut-inconnu`.
 - Trace des remboursements faits dans l'admin : lignes `site:journal:remb:` de `app_settings` (lib `journal.js`), affichées sous la commande. Un remboursement fait dans Stripe n'a pas de trace ici.

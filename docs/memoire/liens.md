@@ -1,6 +1,7 @@
 # Page Links (/links, lien en bio)
-En cours : choix d'une maquette parmi Affiche, Galerie, Vedette (`maquettes/liens/v5/index.html`) ; les précédentes restent dans `v4`, `v3` et `v2`, puis codage dans le modèle `liens` + Admin. Branche `DEV/vente-billets`. Fait : page isolée (à fusionner dans main).
+En cours : choix d'une maquette parmi Billets, Cinéma, Store, Portes, Carte (`maquettes/liens/v6/index.html`) ; les précédentes restent dans `v5`, `v4`, `v3` et `v2`, puis codage dans le modèle `liens` + Admin. Branche `DEV/vente-billets`. Fait : page isolée (à fusionner dans main).
 
+- 2026-12-23 : v5 ne convainc pas. Repartir du vrai Linktree et l'améliorer : la fonction d'abord. Acheter un billet en premier, rejoindre le groupe en deuxième, tous deux visibles sans descendre ; rien de gauche à droite. v6 : 5 habillages de cette même structure, 3 soirées phares + « See all ».
 - 2026-12-23 : v4 ne convainc pas. Règles : simple mais sophistiqué, pas de bloc 10 % OFF, ne pas montrer toutes les soirées de Portimão (trop d'un coup). v5 : 4 destinations, une idée forte par maquette.
 - 2026-12-23 : v3 plaît, mais il faut trouver plus vite ; 5 maquettes v4 où les soirées se lisent dès le premier écran, effet waouh gardé.
 - 2026-12-23 : A, B, C jugées pas assez poussées ; 5 maquettes v3 demandées, plus premium. Sources v3 : `base.html` + `app.js`, réunies dans `index.html`.

@@ -1,6 +1,6 @@
 // Réglages › Règles : ambassadeurs, invitations et avis écrits en phrases dont on change les mots, puis qui reçoit quoi.
 import { rangerBillets } from './billets-arbre.js';
-import { t, etendre } from './i18n.js';
+import { t, etendre, nomme } from './i18n.js';
 import { el, remplir, squelette } from './dom.js';
 import { creerFormulaire } from './formulaire.js';
 import { section } from './ventes-pieces.js';
@@ -10,7 +10,7 @@ import { panneauChamps } from './reglages-panneau.js';
 
 etendre({
   rr_amb: ['Ambassadeurs', 'Ambassadors'], rr_inv: ['Invitations', 'Invites'], rr_avis: ['Avis', 'Reviews'], rr_qui: ['Qui reçoit quoi', 'Who receives what'],
-  rr_amb_phrase: ['Leur code enlève {pourcentage} % au client. Ils gagnent {commission_scout} % des ventes, puis {commission_elite} % à partir de {seuil_elite} billets.', 'Their code takes {pourcentage} % off for the customer. They earn {commission_scout} % of sales, then {commission_elite} % from {seuil_elite} tickets.'],
+  rr_amb_phrase: ['Leur code enlève {pourcentage} % au client. Ils gagnent {commission_scout} % des ventes, puis {commission_elite} % à partir de {seuil_elite} billets.', 'Their code gives the customer {pourcentage}% off. They earn {commission_scout}% of sales, then {commission_elite}% from {seuil_elite} tickets.'],
   rr_pourcentage: ['Remise du code, en %', 'Code discount, in %'], rr_commission_scout: ['Commission de départ (Scout), en %', 'Starting commission (Scout), in %'],
   rr_commission_elite: ['Commission suivante (Elite), en %', 'Next commission (Elite), in %'], rr_seuil_elite: ['Billets vendus pour passer Elite', 'Tickets sold to become Elite'],
   rr_coupon: ['Remise déjà créée dans Stripe', 'Discount already created in Stripe'], rr_coupon_non: ['Aucune : la remise de la phrase sert', 'None: the discount in the sentence is used'], rr_coupon_oui: ['{c} remplace la remise de la phrase', '{c} replaces the discount in the sentence'],
@@ -35,9 +35,15 @@ const DECIMAUX = new Set(['pourcentage', 'commission_scout', 'commission_elite']
 const AVIS = 'soiree_lendemain.';
 
 /** Phrase : texte et mots modifiables à leur place ({cle} → nœud). */
-const phrase = (texte, noeuds) => el('p', { class: 'ph' }, ...texte.split(/\{(\w+)\}/).map((x, i) => (i % 2 ? noeuds[x] : x)));
+/* « % », « , » et « . » restent collés à leur mot : jamais seuls au début d'une ligne */
+const COLLE = /^(\s?%[.,]?|[.,])/;
+const phrase = (texte, noeuds) => el('p', { class: 'ph' }, ...texte.split(/\{(\w+)\}/).map((x, i, l) => {
+  if (i % 2 === 0) return i ? x.replace(COLLE, '') : x;
+  const suite = l[i + 1].match(COLLE)?.[0];
+  return suite ? el('span', { class: 'ph-colle' }, noeuds[x], suite) : noeuds[x];
+}));
 
-const jourCase = d => (/^\d{4}-\d{2}-\d{2}/.test(d || '') ? new Date(d.slice(0, 10) + 'T12:00:00Z').toLocaleDateString(document.documentElement.lang === 'en' ? 'en-GB' : 'fr-FR', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }) : '');
+const jourCase = d => (/^\d{4}-\d{2}-\d{2}/.test(d || '') ? new Date(d.slice(0, 10) + 'T12:00:00Z').toLocaleDateString(document.documentElement.lang === 'en' ? 'en-US' : 'fr-FR', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }) : '');
 /** Destinations et soirées (jamais les pass) à cocher, rangées par destination. */
 async function listesCases(ctx) {
   const [cfg, site] = await Promise.all([ctx.fonction?.('admin-ticket-config').catch(() => null), ctx.api('?action=billets').catch(() => null)]);
@@ -66,7 +72,7 @@ function phraseLiee(R, nom, prefixe, cle, mots, { extra = {}, options = {} } = {
     noeuds: [phrase(t('rr_' + cle + '_phrase'), { ...Object.fromEntries(mots.map(k => [k, poses[k].element])), ...extra }), erreur, avant.element],
     maj() { for (const k of mots) if (document.activeElement !== poses[k].input) poses[k].poser(val(k) ?? null); avant.maj(); },
     /** Refus du serveur ou valeur hors bornes : vrai si l'un des mots est en cause. */
-    refuser(chemin, message) { const k = mots.find(x => prefixe + x === chemin); if (!k) return false; poses[k].input.setAttribute('aria-invalid', 'true'); erreur.textContent = `${t('rr_' + k)} : ${message}`; poses[k].input.focus(); return true; },
+    refuser(chemin, message) { const k = mots.find(x => prefixe + x === chemin); if (!k) return false; poses[k].input.setAttribute('aria-invalid', 'true'); erreur.textContent = nomme(t('rr_' + k), message); poses[k].input.focus(); return true; },
     juger() { const k = mots.find(x => poses[x].erreur()); if (!k) return true; dire(k); poses[k].input.focus(); return false; },
   };
 }

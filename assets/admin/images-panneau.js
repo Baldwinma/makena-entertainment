@@ -11,10 +11,10 @@ etendre({
   ip_site: ['Fait partie du site : ne se supprime pas ici', 'Part of the site: cannot be deleted here'], ip_copier: ['Copier l’adresse', 'Copy the address'], ip_copie: ['Adresse copiée.', 'Address copied.'], ip_grand: ['Ouvrir en grand', 'Open full size'],
   ip_ajout: ['Ajouter des médias', 'Add media'], ip_ajout_s: ['Plusieurs fichiers à la fois', 'Several files at once'], ip_choisir: ['Choisir des photos ou vidéos', 'Choose photos or videos'],
   ip_limites: ['Photos jusqu’à 8 Mo (JPEG, PNG, WebP), vidéos jusqu’à 90 secondes (MP4, MOV, WebM). Tout est allégé, le son des vidéos est retiré.', 'Photos up to 8 MB (JPEG, PNG, WebP), videos up to 90 seconds (MP4, MOV, WebM). Everything is made lighter, video sound is removed.'],
-  ip_filtrer: ['Filtrer', 'Filter'], ip_nom: ['Chercher par nom', 'Search by name'], ip_type: ['Type de média', 'Media type'], ip_tout: ['Tout', 'All'], ip_photos: ['Photos', 'Photos'], ip_videos: ['Vidéos', 'Videos'], ip_voir: ['Voir {n} média(s)', 'Show {n} item(s)'],
+  ip_filtrer: ['Filtrer', 'Filter'], ip_nom: ['Chercher par nom', 'Search by name'], ip_type: ['Type de média', 'Media type'], ip_tout: ['Tout', 'All'], ip_photos: ['Photos', 'Photos'], ip_videos: ['Vidéos', 'Videos'], ip_voir: ['Voir les médias : {n}', 'Show results: {n}'],
 });
 export const TYPES_MEDIA = [['', 'ip_tout'], ['photo', 'ip_photos'], ['video', 'ip_videos']];
-const jour = d => { const x = new Date(String(d)); return Number.isNaN(x.getTime()) ? String(d).slice(0, 10) : x.toLocaleDateString(langue === 'en' ? 'en-GB' : 'fr-FR', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }); };
+const jour = d => { const x = new Date(String(d)); return Number.isNaN(x.getTime()) ? String(d).slice(0, 10) : x.toLocaleDateString(langue === 'en' ? 'en-US' : 'fr-FR', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }); };
 const rang = (nom, valeur, attrs) => el('div', { class: 'ip-rang' }, el('span', { texte: nom }), el('span', { class: 'vz-s', ...attrs, texte: valeur }));
 
 /** Un média en grand. supprimer(media) → { ok } ou { erreur, pages } ; absent pour une photo du site. */

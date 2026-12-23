@@ -17,7 +17,7 @@ import { billetsSite } from './billets-site.js';
 import { ligneDelai } from './billets-delai.js';
 
 etendre({
-  bl_titre: ['Billetterie', 'Ticketing'], bl_dests: ['Destinations', 'Destinations'], bl_archives: ['Archivés', 'Archived'], bl_voyages: ['Voyages', 'Trips'], bl_ajouter: ['Ajouter un billet', 'Add a ticket'],
+  bl_titre: ['Billetterie', 'Tickets'], bl_dests: ['Destinations', 'Destinations'], bl_archives: ['Archivés', 'Archived'], bl_voyages: ['Voyages', 'Trips'], bl_ajouter: ['Ajouter un billet', 'Add a ticket'],
   bl_filtrer: ['Filtrer', 'Filter'], bl_filtrer_n: ['Filtrer, {n} actifs', 'Filter, {n} active'], bl_retirer_f: ['Retirer le filtre {x}', 'Remove filter {x}'], bl_type: ['Type', 'Type'], bl_tout: ['Tout', 'All'], bl_t_soirees: ['Soirées', 'Events'], bl_t_pass: ['Pass', 'Passes'],
   bl_voir_n: ['Voir {n} billets', 'See {n} tickets'], bl_voir_1: ['Voir 1 billet', 'See 1 ticket'], bl_tout_effacer: ['Tout effacer', 'Clear all'],
   bl_b_tout: ['Tout', 'All'], bl_b_aucun: ['Aucun', 'None'], bl_b_touchez: ['Touchez des billets', 'Tap tickets'], bl_b_n: ['{n} choisis', '{n} selected'], bl_b_1: ['1 choisi', '1 selected'], bl_modifier: ['Modifier', 'Change'], bl_reessayer: ['Réessayer', 'Try again'],

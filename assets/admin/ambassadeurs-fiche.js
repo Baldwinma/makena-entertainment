@@ -1,5 +1,5 @@
 // Ambassadeurs : fiche d'une personne dans le panneau (candidature, code, notes, ventes, vente hors ligne, décisions).
-import { t, etendre } from './i18n.js';
+import { t, etendre, cite } from './i18n.js';
 import { el, dollars } from './dom.js';
 import { jour, nombre, rang } from './ventes-pieces.js';
 import { ouvrirPanneau } from './ventes-panneau.js';
@@ -81,7 +81,7 @@ export function ouvrirFiche(a, { agir, regle, saisie = {} }) {
     : [attente ? bouton(t('am_refuser'), 'data-am-refuser', 'vz-bt--mal', refuser) : null, bouton(t(attente ? 'am_approuver' : 'am_quand_meme'), 'data-am-approuver', 'vz-bt--plein', approuver)];
 
   ouvrirPanneau({ titre: nomDe(a), sous: [a.city, a.created_at ? t('am_le', { d: jour(a.created_at) }) : ''].filter(Boolean).join(', '), cle: 'ambassadeur' },
-    chiffres, !ok && a.why ? el('p', { class: 'am-mot', texte: `« ${a.why} »` }) : null,
+    chiffres, !ok && a.why ? el('p', { class: 'am-mot', texte: cite(a.why) }) : null,
     champ('code', t('am_code'), code, ok ? null : t('am_code_aide')), el('div', {}, champ('notes', t('am_notes'), notes), ok ? null : bouton(t('am_enr_notes'), 'data-am-notes', 'am-bt-notes', () => agir.notes(a, val(notes)))),
     blocVentes, infos, el('div', { class: 'am-pied' }, err, el('div', { class: 'am-actes' }, ...pied.filter(Boolean))));
   document.getElementById('vz-pan').dataset.amFiche = a.id;

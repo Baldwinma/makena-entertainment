@@ -340,6 +340,11 @@ export function t(cle, v = {}) {
   const s = Array.isArray(e) ? e[i()] : cle;
   return s.replace(/\{(\w+)\}/g, (m, k) => (k in v ? v[k] ?? '' : m));
 }
+/* Écriture selon la langue : « 60 % » / 60%, « 650 $ » / $650, « mot » / “mot”, « nom : valeur » / nom: valeur. */
+export const pct = x => (langue === 'en' ? `${x}%` : `${x} %`);
+export const cite = x => (langue === 'en' ? `“${x}”` : `« ${x} »`);
+export const nomme = (nom, valeur) => (langue === 'en' ? `${nom}: ${valeur}` : `${nom} : ${valeur}`);
+export const enDollars = n => { const v = (Number(n) || 0).toLocaleString(langue === 'en' ? 'en-US' : 'fr-FR'); return langue === 'en' ? '$' + v : v + ' $'; };
 /** Ajoute les textes d'un écran (mêmes règles : [fr, en]). */
 export function etendre(textes) { Object.assign(T, textes); }
 

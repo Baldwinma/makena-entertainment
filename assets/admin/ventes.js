@@ -1,7 +1,7 @@
 // Écran « Ventes » (propriétaire). Lit admin-event-content et admin-sales-summary, puis montre la page à onglets
 // (ventes-tableau.js). Si le tableau n'a pas pu être calculé : vue simple de secours (chiffres clés, 30 jours, classement),
 // suivie du détail d'une soirée, des voyages et des listes.
-import { t, etendre } from './i18n.js';
+import { t, etendre, pct, nomme } from './i18n.js';
 import { el, dollars, remplir, squelette } from './dom.js';
 import { tuiles, histogramme, classement } from './apercu.js';
 import { tableauVentes } from './ventes-tableau.js';
@@ -49,7 +49,7 @@ const aujourdhui = () => new Date().toISOString().slice(0, 10);
 function evolution(actuel, avant) {
   if (!avant) return null;
   const p = Math.round(((actuel - avant) / avant) * 100);
-  return { texte: (p > 0 ? '+' : p < 0 ? '−' : '') + Math.abs(p) + ' %', ton: p > 0 ? 'hausse' : p < 0 ? 'baisse' : null };
+  return { texte: (p > 0 ? '+' : p < 0 ? '−' : '') + pct(Math.abs(p)), ton: p > 0 ? 'hausse' : p < 0 ? 'baisse' : null };
 }
 
 /* Dernière vue des ventes, gardée en mémoire seulement (jamais sur l'appareil) et pour cette connexion :
@@ -171,6 +171,6 @@ function recentesBloc(recentes, ouvrir) {
       el('ul', { class: 'ad-recentes', role: 'list' }, ...recentes.map(c => {
         const corps = [el('span', { class: 'ad-recentes-n' }, el('span', { class: 'ad-recentes-nom', texte: c.nom || c.email || '—' }), el('span', { class: 'ad-recentes-d', texte: [c.soiree, c.billets ? '× ' + c.billets : null, jour(c.date)].filter(Boolean).join(' · ') })),
           el('span', { class: 'ad-recentes-v', texte: dollars(c.montant) })];
-        return el('li', {}, c.id_soiree ? el('button', { type: 'button', class: 'ad-recentes-bt', 'data-recente': c.id, 'aria-label': `${t('ve_ouvrir_detail')} : ${c.soiree} · ${c.nom || c.email}`, onclick: () => ouvrir(c.id_soiree) }, ...corps) : el('div', { class: 'ad-recentes-bt ad-recentes-bt--fixe' }, ...corps));
+        return el('li', {}, c.id_soiree ? el('button', { type: 'button', class: 'ad-recentes-bt', 'data-recente': c.id, 'aria-label': `${nomme(t('ve_ouvrir_detail'), c.soiree)} · ${c.nom || c.email}`, onclick: () => ouvrir(c.id_soiree) }, ...corps) : el('div', { class: 'ad-recentes-bt ad-recentes-bt--fixe' }, ...corps));
       }))) : null;
 }

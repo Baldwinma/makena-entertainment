@@ -1,6 +1,6 @@
 // Page Ventes : tout ce qui parle d'une soirée. Ligne avec jauge par phase, panneau d'une soirée (résumé, phases, rythme,
 // commandes et remboursements, e-mail aux acheteurs) et vue Soirées (par destination, rythme de l'édition, récap, voyages).
-import { t, etendre } from './i18n.js';
+import { t, etendre, pct } from './i18n.js';
 import { el } from './dom.js';
 import { choisirEdition, rythme } from './ventes-dash-calc.js';
 import { lignesRythme } from './ventes-graphes.js';
@@ -28,7 +28,7 @@ etendre({
   vs_resas_t: ['Réservations des voyages', 'Trip bookings'], vs_afriskii: ['Ventes Afriskii', 'Afriskii sales'],
 });
 
-const signe = p => (p > 0 ? '+' : p < 0 ? '−' : '') + Math.abs(p) + ' %';
+const signe = p => (p > 0 ? '+' : p < 0 ? '−' : '') + pct(Math.abs(p));
 const lieuDate = (ctx, x) => [ctx.nomDest(x.destination), x.date ? jour(x.date) : ''].filter(Boolean).join(', ');
 
 /** Bloc qui se déplie ; `charger(zone)` est appelé une seule fois, à la première ouverture. */
@@ -45,7 +45,7 @@ export function pli(cle, titre, charger, { ouvert = false, attrs = {} } = {}) {
 export function ligneSoiree(ctx, x) {
   const enVente = x.releases.find(r => r.etat === 'en_vente'), devise = ctx.r.devise;
   const phase = !enVente ? (x.releases.length ? t('vs_complet') : '') : enVente.capacite ? t('vs_reste', { r: enVente.nom, n: nombre(enVente.capacite - enVente.vendus) }) : t('vs_phase_prix', { r: enVente.nom, p: argent(enVente.prix, devise) });
-  return rang({ nom: x.nom, valeur: x.rempli == null ? t('vs_vendus', { n: nombre(x.vendus) }) : Math.round(x.rempli * 100) + ' %', sous: lieuDate(ctx, x), sousDroite: phase,
+  return rang({ nom: x.nom, valeur: x.rempli == null ? t('vs_vendus', { n: nombre(x.vendus) }) : pct(Math.round(x.rempli * 100)), sous: lieuDate(ctx, x), sousDroite: phase,
     bas: jauge(x, ctx.couleur(x.destination)), faire: () => ctx.ouvrirSoiree(x.id), attrs: { 'data-vz-soiree': x.id } });
 }
 
@@ -54,7 +54,7 @@ export function panneauSoiree(ctx, id, { email = '' } = {}) {
   const x = ctx.toutesLignes().find(l => l.id === id), e = ctx.evenements.find(y => y.id === id), cat = ctx.catalogue.find(y => y.id === id), devise = ctx.r.devise;
   if (!x && !e && !cat) return;
   const s = x || { id, nom: e?.nom || cat.name, date: e?.date, destination: e?.destination, releases: [], vendus: 0, encaisse: 0, rempli: null, enCours: null };
-  const trio = [[argentRond(s.encaisse, devise), 'vs_encaisses'], [nombre(s.vendus), 'vs_billets'], s.rempli == null ? null : [Math.round(s.rempli * 100) + ' %', 'vs_rempli']].filter(Boolean);
+  const trio = [[argentRond(s.encaisse, devise), 'vs_encaisses'], [nombre(s.vendus), 'vs_billets'], s.rempli == null ? null : [pct(Math.round(s.rempli * 100)), 'vs_rempli']].filter(Boolean);
   const couleur = ctx.couleur(s.destination);
   ouvrirPanneau({ titre: s.nom, sous: lieuDate(ctx, s) || cat?.date, cle: 'soiree:' + id },
     el('dl', { class: 'vz-trio' }, ...trio.map(([v, k]) => el('div', {}, el('dt', { texte: t(k) }), el('dd', { texte: v })))),

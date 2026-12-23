@@ -1,6 +1,6 @@
 // Écran « Ambassadeurs » (propriétaire) : commissions gagnées, course aux billets, candidatures à approuver, refusés.
 // Appelle sans la changer la fonction admin-ambassadors (GET, POST {id, action, …}) ; la ligne Elite vient de Réglages › Ambassadeurs.
-import { t, etendre } from './i18n.js';
+import { t, etendre, nomme, cite } from './i18n.js';
 import { el, dollars, remplir, squelette } from './dom.js';
 import { jourMois, nombre, rang } from './ventes-pieces.js';
 import { fermerPanneau } from './ventes-panneau.js';
@@ -53,12 +53,12 @@ export async function afficherAmbassadeurs(main, ctx) {
   const cartes = new Map(); /* candidature → sa carte, gardée d'un dessin à l'autre */
   function candidature(a) {
     const err = el('p', { class: 'ad-err', role: 'alert' });
-    const bt = (texte, attr, classe, faire) => el('button', { type: 'button', class: 'vz-bt ' + classe, [attr]: a.id, texte: t(texte), 'aria-label': `${t(texte)} : ${nomDe(a)}`, onclick: async () => {
+    const bt = (texte, attr, classe, faire) => el('button', { type: 'button', class: 'vz-bt ' + classe, [attr]: a.id, texte: t(texte), 'aria-label': nomme(t(texte), nomDe(a)), onclick: async () => {
       const tous = [...li.querySelectorAll('button')]; err.textContent = ''; tous.forEach(b => { b.disabled = true; });
       try { await faire(); } catch (e) { err.textContent = e.corps?.error || t('err_reseau'); } finally { tous.forEach(b => { b.disabled = false; }); }
     } });
     const li = el('li', { class: 'am-cand', 'data-am-cand': a.id, 'data-mv': 'c' + a.id },
-      el('button', { type: 'button', class: 'am-cand-bt', 'data-amb': a.id, onclick: () => ouvrir(a.id) }, el('span', {}, el('b', { texte: nomDe(a) }), ' ', el('small', { texte: [a.city, jourMois(a.created_at)].filter(Boolean).join(', ') })), a.why ? el('span', { class: 'am-cand-p', texte: `« ${a.why} »` }) : null),
+      el('button', { type: 'button', class: 'am-cand-bt', 'data-amb': a.id, onclick: () => ouvrir(a.id) }, el('span', {}, el('b', { texte: nomDe(a) }), ' ', el('small', { texte: [a.city, jourMois(a.created_at)].filter(Boolean).join(', ') })), a.why ? el('span', { class: 'am-cand-p', texte: cite(a.why) }) : null),
       err, el('div', { class: 'am-actes' }, bt('am_refuser', 'data-am-refus-vite', 'vz-bt--mal', async () => { if (confirmerRefus(a)) await agir.refuser(a, a.notes || ''); }), bt('am_approuver', 'data-am-oui-vite', 'vz-bt--plein', () => agir.approuver(a, '', a.notes || ''))));
     return li;
   }

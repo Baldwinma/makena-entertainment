@@ -1,7 +1,7 @@
 // Formulaire généré depuis le schéma d'un modèle : un champ par entrée du schéma, groupes et listes compris.
 // Chaque saisie met à jour `etat` ; la validation suit les mêmes règles que le serveur (obligatoire, longueur, format).
 import { remplir } from './dom.js';
-import { t, lib } from './i18n.js';
+import { t, lib, nomme } from './i18n.js';
 import { choisirImage, srcImage } from './images.js';
 import { centrerImage, lireCentre, pointSurPhoto } from './centrer.js';
 import { retirer } from './mouvement.js';
@@ -209,7 +209,7 @@ export function creerFormulaire(schema, contenu, { surChangement = () => {}, lie
       }));
       [...boite.children].forEach((x, i) => { x.mvItem = items[i]; });
     };
-    const ajouter = el('button', { type: 'button', class: 'ad-bt', 'data-liste-ajout': chemin, texte: `${t('ajouter')} : ${lib(c.libelle).toLowerCase()}`, onclick: () => {
+    const ajouter = el('button', { type: 'button', class: 'ad-bt', 'data-liste-ajout': chemin, texte: nomme(t('ajouter'), lib(c.libelle).toLowerCase()), onclick: () => {
       const nouveau = neuf({ type: 'groupe', champs: c.champs });
       lire(etat, chemin).push(nouveau); ouverts.add(nouveau); surChangement(); glisser(dessiner);
       boite.lastElementChild?.querySelector('input, textarea, select')?.focus();

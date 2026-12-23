@@ -1,5 +1,5 @@
 // Page Ventes : le tunnel d'achat en entonnoir de verre. Toucher une étape la met en avant et dit ce qui s'y passe.
-import { t, etendre } from './i18n.js';
+import { t, etendre, nomme } from './i18n.js';
 import { el } from './dom.js';
 import { compter } from './mouvement.js';
 import { dessinEntonnoir } from './ventes-entonnoir.js';
@@ -18,7 +18,7 @@ etendre({
   vt2_conseil_paiement: ['Ils étaient devant le paiement. Une relance ou un moyen de paiement de plus peut suffire.', 'They were at checkout. A reminder or one more payment method may be enough.'],
   vt2_conseil_achat: ['Ils ont leur billet.', 'They have their ticket.'],
   vt2_legende: ['Touchez une étape. Les billets qui sortent sur le côté sont ceux qui partent.', 'Tap a stage. Tickets leaving on the side are the people who leave.'],
-  vt2_rien: ['Aucune visite comptée sur cette période.', 'No visit counted in this period.'],
+  vt2_rien: ['Aucune visite comptée sur cette période.', 'No visits in this period.'],
 });
 
 /** parcours : { visites, ajout, paiement, achat? } (sans achat : entonnoir d'une page). cle : même entonnoir d'un affichage à l'autre, sa forme et ses chiffres bougent. */
@@ -30,7 +30,7 @@ export function blocTunnel(parcours, { conseil = true, cle = 'site' } = {}) {
   const dire = el('p', { class: 'vz-tu-dire', 'aria-live': 'polite' });
   const total = x.total == null ? '' : t(parcours.achat === undefined ? 'vt2_total_page' : 'vt2_total', { p: pourcent(x.total) });
   let vise = null;
-  const parler = () => { const c = vise ?? x.fuite; dire.replaceChildren(el('b', { texte: vise == null ? total + (x.fuite ? ' ' + t('vt2_fuite') + ' : ' + t('vt2_perte_' + x.fuite, { n: nombre(x.etapes.find(e => e.cle === x.fuite).partis) }) + '.' : '') : t('vt2_' + vise) + (vise === 'achat' ? '.' : ' : ' + t('vt2_perte_' + vise, { n: nombre(x.etapes.find(e => e.cle === vise).partis) }) + '.') }), conseil && c ? ' ' + t('vt2_conseil_' + c) : ''); };
+  const parler = () => { const c = vise ?? x.fuite; dire.replaceChildren(el('b', { texte: vise == null ? total + (x.fuite ? ' ' + nomme(t('vt2_fuite'), t('vt2_perte_' + x.fuite, { n: nombre(x.etapes.find(e => e.cle === x.fuite).partis) })) + '.' : '') : t('vt2_' + vise) + (vise === 'achat' ? '.' : ' : ' + t('vt2_perte_' + vise, { n: nombre(x.etapes.find(e => e.cle === vise).partis) }) + '.') }), conseil && c ? ' ' + t('vt2_conseil_' + c) : ''); };
   const li = (e, i) => {
     const fuite = e.cle === x.fuite, suite = i + 1 < x.etapes.length;
     const bt = el('button', { type: 'button', class: 'vz-tu-bt', 'aria-pressed': 'false', 'data-vz-viser': e.cle, onclick: () => {

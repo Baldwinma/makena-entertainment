@@ -13,8 +13,8 @@ export { extraireCode };
 etendre({
   sc_titre: ['Scan', 'Scan'], sc_soiree: ['Soirée', 'Event'], sc_choisir: ['Choisir la soirée', 'Choose the event'],
   sc_code: ['Ou taper le code du billet', 'Or type the ticket code'], sc_code_ex: ['Ex. MKN-7KQ2XW9RTD-01', 'E.g. MKN-7KQ2XW9RTD-01'],
-  sc_entrer: ['Faire entrer', 'Check in'], sc_verifier: ['Vérifier seulement', 'Only check'],
-  sc_ok: ['Entrée', 'Welcome in'], sc_valide: ['Valable', 'Valid'], sc_valide_d: ['Pas encore entré', 'Not in yet'],
+  sc_entrer: ['Faire entrer', 'Check in'], sc_verifier: ['Vérifier seulement', 'Check only'],
+  sc_ok: ['Entrée', 'Welcome'], sc_valide: ['Valable', 'Valid'], sc_valide_d: ['Pas encore entré', 'Not in yet'],
   sc_deja: ['Déjà entré', 'Already in'], sc_deja_le: ['Entré le {d}', 'Checked in on {d}'], sc_deja_a: ['Entré aujourd’hui à {h}', 'Checked in today at {h}'],
   sc_refuse: ['Refusé', 'Refused'], sc_mauvais_d: ['Ce billet est pour « {e} ».', 'This ticket is for “{e}”.'],
   sc_inconnu: ['Inconnu', 'Unknown'], sc_introuvable_d: ['Billet introuvable. Vérifiez le code, ou demandez la confirmation d’achat.', 'Ticket not found. Check the code, or ask for the purchase confirmation.'],
@@ -25,7 +25,7 @@ etendre({
   sc_entre: ['Entré', 'In'], sc_pas_entre: ['Pas entré', 'Not in'], sc_eventbrite: ['Eventbrite', 'Eventbrite'], sc_plus: ['{n} premiers sur {t}. Cherchez un nom pour voir les autres.', 'First {n} of {t}. Search a name to see the others.'],
   sc_aucun: ['Aucun acheteur ne correspond.', 'No buyer matches.'], sc_aucune_soiree: ['Aucune soirée à scanner pour le moment.', 'No event to scan right now.'],
   sc_actualiser: ['Actualiser', 'Refresh'], sc_entres: ['{n} entrés sur {t}', '{n} in of {t}'],
-  sc_c_sur: ['entrés sur {t}', 'in, out of {t}'], sc_c_reste: ['{p} %, {r} pas encore entrés', '{p}%, {r} not in yet'], sc_rythme: ['{n} ces 15 min', '{n} last 15 min'],
+  sc_c_sur: ['entrés sur {t}', 'in, out of {t}'], sc_c_reste: ['{p} %, {r} pas encore entrés', '{p}%, {r} not in yet'], sc_rythme: ['{n} ces 15 min', '{n} in the last 15 min'],
 });
 
 const CLE = 'mk-scan-soiree', RECENTS = 10, ACHETEURS = 200, RELECTURE_MS = 30000;
@@ -96,7 +96,7 @@ export async function afficherScan(main, { fonction, signaler, heure, actif = ()
     el('span', { class: 'sc-qui' }, el('b', { texte: x.nom || x.code }), el('small', { texte: [x.type, x.nom ? x.code : ''].filter(Boolean).join(', ') })),
     el('span', { class: 'sc-h', texte: heureCourte(x.le) }));
   const aujourdhui = iso => new Date(iso).toDateString() === new Date().toDateString();
-  const heureCourte = iso => (aujourdhui(iso) ? new Date(iso).toLocaleTimeString(langue() === 'en' ? 'en-GB' : 'fr-FR', { hour: '2-digit', minute: '2-digit' }) : heure(iso));
+  const heureCourte = iso => (aujourdhui(iso) ? new Date(iso).toLocaleTimeString(langue() === 'en' ? 'en-US' : 'fr-FR', { hour: '2-digit', minute: '2-digit' }) : heure(iso));
 
   function dessiner() {
     const e = soiree();

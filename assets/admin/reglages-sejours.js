@@ -1,5 +1,5 @@
 // Réglages › Séjours : un séjour par section (dates, prix par chambre, acompte) ; « Modifier » ouvre tous ses champs dans un panneau.
-import { t, etendre } from './i18n.js';
+import { t, etendre, enDollars } from './i18n.js';
 import { el, remplir } from './dom.js';
 import { section } from './ventes-pieces.js';
 import { compter, reordonner } from './mouvement.js';
@@ -16,7 +16,7 @@ etendre({
   rs_aide: ['Pour vendre un nouveau séjour, ajoutez-le ici, puis créez sa page voyage et sa page de réservation dans Pages.', 'To sell a new trip, add it here, then create its trip page and its booking page in Pages.'],
 });
 
-const prix = v => (Number(v) || 0).toLocaleString(document.documentElement.lang === 'en' ? 'en-US' : 'fr-FR') + ' $';
+const prix = v => enDollars(v);
 const D_ABORD = ['nom', 'dates', 'acompte', 'personnes_max', 'chambres', 'colocation', 'nombre_choisi', 'destination', 'hebergement', 'code', 'produit'];
 const rang = cle => (D_ABORD.includes(cle) ? D_ABORD.indexOf(cle) : D_ABORD.length);
 /** Séjour vide : mêmes valeurs de départ que le schéma. */

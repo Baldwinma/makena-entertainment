@@ -1,7 +1,7 @@
 // Vue d'ensemble en tête des écrans de l'admin : tuiles de chiffres clés, histogramme par jour, classement en barres.
 // Une seule couleur de données (turquoise) ; l'orange marque aujourd'hui. Chaque graphique a sa table lisible au clavier.
 import { el } from './dom.js';
-import { t, etendre } from './i18n.js';
+import { t, etendre, nomme } from './i18n.js';
 
 etendre({ vue_ensemble: ['Vue d’ensemble', 'Overview'] });
 
@@ -35,7 +35,7 @@ export function histogramme(jours, { format, titre, resume, colonne, aujourdhui 
     const g = svg('g', { class: 'ad-histo-b' + (j.jour === aujourdhui ? ' ad-histo-b--auj' : ''), tabindex: '-1' },
       svg('rect', { x: (i * pas).toFixed(1), y: 0, width: pas.toFixed(1), height: bas, class: 'ad-histo-zone' }),
       h ? svg('path', { d: barre(i * pas + (pas - larg) / 2, bas, larg, h), class: 'ad-histo-v' }) : null,
-      svg('title', {}, document.createTextNode(`${jourLong(j.jour)} : ${format(j.valeur)}`)));
+      svg('title', {}, document.createTextNode(nomme(jourLong(j.jour), format(j.valeur)))));
     g.addEventListener('pointerenter', () => montrer(j));
     return g;
   });
@@ -68,7 +68,7 @@ export function classement(lignes, { titre, format, vide, action, libelleAction 
       const corps = [el('span', { class: 'ad-classement-n' }, el('span', { class: 'ad-classement-nom', texte: l.nom }), l.detail ? el('span', { class: 'ad-classement-d', texte: l.detail }) : null),
         el('span', { class: 'ad-classement-v', texte: format(l.valeur) }),
         el('span', { class: 'ad-classement-barre', 'aria-hidden': 'true' }, el('i', { style: `width:${Math.max(2, Math.round((l.valeur / max) * 100))}%` }))];
-      return el('li', {}, action && l.cle ? el('button', { type: 'button', class: 'ad-classement-bt', 'data-classement-voir': l.cle, 'aria-label': `${libelleAction} : ${l.nom}`, onclick: () => action(l) }, ...corps) : el('div', { class: 'ad-classement-bt ad-classement-bt--fixe' }, ...corps));
+      return el('li', {}, action && l.cle ? el('button', { type: 'button', class: 'ad-classement-bt', 'data-classement-voir': l.cle, 'aria-label': nomme(libelleAction, l.nom), onclick: () => action(l) }, ...corps) : el('div', { class: 'ad-classement-bt ad-classement-bt--fixe' }, ...corps));
     })) : el('p', { class: 'ad-sous', texte: vide }));
 }
 

@@ -16,6 +16,7 @@ html[data-ad-theme=clair] .le-tag{color:#8A4B00}
 /* phrases : chaque mot souligné se change sur place */
 .vz .ph{padding:6px 0 14px;font-size:21px;line-height:2.25;color:var(--mut);text-wrap:pretty}
 .ph-mot{position:relative;display:inline-block;white-space:nowrap}
+.ph-colle{white-space:nowrap}
 .ad .ph-mot.ph-mot.ph-mot :is(input,select){height:44px;min-height:44px;max-width:100%;padding:0 4px;border:0;border-bottom:2px solid var(--vz-tq);border-radius:0;background:none;color:var(--encre);font:600 21px/1.2 'DM Sans',system-ui,sans-serif;text-align:center;appearance:none;-webkit-appearance:none;-moz-appearance:textfield;transition:border-color .2s,background-color .2s,width .18s ease-out}
 .ph-mot input::-webkit-inner-spin-button,.ph-mot input::-webkit-outer-spin-button{appearance:none;-webkit-appearance:none;margin:0}
 .ad .ph-mot.ph-mot.ph-mot select{field-sizing:content;max-width:calc(100vw - 48px);text-align:left;white-space:nowrap;text-overflow:ellipsis;cursor:pointer}

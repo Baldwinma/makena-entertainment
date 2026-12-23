@@ -11,7 +11,7 @@ etendre({
   ls_periode: ['Période', 'Period'],
   ls_vues: ['Visites', 'Visits'], ls_billets: ['Clics billets', 'Ticket clicks'], ls_groupe: ['Clics groupe', 'Group clicks'],
   ls_clics: ['Clics par lien', 'Clicks by link'], ls_sources: ['D’où viennent les visites', 'Where visits come from'],
-  ls_vide: ['Aucune visite comptée sur cette période.', 'No visit counted in this period.'],
+  ls_vide: ['Aucune visite comptée sur cette période.', 'No visits in this period.'],
   ls_aide: ['Compté tout seul, sans cookies. Une visite = une ouverture de la page.', 'Counted automatically, without cookies. One visit = one page opening.'],
   ls_err: ['Impossible de charger les statistiques.', 'Could not load statistics.'], ls_reessayer: ['Réessayer', 'Try again'],
   ls_c_liens_billets: ['Bouton billets', 'Ticket button'], ls_c_liens_groupe: ['Groupe', 'Group'], ls_c_liens_soiree: ['Soirée', 'Party'], ls_c_liens_pass: ['Pass', 'Passes'],

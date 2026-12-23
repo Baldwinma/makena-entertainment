@@ -8,7 +8,7 @@ import { rond, immobile, DOUX, picto } from './pages-pieces.js';
 etendre({
   di_titre: ['Aperçu en direct', 'Live preview'], di_maj: ['Mise à jour…', 'Updating…'], di_ok: ['À jour', 'Up to date'], di_fermer: ['Fermer', 'Close'],
   di_format: ['Format de l’aperçu', 'Preview format'], di_agrandir: ['Agrandir l’aperçu', 'Enlarge the preview'], di_masquer: ['Masquer l’aperçu', 'Hide the preview'], di_montrer: ['Montrer l’aperçu', 'Show the preview'],
-  di_err: ['Aperçu indisponible. Nouvel essai à la prochaine modification.', 'Preview unavailable. New try on the next change.'],
+  di_err: ['Aperçu indisponible. Nouvel essai à la prochaine modification.', 'Preview unavailable. It will try again on your next change.'],
 });
 
 const CLE = 'mk-direct';

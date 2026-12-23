@@ -1,7 +1,7 @@
 // Ventes : le détail d'une soirée. Commandes payées avec remboursement (montant confirmé, une seule opération par clic),
 // export CSV, puis e-mail aux acheteurs (essai avant l'envoi). Sert au panneau d'une soirée et à la vue simple de secours.
 // Appelle sans les changer admin-event-orders, admin-issue-refund et admin-event-blast.
-import { t, etendre } from './i18n.js';
+import { t, etendre, nomme, langue } from './i18n.js';
 import { champEssai } from './essai.js';
 import { el, dollars, telechargerCsv, remplir, squelette } from './dom.js';
 
@@ -50,7 +50,7 @@ const remboursable = o => Math.max(0, (o.amount_total || 0) - (o.amountRefunded 
 const prevu = o => Math.max(0, Math.min(remboursable(o), (o.refundAmount ?? o.amount_total ?? 0) - (o.amountRefunded || 0)));
 const jour = iso => (iso ? new Date(iso).toLocaleDateString(document.documentElement.lang === 'en' ? 'en-US' : 'fr-FR', { day: 'numeric', month: 'short', year: 'numeric' }) : '');
 /* montant dans la monnaie payée (dollar par défaut) */
-const montant2 = (c, devise) => (String(devise || 'usd').toLowerCase() === 'eur' ? (Number(c || 0) / 100).toLocaleString('fr-FR', { style: 'currency', currency: 'EUR' }) : dollars(c));
+const montant2 = (c, devise) => (String(devise || 'usd').toLowerCase() === 'eur' ? (Number(c || 0) / 100).toLocaleString(langue === 'en' ? 'en-US' : 'fr-FR', { style: 'currency', currency: 'EUR' }) : dollars(c));
 /* somme par monnaie : une soirée peut avoir été payée en euros et en dollars */
 function sommeDe(commandes, champ) {
   const s = {};
@@ -172,7 +172,7 @@ export function detailSoiree({ fonction, annoncer, signaler, surChangement = () 
       panneau.hidden = !ouvert;
     }
     const traces = el('div');
-    const dessinerTraces = () => remplir(traces, ...(o.remboursements || []).map(r => el('p', { class: 'ad-cmd-sous', 'data-ve-trace': true, texte: t('ve_rembourse_tout') + ' : ' + t('ve_trace', { m: prix(r.montant), p: r.par, d: jour(r.le) }) })));
+    const dessinerTraces = () => remplir(traces, ...(o.remboursements || []).map(r => el('p', { class: 'ad-cmd-sous', 'data-ve-trace': true, texte: nomme(t('ve_rembourse_tout'), t('ve_trace', { m: prix(r.montant), p: r.par, d: jour(r.le) })) })));
     dessiner(); dessinerTraces();
     const billets = [o.packageName || o.ticket_tier_summary, o.quantity ? '× ' + o.quantity : null].filter(Boolean).join(' ');
     return el('li', { class: 'ad-cmd', 'data-commande': o.id },

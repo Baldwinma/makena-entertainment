@@ -1,14 +1,14 @@
 // Codes promo : créer ou modifier un code dans le panneau. Le coupon en haut se remplit pendant qu'on règle.
-import { t, etendre } from './i18n.js';
+import { t, etendre, pct } from './i18n.js';
 import { el } from './dom.js';
 import { ouvrirPanneau } from './ventes-panneau.js';
 import { coupon } from './codes-promo-coupon.js';
 import { choixBillets } from './codes-promo-billets.js';
 
 etendre({
-  cp_creer: ['Créer un code', 'Create a code'], cp_creer_d: ['Le coupon se remplit pendant que vous réglez.', 'The coupon fills in as you go.'], cp_utilise: ['Utilisé {n} fois', 'Used {n} times'],
+  cp_creer: ['Créer un code', 'Create a code'], cp_creer_d: ['Le coupon se remplit pendant que vous réglez.', 'The coupon fills in as you go.'], cp_utilise: ['Utilisé {n} fois', 'Uses: {n}'],
   cp_code: ['Code', 'Code'], cp_code_aide: ['3 à 30 caractères : lettres, chiffres et tirets. Le client peut le taper en minuscules.', '3 to 30 characters: letters, digits and dashes. Customers can type it in lowercase.'],
-  cp_remise: ['Remise', 'Discount'], cp_pct: ['En %', 'In %'], cp_montant: ['Montant fixe', 'Fixed amount'], cp_valeur_pct: ['Pourcentage', 'Percentage'], cp_valeur_montant: ['Montant retiré', 'Amount off'],
+  cp_remise: ['Remise', 'Discount'], cp_pct: ['En %', 'By %'], cp_montant: ['Montant fixe', 'Fixed amount'], cp_valeur_pct: ['Pourcentage', 'Percentage'], cp_valeur_montant: ['Montant retiré', 'Amount off'],
   cp_montant_aide: ['Dans la devise du panier (€ ou $), jamais plus que le prix des billets concernés.', 'In the cart’s currency (€ or $), never more than the price of the tickets covered.'],
   cp_portee: ['Marche sur', 'Works on'], cp_p_tout: ['Tout', 'All'], cp_dest: ['Destinations', 'Destinations'], cp_billets: ['Au choix', 'Pick'],
   cp_choisir_dest: ['Destinations', 'Destinations'], cp_pass: ['Marche aussi sur les pass (3X, Elite, VIP…)', 'Also works on passes (3X, Elite, VIP…)'],
@@ -64,7 +64,7 @@ export function ouvrirCode(ctx, depart, brouillon = null) {
   /* remise : barre glissante 1 → 100 %, ou montant à remplir */
   const valeur = el('input', { id: 'cp-valeur', 'aria-describedby': 'cp-valeur-aide cp-valeur-err' }), sortie = el('output', { id: 'cp-valeur-sortie', class: 'vz-num cp-sortie', for: 'cp-valeur' });
   const libValeur = el('label', { for: 'cp-valeur' }), aideValeur = el('p', { class: 'vz-s', id: 'cp-valeur-aide', texte: t('cp_montant_aide') });
-  const lireValeur = () => { c.valeur = valeur.value === '' ? NaN : Number(valeur.value); sortie.textContent = `${valeur.value} %`; valeur.style.setProperty('--rempli', `${(c.valeur - 1) / 99 * 100}%`); };
+  const lireValeur = () => { c.valeur = valeur.value === '' ? NaN : Number(valeur.value); sortie.textContent = pct(valeur.value); valeur.style.setProperty('--rempli', `${(c.valeur - 1) / 99 * 100}%`); };
   function poserType(v) {
     const m = v === 'montant', memeType = c.type === v; c.type = v;
     libValeur.textContent = t(m ? 'cp_valeur_montant' : 'cp_valeur_pct'); aideValeur.hidden = !m; sortie.hidden = m;

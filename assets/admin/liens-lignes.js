@@ -1,7 +1,7 @@
 // Admin › Pages › Links : une ligne par destination ou lien, tout au même endroit :
 // poignée (glisser) + ↑↓, interrupteur Visible, ★ soirées mises en avant, ✎ modifier sur place, ✓ valider, 🗑 supprimer (confirmation rouge).
 // Les lignes « destination » viennent du serveur (action liens-auto) ; les réglages sont écrits dans le contenu de la page.
-import { t, lib, etendre } from './i18n.js';
+import { t, lib, etendre, nomme } from './i18n.js';
 import { el, remplir } from './dom.js';
 
 etendre({
@@ -58,7 +58,7 @@ const bouton = (attrs, signe, nom) => el('button', { type: 'button', class: 'lk-
  */
 function rang(r, f) {
   const li = el('li', { class: 'lk-ad-rang' + (r.visible ? '' : ' lk-ad-rang--masque'), 'data-lk-rang': r.cle });
-  const sw = el('button', { type: 'button', role: 'switch', class: 'lk-ad-sw', 'aria-checked': String(!!r.visible), 'aria-label': `${t('lk_visible')} : ${r.nom}`,
+  const sw = el('button', { type: 'button', role: 'switch', class: 'lk-ad-sw', 'aria-checked': String(!!r.visible), 'aria-label': nomme(t('lk_visible'), r.nom),
     onclick: () => {
       /* allumer un lien sans adresse : on la demande d'abord, il s'allume une fois saisie */
       if (!r.visible && r.edition.includes('url') && !r.url) { allumer = true; return editer(); }

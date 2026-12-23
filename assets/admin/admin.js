@@ -100,7 +100,7 @@ function rafraichir(actif) {
 function heure(iso) {
   if (!iso) return t('heure_inconnue');
   const d = new Date(iso);
-  return Number.isNaN(d.getTime()) ? (iso || '') : d.toLocaleString(langue === 'en' ? 'en-GB' : 'fr-FR', { dateStyle: 'short', timeStyle: 'short' });
+  return Number.isNaN(d.getTime()) ? (iso || '') : d.toLocaleString(langue === 'en' ? 'en-US' : 'fr-FR', { dateStyle: 'short', timeStyle: 'short' });
 }
 
 /** Erreur courante → message clair. */
@@ -175,7 +175,7 @@ function curseurVisible(tete) {
 function animerOnglets(nav, depart) {
   const c = el('span', { class: 'ad-nav-curseur ad-nav-curseur--fixe', 'aria-hidden': 'true' });
   nav.prepend(c);
-  const cle = location.hash.startsWith('#/securite') ? 'securite' : ecranCourant();
+  const cle = ecranCourant();
   if (depart && depart.tel === petitEcran()) placerCurseur(c, depart); else poserCurseur(nav, c);
   void c.offsetWidth; /* la position de départ est prise en compte avant de lancer la glissade */
   c.classList.remove('ad-nav-curseur--fixe');
@@ -205,7 +205,7 @@ function coque() {
   const depart = tete.hidden ? null : curseurVisible(tete);
   tete.hidden = false;
   const ecrans = ECRANS.filter(peut);
-  const courantSup = ecrans.indexOf(ecranCourant()) >= 4;
+  const courantSup = ecranCourant() === 'securite' || ecrans.indexOf(ecranCourant()) >= 4;
   const replier = el('button', { type: 'button', class: 'ad-replier', 'data-ad-replier': true, 'aria-expanded': String(!enRail()), 'aria-label': t('nav_replier'), title: t('nav_replier'), onclick: () => {
     const r = !document.body.classList.contains('ad-rail');
     document.body.classList.toggle('ad-rail', r); replier.setAttribute('aria-expanded', String(!r));
@@ -342,6 +342,7 @@ function fermerApercu() {
 /* ───────── Navigation ───────── */
 let hashPrecedent = location.hash;
 function ecranCourant() {
+  if (location.hash.startsWith('#/securite')) return 'securite';
   if (location.hash.startsWith('#/billets')) return 'billets';
   if (location.hash.startsWith('#/images')) return 'images';
   if (location.hash.startsWith('#/comptes')) return 'comptes';

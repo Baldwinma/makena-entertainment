@@ -1,7 +1,7 @@
 // Écran « Voyages » (propriétaire) : réservations de séjours, liens de paiement du solde, confirmations, relances,
 // colocations, e-mail à la liste d'intérêt, export CSV. Appelle sans les changer admin-trip-bookings, admin-send-reminder,
 // admin-trip-blast, admin-resend-confirmation, admin-resend-balance-confirmation, admin-trip-balance-request, admin-delete-trip-booking.
-import { t, etendre } from './i18n.js';
+import { t, etendre, nomme } from './i18n.js';
 import { el, dollars, telechargerCsv, remplir, squelette } from './dom.js';
 import { champEssai } from './essai.js';
 import { blocApercu, nombre } from './apercu.js';
@@ -235,7 +235,7 @@ function apercu(resas, voirSejour) {
   }).sort((a, b) => b.paye + b.reste - (a.paye + a.reste));
   const ligne = s => {
     const part = s.paye + s.reste ? Math.round((s.paye / (s.paye + s.reste)) * 100) : 0;
-    return el('li', {}, el('button', { type: 'button', class: 'ad-paie-bt', 'data-sejour': s.id, 'aria-label': `${t('vo_voir_sejour')} : ${s.nom}`, onclick: () => voirSejour(s.id) },
+    return el('li', {}, el('button', { type: 'button', class: 'ad-paie-bt', 'data-sejour': s.id, 'aria-label': nomme(t('vo_voir_sejour'), s.nom), onclick: () => voirSejour(s.id) },
       el('span', { class: 'ad-paie-n' }, el('span', { class: 'ad-paie-nom', texte: s.nom }),
         el('span', { class: 'ad-meta', texte: t(s.l.length === 1 ? 'vo_par_sejour_d1' : 'vo_par_sejour_d', { r: nombre(s.l.length), p: nombre(s.pers) }) })),
       el('span', { class: 'ad-paie-v' }, el('strong', { texte: dollars(s.paye) }), el('span', { class: 'ad-meta', texte: t('vo_reste_m', { m: dollars(s.reste) }) })),

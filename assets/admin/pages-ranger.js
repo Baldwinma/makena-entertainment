@@ -10,7 +10,7 @@ etendre({
 });
 
 export const plur = (n, un, plusieurs) => t(n === 1 ? un : plusieurs, { n });
-export const dateCourte = iso => new Date(iso + 'T12:00:00Z').toLocaleDateString(langue === 'en' ? 'en-GB' : 'fr-FR', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
+export const dateCourte = iso => new Date(iso + 'T12:00:00Z').toLocaleDateString(langue === 'en' ? 'en-US' : 'fr-FR', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
 
 /** Range les pages : { site, destinations, voyages, autres } ; chaque nœud { page, enfants }. */
 export function ranger(pages) {

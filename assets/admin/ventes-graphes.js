@@ -1,6 +1,7 @@
 // Page Ventes : graphiques SVG sans dépendance (courbe d'une mesure, lignes comparées du rythme).
 // Texte toujours en couleurs de texte ; couleurs de série dans le CSS.
 import { el } from './dom.js';
+import { nomme } from './i18n.js';
 
 const NS = 'http://www.w3.org/2000/svg';
 export function svg(tag, attrs = {}, ...enfants) {
@@ -62,7 +63,7 @@ export function courbe(points, { format, jourCourt, reperes = [], surFenetre, re
     point.hidden = bulle.hidden = false; croix.removeAttribute('hidden');
     croix.setAttribute('x1', f1(x(i))); croix.setAttribute('x2', f1(x(i)));
     point.style.left = g + '%'; point.style.top = pts[i][1] / H * 100 + '%';
-    bulle.textContent = `${jourCourt(points[i].jour)} : ${format(points[i].valeur)}`;
+    bulle.textContent = nomme(jourCourt(points[i].jour), format(points[i].valeur));
     bulle.style.left = `clamp(${bulle.offsetWidth / 2 + 2}px, ${g}%, calc(100% - ${bulle.offsetWidth / 2 + 2}px))`;
   };
   const cacher = () => { point.hidden = bulle.hidden = true; croix.setAttribute('hidden', ''); };

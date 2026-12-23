@@ -9,7 +9,7 @@ import { barreAcces, nomsAcces, ROLES } from './comptes-acces.js';
 etendre({
   cp_voit: ['Ce que la personne voit', 'What the person sees'], cp_rien: ['Rien : le compte est coupé.', 'Nothing: the account is off.'],
   cp_sous: ['La personne se connecte à l’admin avec cet identifiant', 'The person logs in to the admin with this username'],
-  cp_actif: ['Compte actif', 'Active account'], cp_actif_s: ['Coupé, il ne peut plus se connecter', 'Off, it can no longer log in'],
+  cp_actif: ['Compte actif', 'Active account'], cp_actif_s: ['Coupé : la personne ne peut plus se connecter', 'When off, the person cannot log in'],
   cp_mdp_s: ['Ses sessions ouvertes seront fermées', 'Its open sessions will be closed'], cp_mdp: ['Nouveau mot de passe', 'New password'],
   cp_enregistrer: ['Enregistrer', 'Save'], cp_2fa: ['Remettre à zéro la double vérification', 'Reset two-step verification'], cp_supprimer: ['Supprimer le compte', 'Delete the account'],
   cp_ok: ['Compte « {n} » enregistré. Ses sessions ouvertes sont fermées.', 'Account “{n}” saved. Its open sessions are closed.'],

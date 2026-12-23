@@ -13,7 +13,7 @@ etendre({
   vv_pages: ['Visites par page', 'Visits by page'], vv_page: ['Page', 'Page'], vv_c_visites: ['Visites', 'Visits'], vv_c_ajouts: ['Panier', 'Cart'], vv_c_paiements: ['Paiement', 'Checkout'],
   vv_sources: ['D’où viennent les visiteurs', 'Where visitors come from'], vv_billets: ['Billets mis au panier', 'Tickets added to cart'],
   vv_tout: ['Voir toutes les pages ({n})', 'See all pages ({n})'],
-  vv_vide: ['Aucune visite comptée sur cette période.', 'No visit counted in this period.'],
+  vv_vide: ['Aucune visite comptée sur cette période.', 'No visits in this period.'],
   vv_aide: ['Compté tout seul, sans cookies. Une visite = une ouverture de page. Seule la période s’applique ici, pas les autres filtres.', 'Counted automatically, without cookies. One visit = one page opening. Only the period applies here, not the other filters.'],
 });
 
@@ -34,7 +34,7 @@ export function vueVisiteurs(ctx) {
   return [
     ctx.vu('bloc.tunnel') ? sectionTunnel(ctx, { lien: false }) : null,
     zoneVisites(ctx, d => [
-      d.pages.length ? tableauPages(d.pages) : vide(t('vv_vide')),
+      d.pages.length ? tableauPages(d.pages) : (ctx.vu('bloc.tunnel') && !d.parcours.visites ? '' : vide(t('vv_vide'))),
       deux(d.sources.length ? section('provenance', t('vv_sources'), {}, barres(d.sources.map(s => ({ nom: nomSource(s.source), v: s.n })))) : '',
         d.ajouts.length ? section('ajouts', t('vv_billets'), {}, barres(d.ajouts.slice(0, PAGES_VUES).map(a => ({ nom: nomBillet(a.billet), v: a.n })), { couleur: 'var(--vz-mg)' })) : ''),
       el('p', { class: 'vz-note', texte: [d.parcours.inscription ? t('vv_inscription', { n: nombre(d.parcours.inscription) }) + '.' : '', t('vv_aide')].filter(Boolean).join(' ') }),

@@ -1,5 +1,5 @@
 // Page Ventes : pièces communes aux vues (section, ligne touchable, barres, jauge, lecture des visites) et formats.
-import { t, etendre } from './i18n.js';
+import { t, etendre, pct } from './i18n.js';
 import { el, remplir, squelette } from './dom.js';
 import { pousser } from './mouvement.js';
 
@@ -11,8 +11,8 @@ etendre({
 export const enAnglais = () => document.documentElement.lang === 'en';
 const langue = () => (enAnglais() ? 'en-US' : 'fr-FR');
 export const nombre = n => Number(n || 0).toLocaleString(langue());
-export const pourcent = x => Number(x || 0).toLocaleString(langue(), { maximumFractionDigits: 1 }) + ' %';
-export const part = (n, sur) => (sur ? pourcent(100 * n / sur) : '0 %');
+export const pourcent = x => pct(Number(x || 0).toLocaleString(langue(), { maximumFractionDigits: 1 }));
+export const part = (n, sur) => (sur ? pourcent(100 * n / sur) : pct(0));
 /** Montant en centimes ; les centimes seulement quand il y en a. */
 export const argent = (c, devise = 'eur') => (Number(c || 0) / 100).toLocaleString(langue(), { style: 'currency', currency: String(devise || 'eur').toUpperCase(), minimumFractionDigits: Number(c || 0) % 100 ? 2 : 0, maximumFractionDigits: 2 });
 /** Montant sans centimes, pour les grands chiffres. */

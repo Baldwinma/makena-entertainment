@@ -1,5 +1,5 @@
 // Codes promo : le coupon à talon (code, billets concernés, jauge des utilisations, remise) et ses textes.
-import { t, etendre } from './i18n.js';
+import { t, etendre, pct } from './i18n.js';
 import { el } from './dom.js';
 import { couleurDe, jourMois, nombre } from './ventes-pieces.js';
 import { compter, pousser } from './mouvement.js';
@@ -7,7 +7,7 @@ import { compter, pousser } from './mouvement.js';
 etendre({
   cp_votre: ['VOTRE-CODE', 'YOUR-CODE'], cp_modifier_titre: ['Modifier {c}', 'Edit {c}'],
   cp_st_actif: ['Actif', 'Active'], cp_st_off: ['Coupé', 'Off'], cp_st_expire: ['Expiré', 'Expired'], cp_st_epuise: ['Épuisé', 'Used up'],
-  cp_usages: ['utilisé {n} fois', 'used {n} times'], cp_usages_max: ['{n} / {m} utilisations', '{n} / {m} uses'], cp_jusque: ['jusqu’au {d}', 'until {d}'],
+  cp_usages: ['utilisé {n} fois', 'Uses: {n}'], cp_usages_max: ['{n} / {m} utilisations', '{n} / {m} uses'], cp_jusque: ['jusqu’au {d}', 'until {d}'],
   cp_tout: ['Tous les billets', 'All tickets'], cp_n_billets: ['{n} billets', '{n} tickets'], cp_aucun: ['Rien de choisi', 'Nothing chosen'], cp_plus_pass: ['pass compris', 'passes included'],
 });
 
@@ -20,7 +20,7 @@ export function etatCode(c, n = 0) {
   return 'actif';
 }
 
-export const remiseTexte = c => (c.type === 'montant' ? `−${Number(c.valeur || 0).toFixed(2).replace(/\.00$/, '')} €/$` : `−${c.valeur || 0} %`);
+export const remiseTexte = c => (c.type === 'montant' ? `−${Number(c.valeur || 0).toFixed(2).replace(/\.00$/, '')} €/$` : '−' + pct(c.valeur || 0));
 /** noms : { billet: Map, destination: Map } */
 export function porteeTexte(c, noms) {
   const l = c.portee === 'billets' ? c.billets.map(b => noms.billet.get(b.id) || b.id) : c.portee === 'destinations' ? c.destinations.map(x => noms.destination.get(x.id) || x.id) : [t('cp_tout')];

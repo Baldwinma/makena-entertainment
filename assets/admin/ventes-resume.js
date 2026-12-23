@@ -1,6 +1,6 @@
 // Page Ventes, vue Résumé : un grand chiffre et sa courbe (touchez un autre chiffre pour l'échanger), le tunnel d'achat,
 // les soirées qui se remplissent, « À savoir », la part de chaque destination et type, les dernières commandes.
-import { t, etendre } from './i18n.js';
+import { t, etendre, pct, nomme } from './i18n.js';
 import { el, remplir } from './dom.js';
 import { ouvertures, anneaux } from './ventes-dash-calc.js';
 import { courbe } from './ventes-graphes.js';
@@ -55,7 +55,7 @@ function blocChiffre(ctx) {
   function evolution(m, a, b) {
     if (!b) return null;
     const p = Math.round(100 * (a - b) / b);
-    return el('p', { class: 'vz-evo' }, el('b', { class: p < 0 ? 'vz-mal' : 'vz-bien', texte: `${p >= 0 ? '+' : '−'}${nombre(Math.abs(p))} %` }), ' ', el('span', { class: 'vz-s', texte: t('vr_evo') }));
+    return el('p', { class: 'vz-evo' }, el('b', { class: p < 0 ? 'vz-mal' : 'vz-bien', texte: `${p >= 0 ? '+' : '−'}${pct(nombre(Math.abs(p)))}` }), ' ', el('span', { class: 'vz-s', texte: t('vr_evo') }));
   }
   function dessiner() {
     const m = visibles.includes(etat.mesure) ? etat.mesure : visibles[0];
@@ -71,12 +71,12 @@ function blocChiffre(ctx) {
     const pas = m === 'visites' && !ctx.fl.du ? 'jour' : r.pas;
     const points = serieMesure(m, cases, r.commandes.filter(c => String(c.devise || devise).toLowerCase() === devise), jv);
     const reperes = pas === 'jour' && points.length ? ouvertures(r.commandes).filter(o => o.jour >= points[0].jour && o.jour <= points.at(-1).jour) : [];
-    const resume = `${t('vr_courbe', { n: nomDe(m), p: t('vr_par_' + pas) })} : ${v == null ? '…' : f(m)(v)}`;
+    const resume = nomme(t('vr_courbe', { n: nomDe(m), p: t('vr_par_' + pas) }), v == null ? '…' : f(m)(v));
     remplir(bloc,
       el('div', { class: 'vz-argent-g' }, el('div', { 'data-tuile': m }, el('h2', { class: 'vz-quoi', tabindex: '-1', texte: nomDe(m) }), gros), evo, remb ? el('p', { class: 'vz-s', 'data-vz-remb': true, texte: t('vr_rembourses', { m: argent(remb, devise) }) }) : null,
         el('div', { class: 'vz-mesures' }, ...visibles.filter(x => x !== m).map(x => {
           const y = x === 'visites' ? vis?.parcours.visites : val[x];
-          return el('button', { type: 'button', 'data-tuile': x, 'data-vz-mesure': x, 'aria-label': `${nomDe(x)} : ${y == null ? '…' : f(x)(y)}. ${t('vr_echanger', { n: nomDe(x) })}`, onclick: () => { etat.mesure = x; dessiner(); bloc.querySelector('.vz-quoi').focus({ preventScroll: true }); } },
+          return el('button', { type: 'button', 'data-tuile': x, 'data-vz-mesure': x, 'aria-label': `${nomme(nomDe(x), y == null ? '…' : f(x)(y))}. ${t('vr_echanger', { n: nomDe(x) })}`, onclick: () => { etat.mesure = x; dessiner(); bloc.querySelector('.vz-quoi').focus({ preventScroll: true }); } },
             el('span', { texte: nomDe(x) }), y == null ? el('b', { texte: '…' }) : compter(el('b'), y, { format: f(x), cle: 'petit.' + x }));
         }))),
       !vu('bloc.courbe') ? null : points.some(p => p.valeur) ? el('div', { class: 'vz-argent-c' }, el('p', { class: 'vz-s', texte: t('vr_courbe', { n: nomDe(m), p: t('vr_par_' + pas) }) }),

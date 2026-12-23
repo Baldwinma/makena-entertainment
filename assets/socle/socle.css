@@ -257,24 +257,25 @@ footer.vy{background:var(--vy-sand2);padding:8px 0 calc(18px + var(--vy-pb,0px) 
 
 /* ---------- bordures animées : arc néon (.bd.neon) et bordure pulsante aux couleurs de la charte (.bd.pulse) ----------
    Un <span class="bd …" aria-hidden="true"> dans un parent positionné ; masque sur l'épaisseur du bord + copie floutée pour la lueur. */
-@property --bd-a{syntax:'<angle>';inherits:false;initial-value:0deg}
 .bd{position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:3}
-.bd::before,.bd::after{content:"";position:absolute;inset:0;border-radius:inherit;padding:var(--bw,2px);
+/* <i> : l'anneau (masque fixe) ; son ::before : un carré plus grand que la diagonale, dégradé fixe, qui tourne par transform (rien n'est redessiné) */
+.bd i{position:absolute;inset:0;border-radius:inherit;overflow:hidden;padding:var(--bw,2px);
  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;
- mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);animation:bd-tour var(--bt,4s) linear infinite}
-.bd::after{filter:blur(var(--bg,6px));opacity:.85}
-@keyframes bd-tour{to{--bd-a:360deg}}
+ mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
+.bd i::before{content:"";position:absolute;left:50%;top:50%;width:145%;aspect-ratio:1;translate:-50% -50%;animation:bd-tour var(--bt,4s) linear infinite}
+.bd i+i{filter:blur(var(--bg,6px));opacity:.85}
+@keyframes bd-tour{to{transform:rotate(360deg)}}
 /* néon : un arc ambré qui fait le tour (Neon Border), sur fond sombre du héros */
 .bd.neon{--bw:2.5px;--bt:4s;--nc:#FF8A1F}
-.bd.neon::before,.bd.neon::after{background:conic-gradient(from var(--bd-a),transparent 0 50%,color-mix(in srgb,var(--nc) 40%,transparent) 68%,var(--nc) 88%,#FFE2C2 94%,var(--nc) 97%,transparent)}
-.bd.neon::after{--bw:4px;--bg:7px}
+.bd.neon i::before{background:conic-gradient(transparent 0 50%,color-mix(in srgb,var(--nc) 40%,transparent) 68%,var(--nc) 88%,#FFE2C2 94%,var(--nc) 97%,transparent)}
+.bd.neon i+i{--bw:4px;--bg:7px}
 /* pulsante : rose, orange et turquoise de la charte qui tournent et respirent (Pulsing Border) ; la couleur de l'event mène */
 .bd.pulse{--bw:2px;--bt:6s}
 /* deux couleurs du thème, passage court de l'une à l'autre (pas de longue bande de dégradé) */
-.bd.pulse::before,.bd.pulse::after{background:conic-gradient(from var(--bd-a),var(--c1) 0 44%,var(--c2) 50% 94%,var(--c1))}
-.bd.pulse::after{--bw:5px;--bg:9px;animation:bd-tour var(--bt) linear infinite,bd-souffle 2.4s ease-in-out infinite}
+.bd.pulse i::before{background:conic-gradient(var(--c1) 0 44%,var(--c2) 50% 94%,var(--c1))}
+.bd.pulse i+i{--bw:5px;--bg:9px;animation:bd-souffle 2.4s ease-in-out infinite}
 @keyframes bd-souffle{50%{opacity:.35}}
-@media (prefers-reduced-motion:reduce){.bd::before,.bd::after{animation:none}}
+@media (prefers-reduced-motion:reduce){.bd i,.bd i::before{animation:none!important}}
 /* sélecteur de thème du menu (visible seulement avec le script) */
 .mk-theme{display:none;margin:0;padding:0;border:0;min-width:0}
 html.mk-js .mk-theme{display:flex;align-items:center;gap:4px;flex-wrap:wrap}

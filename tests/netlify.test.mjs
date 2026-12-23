@@ -8,7 +8,7 @@ test('netlify.toml : dossiers internes en 404', () => {
   const r = spawnSync('python3', ['-c', 'import json,sys,tomllib;print(json.dumps(tomllib.load(open(sys.argv[1],"rb"))))', join(RACINE, 'netlify.toml')], { encoding: 'utf8' });
   assert.equal(r.status, 0, r.stderr);
   const c = JSON.parse(r.stdout);
-  for (const from of ['/maquettes/*', '/docs/*', '/outils/*', '/tests/*', '/.claude/*', '/.superpowers/*', '/CLAUDE.md']) {
+  for (const from of ['/maquettes/*', '/docs/*', '/outils/*', '/tests/*', '/.claude/*', '/.superpowers/*', '/CLAUDE.md', '/AGENTS.md']) {
     const x = c.redirects.find(x => x.from === from);
     assert.ok(x, `${from} sans règle`);
     assert.equal(x.status, 404); assert.equal(x.force, true);

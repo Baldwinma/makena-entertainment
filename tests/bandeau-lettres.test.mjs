@@ -1,5 +1,5 @@
 // Bandeau de l'accueil : un mot change lettre par lettre (les lettres défilent puis se posent), sans changer de largeur ;
-// le fond de la bande reste fixe sur chaque thème (bandeau rendu lisible à la demande du propriétaire), texte et icônes lisibles.
+// le fond de la bande passe par quatre couleurs (data-c, toutes les 5,5 s) : texte et icônes lisibles sur chacune, dans les deux thèmes.
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { chromium, serveur, horsLigne } from './aide.mjs';
@@ -29,21 +29,25 @@ const lum = c => { const f = c.startsWith('color(') ? 1 : 255; /* color(srgb 0-1
 const contraste = (a, c) => { const [x, y] = [lum(a), lum(c)].sort((m, n) => n - m); return (x + .05) / (y + .05); };
 
 for (const theme of ['light', 'dark']) {
-  test(`bandeau (${theme}) : le fond reste le même pendant l’animation, le texte et les icônes restent lisibles`, async () => {
+  test(`bandeau (${theme}) : texte et icônes lisibles sur chacune des quatre couleurs de fond`, async () => {
     const p = await page({ colorScheme: theme });
     await p.evaluate(t => document.documentElement.setAttribute('data-theme', t), theme);
-    const fonds = new Map();
-    for (let i = 0; i < 12; i++) {
-      await p.waitForTimeout(500);
-      const s = await p.evaluate(() => { const bd = document.querySelector('#band'); if (bd.getAnimations({ subtree: true }).some(a => a instanceof CSSTransition)) return null; const cs = getComputedStyle(bd); return { bg: cs.backgroundColor, mots: [...bd.querySelectorAll('.bt2 > span:nth-child(-n+6) .bw')].map(e => getComputedStyle(e).color), ico: [...bd.querySelectorAll('.bi svg')].map(e => getComputedStyle(e).color) }; });
-      if (!s || s.bg.includes('0, 0, 0, 0')) continue;
-      fonds.set(s.bg, s);
+    const fonds = new Set();
+    for (const c of ['0', '1', '2', '3']) {
+      let s = null;
+      /* le minuteur du site peut changer la couleur entre-temps : on la remet, on attend la fin du fondu, puis on lit */
+      for (let i = 0; i < 20 && !s; i++) {
+        await p.evaluate(v => { const bd = document.querySelector('#band'); if (bd.dataset.c !== v) bd.dataset.c = v; }, c);
+        await p.waitForTimeout(400);
+        s = await p.evaluate(v => { const bd = document.querySelector('#band'); if (bd.dataset.c !== v || bd.getAnimations({ subtree: true }).some(a => a instanceof CSSTransition)) return null; return { bg: getComputedStyle(bd).backgroundColor, mots: [...bd.querySelectorAll('.bt2 > span:nth-child(-n+6) .bw')].map(e => getComputedStyle(e).color), ico: [...bd.querySelectorAll('.bi svg')].map(e => getComputedStyle(e).color) }; }, c);
+      }
+      assert.ok(s, `couleur ${c} : jamais posée`);
+      assert.ok(s.mots.length);
+      fonds.add(s.bg);
+      for (const m of s.mots) assert.ok(contraste(m, s.bg) >= 4.5, `texte ${m} sur ${s.bg} : ${contraste(m, s.bg).toFixed(2)}`);
+      for (const m of s.ico) assert.ok(contraste(m, s.bg) >= 3, `icône ${m} sur ${s.bg} : ${contraste(m, s.bg).toFixed(2)}`);
     }
-    assert.equal(fonds.size, 1, 'une seule couleur de fond : ' + [...fonds.keys()]);
-    for (const [bg, s] of fonds) {
-      for (const c of s.mots) assert.ok(contraste(c, bg) >= 4.5, `texte ${c} sur ${bg} : ${contraste(c, bg).toFixed(2)}`);
-      for (const c of s.ico) assert.ok(contraste(c, bg) >= 3, `icône ${c} sur ${bg} : ${contraste(c, bg).toFixed(2)}`);
-    }
+    assert.equal(fonds.size, 4, 'quatre couleurs : ' + [...fonds]);
     await p.context().close();
   });
 }

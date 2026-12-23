@@ -119,7 +119,7 @@ test('galerie : immobile en mouvement réduit', async () => {
   assert.equal(await p.evaluate(() => [...document.querySelectorAll('#galerie .cf-c')].findIndex(c => c.getAttribute('aria-current') === 'true')), 0);
 });
 
-const bordure = (p, sel) => p.$$eval(sel, l => l.map(el => { const b = el.querySelector(':scope > .bd'); if (!b) return null; const s = getComputedStyle(b, '::before'), g = getComputedStyle(b, '::after'); return { cls: b.className, aria: b.getAttribute('aria-hidden'), anim: s.animationName, glow: g.filter, mask: (s.maskComposite || s.webkitMaskComposite || '') , ptr: getComputedStyle(b).pointerEvents }; }));
+const bordure = (p, sel) => p.$$eval(sel, l => l.map(el => { const b = el.querySelector(':scope > .bd'); if (!b) return null; const [net, flou] = b.children, s = getComputedStyle(net, '::before'), g = getComputedStyle(flou); return { cls: b.className, aria: b.getAttribute('aria-hidden'), anim: s.animationName, glow: g.filter, mask: (getComputedStyle(net).maskComposite || getComputedStyle(net).webkitMaskComposite || '') , ptr: getComputedStyle(b).pointerEvents }; }));
 
 test('compte à rebours : entouré d’un arc néon qui tourne, couleur de la charte', async () => {
   for (const [w, h] of [[375, 812], [1280, 800]]) {

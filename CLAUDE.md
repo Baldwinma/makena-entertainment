@@ -4,14 +4,22 @@ Site d'événements et de voyages Makena : soirées, festivals, voyages de group
 
 **Stack** : pages rendues par la fonction `page.mjs` (modèles dans `netlify/functions/lib/site/modeles`) + fichiers `assets/`, Netlify Functions (`netlify/functions`), Stripe, Supabase, `qrcode`. Pas de framework.
 
+## Mémoire du projet
+
+- **Pour reprendre un sujet** : `node docs/memoire/qui.mjs <sujet>` (sans sujet : travaux en cours). Va sur la branche indiquée, puis pars de ce que la commande montre ; si c'est trop pauvre, essaie un autre mot ou le mot anglais. Si le code contredit la fiche, le code a raison : corrige la fiche.
+- **Après chaque étape**, mets à jour la fiche du sujet (celle qui existe, sinon crée `docs/memoire/<sujet>.md`) : une ligne « En cours : » (branche, reste, commande suivante, fait ; « à fusionner » quand c'est fini mais pas dans la branche principale ; « rien » ensuite), et une ligne datée par décision du propriétaire, la plus récente en haut. Committe-la avec l'étape, puis pousse la branche de travail.
+- **Anciens journaux** (`docs/CHANGEMENTS-DEV-VS-MAIN.md`) : ce sont des archives. N'en lis que les lignes montrées par la commande et ne les complète plus. `docs/A-FAIRE-PROPRIETAIRE.md` reste la liste des tâches du propriétaire. Dépôt public : écris des faits neutres.
+- Jamais de secret, d'e-mail ni de propos privé dans ces fiches.
+
 ## Garde-fous
+- Tests : à chaque étape `npm run test:vite` (seulement les tests qui citent les fichiers changés) ; la suite complète `npm test` une seule fois, avant le commit. Quatre fichiers à la fois au plus : au-delà la machine sature et des tests échouent à tort.
 
 - **Phase actuelle (décision du propriétaire, 2026-12-10) : refonte de toutes les pages + admin qui pilote tout le contenu.** Voir `docs/superpowers/specs/2026-12-10-site-pilote-par-admin-design.md`. Côté Supabase : aucune table créée ni modifiée par le code ; seules des lignes de `app_settings` (clés `site:`) et l'espace Storage `site` sont écrits. Tout SQL nécessaire est fourni au propriétaire, à appliquer à la main, sans risque pour l'existant. Logique Stripe, billets et check-in inchangée (seulement le design), sauf la gestion des billets et prix depuis l'admin via les tables existantes.
 - Ne jamais committer dans `main` ni fusionner sans demande explicite du propriétaire. Une branche de travail par tâche.
-- Pas de déploiement de prévisualisation : voir `.claude/rules/no-preview-deploys.md`. Chaque build Netlify coûte des crédits ; on vérifie en local (`npm run serve`, navigateur, captures).
+- Ne pas ajouter le blocage des prévisualisations à `netlify.toml` (décision du propriétaire). Chaque build Netlify coûte des crédits ; on vérifie en local (`npm run serve`, navigateur, captures).
 - Ne pas casser l'existant : paiement Stripe, billets et check-in, formulaire de réduction, pages admin.
 - Aucun secret dans le code : clés dans les variables d'environnement Netlify uniquement.
-- Âge minimum 18 ans partout. Remboursements selon `refunds.html` : billets remboursés seulement si Makena annule ou reporte ; acompte de voyage non remboursable ; pas de revente sur Makena.
+- Âge minimum 18 ans, sauf Afriskii : 21 ans. Remboursements selon `refunds.html` : billets remboursés seulement si Makena annule ou reporte ; acompte de voyage non remboursable ; pas de revente sur Makena.
 
 ## Priorité métier (à respecter dans tout développement)
 
@@ -22,9 +30,9 @@ Site d'événements et de voyages Makena : soirées, festivals, voyages de group
 
 ## Design (maquettes validées dans `maquettes/`)
 
-- Thème clair. Couleurs : sable `#F4EDE2`, sable 2 `#EADFCF`, papier `#FBF7EF`, rose `#FF2E93`, orange `#FF8A1F`, soleil `#C93F0A`, turquoise `#10B5B0`, marée `#07788A`, encre `#1A1410`.
+- Thèmes clair, sombre et Halo : vérifier les trois. Couleurs du thème clair : sable `#F4EDE2`, sable 2 `#EADFCF`, papier `#FBF7EF`, rose `#FF2E93`, orange `#FF8A1F`, soleil `#C93F0A`, turquoise `#10B5B0`, marée `#07788A`, encre `#1A1410`.
 - Polices : Unbounded (titres, réduite à 68 % sous le nom « Unbounded Titres », et chiffres), DM Sans (texte), DM Mono (étiquettes).
-- Interdits : sections sombres, dégradés sur boutons ou textes, italiques à empattement, visuels de flyers avec du texte, design générique.
+- Interdits : sections sombres dans le thème clair, dégradés sur boutons ou textes, italiques à empattement, visuels de flyers avec du texte, design générique.
 - Formes arrondies, séparateurs SVG courbes, halo orange pour l'élément mis en avant, sélecteurs à bulle qui glisse.
 - **PC aussi soigné que le mobile (exigence du propriétaire)** : mobile d'abord, mais sur PC (1280–1920 px) tout l'espace est occupé : pas de colonne étroite au milieu de grands vides. Largeur commune `--mk-max` du socle, mises en page en colonnes et grilles alignées sur la même grille d'une section à l'autre. Test de remplissage à 1440 et 1920 px sur chaque page.
 - **À chaque page construite** : SEO optimisé (titre et description uniques, canonique, Open Graph, données structurées, un seul h1, maillage interne), parcours client simple, action principale visible dès le premier écran et rappelée (barre du bas), et un effet waouh (un moment visuel fort) sans nuire à la vitesse ni à l'accessibilité.

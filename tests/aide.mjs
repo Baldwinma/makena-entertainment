@@ -7,6 +7,22 @@ import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
 export const { chromium } = require('playwright');
+/* Une page ouverte pendant un test est fermée à la fin de ce test. Sans cela elle reste ouverte, ses animations tournent
+   toujours, et les pages de tous les tests précédents se disputent le processeur (suite trois fois plus lente, faux échecs).
+   Une page ouverte dans un before() est partagée : elle reste ouverte jusqu'à la fin du fichier. */
+const { beforeEach, afterEach } = await import('node:test');
+let duTest = null;
+beforeEach(() => { duTest = new Set(); });
+afterEach(async () => { const l = [...(duTest || [])]; duTest = null; await Promise.all(l.map(c => c.close().catch(() => {}))); });
+const lancer = chromium.launch.bind(chromium);
+chromium.launch = async (...a) => {
+  const nav = await lancer(...a);
+  for (const ouvrir of ['newContext', 'newPage']) {
+    const d_origine = nav[ouvrir].bind(nav);
+    nav[ouvrir] = async (...o) => { const x = await d_origine(...o); duTest?.add(x); return x; };
+  }
+  return nav;
+};
 export const RACINE = fileURLToPath(new URL('..', import.meta.url));
 const TYPES = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.png': 'image/png', '.svg': 'image/svg+xml', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp', '.woff2': 'font/woff2', '.webmanifest': 'application/manifest+json' };
 /* Le dépôt garde Portimão et ses soirées « annoncés » (achat fermé) ; les tests du parcours d'achat les servent en vente.

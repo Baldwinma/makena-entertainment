@@ -12,7 +12,7 @@ const bloque = chemin => { const r = regle(chemin); return !!r && r[1] === '/404
 const PRIVES = ['/makena-entertainment-main.zip', '/Makena_Punta_Cana_Playbook.pptx', '/supabase/schema.sql', '/audit/index.html', '/audit/audit.json',
   '/netlify/functions/page.mjs', '/netlify/functions/lib/trips.js', '/tests/aide.mjs', '/docs/REPRISE.md', '/outils/site/genere.mjs', '/donnees/pages/accueil.json',
   '/maquettes/accueil/index.html', '/.claude/settings.json', '/.superpowers/x', '/package.json', '/package-lock.json', '/netlify.toml', '/generate_pptx.py',
-  '/google-apps-script-updated.js', '/CLAUDE.md', '/README.md', '/SECURITY.md', '/SEO_GOOGLE_SETUP.md', '/DISCOUNT_FORM_SETUP.md', '/.gitignore'];
+  '/google-apps-script-updated.js', '/CLAUDE.md', '/AGENTS.md', '/docs/memoire/qui.mjs', '/README.md', '/SECURITY.md', '/SEO_GOOGLE_SETUP.md', '/DISCOUNT_FORM_SETUP.md', '/.gitignore'];
 const PUBLICS = ['/', '/assets/socle/socle.css', '/images/accueil/hero.webp', '/assets/socle/theme-init.js', '/favicon.png', '/apple-touch-icon.png', '/robots.txt', '/admin', '/admin/', '/404.html', '/portimao', '/events/portimao-welcome-party', '/sitemap.xml'];
 
 test('fichiers du dépôt non destinés au public : 404 forcé', () => {

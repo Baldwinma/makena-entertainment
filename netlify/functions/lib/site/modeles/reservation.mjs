@@ -122,7 +122,7 @@ function dialogue(d) {
   <div class="sj-nav"><button class="mk-btn mk-btn--org" type="button" data-sj-aller="2">${th('reservation.details')}</button></div></section>
  <section class="sj-et" data-sj-etape="2" hidden><h3>${th('reservation.invites')}</h3><p class="sj-sous" data-sj-invites-sous></p>
   <template data-sj-invite><fieldset class="sj-inv"><legend></legend>
-   <div class="vo-2">${ch('{i}', 'firstName', th('formulaires.prenom'), 'text', 'autocomplete="given-name" required')}${ch('{i}', 'lastName', th('formulaires.nom_option'), 'text', 'autocomplete="family-name"')}</div>
+   <div class="vo-2">${ch('{i}', 'firstName', th('formulaires.prenom'), 'text', 'autocomplete="given-name" autocapitalize="words" required')}${ch('{i}', 'lastName', th('formulaires.nom_option'), 'text', 'autocomplete="family-name" autocapitalize="words"')}</div>
    ${ch('{i}', 'email', th('formulaires.email'), 'email', 'autocomplete="email" inputmode="email" required')}
    <div class="vo-2" data-sj-principal>${ch('{i}', 'phone', th('formulaires.telephone'), 'tel', 'autocomplete="tel" inputmode="tel" required')}<div class="vo-ch"><label for="sj-{i}-country">${th('formulaires.pays')}</label><select id="sj-{i}-country" data-champ="country" required><option value="">${th('formulaires.choisir_pays')}</option>${PAYS.map(p => `<option>${e(p)}</option>`).join('')}</select></div></div>
   </fieldset></template>

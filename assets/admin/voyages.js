@@ -21,7 +21,7 @@ etendre({
   vo_cherche: ['Rechercher', 'Search'], vo_cherche_aide: ['Référence, nom, e-mail, téléphone', 'Reference, name, email, phone'],
   vo_aucune: ['Aucune réservation ne correspond.', 'No booking matches.'],
   vo_csv: ['Exporter en CSV', 'Export CSV'],
-  vo_personnes: ['{n} pers.', '{n} ppl'], vo_reste: ['Reste {m}', '{m} left'], vo_solde_ok: ['Tout payé', 'Fully paid'], vo_non_payee: ['Non payée', 'Unpaid'],
+  vo_reste: ['Reste {m}', '{m} left'], vo_solde_ok: ['Tout payé', 'Fully paid'], vo_non_payee: ['Non payée', 'Unpaid'],
   vo_d_tel: ['Téléphone', 'Phone'], vo_d_pays: ['Pays', 'Country'], vo_d_prix: ['Prix / personne', 'Price / person'], vo_d_total: ['Total du séjour', 'Trip total'],
   vo_d_acompte: ['Acompte payé', 'Deposit paid'], vo_d_solde: ['Solde payé', 'Balance paid'], vo_d_cree: ['Commencée le', 'Started on'], vo_d_paye_le: ['Acompte payé le', 'Deposit paid on'],
   vo_chambre: ['Chambre', 'Room'], vo_d_coloc: ['Cherche un·e colocataire', 'Looking for a roommate'], vo_d_demandes: ['Demandes', 'Requests'],

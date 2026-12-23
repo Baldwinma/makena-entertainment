@@ -4,9 +4,13 @@ const deuxFacteurs = require('./lib/deux-facteurs');
 
 const { ipClient, creerLimite } = require('./lib/limite');
 
+const { creerLimiteConnexion } = require('./lib/limite-connexion');
+
 const WINDOW_MS = 15 * 60 * 1000;
 // Par adresse et par nom : 8 essais ratés. Par nom, toutes adresses confondues : 30 (attaque répartie).
 const parAdresse = creerLimite({ max: 8, fenetreMs: WINDOW_MS });
+/* même limite par adresse et nom, gardée dans la base : elle tient d'une instance à l'autre */
+const enBase = creerLimiteConnexion({ max: 8, fenetreMs: WINDOW_MS });
 const parNom = creerLimite({ max: 30, fenetreMs: WINDOW_MS });
 
 function json(statusCode, body) {
@@ -45,7 +49,7 @@ exports.handler = async function(event) {
     }
 
     const cle = cles(event, payload.username);
-    if (parAdresse.bloque(cle.adresse) || parNom.bloque(cle.nom)) {
+    if (parAdresse.bloque(cle.adresse) || parNom.bloque(cle.nom) || !(await enBase.essayer(cle.adresse))) {
         return json(429, { error: 'Too many login attempts. Try again later.' });
     }
 
@@ -79,6 +83,7 @@ exports.handler = async function(event) {
     }
 
     parAdresse.effacer(cle.adresse);
+    await enBase.effacer(cle.adresse);
     return json(200, {
         token: createAdminToken(compte.username, { role: compte.role, src: compte.src }),
         username: compte.username,

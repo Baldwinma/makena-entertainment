@@ -40,4 +40,11 @@ async function annulerBilletsRembourses(supabase, { paymentIntentId, ticketId = 
     return total;
 }
 
-module.exports = { annulerBilletsRembourses };
+/** Déjà remboursé (centimes) d'un PaymentIntent lu avec expand: ['latest_charge'] ; null si Stripe ne le dit pas (jamais 0 par défaut).
+ *  Le montant est sur le paiement (charge) : un PaymentIntent n'a pas de champ « amount_refunded ». */
+function dejaRembourse(paymentIntent) {
+    const n = paymentIntent && paymentIntent.latest_charge && paymentIntent.latest_charge.amount_refunded;
+    return Number.isInteger(n) ? n : null;
+}
+
+module.exports = { annulerBilletsRembourses, dejaRembourse };

@@ -5,7 +5,6 @@ import { el, remplir, squelette } from './dom.js';
 import { nombre } from './apercu.js';
 
 etendre({
-  scan: ['Scan', 'Scan'],
   sc_titre: ['Scan des billets', 'Ticket scan'],
   sc_intro: ['Choisissez la soirée, puis scannez chaque billet à l’entrée.', 'Choose the event, then scan each ticket at the door.'],
   sc_soiree: ['Soirée', 'Event'], sc_choisir: ['Choisir la soirée', 'Choose the event'],

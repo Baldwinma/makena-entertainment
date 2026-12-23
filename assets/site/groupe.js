@@ -24,7 +24,7 @@
   intro.textContent = T('nouveau_p', 'Each friend gets their own link and pays their share.');
   const MAX = 10;
   const ligne = k => `<fieldset class="grp-p1"><legend><span class="grp-num${k ? '' : ' grp-num--moi'}" aria-hidden="true">${k + 1}</span><span>${x(k ? T('ami', 'Friend {n}', { n: k }) : T('vous', 'You'))}</span></legend>${k >= 2 ? `<button class="grp-moins" type="button" data-retirer="${k}" aria-label="${x(T('retirer', 'Remove'))} · ${x(T('ami', 'Friend {n}', { n: k }))}">${x(T('retirer', 'Remove'))}</button>` : ''}
-   <div class="grp-ch"><label for="gp-n${k}">${x(T('prenom', 'First name'))}</label><input id="gp-n${k}" name="nom" autocomplete="${k ? 'off' : 'given-name'}" maxlength="60" required aria-describedby="gp-n${k}-e"><p class="grp-err" id="gp-n${k}-e"></p></div>
+   <div class="grp-ch"><label for="gp-n${k}">${x(T('prenom', 'First name'))}</label><input id="gp-n${k}" name="nom" autocomplete="${k ? 'off' : 'given-name'}" autocapitalize="words" maxlength="60" required aria-describedby="gp-n${k}-e"><p class="grp-err" id="gp-n${k}-e"></p></div>
    <div class="grp-ch"><label for="gp-e${k}">${x(T('email', 'Email'))}</label><input id="gp-e${k}" name="email" type="email" inputmode="email" autocomplete="${k ? 'off' : 'email'}" maxlength="254" required aria-describedby="gp-e${k}-e"><p class="grp-err" id="gp-e${k}-e"></p></div>
   </fieldset>`;
   zone.innerHTML = `<form class="grp-f" novalidate><div class="grp-av"><div aria-hidden="true"></div><p aria-live="polite"></p></div><div class="grp-gens"></div><button class="grp-bt grp-bt--ligne grp-plus1" type="button">+ ${x(T('ajouter', 'Add a friend'))}</button><button class="mk-btn mk-btn--org grp-b" type="submit">${x(T('creer', 'Hold our spots'))}</button></form>`;

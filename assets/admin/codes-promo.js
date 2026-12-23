@@ -5,7 +5,6 @@ import { el, remplir, squelette } from './dom.js';
 import { rangerBillets } from './billets-arbre.js';
 
 etendre({
-  codes_nav: ['Codes promo', 'Promo codes'],
   cp_titre: ['Codes promo', 'Promo codes'],
   cp_intro: ['Le client tape le code dans son panier. La remise ne s’applique qu’aux billets choisis ici.', 'Customers type the code in their cart. The discount only applies to the tickets chosen here.'],
   cp_creer: ['Créer un code', 'Create a code'], cp_modifier: ['Modifier', 'Edit'], cp_modifier_titre: ['Modifier {c}', 'Edit {c}'],

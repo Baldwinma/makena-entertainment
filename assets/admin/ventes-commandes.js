@@ -7,6 +7,7 @@ import { nombre } from './apercu.js';
 import { filtrerCommandes, statutDe, scanDe } from './ventes-dash-calc.js';
 
 etendre({
+  vo_personnes: ['{n} pers.', '{n} ppl'], /* aussi pour les réservations de voyages.js */
   vc_release: ['Release', 'Release'], vc_code: ['Code', 'Code'], vc_statut: ['Statut', 'Status'], vc_scan: ['Scan', 'Scan'],
   vc_toutes: ['Toutes', 'All'], vc_tous: ['Tous', 'All'], vc_sans_code: ['Sans code', 'No code'],
   vc_st_paye: ['Payée', 'Paid'], vc_st_partiel: ['Remboursée en partie', 'Partly refunded'], vc_st_rembourse: ['Remboursée', 'Refunded'], vc_st_acompte: ['Acompte', 'Deposit'],

@@ -7,7 +7,6 @@ import { creerFormulaire } from './formulaire.js';
 import { blocHistorique } from './historique.js';
 
 etendre({
-  reglages: ['Réglages', 'Settings'],
   rg_titre: ['Réglages', 'Settings'],
   rg_intro: ['Ce que le site, le paiement et les e-mails utilisent. Rien ne passe par le code.', 'What the site, checkout and emails use. Nothing goes through code.'],
   rg_onglets: ['Réglages', 'Settings'],

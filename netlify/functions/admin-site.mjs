@@ -27,6 +27,12 @@ export function baseSupabase(env = process.env, f = fetch) {
       if (!r.ok) throw new Error('liste ' + r.status);
       return r.json();
     },
+    /** Lignes complètes (valeur comprise) d'un préfixe, en une requête : la liste des pages ne lit plus page par page. */
+    async lireTout(prefixe) {
+      const r = await appel(`${t}?select=key,value,updated_at,updated_by&key=like.${encodeURIComponent(prefixe)}*`);
+      if (!r.ok) throw new Error('lecture groupée ' + r.status);
+      return r.json();
+    },
     async ecrire(cle, valeur, { version, qui }) {
       const ligne = { value: valeur, updated_at: new Date().toISOString(), updated_by: qui };
       const r = version

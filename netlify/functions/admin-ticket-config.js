@@ -48,9 +48,9 @@ async function enregistrerReleases(supabase, { ticketId, releases }, auteur) {
 }
 
 /** Ventes par release pour les cartes de l'admin ; si la base ne répond pas, les prix restent servis sans ventes. */
-async function avecVentes(supabase, tickets) {
+async function avecVentes(supabase, tickets, lecture = dispo.listAvailability(supabase)) {
     let liste;
-    try { liste = await dispo.listAvailability(supabase); } catch (err) { console.error('billets : ventes non lues', err.message); return tickets; }
+    try { liste = await lecture; } catch (err) { console.error('billets : ventes non lues', err.message); return tickets; }
     const parBillet = new Map(liste.map(a => [a.ticketId, a]));
     return tickets.map(t => {
         const a = parBillet.get(t.id);
@@ -81,9 +81,13 @@ exports.handler = async function(event) {
     }
 
     if (event.httpMethod === 'GET') {
-        const { data: overrides, error } = await supabase
-            .from('ticket_config_overrides')
-            .select('ticket_id, tier_id, price_cents, capacity, updated_at, updated_by');
+        /* prix modifiés, noms affichés et ventes lus en même temps (l'écran n'attend plus chaque lecture l'une après l'autre) */
+        const ventes = dispo.listAvailability(supabase);
+        ventes.catch(() => {}); /* lue plus bas par avecVentes, qui signale l'échec */
+        const [{ data: overrides, error }, noms] = await Promise.all([
+            supabase.from('ticket_config_overrides').select('ticket_id, tier_id, price_cents, capacity, updated_at, updated_by'),
+            nomsSoirees() /* nom affiché sur le site (soirée ou pass renommés) ; le catalogue reste la clé */
+        ]);
 
         if (error) {
             console.error('ticket config GET error:', error);
@@ -95,7 +99,6 @@ exports.handler = async function(event) {
             overrideMap.set(`${o.ticket_id}:${o.tier_id}`, o);
         });
 
-        const noms = await nomsSoirees(); /* nom affiché sur le site (soirée ou pass renommés) ; le catalogue reste la clé */
         const tickets = listTicketDefinitions().map(ticket => ({
             id: ticket.id,
             name: nomAffiche(noms, ticket.id, ticket.name),
@@ -122,7 +125,7 @@ exports.handler = async function(event) {
             })
         }));
 
-        return json(200, { tickets: await avecVentes(supabase, tickets) });
+        return json(200, { tickets: await avecVentes(supabase, tickets, ventes) });
     }
 
     if (event.httpMethod === 'POST') {

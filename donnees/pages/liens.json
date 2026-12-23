@@ -1,0 +1,127 @@
+{
+ "seo_titre": "Makena Links · Afro Nation Week Portimão after parties",
+ "seo_description": "Afrobeats & Caribbean parties: Afro Nation week after parties in Portimão, Fête de la Musique in Paris, AfroPlusFest in D.C., group trips.",
+ "haut": {
+  "nom": "Makena Entertainment",
+  "bio": "Afrobeats & Caribbean events, group trips and festival weekends.",
+  "photos": [
+   {
+    "image": "images/accueil/white.webp"
+   },
+   {
+    "image": "images/accueil/boat.webp"
+   },
+   {
+    "image": "images/accueil/roof.webp"
+   },
+   {
+    "image": "images/accueil/wet.webp"
+   },
+   {
+    "image": "images/accueil/red.webp"
+   },
+   {
+    "image": "images/accueil/villa.webp"
+   }
+  ],
+  "duree": 5,
+  "diaporama": true
+ },
+ "textes": {
+  "titre_dest": "Destinations",
+  "titre_ext": "Elsewhere",
+  "repli": "Line-up coming soon · join the list",
+  "plus": "More {name}",
+  "tickets": "Tickets",
+  "soirees": "{n} parties"
+ },
+ "destinations": [
+  {
+   "ref": "portimao",
+   "sous_titre": "Afro Nation week after parties",
+   "visible": true,
+   "valide": true
+  },
+  {
+   "ref": "paris",
+   "sous_titre": "Fête de la Musique",
+   "visible": true,
+   "valide": true
+  },
+  {
+   "ref": "dc",
+   "sous_titre": "AfroPlusFest",
+   "visible": true,
+   "valide": true
+  },
+  {
+   "ref": "jamaica",
+   "sous_titre": "Group trip",
+   "bouton": "See the trip",
+   "visible": true,
+   "valide": true
+  }
+ ],
+ "annonces": [
+  {
+   "nom": "Berlin",
+   "debut": "2027-05-14",
+   "dates": "May 14–17, 2027",
+   "sous_titre": "Makena × KDK",
+   "photos": [],
+   "lien": "/sign-up",
+   "bouton": "Get notified",
+   "visible": true,
+   "valide": true
+  }
+ ],
+ "externes": [
+  {
+   "nom": "Eventbrite",
+   "url": "https://www.eventbrite.com/o/makena-entertainment-110594774951",
+   "icone": "eventbrite",
+   "sous_titre": "All our tickets",
+   "visible": true,
+   "valide": true
+  },
+  {
+   "nom": "WhatsApp community",
+   "url": "https://chat.whatsapp.com/BiAHKgTKzhQ3KXasjOwDRs",
+   "icone": "whatsapp",
+   "sous_titre": "Drops, line-ups, last tickets",
+   "visible": true,
+   "valide": true
+  }
+ ],
+ "reseaux": [
+  {
+   "nom": "Instagram",
+   "url": "https://www.instagram.com/makena_entertainment",
+   "icone": "instagram",
+   "visible": true,
+   "valide": true
+  },
+  {
+   "nom": "TikTok",
+   "url": "https://tiktok.com/@makena_entertainment",
+   "icone": "tiktok",
+   "visible": true,
+   "valide": true
+  },
+  {
+   "nom": "WhatsApp",
+   "url": "https://chat.whatsapp.com/BiAHKgTKzhQ3KXasjOwDRs",
+   "icone": "whatsapp",
+   "visible": true,
+   "valide": true
+  },
+  {
+   "nom": "Eventbrite",
+   "url": "https://www.eventbrite.com/o/makena-entertainment-110594774951",
+   "icone": "eventbrite",
+   "visible": true,
+   "valide": true
+  }
+ ],
+ "indexer": true
+}

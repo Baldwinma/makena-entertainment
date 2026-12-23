@@ -127,7 +127,7 @@ for (const w of [375, 1280]) for (const schema of ['light', 'dark']) test(`${w} 
     };
   });
   assert.ok(Math.abs(r.ratio - 3) < 0.05, `image 3:1 comme dans le programme (${r.ratio.toFixed(2)})`);
-  assert.equal(r.faits.length, 4, `4 faits : ${r.faits}`);
+  assert.equal(r.faits.length, 3, `3 faits (âge masqué) : ${r.faits}`);
   assert.ok(r.vertical, 'releases empilées verticalement');
   assert.equal(r.cols, 2, 'The vibe : deux colonnes');
   assert.deepEqual(r.stats, ['20+', '5+', '3+', '2027']);

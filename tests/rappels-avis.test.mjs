@@ -71,7 +71,8 @@ test('e-mail coupé dans l’admin (Réglages › E-mails) : pas envoyé ; éche
 test('avis : jeton signé (billet + e-mail), jamais falsifiable', () => {
   const j = avis.jeton('pt27_closing', 'Dan@X.co');
   assert.deepEqual(avis.lireJeton(j), { billet: 'pt27_closing', email: 'dan@x.co' });
-  assert.equal(avis.lireJeton(j.slice(0, -2) + 'xx'), null);
+  // un caractère du milieu vraiment changé : remplacer la fin par « xx » redonnait parfois le vrai jeton
+  assert.equal(avis.lireJeton(j.slice(0, -8) + (j.at(-8) === 'A' ? 'B' : 'A') + j.slice(-7)), null);
   assert.equal(avis.lireJeton('n.importe'), null);
 });
 

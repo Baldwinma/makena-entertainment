@@ -24,3 +24,10 @@ test('DC : le titre et la description reprennent « Afro Plus Fest » et les dat
   assert.match(d.seo_description, /Afro Plus Fest/);
   assert.ok(d.seo_titre.length <= 60 && d.seo_description.length <= 160);
 });
+
+test('trips : la description Google ne parle plus d\'Afriskii', () => {
+  const t = lire('trips');
+  assert.doesNotMatch(t.seo_titre + t.seo_description, /afriskii|ski/i);
+  assert.match(t.seo_description, /Jamaica/);
+  assert.ok(t.seo_description.length <= 160);
+});

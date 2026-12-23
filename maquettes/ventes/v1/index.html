@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ventes Makena, nouvelle page</title>
+<meta name="claude:search" content="Interactive mock-up of a redesigned sales page for an event organiser's admin. One large takings figure with a chart, a flowing purchase funnel from visits to purchases, event fill levels, orders, customers and a side panel for each event. Dark with turquoise, magenta and orange. Sales dashboard, ticketing analytics.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&family=Unbounded:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:dark;--fond:#000;--bloc:#101012;--haut:#1B1B1F;--encre:#F6F5F3;--mut:#A6A5AB;--ligne:rgba(255,255,255,.11);--tq:#0DA5B5;--mg:#E0337A;--or:#D97C06;--vi:#8B6CF0;--tqt:#45D3DF;--mal:#FF7B6E;--bien:#5CD49A;--voile:rgba(0,0,0,.66)}
+:root[data-theme=light]{color-scheme:light;--fond:#fff;--bloc:#F4F3F1;--haut:#E7E5E2;--encre:#16120F;--mut:#625C57;--ligne:rgba(22,18,15,.14);--tqt:#066D79;--mal:#B4231A;--bien:#1F6B3A;--voile:rgba(22,18,15,.45)}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--fond);color:var(--encre);font:400 16px/1.5 "DM Sans",system-ui,sans-serif;overflow-x:clip;font-variant-numeric:tabular-nums}
+button,input,select{font:inherit;color:inherit}button{background:none;border:0;padding:0;text-align:inherit;cursor:pointer;touch-action:manipulation}
+h1,h2,h3,p,ul,ol,dl,dd{margin:0;padding:0;font-weight:inherit}ul,ol{list-style:none}
+h1,h2,.gros,.num{font-family:Unbounded,"DM Sans",sans-serif;font-weight:500;line-height:1.15;letter-spacing:-.02em}
+h2{font-size:18px}h3{font-size:16px;font-weight:600}
+small,.s{font-size:13px;color:var(--mut);line-height:1.4}
+:focus-visible{outline:2px solid var(--tqt);outline-offset:3px;border-radius:6px}
+[hidden]{display:none!important}
+.page{max-width:1240px;margin:auto;padding:20px 16px 72px}
+.tete{display:flex;align-items:center;gap:8px;margin-bottom:12px}
+.tete h1{font-size:24px;flex:1}
+.rond,.choix{min-height:44px;border-radius:22px;background:var(--bloc);display:inline-flex;align-items:center;justify-content:center;gap:8px;font-size:14px;font-weight:500}
+.rond{width:44px;position:relative}.rond svg{width:20px;height:20px}.rond b{position:absolute;top:-2px;right:-2px;min-width:18px;height:18px;border-radius:9px;background:var(--mg);color:#fff;font-size:12px;line-height:18px;text-align:center}
+.choix{padding:0 14px;border:0;appearance:none;-webkit-appearance:none;background-image:linear-gradient(45deg,transparent 50%,currentColor 50%),linear-gradient(-45deg,transparent 50%,currentColor 50%);background-size:5px 5px;background-position:calc(100% - 18px) 20px,calc(100% - 13px) 20px;background-repeat:no-repeat;padding-right:32px}
+.choix option{background:var(--bloc)}
+nav{position:sticky;top:0;z-index:5;background:var(--fond);margin:0 -16px;padding:0 16px;display:flex;border-bottom:1px solid var(--ligne)}
+nav button{flex:1 1 auto;min-height:48px;font-size:14px;font-weight:500;color:var(--mut);text-align:center;padding:0 4px}
+nav button[aria-selected=true]{color:var(--encre)}
+nav i{position:absolute;bottom:-1px;left:0;height:3px;border-radius:2px;background:var(--mg);transition:transform .28s cubic-bezier(.2,.8,.2,1),width .28s}
+.actifs{display:flex;flex-wrap:wrap;gap:8px;padding-top:12px}.actifs button{min-height:44px;padding:0 14px;border-radius:22px;border:1px solid var(--ligne);font-size:14px}
+section{padding-top:36px}section>header{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:16px}
+.lien{color:var(--tqt);font-size:14px;font-weight:500;min-height:44px;margin:-12px 0;flex:none}
+/* argent */
+.argent{padding-top:24px}
+.gros{font-size:clamp(42px,12.5vw,84px);display:block;line-height:1}
+.evo{margin-top:10px;font-size:15px}.evo b{font-weight:600}
+.mesures{display:grid;grid-template-columns:repeat(4,1fr);margin-top:20px;border-top:1px solid var(--ligne)}
+.mesures button{padding:12px 4px 10px 0;min-height:68px}
+.quoi{font-size:15px;font-weight:500;margin-bottom:6px}
+.mesures span{display:block;font-size:13px;color:var(--mut)}.mesures b{font-size:17px;font-weight:600}
+.courbe{position:relative;margin:8px -16px 0;touch-action:pan-y}.courbe svg{display:block;width:100%;height:210px}
+.bulle{position:absolute;top:0;pointer-events:none;background:var(--encre);color:var(--fond);border-radius:8px;padding:6px 10px;font-size:13px;font-weight:500;white-space:nowrap;transform:translateX(-50%)}
+/* fleuve */
+.fleuve{position:relative;display:grid}
+.fleuve svg{position:absolute;inset:0;width:100%;height:100%}
+.fleuve ol{position:relative;display:grid;grid-template-rows:repeat(4,96px)}
+.fleuve li{display:grid;grid-template-columns:1fr auto;align-items:start}
+.fleuve li div:first-child{padding-top:4px}.fleuve li .num{font-size:22px;display:block}
+.fleuve li .perte{text-align:right;font-size:13px;color:var(--mut);max-width:84px;padding-top:8px}.perte b{display:block;color:var(--encre);font-size:15px;font-weight:600}
+/* listes */
+.rang{display:grid;grid-template-columns:1fr auto;gap:2px 16px;width:100%;padding:14px 0;border-bottom:1px solid var(--ligne);align-items:baseline}
+.rang>:nth-child(2n):not(.barre){justify-self:end;text-align:right}.rang>b{font-weight:600}.rang .barre{grid-column:1/-1;margin-top:8px}
+.barre{display:flex;gap:2px;height:8px}.barre i{height:100%;background:var(--haut);border-radius:2px;position:relative;overflow:hidden}.barre i:first-child{border-radius:4px 2px 2px 4px}.barre i:last-child{border-radius:2px 4px 4px 2px}
+.barre i::after{content:"";position:absolute;inset:0;width:var(--p);background:var(--c,var(--tq))}
+.plat{height:6px;border-radius:3px;background:var(--c,var(--tq));display:block}
+.pt{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--c);margin-right:8px}
+.savoir{display:grid;gap:0}.savoir li{padding:14px 0;border-bottom:1px solid var(--ligne)}.savoir b{font-weight:600}
+.chaleur{display:grid;grid-template-columns:34px repeat(8,1fr);gap:3px;font-size:12px;color:var(--mut);align-items:center}.chaleur i{height:26px;border-radius:4px;background:color-mix(in srgb,var(--tq) var(--v),var(--bloc))}
+.chaleur span{text-align:center}.chaleur span:nth-child(9n+1){text-align:left}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:12px 0 12px 8px;text-align:right;border-bottom:1px solid var(--ligne);vertical-align:top}th:first-child,td:first-child{text-align:left;padding-left:0}thead th{font-weight:500;color:var(--mut);font-size:13px}tbody th{font-weight:500}
+.cherche{width:100%;min-height:48px;border-radius:12px;border:1px solid var(--ligne);background:var(--bloc);padding:0 14px;font-size:16px}
+/* panneau */
+dialog{border:0;color:inherit;background:var(--bloc);padding:0;max-width:none;max-height:none;margin:0;position:fixed;inset:auto 0 0 0;width:100%;max-height:88dvh;border-radius:22px 22px 0 0;overflow:auto;overscroll-behavior:contain}
+dialog::backdrop{background:var(--voile)}dialog[open]{animation:monte .3s cubic-bezier(.2,.8,.2,1)}@keyframes monte{from{transform:translateY(60px);opacity:0}}
+.dt{position:sticky;top:0;background:var(--bloc);display:flex;gap:12px;align-items:start;justify-content:space-between;padding:18px 16px 12px;z-index:1}.dt .rond{background:var(--haut);flex:none}
+.dc{padding:0 16px 28px;display:grid;gap:24px}
+.trois{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.trois b{display:block;font-size:19px;font-weight:600}
+.bt{min-height:48px;border-radius:24px;padding:0 20px;background:var(--haut);font-weight:600;font-size:15px;text-align:center;width:100%}
+.bt.plein{background:var(--tqt);color:var(--fond)}.bt.rouge{color:#fff;background:#C4281C}
+.acts{display:grid;gap:10px}.champs{display:grid;grid-template-columns:1fr 1fr;gap:14px}.champs label{font-size:14px;color:var(--mut);display:grid;gap:6px}.champs select{min-height:48px;border-radius:12px;border:1px solid var(--ligne);background:var(--haut);padding:0 12px;font-size:16px;color:var(--encre);width:100%}
+.note{margin-top:44px;color:var(--mut);font-size:13px}
+.vue{animation:parait .25s ease-out}@keyframes parait{from{opacity:0}}
+@media(max-width:380px){nav button{font-size:13px;padding:0 2px}.mesures b{font-size:15px}}
+@media(min-width:900px){
+ .page{padding:28px 32px 72px}.tete h1{font-size:30px}nav{margin:0;padding:0;gap:8px}nav button{flex:none;padding:0 14px;font-size:16px}
+ .deux{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:0 56px}.moities{display:grid;grid-template-columns:1fr 1fr;gap:0 56px}.trois-c{display:grid;grid-template-columns:repeat(3,1fr);gap:0 40px}
+ .argent{display:grid;grid-template-columns:minmax(330px,.8fr) 2fr;gap:0 48px;align-items:end;padding-top:32px}.courbe{margin:0}.courbe svg{height:300px}.gros{font-size:56px}
+ .mesures{grid-template-columns:1fr 1fr}.mesures button{border-bottom:1px solid var(--ligne)}
+ .fleuve ol{grid-template-rows:none;grid-template-columns:repeat(4,1fr);height:250px}.fleuve li{display:flex;flex-direction:column;justify-content:space-between}.fleuve li .num{font-size:28px}.fleuve li .perte{text-align:left;max-width:none}
+ dialog{inset:0 0 0 auto;width:460px;max-height:none;height:100dvh;border-radius:0}dialog[open]{animation-name:glisse}@keyframes glisse{from{transform:translateX(60px);opacity:0}}
+}
+@media(hover:hover) and (pointer:fine){.rang:is(button):hover{background:var(--bloc)}.bt:hover,.rond:hover{filter:brightness(1.12)}nav button:hover{color:var(--encre)}}
+button:active{opacity:.7}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body>
+<div class="page">
+ <div class="tete"><h1>Ventes</h1>
+  <select class="choix" id="periode" aria-label="Période"><option value="7">7 jours</option><option value="30" selected>30 jours</option><option value="90">90 jours</option></select>
+  <button class="rond" id="filtrer" aria-label="Filtrer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M7 12h10M10 17h4"/></svg><b id="nf" hidden></b></button></div>
+ <nav role="tablist" aria-label="Vues"><i id="trait"></i></nav>
+ <div class="actifs" id="actifs" hidden></div>
+ <main id="vue"></main>
+ <p class="note">Maquette : chiffres et acheteurs inventés, noms des soirées repris du site.</p>
+</div>
+<dialog id="pan" aria-labelledby="pt"></dialog>
+<script>
+{
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const N=n=>Math.round(n).toLocaleString('fr-FR'),E=n=>N(n)+' €',P=(a,b)=>b?(100*a/b).toLocaleString('fr-FR',{maximumFractionDigits:1})+' %':'0 %';
+let graine=11;const al=()=>(graine=(graine*16807)%2147483647)/2147483647;
+const DEST={pt:['Portimão','var(--tq)'],dc:['Washington D.C.','var(--mg)'],pa:['Paris','var(--or)'],tr:['Voyages','var(--vi)']};
+const TYPE={soiree:'Soirées',pass:'Pass',voyage:'Voyages'};
+/* billet : id, nom, date, destination, type, poids, phases [nom, prix, places] */
+const EV=[
+['wp','Welcome Party','4 juin 2027','pt','soiree',9,[['Early',15,40],['Second',20,60],['Final',25,80]]],
+['rf','Red Flag Party','7 juin 2027','pt','soiree',7,[['Early',15,40],['Second',20,60],['Final',25,80]]],
+['aw','All White Night','9 juin 2027','pt','soiree',8,[['Early',20,40],['Second',25,60],['Final',30,90]]],
+['sf','Sunday Funday','6 juin 2027','pt','soiree',4,[['Early',15,40],['Second',20,60],['Final',25,80]]],
+['cn','Makena Closing Night','12 juin 2027','pt','soiree',5,[['Early',20,40],['Second',25,60],['Final',30,90]]],
+['x3','3X Access Pass','Au choix','pt','pass',5,[['Early',55,30],['Final',70,60]]],
+['vip','VIP Infinite Pass','Toute la semaine','pt','pass',1.6,[['Early',250,20],['Final',300,30]]],
+['bo','All White Boat Party','4 sept. 2027','dc','soiree',4,[['Early',40,40],['Final',55,80]]],
+['dw','Welcome Party','2 sept. 2027','dc','soiree',3,[['Early',20,40],['Final',30,80]]],
+['fm','Fête de la Musique','21 juin 2027','pa','soiree',2,[['Early',15,60],['Final',20,90]]],
+['sn','Afriskii Snow Escape','Janv. 2027','tr','voyage',.5,[['Acompte',300,24]]]
+].map(([id,nom,date,d,type,w,ph])=>({id,nom,date,d,type,w,ph,cap:ph.reduce((s,x)=>s+x[2],0),v:0}));
+const GENS=['Aïcha B.','Tomé R.','Jade M.','Kofi A.','Inès L.','Malik D.','Sarah O.','Rui P.','Naomi T.','Yann C.','Fatou S.','Leïla K.','David N.','Zoé F.','Omar G.','Bianca V.'];
+const SRC=['Instagram','TikTok','WhatsApp','Google','Direct'],CODES=['','','','','ANA10','','KOFI10','','FREE'];
+const tot=EV.reduce((s,e)=>s+e.w,0),CMD=[];
+for(let j=179;j>=0;j--){const n=Math.round((1.2+(179-j)/60)*(al()+.35)*(j%7<2?1.5:1)+(j===21||j===58?5:0));
+ for(let k=0;k<n;k++){let r=al()*tot,e=EV.find(x=>(r-=x.w)<0)||EV[0];const q=e.type==='soiree'?1+Math.floor(al()*3):1;if(e.v+q>e.cap)continue;let c=0,ph=e.ph.find(x=>(c+=x[2])>e.v)||e.ph.at(-1);e.v+=q;
+ const code=CODES[Math.floor(al()*CODES.length)];CMD.push({n:4100+CMD.length,j,e,q,m:Math.round(q*ph[1]*(code==='FREE'?0:code?.9:1)),ph:ph[0],code,qui:GENS[Math.floor(al()*GENS.length)],src:SRC[Math.floor(al()**1.6*5)],h:Math.min(7,Math.floor((al()+al())*4.4)),rem:al()<.02,scan:false})}}
+const PAGES=[['Portimão','/portimao',.34],['Accueil','/',.22],['Links','/links',.17],['AfroPlusFest DC','/afro-plus-dc',.1],['Welcome Party','/events/portimao-2027-welcome-party',.07],['Trips','/trips',.05],['Paris','/paris',.05]];
+const jour=j=>{const d=new Date();d.setDate(d.getDate()-j);return d.toLocaleDateString('fr-FR',{day:'numeric',month:'short'})};
+const VJ=Array.from({length:180},(_,j)=>Math.round((150+(179-j)*1.1)*(.75+al()*.5)*(j===21||j===58?1.9:1)));
+const VUES=[['resume','Résumé'],['visiteurs','Visiteurs'],['soirees','Soirées'],['commandes','Commandes'],['clients','Clients']];
+let st={vue:'resume',per:30,d:'',type:'',ev:'',mes:'argent',q:'',ouvert:null};
+const ok=c=>(!st.d||c.e.d===st.d)&&(!st.type||c.e.type===st.type)&&(!st.ev||c.e.id===st.ev);
+const sel=(per=st.per,dec=0)=>CMD.filter(c=>c.j>=dec&&c.j<per+dec&&ok(c));
+const S=(l,f)=>l.reduce((s,x)=>s+f(x),0);
+const grouper=(l,f)=>{const m=new Map();l.forEach(c=>{const k=f(c);m.set(k,[...(m.get(k)||[]),c])});return [...m]};
+const vis=(per=st.per,dec=0)=>S(VJ.slice(dec,dec+per),x=>x);
+/* parcours : seuls les achats suivent les filtres ; visites = tout le site */
+const parcours=()=>{const v=vis(),a=CMD.filter(c=>c.j<st.per).length;return [['Visites',v],['Ajouts au panier',Math.round(a*2.9)],['Paiements ouverts',Math.round(a*1.45)],['Achats',a]]};
+const evo=(a,b)=>!b?'':`<p class="evo"><b style="color:var(--${a>=b?'bien':'mal'})">${a>=b?'+':'−'}${Math.abs(Math.round(100*(a-b)/b))} %</b> <span class="s">par rapport aux ${st.per} jours d’avant</span></p>`;
+const barres=(l,coul)=>{const m=Math.max(1,...l.map(x=>x[1]));return l.map(([n,v,t,c])=>`<li class="rang"><span>${c?`<i class="pt" style="--c:${c}"></i>`:''}${n}</span><b>${t||N(v)}</b><span class="barre" style="height:6px"><i class="plat" style="width:${Math.max(1,100*v/m)}%;--c:${c||coul||'var(--tq)'};background:var(--c)"></i></span></li>`).join('')};
+const jauge=e=>{let r=e.v;return `<span class="barre" style="--c:${DEST[e.d][1]}">${e.ph.map(([, ,n])=>{const p=Math.max(0,Math.min(n,r));r-=n;return `<i style="flex:${n};--p:${100*p/n}%"></i>`}).join('')}</span>`};
+const phase=e=>{let c=0;for(const [n,p,k] of e.ph){if(e.v<c+k)return {n,p,reste:c+k-e.v,plein:(e.v-c)/k,k};c+=k}return null};
+const ligneEv=e=>{const f=phase(e);return `<button class="rang" data-ev="${e.id}"><b>${e.nom}</b><b>${P(e.v,e.cap)}</b><small>${DEST[e.d][0]}, ${e.date}</small><small>${f?`${f.n} à ${f.p} €`:'Complet'}</small>${jauge(e)}</button>`};
+const ligneCmd=c=>`<button class="rang" data-cmd="${c.n}"><b>${c.qui}</b><b>${c.m?E(c.m):'Offert'}</b><small>${c.q>1?c.q+' × ':''}${c.e.nom}${c.rem?', remboursée':''}</small><small>${jour(c.j)}</small></button>`;
+const sec=(t,corps,lien='')=>`<section><header><h2>${t}</h2>${lien}</header>${corps}</section>`;
+const aller=(v,t)=>`<button class="lien" data-aller="${v}">${t}</button>`;
+const fleuve=()=>{const p=parcours();return `<div class="fleuve"><svg aria-hidden="true" preserveAspectRatio="none"></svg><ol>${p.map(([n,v],i)=>`<li><div><span class="num">${N(v)}</span><span>${n}</span></div>${i<3?`<div class="perte"><b>${P(p[i+1][1],v)}</b>${['ajoutent un billet','ouvrent le paiement','paient'][i]}</div>`:'<div class="perte"><b>'+P(v,p[0][1])+'</b>des visites achètent</div>'}</li>`).join('')}</ol></div>${st.d||st.type||st.ev?'<p class="s" style="margin-top:12px">Tout le site : les filtres ne changent que les ventes.</p>':''}`};
+const savoir=()=>{const l=[],pr=EV.map(e=>[e,phase(e)]).filter(([,f])=>f&&f.plein>.6).sort((a,b)=>b[1].plein-a[1].plein)[0];
+ if(pr)l.push(`<b>${pr[0].nom} : ${pr[1].reste} places avant la fin de « ${pr[1].n} ».</b> <span class="s">Le bon moment pour poster.</span>`);
+ const p=parcours();l.push(`<b>${N(p[2][1]-p[3][1])} paiements ouverts n’ont pas abouti.</b> <span class="s">Le rappel par e-mail part tout seul.</span>`);
+ const j=grouper(CMD.filter(c=>c.j<st.per),c=>c.h).sort((a,b)=>b[1].length-a[1].length)[0];if(j)l.push(`<b>On achète surtout entre ${j[0]*3} h et ${j[0]*3+3} h.</b> <span class="s">${P(j[1].length,CMD.filter(c=>c.j<st.per).length)} des commandes.</span>`);
+ return `<ul class="savoir">${l.map(x=>`<li>${x}</li>`).join('')}</ul>`};
+const sources=()=>{const v=vis(),k=[.41,.24,.16,.08,.11];return SRC.map((s,i)=>[s,Math.round(v*k[i])])};
+const rendre={
+ resume(){const l=sel(),a=sel(st.per,st.per),m=S(l,c=>c.m),b=S(l,c=>c.q);
+  const parD=grouper(l,c=>c.e.d).map(([d,x])=>[DEST[d][0],S(x,c=>c.m),E(S(x,c=>c.m)),DEST[d][1]]).sort((x,y)=>y[1]-x[1]);
+  const val={argent:[m,S(a,c=>c.m),E],billets:[b,S(a,c=>c.q),N],commandes:[l.length,a.length,N],panier:[l.length?m/l.length:0,a.length?S(a,c=>c.m)/a.length:0,E],visites:[vis(),vis(st.per,st.per),N]},NM={argent:'Encaissé',billets:'Billets',commandes:'Commandes',panier:'Panier moyen',visites:'Visites'},parT=grouper(l,c=>c.e.type).map(([k,x])=>[TYPE[k],S(x,c=>c.m),`${E(S(x,c=>c.m))}, ${P(S(x,c=>c.m),m)}`]).sort((x,y)=>y[1]-x[1]),v=val[st.mes];
+  return `<section class="argent"><div><p class="quoi" id="quoi" tabindex="-1">${NM[st.mes]}</p><span class="gros">${v[2](v[0])}</span>${evo(v[0],v[1])}<div class="mesures">${Object.entries(NM).filter(([k])=>k!==st.mes).map(([k,n])=>`<button data-mes="${k}"><span>${k==='panier'?'Panier moy.':n}</span><b>${val[k][2](val[k][0])}</b></button>`).join('')}</div></div><div class="courbe"><svg role="img" aria-label="Évolution par jour"></svg><div class="bulle" hidden></div></div></section>
+  ${sec('De la visite à l’achat',fleuve(),aller('visiteurs','Voir les pages'))}
+  <div class="deux"><div>${sec('Soirées qui se remplissent',EV.filter(e=>(!st.d||e.d===st.d)&&(!st.type||e.type===st.type)).sort((x,y)=>y.v/y.cap-x.v/x.cap).slice(0,5).map(ligneEv).join(''),aller('soirees','Toutes'))}</div><div>${sec('À savoir',savoir())}${sec('Par destination',`<ul>${barres(parD)}</ul>`)}${sec('Par type',`<ul>${barres(parT,'var(--mut)')}</ul>`)}</div></div>
+  ${sec('Dernières commandes',`<div class="moities">${l.slice(-6).reverse().map(ligneCmd).join('')}</div>`,aller('commandes','Toutes'))}`},
+ visiteurs(){const v=vis(),p=parcours();return `${sec('De la visite à l’achat',fleuve())}
+  ${sec('Visites par page',`<table><thead><tr><th>Page</th><th>Visites</th><th>Panier</th><th>Paiement</th></tr></thead><tbody>${PAGES.map(([n,u,k],i)=>{const x=[.46,.12,0,.2,.16,.02,.04][i];return `<tr><th scope="row">${n}<br><small>${u}</small></th><td>${N(v*k)}</td><td>${N(p[1][1]*x)}</td><td>${N(p[2][1]*x)}</td></tr>`}).join('')}</tbody></table>`)}
+  <div class="moities">${sec('D’où viennent les visiteurs',`<ul>${barres(sources())}</ul>`)}${sec('Billets mis au panier',`<ul>${barres(grouper(CMD.filter(c=>c.j<st.per),c=>c.e.nom+(c.e.d==='dc'?' D.C.':'')).map(([n,x])=>[n,Math.round(x.length*2.9)]).sort((a,b)=>b[1]-a[1]).slice(0,6),'var(--mg)')}</ul>`)}</div>
+  <p class="note">Compté tout seul, sans cookies. Une visite = une ouverture de page.</p>`},
+ soirees(){return Object.entries(DEST).filter(([d])=>!st.d||d===st.d).map(([d,[n,c]])=>{const l=EV.filter(e=>e.d===d&&(!st.type||e.type===st.type));if(!l.length)return'';const x=CMD.filter(z=>z.e.d===d);return sec(`<i class="pt" style="--c:${c}"></i>${n}`,`<div class="moities">${l.map(ligneEv).join('')}</div>`,`<b>${E(S(x,z=>z.m))}</b>`)}).join('')+
+  sec('Année par année',`<table><thead><tr><th>Édition</th><th>Billets</th><th>Encaissé</th></tr></thead><tbody><tr><th>2027, en cours</th><td>${N(S(CMD,c=>c.q))}</td><td>${E(S(CMD,c=>c.m))}</td></tr><tr><th>2026, au même jour</th><td>${N(S(CMD,c=>c.q)*.71)}</td><td>${E(S(CMD,c=>c.m)*.68)}</td></tr></tbody></table>`)},
+ commandes(){const q=st.q.toLowerCase(),l=sel().filter(c=>!q||(c.qui+c.e.nom+c.code+c.n).toLowerCase().includes(q)).reverse(),r=l.filter(c=>c.rem);
+  return `<section><input class="cherche" id="q" type="search" placeholder="Nom, soirée, code, numéro" aria-label="Chercher une commande" value="${st.q.replace(/[&"<>]/g,'')}"><div class="trois" style="margin:20px 0 8px"><div><b>${N(l.length)}</b><small>commandes</small></div><div><b>${E(S(l,c=>c.m))}</b><small>encaissés</small></div><div><b>${E(S(r,c=>c.m))}</b><small>remboursés</small></div></div><div class="moities">${l.slice(0,24).map(ligneCmd).join('')||'<p class="s">Aucune commande ne correspond. Effacez un filtre.</p>'}</div>${l.length>24?`<p class="note">Et ${N(l.length-24)} autres.</p>`:''}</section>`},
+ clients(){const l=sel(),J=['Lun','Mar','Mer','Jeu','Ven','Sam','Dim'],g=J.map((_,i)=>Array.from({length:8},(_,h)=>l.filter(c=>{const d=new Date();d.setDate(d.getDate()-c.j);return(d.getDay()+6)%7===i&&c.h===h}).length)),mx=Math.max(1,...g.flat());
+  const par=f=>grouper(l.filter(f),c=>f===code?c.code:c.src).map(([n,x])=>[n,S(x,c=>c.m),`${E(S(x,c=>c.m))}, ${x.length} cmd`]).sort((a,b)=>b[1]-a[1]),code=c=>c.code;
+  return `${sec('Quand les gens achètent',`<div class="chaleur"><span></span>${g[0].map((_,h)=>`<span>${h*3} h</span>`).join('')}${g.map((r,i)=>`<span>${J[i]}</span>${r.map((v,h)=>`<i style="--v:${Math.round(100*v/mx)}%" title="${J[i]} ${h*3} h : ${v} commandes"></i>`).join('')}`).join('')}</div>`)}
+  <div class="moities">${sec('Codes promo et ambassadeurs',`<ul>${barres(par(code),'var(--mg)')}</ul>`)}${sec('Ventes par source',`<ul>${barres(par(()=>true))}</ul>`)}</div>
+  ${sec('Listes et groupes',`<div class="moities">${[['Liste Portimão','214 inscrits'],['Liste Paris','96 inscrits'],['Liste d’attente','18 personnes'],['Paiements en groupe','7 groupes, 3 en attente'],['Intérêt pour les voyages','41 personnes'],['Invitations','12 soirées offertes']].map(([n,v])=>`<div class="rang"><b>${n}</b><span class="s">${v}</span></div>`).join('')}</div>`)}`}
+};
+function courbe(){const s=$('.courbe svg');if(!s)return;const W=s.clientWidth,H=s.clientHeight,f={argent:c=>c.m,billets:c=>c.q,commandes:()=>1,panier:c=>c.m,visites:()=>0}[st.mes],l=sel(),pas=st.per===90?3:1,n=Math.ceil(st.per/pas),v=Array(n).fill(0),nb=Array(n).fill(0);
+ l.forEach(c=>{const i=n-1-Math.floor(c.j/pas);v[i]+=f(c);nb[i]++});if(st.mes==='visites')VJ.slice(0,st.per).forEach((x,j)=>v[n-1-Math.floor(j/pas)]+=x);if(st.mes==='panier')v.forEach((x,i)=>v[i]=nb[i]?x/nb[i]:0);
+ const mx=Math.max(1,...v)*1.12,X=i=>n<2?0:i*W/(n-1),Y=x=>H-26-(H-66)*x/mx,pts=v.map((x,i)=>[X(i),Y(x)]);
+ const t=pts.map(([x,y],i)=>i?`C${(pts[i-1][0]+x)/2},${pts[i-1][1]} ${(pts[i-1][0]+x)/2},${y} ${x},${y}`:`M${x},${y}`).join('');
+ const rep=[21,58].filter(j=>j<st.per).map(j=>{const x=X(n-1-Math.floor(j/pas));return `<path d="M${x},34V${H-26}" stroke="var(--ligne)" stroke-dasharray="3 4"/><text x="${Math.min(W-116,Math.max(16,x+5))}" y="44">${j===21?'Phase 2 ouverte':'Ouverture'}</text>`}).join('');
+ s.setAttribute('viewBox',`0 0 ${W} ${H}`);s.innerHTML=`<style>text{fill:var(--mut);font:13px "DM Sans",sans-serif}</style><path d="${t}L${W},${H-26}L0,${H-26}Z" fill="var(--tq)" opacity=".2"/>${rep}<path d="${t}" fill="none" stroke="var(--tq)" stroke-width="2.5"/><path d="M0,${H-26}H${W}" stroke="var(--ligne)"/><text x="16" y="${H-7}">${jour(st.per-1)}</text><text x="${W-16}" y="${H-7}" text-anchor="end">Aujourd’hui</text><g id="vis"></g>`;
+ const b=$('.bulle'),z=$('.courbe'),u=st.mes==='argent'||st.mes==='panier'?E:N;
+ const voir=e=>{const i=Math.max(0,Math.min(n-1,Math.round((e.clientX-s.getBoundingClientRect().left)/W*(n-1))));$('#vis').innerHTML=`<path d="M${X(i)},34V${H-26}" stroke="var(--encre)"/><circle cx="${X(i)}" cy="${Y(v[i])}" r="6" fill="var(--tq)" stroke="var(--fond)" stroke-width="2"/>`;b.hidden=false;b.textContent=`${jour((n-1-i)*pas)} : ${u(v[i])}`;b.style.left=Math.max(76,Math.min(W-76,X(i)))+'px'};
+ z.onpointermove=z.onpointerdown=voir;z.onpointerleave=()=>{b.hidden=true;$('#vis').innerHTML=''}}
+/* le fleuve : largeur adoucie (racine carrée), sinon les achats seraient invisibles */
+function dessinerFleuve(){const s=$('.fleuve svg');if(!s)return;const W=s.clientWidth,H=s.clientHeight,p=parcours().map(x=>Math.sqrt(x[1])),large=innerWidth>=900,m=p[0];s.setAttribute('viewBox',`0 0 ${W} ${H}`);
+ const L=large?W:H,T=large?96:Math.min(92,W*.24),mid=large?H*.56:W*.58,g=p.map(x=>Math.max(3,T*x/m/2)),pas=L/4,pt=[[0,g[0]],...g.map((r,i)=>[i*pas+pas*.45,r]),[L,g[3]]];
+ const o=(a,b)=>large?`${a},${mid+b}`:`${mid+b},${a}`,ond=a=>Math.sin(a/L*5.2)*(large?10:12);
+ const cote=(q,sg)=>q.map(([a,r],i)=>{const B=ond(a)+sg*r;if(!i)return o(a,B);const[a0,r0]=q[i-1],B0=ond(a0)+sg*r0,h=(a0+a)/2;return `C${o(h,B0)} ${o(h,B)} ${o(a,B)}`}).join(' ');
+ const ret=[...pt].reverse();s.innerHTML=`<defs><linearGradient id="g" ${large?'':'x2="0" y2="1"'}><stop stop-color="var(--tq)"/><stop offset=".48" stop-color="var(--mg)"/><stop offset="1" stop-color="var(--or)"/></linearGradient></defs><path d="M${cote(pt,-1)} L${cote(ret,1)}Z" fill="url(#g)"/>`}
+function trait(){const b=$('nav [aria-selected=true]'),i=$('#trait');i.style.width=b.offsetWidth-8+'px';i.style.transform=`translateX(${b.offsetLeft+4}px)`}
+function actifs(){const l=[['d',st.d&&DEST[st.d][0]],['type',st.type&&TYPE[st.type]],['ev',st.ev&&EV.find(e=>e.id===st.ev).nom]].filter(x=>x[1]);$('#actifs').hidden=!l.length;$('#actifs').innerHTML=l.map(([k,n])=>`<button data-oter="${k}" aria-label="Retirer ${n}">${n} ✕</button>`).join('');$('#nf').hidden=!l.length;$('#nf').textContent=l.length}
+function dessiner(){$('#vue').innerHTML=`<div class="vue">${rendre[st.vue]()}</div>`;$$('nav [role=tab]').forEach(b=>{const o=b.dataset.v===st.vue;b.setAttribute('aria-selected',o);b.tabIndex=o?0:-1});actifs();trait();courbe();dessinerFleuve()}
+const pan=$('#pan'),fermer='<button class="rond" data-fermer aria-label="Fermer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>';
+const ouvrir=(t,s,c)=>{pan.innerHTML=`<div class="dt"><div><h2 id="pt">${t}</h2><p class="s">${s}</p></div>${fermer}</div><div class="dc">${c}</div>`;if(!pan.open)pan.showModal();pan.scrollTop=0};
+function fiche(e){const l=CMD.filter(c=>c.e===e),m=S(l,c=>c.m);let r=e.v;ouvrir(e.nom,`${DEST[e.d][0]}, ${e.date}`,`<div class="trois"><div><b>${E(m)}</b><small>encaissés</small></div><div><b>${N(e.v)}</b><small>billets</small></div><div><b>${P(e.v,e.cap)}</b><small>rempli</small></div></div>
+ <div><h3>Phases de prix</h3>${e.ph.map(([n,p,k])=>{const x=Math.max(0,Math.min(k,r));r-=k;return `<div class="rang"><span>${n}, ${p} €</span><b>${x} / ${k}</b><span class="barre" style="--c:${DEST[e.d][1]}"><i style="flex:1;--p:${100*x/k}%"></i></span></div>`}).join('')}</div>
+ ${e.type==='voyage'?'':`<div><h3>Rythme</h3><div class="rang"><span>Ces 30 derniers jours</span><b>${N(S(l.filter(c=>c.j<30),c=>c.q))} billets</b></div><div class="rang"><span>2026, au même moment</span><b>${N(e.v*.71)} billets</b></div></div>`}
+ <div><h3>Dernières commandes</h3>${l.slice(-4).reverse().map(ligneCmd).join('')||'<p class="s">Pas encore de vente.</p>'}</div>
+ <div class="acts"><button class="bt plein" data-dit="Le message s’écrit ici, avec un essai avant l’envoi.">Écrire aux acheteurs</button><button class="bt" data-dit="Le fichier des acheteurs se télécharge.">Exporter en CSV</button></div><p class="s" role="status"></p>`)}
+function commande(c){ouvrir(c.qui,`Commande ${c.n}, ${jour(c.j)}`,`<div class="trois"><div><b>${c.m?E(c.m):'Offert'}</b><small>payé</small></div><div><b>${c.q}</b><small>billet${c.q>1?'s':''}</small></div><div><b>${c.src}</b><small>source</small></div></div>
+ <div><button class="rang" data-ev="${c.e.id}"><b>${c.e.nom}</b><span class="lien" style="margin:0;min-height:0">Voir</span><small>${DEST[c.e.d][0]}, ${c.e.date}</small></button><div class="rang"><span>Phase</span><b>${c.ph}</b></div><div class="rang"><span>Code promo</span><b>${c.code||'Aucun'}</b></div><div class="rang"><span>Entrée scannée</span><b>Pas encore</b></div></div>
+ <div class="acts"><button class="bt" data-dit="Les billets repartent par e-mail.">Renvoyer les billets</button>${c.m&&!c.rem?`<button class="bt rouge" data-dit="Une confirmation demande le montant avant de rembourser.">Rembourser ${E(c.m)}</button>`:''}</div><p class="s" role="status"></p>`)}
+function filtres(){const o=(v,l)=>`<option value="">Tout</option>`+l.map(([k,n])=>`<option value="${k}" ${v===k?'selected':''}>${n}</option>`).join('');ouvrir('Filtrer','S’applique à toutes les ventes',`<div class="champs"><label>Destination<select data-f="d">${o(st.d,Object.entries(DEST).map(([k,x])=>[k,x[0]]))}</select></label><label>Type<select data-f="type">${o(st.type,Object.entries(TYPE))}</select></label><label>Soirée ou pass<select data-f="ev">${o(st.ev,EV.map(e=>[e.id,e.nom+(e.d==='dc'?' D.C.':'')]))}</select></label><label>Devise<select><option>Euro (€)</option><option>Dollar ($)</option></select></label></div><div class="acts"><button class="bt plein" data-fermer>Voir les ventes</button><button class="bt" data-vider>Tout effacer</button><button class="bt" data-dit="Chaque bloc a son interrupteur : affiché ou masqué, avec le nom de votre choix.">Choisir les blocs affichés</button></div><p class="s" role="status"></p>`)}
+$('nav').insertAdjacentHTML('beforeend',VUES.map(([k,n])=>`<button role="tab" data-v="${k}" aria-selected="false">${n}</button>`).join(''));
+const montrer=v=>{st.vue=v;dessiner();if(scrollY>120)scrollTo(0,0)};
+addEventListener('click',e=>{const b=e.target.closest('button');if(!b){if(e.target===pan)pan.close();return}const d=b.dataset;
+ if(d.v)montrer(d.v);else if(d.aller)montrer(d.aller);else if(d.mes){st.mes=d.mes;dessiner();$('#quoi').focus({preventScroll:true})}
+ else if(d.ev)fiche(EV.find(x=>x.id===d.ev));else if(d.cmd)commande(CMD.find(x=>x.n==d.cmd));else if('fermer'in d)pan.close();
+ else if(d.oter){st[d.oter]='';dessiner()}else if('vider'in d){st.d=st.type=st.ev='';dessiner();pan.close()}else if(d.dit)$('[role=status]',pan).textContent=d.dit;else if(b.id==='filtrer')filtres()});
+addEventListener('change',e=>{const f=e.target.dataset?.f;if(f){st[f]=e.target.value;dessiner()}else if(e.target.id==='periode'){st.per=+e.target.value;dessiner()}});
+addEventListener('input',e=>{if(e.target.id==='q'){st.q=e.target.value;const p=e.target.selectionStart;dessiner();const q=$('#q');q.focus();q.setSelectionRange(p,p)}});
+$('nav').addEventListener('keydown',e=>{const i=VUES.findIndex(x=>x[0]===st.vue),k={ArrowRight:1,ArrowLeft:-1}[e.key];if(k){montrer(VUES[(i+k+5)%5][0]);$('nav [aria-selected=true]').focus()}});
+let w=innerWidth;const ro=new ResizeObserver(()=>{if(innerWidth!==w){w=innerWidth;trait();courbe();dessinerFleuve()}});ro.observe(document.body);
+dessiner();document.fonts?.ready.then(trait);
+}
+</script></body></html>

@@ -34,7 +34,7 @@ const T = {
   publie: ['En ligne', 'Live'], brouillon: ['Brouillon', 'Draft'], archive: ['Archivée', 'Archived'],
   modeles: {
     accueil: ['Accueil', 'Home'], festival: ['Destination (plusieurs soirées)', 'Destination (several parties)'], evenement: ['Soirée', 'Party'], voyage: ['Voyage', 'Trip'], reservation: ['Réservation de voyage', 'Trip booking'], voyages: ['Liste des voyages', 'Trips list'],
-    guide: ['Guide', 'Guide'], simple: ['Page simple', 'Simple page'], formulaire: ['Formulaire', 'Form'], commande: ['Billetterie', 'Ticketing'], commun: ['Commun', 'Shared'],
+    guide: ['Guide', 'Guide'], simple: ['Page simple', 'Simple page'], formulaire: ['Formulaire', 'Form'], commande: ['Billetterie', 'Ticketing'], commun: ['Commun', 'Shared'], liens: ['Page Links', 'Links page'],
   },
   commun_titre: ['En-tête, menu et pied de page', 'Header, menu and footer'],
   retour: ['Toutes les pages', 'All pages'],

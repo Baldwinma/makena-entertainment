@@ -51,6 +51,7 @@ export function serveur(lire = enVente) {
     let p = decodeURIComponent(new URL(req.url, 'http://x').pathname);
     /* Service d'images de Netlify (/.netlify/images?url=…&w=…) : en local, l'image d'origine (même adresse que src). */
     if (p === '/.netlify/images') { p = new URL(req.url, 'http://x').searchParams.get('url') || ''; if (!p.startsWith('/') || p.startsWith('//')) { res.writeHead(404).end(); return; } }
+    if (p === '/.netlify/functions/passages') { res.writeHead(204).end(); return; } /* compteur de visites */
     p = p.replace(/^\/assets\/admin-v\/[^/]+\//, '/assets/admin/'); /* adresse versionnée de l'admin (_redirects) */
     if (p.endsWith('/')) p += 'index.html';
     else if (!extname(p)) p += '.html'; /* adresses propres, comme _redirects sur Netlify */

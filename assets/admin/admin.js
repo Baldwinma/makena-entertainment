@@ -349,10 +349,10 @@ async function afficherPage(id, { restaurer = null, section = 1 } = {}) {
   main.className = 'ad-main ad-main--form';
   main.setAttribute('aria-busy', 'true');
   remplir(main, squelette(t('chargement')));
-  let d, editeursLiens, apercuDirect, blocHistorique;
+  let d, editeursLiens, statsLiens, apercuDirect, blocHistorique;
   try {
     /* modules de l'éditeur : chargés en même temps que la page */
-    [d, { editeursLiens }, { apercuDirect }, { blocHistorique }] = await Promise.all([api('?action=page&id=' + encodeURIComponent(id)), import('./liens-lignes.js'), import('./apercu-direct.js'), import('./historique.js')]);
+    [d, { editeursLiens }, { statsLiens }, { apercuDirect }, { blocHistorique }] = await Promise.all([api('?action=page&id=' + encodeURIComponent(id)), import('./liens-lignes.js'), import('./liens-stats.js'), import('./apercu-direct.js'), import('./historique.js')]);
   } catch (e) { main.removeAttribute('aria-busy'); remplir(main, el('a', { href: '#/', class: 'ad-retour', 'data-ad-retour': true, texte: '‹ ' + t('retour') })); return signaler(e, () => afficherPage(id)); } finally { main.removeAttribute('aria-busy'); }
   annoncer('');
   sale = false;
@@ -437,6 +437,7 @@ async function afficherPage(id, { restaurer = null, section = 1 } = {}) {
         el('div', { class: 'ad-titre' }, el('h1', { texte: nom })),
         el('p', { class: 'ad-meta-ligne' }, source, el('span', { class: 'ad-meta', texte: t('modeles.' + d.page.modele) }))),
       live),
+    ...(d.page.modele === 'liens' ? [statsLiens({ api })] : []),
     el('div', { class: 'ad-edit' }, sommaire(f.element, section - 1), el('div', { class: 'ad-edit-corps' }, f.element)),
     el('div', { class: 'ad-barre' }, ...Object.values(boutons)),
     direct?.panneau,

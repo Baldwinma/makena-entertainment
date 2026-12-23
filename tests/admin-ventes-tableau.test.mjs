@@ -85,7 +85,7 @@ test('dashboard : chiffres, devise, barres et anneaux qui filtrent, remplissage,
     await p.click('[data-vd-dest="dc"]');
     assert.equal(await p.inputValue('#vt-destination'), '');
     // Vues : une vue à la fois, la vue choisie reste après un filtre
-    assert.deepEqual(await ids(p, '[data-vd-vue]', 'data-vd-vue'), ['apercu', 'remplissage', 'ou', 'codes', 'recap']);
+    assert.deepEqual(await ids(p, '[data-vd-vue]', 'data-vd-vue'), ['apercu', 'visiteurs', 'remplissage', 'ou', 'codes', 'recap']);
     assert.equal(await p.locator('[data-vd-remplissage]').count(), 0, 'une vue à la fois');
     await p.click('[data-vd-vue="ou"]');
     assert.equal(await p.getAttribute('[data-vd-vue="ou"]', 'aria-pressed'), 'true');

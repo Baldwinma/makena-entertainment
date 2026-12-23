@@ -132,7 +132,7 @@ export async function afficherVentes(main, ctx, { aJour = false } = {}) {
       import('./groupes.js').then(m => m.afficherGroupes(groupes, outils)).catch(nonCharge(groupes))]),
   };
   const remplirOnglet = cle => (CONTENU[cle] ? (ouverts[cle] ||= CONTENU[cle]()) : null);
-  const vue = r => (r.tableau ? tableauVentes(r.tableau, { ouvrir, surOnglet: remplirOnglet, extras: [{ cle: 'soiree', nom: t('ve_o_soiree'), noeud: detail }, { cle: 'voyages', nom: t('ve_o_voyages'), noeud: blocVoyages }, { cle: 'listes', nom: t('ve_o_listes'), noeud: personnes }] }) : apercu(r, ouvrir));
+  const vue = r => (r.tableau ? tableauVentes(r.tableau, { ouvrir, fonction, surOnglet: remplirOnglet, extras: [{ cle: 'soiree', nom: t('ve_o_soiree'), noeud: detail }, { cle: 'voyages', nom: t('ve_o_voyages'), noeud: blocVoyages }, { cle: 'listes', nom: t('ve_o_listes'), noeud: personnes }] }) : apercu(r, ouvrir));
   const principal = rResume.status === 'fulfilled' ? vue(rResume.value) : apercuErreur();
   /* le tableau de bord porte le détail d'une soirée et les voyages dans leurs onglets ; sinon ils suivent l'aperçu */
   remplir(main, el('h1', { texte: t('ve_titre') }), el('p', { class: 'ad-sous', texte: t('ve_intro') }),

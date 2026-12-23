@@ -17,10 +17,12 @@ const SOCLE_HEAD = `<link rel="preload" as="font" type="font/woff2" href="/asset
 
 /* Mesure PostHog : seulement si la variable Netlify POSTHOG_KEY porte une clé de projet valide (publique, phc_…).
    Sans PostHog, le script reste chargé si le pixel Meta en a besoin : il relaie le tunnel d'achat (window.mkRelais). */
-const mesure = (relais = false) => {
+const mesure = (page, apercu) => {
   const cle = (globalThis.process && process.env.POSTHOG_KEY || '').trim();
-  if (/^phc_[A-Za-z0-9]{6,80}$/.test(cle)) return `    <script src="/assets/socle/mesure.js" defer data-cle="${cle}" data-lib="/assets/socle/posthog.js"></script>\n`;
-  return relais ? '    <script src="/assets/socle/mesure.js" defer></script>\n' : '';
+  const posthog = /^phc_[A-Za-z0-9]{6,80}$/.test(cle) ? ` data-cle="${cle}" data-lib="/assets/socle/posthog.js"` : '';
+  /* data-page : adresse comptée par le site (Admin › Ventes › Visiteurs) ; un aperçu n'est jamais compté */
+  if (apercu) return posthog ? `    <script src="/assets/socle/mesure.js" defer${posthog}></script>\n` : '';
+  return `    <script src="/assets/socle/mesure.js" defer${posthog} data-page="${e(page.chemin || `/${page.id}`)}"></script>\n`;
 };
 
 /* Pixel Meta (Admin › Commun › Meta) : numéro et code de vérification vérifiés, jamais recopiés s'ils sont douteux.
@@ -109,7 +111,7 @@ ${grande ? '    <meta property="og:image:width" content="1200">\n    <meta prope
     <meta name="twitter:image" content="${e(image)}">
 ${[...(r.organisation ? [organisation(c, BASE)] : []), ...[].concat(r.ld || [])].map(o => `<script type="application/ld+json">${ld(o)}</script>`).join('\n')}
     <script>${THEME_INIT}</script>
-${mesure(!apercu && metaActif(c))}${apercu ? '' : metaScript(c, page, titre)}    <script defer data-domain="makenaevents.com" data-api="/stats/api/event" src="/stats/js/script.js"></script>
+${mesure(page, apercu)}${apercu ? '' : metaScript(c, page, titre)}    <script defer data-domain="makenaevents.com" data-api="/stats/api/event" src="/stats/js/script.js"></script>
 <style id="mk-polices">${polices}</style>
 ${SOCLE_HEAD}
 ${r.tete || ''}

@@ -8,6 +8,7 @@ import { ANCIENS } from './anciens.gen.mjs';
 import { valider, completer } from './champs.mjs';
 import { cle, lireIndex, normaliser, chargerPage, pagesLiees } from './contenu.mjs';
 import { liensAuto } from './liens-auto.mjs';
+import { lireLiens, lirePassages } from './passages.mjs';
 import { SCHEMA_BILLETS } from './billets.mjs';
 import { REGLAGES } from './reglages.mjs';
 import billetsSite from '../site-tickets.js';
@@ -612,6 +613,7 @@ export async function pagesPubliees(base) {
 function permission(methode, action) {
   if (action === 'moi') return null;
   if (action === 'billets') return 'billets';
+  if (action === 'passages') return 'ventes'; /* chiffres de vente : propriétaire */
   if (action === 'reglage' || action === 'meta-jeton' || action === 'vider-cache') return 'reglages';
   if (action === 'comptes' || action === 'compte' || action === 'compte-supprimer') return 'comptes';
   return 'pages';
@@ -640,6 +642,8 @@ export async function traiter(req, { base, purger }) {
       if (action === 'page') return await page(base, u.searchParams.get('id'), langue);
       if (action === 'billets') return await lireBillets(base);
       if (action === 'liens-auto') return await lignesLiens(base);
+      if (action === 'liens-stats') return json(200, await lireLiens(base, Number(u.searchParams.get('jours'))));
+      if (action === 'passages') return json(200, await lirePassages(base, { du: u.searchParams.get('du'), au: u.searchParams.get('au') }));
       if (action === 'meta-jeton') return await lireJetonMeta(base);
       if (action === 'reglage') return await lireReglageAdmin(base, u.searchParams.get('nom'), u.searchParams.get('n'), u.searchParams.get('le'));
       if (action === 'historique' && u.searchParams.has('reglage')) return await historiqueReglage(base, u.searchParams.get('reglage'));

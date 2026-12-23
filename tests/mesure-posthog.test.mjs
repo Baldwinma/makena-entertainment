@@ -23,7 +23,7 @@ const evenements = p => p.waitForFunction(() => window.__ph).then(() => p.evalua
 test('la clé du projet met le script de mesure sur chaque page, sans autre hôte de script', async () => {
   for (const c of ['/', '/portimao', '/checkout-success']) {
     const h = await rendu(c);
-    assert.match(h, /<script src="\/assets\/socle\/mesure\.js\?v=\w+" defer data-cle="phc_test123" data-lib="\/assets\/socle\/posthog\.js\?v=\w+"><\/script>/, c);
+    assert.match(h, /<script src="\/assets\/socle\/mesure\.js\?v=\w+" defer data-cle="phc_test123" data-lib="\/assets\/socle\/posthog\.js\?v=\w+" data-page="[^"]+"><\/script>/, c);
   }
 });
 

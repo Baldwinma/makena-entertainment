@@ -89,6 +89,7 @@
    let meta = null; try { meta = window.mkMetaCorps ? window.mkMetaCorps() : null; } catch (e) { meta = null; }
    const { ok, d } = await poster('groupe-payer', meta ? { g, t, meta } : { g, t });
    if (!ok || !d.url) throw new Error(d.error || T('erreur', 'Something went wrong. Please try again.'));
+   try { if (window.mkMesure) window.mkMesure('group_checkout_start', {}); } catch (e) { /* la mesure ne bloque jamais le paiement */ }
    fin(true); location.href = d.url;
   } catch (e) { dire(e.message); bouton.disabled = false; fin(false); }
  }

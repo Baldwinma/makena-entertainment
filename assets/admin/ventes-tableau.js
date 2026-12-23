@@ -8,6 +8,7 @@ import { nombre } from './apercu.js';
 import { tableau, periode, convertir } from './ventes-calc.js';
 import { periodePrecedente } from './ventes-dash-calc.js';
 import { dashboard } from './ventes-dashboard.js';
+import { blocVisiteurs } from './ventes-visiteurs.js';
 import { vueCommandes } from './ventes-commandes.js';
 import { mouvementReduit } from './ventes-graphes.js';
 
@@ -89,7 +90,7 @@ const ecrirePeriode = v => { try { localStorage.setItem(CLE_PERIODE, JSON.string
  * surOnglet(cle) : prévenu à chaque ouverture d'onglet (contenu lu à la demande).
  * extras : [{ cle, nom, noeud }] onglets en plus (détail d'une soirée, réservations de voyages) ; section.ouvrirOnglet(cle) en ouvre un.
  */
-export function tableauVentes(donnees, { ouvrir, extras = [], surOnglet = () => {} } = {}) {
+export function tableauVentes(donnees, { ouvrir, extras = [], surOnglet = () => {}, fonction = null } = {}) {
   let perso = lirePerso();
   const nom = (cle, defaut) => (perso[cle]?.nom || '').trim() || defaut;
   const vu = cle => !perso[cle]?.cache;
@@ -262,6 +263,7 @@ export function tableauVentes(donnees, { ouvrir, extras = [], surOnglet = () => 
       evenementsFiltres: f.type === 'voyage' || f.destination === 'voyages' ? [] : evenements.filter(e => (!f.type || e.type === f.type) && (!f.destination || e.destination === f.destination) && (!f.evenement || e.id === f.evenement)),
       voirCommandes: ch => { etat.commandes = { ...(etat.commandes || {}), release: '', statut: '', scan: '', page: 0, ...ch }; changerOnglet('commandes'); },
       recap: tableSoirees,
+      visiteurs: fonction ? () => blocVisiteurs({ fonction, du: fl.du, au: fl.au, etat, nomBillet: id => { const e = (donnees.evenements || []).find(x => x.id === id); return e ? e.nom : id; } }) : null,
     }));
   }
 

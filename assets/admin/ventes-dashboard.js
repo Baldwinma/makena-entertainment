@@ -65,6 +65,7 @@ etendre({
   vd_liees: ['Commandes liées', 'Linked orders'], vd_liees_vide: ['Aucune commande.', 'No orders.'],
   vd_tout_voir: ['Toutes les commandes du code', 'All orders for this code'],
   vd_vues: ['Vues du tableau de bord', 'Dashboard views'], vd_vue_apercu: ['Vue d’ensemble', 'Overview'], vd_vue_remplissage: ['Remplissage et rythme', 'Fill and pace'],
+  vd_vue_visiteurs: ['Visiteurs', 'Visitors'],
   vd_vue_ou: ['Où et quand', 'Where and when'], vd_vue_codes: ['Codes promo', 'Promo codes'], vd_vue_recap: ['Récap par année', 'Yearly recap'],
   vd_voir_chiffres: ['Voir les chiffres', 'See the figures'], vd_c_jour: ['Période', 'Period'],
 });
@@ -83,6 +84,7 @@ export function dashboard(ctx) {
   const { r, vu, etat } = ctx;
   const vues = [
     ['apercu', () => [tuilesKpi(ctx), vu('bloc.courbe') ? blocCourbe(ctx) : null, grille3(ctx)]],
+    ['visiteurs', () => [ctx.visiteurs ? ctx.visiteurs() : null]],
     ['remplissage', () => [vu('bloc.remplissage') ? blocRemplissage(ctx) : null, vu('bloc.rythme') ? blocRythme(ctx) : null]],
     ['ou', () => [vu('bloc.anneaux') ? blocAnneaux(ctx) : null, vu('bloc.chaleur') ? blocChaleur(ctx) : null]],
     ['codes', () => [vu('bloc.codes') ? blocCodes(ctx) : null, vu('bloc.sources') ? blocSources(ctx) : null, vu('bloc.invits') ? blocInvits(ctx) : null]],
@@ -99,17 +101,21 @@ export function dashboard(ctx) {
     if (b.scrollIntoView && nav.scrollWidth > nav.clientWidth) nav.scrollLeft = Math.max(0, b.offsetLeft - 16);
   };
   const corps = el('div', { class: 'ad-vd-vue', id: 'vd-vue', 'aria-live': 'off' });
+  /* bloc lu à la demande (Visiteurs) */
+  const chargerVue = cle => vues.find(([k]) => k === cle)?.[1].forEach(b => b.charger?.());
   const montrer = cle => {
     etat.vue = cle;
     nav.querySelectorAll('[data-vd-vue]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.vdVue === cle)));
     corps.replaceChildren(...vues.find(([k]) => k === cle)[1]);
     corps.dataset.vdMontre = cle;
+    chargerVue(cle);
     placer();
   };
   const nav = el('div', { class: 'ad-vd-vues', role: 'group', 'aria-label': t('vd_vues') }, bulle,
     ...vues.map(([cle]) => el('button', { type: 'button', class: 'ad-vd-vues-bt', 'data-vd-vue': cle, 'aria-pressed': String(cle === etat.vue), 'aria-controls': 'vd-vue', texte: t('vd_vue_' + cle), onclick: () => montrer(cle) })));
   corps.replaceChildren(...vues.find(([k]) => k === etat.vue)?.[1] || []);
   corps.dataset.vdMontre = etat.vue;
+  chargerVue(etat.vue);
   requestAnimationFrame(placer);
   if (!placer.ecoute) { placer.ecoute = true; addEventListener('resize', () => document.querySelector('.ad-vd-vues') && placer()); }
   return el('div', { class: 'ad-vd', 'data-vd': true }, vues.length > 1 ? nav : null, corps);

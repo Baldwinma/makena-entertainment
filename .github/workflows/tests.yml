@@ -30,5 +30,24 @@ jobs:
         run: npm ci --omit=dev && npm install --no-save --no-package-lock --omit=dev playwright@1.63.0
       - name: Navigateur
         run: npx playwright install --with-deps --only-shell chromium
+      - name: Polices (mêmes largeurs de texte que sur la machine de travail)
+        run: |
+          sudo apt-get install -y -q fonts-inter fonts-liberation
+          sudo tee /etc/fonts/conf.d/56-prefer-inter.conf > /dev/null <<'XML'
+          <?xml version="1.0"?>
+          <!DOCTYPE fontconfig SYSTEM "urn:fontconfig:fonts.dtd">
+          <fontconfig>
+            <alias><family>system-ui</family><prefer><family>Inter</family></prefer></alias>
+            <alias><family>ui-sans-serif</family><prefer><family>Inter</family></prefer></alias>
+            <alias><family>-apple-system</family><prefer><family>Inter</family></prefer></alias>
+            <alias><family>BlinkMacSystemFont</family><prefer><family>Inter</family></prefer></alias>
+            <alias><family>SF Pro Text</family><prefer><family>Inter</family></prefer></alias>
+            <alias><family>SF Pro Display</family><prefer><family>Inter</family></prefer></alias>
+            <alias><family>Segoe UI</family><prefer><family>Inter</family></prefer></alias>
+            <alias><family>Helvetica Neue</family><prefer><family>Inter</family></prefer></alias>
+            <alias><family>sans-serif</family><prefer><family>Inter</family></prefer></alias>
+          </fontconfig>
+          XML
+          fc-cache -f && fc-match sans-serif | grep -q Inter && fc-match system-ui | grep -q Inter
       - name: Tests
         run: node --test --test-concurrency=4 --test-reporter=spec --test-shard=${{ matrix.morceau }}/6 tests/*.test.mjs

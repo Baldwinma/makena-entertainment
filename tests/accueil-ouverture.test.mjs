@@ -31,6 +31,8 @@ for (const [w, h] of [[320, 640], [375, 812], [1280, 800]]) test(`${w} px : tuil
 
 test('ouverture : photo qui dézoome, lignes qui montent l’une après l’autre, inactives en contour', async () => {
   const p = await page(375, 812);
+  /* la ligne active change avec un fondu de couleur : on lit quand aucun fondu n'est en cours */
+  await p.waitForFunction(() => { const h = document.querySelector('.hero .trl'); return h.querySelector('.ln.on') && !h.getAnimations({ subtree: true }).some(a => a instanceof CSSTransition); });
   const r = await p.evaluate(() => { const l = [...document.querySelectorAll('.hero .ln')];
     return { anim: l.map(x => getComputedStyle(x).animationName), del: l.map(x => parseFloat(getComputedStyle(x).animationDelay)), hb: getComputedStyle(document.querySelector('#hb')).animationName,
       bt: getComputedStyle(document.querySelector('.hero .bt')).animationName, contour: l.map(x => [x.classList.contains('on'), parseFloat(getComputedStyle(x).webkitTextStrokeWidth), getComputedStyle(x).color]) }; });

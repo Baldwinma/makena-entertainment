@@ -1,6 +1,7 @@
 # Page Links (/links, lien en bio)
-En cours : choix d'une maquette parmi Tableau, Bento, Semaine, Phrase, Cartes (`maquettes/liens/v4/index.html`) ; les précédentes restent dans `v3` et `v2`, puis codage dans le modèle `liens` + Admin. Branche `DEV/vente-billets`. Fait : page isolée (à fusionner dans main).
+En cours : choix d'une maquette parmi Affiche, Galerie, Vedette (`maquettes/liens/v5/index.html`) ; les précédentes restent dans `v4`, `v3` et `v2`, puis codage dans le modèle `liens` + Admin. Branche `DEV/vente-billets`. Fait : page isolée (à fusionner dans main).
 
+- 2026-12-23 : v4 ne convainc pas. Règles : simple mais sophistiqué, pas de bloc 10 % OFF, ne pas montrer toutes les soirées de Portimão (trop d'un coup). v5 : 4 destinations, une idée forte par maquette.
 - 2026-12-23 : v3 plaît, mais il faut trouver plus vite ; 5 maquettes v4 où les soirées se lisent dès le premier écran, effet waouh gardé.
 - 2026-12-23 : A, B, C jugées pas assez poussées ; 5 maquettes v3 demandées, plus premium. Sources v3 : `base.html` + `app.js`, réunies dans `index.html`.
 - 2026-12-23 : page isolée, sans en-tête, menu ni pied de page (`seule: true` dans le modèle, lu par `rendu.mjs`). Le logo ramène au site. Titres sans le style « affiche ». Le bandeau cookies ne cache plus les réseaux. Test : `site-liens`.

@@ -23,7 +23,7 @@ const marge = p => p.$eval('.ad-main', m => parseFloat(getComputedStyle(m).paddi
 const tops = (p, sel) => p.$$eval(sel, l => [...new Set(l.filter(x => x.getClientRects().length).map(x => Math.round(x.getBoundingClientRect().top)))]);
 
 test('marges de page à 8 px au plus et aucun débordement, sur chaque écran rempli', async () => {
-  for (const [ecran, sel] of [['ventes', '[data-vt]'], ['voyages', '.ad-section'], ['ambassadeurs', '.ad-classement'], ['codes', '.ad-cp-carte'], ['comptes', '.ad-co-carte'], ['scan', '.ad-sc-poste'], ['images', '.ad-tuile'], ['reglages', '[data-element]']]) {
+  for (const [ecran, sel] of [['ventes', '[data-vt]'], ['voyages', '.ad-section'], ['ambassadeurs', '[data-am-course]'], ['codes', '[data-cp-code]'], ['comptes', '[data-compte]'], ['scan', '.sc-poste'], ['images', '[data-groupe]:not([aria-busy])'], ['reglages/sejours', '[data-rg-sejour]']]) {
     const p = await ouvrir(ecran, sel);
     assert.ok(await marge(p) <= 8, `${ecran} : marge ${await marge(p)}`);
     assert.ok(await sansDebord(p), `${ecran} : pas de débordement`);
@@ -32,35 +32,38 @@ test('marges de page à 8 px au plus et aucun débordement, sur chaque écran re
 });
 
 test('Médias : trois vignettes par ligne', async () => {
-  const p = await ouvrir('images', '.ad-tuile');
-  const l = await p.$$eval('[data-groupe="site"] .ad-tuile', t => t.slice(0, 3).map(x => Math.round(x.getBoundingClientRect().top)));
-  assert.equal(new Set(l).size, 1, 'trois premières vignettes sur la même ligne ' + l);
+  const p = await ouvrir('images', '[data-groupe]:not([aria-busy])');
+  await p.click('[data-images-onglet="site"]');
+  await p.waitForSelector('[data-tuile]');
+  const l = await p.$eval('.mur', m => ({ colonnes: getComputedStyle(m).gridTemplateColumns.split(' ').length, gauches: new Set([...m.children].map(x => Math.round(x.getBoundingClientRect().left))).size }));
+  assert.deepEqual(l, { colonnes: 3, gauches: 3 });
   await p.context().close();
 });
 
-test('Réglages : éléments pliés, outils en icônes sur une ligne (nom gardé), champs courts par deux, barre fine', async () => {
-  const p = await ouvrir('reglages', '[data-element] > summary');
-  assert.ok(await p.$$eval('[data-liste] > [data-element]', l => l.length >= 2 && l.every(d => d.tagName === 'DETAILS' && !d.open)), 'séjours pliés');
-  const barre = await p.$eval('.ad-barre', x => x.getBoundingClientRect().height);
-  assert.ok(barre <= 56, 'barre Enregistrer fine : ' + barre);
-  await p.click('[data-element] > summary');
-  const el = '[data-element][open] > .ad-el-outils .ad-bt';
-  assert.equal((await tops(p, el)).length, 1, 'outils sur une seule ligne');
-  const bts = await p.$$eval(el, l => l.map(x => ({ t: x.textContent.trim(), w: x.getBoundingClientRect().width, h: x.getBoundingClientRect().height, fs: parseFloat(getComputedStyle(x).fontSize) })));
-  assert.deepEqual(bts.map(x => x.t), ['Monter', 'Descendre', 'Dupliquer', 'Masquer', 'Supprimer'], 'le texte reste le nom des boutons');
-  assert.ok(bts.every(x => x.w >= 44 && x.fs === 0), 'icônes seules, 44 px de large ' + JSON.stringify(bts));
-  assert.ok(await p.$eval('[data-element][open] [data-element-suppr]', x => x.classList.contains('ad-bt--danger')), 'Supprimer en rouge');
-  const paire = await p.$$eval('[data-element][open] .ad-champ--court', l => l.slice(0, 2).map(x => x.getBoundingClientRect().width));
+test('Réglages : un séjour par section, ses champs dans un panneau, outils par deux et suppression en rouge', async () => {
+  const p = await ouvrir('reglages/sejours', '[data-rg-sejour]');
+  assert.ok(await p.locator('[data-rg-sejour]').count() >= 2);
+  assert.equal(await p.isVisible('[data-rg-barre]'), false, 'barre rangée tant que rien ne change');
+  await p.click('[data-vz-aller="sejour"] >> nth=0');
+  await p.waitForSelector('.vz-pan [data-chemin="code"]');
+  const outils = '.vz-pan .rg-ranger button', bts = await p.$$eval(outils, l => l.map(x => ({ t: x.textContent.trim(), w: x.getBoundingClientRect().width, h: x.getBoundingClientRect().height })));
+  assert.deepEqual(bts.map(x => x.t), ['Monter', 'Descendre', 'Dupliquer', 'Masquer', 'Supprimer le séjour']);
+  assert.ok(bts.every(x => x.w >= 44 && x.h >= 44), JSON.stringify(bts));
+  assert.equal((await tops(p, outils)).length, 3, 'quatre outils sur deux lignes, puis Supprimer');
+  assert.equal(await p.$eval('.vz-pan [data-element-suppr]:not(.ad-bt)', x => getComputedStyle(x).backgroundColor), 'rgb(196, 40, 28)');
+  const paire = await p.$$eval('.vz-pan .ad-champ--court', l => l.slice(0, 2).map(x => x.getBoundingClientRect().width));
   assert.ok(paire.length && paire.every(w => w < 200), 'champs courts à demi-largeur ' + paire);
   await p.context().close();
 });
 
-test('Comptes : actions sur une ligne ; Scan : avatar à côté du nom', async () => {
-  const p = await ouvrir('comptes', '.ad-co-carte');
-  assert.equal((await tops(p, '[data-compte="kofi.m"] .ad-co-bas .ad-actions .ad-bt')).length, 1, 'actions du compte sur une ligne');
+test('Comptes : une personne = un geste, dix cases d’accès sur une ligne ; Scan : avatar à côté du nom', async () => {
+  const p = await ouvrir('comptes', '[data-compte="kofi.m"]');
+  assert.equal((await tops(p, '[data-compte="kofi.m"] [data-ca]')).length, 1, 'barre d’accès sur une ligne');
+  assert.equal(await p.locator('[data-compte="kofi.m"] [data-ca]').count(), 10);
+  assert.ok(await p.$eval('[data-compte="kofi.m"]', x => x.tagName === 'BUTTON' && x.getBoundingClientRect().height >= 44));
   await p.context().close();
   const s = await ouvrir('scan', '[data-sc-init]');
-  const [a, n] = await s.$eval('[data-sc-recents] li', li => [li.querySelector('.ad-sc-init'), li.querySelector('.ad-sc-qui-n')].map(x => x.getBoundingClientRect()));
+  const [a, n] = await s.$eval('[data-sc-recents] li', li => [li.querySelector('.sc-init'), li.querySelector('.sc-qui')].map(x => x.getBoundingClientRect()));
   assert.ok(n.left >= a.right && Math.abs((a.top + a.bottom) / 2 - (n.top + n.bottom) / 2) < 6, 'avatar et nom sur la même ligne');
   await s.context().close();
 });

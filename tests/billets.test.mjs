@@ -143,10 +143,10 @@ test('écran Billets et prix : prix d’un palier modifié en dollars, envoyé e
   await ouvrirSoiree(p, 'dc_welcome_party');
   await p.waitForSelector('[data-palier="dc_welcome_party:tier_1"]');
   assert.equal(await p.inputValue('[data-palier="dc_welcome_party:tier_1"] [data-prix]'), '30'); /* 30 plutôt que 30.00 : la ligne de la release tient sur un téléphone */
-  assert.match(await p.textContent('[data-palier="dc_welcome_party:tier_1"]'), /25\.00/, 'prix d’origine rappelé');
+  assert.match(await p.textContent('[data-palier="dc_welcome_party:tier_1"]'), /25\s\$|\$25/, 'prix d’origine rappelé');
   await p.fill('[data-palier="dc_welcome_party:tier_1"] [data-prix]', '32.5');
   await p.fill('[data-palier="dc_welcome_party:tier_1"] [data-capacite]', '');
-  await p.click('[data-palier="dc_welcome_party:tier_1"] [data-enregistrer]');
+  await p.click('[data-enregistrer]');
   await p.waitForSelector('[data-ad-etat]:not(:empty)');
   assert.deepEqual(envoi, { ticketId: 'dc_welcome_party', tierId: 'tier_1', priceCents: 3250, capacity: null });
   assert.deepEqual(p.errs, []);
@@ -156,6 +156,7 @@ test('écran Billets et prix : ajouter un billet du site puis l’enregistrer', 
   const base = baseMemoire();
   const p = await ouvrirAdmin(nav, srv, { base, routes: { '**/.netlify/functions/admin-ticket-config': r => r.fulfill({ contentType: 'application/json', body: JSON.stringify(CONFIG) }) } });
   await p.goto(srv.url + '/admin#/billets');
+  await p.click('[data-bl-site] summary');
   await p.waitForSelector('[data-liste-ajout="billets"]');
   await p.click('[data-liste-ajout="billets"]');
   await p.fill('[data-chemin="billets[0].id"]', 'site_dc_sunset_brunch');
@@ -207,6 +208,7 @@ test('session expirée dans Billets : après reconnexion, les billets saisis peu
     routes: { '**/.netlify/functions/admin-ticket-config': r => r.fulfill({ contentType: 'application/json', body: JSON.stringify(CONFIG) }) },
   });
   await p.goto(srv.url + '/admin#/billets');
+  await p.click('[data-bl-site] summary');
   await p.waitForSelector('[data-liste-ajout="billets"]');
   await p.click('[data-liste-ajout="billets"]');
   await p.fill('[data-chemin="billets[0].id"]', 'site_dc_sunset_brunch');
@@ -235,8 +237,8 @@ test('écran Billets : refus du serveur (400) affiché tel quel, pas « erreur r
   await ouvrirSoiree(p, 'dc_welcome_party');
   await p.waitForSelector('[data-palier="dc_welcome_party:tier_1"]');
   await p.fill('[data-palier="dc_welcome_party:tier_1"] [data-capacite]', '5');
-  await p.click('[data-palier="dc_welcome_party:tier_1"] [data-enregistrer]');
-  await p.waitForFunction(() => /already sold/.test(document.querySelector('[data-palier="dc_welcome_party:tier_1"]').closest('table').parentElement.textContent));
+  await p.click('[data-enregistrer]');
+  await p.waitForFunction(() => /already sold/.test(document.querySelector('.bl-pied').textContent));
   assert.deepEqual(p.errs, []);
 });
 
@@ -247,6 +249,7 @@ test('Billets : saisie faite pendant l’enregistrement gardée et toujours « n
     routes: { '**/.netlify/functions/admin-ticket-config': r => r.fulfill({ contentType: 'application/json', body: JSON.stringify(CONFIG) }) },
   });
   await p.goto(srv.url + '/admin#/billets');
+  await p.click('[data-bl-site] summary');
   await p.waitForSelector('[data-liste-ajout="billets"]');
   await p.click('[data-liste-ajout="billets"]');
   await p.fill('[data-chemin="billets[0].id"]', 'site_dc_sunset_brunch');

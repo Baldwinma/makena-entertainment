@@ -90,7 +90,7 @@ test('écran Réglages › Meta : coller le jeton, il n’est plus jamais affich
       const p = await ouvrirAdmin(nav, srv, { base, largeur });
       await p.goto(srv.url + '/admin#/reglages/meta');
       await p.waitForSelector('[data-rg="meta"] [data-meta-etat]');
-      assert.equal(await p.getAttribute('[data-rg-onglet="meta"]', 'aria-current'), 'page');
+      assert.equal(await p.getAttribute('[data-rg-onglet="meta"]', 'aria-selected'), 'true');
       assert.match(await p.textContent('[data-meta-etat]'), /aucun jeton/i);
       assert.equal(await p.getAttribute('[data-meta-jeton]', 'type'), 'password');
       assert.equal(await p.getAttribute('[data-meta-jeton]', 'autocomplete'), 'off');

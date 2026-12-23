@@ -39,22 +39,25 @@ test('écran lent puis navigation : l’écran suivant reste affiché (Voyages, 
   }
 });
 
-test('filtre Ambassadeurs changé vite : seule la dernière réponse s’affiche', async () => {
+test('Ambassadeurs rouvert vite : la lecture déjà partie sert, une seule demande et une seule liste', async () => {
+  let n = 0;
   const p = await ouvrirAdmin(b, srv, { routes: {
     '**/.netlify/functions/admin-ambassadors*': async r => {
-      const st = new URL(r.request().url()).searchParams.get('status') || '';
-      await new Promise(x => setTimeout(x, st === 'pending' ? 800 : 50));
-      r.fulfill(json({ ambassadors: [{ id: 'x-' + (st || 'tous'), first_name: st || 'tous', status: st || 'approved', sales: [] }] })).catch(() => {});
+      const tour = ++n;
+      await new Promise(x => setTimeout(x, tour === 1 ? 800 : 50));
+      r.fulfill(json({ ambassadors: [{ id: 'tour-' + tour, first_name: 'T' + tour, status: 'approved', sales: [] }] })).catch(() => {});
     },
   } });
-  await p.goto(srv.url + '/admin#/ambassadeurs');
-  await p.waitForSelector('#am-statut');
-  await p.selectOption('#am-statut', 'pending');
+  const aller = h => p.evaluate(x => { location.hash = x; }, h);
+  await aller('#/ambassadeurs');
   await p.waitForTimeout(100);
-  await p.selectOption('#am-statut', 'rejected');
-  await p.waitForTimeout(1200);
-  assert.deepEqual(await p.$$eval('[data-amb]', l => l.map(x => x.dataset.amb)), ['x-rejected']);
-  assert.equal(await p.inputValue('#am-statut'), 'rejected');
+  await aller('#/codes');
+  await p.waitForSelector('[data-cp-creer]');
+  await aller('#/ambassadeurs');
+  await p.waitForSelector('[data-amb]');
+  await p.waitForTimeout(1000);
+  assert.equal(n, 1);
+  assert.deepEqual(await p.$$eval('[data-amb]', l => l.map(x => x.dataset.amb)), ['tour-1']);
   await p.context().close();
 });
 
@@ -66,7 +69,7 @@ test('délai avant « complet » : 0 refusé (au moins 1 heure)', async () => {
     '**/.netlify/functions/admin-settings': r => { if (r.request().method() === 'POST') posts.push(1); r.fulfill(json({ settings: [] })); },
   } });
   await p.goto(srv.url + '/admin#/billets');
-  await p.waitForSelector('#bi-delai');
+  await p.click('[data-bi-delai-ouvrir]');
   await p.fill('#bi-delai', '0');
   await p.click('[data-bi-delai]');
   assert.match(await p.textContent('#bi-delai-err'), /1/);

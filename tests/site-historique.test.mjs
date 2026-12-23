@@ -70,8 +70,8 @@ test('dans l’éditeur : ouvrir « Versions précédentes », remettre une vers
       assert.match(await p.textContent('[data-version="0"]'), /Ancien titre/);
       assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
       if (largeur === 1280) {
-        p.once('dialog', d => d.accept());
         await p.click('[data-version="0"] button');
+        await p.click('[data-pg-confirmer] [data-pg-oui]');
         await p.waitForFunction(() => /brouillon|draft/i.test(document.querySelector('[data-ad-etat]').textContent));
         assert.equal(JSON.parse(base.m.get('site:brouillon:en:privacy').value).titre, 'Ancien titre');
       }

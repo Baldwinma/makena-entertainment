@@ -84,8 +84,11 @@ test('/admin sous CSP : écrans et aperçu sans violation', async () => {
   }
   await p.click('[data-ad-ligne="accueil"] a');
   await p.click('[data-pg-fiche="accueil"] [data-pg-editer]');
-  await p.waitForSelector('[data-ad-action="apercu"], button:has-text("Aperçu"), button:has-text("Preview")');
-  await p.click('[data-ad-action="apercu"], button:has-text("Aperçu"), button:has-text("Preview")');
+  await p.click('[data-direct-agrandir]');
+  await p.waitForSelector('[data-ad-direct="grand"] iframe');
+  await p.keyboard.press('Escape');
+  await p.evaluate(() => { location.hash = '#/page/commun'; });
+  await p.click('[data-ad-action="apercu"]');
   await p.waitForSelector('.ad-apercu-cadre');
   await p.waitForTimeout(800);
   assert.deepEqual(violations, []);

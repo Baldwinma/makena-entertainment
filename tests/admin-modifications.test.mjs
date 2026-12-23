@@ -46,7 +46,7 @@ test('session expirée pendant l\'édition : après reconnexion, la saisie peut 
   await p.waitForSelector('[data-chemin="titre"]');
   assert.notEqual(await p.inputValue('[data-chemin="titre"]'), 'Changé', 'version enregistrée affichée d\'abord');
   await p.click('[data-ad-etat] button');
-  assert.equal(await p.inputValue('[data-chemin="titre"]'), 'Changé');
+  await p.waitForFunction(() => document.querySelector('[data-chemin="titre"]')?.value === 'Changé');
   assert.equal(await p.evaluate(() => Object.keys(localStorage).filter(k => k.startsWith('mk-admin-reprise')).length), 0, 'copie locale effacée après restauration');
   assert.deepEqual(p.errs, []);
 });
@@ -74,7 +74,7 @@ test('listes de choix : libellés lisibles en FR et en EN (plus de codes interne
   }
 });
 
-test('liste des pages : « non publié » sur une page en ligne dont un brouillon attend', async () => {
+test('liste des pages : « À publier » sur une page en ligne dont un brouillon attend', async () => {
   const p = await ouvrirAdmin(b, srv);
   await p.goto(srv.url + '/admin#/page/privacy');
   await p.waitForSelector('[data-chemin="titre"]');
@@ -82,13 +82,11 @@ test('liste des pages : « non publié » sur une page en ligne dont un brouillo
   await p.click('[data-ad-action="brouillon"]');
   await p.waitForSelector('[data-ad-etat]:not(:empty)');
   await p.click('[data-ad-retour]');
-  await p.click('[data-ad-tiroir-pages] [data-ad-liste-complete]');
-  await p.waitForSelector('[data-ad-tiroir-pages]', { state: 'detached' });
   await p.waitForSelector('.ad-main #ad-cherche');
   await p.fill('#ad-cherche', 'privacy');
-  assert.match(await p.textContent('[data-ad-ligne="privacy"]'), /non publiées/);
+  assert.match(await p.textContent('[data-ad-ligne="privacy"]'), /À publier/);
   await p.fill('#ad-cherche', 'terms');
-  assert.doesNotMatch(await p.textContent('[data-ad-ligne="terms"]'), /non publiées/);
+  assert.doesNotMatch(await p.textContent('[data-ad-ligne="terms"]'), /À publier/);
 });
 
 test('éditeur : les éléments des longues listes sont repliés (titre visible), la page devient bien plus courte', async () => {
@@ -123,8 +121,10 @@ test('éditeur : après une suppression, le focus reste dans la liste (pas perdu
   await p.goto(srv.url + '/admin#/page/portimao');
   await p.waitForSelector('[data-liste="faq"]');
   await p.click('[data-liste="faq"] > [data-element]:nth-child(1) > summary');
-  p.once('dialog', d => d.accept());
+  const n = await p.locator('[data-liste="faq"] > [data-element]').count();
   await p.click('[data-liste="faq"] > [data-element]:nth-child(1) [data-element-suppr]');
+  await p.click('[data-pg-confirmer] [data-pg-oui]');
+  await p.waitForFunction(x => document.querySelectorAll('[data-liste="faq"] > [data-element]').length === x, n - 1);
   assert.equal(await p.evaluate(() => !!document.activeElement.closest('[data-liste="faq"]') || document.activeElement.matches('[data-liste-ajout="faq"]')), true);
 });
 
@@ -183,19 +183,24 @@ test('session expirée dans les Réglages : après reconnexion, la saisie peut �
   let expire = true;
   const p = await ouvrirAdmin(b, srv, { api: async q => (expire && q.method() === 'POST' ? (expire = false, { status: 401, contentType: 'application/json', body: '{"erreur":"session"}' }) : null) });
   await p.goto(srv.url + '/admin#/reglages/emails');
-  const champ = '[data-rg] textarea';
+  const champ = '.vz-pan [data-rg] textarea';
+  await p.click('[data-rg-mail="billet"]');
   await p.waitForSelector(champ);
   const chemin = await p.getAttribute(champ, 'data-chemin');
   await p.fill(`[data-chemin="${chemin}"]`, 'Texte à garder');
-  await p.click('[data-ad-action="reglage"]');
+  await p.click('.vz-pan [data-ad-action="reglage"]');
   await p.waitForSelector('#ad-login');
   await p.fill('#ad-user', 'lea'); await p.fill('#ad-pass', 'bon');
   await p.click('#ad-login button[type=submit]');
-  await p.waitForSelector(`[data-chemin="${chemin}"]`);
+  await p.click('[data-rg-mail="billet"]');
   assert.notEqual(await p.inputValue(`[data-chemin="${chemin}"]`), 'Texte à garder');
+  await p.click('[data-vz-fermer]');
+  await p.reload();
   await p.waitForFunction(() => /gardées sur cet appareil/.test(document.querySelector('[data-ad-etat]').textContent));
   await p.click('[data-ad-etat] button');
-  await p.waitForFunction(c => document.querySelector(`[data-chemin="${c}"]`)?.value === 'Texte à garder', chemin);
+  await p.waitForFunction(() => /pas encore enregistré/i.test(document.querySelector('[data-rg-etat]')?.textContent || ''));
+  await p.click('[data-rg-mail="billet"]');
+  assert.equal(await p.inputValue(`[data-chemin="${chemin}"]`), 'Texte à garder');
   assert.equal(await p.evaluate(() => Object.keys(localStorage).filter(k => k.startsWith('mk-admin-reprise')).length), 0);
   assert.deepEqual(p.errs, []);
 });
@@ -211,7 +216,6 @@ test('saisie pendant l’enregistrement : toujours marquée non enregistrée (qu
   await p.waitForFunction(() => /enregistr/i.test(document.querySelector('[data-ad-etat]').textContent));
   const confirme = p.waitForEvent('dialog').then(async d => { const m = d.message(); await d.dismiss(); return m; });
   await p.click('[data-ad-retour]');
-  await p.click('[data-ad-tiroir-pages] [data-ad-liste-complete]');
   const vu = await confirme;
   assert.match(vu, /pas enregistr/);
   assert.equal(await p.inputValue('[data-chemin="titre"]'), 'Tapé pendant l’envoi');

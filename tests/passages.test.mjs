@@ -132,7 +132,7 @@ test('Admin › Links : résumé, chiffres, clics et provenance ; période lisib
   const [texte, fond] = await p.$eval('[data-ls-jours="30"]', x => { const c = getComputedStyle(x); return [c.color, c.backgroundColor]; });
   const clarte = v => v.match(/[\d.]+/g).slice(0, 3).reduce((s, x) => s + Number(x), 0);
   assert.ok(Math.abs(clarte(texte) - clarte(fond)) > 380, `période choisie lisible : ${texte} sur ${fond}`);
-  assert.doesNotMatch(await p.textContent('.ad-edit-tete'), /modeles\./);
+  assert.doesNotMatch(await p.textContent('[data-pe-tete]'), /modeles\./);
   assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
   assert.deepEqual(p.errs, []);
 });

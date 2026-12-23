@@ -1,5 +1,5 @@
 // Éditeur de page : une section (bloc) à la fois, lien vers la page en ligne bien visible,
-// « Toutes les pages » ouvre l'arborescence sur place (page courante et ses dossiers ouverts).
+// le nom de la page ouvre l'arborescence sur place (page courante et ses dossiers ouverts).
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { serveur, chromium } from './aide.mjs';
@@ -13,10 +13,10 @@ const ID = 'portimao-2027-welcome-party';
 async function ouvrir(largeur) {
   const p = await ouvrirAdmin(b, srv, { largeur, sections: 'une' });
   await p.goto(srv.url + '/admin#/page/' + ID);
-  await p.waitForSelector('.ad-edit-corps .ad-section');
+  await p.waitForSelector('[data-pe-champs] .ad-section');
   return p;
 }
-const visibles = p => p.$$eval('.ad-edit-corps .ad-section', l => l.filter(s => !s.hidden && s.offsetParent).map(s => s.querySelector('h2, legend')?.textContent));
+const visibles = p => p.$$eval('[data-pe-champs] .ad-section', l => l.filter(s => !s.hidden && s.offsetParent).map(s => s.querySelector('h2, legend')?.textContent));
 
 for (const largeur of [1280]) test(`${largeur} px : une section à la fois, navigation par blocs, lien live`, async () => {
   const p = await ouvrir(largeur);
@@ -44,11 +44,13 @@ for (const largeur of [1280]) test(`${largeur} px : une section à la fois, navi
   assert.equal(await live.getAttribute('target'), '_blank');
   assert.ok((await live.boundingBox()).height >= 44);
   /* cibles et débordement */
-  const petits = await p.$$eval('[data-som], [data-som-suivant], [data-som-precedent], [data-som-tout]', l => l.filter(e => e.offsetParent && e.getBoundingClientRect().height < 44).length);
+  const petits = await p.$$eval('[data-som], [data-som-suivant], [data-som-precedent]', l => l.filter(e => e.offsetParent && e.getBoundingClientRect().height < 44).length);
   assert.equal(petits, 0, 'cibles ≥ 44 px');
   assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth), 'pas de débordement');
   await p.screenshot({ path: `/tmp/claude-0/s/696797096593/scratchpad/editeur-${largeur}.png` });
   /* tout afficher : retenu */
+  await onglets.last().click();
+  assert.equal(await p.getAttribute('[data-som-tout]', 'role'), 'switch');
   await p.click('[data-som-tout]');
   assert.ok((await visibles(p)).length >= n - 1);
   assert.equal(await p.evaluate(() => localStorage.getItem('mk-admin-sections')), 'toutes');
@@ -67,10 +69,9 @@ test('erreur à l’enregistrement : le bloc fautif s’affiche, le champ a le f
   await p.context().close();
 });
 
-/* téléphone : le retour mène aux dossiers (admin-pages-tel) */
-for (const largeur of [1280]) test(`${largeur} px : « Toutes les pages » ouvre l’arborescence sur place`, async () => {
+for (const largeur of [1280, 390]) test(`${largeur} px : le nom de la page ouvre l’arborescence sur place`, async () => {
   const p = await ouvrir(largeur);
-  await p.click('[data-ad-retour]');
+  await p.click('[data-pg-changer]');
   const tiroir = p.locator('[data-ad-tiroir-pages]');
   await tiroir.waitFor();
   const ici = tiroir.locator('a[aria-current="page"]');
@@ -78,16 +79,17 @@ for (const largeur of [1280]) test(`${largeur} px : « Toutes les pages » ouvre
   assert.equal(await ici.getAttribute('href'), '#/page/' + ID);
   assert.ok(await ici.isVisible(), 'dossiers parents ouverts');
   assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth));
-  await tiroir.evaluate(e => Promise.all(e.getAnimations().map(a => a.finished)));
+  await tiroir.evaluate(e => Promise.all(e.closest('.vz-pan').getAnimations({ subtree: true }).map(a => a.finished)));
   await p.screenshot({ path: `/tmp/claude-0/s/696797096593/scratchpad/tiroir-${largeur}.png` });
   /* clic sur une autre page : elle s'ouvre, le tiroir se ferme */
   await tiroir.locator('a[href="#/page/portimao"]').click();
   await p.waitForFunction(() => location.hash === '#/page/portimao');
   await p.waitForSelector('[data-ad-tiroir-pages]', { state: 'detached' });
-  await p.waitForSelector('.ad-edit-corps .ad-section');
+  await p.waitForSelector('[data-pe-champs] .ad-section');
+  await p.waitForFunction(() => document.querySelector('[data-pg-changer]')?.textContent === 'Portimão');
   /* la liste complète reste à un clic */
-  await p.click('[data-ad-retour]');
-  await p.click('[data-ad-tiroir-pages] [data-ad-liste-complete]');
+  await p.click('[data-pg-changer]');
+  await p.click('.vz-pan[open] [data-ad-liste-complete]');
   await p.waitForFunction(() => location.hash === '#/' || location.hash === '');
   assert.deepEqual(p.errs, []);
   await p.context().close();
@@ -95,10 +97,10 @@ for (const largeur of [1280]) test(`${largeur} px : « Toutes les pages » ouvre
 
 test('Échap ferme le tiroir et rend le focus', async () => {
   const p = await ouvrir(1280);
-  await p.click('[data-ad-retour]');
+  await p.click('[data-pg-changer]');
   await p.locator('[data-ad-tiroir-pages] a[aria-current="page"]').waitFor();
   await p.keyboard.press('Escape');
   await p.waitForSelector('[data-ad-tiroir-pages]', { state: 'detached' });
-  assert.equal(await p.evaluate(() => document.activeElement?.hasAttribute('data-ad-retour')), true);
+  assert.equal(await p.evaluate(() => document.activeElement?.hasAttribute('data-pg-changer')), true);
   await p.context().close();
 });

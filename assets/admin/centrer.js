@@ -12,6 +12,27 @@ export function lireCentre(v) {
   return m && +m[1] <= 100 && +m[2] <= 100 ? [+m[1], +m[2]] : [50, 50];
 }
 
+/** Photo d'un champ, entière, avec son point à garder visible : on touche l'endroit, ou flèches du clavier. */
+export function pointSurPhoto(img, { lire, poser }) {
+  const point = el('span', { class: 'ad-centre-point', 'aria-hidden': 'true' });
+  const zone = el('div', { class: 'ad-photo-point', 'data-photo-point': true, tabindex: '0', role: 'group' }, img, point);
+  const maj = () => { const [x, y] = lireCentre(lire()); point.style.left = x + '%'; point.style.top = y + '%'; zone.setAttribute('aria-label', t('ce_zone', { x, y })); };
+  const mettre = (x, y) => { const v = `${borne(x)} ${borne(y)}`; if (v !== lire()) poser(v); maj(); };
+  zone.addEventListener('click', ev => { const r = img.getBoundingClientRect(); if (r.width && r.height) mettre(((ev.clientX - r.left) / r.width) * 100, ((ev.clientY - r.top) / r.height) * 100); });
+  zone.addEventListener('keydown', ev => {
+    const pas = ev.shiftKey ? 10 : 2, d = { ArrowLeft: [-pas, 0], ArrowRight: [pas, 0], ArrowUp: [0, -pas], ArrowDown: [0, pas] }[ev.key];
+    if (!d) return;
+    const [x, y] = lireCentre(lire()); ev.preventDefault(); mettre(x + d[0], y + d[1]);
+  });
+  /* photo absente ou introuvable : pas de point à poser */
+  const presence = () => { zone.hidden = !img.getAttribute('src'); };
+  img.addEventListener('error', () => zone.classList.add('ad-photo-point--sans')); img.addEventListener('load', () => { zone.classList.remove('ad-photo-point--sans'); presence(); });
+  new MutationObserver(presence).observe(img, { attributes: true, attributeFilter: ['src', 'style'] });
+  new MutationObserver(maj).observe(img, { attributes: true, attributeFilter: ['style'] });
+  presence(); maj();
+  return zone;
+}
+
 export function centrerImage({ src, centre }) {
   return new Promise(resoudre => {
     const panneau = document.getElementById('ad-images');

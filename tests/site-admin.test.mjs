@@ -40,18 +40,19 @@ test('liste : arbre, recherche, filtre de statut, lien vers chaque page', async 
   const p = await ouvrir();
   await p.waitForSelector('[data-ad-ligne="accueil"]');
   assert.equal(await p.$eval('[data-ad-ligne]', l => l.dataset.adLigne), 'accueil', 'l’accueil reste en tête de liste');
-  const titres = await p.$$eval('[data-ad-ligne] .ad-arbre-titre', l => l.map(a => a.textContent.trim()));
+  const titres = await p.$$eval('[data-ad-ligne] [data-ad-titre]', l => l.map(a => a.textContent.trim()));
   assert.ok(titres.length > 40, 'toutes les pages sont rangées dans l’arbre, sans pagination');
   assert.equal(new Set(titres).size, titres.length, 'deux pages n’ont jamais le même titre');
   await p.keyboard.press('/');
   assert.equal(await p.evaluate(() => document.activeElement.id), 'ad-cherche');
   await p.keyboard.type('afriskii');
-  const trouves = '.ad-arbre-noeud:not(.ad-arbre-noeud--contexte) > [data-ad-ligne]';
+  const trouves = '.pg-noeud:not(.pg-noeud--contexte) > [data-ad-ligne]';
   assert.deepEqual((await p.$$eval(trouves, l => l.map(x => x.dataset.adLigne))).sort(), ['afriskii', 'afriskii-snow-escape']);
   assert.equal(await p.isVisible('[data-ad-ligne="trips"]'), true, 'la page parente reste visible pour situer le résultat');
   await p.fill('#ad-cherche', '');
   await p.click('[data-ad-basculer="trips"]');
   assert.match(await p.getAttribute('[data-ad-ligne="jamaica"] a', 'href'), /#\/page\/jamaica$/);
+  await p.click('[data-pg-filtrer]');
   await p.click('[data-ad-filtre="attente"]');
   await p.waitForSelector('[data-ad-rien]:visible');
 });
@@ -96,29 +97,30 @@ test('liste d’éléments : ajouter, puis supprimer après confirmation qui nom
   const avant = await p.$$eval('[data-liste="sections"] > [data-element]', l => l.length);
   await p.click('[data-liste-ajout="sections"]');
   assert.equal(await p.$$eval('[data-liste="sections"] > [data-element]', l => l.length), avant + 1);
-  let message = '';
-  p.once('dialog', d => { message = d.message(); d.accept(); });
   await p.click(`[data-liste="sections"] > [data-element]:nth-child(${avant + 1}) [data-element-suppr]`);
-  assert.match(message, /Supprimer/);
+  assert.match(await p.textContent('[data-pg-confirmer] h2'), /Supprimer « .+ »/);
+  await p.click('[data-pg-confirmer] [data-pg-oui]');
+  await p.waitForFunction(n => document.querySelectorAll('[data-liste="sections"] > [data-element]').length === n, avant);
   assert.equal(await p.$$eval('[data-liste="sections"] > [data-element]', l => l.length), avant);
 });
 
-test('aperçu : brouillon enregistré puis page rendue avec le jeton, dans un panneau', async () => {
+test('aperçu : la saisie rendue avec le jeton, sans l’enregistrer ; agrandi en plein écran, Échap le réduit', async () => {
   const p = await ouvrir();
   let jeton = null;
   await p.route('**/privacy?apercu=1', r => { jeton = r.request().headers().authorization; r.fulfill({ contentType: 'text/html', body: '<!doctype html><title>x</title><h1>Aperçu Privacy</h1>' }); });
   await p.goto(srv.url + '/admin#/page/privacy');
   await p.waitForSelector('[data-chemin="titre"]');
   await p.fill('[data-chemin="titre"]', 'Brouillon');
-  await p.click('[data-ad-action="apercu"]');
-  await p.waitForSelector('#ad-apercu:not([hidden]) iframe');
+  await p.click('[data-direct-agrandir]');
+  await p.waitForSelector('[data-ad-direct="grand"] iframe');
+  await p.waitForFunction(() => /Aperçu Privacy/.test(document.querySelector('[data-ad-direct] iframe').srcdoc));
   assert.match(jeton, /^Bearer /);
-  assert.ok(p.requetes.some(r => r.corps?.action === 'brouillon' && r.corps.contenu.titre === 'Brouillon'));
+  assert.ok(!p.requetes.some(r => r.corps?.action === 'brouillon'), 'rien enregistré sans le demander');
   const f = p.frames().find(x => x !== p.mainFrame());
   await f.waitForSelector('h1');
   assert.equal(await f.textContent('h1'), 'Aperçu Privacy');
   await p.keyboard.press('Escape');
-  assert.equal(await p.isHidden('#ad-apercu'), true);
+  assert.equal(await p.getAttribute('[data-ad-direct]', 'data-ad-direct'), 'pose');
 });
 
 test('conflit : message qui nomme l’auteur ; base en panne : « Base indisponible »', async () => {
@@ -141,10 +143,10 @@ test('FR/EN : l’interface change de langue et s’en souvient', async () => {
   assert.equal(await p.getAttribute('html', 'lang'), 'fr');
   await p.click('[data-ad-langue="en"]');
   assert.equal(await p.getAttribute('html', 'lang'), 'en');
-  assert.match(await p.textContent('label[for="ad-cherche"]'), /Search/);
+  assert.match(await p.getAttribute('#ad-cherche', 'aria-label'), /Search/);
   await p.reload();
   await p.waitForSelector('[data-ad-ligne="accueil"]');
-  assert.match(await p.textContent('label[for="ad-cherche"]'), /Search/);
+  assert.match(await p.getAttribute('#ad-cherche', 'aria-label'), /Search/);
   await p.goto(srv.url + '/admin#/page/privacy');
   await p.waitForSelector('[data-chemin="titre"]');
   assert.match(await p.textContent('label[for="c-titre"]'), /Title/);
@@ -157,7 +159,6 @@ test('modification non enregistrée : quitter vers la liste demande confirmation
   await p.fill('[data-chemin="titre"]', 'Changé');
   const confirme = p.waitForEvent('dialog').then(async d => { const m = d.message(); await d.dismiss(); return m; });
   await p.click('[data-ad-retour]');
-  await p.click('[data-ad-tiroir-pages] [data-ad-liste-complete]');
   const vu = await confirme;
   assert.match(vu, /pas enregistr/);
   assert.equal(await p.evaluate(() => location.hash), '#/page/terms');
@@ -165,7 +166,7 @@ test('modification non enregistrée : quitter vers la liste demande confirmation
 
 for (const largeur of [375, 1280]) test(`aucun débordement à ${largeur}px (liste et éditeur)`, async () => {
   const p = await ouvrir({ largeur });
-  await p.waitForSelector(largeur < 768 ? '[data-ad-dossier="site"]' : '[data-ad-ligne="accueil"]');
+  await p.waitForSelector('[data-ad-ligne="accueil"]');
   const deborde = () => p.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth);
   assert.equal(await deborde(), false, 'liste');
   await p.goto(srv.url + '/admin#/page/portimao');

@@ -62,7 +62,8 @@ export async function afficherVentes(main, ctx, { aJour = false } = {}) {
   main.setAttribute('aria-busy', 'true');
   remplir(main, el('h1', { texte: t('ve_titre') }), squelette(t('chargement'), 'tuiles'));
   if (garde?.session !== session) garde = null;
-  const lire = () => Promise.allSettled([fonction('admin-event-content'), fonction('admin-sales-summary')]);
+  /* frais : relue au serveur, pas dans la mémoire courte de l'admin (cette vue a déjà la sienne) */
+  const lire = (frais = false) => Promise.allSettled([fonction('admin-event-content', { frais }), fonction('admin-sales-summary', { frais })]);
   const vus = garde?.lus;
   const [rSoirees, rResume] = vus || await lire();
   const reussi = l => l.every(r => r.status === 'fulfilled');
@@ -117,7 +118,7 @@ export async function afficherVentes(main, ctx, { aJour = false } = {}) {
     let touche = false;
     const noter = () => { touche = true; };
     for (const e of ['pointerdown', 'keydown']) main.addEventListener(e, noter, { once: true });
-    const neufs = await lire();
+    const neufs = await lire(true);
     for (const e of ['pointerdown', 'keydown']) main.removeEventListener(e, noter);
     if (!principal.isConnected) return;
     if (!reussi(neufs)) { garde = null; annoncer(t('ve_ancien'), { ton: 'erreur', action: { texte: t('recharger'), faire: () => afficherVentes(main, ctx) } }); return; }

@@ -1,0 +1,42 @@
+/* Écran ambassadeurs de l'admin : préfixe et règles propres à cet écran. Pièces communes (.vz-*, .mv) : admin.css. */
+.vz .am-ul{list-style:none}
+.am-haut{padding-top:14px}
+.vz .am-phrase{padding-top:10px;color:var(--mut);font-size:15px}
+.am-alerte{min-height:44px;margin-top:16px;padding:0 18px;border:0;border-radius:22px;background:color-mix(in srgb,var(--vz-or) 20%,var(--sable));color:var(--encre);font-size:15px;font-weight:600;cursor:pointer}
+/* course : la ligne Elite traverse toutes les pistes */
+.am-piste-c{position:relative;padding-top:30px}
+.am-seuil{position:absolute;top:0;bottom:0;border-left:2px dashed var(--vz-mg);pointer-events:none;transition:left .7s cubic-bezier(.2,.8,.2,1)}
+.am-seuil span{position:absolute;top:-2px;left:8px;font-size:13px;font-weight:500}
+.am-cou{--c:var(--vz-tq);display:block;width:100%;padding:12px 0 14px;border:0;background:none;color:var(--encre);font-size:16px;text-align:left;cursor:pointer}
+.am-cou[data-am-niveau=elite]{--c:var(--vz-mg)}
+.am-l{position:relative;z-index:1;display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+.am-l>*{background:var(--sable)}.am-l b{font-weight:600;overflow-wrap:anywhere}.am-l>b{padding-right:8px}.am-l>span{flex:none;padding-left:8px}
+.am-piste{display:block;position:relative;height:16px;margin:8px 8px 0}
+.am-piste::before{content:"";position:absolute;left:-8px;right:-8px;top:7px;height:2px;background:var(--vz-ligne)}
+.am-piste i{position:absolute;left:-8px;top:6px;height:4px;border-radius:2px;background:var(--c);border-left:8px solid var(--c);box-sizing:content-box}
+.am-piste u{position:absolute;top:0;width:16px;height:16px;margin-left:-8px;border-radius:50%;background:var(--c);box-shadow:0 0 0 3px var(--sable)}
+.am-piste :is(i,u){transition-duration:.9s}
+.vz .am-regle{padding-top:12px}
+.am-lien{display:inline-block;padding:13px 4px;margin:-13px -4px;color:var(--vz-lien);font-weight:500;text-decoration:none}
+/* candidatures */
+.am-cand{padding:16px 0;border-bottom:1px solid var(--vz-ligne)}
+.am-cand-bt{display:block;width:100%;min-height:44px;margin-bottom:14px;padding:0;border:0;background:none;color:var(--encre);font-size:16px;text-align:left;cursor:pointer;overflow-wrap:anywhere}
+.am-cand-bt b{font-weight:600}.am-cand-p{display:block;padding-top:6px}
+.am-cand .ad-err{margin-bottom:12px}
+.am-actes{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:10px}
+/* fiche */
+.am-mot{font-size:18px;overflow-wrap:anywhere}
+.vz .am-manque{padding-top:12px}
+.am-bt-notes{margin-top:10px}
+.am-vente{display:grid;gap:14px}.am-vente .ad-champ{margin:0!important}
+.am-info{display:flex;justify-content:space-between;gap:20px;padding:14px 0;border-bottom:1px solid var(--vz-ligne)}
+.am-info dt{flex:none;color:var(--mut)}.am-info dd{min-width:0;text-align:right;overflow-wrap:anywhere}
+.am-info a{display:inline-block;padding:11px 0;margin:-11px 0;color:var(--vz-lien);font-weight:500}
+.am-pied{position:sticky;bottom:0;z-index:2;margin:0 -16px calc(-28px - env(safe-area-inset-bottom,0px));padding:12px 16px calc(12px + env(safe-area-inset-bottom,0px));background:var(--vz-bloc);border-top:1px solid var(--vz-ligne)}
+.am-pied .ad-err{padding-bottom:10px}
+@media (min-width:1024px){
+  .am-deux{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:0 72px;align-items:start}
+  .am-alerte{display:none}
+}
+@media (hover:hover) and (pointer:fine){:is(.am-cou,.am-cand-bt):hover b:first-child{color:var(--vz-lien)}.am-lien:hover{text-decoration:underline}}
+@media (prefers-reduced-motion:reduce){.am-seuil{transition:none}}

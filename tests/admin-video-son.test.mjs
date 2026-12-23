@@ -61,6 +61,7 @@ test('écran Médias : une vidéo choisie part sans son, en WebM', async () => {
   await a.goto(srv.url + '/admin#/images');
   await a.waitForSelector('[data-images-ecran] [data-tuile]');
   assert.match(await a.textContent('h1'), /Médias/);
+  await a.click('[data-images-ajouter]');
   await a.evaluate(async () => {
     const c = Object.assign(document.createElement('canvas'), { width: 160, height: 90 }), g = c.getContext('2d');
     const ac = new AudioContext(), o = ac.createOscillator(), d = ac.createMediaStreamDestination(); o.connect(d); o.start();
@@ -71,7 +72,6 @@ test('écran Médias : une vidéo choisie part sans son, en WebM', async () => {
     const dt = new DataTransfer(); dt.items.add(new File(bouts, 'soiree.webm', { type: 'video/webm' }));
     const inp = document.querySelector('#ad-imgs-fichiers'); inp.files = dt.files; inp.dispatchEvent(new Event('change', { bubbles: true }));
   });
-  await a.click('[data-images-ecran] form button[type="submit"]');
   await a.waitForFunction(() => /fichier\(s\) envoyé|Non envoyé/.test(document.querySelector("[data-images-ecran]").textContent), null, { timeout: 20000 });
   assert.equal(envois.length, 1);
   assert.match(envois[0].type, /^video\/webm/);

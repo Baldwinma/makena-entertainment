@@ -34,32 +34,30 @@ test('PC : arbre, fiche avec sections, téléphone ; Modifier ouvre la bonne sec
   assert.ok(await sansDebord(p));
   await p.screenshot({ path: '/tmp/claude-0/s/696797096593/scratchpad/pg8-1280.png' });
   /* Modifier sur la 2e section : l'éditeur s'ouvre sur ce bloc */
-  const titre2 = (await p.textContent('[data-pg-section="2"] .ad-pg-sec-t')).trim();
+  const titre2 = (await p.textContent('[data-pg-section="2"] [data-pg-section-nom]')).trim();
   await p.click('[data-pg-section="2"]');
-  await p.waitForSelector('.ad-som-bt[aria-current="true"]');
+  await p.waitForSelector('[data-som][aria-current="true"]');
   assert.match(new URL(p.url()).hash, /^#\/page\/privacy\/2$/);
-  assert.equal((await p.textContent('.ad-som-bt[aria-current="true"]')).trim(), titre2);
+  assert.equal((await p.textContent('[data-som][aria-current="true"]')).trim(), titre2);
   assert.deepEqual(p.errs, []);
   await p.context().close();
 });
 
-test('mobile : dossier puis fiche, retour, aperçu téléphone sur bouton', async () => {
+test('mobile : la fiche monte en panneau par-dessus l’arbre, avec l’aperçu ; fermer rend l’arbre', async () => {
   const { ouvrirAdmin } = await import('./aide-admin.mjs');
   const p = await ouvrirAdmin(b, srv, { largeur: 375, routes: apercu });
   await p.goto(srv.url + '/admin#/');
-  await p.click('[data-ad-dossier="autres"]');
   await p.waitForSelector('[data-ad-ligne="privacy"]');
   assert.equal(await p.isVisible('[data-pg-fiche]'), false);
   await p.click('[data-ad-ligne="privacy"] a');
   await p.waitForSelector('[data-pg-fiche="privacy"] [data-pg-section]');
-  assert.equal(await p.isVisible('[data-ad-dossiers]'), false, 'la fiche remplace les dossiers');
-  assert.equal(await p.isVisible('[data-pg-tel] iframe'), false);
-  await p.click('[data-pg-tel-bouton]');
+  assert.equal(await p.locator('.vz-pan [data-pg-fiche="privacy"]').count(), 1, 'fiche dans un panneau');
   assert.ok(await p.isVisible('[data-pg-tel] iframe'));
   assert.ok(await sansDebord(p));
   await p.screenshot({ path: '/tmp/claude-0/s/696797096593/scratchpad/pg8-375.png', fullPage: true });
-  await p.click('[data-pg-retour]');
-  assert.ok(await p.isVisible('[data-ad-ligne="privacy"]'), 'retour au dossier');
+  await p.click('[data-vz-fermer]');
+  await p.waitForSelector('.vz-pan[open]', { state: 'detached' });
+  assert.ok(await p.isVisible('[data-ad-ligne="privacy"]'), 'l’arbre est resté en place');
   assert.equal(await p.isVisible('[data-pg-fiche]'), false);
   assert.deepEqual(p.errs, []);
   await p.context().close();

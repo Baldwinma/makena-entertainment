@@ -17,30 +17,33 @@ test('propriétaire : ajoute un compte éditeur, change son rôle, le supprime a
   for (const largeur of [375, 1280]) {
     const p = await ouvrirAdmin(b, srv, { base, largeur });
     await p.goto(srv.url + '/admin#/comptes');
-    await p.waitForSelector('#co-ajout');
+    await p.waitForSelector('[data-co-groupe]');
     assert.ok(await p.$('.ad-nav a[href="#/comptes"][aria-current="page"]'));
     assert.equal(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, 'pas de débordement à ' + largeur);
     await p.context().close();
   }
   const p = await ouvrirAdmin(b, srv, { base });
   await p.goto(srv.url + '/admin#/comptes');
-  await p.waitForSelector('#co-ajout');
+  await p.click('[data-co-ajouter]');
   await p.fill('#co-nom', 'ama');
   await p.fill('#co-mdp', 'court');
   await p.click('#co-ajout [type=submit]');
-  assert.match(await p.textContent('#co-ajout-err'), /12/);
+  assert.match(await p.textContent('#co-ajout [data-co-err]'), /12/);
   await p.fill('#co-mdp', 'mot-de-passe-ama-123');
-  await p.selectOption('#co-role', 'editeur');
+  await p.click('#co-ajout [data-co-role="editeur"]');
   await p.click('#co-ajout [type=submit]');
   await p.waitForSelector('[data-compte="ama"]');
   assert.match(await p.textContent('[data-ad-etat]'), /ama/);
   const stocke = JSON.parse(base.m.get(comptes.CLE).value);
   assert.equal(stocke[0].role, 'editeur');
   assert.ok(comptes.verifierMdp('mot-de-passe-ama-123', stocke[0].hash));
-  await p.selectOption('#co-ama-role', 'accueil');
+  await p.click('[data-compte="ama"]');
+  await p.click('#co-modif [data-co-role="accueil"]');
+  await p.click('#co-modif [type=submit]');
   await p.waitForFunction(() => /accueil|Door/i.test(document.querySelector('[data-ad-etat]').textContent) || document.querySelector('[data-ad-etat]').textContent.includes('Rôle'));
   assert.equal(JSON.parse(base.m.get(comptes.CLE).value)[0].role, 'accueil');
   p.once('dialog', d => { assert.match(d.message(), /ama/); d.accept(); });
+  await p.click('[data-compte="ama"]');
   await p.click('[data-supprimer="ama"]');
   await p.waitForFunction(() => !document.querySelector('[data-compte="ama"]'));
   assert.deepEqual(JSON.parse(base.m.get(comptes.CLE).value), []);

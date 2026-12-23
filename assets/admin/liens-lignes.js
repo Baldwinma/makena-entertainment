@@ -6,7 +6,7 @@ import { el, remplir } from './dom.js';
 
 etendre({
   lk_aff: ['Afficher ou masquer', 'Show or hide'],
-  lk_aff_aide: ['Un interrupteur par élément de la page. Vert : on le voit sur /links.', 'One switch per page element. Green: it shows on /links.'],
+  lk_aff_aide: ['Un interrupteur par élément de la page. Allumé : on le voit sur /links.', 'One switch per page element. On: it shows on /links.'],
   lk_nombre: ['Nombre de soirées', 'Number of parties'],
   lk_nombre_aide: ['De 1 à 20. S’il en reste moins, toutes s’affichent.', 'From 1 to 20. If fewer remain, all of them show.'],
   lk_moins: ['Une soirée de moins', 'One party fewer'],
@@ -186,7 +186,7 @@ function destinations({ api }, acces) {
     if (objets.has(ref)) return objets.get(ref);
     const d = liste('destinations');
     let o = d.find(x => x.ref === ref);
-    if (!o) { o = { ref }; d.push(o); acces.ecrire('destinations', d); }
+    if (!o) { o = { ref }; d.push(o); acces.preparer('destinations', d); } /* afficher la liste n'est pas une modification */
     objets.set(ref, o); return o;
   };
   const sauver = () => { acces.ecrire('destinations', liste('destinations')); acces.ecrire('annonces', liste('annonces')); };

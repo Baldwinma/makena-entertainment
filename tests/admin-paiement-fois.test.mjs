@@ -27,6 +27,7 @@ for (const largeur of [375, 1280]) test(`${largeur} px : activer en 5 fois, aper
   await p.goto(srv.url + '/admin#/billets');
   await ouvrirSoiree(p, 'pt99_vip');
   const bloc = '[data-fp-bloc="pt99_vip"]';
+  await p.click('[data-bi-aller="fois"]');
   await p.waitForSelector(bloc);
   assert.equal(await p.isVisible(`${bloc} [data-fp-reglages]`), false, 'réglages cachés tant que non proposé');
   await p.check(`${bloc} [data-fp-actif]`);
@@ -42,11 +43,11 @@ for (const largeur of [375, 1280]) test(`${largeur} px : activer en 5 fois, aper
   await p.click(`${bloc} [data-fp-aussi] summary`);
   await p.check(`${bloc} [data-fp-aussi-billet="pt99_elite"]`);
   await p.click(`${bloc} [data-fp-enregistrer]`);
-  await p.waitForFunction(() => document.querySelector('[data-bp-item="pt99_elite"] [data-fp-pastille]'));
+  await p.waitForFunction(() => document.querySelector('[data-bp-carte="pt99_elite"] [data-fp-pastille]'));
   const doc = JSON.parse(base.m.get('site:paiement-plusieurs-fois').value);
   assert.deepEqual(doc.regles.map(r => [r.billet, r.fois, r.acompte, r.actif]).sort(), [['pt99_elite', 5, 50, true], ['pt99_vip', 5, 50, true]]);
-  assert.match(await p.textContent('[data-bp-item="pt99_vip"]'), /5×|in 5/);
-  assert.equal(await p.$('[data-bp-item="pt99_welcome"] [data-fp-pastille]'), null);
+  assert.match(await p.textContent('[data-bp-carte="pt99_vip"]'), /5×|in 5/);
+  assert.equal(await p.$('[data-bp-carte="pt99_welcome"] [data-fp-pastille]'), null);
   assert.equal(await p.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth), true, 'pas de débordement');
   const petits = await p.$$eval('[data-fp-bloc] button, [data-fp-bloc] .ad-cp-choix, [data-fp-bloc] .ad-fp-interrupteur, [data-fp-bloc] .ad-case', l => l.filter(x => x.offsetParent && x.getBoundingClientRect().height < 44).map(x => x.textContent));
   assert.deepEqual(petits, [], 'cibles de 44 px');
@@ -58,6 +59,6 @@ test('rôle éditeur : pas de bloc (réglage du propriétaire)', async () => {
   const p = await ouvrirAdmin(b, srv, { routes, api: q => (q.url().includes('nom=paiement_fois') ? json(403, { erreur: 'droits' }) : null) });
   await p.goto(srv.url + '/admin#/billets');
   await ouvrirSoiree(p, 'pt99_vip');
-  assert.equal(await p.$('[data-fp-bloc]'), null);
+  assert.equal(await p.$('[data-bi-aller="fois"]'), null);
   await p.context().close();
 });

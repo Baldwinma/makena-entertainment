@@ -107,15 +107,15 @@ for (const largeur of [375, 1280]) test(`bouton Pages « Reprendre les textes du
   await bt.waitFor();
   const boite = await bt.boundingBox();
   assert.ok(boite.height >= 44, 'cible 44 px');
-  assert.match(await bt.getAttribute('class'), /ad-bt--alerte/, 'bouton à fort impact en rouge');
   /* annuler : rien n'est écrit */
-  p.once('dialog', d => d.dismiss());
   await bt.click();
+  assert.match(await p.getAttribute('[data-pg-oui]', 'class'), /vz-bt--mal/, 'bouton à fort impact en rouge');
+  await p.click('[data-pg-non]');
   await p.waitForFunction(() => !document.querySelector('[data-ad-reprise]')?.disabled);
   assert.ok(base.m.get(`site:page:en:${ID}`).value.includes(JSON.stringify(VIEUX)));
-  let message = '';
-  p.once('dialog', d => { message = d.message(); d.accept(); });
   await bt.click();
+  const message = await p.textContent('[data-pg-confirmer]');
+  await p.click('[data-pg-oui]');
   await p.waitForSelector('.ad-etat--ok');
   assert.match(message, /1 page/);
   assert.ok(!base.m.get(`site:page:en:${ID}`).value.includes(JSON.stringify(VIEUX)));

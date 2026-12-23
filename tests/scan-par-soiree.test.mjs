@@ -81,7 +81,7 @@ test('écran Scan : deux soirées de même nom séparées (acheteurs et identifi
       await p.selectOption('#sc-soiree', 'b13');
       assert.deepEqual(await p.$$eval('[data-sc-acheteurs] li', l => l.map(x => x.textContent)).then(t => t.map(x => /Kojo/.test(x))), [true]);
       await p.fill('#sc-code', 'MKN-B13-01'); await p.click('[data-sc-entrer]');
-      await p.waitForSelector('.ad-sc-res--ok');
+      await p.waitForSelector('[data-sc-resultat][open].sc-res--ok');
       assert.deepEqual(envoyes[0], { ticket: 'MKN-B13-01', eventId: 'b13', eventName: BRUNCH });
       await p.context().close();
     }

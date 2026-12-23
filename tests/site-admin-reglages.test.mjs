@@ -53,11 +53,12 @@ test('écran Réglages › Séjours : prix modifié puis enregistré dans site:s
   try {
     const base = baseMemoire();
     const p = await ouvrirAdmin(nav, srv, { base });
-    await p.goto(srv.url + '/admin#/reglages');
-    await p.waitForSelector('[data-rg="sejours"] [data-chemin="sejours[0].chambres[1].prix"]');
-    assert.equal(await p.getAttribute('[data-rg-onglet="sejours"]', 'aria-current'), 'page');
-    await p.fill('[data-chemin="sejours[0].chambres[1].prix"]', '899');
-    await p.click('[data-ad-action="reglage"]');
+    await p.goto(srv.url + '/admin#/reglages/sejours');
+    await p.waitForSelector('[data-rg="sejours"] [data-rg-sejour]');
+    assert.equal(await p.getAttribute('[data-rg-onglet="sejours"]', 'aria-selected'), 'true');
+    await p.click('[data-vz-aller="sejour"] >> nth=0');
+    await p.fill('.vz-pan [data-chemin="chambres[1].prix"]', '899');
+    await p.click('.vz-pan [data-ad-action="reglage"]');
     await p.waitForFunction(() => /enregistr/i.test(document.querySelector('.ad-etat')?.textContent || ''));
     assert.equal(JSON.parse(base.m.get('site:sejours').value).sejours[0].chambres[1].prix, 899);
     assert.deepEqual(p.errs, []);
@@ -136,16 +137,20 @@ test('écran Réglages : « Versions précédentes » remet une ancienne version
     const base = baseMemoire();
     const p = await ouvrirAdmin(nav, srv, { base });
     p.on('dialog', d => d.accept());
-    await p.goto(srv.url + '/admin#/reglages');
-    const prix = '[data-chemin="sejours[0].chambres[1].prix"]';
-    await p.waitForSelector(prix);
+    await p.goto(srv.url + '/admin#/reglages/sejours');
+    const prix = '.vz-pan [data-chemin="chambres[1].prix"]', modifier = '[data-vz-aller="sejour"] >> nth=0', affiche = '[data-rg-sejour] .rg-prix > div:nth-child(2) dd';
+    await p.click(modifier);
     await p.fill(prix, '899');
-    await p.click('[data-ad-action="reglage"]');
-    await p.waitForFunction(() => /enregistr/i.test(document.querySelector('.ad-etat')?.textContent || ''));
-    await p.click('[data-ad-historique] summary');
+    await p.click('.vz-pan [data-ad-action="reglage"]');
+    await p.waitForFunction(() => /enregistr/i.test(document.querySelector('.ad-etat')?.textContent || '') && !document.querySelector('.vz-pan')?.open);
+    assert.match(await p.textContent(affiche), /899/);
+    await p.click('[data-rg-versions]');
     await p.waitForSelector('[data-ad-historique] [data-version="0"] button');
     await p.click('[data-ad-historique] [data-version="0"] button');
-    await p.waitForFunction(s => document.querySelector(s)?.value === '799', prix);
+    await p.waitForFunction(s => /799/.test(document.querySelector(s)?.textContent), affiche);
+    assert.match(await p.textContent('[data-rg-etat]'), /pas encore enregistré/i);
+    await p.click(modifier);
+    assert.equal(await p.inputValue(prix), '799');
     assert.equal(JSON.parse(base.m.get('site:sejours').value).sejours[0].chambres[1].prix, 899, 'rien n’est écrit avant « Enregistrer »');
     assert.deepEqual(p.errs, []);
     await p.context().close();
@@ -175,24 +180,25 @@ test('historique des réglages : une version demandée par sa date ; liste déca
   assert.equal((await r.json()).erreur, 'historique_change');
 });
 
-test('écran Réglages : après un enregistrement, la liste des versions ouverte est relue', async () => {
+test('écran Réglages : après un enregistrement, la liste des versions est relue', async () => {
   const { serveur, chromium } = await import('./aide.mjs');
   const { ouvrirAdmin } = await import('./aide-admin.mjs');
   const srv = await serveur(); const nav = await chromium.launch();
   try {
     const base = baseMemoire();
     const p = await ouvrirAdmin(nav, srv, { base });
-    await p.goto(srv.url + '/admin#/reglages');
-    const prix = '[data-chemin="sejours[0].chambres[1].prix"]';
-    await p.waitForSelector(prix);
-    await p.click('[data-ad-historique] summary');
-    await p.waitForSelector('[data-ad-historique] .ad-meta');
-    await p.fill(prix, '899');
-    await p.click('[data-ad-action="reglage"]');
-    await p.waitForSelector('[data-ad-historique] [data-version="0"]');
-    await p.fill(prix, '950');
-    await p.click('[data-ad-action="reglage"]');
-    await p.waitForSelector('[data-ad-historique] [data-version="1"]');
+    await p.goto(srv.url + '/admin#/reglages/sejours');
+    const versions = async sel => { await p.click('[data-rg-versions]'); await p.waitForSelector('[data-ad-historique] ' + sel); await p.click('[data-vz-fermer]'); };
+    const enregistrer = async v => {
+      await p.click('[data-vz-aller="sejour"] >> nth=0');
+      await p.fill('.vz-pan [data-chemin="chambres[1].prix"]', v);
+      await p.click('.vz-pan [data-ad-action="reglage"]');
+      await p.waitForFunction(() => !document.querySelector('.vz-pan').open);
+    };
+    await p.waitForSelector('[data-rg-sejour]');
+    await versions('.ad-meta');
+    await enregistrer('899'); await versions('[data-version="0"]');
+    await enregistrer('950'); await versions('[data-version="1"]');
     assert.deepEqual(p.errs, []);
     await p.context().close();
   } finally { await nav.close(); srv.close(); }

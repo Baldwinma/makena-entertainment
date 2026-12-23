@@ -20,44 +20,48 @@ const ROUTES = posts => ({
   '**/.netlify/functions/admin-settings': r => r.fulfill(json(200, { settings: [] })),
   '**/.netlify/functions/admin-event-content': r => r.fulfill(json(200, { events: [] })),
 });
-const ligne = (p, tier) => p.locator(`tr[data-palier="pt27_welcome_party:${tier}"]`);
-const pause = p => p.waitForTimeout(400);
-/* Téléphone : le nom s'affiche en texte, un toucher ouvre le champ. */
-const nommer = async (l, v) => { const vu = l.locator('[data-rel-nom-voir]'); if (await vu.isVisible()) await vu.click(); await l.locator('[data-rel-nom]').fill(v); };
+/* une phase se choisit dans l'escalier, son réglage s'affiche dessous */
+const phase = async (p, tier) => { await p.click(`[data-bi-marche="${tier}"]`); return p.locator(`[data-palier="pt27_welcome_party:${tier}"]`); };
+const enregistrer = async p => { await p.click('[data-enregistrer]'); await p.waitForTimeout(400); };
 
-for (const largeur of [375, 1280]) test(`${largeur} px : releases modifiées directement dans le tableau (pas de bloc à part)`, async () => {
+for (const largeur of [375, 1280]) test(`${largeur} px : phases renommées, retirées, remises, ajoutées dans l'escalier`, async () => {
   const posts = [];
   const p = await ouvrirAdmin(b, srv, { largeur, routes: ROUTES(posts) });
-  p.on('dialog', d => d.accept());
   await p.goto(srv.url + '/admin#/billets');
   await ouvrirSoiree(p, 'pt27_welcome_party');
-  await ligne(p, 'tier_1').waitFor();
-  assert.equal(await p.locator('[data-releases]').count(), 0, 'plus de bloc « Modifier les releases »');
+  assert.equal(await p.isVisible('[data-enregistrer]'), false, 'rien à enregistrer au départ');
 
-  /* renommer dans la ligne, puis Enregistrer de la ligne : nom puis prix/places */
-  await nommer(ligne(p, 'tier_1'), 'Community');
-  await ligne(p, 'tier_1').locator('[data-enregistrer]').click(); await pause(p);
-  assert.deepEqual(posts.slice(-2), [
-    { action: 'releases', ticketId: 'pt27_welcome_party', releases: [{ id: 'tier_1', nom: 'Community' }, { id: 'tier_2', nom: 'Early Bird' }] },
-    { ticketId: 'pt27_welcome_party', tierId: 'tier_1', priceCents: 1500, capacity: 100 }]);
+  /* renommer : seule la liste des phases part */
+  await (await phase(p, 'tier_1')).locator('[data-rel-nom]').fill('Community');
+  await enregistrer(p);
+  assert.deepEqual(posts, [{ action: 'releases', ticketId: 'pt27_welcome_party', releases: [{ id: 'tier_1', nom: 'Community' }, { id: 'tier_2', nom: 'Early Bird' }] }]);
 
-  /* Enregistrer sans changer le nom : seulement prix/places */
-  const n = posts.length;
-  await ligne(p, 'tier_2').locator('[data-prix]').fill('22');
-  await ligne(p, 'tier_2').locator('[data-enregistrer]').click(); await pause(p);
-  assert.deepEqual(posts.slice(n), [{ ticketId: 'pt27_welcome_party', tierId: 'tier_2', priceCents: 2200, capacity: 100 }]);
+  /* prix changé : la marche monte tout de suite, et seul le prix part */
+  posts.length = 0;
+  const haut = () => p.$eval('[data-bi-marche="tier_1"] i', x => x.style.height);
+  const avant = await haut();
+  await (await phase(p, 'tier_2')).locator('[data-prix]').fill('22');
+  assert.notEqual(await haut(), avant, 'les autres marches se règlent sur le plus cher');
+  await enregistrer(p);
+  assert.deepEqual(posts, [{ ticketId: 'pt27_welcome_party', tierId: 'tier_2', priceCents: 2200, capacity: 100 }]);
 
-  /* retirer depuis la ligne */
-  await ligne(p, 'tier_2').locator('[data-rel-retirer]').click(); await pause(p);
-  assert.deepEqual(posts.at(-1), { action: 'releases', ticketId: 'pt27_welcome_party', releases: [{ id: 'tier_1', nom: 'Community Release' }] });
+  /* retirer : bouton rouge, confirmation qui nomme la phase, puis enregistrement */
+  posts.length = 0;
+  await (await phase(p, 'tier_2')).locator('[data-rel-retirer]').click();
+  assert.match(await p.textContent('.bl-conf'), /Early Bird/);
+  await p.click('[data-bl-oui]');
+  await p.waitForSelector('[data-bi-marche="tier_2"]', { state: 'detached' });
+  assert.equal(posts.length, 0, 'rien envoyé avant Enregistrer');
+  await enregistrer(p);
+  assert.deepEqual(posts, [{ action: 'releases', ticketId: 'pt27_welcome_party', releases: [{ id: 'tier_1', nom: 'Community Release' }] }]);
 
-  /* rétablir une release retirée, sous le tableau */
-  await p.locator('[data-rel-retablir="tier_6"]').click(); await pause(p);
+  /* remettre une phase retirée */
+  await p.locator('[data-rel-retablir="tier_6"]').click(); await p.waitForTimeout(400);
   assert.deepEqual(posts.at(-1).releases.at(-1), { id: 'tier_6', nom: 'Final Release' });
 
-  /* ajouter : nouvelle ligne dans le tableau */
+  /* ajouter : nouvelle marche au bout, prête à régler */
   await p.locator('[data-rel-ajouter="pt27_welcome_party"]').click();
-  const neuve = p.locator('tr[data-rel-nouvelle]');
+  const neuve = p.locator('[data-palier="pt27_welcome_party:neuve-1"]');
   await neuve.locator('[data-rel-nom]').fill('Last Call');
   await neuve.locator('[data-prix]').fill('60');
   await neuve.locator('[data-capacite]').fill('50');
@@ -73,45 +77,52 @@ for (const largeur of [375, 1280]) test(`${largeur} px : releases modifiées dir
   assert.equal(petits, 0, 'zones de toucher ≥ 44 px');
   assert.equal(await p.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), 0, 'pas de débordement');
   await table.screenshot({ path: `/tmp/claude-0/s/696797096593/scratchpad/releases-${largeur}.png` });
-  await neuve.locator('[data-enregistrer]').click(); await pause(p);
+  await enregistrer(p);
   assert.deepEqual(posts.at(-1), { action: 'releases', ticketId: 'pt27_welcome_party', releases: [
     { id: 'tier_1', nom: 'Community Release' }, { id: 'tier_2', nom: 'Early Bird' }, { nom: 'Last Call', prix: 6000, capacite: 50 }] });
   await p.context().close();
 });
 
-test('nom vide : erreur dans la ligne, rien envoyé', async () => {
+test('nom vide : erreur sous la phase, rien envoyé', async () => {
   const posts = [];
   const p = await ouvrirAdmin(b, srv, { routes: ROUTES(posts) });
   await p.goto(srv.url + '/admin#/billets');
   await ouvrirSoiree(p, 'pt27_welcome_party');
-  await nommer(ligne(p, 'tier_1'), '');
-  await ligne(p, 'tier_1').locator('[data-enregistrer]').click();
+  const l = await phase(p, 'tier_1');
+  await l.locator('[data-rel-nom]').fill('');
+  await phase(p, 'tier_2'); /* autre phase affichée : Enregistrer ramène à celle qui bloque */
+  await p.click('[data-enregistrer]');
   await p.waitForTimeout(200);
   assert.equal(posts.length, 0);
-  assert.match(await ligne(p, 'tier_1').locator('.ad-err').textContent(), /nom|name/i);
+  assert.match(await l.locator('.ad-err').textContent(), /nom|name/i);
   await p.context().close();
 });
 
-/* Choix du propriétaire (2026-12-15) : chaque release tient sur une seule ligne, sans marges, texte réduit ; boutons dangereux en rouge. */
-for (const largeur of [375, 1280]) test(`${largeur} px : une release = une seule ligne ; × rouge`, async () => {
-  const avecVentes = [{ ...TICKETS[0], tiers: TICKETS[0].tiers.map((x, i) => ({ ...x, vendues: i ? 0 : 12, active: !i, epuisee: false })) }];
-  const routes = { ...ROUTES([]), '**/.netlify/functions/admin-ticket-config': r => r.fulfill(json(200, { tickets: avecVentes })) };
-  const p = await ouvrirAdmin(b, srv, { largeur, routes });
+for (const largeur of [375, 1280]) test(`${largeur} px : places vendues protégées, sans limite, compteur, abandon demandé`, async () => {
+  const posts = [], avecVentes = [{ ...TICKETS[0], tiers: TICKETS[0].tiers.map((x, i) => ({ ...x, vendues: i ? 0 : 12, active: !i, epuisee: false })) }];
+  const p = await ouvrirAdmin(b, srv, { largeur, routes: { ...ROUTES(posts), '**/.netlify/functions/admin-ticket-config': r => { if (r.request().method() === 'POST') posts.push(r.request().postDataJSON()); return r.fulfill(json(200, { tickets: avecVentes })); } } });
   await p.goto(srv.url + '/admin#/billets');
   await ouvrirSoiree(p, 'pt27_welcome_party');
-  await ligne(p, 'tier_1').waitFor();
-  const m = await ligne(p, 'tier_1').evaluate(tr => {
-    const r = tr.getBoundingClientRect();
-    const champs = [...tr.querySelectorAll('input,button,.ad-rel-n')].map(x => x.getBoundingClientRect()).filter(c => c.width > 0);
-    const x = tr.querySelector('[data-rel-retirer]');
-    return { h: r.height, hauts: champs.map(c => Math.round(c.top + c.height / 2)), droite: Math.max(...champs.map(c => c.right)), largeurTable: tr.closest('table').getBoundingClientRect().right,
-      rouge: x.classList.contains('ad-bt--danger'), debord: document.documentElement.scrollWidth > innerWidth };
-  });
-  assert.ok(m.h <= 60, `ligne de ${m.h}px`);
-  assert.ok(Math.max(...m.hauts) - Math.min(...m.hauts) <= 4, `tout sur une ligne : ${m.hauts}`);
-  assert.ok(m.droite <= m.largeurTable + 1, 'rien ne dépasse du tableau');
-  assert.equal(m.debord, false, 'pas de défilement horizontal de la page');
-  assert.ok(m.rouge, '× de la release en rouge (bouton dangereux)');
-  const nomVu = await ligne(p, 'tier_1').evaluate(tr => { const n = largeur => largeur; const v = [...tr.querySelectorAll('[data-rel-nom-voir],[data-rel-nom]')].find(x => x.offsetParent); return { lu: v.scrollWidth <= v.clientWidth + 1, texte: v.value ?? v.textContent }; });
-  assert.ok(nomVu.lu, `nom de la release lisible en entier (${nomVu.texte})`);
+  const l = await phase(p, 'tier_1');
+  await l.locator('[data-capacite]').fill('5');
+  await p.click('[data-enregistrer]');
+  assert.match(await l.locator('.ad-err').textContent(), /12/, 'jamais moins que les places vendues');
+  await l.locator('[data-bi-sans-limite]').click();
+  assert.equal(await l.locator('[data-capacite]').inputValue(), '');
+  await l.locator('.bl-pas button').nth(1).click();
+  assert.equal(await l.locator('[data-prix]').inputValue(), '16', '+ ajoute 1');
+  /* fermer avec une saisie : question ; « Annuler » rend le panneau tel quel */
+  await p.click('[data-vz-fermer]');
+  await p.click('[data-bl-non]');
+  assert.equal(await l.locator('[data-prix]').inputValue(), '16');
+  await enregistrer(p);
+  assert.deepEqual(posts, [{ ticketId: 'pt27_welcome_party', tierId: 'tier_1', priceCents: 1600, capacity: null }]);
+  await (await phase(p, 'tier_2')).locator('[data-prix]').fill('10');
+  assert.match(await p.textContent('.bl-alerte'), /Community Release/, 'moins cher que la phase d’avant : signalé');
+  await p.click('[data-vz-fermer]');
+  await p.click('[data-bl-oui]');
+  await p.waitForFunction(() => !document.querySelector('.vz-pan')?.open);
+  assert.equal(posts.length, 1, 'abandon : rien envoyé');
+  assert.deepEqual(p.errs, []);
+  await p.context().close();
 });

@@ -3,7 +3,9 @@
 import { remplir } from './dom.js';
 import { t, lib } from './i18n.js';
 import { choisirImage, srcImage } from './images.js';
-import { centrerImage, lireCentre } from './centrer.js';
+import { centrerImage, lireCentre, pointSurPhoto } from './centrer.js';
+import { retirer } from './mouvement.js';
+import { mouvementReduit } from './ventes-graphes.js';
 
 const MAX = { texte: 300, texte_long: 5000 };
 /** Libellé d'une valeur de liste de choix ; la valeur brute si elle n'a pas de traduction. */
@@ -49,7 +51,7 @@ export function erreurChamp(c, v) {
   return '';
 }
 
-export function creerFormulaire(schema, contenu, { surChangement = () => {}, liens = [], references = {}, decouper = false, surMesure = {} } = {}) {
+export function creerFormulaire(schema, contenu, { surChangement = () => {}, liens = [], references = {}, decouper = false, surMesure = {}, pointer = false, confirmerSuppr = n => window.confirm(t('confirmer_suppr', { n })) } = {}) {
   const etat = structuredClone(contenu);
   const racine = el('div', { class: 'ad-form' });
   const champs = new Map(); // chemin → { c, input }
@@ -109,7 +111,7 @@ export function creerFormulaire(schema, contenu, { surChangement = () => {}, lie
     const err = el('p', { class: 'ad-err', id: 'err-' + idDe(chemin) });
     if (c.type === 'booleen') return el('div', { class: 'ad-champ ad-champ--case' }, el('div', { class: 'ad-case ad-case--switch' }, libelle, input), aide, err);
     /* centre de la photo : champ voisin « <cle>_centre », appliqué partout où la photo est affichée */
-    let centrer = null;
+    let centrer = null, photo = null;
     if (c.type === 'image') {
       const cleCentre = chemin + '_centre';
       const poser = () => { const [x, y] = lireCentre(lire(etat, cleCentre)); apercu.style.objectPosition = `${x}% ${y}%`; };
@@ -119,8 +121,10 @@ export function creerFormulaire(schema, contenu, { surChangement = () => {}, lie
         const r = await centrerImage({ src: srcImage(input.value), centre: lire(etat, cleCentre) });
         if (r) { changer(cleCentre, r); poser(); }
       } });
+      /* éditeur de page : le point à garder visible se pose directement sur la photo */
+      if (pointer) photo = pointSurPhoto(apercu, { lire: () => lire(etat, cleCentre), poser: r => { changer(cleCentre, r); poser(); } });
     }
-    if (apercu) return el('div', { class: 'ad-champ ad-champ--image' }, libelle, aide, el('div', { class: 'ad-image-ligne' }, apercu, el('div', { class: 'ad-image-saisie' }, input, el('div', { class: 'ad-image-boutons' }, choisir, centrer))), err);
+    if (apercu) return el('div', { class: 'ad-champ ad-champ--image' }, libelle, aide, el('div', { class: 'ad-image-ligne' }, photo || apercu, el('div', { class: 'ad-image-saisie' }, input, el('div', { class: 'ad-image-boutons' }, choisir, centrer))), err);
     /* champ court (nombre, date, heure) : deux par ligne sur téléphone */
     const court = ['nombre', 'date', 'heure'].includes(c.type);
     return el('div', { class: 'ad-champ' + (c.type === 'texte_long' ? ' ad-champ--large' : '') + (court ? ' ad-champ--court' : '') }, libelle, aide, input, err);
@@ -156,27 +160,41 @@ export function creerFormulaire(schema, contenu, { surChangement = () => {}, lie
     /* téléphone : dès 2 éléments, chacun replié sous son nom (on ouvre celui à modifier) */
     const n = lire(etat, chemin).length;
     const replier = n >= REPLIER_DES || (n >= 2 && window.matchMedia?.('(max-width: 767.98px)').matches);
+    /* élément déplacé, ajouté : chacun glisse de son ancienne place à la nouvelle */
+    const glisser = faire => {
+      const avant = new Map([...boite.children].map(x => [x.mvItem, x.getBoundingClientRect().top]));
+      faire();
+      if (mouvementReduit()) return;
+      for (const x of boite.children) {
+        const a = avant.get(x.mvItem), d = a === undefined ? null : a - x.getBoundingClientRect().top;
+        if (d === null) x.animate?.([{ opacity: 0, transform: 'translateY(-12px)' }, { opacity: 1, transform: 'none' }], { duration: 260, easing: 'cubic-bezier(.2,.8,.2,1)' });
+        else if (Math.abs(d) > 1) x.animate?.([{ transform: `translateY(${d}px)` }, { transform: 'none' }], { duration: 340, easing: 'cubic-bezier(.2,.8,.2,1)' });
+      }
+    };
     const dessiner = () => {
       for (const k of [...champs.keys()]) if (k.startsWith(chemin + '[')) champs.delete(k);
       const items = lire(etat, chemin);
       remplir(boite, ...items.map((item, i) => {
-        const bouger = (d) => { const j = i + d; [items[i], items[j]] = [items[j], items[i]]; surChangement(); dessiner(); boite.querySelector(`[data-element]:nth-child(${j + 1}) [data-element-${d < 0 ? 'haut' : 'bas'}]`)?.focus(); };
+        const bouger = (d) => { const j = i + d; [items[i], items[j]] = [items[j], items[i]]; surChangement(); glisser(dessiner); boite.querySelector(`[data-element]:nth-child(${j + 1}) [data-element-${d < 0 ? 'haut' : 'bas'}]`)?.focus(); };
         const outils = el('div', { class: 'ad-el-outils' },
           el('button', { type: 'button', class: 'ad-bt ad-bt--petit', 'data-element-haut': true, disabled: i === 0, onclick: () => bouger(-1), texte: t('monter') }),
           el('button', { type: 'button', class: 'ad-bt ad-bt--petit', 'data-element-bas': true, disabled: i === items.length - 1, onclick: () => bouger(1), texte: t('descendre') }),
           el('button', { type: 'button', class: 'ad-bt ad-bt--petit', 'data-element-dupliquer': true, texte: t('dupliquer'), onclick: () => {
             const copie = structuredClone(item);
             if (c.unique && copie && typeof copie === 'object') copie[c.unique] = ''; /* identifiant unique : à ressaisir */
-            items.splice(i + 1, 0, copie); ouverts.add(copie); surChangement(); dessiner();
+            items.splice(i + 1, 0, copie); ouverts.add(copie); surChangement(); glisser(dessiner);
             boite.querySelector(`[data-element]:nth-child(${i + 2}) input, [data-element]:nth-child(${i + 2}) textarea`)?.focus();
           } }),
           masquable(c) ? el('button', { type: 'button', class: 'ad-bt ad-bt--petit', 'data-element-masquer': true, 'aria-pressed': String(!!item.masque), texte: t(item.masque ? 'afficher' : 'masquer'), onclick: () => {
             item.masque = !item.masque; ouverts.add(item); surChangement(); dessiner();
             boite.querySelector(`[data-element]:nth-child(${i + 1}) [data-element-masquer]`)?.focus();
           } }) : null,
-          el('button', { type: 'button', class: 'ad-bt ad-bt--petit ad-bt--danger', 'data-element-suppr': true, texte: t('supprimer'), onclick: () => {
-            if (!window.confirm(t('confirmer_suppr', { n: nomElement(c, item, i) }))) return;
-            items.splice(i, 1); surChangement(); dessiner();
+          el('button', { type: 'button', class: 'ad-bt ad-bt--petit ad-bt--danger', 'data-element-suppr': true, texte: t('supprimer'), onclick: async () => {
+            if (!await confirmerSuppr(nomElement(c, item, i))) return;
+            const n = boite.children[i];
+            items.splice(i, 1); surChangement();
+            if (n) await retirer(n, 1);
+            dessiner();
             /* le focus va à l'élément suivant (ou au précédent), sinon au bouton « Ajouter » */
             const voisin = boite.querySelector(`[data-element]:nth-child(${Math.min(i + 1, items.length)})`);
             (voisin ? voisin.querySelector(':scope > summary') || voisin.querySelector('input, textarea, select, button') : ajouter)?.focus();
@@ -189,10 +207,11 @@ export function creerFormulaire(schema, contenu, { surChangement = () => {}, lie
         d.addEventListener('toggle', () => { if (d.open) ouverts.add(item); else ouverts.delete(item); });
         return d;
       }));
+      [...boite.children].forEach((x, i) => { x.mvItem = items[i]; });
     };
     const ajouter = el('button', { type: 'button', class: 'ad-bt', 'data-liste-ajout': chemin, texte: `${t('ajouter')} : ${lib(c.libelle).toLowerCase()}`, onclick: () => {
       const nouveau = neuf({ type: 'groupe', champs: c.champs });
-      lire(etat, chemin).push(nouveau); ouverts.add(nouveau); surChangement(); dessiner();
+      lire(etat, chemin).push(nouveau); ouverts.add(nouveau); surChangement(); glisser(dessiner);
       boite.lastElementChild?.querySelector('input, textarea, select')?.focus();
     } });
     dessiner();
@@ -268,7 +287,7 @@ export function creerFormulaire(schema, contenu, { surChangement = () => {}, lie
     }
   } else if (simples.length) racine.append(section(t('section_page'), ...simples.map(c => champ(c, c.cle))));
   /* surMesure[cle](acces) : éditeur propre à un bloc (null = bloc géré par un autre éditeur, rien d'affiché) */
-  const acces = { lire: ch => lire(etat, ch), ecrire: (ch, v) => { ecrire(etat, ch, v); surChangement(); } };
+  const acces = { lire: ch => lire(etat, ch), ecrire: (ch, v) => { ecrire(etat, ch, v); surChangement(); }, preparer: (ch, v) => ecrire(etat, ch, v) };
   for (const c of blocs) {
     const n = surMesure[c.cle] ? surMesure[c.cle](acces, c) : champ(c, c.cle);
     if (n) racine.append(el('section', { class: 'ad-section' }, n));

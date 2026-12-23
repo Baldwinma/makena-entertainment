@@ -12,8 +12,8 @@ test('champ booléen des pages et réglages : interrupteur, libellé à gauche',
 });
 
 test('codes promo, e-mails du paiement en plusieurs fois, tuiles des ventes : interrupteurs', () => {
-  assert.match(lire('assets/admin/codes-promo.js'), /role: 'switch', id: 'cp-actif'/);
-  assert.match(lire('assets/admin/codes-promo.js'), /role: 'switch', id: 'cp-pass'/);
+  assert.match(lire('assets/admin/codes-promo-fiche.js'), /role: 'switch', id: 'cp-actif'/);
+  assert.match(lire('assets/admin/codes-promo-fiche.js'), /role: 'switch', id: 'cp-pass'/);
   assert.match(lire('assets/admin/billets-fois.js'), /role: 'switch', 'data-fp-email'/);
   assert.match(lire('assets/admin/ventes-filtres.js'), /role: 'switch', id: id \+ '-v'/);
 });

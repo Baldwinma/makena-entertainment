@@ -1,9 +1,9 @@
-// Réglages refondus : navigation latérale (icône, nom, résumé), recherche dans les réglages, barre d'état d'enregistrement.
+// Réglages refondus : onglets, recherche dans les réglages, barre d'état d'enregistrement.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { baseMemoire } from './aide-admin.mjs';
 
-test('Réglages : navigation à cartes, recherche qui filtre et ouvre les groupes, état « non enregistré »', async () => {
+test('Réglages : onglets, recherche qui filtre et ouvre les groupes, état « non enregistré »', async () => {
   const { serveur, chromium } = await import('./aide.mjs');
   const { ouvrirAdmin } = await import('./aide-admin.mjs');
   const srv = await serveur(); const nav = await chromium.launch();
@@ -13,12 +13,11 @@ test('Réglages : navigation à cartes, recherche qui filtre et ouvre les groupe
       const p = await ouvrirAdmin(nav, srv, { base, largeur });
       await p.goto(srv.url + '/admin#/reglages/textes');
       await p.waitForSelector('[data-rg="textes"] [data-rg-chercher]');
-      /* 6 entrées de navigation (séjours, e-mails, ambassadeurs, invitations, textes, meta), chacune avec icône + nom + résumé */
-      assert.equal(await p.locator('[data-rg-onglet]').count(), 6);
-      assert.equal(await p.locator('[data-rg-onglet] svg').count(), 6);
-      assert.equal(await p.locator('[data-rg-onglet] .ad-rg-resume').count(), 6);
-      assert.equal(await p.getAttribute('[data-rg-onglet="textes"]', 'aria-current'), 'page');
-      /* état d'enregistrement */
+      /* 5 onglets : ambassadeurs, invitations et avis sont réunis dans Règles */
+      assert.deepEqual(await p.locator('[data-rg-onglet]').allTextContents(), ['Règles', 'E-mails', 'Séjours', 'Textes', 'Meta']);
+      assert.equal(await p.getAttribute('[data-rg-onglet="textes"]', 'aria-selected'), 'true');
+      /* état d'enregistrement : rien à enregistrer, la barre est rangée */
+      assert.equal(await p.isVisible('[data-rg-barre]'), false);
       assert.match(await p.textContent('[data-rg-etat]'), /tout est enregistré/i);
       /* recherche : un seul texte trouvé, son groupe s'ouvre */
       await p.fill('[data-rg-chercher]', 'get notified');
@@ -36,7 +35,8 @@ test('Réglages : navigation à cartes, recherche qui filtre et ouvre les groupe
       /* modification : la barre le dit */
       await p.click('[data-rg="textes"] details.ad-groupe:has([data-chemin="partage.inscrire"]) > summary');
       await p.fill('[data-chemin="partage.inscrire"]', 'Join');
-      assert.match(await p.textContent('[data-rg-etat]'), /non enregistr/i);
+      assert.match(await p.textContent('[data-rg-etat]'), /pas encore enregistré/i);
+      assert.ok(await p.isVisible('[data-rg-barre]'));
       await p.click('[data-ad-action="reglage"]');
       await p.waitForFunction(() => /tout est enregistré/i.test(document.querySelector('[data-rg-etat]')?.textContent || ''));
       /* pas de débordement, cibles ≥ 44px */

@@ -1,5 +1,5 @@
 # Ventes : visiteurs et parcours d'achat
-En cours : branche `travail` (poussée sur `DEV/vente-billets`), à fusionner ; page Ventes et entonnoir codés. Reste : toutes les autres pages Admin selon `maquettes/admin/v1`, en cours, écran par écran (`assets/admin/ecran-*.css`).
+En cours : branche `travail` (poussée sur `DEV/vente-billets`), à fusionner ; page Ventes et entonnoir codés. Autres pages Admin : codées, voir `admin.md`.
 
 - 2026-12-23 : entonnoir choisi par le propriétaire (image modèle) : quatre étages de verre aux couleurs du site, billets dorés qui tombent, ceux qui partent sortent sur le côté, grand billet au bout. Dessiné par le code : `ventes-entonnoir.js` (dessin), `ventes-entonnoir-calc.js` (mesures), `ventes-tunnel.js` (textes). Chiffres, barres et courbe vont de l'ancienne valeur à la nouvelle : `mouvement.js`. Rendu photo refusé.
 - 2026-12-23 : entonnoir « beaucoup plus intéressant » demandé : 5 maquettes (cocktail, foule, 100 fils, vinyles, fuites), code après choix. Même jour : maquettes de toutes les autres pages Admin.

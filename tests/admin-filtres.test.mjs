@@ -34,11 +34,11 @@ const ECRANS = [
   ['ventes', '#vc-statut', async p => { await p.click('[data-vz-fermer]'); await p.click('[data-vt-onglet="commandes"]'); await p.click('[data-vc-filtres] summary'); }],
   ['ventes', '#ve-soiree', p => p.click('[data-vt-onglet="soirees"]')],
   ['ventes', '#vo-cherche', p => p.click('[data-ve-voyages] > summary')],
-  ['', '#ad-cherche'], ['billets', '#bi-cherche'], ['images', '#ad-imgs-cherche'], ['reglages/textes', '#rg-chercher'],
-  ['ambassadeurs', '#am-statut'], ['scan', '#sc-soiree'], ['avis', '.ad-av-filtres .ad-bt'],
+  ['', '#ad-cherche'], ['billets', '#bi-cherche', p => p.click('[data-bi-filtrer]')], ['images', '#ad-imgs-cherche', p => p.click('[data-images-filtrer]')], ['reglages/textes', '#rg-chercher'],
+  ['scan', '#sc-soiree'],
 ];
 /* tout ce qui filtre : les listes trouvées par leur rôle, sans reprendre la règle de la feuille */
-const FILTRES = 'input[type=search], [role=group][aria-label*="iltre"] :is(select, button), .ad-filtres select, #ve-soiree, #am-statut, #sc-soiree, .ad-arbre-filtre, .ad-av-filtres .ad-bt';
+const FILTRES = 'input[type=search], [role=group][aria-label*="iltre"] :is(select, button), .ad-filtres select, #ve-soiree, #sc-soiree';
 
 for (const [largeur, taille] of [[390, 13], [1280, 14]]) test(`filtres petits sur tous les écrans, ${largeur} px`, async () => {
   const p = await ouvrirAdmin(b, srv, { largeur, routes });

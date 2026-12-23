@@ -1,5 +1,5 @@
 // Tête de chaque écran de l'admin, propre à son usage : Pages = à publier ; Voyages = paiements par séjour ;
-// Ambassadeurs = candidatures à traiter + classement ; Scan = un compteur dans le poste ; Billets, Comptes, Réglages = rien.
+// Ambassadeurs = commissions, course et candidatures ; Scan = un compteur dans le poste ; Billets, Comptes, Réglages = rien.
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { serveur, chromium } from './aide.mjs';
@@ -38,9 +38,9 @@ test('Pages : seulement ce qui attend d’être publié (brouillons, modifs non 
     assert.equal(await p.locator('[data-tuile]').count(), 0, 'pas de compteurs : la liste les montre déjà');
     const liens = await p.$$eval('[data-apercu] [data-a-publier]', l => l.map(a => a.getAttribute('href')));
     assert.deepEqual(liens, ['#/page/boat', '#/page/brunch'], 'archivées et pages publiées exclues, plus récentes d’abord');
-    assert.match(await p.textContent('[data-a-publier="boat"]'), /non publi|unpublished/i);
+    assert.match(await p.textContent('[data-a-publier="boat"]'), /Modifiée|Edited/);
     assert.match(await p.textContent('[data-a-publier="brunch"]'), /Brouillon|Draft/);
-    await verifierRendu(p, largeur, largeur < 768 ? '[data-ad-dossiers]' : '.ad-arbre');
+    await verifierRendu(p, largeur, '[data-ad-arbre]');
     await p.context().close();
   }
 });
@@ -49,7 +49,7 @@ test('Pages : tout est publié → rien en tête de page', async () => {
   const LISTE = { versionIndex: 'v1', pages: [{ id: 'accueil', modele: 'accueil', chemin: '/', titre: 'Accueil', statut: 'publie', brouillon: false, maj: '2026-12-10T10:00:00Z', par: 'lea' }] };
   const p = await ouvrirAdmin(b, srv, { api: q => (/action=liste/.test(q.url()) ? json(200, LISTE) : null) });
   await p.goto(srv.url + '/admin#/');
-  await p.waitForSelector('.ad-arbre');
+  await p.waitForSelector('[data-ad-arbre]');
   assert.equal(await p.locator('[data-apercu]').count(), 0);
   await p.context().close();
 });
@@ -95,41 +95,39 @@ const AMB = [
   { id: 'a4', first_name: 'Yaw', email: 'yaw@x.com', status: 'rejected', tier: 'scout', tickets_sold: 0, commission_earned_cents: 0, total_revenue_cents: 0, sales: [] },
 ];
 
-test('Ambassadeurs : candidatures en attente à traiter, puis classement des ventes avec les totaux ; le bouton filtre la liste', async () => {
+test('Ambassadeurs : commissions et totaux, course des ventes, candidatures à traiter ; un coureur ouvre sa fiche', async () => {
   for (const largeur of LARGEURS) {
-    const gets = [];
-    const p = await ouvrirAdmin(b, srv, { largeur, routes: {
-      '**/.netlify/functions/admin-ambassadors*': r => { gets.push(r.request().url()); const st = new URL(r.request().url()).searchParams.get('status'); return r.fulfill(json(200, { ambassadors: st ? AMB.filter(a => a.status === st) : AMB })); },
-    } });
+    const p = await ouvrirAdmin(b, srv, { largeur, routes: { '**/.netlify/functions/admin-ambassadors*': r => r.fulfill(json(200, { ambassadors: AMB })) } });
     await p.goto(srv.url + '/admin#/ambassadeurs');
-    await p.waitForSelector('[data-apercu="ambassadeurs"] [data-am-attente]');
+    await p.waitForSelector('[data-am-course] [data-amb]');
     assert.equal(await p.locator('[data-tuile]').count(), 0);
-    assert.match(await p.textContent('[data-am-attente]'), /1 candidature|1 application/);
     const tot = await p.textContent('[data-am-total]');
     assert.match(tot, /10/); assert.match(tot, /\$820\.00/); assert.match(tot, /\$41\.00/);
-    const noms = await p.$$eval('[data-apercu] .ad-classement-nom', l => l.map(x => x.textContent));
-    assert.deepEqual(noms, ['Efua K', 'Kofi M'], 'approuvés seulement, meilleures ventes d’abord');
-    await verifierRendu(p, largeur, '[data-am-liste]');
-    await p.click('[data-apercu] [data-classement-voir="a3"]');
-    assert.equal(await p.getAttribute('[data-amb="a3"]', 'open'), '');
-    await p.click('[data-am-attente]');
-    await p.waitForFunction(() => !document.querySelector('[data-amb="a3"]'));
-    assert.equal(await p.inputValue('#am-statut'), 'pending');
-    assert.match(gets.at(-1), /status=pending/);
-    assert.match(await p.textContent('[data-am-total]'), /\$820\.00/, 'les totaux comptent toujours tout le monde');
+    assert.deepEqual(await p.$$eval('[data-am-course] [data-amb]', l => l.map(x => x.dataset.amb)), ['a3', 'a2'], 'approuvés seulement, meilleures ventes d’abord');
+    assert.deepEqual(await p.$$eval('[data-am-cand]', l => l.map(x => x.dataset.amCand)), ['a1']);
+    assert.match(await p.textContent('[data-am-attente]'), /1 candidature|1 application/);
+    if (largeur < 1024) { await p.click('[data-am-attente]'); assert.ok(await p.$eval('[data-am-bloc="candidatures"]', x => x.getBoundingClientRect().top < innerHeight), 'le bouton descend aux candidatures'); }
+    assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    const petits = await p.evaluate(() => [...document.querySelectorAll('main *')].filter(x => x.childElementCount === 0 && x.textContent.trim() && x.getClientRects().length && parseFloat(getComputedStyle(x).fontSize) < 13).map(x => x.textContent.trim()));
+    assert.deepEqual(petits, []);
+    const cibles = await p.$$eval('main button, main a', l => l.filter(x => x.getClientRects().length).map(x => x.getBoundingClientRect().height));
+    assert.ok(cibles.every(h => h >= 44), 'cibles de 44 px au moins : ' + cibles.join(', '));
+    await p.click('[data-am-course] [data-amb="a3"]');
+    await p.waitForSelector('#vz-pan[open][data-am-fiche="a3"]');
+    assert.deepEqual(p.errs, []);
     await p.context().close();
   }
 });
 
 test('Ambassadeurs : aucune candidature en attente → pas d’alerte', async () => {
-  const p = await ouvrirAdmin(b, srv, { routes: { '**/.netlify/functions/admin-ambassadors*': r => r.fulfill(json(200, { ambassadors: AMB.filter(a => a.status !== 'pending') })) } });
+  const p = await ouvrirAdmin(b, srv, { largeur: 375, routes: { '**/.netlify/functions/admin-ambassadors*': r => r.fulfill(json(200, { ambassadors: AMB.filter(a => a.status !== 'pending') })) } });
   await p.goto(srv.url + '/admin#/ambassadeurs');
   await p.waitForSelector('[data-am-liste]');
-  assert.equal(await p.locator('[data-am-attente]').count(), 0);
+  assert.equal(await p.isVisible('[data-am-attente]'), false);
   await p.context().close();
 });
 
-test('Scan : un seul compteur « entrés sur billets » dans le poste de scan, avec son anneau', async () => {
+test('Scan : un seul compteur « entrés sur billets » dans le poste de scan, avec sa jauge', async () => {
   const EVENTS = { events: [{ id: 'e1', name: 'Welcome Party', date: 'Sept 3', totalTickets: 80, checkedInTickets: 12 }, { id: 'e2', name: 'Brunch', totalTickets: 5, checkedInTickets: 0 }], attendees: [], recentScans: [] };
   for (const largeur of LARGEURS) {
     const p = await ouvrirAdmin(b, srv, { largeur, routes: { '**/.netlify/functions/admin-events': r => r.fulfill(json(200, EVENTS)) } });
@@ -137,14 +135,14 @@ test('Scan : un seul compteur « entrés sur billets » dans le poste de scan, a
     await p.waitForSelector('#sc-soiree option[value="e1"]', { state: 'attached' });
     assert.equal(await p.isVisible('[data-sc-compte]'), false, 'rien à montrer sans soirée choisie');
     await p.selectOption('#sc-soiree', 'e1');
-    await p.waitForSelector('[data-sc-compte] .ad-sc-n');
+    await p.waitForSelector('[data-sc-compte] [data-sc-n]');
     assert.equal(await p.locator('[data-apercu], [data-tuile]').count(), 0, 'pas de rangée de tuiles');
-    assert.equal(await p.textContent('[data-sc-compte] .ad-sc-n'), '12');
+    assert.equal(await p.textContent('[data-sc-compte] [data-sc-n]'), '12');
     const c = await p.textContent('[data-sc-compte]');
     assert.match(c, /80/); assert.match(c, /68/);
-    assert.ok(await p.evaluate(() => document.querySelector('[data-sc-compte]').closest('.ad-sc-poste') && document.querySelector('[data-sc-compte] [data-sc-anneau]')), 'dans le poste, avec son anneau');
+    assert.ok(await p.evaluate(() => document.querySelector('[data-sc-compte]').closest('.sc-poste') && document.querySelector('[data-sc-compte] [data-sc-jauge]')), 'dans le poste, avec sa jauge');
     assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
-    const n = await p.$eval('[data-sc-compte] .ad-sc-n', x => parseFloat(getComputedStyle(x).fontSize));
+    const n = await p.$eval('[data-sc-compte] [data-sc-n]', x => parseFloat(getComputedStyle(x).fontSize));
     assert.ok(n >= 28, 'gros chiffre lisible de loin : ' + n);
     await p.context().close();
   }
@@ -154,7 +152,7 @@ test('Comptes et Réglages : pas de vue d’ensemble', async () => {
   const COMPTES = { version: 'v1', comptes: [{ nom: 'patron', role: 'proprietaire', env: true }, { nom: 'ama', role: 'editeur', actif: true, par: 'lea' }] };
   const p = await ouvrirAdmin(b, srv, { api: q => (/action=comptes/.test(q.url()) ? json(200, COMPTES) : null) });
   await p.goto(srv.url + '/admin#/comptes');
-  await p.waitForSelector('.ad-co-liste');
+  await p.waitForSelector('[data-co-liste] [data-compte]');
   assert.equal(await p.locator('[data-apercu]').count(), 0);
   await p.context().close();
 });

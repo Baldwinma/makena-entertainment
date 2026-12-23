@@ -30,7 +30,7 @@ after(async () => { await b?.close(); srv?.close(); });
 
 test('écran Pages : arbre, filtres, recherche, clavier, + soirée', async () => {
   const { ouvrirAdmin } = await import('./aide-admin.mjs');
-  for (const largeur of [1280]) { /* téléphone : dossiers en cascade (admin-pages-tel) */
+  for (const largeur of [1280, 390]) {
     const p = await ouvrirAdmin(b, srv, { largeur });
     await p.goto(srv.url + '/admin#/');
     await p.waitForSelector('[data-ad-groupe="destinations"]');
@@ -56,15 +56,21 @@ test('écran Pages : arbre, filtres, recherche, clavier, + soirée', async () =>
     await p.waitForSelector('[data-ad-rien]:visible');
     await p.fill('#ad-cherche', '');
     /* filtres de statut avec compteurs */
+    await p.click('[data-pg-filtrer]');
     assert.equal(await p.locator('[data-ad-filtre]').count(), 4);
     await p.click('[data-ad-filtre="archive"]');
-    assert.equal(await p.getAttribute('[data-ad-filtre="archive"]', 'aria-pressed'), 'true');
+    await p.waitForSelector('.vz-pan[open]', { state: 'detached' });
+    assert.match(await p.textContent('[data-pg-filtre-actif]'), /Archivées/, 'le filtre actif reste affiché');
+    await p.click('[data-pg-filtrer]');
+    assert.equal(await p.getAttribute('[data-ad-filtre="archive"]', 'aria-checked'), 'true');
     await p.click('[data-ad-filtre="tout"]');
+    await p.waitForSelector('[data-pg-filtre-actif]', { state: 'hidden' });
     /* clavier : flèche bas depuis la recherche, puis Entrée ouvre l'éditeur */
     await p.focus('#ad-cherche');
     await p.keyboard.press('ArrowDown');
     assert.equal(await p.evaluate(() => document.activeElement.closest('[data-ad-ligne]')?.dataset.adLigne), 'accueil');
     /* lignes : cibles ≥ 44 px, pas de débordement */
+    await p.waitForSelector('[data-ad-ligne="accueil"] a:visible');
     const h = await p.$eval('[data-ad-ligne="accueil"] a', a => a.getBoundingClientRect().height);
     assert.ok(h >= 44, String(h));
     assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth));

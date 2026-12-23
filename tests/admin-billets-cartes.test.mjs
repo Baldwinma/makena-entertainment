@@ -1,4 +1,4 @@
-// Billets et prix : une carte par soirée (release en cours, prix, jauge), À venir / Archivés, clic = liste + panneau d'édition.
+// Billets et prix : une ligne par soirée (phase en cours, prix, places restantes, escalier), archives à part, clic = panneau.
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { serveur, chromium } from './aide.mjs';
@@ -29,28 +29,26 @@ for (const largeur of [375, 1280]) test(`${largeur} px : cartes, archives à par
   const carte = '[data-bp-carte="pt27_welcome_party"]';
   const texte = await p.textContent(carte);
   assert.match(texte, /Early Bird/);
-  assert.match(texte, /2\/3/);
-  assert.match(texte, /25 %|25%/, 'part vendue de la release en cours');
-  assert.match(await p.textContent('[data-bp-carte="pt27_boat_party"]'), /illimitées|Unlimited/);
+  assert.match(texte, /20\s€|€20/, 'prix de la phase en cours');
+  assert.match(texte, /encore 30|30 left/, 'places restantes de la phase en cours');
+  assert.deepEqual(await p.$$eval(`${carte} .bl-esc i`, l => l.map(x => [parseFloat(x.style.height), x.style.getPropertyValue('--p')])), [[62.4, '100%'], [81.2, '25%'], [100, '0%']], 'hauteur = prix, rempli = vendu');
+  assert.match(await p.textContent('[data-bp-carte="pt27_boat_party"]'), /Sans limite|No limit/);
+  assert.equal(await p.getAttribute('[data-bi-reste]', 'data-bi-reste'), '110', '30 + 80 places connues');
   await p.click('[data-bp-onglet="archives"]');
   assert.deepEqual(await visibles(), ['welcome_party']);
-  await p.click('[data-bp-onglet="avenir"]');
+  await p.click('[data-bp-onglet="portimao"]');
 
   await ouvrirSoiree(p, 'pt27_welcome_party');
-  assert.equal(await p.isVisible('[data-bp-vue="cartes"]'), false);
-  const vendues = await p.$$eval('[data-bp-panneau] [data-vendues]', l => l.map(x => x.textContent));
-  assert.match(vendues[0], /20.*(Épuisée|Sold out)/);
-  assert.match(vendues[1], /10.*(En cours|Current)/);
-  assert.match(vendues[2], /0.*(À venir|Upcoming)/);
+  const phases = [];
+  for (const id of ['tier_1', 'tier_2', 'tier_3']) { await p.click(`[data-bi-marche="${id}"]`); phases.push(await p.textContent('[data-palier]')); }
+  assert.match(phases[0], /(Épuisée|Sold out).*20/);
+  assert.match(phases[1], /(En cours|On sale now).*10/);
+  assert.match(phases[2], /(À venir|Upcoming).*0/);
   assert.match(await p.getAttribute('[data-bp-renommer]', 'href'), /#\/page\/portimao$/, 'nom changé dans la page de la destination');
   assert.ok((await p.$eval('[data-bp-renommer]', a => a.getBoundingClientRect().height)) >= 44);
-  if (largeur >= 900) {
-    await p.click('[data-bp-item="pt27_boat_party"]');
-    await p.waitForSelector('[data-bp-panneau="pt27_boat_party"]');
-  }
   assert.equal(await p.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth), true, 'pas de débordement');
-  await p.click('[data-bp-retour]');
-  assert.equal(await p.isVisible('[data-bp-vue="cartes"]'), true);
+  await p.click('[data-vz-fermer]');
+  assert.equal(await p.evaluate(() => document.activeElement.dataset.bpModifier), 'pt27_welcome_party', 'retour sur la ligne quittée');
   assert.deepEqual(p.errs, []);
   await p.context().close();
 });

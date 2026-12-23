@@ -51,15 +51,27 @@ test('onglet Images dans le menu (propriétaire et éditeur), pas pour l’accue
   assert.equal(await a.$$eval('[data-ad-ecran="images"]', l => l.length), 0);
 });
 
-test('écran Images : envoyées puis images du site, en grille, recherche', async () => {
+test('écran Médias : envoyés puis photos du site, en mur bord à bord ; recherche et type', async () => {
   const p = await ecran(faux());
   assert.equal(await p.$$eval('[data-groupe="envois"] [data-tuile]', l => l.length), 2);
-  assert.ok(await p.$$eval('[data-groupe="site"] [data-tuile]', l => l.length) > 20);
-  assert.equal(await p.$$eval('[data-groupe="site"] [data-image-supprimer]', l => l.length), 0, 'images du site non supprimables');
+  assert.equal(await p.textContent('[data-images-onglet="envois"]'), 'Envoyés, 2');
+  await p.click('[data-images-filtrer]');
   await p.fill('#ad-imgs-cherche', 'bateau');
-  assert.equal(await p.$$eval('[data-tuile]', l => l.filter(x => !x.hidden).length), 1);
-  const t = await p.$eval('[data-groupe="envois"] [data-tuile] img', i => { const r = i.getBoundingClientRect(); return [r.width, r.height]; });
-  assert.ok(Math.abs(t[0] - t[1]) < 2, 'vignettes carrées');
+  assert.equal(await p.locator('[data-tuile]').count(), 1);
+  await p.click('[data-ip-voir]');
+  assert.match(await p.getAttribute('[data-images-filtrer]', 'aria-label'), /1 actif/);
+  await p.click('[data-images-oter="q"]');
+  assert.equal(await p.locator('[data-tuile]').count(), 2);
+  await p.click('[data-images-filtrer]'); await p.click('[data-ip-type="video"]');
+  assert.equal(await p.locator('[data-tuile]').count(), 0);
+  await p.click('[data-ip-type="tout"]'); await p.click('[data-ip-voir]');
+  await p.click('[data-images-onglet="site"]');
+  assert.ok(await p.locator('[data-groupe="site"] [data-tuile]').count() > 20);
+  const mur = await p.$eval('.mur', m => { const r = m.getBoundingClientRect(), z = [...m.children].slice(0, 6).map(x => x.getBoundingClientRect()); return { trou: getComputedStyle(m).gap, larg: r.width, pleine: z.every(x => x.width > 40 && x.height > 40) }; });
+  assert.equal(mur.trou, '2px'); assert.ok(mur.pleine);
+  await p.click('[data-tuile]');
+  await p.waitForSelector('.vz-pan [data-ip-copier]');
+  assert.equal(await p.locator('[data-image-supprimer]').count(), 0, 'photos du site non supprimables');
   assert.deepEqual(p.errs, []);
 });
 
@@ -67,15 +79,17 @@ test('envoyer plusieurs images en une sélection, sans nom obligatoire', async (
   const f = faux({ images: [] });
   const p = await ouvrirAdmin(b, srv, { routes: f.routes });
   await p.goto(srv.url + '/admin#/images');
-  await p.waitForSelector('[data-images-ecran] [data-groupe="site"] [data-tuile]');
+  await p.waitForSelector('[data-groupe="envois"]:not([aria-busy]) .me-vide');
+  await p.click('[data-images-ajouter]');
   assert.equal(await p.getAttribute('#ad-imgs-fichiers', 'multiple'), '');
   const png = (await import('node:fs')).readFileSync(PNG);
   await p.setInputFiles('#ad-imgs-fichiers', [{ name: 'logo-transparent.png', mimeType: 'image/png', buffer: png }, { name: 'Coucher soleil.png', mimeType: 'image/png', buffer: png }]);
-  await p.click('[data-images-envoyer]');
-  await p.waitForFunction(() => document.querySelectorAll('[data-groupe="envois"] [data-tuile]').length === 2);
+  /* les deux photos prennent leur place tout de suite, puis perdent leur barre une fois envoyées */
+  assert.equal(await p.locator('[data-groupe="envois"] [data-tuile]').count(), 2);
+  await p.waitForFunction(() => document.querySelectorAll('[data-tuile]:not([aria-disabled])').length === 2);
   assert.deepEqual(f.etat.envois.map(e => e.nom), ['logo-transparent', 'Coucher soleil']);
   assert.ok(f.etat.envois.every(e => e.type === 'image/webp'));
-  assert.match(await p.textContent('[data-images-note]'), /2/);
+  await p.waitForFunction(() => /2 fichier/.test(document.querySelector('[data-images-note]').textContent));
   assert.deepEqual(p.errs, []);
 });
 
@@ -84,13 +98,16 @@ test('supprimer une image : confirmation nommée, tuile retirée ; image utilis�
   const p = await ecran(f);
   const dialogues = [];
   p.on('dialog', d => { dialogues.push(d.message()); d.accept(); });
+  await p.click('[data-tuile][data-nom="2026-12-plage-aaa.webp"]');
   await p.click('[data-image-supprimer="2026-12-plage-aaa.webp"]');
-  await p.waitForFunction(() => !document.querySelector('[data-image-supprimer="2026-12-plage-aaa.webp"]'));
+  await p.waitForFunction(() => !document.querySelector('[data-nom="2026-12-plage-aaa.webp"]'));
   assert.match(dialogues[0], /2026-12-plage-aaa\.webp/);
   assert.deepEqual(f.etat.suppr, ['2026-12-plage-aaa.webp']);
+  await p.click('[data-tuile][data-nom="2026-12-bateau-bbb.webp"]');
   await p.click('[data-image-supprimer="2026-12-bateau-bbb.webp"]');
-  await p.waitForFunction(() => /accueil/.test(document.querySelector('[data-images-note]')?.textContent || ''));
-  assert.equal(await p.$$eval('[data-image-supprimer="2026-12-bateau-bbb.webp"]', l => l.length), 1, 'toujours là');
+  await p.waitForFunction(() => /accueil/.test(document.querySelector('[data-ip-err]')?.textContent || ''));
+  assert.equal(await p.textContent('[data-ip-usage], .ip-oui'), 'accueil', 'où elle est utilisée');
+  assert.equal(await p.$$eval('[data-tuile][data-nom="2026-12-bateau-bbb.webp"]', l => l.length), 1, 'toujours là');
   p.removeAllListeners('dialog');
   p.on('dialog', d => d.dismiss());
   await p.click('[data-image-supprimer="2026-12-bateau-bbb.webp"]');
@@ -100,6 +117,7 @@ test('supprimer une image : confirmation nommée, tuile retirée ; image utilis�
 for (const largeur of [375, 1280]) test(`écran Images sans débordement à ${largeur}px`, async () => {
   const p = await ecran(faux(), { largeur });
   assert.equal(await p.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth), false);
+  await p.click('[data-tuile]');
   const h = await p.$eval('[data-image-supprimer]', x => x.getBoundingClientRect().height);
   assert.ok(h >= 44, 'bouton Supprimer 44 px');
 });
@@ -124,4 +142,32 @@ test('sélecteur d’une page : plusieurs fichiers, description facultative', as
   await p.waitForFunction(() => document.querySelectorAll('#ad-images [data-image^="https://sb.test"]').length === 3);
   assert.equal(await p.isHidden('#ad-images'), false, 'plusieurs envois : on choisit ensuite');
   assert.deepEqual(p.errs, []);
+});
+
+test('fichier refusé ou envoi raté : la raison est dite, les autres partent et la photo ratée quitte le mur', async () => {
+  const f = faux({ images: [] });
+  let n = 0;
+  const vrai = f.routes['**/.netlify/functions/admin-images*'];
+  f.routes['**/.netlify/functions/admin-images*'] = r => (r.request().method() === 'POST' && ++n === 1 ? r.fulfill({ status: 500, contentType: 'application/json', body: '{}' }) : vrai(r));
+  const p = await ouvrirAdmin(b, srv, { routes: f.routes, largeur: 390 });
+  await p.goto(srv.url + '/admin#/images');
+  await p.waitForSelector('.me-vide button');
+  await p.click('.me-vide button');
+  const png = (await import('node:fs')).readFileSync(PNG);
+  await p.setInputFiles('#ad-imgs-fichiers', [{ name: 'notes.txt', mimeType: 'text/plain', buffer: Buffer.from('x') }, { name: 'un.png', mimeType: 'image/png', buffer: png }, { name: 'deux.png', mimeType: 'image/png', buffer: png }]);
+  await p.waitForFunction(() => /1 fichier/.test(document.querySelector('[data-images-note]').textContent));
+  assert.match(await p.textContent('[data-images-note]'), /notes\.txt \(format refusé\).*un\.png \(réseau/);
+  assert.equal(await p.locator('[data-tuile]').count(), 1);
+  assert.equal(await p.textContent('[data-images-onglet="envois"]'), 'Envoyés, 1');
+  assert.ok(await p.$eval('[data-tuile] img', async i => { await i.decode(); return i.naturalWidth > 0 && i.src.startsWith('blob:'); }), 'la photo choisie se voit tout de suite');
+  await p.context().close();
+});
+
+test('mur au téléphone : d’un bord à l’autre de l’écran, vignettes nommées, aucune trop petite', async () => {
+  const p = await ecran(faux(), { largeur: 390 });
+  await p.click('[data-images-onglet="site"]');
+  const r = await p.$eval('.mur', m => ({ g: m.getBoundingClientRect().left, d: m.getBoundingClientRect().right, noms: [...m.children].every(x => /^(Photo|Vidéo) /.test(x.getAttribute('aria-label'))), min: Math.min(...[...m.children].map(x => x.getBoundingClientRect().width)) }));
+  assert.ok(Math.abs(r.g) < 1 && Math.abs(r.d - 390) < 1, JSON.stringify(r));
+  assert.ok(r.noms && r.min >= 100);
+  await p.context().close();
 });

@@ -79,6 +79,7 @@ test('Comptes : un propriétaire réinitialise la double vérification d’un au
   const p = await ouvrirAdmin(b, srv, { base, routes: { '**/.netlify/functions/admin-2fa': r => { envois.push(JSON.parse(r.request().postData() || '{}')); r.fulfill({ contentType: 'application/json', body: '{"ok":true}' }); } } });
   p.on('dialog', d => d.accept());
   await p.goto(srv.url + '/admin#/comptes');
+  await p.click('[data-compte="ama"]');
   await p.waitForSelector('[data-2fa-reinit="ama"]');
   await p.click('[data-2fa-reinit="ama"]');
   await p.waitForFunction(() => document.querySelector('.ad-etat')?.textContent.includes('ama'));

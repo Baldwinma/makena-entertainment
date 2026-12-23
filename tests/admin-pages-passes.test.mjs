@@ -20,7 +20,7 @@ before(async () => { const a = await import('./aide.mjs'); srv = await a.serveur
 after(async () => { await b?.close(); srv?.close(); });
 
 test('arbre : soirées passées dans « Événements passés », replié ; les soirées à venir restent visibles', async () => {
-  for (const largeur of [1280]) { /* téléphone : dossiers (admin-pages-tel) */
+  for (const largeur of [1280, 390]) {
     const p = await ouvrirAdmin(b, srv, { largeur });
     await p.goto(srv.url + '/admin#/');
     await p.waitForSelector('[data-ad-noeud="portimao"]');
@@ -30,9 +30,9 @@ test('arbre : soirées passées dans « Événements passés », replié ; les s
     assert.equal(await p.isVisible('[data-ad-ligne="portimao-welcome-party"]'), false);
     const dossier = '[data-ad-noeud="passes-portimao"]';
     assert.equal(await p.$eval(dossier, n => n.closest('[data-ad-noeud="portimao"]') !== null), true);
-    assert.match(await p.textContent(`${dossier} .ad-arbre-titre`), /pass/i);
+    assert.match(await p.textContent(`${dossier} [data-ad-titre]`), /pass/i);
     /* le sous-dossier est le dernier élément de la destination (avant le bouton d'ajout) */
-    const ordre = await p.$eval('#ad-enf-portimao', ul => [...ul.children].filter(li => li.matches('.ad-arbre-noeud')).map(li => li.dataset.adNoeud || li.querySelector('[data-ad-ligne]')?.dataset.adLigne));
+    const ordre = await p.$eval('#ad-enf-portimao', ul => [...ul.children].filter(li => li.matches('.pg-noeud')).map(li => li.dataset.adNoeud || li.querySelector('[data-ad-ligne]')?.dataset.adLigne));
     assert.equal(ordre.at(-1), 'passes-portimao');
     await p.click(`[data-ad-basculer="passes-portimao"]`);
     assert.equal(await p.isVisible('[data-ad-ligne="portimao-welcome-party"]'), true);

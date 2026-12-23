@@ -19,7 +19,9 @@ test('délai après la soirée : valeur lue, nombre entier ≥ 1 exigé, enregis
     },
   } });
   await p.goto(srv.url + '/admin#/billets');
-  await p.waitForSelector('#bi-delai');
+  await p.waitForSelector('[data-bi-delai-ouvrir]');
+  assert.match(await p.textContent('[data-bi-delai-ouvrir]'), /12 h/, 'valeur lue sans ouvrir');
+  await p.click('[data-bi-delai-ouvrir]');
   assert.equal(await p.inputValue('#bi-delai'), '12');
   await p.fill('#bi-delai', '-3');
   await p.click('[data-bi-delai]');
@@ -28,6 +30,7 @@ test('délai après la soirée : valeur lue, nombre entier ≥ 1 exigé, enregis
   await p.fill('#bi-delai', '48');
   await p.click('[data-bi-delai]');
   await p.waitForFunction(() => /48/.test(document.querySelector('.ad-etat')?.textContent || ''));
+  assert.match(await p.textContent('[data-bi-delai-ouvrir]'), /48 h/);
   assert.deepEqual(posts, [{ key: 'sold_out_delay_hours', value: '48' }]);
   assert.deepEqual(p.errs, []);
   await p.context().close();
@@ -39,7 +42,7 @@ test('un éditeur ne voit pas l’écran Billets (réglage réservé au proprié
   await p.waitForSelector('[data-ad-ligne="accueil"]');
   await p.goto(srv.url + '/admin#/billets');
   await p.waitForSelector('[data-ad-refus]');
-  assert.equal(await p.locator('#bi-delai').count(), 0);
+  assert.equal(await p.locator('[data-bi-delai-ouvrir]').count(), 0);
   await p.context().close();
 });
 
@@ -55,6 +58,7 @@ test('lieu imprimé sur le billet : une seule maison, dans la soirée de l’éc
   } });
   await p.goto(srv.url + '/admin#/billets');
   await ouvrirSoiree(p, 'dc_boat');
+  await p.click('[data-bi-aller="lieu"]');
   await p.waitForSelector('[data-bi-lieu="dc_boat"]');
   assert.equal(await p.inputValue('[data-bi-lieu="dc_boat"] input'), '');
   assert.equal(await p.getAttribute('[data-bi-lieu="dc_boat"] input', 'placeholder'), 'Pier 4, DC');

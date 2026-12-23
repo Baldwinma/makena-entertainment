@@ -90,10 +90,28 @@ const ouvrir = async (o = {}) => {
 };
 const ouvertes = p => p.$$eval('.lk-ligne.retourne', l => l.map(x => x.dataset.ref));
 
+test('première carte ouverte à l’arrivée, et elle seule ; défiler ou toucher ailleurs ne la ferme pas', async () => {
+  const h = await rendu('/links');
+  assert.equal((h.match(/<li class="lk-ligne retourne"/g) || []).length, 1, 'ouverte sans attendre le script');
+  const li = h.match(/<li class="lk-ligne retourne"[\s\S]*?<div class="lk-dos"[^>]*>/)[0];
+  assert.match(li, /data-ref="portimao"/); assert.match(li, /aria-expanded="true"/); assert.match(li, /<div class="lk-dos" aria-hidden="false">/);
+  const p = await ouvrir();
+  assert.deepEqual(await ouvertes(p), ['portimao']);
+  await p.click('h1'); await p.waitForTimeout(700);
+  assert.deepEqual(await ouvertes(p), ['portimao']);
+  await p.evaluate(() => { const l = document.querySelector('.lk-ligne[data-ref="portimao"]'); const c = l.cloneNode(true); c.dataset.ref = 'copie'; c.classList.remove('retourne'); c.removeAttribute('data-defaut'); l.after(c); });
+  await p.click('.lk-ligne[data-ref="copie"] .lk-bt'); await p.waitForTimeout(900);
+  assert.deepEqual(await ouvertes(p), ['copie'], 'une autre s’ouvre : la première se referme');
+  assert.deepEqual(p.errs, []);
+});
+
 test('carte : une seule ouverte, reste ouverte sur une soirée, se ferme dans le vide', async () => {
   const p = await ouvrir();
   /* une seule destination a des soirées dans le dépôt : une copie sert de seconde carte */
-  await p.evaluate(() => { const li = document.querySelector('.lk-ligne[data-ref="portimao"]'); const c = li.cloneNode(true); c.dataset.ref = 'copie'; li.after(c); });
+  await p.evaluate(() => { const li = document.querySelector('.lk-ligne[data-ref="portimao"]'); const c = li.cloneNode(true); c.dataset.ref = 'copie'; c.classList.remove('retourne'); c.removeAttribute('data-defaut'); li.after(c); });
+  await p.click('.lk-ligne[data-ref="portimao"] .lk-ret');
+  await p.waitForTimeout(700);
+  assert.deepEqual(await ouvertes(p), []);
   await p.click('.lk-ligne[data-ref="portimao"] .lk-bt');
   await p.waitForTimeout(700);
   assert.deepEqual(await ouvertes(p), ['portimao']);
@@ -112,6 +130,9 @@ test('carte : une seule ouverte, reste ouverte sur une soirée, se ferme dans le
 
 test('mouvement réduit : pas de rotation, la carte s’ouvre quand même', async () => {
   const p = await ouvrir({ reducedMotion: 'reduce' });
+  await p.click('.lk-ligne[data-ref="portimao"] .lk-ret');
+  await p.waitForTimeout(700);
+  assert.deepEqual(await ouvertes(p), []);
   await p.click('.lk-ligne[data-ref="portimao"] .lk-bt');
   const rot = await p.evaluate(() => document.getAnimations().some(a => JSON.stringify(a.effect?.getKeyframes?.() || []).includes('rotateY')));
   assert.equal(rot, false);
@@ -136,6 +157,9 @@ test('diaporama : la photo suivante apparaît', async () => {
 test('mesure : ouvrir, soirée/plus, externe, réseau', async () => {
   const p = await ouvrir();
   await p.evaluate(() => document.addEventListener('click', e => { if (e.target.closest('a')) e.preventDefault(); }, true));
+  await p.click('.lk-ligne[data-ref="portimao"] .lk-ret');
+  await p.waitForTimeout(700);
+  assert.deepEqual(await ouvertes(p), []);
   await p.click('.lk-ligne[data-ref="portimao"] .lk-bt');
   await p.waitForTimeout(700);
   await p.click('.lk-ligne[data-ref="portimao"] .lk-plus');

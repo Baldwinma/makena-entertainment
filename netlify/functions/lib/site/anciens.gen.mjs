@@ -1233,5 +1233,11 @@ export const ANCIENS = {
    "/afronation",
    "/portimao"
   ]
+ ],
+ "trips": [
+  [
+   "Makena group trips: Afriskii ski weekend in February and Jamaica in April 2027. All-inclusive, boat parties, pool parties and group dinners.",
+   "Makena group trips: Jamaica, April 21–27, 2027. All-inclusive, boat parties, pool parties and group dinners."
+  ]
  ]
 };

@@ -3,6 +3,8 @@ const { chargerBilletsSite } = require('./lib/site-tickets');
 const { requireRole } = require('./lib/admin-auth');
 const { nomsSoirees, nomAffiche } = require('./lib/noms-soirees');
 const { getSupabase } = require('./lib/supabase');
+const { dejaRembourse } = require('./lib/remboursement');
+const { lireRemboursements } = require('./lib/journal');
 const { listTicketDefinitions, memeSoiree, soireesIncluses, choixDuPass } = require('./lib/ticket-catalog');
 
 function json(statusCode, body) {
@@ -41,8 +43,10 @@ async function enrichWithRefundStatus(orders, stripe) {
     return parLots(orders, APPELS_STRIPE_SIMULTANES, async o => {
         if (!o.stripe_payment_intent_id) return { ...o, amountRefunded: 0 };
         try {
-            const pi = await stripe.paymentIntents.retrieve(o.stripe_payment_intent_id);
-            return { ...o, amountRefunded: pi.amount_received > 0 ? (pi.amount - pi.amount_received + (pi.amount_refunded || 0)) : (pi.amount_refunded || 0) };
+            const pi = await stripe.paymentIntents.retrieve(o.stripe_payment_intent_id, { expand: ['latest_charge'] });
+            const deja = dejaRembourse(pi);
+            if (deja === null) throw new Error('montant remboursé absent de la réponse');
+            return { ...o, amountRefunded: deja };
         } catch (err) {
             console.error('admin-event-orders: remboursé illisible chez Stripe', o.id, err.message);
             return { ...o, amountRefunded: null, refundStatusUnknown: true };
@@ -158,7 +162,11 @@ exports.handler = async function(event) {
     }).concat(rawChoix);
 
     // Remboursé réel chez Stripe, 5 commandes à la fois (limite de débit Stripe)
-    const tout = await enrichWithRefundStatus([...rawFull, ...rawPartial], stripe);
+    const [lus, traces] = await Promise.all([
+        enrichWithRefundStatus([...rawFull, ...rawPartial], stripe),
+        lireRemboursements(supabase).catch(err => { console.error('admin-event-orders: historique des remboursements non lu', err.message); return new Map(); })
+    ]);
+    const tout = lus.map(o => ({ ...o, remboursements: traces.get(o.stripe_payment_intent_id) || [] }));
     const fullRefundOrders = tout.slice(0, rawFull.length), partialRefundOrders = tout.slice(rawFull.length);
 
     return json(200, {

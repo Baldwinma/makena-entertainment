@@ -17,7 +17,7 @@ fauxModule('stripe', function Stripe() {
     await new Promise(r => setTimeout(r, 20));
     enCours--;
     if (id === 'pi_panne') throw new Error('Stripe indisponible');
-    return { amount: 8000, amount_received: 8000, amount_refunded: 0 };
+    return { amount: 8000, amount_received: 8000, latest_charge: { amount_refunded: 0 } };
   } } };
 });
 

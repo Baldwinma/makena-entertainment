@@ -12,10 +12,12 @@ import { valider } from '../../netlify/functions/lib/site/champs.mjs';
 import { imageSure } from '../../netlify/functions/lib/site/echappe.mjs';
 import { rendrePage, definirFichiers } from '../../netlify/functions/lib/site/rendu.mjs';
 import { chargerCommun } from '../../netlify/functions/lib/site/contenu.mjs';
+import { pageAdmin } from './admin-versions.mjs';
 
 const RACINE = fileURLToPath(new URL('../..', import.meta.url));
 const CIBLE = join(RACINE, 'netlify/functions/lib/site/defauts.gen.mjs');
 const CIBLE_IMAGES = join(RACINE, 'assets/admin/images-site.json');
+const CIBLE_ADMIN = join(RACINE, 'admin/index.html');
 const CIBLE_404 = join(RACINE, '404.html');
 const CIBLE_VERSIONS = join(RACINE, 'netlify/functions/lib/site/versions.gen.mjs');
 const DOSSIERS_VERSIONNES = ['socle', 'accueil', 'festival', 'site'];
@@ -119,12 +121,16 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const p404 = await page404(), p404Actuelle = existsSync(CIBLE_404) ? readFileSync(CIBLE_404, 'utf8') : null;
   const versions = texteVersions(), versionsActuelles = existsSync(CIBLE_VERSIONS) ? readFileSync(CIBLE_VERSIONS, 'utf8') : null;
   if (process.argv.includes('--verifier')) {
-    if (actuel !== texte || imagesActuelles !== images || p404Actuelle !== p404 || versionsActuelles !== versions) { console.error('fichiers générés pas à jour : lancer node outils/site/genere.mjs'); process.exit(1); }
+    const admin = readFileSync(CIBLE_ADMIN, 'utf8');
+    if (admin !== pageAdmin(admin) || actuel !== texte || imagesActuelles !== images || p404Actuelle !== p404 || versionsActuelles !== versions) { console.error('fichiers générés pas à jour : lancer node outils/site/genere.mjs'); process.exit(1); }
   } else {
     if (actuel !== texte) writeFileSync(CIBLE, texte);
     if (imagesActuelles !== images) writeFileSync(CIBLE_IMAGES, images);
     if (p404Actuelle !== p404) writeFileSync(CIBLE_404, p404);
     if (versionsActuelles !== versions) writeFileSync(CIBLE_VERSIONS, versions);
+    /* en dernier : l'empreinte couvre images-site.json, écrit juste au-dessus */
+    const admin = readFileSync(CIBLE_ADMIN, 'utf8'), adminNeuf = pageAdmin(admin);
+    if (admin !== adminNeuf) writeFileSync(CIBLE_ADMIN, adminNeuf);
   }
   console.log('ok');
 }

@@ -9,7 +9,7 @@ const require = createRequire(import.meta.url);
 process.env.ADMIN_SESSION_SECRET = 'secret-de-test';
 const { createAdminToken } = require('../netlify/functions/lib/admin-auth.js');
 fauxModule('stripe', function Stripe() {
-  return { paymentIntents: { retrieve: async () => ({ amount: 1, amount_received: 1, amount_refunded: 0 }) } };
+  return { paymentIntents: { retrieve: async () => ({ amount: 1, amount_received: 1, latest_charge: { amount_refunded: 0 } }) } };
 });
 
 const env = () => { process.env.SUPABASE_URL = 'https://base.test'; process.env.SUPABASE_SERVICE_ROLE_KEY = 'cle'; process.env.STRIPE_SECRET_KEY = 'sk_test'; };

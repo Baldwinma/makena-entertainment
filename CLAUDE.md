@@ -26,7 +26,7 @@ Site d'événements et de voyages Makena : soirées, festivals, voyages de group
 - **Le cœur de Makena, ce sont les événements** : soirées et séries d'événements dans une ville, par exemple Portimão (autour d'Afronation : pool parties, boat parties, after parties) et Paris (Fête de la Musique), Washington D.C. (Afro Plus DC).
 - **Les voyages de groupe (Afriskii, Jamaica…) ne font que commencer** : ils sont secondaires. Ne jamais les mettre devant les événements dans la hiérarchie d'une page, d'un menu ou d'un parcours.
 - **Tout doit pouvoir se gérer depuis l'admin (phase suivante)** : créer des pages festival, ajouter, modifier, supprimer leurs événements avec tous leurs détails, puis vendre avec Stripe. Toutes les pages sont rendues par `netlify/functions/page.mjs` depuis leur contenu (`donnees/pages/*.json` par défaut, `app_settings` une fois modifié dans l'admin) ; après un changement dans `donnees/pages`, lancer `node outils/site/genere.mjs`.
-- **Fichiers du site versionnés** : après toute modification de `assets/{socle,accueil,festival,site}`, relancer `node outils/site/genere.mjs` (empreintes `?v=` dans `netlify/functions/lib/site/versions.gen.mjs`, cache d'un an). Ne jamais citer un de ces fichiers sans passer par le moteur de rendu.
+- **Fichiers du site versionnés** : après toute modification de `assets/{socle,accueil,festival,site}`, relancer `node outils/site/genere.mjs` (de même après `assets/admin` : adresse versionnée dans `admin/index.html` ; empreintes `?v=` dans `netlify/functions/lib/site/versions.gen.mjs`, cache d'un an). Ne jamais citer un de ces fichiers sans passer par le moteur de rendu.
 
 ## Design (maquettes validées dans `maquettes/`)
 

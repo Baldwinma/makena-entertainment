@@ -39,7 +39,7 @@ test('résumé des ventes : classement et dernières commandes au nom actuel', (
 
 test('remboursements d’une soirée : soirée et pass au nom actuel, commandes trouvées par l’ancien nom', async () => {
   process.env.ADMIN_SESSION_SECRET = 'secret-de-test';
-  fauxModule('stripe', function Stripe() { return { paymentIntents: { retrieve: async () => ({ amount: 1, amount_received: 1, amount_refunded: 0 }) } }; });
+  fauxModule('stripe', function Stripe() { return { paymentIntents: { retrieve: async () => ({ amount: 1, amount_received: 1, latest_charge: { amount_refunded: 0 } }) } }; });
   const lire = f => JSON.parse(readFileSync(new URL(`../donnees/pages/${f}.json`, import.meta.url), 'utf8'));
   const portimao = lire('portimao'), sunday = lire('portimao-2027-sunday-funday');
   const reglages = {

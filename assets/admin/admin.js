@@ -3,20 +3,7 @@ import { remplir, bloquerFond, squelette } from './dom.js';
 import { icone } from './nav.js';
 import { t, lib, langue, changerLangue } from './i18n.js';
 import { creerFormulaire } from './formulaire.js';
-import { editeursLiens } from './liens-lignes.js';
-import { apercuDirect } from './apercu-direct.js';
 import { ouvrirCreation } from './creer.js';
-import { afficherBillets } from './billets.js';
-import { afficherComptes } from './comptes.js';
-import { afficherSecurite } from './securite.js';
-import { afficherAvis } from './avis.js';
-import { blocHistorique } from './historique.js';
-import { afficherScan, quitterScan, extraireCode } from './scan.js';
-import { afficherVentes } from './ventes.js';
-import { afficherImages } from './images-ecran.js';
-import { afficherAmbassadeurs } from './ambassadeurs.js';
-import { afficherReglages } from './reglages.js';
-import { afficherCodesPromo } from './codes-promo.js';
 import { apercuPages } from './pages-apercu.js';
 import { arbrePages } from './pages-arbre.js';
 import { dossiersPages } from './pages-dossiers.js';
@@ -362,8 +349,11 @@ async function afficherPage(id, { restaurer = null, section = 1 } = {}) {
   main.className = 'ad-main ad-main--form';
   main.setAttribute('aria-busy', 'true');
   remplir(main, squelette(t('chargement')));
-  let d;
-  try { d = await api('?action=page&id=' + encodeURIComponent(id)); } catch (e) { main.removeAttribute('aria-busy'); remplir(main, el('a', { href: '#/', class: 'ad-retour', 'data-ad-retour': true, texte: '‹ ' + t('retour') })); return signaler(e, () => afficherPage(id)); } finally { main.removeAttribute('aria-busy'); }
+  let d, editeursLiens, apercuDirect, blocHistorique;
+  try {
+    /* modules de l'éditeur : chargés en même temps que la page */
+    [d, { editeursLiens }, { apercuDirect }, { blocHistorique }] = await Promise.all([api('?action=page&id=' + encodeURIComponent(id)), import('./liens-lignes.js'), import('./apercu-direct.js'), import('./historique.js')]);
+  } catch (e) { main.removeAttribute('aria-busy'); remplir(main, el('a', { href: '#/', class: 'ad-retour', 'data-ad-retour': true, texte: '‹ ' + t('retour') })); return signaler(e, () => afficherPage(id)); } finally { main.removeAttribute('aria-busy'); }
   annoncer('');
   sale = false;
   const versions = { ...d.versions };
@@ -596,16 +586,35 @@ let navigation = 0;
 /** Vrai tant que l'écran ouvert à l'appel est toujours l'écran affiché. */
 const gardien = () => { const n = navigation; return () => n === navigation; };
 const JAMAIS = () => new Promise(() => {});
+/* Un écran = un module, chargé quand on l'ouvre : le téléphone ne télécharge pas toute l'admin pour un seul écran. */
+const ECRAN = { billets: () => import('./billets.js'), ventes: () => import('./ventes.js'), scan: () => import('./scan.js') };
+let scanOuvert = null;
+/** Menu tout de suite, contenu dès que le module est là ; rien ne s'affiche si on a changé d'écran entre-temps. */
+async function ouvrirEcran(charger, afficher, { garderMessage = false } = {}) {
+  const actif = gardien();
+  coque();
+  if (!garderMessage) annoncer('');
+  main.className = 'ad-main';
+  remplir(main, squelette(t('chargement')));
+  let module;
+  try { module = await charger(); } catch (e) {
+    if (!actif()) return;
+    console.error('écran non chargé :', e);
+    remplir(main, el('p', { class: 'ad-err', role: 'alert', texte: t('ecran_err') }), el('button', { type: 'button', class: 'ad-bt', texte: t('recharger'), onclick: () => location.reload() }));
+    return;
+  }
+  if (actif()) return afficher(module);
+}
 function route() {
   formCourant = null;
   navigation++;
   arriver();
   fermerApercu();
-  quitterScan();
+  scanOuvert?.quitterScan();
   if (!jeton()) return afficherConnexion();
   const billetLu = new URLSearchParams(location.search).get('ticket');
-  if (billetLu && peut('scan')) { history.replaceState(null, '', location.pathname + '#/scan'); return afficherScanAvec(extraireCode(billetLu)); }
-  if (location.hash.startsWith('#/securite')) { coque(); annoncer(''); return afficherSecurite(main, { jeton, annoncer, signaler }); }
+  if (billetLu && peut('scan')) { history.replaceState(null, '', location.pathname + '#/scan'); return afficherScanAvec(billetLu); }
+  if (location.hash.startsWith('#/securite')) return ouvrirEcran(() => import('./securite.js'), m => m.afficherSecurite(main, { jeton, annoncer, signaler }));
   const ecran = ecranCourant();
   if (!peut(ecran)) {
     if (ecran === 'pages' && !location.hash.replace(/^#\/?/, '')) { location.replace(ACCUEIL[moi().role] || '#/'); return; }
@@ -615,18 +624,27 @@ function route() {
   }
   const m = location.hash.match(/^#\/page\/([^/]+)(?:\/(\d+))?$/);
   if (m) return afficherPage(decodeURIComponent(m[1]), { section: Number(m[2]) || 1 });
-  if (ecran === 'billets') { coque(); return afficherBillets(main, { api, fonction, actif: gardien(), annoncer, signaler, reprises, surChangement: v => { sale = v !== false; } }); }
+  if (ecran === 'billets') return ouvrirEcran(ECRAN.billets, m => m.afficherBillets(main, { api, fonction, actif: gardien(), annoncer, signaler, reprises, surChangement: v => { sale = v !== false; } }), { garderMessage: true });
   if (ecran === 'scan') return afficherScanAvec('');
-  if (ecran === 'ventes') { coque(); annoncer(''); return afficherVentes(main, { fonction, annoncer, signaler }); }
-  if (ecran === 'images') { coque(); annoncer(''); return afficherImages(main, { annoncer }); }
-  if (ecran === 'ambassadeurs') { coque(); annoncer(''); return afficherAmbassadeurs(main, { fonction, annoncer, signaler, actif: gardien() }); }
-  if (ecran === 'codes') { coque(); annoncer(''); return afficherCodesPromo(main, { api, fonction, annoncer, signaler, actif: gardien() }); }
-  if (ecran === 'avis') { coque(); annoncer(''); return afficherAvis(main, { fonction, annoncer, signaler, actif: gardien() }); }
-  if (ecran === 'reglages') { coque(); annoncer(''); return afficherReglages(main, { api, fonction, heure, actif: gardien(), annoncer, signaler, reprises, surChangement: v => { sale = v !== false; } }, location.hash.split('/')[2] || 'sejours'); }
-  if (ecran === 'comptes') { coque(); annoncer(''); return afficherComptes(main, { api, annoncer, signaler, moi: moi().nom, jeton }); }
+  if (ecran === 'ventes') return ouvrirEcran(ECRAN.ventes, m => m.afficherVentes(main, { fonction, annoncer, signaler, session: jeton() }));
+  if (ecran === 'images') return ouvrirEcran(() => import('./images-ecran.js'), m => m.afficherImages(main, { annoncer }));
+  if (ecran === 'ambassadeurs') return ouvrirEcran(() => import('./ambassadeurs.js'), m => m.afficherAmbassadeurs(main, { fonction, annoncer, signaler, actif: gardien() }));
+  if (ecran === 'codes') return ouvrirEcran(() => import('./codes-promo.js'), m => m.afficherCodesPromo(main, { api, fonction, annoncer, signaler, actif: gardien() }));
+  if (ecran === 'avis') return ouvrirEcran(() => import('./avis.js'), m => m.afficherAvis(main, { fonction, annoncer, signaler, actif: gardien() }));
+  if (ecran === 'reglages') return ouvrirEcran(() => import('./reglages.js'), m => m.afficherReglages(main, { api, fonction, heure, actif: gardien(), annoncer, signaler, reprises, surChangement: v => { sale = v !== false; } }, location.hash.split('/')[2] || 'sejours'));
+  if (ecran === 'comptes') return ouvrirEcran(() => import('./comptes.js'), m => m.afficherComptes(main, { api, annoncer, signaler, moi: moi().nom, jeton }));
   return afficherListe();
 }
-function afficherScanAvec(code) { coque(); annoncer(''); return afficherScan(main, { fonction, signaler, heure, actif: gardien() }, { codeInitial: code }); }
+function afficherScanAvec(billetLu) {
+  return ouvrirEcran(ECRAN.scan, m => { scanOuvert = m; return m.afficherScan(main, { fonction, signaler, heure, actif: gardien() }, { codeInitial: billetLu ? m.extraireCode(billetLu) : '' }); });
+}
+/* Écrans du bas de l'écran : préparés une fois l'écran demandé affiché, pour s'ouvrir sans attendre. */
+function preparerEcrans() {
+  if (navigator.connection?.saveData) return;
+  const charger = () => { for (const e of Object.keys(ECRAN)) if (peut(e)) ECRAN[e]().catch(() => { /* réessayé à l'ouverture de l'écran */ }); };
+  const quandLibre = () => (window.requestIdleCallback || (f => setTimeout(f, 500)))(charger, { timeout: 4000 });
+  if (document.readyState === 'complete') quandLibre(); else window.addEventListener('load', quandLibre, { once: true });
+}
 window.addEventListener('hashchange', () => {
   if (sale && !window.confirm(t('quitter'))) { history.replaceState(null, '', hashPrecedent); return; }
   sale = false; hashPrecedent = location.hash; route(); window.scrollTo(0, 0);
@@ -642,4 +660,4 @@ document.addEventListener('keydown', ev => {
   if (ev.key === 'Escape' && !$('#ad-apercu').hidden) fermerApercu();
   if (ev.key === '/' && !ev.target.closest('input, textarea, select') && $('#ad-cherche')) { ev.preventDefault(); $('#ad-cherche').focus(); }
 });
-if (demarrerInstallation()) route();
+if (demarrerInstallation()) { route(); if (jeton()) preparerEcrans(); }

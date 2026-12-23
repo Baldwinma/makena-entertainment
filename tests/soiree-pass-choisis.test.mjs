@@ -8,7 +8,7 @@ const require = createRequire(import.meta.url);
 process.env.ADMIN_SESSION_SECRET = 'secret-de-test';
 const { createAdminToken } = require('../netlify/functions/lib/admin-auth.js');
 fauxModule('stripe', function Stripe() {
-  return { paymentIntents: { retrieve: async () => ({ amount: 1, amount_received: 1, amount_refunded: 0 }) } };
+  return { paymentIntents: { retrieve: async () => ({ amount: 1, amount_received: 1, latest_charge: { amount_refunded: 0 } }) } };
 });
 
 const P3 = '3X Access Pass · Portimao 2027', P5 = 'Elite Pass · Portimao 2027';

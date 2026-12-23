@@ -105,14 +105,20 @@ test('remboursement : montant prévu, confirmation qui nomme l’acheteur, requ�
     await p.click('[data-ve-rembourser="o1"]');
     await p.waitForFunction(() => /\$30\.00/.test(document.querySelector('[data-commande="o1"]').textContent));
     assert.match(message, /\$30\.00/); assert.match(message, /Ama/);
-    assert.deepEqual(envois.remb, [{ paymentIntentId: 'pi_1', amount: 3000 }]);
+    /* deja : remboursé affiché ; operation : identifiant du clic (un double envoi ne rembourse qu'une fois) */
+    const { operation, ...corps } = envois.remb[0];
+    assert.equal(envois.remb.length, 1);
+    assert.match(operation, /^[0-9a-f-]{36}$/);
+    assert.deepEqual(corps, { paymentIntentId: 'pi_1', amount: 3000, deja: 0 });
     // Montant prévu remboursé en entier : la soirée est indiquée (ses billets seront annulés) et la confirmation le dit.
     await p.click('[data-ve-ouvrir="o3"]');
     p.once('dialog', d => { message = d.message(); d.accept(); });
     await p.click('[data-ve-rembourser="o3"]');
     await p.waitForFunction(() => /Remboursé|Refunded/.test(document.querySelector('[data-commande="o3"]').textContent));
     assert.match(message, /billets|tickets/i);
-    assert.deepEqual(envois.remb[1], { paymentIntentId: 'pi_3', amount: 6000, ticketId: 'dc_all_white_boat_party' });
+    const { operation: autre, ...corps2 } = envois.remb[1];
+    assert.notEqual(autre, operation, 'un autre remboursement est une autre opération');
+    assert.deepEqual(corps2, { paymentIntentId: 'pi_3', amount: 6000, deja: 0, ticketId: 'dc_all_white_boat_party' });
     assert.match(await p.textContent('[data-ve-dest]'), /2/);
     await p.click('[data-ve-envoyer]');
     assert.match(await p.textContent('#ve-email-err'), /objet|subject/i);

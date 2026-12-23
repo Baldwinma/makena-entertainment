@@ -11,7 +11,7 @@ fauxModule('stripe', function Stripe() {
   return {
     webhooks: { constructEvent: raw => JSON.parse(raw) },
     /* paiement ordinaire, sans paiement en plusieurs fois */
-    paymentIntents: { retrieve: async id => ({ id, metadata: {} }) },
+    paymentIntents: { retrieve: async id => ({ id, metadata: {}, amount_received: 5000, latest_charge: { amount_refunded: 0 } }) },
     refunds: { create: async r => { remboursements.push(r); return { id: 're_1', status: 'succeeded', amount: r.amount, charge: { refunded: chargeRemboursee } }; } },
   };
 });

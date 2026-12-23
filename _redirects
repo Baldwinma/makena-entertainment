@@ -32,6 +32,9 @@
 /stats/api/event https://plausible.io/api/event 200
 
 # Script du thème déplacé (empreinte et cache d'un an) : pages encore en cache
+# Admin : adresse versionnée (outils/site/admin-versions.mjs), servie depuis assets/admin
+/assets/admin-v/:version/* /assets/admin/:splat 200
+
 /theme-init.js /assets/socle/theme-init.js 301
 
 # Old admin tools: everything now lives in /admin (query kept, e.g. /check-in?ticket=…)

@@ -86,9 +86,10 @@ const ecrirePeriode = v => { try { localStorage.setItem(CLE_PERIODE, JSON.string
 
 /**
  * Section du tableau de bord ; ouvrir(idSoiree, email) ouvre le détail d'une soirée (remboursements),
+ * surOnglet(cle) : prévenu à chaque ouverture d'onglet (contenu lu à la demande).
  * extras : [{ cle, nom, noeud }] onglets en plus (détail d'une soirée, réservations de voyages) ; section.ouvrirOnglet(cle) en ouvre un.
  */
-export function tableauVentes(donnees, { ouvrir, extras = [] } = {}) {
+export function tableauVentes(donnees, { ouvrir, extras = [], surOnglet = () => {} } = {}) {
   let perso = lirePerso();
   const nom = (cle, defaut) => (perso[cle]?.nom || '').trim() || defaut;
   const vu = cle => !perso[cle]?.cache;
@@ -173,6 +174,7 @@ export function tableauVentes(donnees, { ouvrir, extras = [] } = {}) {
     barreFiltres.hidden = extra;
     persoZone.hidden = o !== 'dashboard';
     if (!extra) maj();
+    surOnglet(o);
   }
   const barreFiltres = el('div', { class: 'ad-filtres ad-vt-filtres', role: 'group', 'aria-label': t('vt_filtres') },
       champ('vt-periode', t('vt_periode'), fPeriode), dates,

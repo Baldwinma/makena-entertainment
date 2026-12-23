@@ -8,13 +8,13 @@ import { champEssai } from './essai.js';
 import { el, dollars, telechargerCsv, remplir, squelette } from './dom.js';
 import { tuiles, histogramme, classement } from './apercu.js';
 import { tableauVentes } from './ventes-tableau.js';
-import { afficherVoyages } from './voyages.js';
-import { afficherListes } from './listes.js';
-import { afficherGroupes } from './groupes.js';
-import { afficherAfriskii } from './partenaire.js';
 
 etendre({
-  ventes: ['Ventes', 'Sales'],
+  ve_nouvelles: ['De nouvelles ventes sont arrivées.', 'New sales came in.'], ve_actualiser: ['Actualiser', 'Refresh'],
+  ve_ancien: ['Chiffres de votre dernière visite : la mise à jour n’a pas abouti.', 'Figures from your last visit: the update failed.'],
+  ve_change: ['Cette commande a déjà été remboursée de {m} entre-temps. Rien n’a été remboursé : vérifiez le montant.', 'This order was already refunded {m} in the meantime. Nothing was refunded: check the amount.'],
+  ve_trace: ['{m} par {p}, le {d}', '{m} by {p}, {d}'],
+  ve_ok_alerte: ['{m} remboursés à {n}, mais attention : {a}', '{m} refunded to {n}, but note: {a}'],
   ve_titre: ['Ventes', 'Sales'],
   ve_intro: ['Toutes les ventes, soirées, pass et group trips, puis le détail d’une soirée et les réservations de voyages.', 'All sales, events, passes and group trips, then one event in detail and the trip bookings.'],
   ve_apercu: ['Vue d’ensemble', 'Overview'],
@@ -76,11 +76,21 @@ function evolution(actuel, avant) {
   return { texte: (p > 0 ? '+' : p < 0 ? '−' : '') + Math.abs(p) + ' %', ton: p > 0 ? 'hausse' : p < 0 ? 'baisse' : null };
 }
 
-export async function afficherVentes(main, { fonction, annoncer, signaler }) {
+/* Dernière vue des ventes, gardée en mémoire seulement (jamais sur l'appareil) et pour cette connexion :
+   revenir sur l'écran l'affiche tout de suite, puis la mise à jour se fait derrière. */
+let garde = null;
+
+export async function afficherVentes(main, ctx, { aJour = false } = {}) {
+  const { fonction, annoncer, signaler, session = '' } = ctx;
   main.className = 'ad-main ad-main--large';
   main.setAttribute('aria-busy', 'true');
   remplir(main, el('h1', { texte: t('ve_titre') }), squelette(t('chargement'), 'tuiles'));
-  const [rSoirees, rResume] = await Promise.allSettled([fonction('admin-event-content'), fonction('admin-sales-summary')]);
+  if (garde?.session !== session) garde = null;
+  const lire = () => Promise.allSettled([fonction('admin-event-content'), fonction('admin-sales-summary')]);
+  const vus = garde?.lus;
+  const [rSoirees, rResume] = vus || await lire();
+  const reussi = l => l.every(r => r.status === 'fulfilled');
+  if (!vus && reussi([rSoirees, rResume])) garde = { session, lus: [rSoirees, rResume] };
   main.removeAttribute('aria-busy');
   // Liste des soirées indisponible : on le signale, le reste de l'écran (ventes, voyages) s'affiche quand même
   if (rSoirees.status === 'rejected') signaler(rSoirees.reason, () => afficherVentes(main, { fonction, annoncer, signaler }));
@@ -108,16 +118,48 @@ export async function afficherVentes(main, { fonction, annoncer, signaler }) {
   const groupes = el('section', { class: 'ad-ve-listes ad-ve-groupes', id: 've-groupes', 'data-ve-groupes': true });
   /* Listes d'inscrits et paiements groupés : deux listes de personnes, un seul onglet (6 onglets ne tiennent pas sur téléphone) */
   const personnes = el('div', { class: 'ad-ve-personnes' }, listes, groupes);
-  const voirVoyages = () => principal?.ouvrirOnglet ? principal.ouvrirOnglet('voyages') : voyages.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
-  const vue = r => (r.tableau ? tableauVentes(r.tableau, { ouvrir, extras: [{ cle: 'soiree', nom: t('ve_o_soiree'), noeud: detail }, { cle: 'voyages', nom: t('ve_o_voyages'), noeud: blocVoyages }, { cle: 'listes', nom: t('ve_o_listes'), noeud: personnes }] }) : apercu(r, ouvrir));
+  const versVoyages = () => voyages.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+  /* Voyages et Listes : lus à l'ouverture de leur onglet, une seule fois */
+  const outils = { fonction, annoncer, signaler };
+  const nonCharge = noeud => e => { console.error('ventes : bloc non chargé', e); remplir(noeud, el('p', { class: 'ad-err', role: 'alert', texte: t('ecran_err') })); };
+  const ouverts = {};
+  const CONTENU = {
+    voyages: () => Promise.all([
+      import('./voyages.js').then(m => m.afficherVoyages(voyages, outils, { integre: true })).catch(nonCharge(voyages)),
+      import('./partenaire.js').then(m => m.afficherAfriskii(afriskii, outils)).catch(nonCharge(afriskii))]),
+    listes: () => Promise.all([
+      import('./listes.js').then(m => m.afficherListes(listes, outils)).catch(nonCharge(listes)),
+      import('./groupes.js').then(m => m.afficherGroupes(groupes, outils)).catch(nonCharge(groupes))]),
+  };
+  const remplirOnglet = cle => (CONTENU[cle] ? (ouverts[cle] ||= CONTENU[cle]()) : null);
+  const vue = r => (r.tableau ? tableauVentes(r.tableau, { ouvrir, surOnglet: remplirOnglet, extras: [{ cle: 'soiree', nom: t('ve_o_soiree'), noeud: detail }, { cle: 'voyages', nom: t('ve_o_voyages'), noeud: blocVoyages }, { cle: 'listes', nom: t('ve_o_listes'), noeud: personnes }] }) : apercu(r, ouvrir));
   const principal = rResume.status === 'fulfilled' ? vue(rResume.value) : apercuErreur();
   /* le tableau de bord porte le détail d'une soirée et les voyages dans leurs onglets ; sinon ils suivent l'aperçu */
   remplir(main, el('h1', { texte: t('ve_titre') }), el('p', { class: 'ad-sous', texte: t('ve_intro') }),
     principal, principal.matches?.('[data-vt]') ? null : detail, principal.matches?.('[data-vt]') ? null : blocVoyages, principal.matches?.('[data-vt]') ? null : personnes);
-  afficherListes(listes, { fonction, annoncer, signaler });
-  afficherGroupes(groupes, { fonction, annoncer, signaler });
-  afficherAfriskii(afriskii, { fonction, annoncer, signaler });
-  afficherVoyages(voyages, { fonction, annoncer, signaler }, { integre: true }).then(() => { if (location.hash.startsWith('#/voyages')) voirVoyages(); });
+  const surVoyages = location.hash.startsWith('#/voyages');
+  if (principal.ouvrirOnglet) { if (surVoyages) principal.ouvrirOnglet('voyages'); } else {
+    /* sans tableau de bord : pas d'onglets, tout est à la suite */
+    remplirOnglet('listes');
+    remplirOnglet('voyages').then(() => { if (surVoyages) versVoyages(); });
+  }
+  if (vus && !aJour) actualiser();
+
+  /** Vue gardée affichée : relit les ventes. Écran remplacé s'il n'a pas servi, sinon un bouton le propose (rien n'est perdu). */
+  async function actualiser() {
+    let touche = false;
+    const noter = () => { touche = true; };
+    for (const e of ['pointerdown', 'keydown']) main.addEventListener(e, noter, { once: true });
+    const neufs = await lire();
+    for (const e of ['pointerdown', 'keydown']) main.removeEventListener(e, noter);
+    if (!principal.isConnected) return;
+    if (!reussi(neufs)) { garde = null; annoncer(t('ve_ancien'), { ton: 'erreur', action: { texte: t('recharger'), faire: () => afficherVentes(main, ctx) } }); return; }
+    const pareil = JSON.stringify(neufs) === JSON.stringify(vus);
+    garde = { session, lus: neufs };
+    if (pareil) return;
+    const refaire = () => { annoncer(''); garde = { session, lus: neufs }; afficherVentes(main, ctx, { aJour: true }); };
+    if (touche || surVoyages) annoncer(t('ve_nouvelles'), { action: { texte: t('ve_actualiser'), faire: refaire } }); else refaire();
+  }
 
   function apercuErreur() {
     const bloc = el('section', { class: 'ad-ve-apercu', 'data-ve-apercu': true },
@@ -185,7 +227,7 @@ export async function afficherVentes(main, { fonction, annoncer, signaler }) {
     const action = el('div', { class: 'ad-cmd-action' });
     const panneau = el('div', { class: 'ad-cmd-remb', id: id + '-p', hidden: true });
     const err = el('p', { class: 'ad-err', id: id + '-err', role: 'alert' });
-    let ouvert = false;
+    let ouvert = false, operation = crypto.randomUUID();
     function dessiner() {
       etat.replaceChildren();
       if (o.refundStatusUnknown) etat.append(el('span', { class: 'ad-statut', texte: t('ve_rembourse_m', { m: '?' }) }), el('span', { class: 'ad-meta', texte: t('ve_inconnu') }));
@@ -206,12 +248,26 @@ export async function afficherVentes(main, { fonction, annoncer, signaler }) {
         if (!window.confirm(t('ve_confirmer_remb', { m: dollars(c), n: nom }) + (annule ? t('ve_confirmer_billets') : ''))) return;
         bt.disabled = true;
         try {
-          const r = await fonction('admin-issue-refund', { methode: 'POST', corps: { paymentIntentId: o.stripe_payment_intent_id, amount: c, ...(annule ? { ticketId: choix.value } : {}) } });
+          const r = await fonction('admin-issue-refund', { methode: 'POST', corps: { paymentIntentId: o.stripe_payment_intent_id, amount: c, deja: o.amountRefunded || 0, operation, ...(annule ? { ticketId: choix.value } : {}) } });
+          operation = crypto.randomUUID();
+          garde = null;
           o.amountRefunded = (o.amountRefunded || 0) + (r.amount || c);
-          annoncer(t('ve_ok_remb', { m: dollars(r.amount || c), n: nom }), { ton: 'ok' });
+          if (r.warning) annoncer(t('ve_ok_alerte', { m: dollars(r.amount || c), n: nom, a: r.warning }), { ton: 'erreur' });
+          else annoncer(t('ve_ok_remb', { m: dollars(r.amount || c), n: nom }), { ton: 'ok' });
           dessiner(); majResume();
           (action.querySelector('button') || etat).focus?.();
-        } catch (e) { bt.disabled = false; err.textContent = e.corps?.error || t('err_reseau'); }
+        } catch (e) {
+          bt.disabled = false;
+          /* réponse reçue : le prochain essai est une autre opération ; réseau coupé : la même, Stripe ne la fait qu'une fois */
+          if (e.statut) operation = crypto.randomUUID();
+          if (e.statut === 409 && Number.isInteger(e.corps?.dejaRembourse)) {
+            o.amountRefunded = e.corps.dejaRembourse;
+            dessiner(); majResume();
+            annoncer(t('ve_change', { m: dollars(o.amountRefunded) }), { ton: 'erreur' });
+            return;
+          }
+          err.textContent = e.corps?.error || t('err_reseau');
+        }
       } });
       remplir(panneau, el('div', { class: 'ad-champ' }, el('label', { for: id + '-m', texte: t('ve_montant') }), el('div', { class: 'ad-actions' }, montant, bt)), err);
       panneau.hidden = !ouvert;
@@ -221,7 +277,8 @@ export async function afficherVentes(main, { fonction, annoncer, signaler }) {
     return el('li', { class: 'ad-cmd', 'data-commande': o.id },
       el('div', { class: 'ad-cmd-l' },
         el('p', { class: 'ad-cmd-nom' }, el('span', { texte: o.customer_name || '—' }), el('span', { class: 'ad-cmd-mail', texte: o.customer_email || '' })),
-        el('p', { class: 'ad-cmd-sous', texte: [billets, jour(o.purchased_at)].filter(Boolean).join(' · ') })),
+        el('p', { class: 'ad-cmd-sous', texte: [billets, jour(o.purchased_at)].filter(Boolean).join(' · ') }),
+        ...(o.remboursements || []).map(r => el('p', { class: 'ad-cmd-sous', 'data-ve-trace': true, texte: t('ve_rembourse_tout') + ' : ' + t('ve_trace', { m: dollars(r.montant), p: r.par, d: jour(r.le) }) }))),
       el('div', { class: 'ad-cmd-r' }, el('p', { class: 'ad-cmd-montant', texte: dollars(o.amount_total) }), etat),
       action, panneau);
   }

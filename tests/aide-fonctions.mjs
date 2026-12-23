@@ -40,6 +40,7 @@ export function fausseBase(tables = {}, { erreurs = {}, reel = false, plafond = 
       in(k, v) { q.filtres.push(l => v.includes(l[k])); return c; },
       not(k, op, v) { q.filtres.push(l => !(op === 'like' && new RegExp('^' + v.replace(/%/g, '.*') + '$').test(l[k]))); return c; },
       ilike(k, v) { const re = new RegExp('^' + String(v).replace(/\\([%_\\])|([%_])|([.*+?^${}()|[\]\\])/g, (m, e, j, x) => e ? '\\' + e : j ? (j === '%' ? '.*' : '.') : '\\' + x) + '$', 'i'); q.filtres.push(l => re.test(String(l[k] ?? ''))); return c; }, like(k, v) { const re = new RegExp('^' + String(v).replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/%/g, '.*').replace(/_/g, '.') + '$'); q.filtres.push(l => re.test(String(l[k] ?? ''))); return c; }, gte() { return c; }, lte() { return c; }, lt(k, v) { q.filtres.push(l => l[k] < v); return c; }, gt(k, v) { q.filtres.push(l => l[k] > v); return c; }, or() { return c; }, is(k, v) { q.filtres.push(l => (l[k] ?? null) === v); return c; },
+      lt(k, v) { q.filtres.push(l => l[k] < v); return c; },
       order() { return c; }, limit() { return c; }, range(a, b) { q.plage = [a, b]; return c; },
       single() { const r = fin(); if (r.error) return Promise.resolve(r); return Promise.resolve({ data: r.data[0] || null, error: r.data[0] ? null : { message: 'none' } }); },
       maybeSingle() { const r = fin(); if (r.error) return Promise.resolve(r); return Promise.resolve({ data: r.data[0] || null, error: null }); },

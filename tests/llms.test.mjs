@@ -18,7 +18,7 @@ test('llms.txt : format llmstxt.org — titre, résumé de l’accueil, sections
   const txt = await (await appel(async () => null)).text();
   const lignes = txt.split('\n');
   assert.equal(lignes[0], '# Makena Entertainment');
-  assert.match(txt, /^> Afrobeats & Caribbean events, group trips and festival weekends\./m);
+  assert.match(txt, /^> Afrobeats & Caribbean parties by Makena: 13 parties in Portimão/m);
   for (const s of ['## Destinations', '## Group trips', '## Guides', '## Join and contact', '## Optional']) assert.ok(lignes.includes(s), s);
   assert.match(txt, /^- \[Portimão\]\(https:\/\/makenaevents\.com\/portimao\): .+/m);
   assert.match(txt, /^- \[[^\]]+\]\(https:\/\/makenaevents\.com\/trips\)/m);

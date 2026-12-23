@@ -6,9 +6,9 @@ import { rendu } from './aide.mjs';
 
 const VIEWPORT = /name="viewport" content="[^"]*interactive-widget=resizes-content/;
 
-test('viewport : le clavier réduit la page (pages rendues, 404, admin, afriskii-partner)', async () => {
+test('viewport : le clavier réduit la page (pages rendues, 404, admin)', async () => {
   assert.match(await rendu('/'), VIEWPORT);
-  for (const f of ['404.html', 'admin/index.html', 'afriskii-partner.html']) assert.match(readFileSync(f, 'utf8'), VIEWPORT, f);
+  for (const f of ['404.html', 'admin/index.html']) assert.match(readFileSync(f, 'utf8'), VIEWPORT, f);
 });
 
 test('prénom et nom : majuscule en début de mot ; Instagram : sans correction', async () => {

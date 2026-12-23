@@ -422,3 +422,10 @@ Confirmation selon la maquette 3.
 - Admin : panneaux collants en `dvh`.
 - Test : `mobile-natif` (balise viewport, champs, aucun `:hover` hors `(hover: hover)`).
 - À confirmer sur un vrai téléphone : clavier Android, zoom des champs iPhone, toucher sans effet collé.
+
+## 44. Afriskii : page partenaire retirée, ventes dans l'Admin (23/12)
+
+- La page publique `/afriskii-partner` (accès par code) est supprimée. `/afriskii-partner` et `/afriskii-partner.html` redirigent vers `/admin/` (301).
+- Les mêmes données (commandes de billets, encaissé, réservations Snow Escape, export CSV) sont dans Admin › Ventes › onglet Voyages, bloc « Partenaire Afriskii », avec la session admin (rôle gestion).
+- La fonction `admin-afriskii-orders` ne change pas. Le code partenaire (`AFRISKII_PARTNER_TOKEN`) n'est plus utilisé par le site ; la variable peut être retirée de Netlify.
+- Tests : `admin-afriskii` (données, session admin sans code partenaire, texte sûr, CSV, 375 px, redirection), `partenaire` retiré.

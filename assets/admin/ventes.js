@@ -11,6 +11,7 @@ import { tableauVentes } from './ventes-tableau.js';
 import { afficherVoyages } from './voyages.js';
 import { afficherListes } from './listes.js';
 import { afficherGroupes } from './groupes.js';
+import { afficherAfriskii } from './partenaire.js';
 
 etendre({
   ventes: ['Ventes', 'Sales'],
@@ -100,18 +101,22 @@ export async function afficherVentes(main, { fonction, annoncer, signaler }) {
     choix.focus({ preventScroll: true });
   };
   const voyages = el('section', { class: 'ad-ve-voyages', id: 've-voyages', 'data-ve-voyages': true });
+  /* ventes du partenaire Afriskii (ancienne page publique /afriskii-partner) : sous les voyages, même onglet */
+  const afriskii = el('section', { class: 'ad-ve-voyages ad-ve-afriskii', id: 've-afriskii', 'data-ve-afriskii': true });
+  const blocVoyages = el('div', { class: 'ad-ve-bloc-voyages' }, voyages, afriskii);
   const listes = el('section', { class: 'ad-ve-listes', id: 've-listes', 'data-ve-listes': true });
   const groupes = el('section', { class: 'ad-ve-listes ad-ve-groupes', id: 've-groupes', 'data-ve-groupes': true });
   /* Listes d'inscrits et paiements groupés : deux listes de personnes, un seul onglet (6 onglets ne tiennent pas sur téléphone) */
   const personnes = el('div', { class: 'ad-ve-personnes' }, listes, groupes);
   const voirVoyages = () => principal?.ouvrirOnglet ? principal.ouvrirOnglet('voyages') : voyages.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
-  const vue = r => (r.tableau ? tableauVentes(r.tableau, { ouvrir, extras: [{ cle: 'soiree', nom: t('ve_o_soiree'), noeud: detail }, { cle: 'voyages', nom: t('ve_o_voyages'), noeud: voyages }, { cle: 'listes', nom: t('ve_o_listes'), noeud: personnes }] }) : apercu(r, ouvrir));
+  const vue = r => (r.tableau ? tableauVentes(r.tableau, { ouvrir, extras: [{ cle: 'soiree', nom: t('ve_o_soiree'), noeud: detail }, { cle: 'voyages', nom: t('ve_o_voyages'), noeud: blocVoyages }, { cle: 'listes', nom: t('ve_o_listes'), noeud: personnes }] }) : apercu(r, ouvrir));
   const principal = rResume.status === 'fulfilled' ? vue(rResume.value) : apercuErreur();
   /* le tableau de bord porte le détail d'une soirée et les voyages dans leurs onglets ; sinon ils suivent l'aperçu */
   remplir(main, el('h1', { texte: t('ve_titre') }), el('p', { class: 'ad-sous', texte: t('ve_intro') }),
-    principal, principal.matches?.('[data-vt]') ? null : detail, principal.matches?.('[data-vt]') ? null : voyages, principal.matches?.('[data-vt]') ? null : personnes);
+    principal, principal.matches?.('[data-vt]') ? null : detail, principal.matches?.('[data-vt]') ? null : blocVoyages, principal.matches?.('[data-vt]') ? null : personnes);
   afficherListes(listes, { fonction, annoncer, signaler });
   afficherGroupes(groupes, { fonction, annoncer, signaler });
+  afficherAfriskii(afriskii, { fonction, annoncer, signaler });
   afficherVoyages(voyages, { fonction, annoncer, signaler }, { integre: true }).then(() => { if (location.hash.startsWith('#/voyages')) voirVoyages(); });
 
   function apercuErreur() {

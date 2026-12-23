@@ -42,6 +42,8 @@
 /checkout-test.html /admin 301
 /trip-bookings-admin /admin 301
 /trip-bookings-admin.html /admin 301
+/afriskii-partner /admin/ 301
+/afriskii-partner.html /admin/ 301
 
 # Canonical redirects from .html URLs
 /index.html / 301

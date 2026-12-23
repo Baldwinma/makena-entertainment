@@ -1887,6 +1887,15 @@ html.ad-theme-change *,html.ad-theme-change *::before,html.ad-theme-change *::af
 .lk-ad-sw::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:transform .25s cubic-bezier(.22,1,.36,1)}
 .lk-ad-sw[aria-checked=true]{background:#30A46C}
 .lk-ad-sw[aria-checked=true]::after{transform:translateX(20px)}
+.lk-ad-el{display:flex;align-items:center;gap:12px;min-height:48px;padding:0 10px 0 14px;border-top:1px solid color-mix(in srgb,currentColor 10%,transparent);cursor:pointer}
+.lk-ad-el:first-child{border-top:0}
+.lk-ad-el-t{flex:1;min-width:0;font-size:.9375rem;font-weight:500}
+.lk-ad-el-t small{display:block;font-size:.8125rem;font-weight:400;opacity:.7}
+.lk-ad-el--n{cursor:default;padding:8px 10px 8px 14px}
+.lk-ad-pas{display:flex;align-items:center;gap:6px;flex:none}
+.lk-ad-pas .lk-ad-bt{width:44px;font-size:1.25rem}
+.lk-ad-pas .lk-ad-bt:disabled{opacity:.35;cursor:default}
+.lk-ad-pas .lk-ad-n{flex:none;width:52px;height:44px;padding:0;text-align:center;font-size:1rem;font-weight:600}
 .lk-ad-conf{font-size:.875rem}
 .lk-ad-oui,.lk-ad-non{height:44px;padding:0 14px;border-radius:12px;border:0;font:inherit;font-weight:600;cursor:pointer}
 .lk-ad-oui{background:#E5484D;color:#fff}

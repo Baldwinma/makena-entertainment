@@ -42,6 +42,9 @@ html.mk[data-theme=dark] .lk{--c0:#121212;--ca:#080808;--ac:#2FC6C0;--at:#041214
 .lk-pr .lk-m{margin-top:14px;color:var(--tx)}
 .lk-pr .lk-bo{position:absolute;left:16px;right:16px;bottom:104px}
 
+/* sans grande photo : bloc plus court, les rubans restent */
+.lk-pr--nu{height:360px}
+
 /* titres de section */
 .lk-s{display:flex;align-items:center;gap:12px}
 :root.mk .lk-s h2{flex:1;margin:0;font:700 19px/1.1 var(--dsp);letter-spacing:-.045em;word-spacing:.12em;text-transform:uppercase}
@@ -59,6 +62,9 @@ html.mk[data-theme=dark] .lk{--c0:#121212;--ca:#080808;--ac:#2FC6C0;--at:#041214
 .lk .lk-rg{position:absolute;left:-5%;top:0;width:110%;height:calc(100% - 28px);z-index:-1;fill:none;stroke:url(#lk-dg);stroke-width:60;stroke-linecap:round;overflow:visible}
 
 .lk-ev{--w:var(--f);padding:0 16px}
+.lk>:not(.lk-gd)+.lk-ev{padding-top:42px}
+/* petites photos masquées */
+.lk-r>.lk-n:first-child{grid-column:1/3;padding-left:6px}
 .lk-ev .lk-ca,.lk-fin .lk-ca{padding:0 14px 0 10px;margin-top:12px}
 .lk-r{display:grid;grid-template-columns:62px minmax(0,1fr) auto;gap:12px;align-items:center;min-height:78px}
 .lk-r+.lk-r{border-top:1px solid var(--li)}

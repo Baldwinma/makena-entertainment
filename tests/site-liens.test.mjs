@@ -68,6 +68,29 @@ test('Admin : photo du haut, groupes par ville, Snapchat reconnu par son adresse
   assert.match(h, /Grab<br><em>yours\.<\/em>/);
 });
 
+test('nombre de soirées réglé dans l’Admin : 5 puis 10 sur la page', async () => {
+  for (const n of [5, 10]) {
+    const h = await rendu('/links', avec(c => { c.affichage = { nombre: n }; }));
+    assert.equal((h.match(/data-lk-ev="liens_soiree"/g) || []).length, n);
+  }
+});
+
+test('chaque élément se masque seul ; tout le reste demeure', async () => {
+  const MARQUES = { logo: 'class="lk-logo-l"', accroche: 'The most iconic parties of your life</p>', billets: 'class="lk-pr', photo: 'fetchpriority="high"', dates: 'class="lk-pr-d', prix: 'from €15', groupe: 'class="lk-gd', soirees: 'class="lk-ev', tout: 'class="lk-tout"', passes: 'data-lk-ev="liens_pass"', vignettes: 'class="lk-th', lieux: 'data-s="paris"', site: 'data-lk-ev="liens_site"', externes: 'data-lk-ev="liens_externe"', reseaux: 'class="lk-soc"', barre: 'class="lk-dock' };
+  const DEPEND = { billets: ['photo', 'dates'], soirees: ['tout', 'passes'] };
+  const page = async a => (await rendu('/links', avec(c => {
+    c.affichage = a; c.externes.push({ nom: 'Shotgun', url: 'https://shotgun.live/x', icone: 'lien', visible: true, valide: true });
+  }))).replace(/<script[\s\S]*?<\/script>/g, '');
+  const vus = async a => { const h = await page(a); return Object.keys(MARQUES).filter(k => !h.includes(MARQUES[k])); };
+  assert.deepEqual(await vus({}), []);
+  for (const k of Object.keys(MARQUES)) assert.deepEqual(await vus({ [k]: false }), Object.keys(MARQUES).filter(x => x === k || DEPEND[k]?.includes(x)), k);
+  const sansNom = await page({ nom: false });
+  assert.match(sansNom, /<h1 class="mk-vh">Makena Entertainment<\/h1>/, 'nom gardé pour Google et les lecteurs d’écran');
+  const rien = await page(Object.fromEntries([...Object.keys(MARQUES), 'nom'].map(k => [k, false])));
+  assert.match(rien, /<h1/);
+  assert.doesNotMatch(rien, /lk-haut|lk-pr|lk-dock/);
+});
+
 test('ancien contenu enregistré (diaporama, anciens textes) : la nouvelle page s’affiche quand même', async () => {
   const h = await rendu('/links', avec(c => {
     delete c.groupes; delete c.haut.accroche;
@@ -219,4 +242,33 @@ test('/links : réseaux accessibles au-dessus du bandeau cookies', async () => {
   await p.waitForTimeout(600);
   const [bas, haut] = await p.evaluate(() => [document.querySelector('.lk-soc').getBoundingClientRect().bottom, document.querySelector('#mk-cookies').getBoundingClientRect().top]);
   assert.ok(bas <= haut, `réseaux ${bas} sous le bandeau ${haut}`);
+});
+
+test('prix masqués : « View » partout, mais une soirée complète le dit encore', async () => {
+  const c = structuredClone(DEFAUTS.liens); c.affichage = { prix: false };
+  const autre = await serveur(async k => (k === 'site:page:en:liens' ? JSON.stringify(c) : enVente(k)));
+  try {
+    const x = await b.newContext({ viewport: { width: 390, height: 844 } }); await horsLigne(x);
+    const p = await x.newPage();
+    await p.route('**/ticket-availability', r => r.fulfill({ json: { events: [
+      { ticketId: 'pt27_welcome_party', soldOut: true, tiers: [], activeTier: null },
+      { ticketId: 'pt27_brunch_day_party_june_6', soldOut: false, tiers: [], activeTier: { amount: 2500, currency: 'eur' } }] } }));
+    await p.goto(autre.url + '/links');
+    await p.waitForFunction(() => /Sold out/.test(document.querySelector('[data-lk-prix="pt27_welcome_party"]').textContent));
+    assert.equal(await p.textContent('[data-lk-prix="pt27_brunch_day_party_june_6"]'), 'View');
+    assert.doesNotMatch(await p.textContent('.lk'), /€/);
+  } finally { autre.close(); }
+});
+
+test('grande photo masquée : le bouton ne touche pas les dates', async () => {
+  const c = structuredClone(DEFAUTS.liens); c.affichage = { photo: false };
+  const autre = await serveur(async k => (k === 'site:page:en:liens' ? JSON.stringify(c) : enVente(k)));
+  try {
+    for (const [width, height] of [[390, 844], [360, 660]]) {
+      const x = await b.newContext({ viewport: { width, height }, reducedMotion: 'reduce' }); await horsLigne(x);
+      const p = await x.newPage(); await p.goto(autre.url + '/links');
+      const [bas, haut] = await p.evaluate(() => [document.querySelector('.lk-pr-d').getBoundingClientRect().bottom, document.querySelector('.lk-pr .lk-bo').getBoundingClientRect().top]);
+      assert.ok(haut - bas >= 16, `${width} : ${haut - bas}`);
+    }
+  } finally { autre.close(); }
 });

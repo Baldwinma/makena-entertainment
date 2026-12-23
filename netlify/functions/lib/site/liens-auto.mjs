@@ -4,8 +4,8 @@ import { periodeCourte, horaire, jour, MOIS, JOURS } from './format.mjs';
 import catalogue from '../ticket-catalog.js';
 import { programmeAuto } from './programme-auto.mjs';
 import { lienSur } from './echappe.mjs';
+import { NOMBRE_SOIREES, MAX_SOIREES } from './liens-reglages.mjs';
 
-const PAR_DEFAUT = 3;
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
 const plein = v => typeof v === 'string' && v.trim() !== '';
 const photosDe = l => (Array.isArray(l) ? l.map(p => (typeof p === 'string' ? p : p && p.image)).filter(plein) : []);
@@ -50,7 +50,7 @@ function ligne(d, r, soirees, auj, textes) {
   const possibles = festival
     ? programmeAuto(d, [d._chemin, ...(d._anciens || [])], soirees || {}).filter(ev => ev && ev.id && DATE.test(ev.date || '') && ev.date >= auj).map(ev => soiree(ev, d, auj))
     : [];
-  const etoiles = Array.isArray(r.avant) && r.avant.length > 0;
+  const etoiles = Array.isArray(r.avant) ? r.avant : [];
   const photos = photosDe(r.photos), page = [festival ? d.photo_haut : d.photo].filter(plein);
   const vente = venteDe(d, auj), enVente = vente === 'ouvert';
   /* le prix d'appel vient d'un seul catalogue de devise : celle de la première soirée en vente */
@@ -70,9 +70,8 @@ function ligne(d, r, soirees, auj, textes) {
     enVente, prix: memes.length ? Math.min(...memes.map(s => s.prix)) : null, devise: memes[0]?.devise || '', billets_prix: memes.map(s => s.billet),
     passes: festival && vente !== 'cache' ? ((d.packages && d.packages.liste) || []).map(p => String(p?.nom || '').replace(/\s+pass$/i, '')).filter(Boolean) : [],
     lien_passes: `${d._chemin}#passes`,
-    /* aucune ★ choisie dans l'Admin : les 3 prochaines soirées */
-    avant: etoiles ? possibles.filter(s => r.avant.includes(s.id)) : possibles.slice(0, PAR_DEFAUT),
-    etoiles, possibles,
+    /* soirées ★ de l'Admin ; composerLiens complète avec les prochaines */
+    avant: possibles.filter(s => etoiles.includes(s.id)), possibles,
     visible: r.visible !== false && !passe,
     valide: r.valide === true, passe, absente: false,
     ordre: Number.isFinite(r.ordre) ? r.ordre : null,
@@ -119,12 +118,15 @@ export function liensAuto(contenu, pages, soirees, auj = new Date().toISOString(
 
 const estWhatsapp = x => /^https?:\/\/(?:[\w-]+\.)?(?:whatsapp\.com|wa\.me)\//i.test(x.url);
 
-/** Page affichée, à partir des lignes : une vedette (première en vente, sinon première avec des soirées), ses soirées et les ★ des autres,
- *  les autres lieux, les groupes (sans groupe saisi : les liens WhatsApp externes), et rien de répété. */
-export function composerLiens({ destinations = [], externes = [], reseaux = [], groupes = [] } = {}) {
+/** Page affichée, à partir des lignes : une vedette (première en vente, sinon première avec des soirées), les soirées (toutes les ★,
+ *  complétées par les prochaines de la vedette jusqu'au nombre choisi), les autres lieux, les groupes (sans groupe saisi : les liens WhatsApp externes), et rien de répété. */
+export function composerLiens({ destinations = [], externes = [], reseaux = [], groupes = [] } = {}, nombre = NOMBRE_SOIREES) {
   const auto = destinations.filter(d => d.auto);
   const vedette = auto.find(d => d.enVente && d.prix != null) || auto.find(d => d.enVente) || auto.find(d => d.possibles.length) || auto[0] || null;
-  const soirees = vedette ? [...vedette.avant, ...auto.filter(d => d !== vedette && d.etoiles).flatMap(d => d.avant)] : [];
+  const voulu = Number.isFinite(nombre) && nombre >= 1 ? Math.min(MAX_SOIREES, Math.floor(nombre)) : NOMBRE_SOIREES;
+  const libres = Math.max(0, voulu - auto.reduce((n, d) => n + d.avant.length, 0));
+  const ajoutees = vedette ? vedette.possibles.filter(s => !vedette.avant.includes(s)).slice(0, libres) : [];
+  const soirees = vedette ? [...vedette.possibles.filter(s => vedette.avant.includes(s) || ajoutees.includes(s)), ...auto.filter(d => d !== vedette).flatMap(d => d.avant)] : [];
   const enBas = new Set(reseaux.map(x => x.url));
   const chats = groupes.length ? groupes : externes.filter(estWhatsapp).slice(0, 1);
   const pris = new Set([...enBas, ...chats.map(x => x.url)]);

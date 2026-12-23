@@ -15,10 +15,11 @@ const ouvrir = async (largeur = 1280) => {
   return p;
 };
 const enregistrer = async p => {
+  const brouillons = () => p.requetes.filter(r => r.corps?.action === 'brouillon');
+  const avant = brouillons().length;
   await p.click('[data-ad-action="brouillon"]');
-  await p.waitForFunction(() => true);
-  for (let i = 0; i < 50 && !p.requetes.some(r => r.corps?.action === 'brouillon'); i++) await p.waitForTimeout(100);
-  return p.requetes.filter(r => r.corps?.action === 'brouillon').at(-1).corps.contenu;
+  for (let i = 0; i < 50 && brouillons().length === avant; i++) await p.waitForTimeout(100);
+  return brouillons().at(-1).corps.contenu;
 };
 
 test('une ligne par destination : tout sur la même ligne, interrupteur, ★, ✎, ✓', async () => {
@@ -97,6 +98,7 @@ test('pas de débordement à 375 px, aucune erreur', async () => {
 
 test('vignettes : chemin du site (pas /admin/images), image chargée', async () => {
   const p = await ouvrir();
+  await p.locator('[data-lk-rang="portimao"]').scrollIntoViewIfNeeded(); /* image chargée à l'approche */
   await p.waitForFunction(() => document.querySelector('[data-lk-rang="portimao"] img')?.complete);
   const [src, w] = await p.$eval('[data-lk-rang="portimao"] img', i => [i.getAttribute('src'), i.naturalWidth]);
   assert.match(src, /^\/images\//);
@@ -125,4 +127,45 @@ test('groupes par ville : ajoutés dans l’Admin, écrits dans le contenu', asy
   await p.click(`${r} [data-lk-valider]`);
   const g = (await enregistrer(p)).groupes;
   assert.deepEqual([g.length, g[0].nom, g[0].url, g[0].valide], [1, 'Paris', 'https://chat.whatsapp.com/test', true]);
+});
+
+test('nombre de soirées : − et +, ou saisi au clavier, borné de 1 à 20', async () => {
+  const p = await ouvrir(375);
+  const champ = '[data-lk-nombre]';
+  assert.equal(await p.inputValue(champ), '3');
+  await p.click('[data-lk-plus]'); await p.click('[data-lk-plus]'); await p.click('[data-lk-moins]');
+  assert.equal(await p.inputValue(champ), '4');
+  assert.equal((await enregistrer(p)).affichage.nombre, 4);
+  await p.fill(champ, '99'); await p.press(champ, 'Tab');
+  assert.equal(await p.inputValue(champ), '20');
+  assert.equal(await p.isDisabled('[data-lk-plus]'), true);
+  await p.fill(champ, ''); await p.press(champ, 'Tab');
+  assert.equal(await p.inputValue(champ), '20', 'vide : la valeur d’avant revient');
+  const t = await p.$eval('[data-lk-plus]', x => x.getBoundingClientRect().toJSON());
+  assert.ok(t.width >= 44 && t.height >= 44, 'cible tactile');
+});
+
+test('un interrupteur par élément de la page, écrit dans le contenu', async () => {
+  const p = await ouvrir(375);
+  const l = await p.$$eval('[data-lk-element]', x => x.map(b => [b.dataset.lkElement, b.getAttribute('aria-checked')]));
+  assert.deepEqual(l.map(x => x[0]), ['logo', 'nom', 'accroche', 'billets', 'photo', 'dates', 'prix', 'groupe', 'soirees', 'tout', 'passes', 'vignettes', 'lieux', 'site', 'externes', 'reseaux', 'barre']);
+  assert.ok(l.every(x => x[1] === 'true'));
+  await p.click('[data-lk-element="passes"]');
+  assert.equal(await p.getAttribute('[data-lk-element="passes"]', 'aria-checked'), 'false');
+  const a = (await enregistrer(p)).affichage;
+  assert.equal(a.passes, false); assert.notEqual(a.soirees, false);
+});
+
+test('Snapchat : proposé, masqué par défaut ; l’allumer demande d’abord son adresse', async () => {
+  const p = await ouvrir();
+  const r = '[data-lk-rang="reseaux-snapchat"]';
+  assert.match(await p.textContent(`${r} [data-lk-titre]`), /Snapchat/);
+  assert.equal(await p.getAttribute(`${r} [role="switch"]`, 'aria-checked'), 'false');
+  await p.click(`${r} [role="switch"]`);
+  assert.equal(await p.getAttribute(`${r} [role="switch"]`, 'aria-checked'), 'false', 'pas d’adresse : reste masqué');
+  await p.fill(`${r} input[data-lk-url]`, 'https://www.snapchat.com/add/makena');
+  await p.press(`${r} input[data-lk-url]`, 'Enter');
+  assert.equal(await p.getAttribute(`${r} [role="switch"]`, 'aria-checked'), 'true');
+  const x = (await enregistrer(p)).reseaux.find(y => y.nom === 'Snapchat');
+  assert.deepEqual([x.url, x.visible, x.valide], ['https://www.snapchat.com/add/makena', true, true]);
 });

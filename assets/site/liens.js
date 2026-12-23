@@ -21,6 +21,7 @@
   });
 
   const haut = page.querySelector('.lk-pr'), dock = page.querySelector('.lk-dock');
+  if (dock && !haut) { dock.classList.add('la'); dock.inert = false; } /* bloc billets masqué : la barre est là tout de suite */
   if ('IntersectionObserver' in window) {
     if (haut && dock) new IntersectionObserver(([x]) => {
       const la = !x.isIntersecting && x.boundingClientRect.bottom <= 1;
@@ -52,7 +53,7 @@
       const b = par.get(x.dataset.lkPrix);
       if (!b) return;
       if (b.soldOut) { x.textContent = x.dataset.complet; x.classList.add('complet'); }
-      else if (b.activeTier) x.textContent = prix(b.activeTier.amount, b.activeTier.currency);
+      else if (b.activeTier && !('muet' in x.dataset)) x.textContent = prix(b.activeTier.amount, b.activeTier.currency);
     });
     page.querySelectorAll('[data-lk-des]').forEach(x => {
       const l = x.dataset.lkDes.split(' ').map(id => par.get(id)).filter(b => b && !b.soldOut && b.activeTier).map(b => b.activeTier);

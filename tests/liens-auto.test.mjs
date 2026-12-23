@@ -67,11 +67,8 @@ test('soirées ★ seulement, passées retirées, ordre par date, format court',
   assert.deepEqual(tard.avant.map(s => s.id), ['closing']);
 });
 
-test('aucune ★ choisie (absente ou liste vide) : les 3 prochaines soirées par défaut', () => {
-  for (const c of [{}, { destinations: [{ ref: 'portimao', avant: [] }] }]) {
-    const d = liensAuto(c, { portimao }, {}, AUJ).destinations[0];
-    assert.deepEqual(d.avant.map(s => s.id), ['welcome', 'white', 'closing']);
-  }
+test('aucune ★ choisie (absente ou liste vide) : aucune soirée étoilée', () => {
+  for (const c of [{}, { destinations: [{ ref: 'portimao', avant: [] }] }]) assert.deepEqual(liensAuto(c, { portimao }, {}, AUJ).destinations[0].avant, []);
 });
 
 test('Admin : toutes les soirées à venir proposées pour les ★', () => {
@@ -177,4 +174,27 @@ test('visuel provisoire (titre écrit) : la vignette prend la photo ; une vraie 
   const avec = photo => compose({}, { portimao: { ...vente, evenements: [{ id: 'w', nom: 'W', date: '2027-06-05', photo }] } }).soirees[0].photo;
   assert.equal(avec('images/festival/portimao-2027/welcome-party.webp'), 'images/liens/soirees/welcome-party.webp');
   assert.equal(avec('images/accueil/red.webp'), 'images/accueil/red.webp');
+});
+
+/* ---------- nombre de soirées choisi dans l'Admin ---------- */
+const serie = { ...vente, evenements: Array.from({ length: 9 }, (_, i) => ({ id: 's' + (i + 1), nom: 'S' + (i + 1), date: `2027-06-0${i + 1}` })) };
+const ids = (c, nombre, p = { portimao: serie }) => composerLiens(liensAuto(c, p, {}, AUJ), nombre).soirees.map(s => s.id).join(' ');
+
+test('nombre de soirées : 3 sans réglage, sinon celui de l’Admin ; jamais plus que le programme', () => {
+  assert.equal(ids({}), 's1 s2 s3');
+  assert.equal(ids({}, 5), 's1 s2 s3 s4 s5');
+  assert.equal(ids({}, 1), 's1');
+  assert.equal(ids({}, 15).split(' ').length, 9);
+  for (const faux of [null, 0, -4, NaN, '7']) assert.ok(ids({}, faux).length > 0, 'valeur ' + faux);
+});
+
+test('★ d’abord, complétées par les prochaines jusqu’au nombre choisi, dans l’ordre des dates', () => {
+  const c = { destinations: [{ ref: 'portimao', avant: ['s8', 's5'] }] };
+  assert.equal(ids(c, 4), 's1 s2 s5 s8');
+  assert.equal(ids(c, 1), 's5 s8', 'une ★ se voit toujours');
+});
+
+test('★ d’une autre destination : comptée dans le nombre', () => {
+  const autre = { ...serie, _id: 'rome', _chemin: '/rome', statut: 'annonce', debut: '2027-07-01', fin: '2027-07-04', evenements: [{ id: 'r1', nom: 'R1', date: '2027-07-01' }, { id: 'r2', nom: 'R2', date: '2027-07-02' }] };
+  assert.equal(ids({ destinations: [{ ref: 'rome', avant: ['r2'] }] }, 3, { portimao: serie, rome: autre }), 's1 s2 r2');
 });

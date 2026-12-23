@@ -84,7 +84,8 @@ export function rendrePage(page, contenu, { apercu = false, commun, textes = nul
   const image = imagePartage ? absolue(BASE, imagePartage) : r.image ? absolue(BASE, r.image) : BASE + '/images/partage-accueil.jpg';
   const grande = Boolean(imagePartage || !r.image || r.image_partage);
   const robots = r.noindex || apercu ? '\n    <meta name="robots" content="noindex">' : '';
-  /* r.seule : page isolée (ex. /links, lien en bio), sans menu, en-tête, pied ni titres « affiche » */
+  /* r.seule : page isolée (ex. /links, lien en bio), sans menu, en-tête, pied, titres « affiche » ni bandeau cookies :
+     sans accord déjà donné, le pixel Meta y reste éteint ; la question est posée en entrant sur le site */
   const html = `<!DOCTYPE html>
 <html lang="en" class="mk">
 <head>
@@ -128,7 +129,7 @@ ${r.barre}
 ${r.seule ? '' : pied(c, r.sans_liste)}
 </div>
 ${r.sans_sortie || apercu ? '' : sortie(c)}
-${apercu ? '' : bandeauCookies(c)}</body>
+${apercu || r.seule ? '' : bandeauCookies(c)}</body>
 </html>
 `;
   /* centre des photos choisi dans l'admin */

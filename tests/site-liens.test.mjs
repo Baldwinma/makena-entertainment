@@ -235,13 +235,15 @@ test('/links : page isolée — ni en-tête, ni menu, ni pied, titres simples ; 
   assert.match(autre, /id="mk-top"/); assert.match(autre, /<footer/);
 });
 
-test('/links : réseaux accessibles au-dessus du bandeau cookies', async () => {
-  const p = await ouvrir();
-  await p.waitForSelector('#mk-cookies:not([hidden])');
-  await p.evaluate(() => scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' }));
+test('/links : aucun bandeau cookies, rien vers Meta ; il apparaît en entrant sur le site', async () => {
+  const meta = [];
+  const p = await ouvrir({}, async p => p.route('https://connect.facebook.net/**', r => { meta.push(r.request().url()); return r.abort(); }));
   await p.waitForTimeout(600);
-  const [bas, haut] = await p.evaluate(() => [document.querySelector('.lk-soc').getBoundingClientRect().bottom, document.querySelector('#mk-cookies').getBoundingClientRect().top]);
-  assert.ok(bas <= haut, `réseaux ${bas} sous le bandeau ${haut}`);
+  assert.equal(await p.locator('#mk-cookies').count(), 0);
+  assert.deepEqual([meta, p.errs], [[], []]);
+  await p.goto(srv.url + '/portimao');
+  await p.locator('#mk-cookies').waitFor({ state: 'visible' });
+  assert.deepEqual(meta, []);
 });
 
 test('prix masqués : « View » partout, mais une soirée complète le dit encore', async () => {

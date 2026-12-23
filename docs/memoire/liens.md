@@ -1,6 +1,7 @@
 # Page Links (/links, lien en bio)
-En cours : choix d'une maquette parmi Arches, Biais, Vagues, Soleil, Tissu (`maquettes/liens/v7/index.html`) ; les précédentes restent dans `v2` à `v6`, puis codage dans le modèle `liens` + Admin. Branche `DEV/vente-billets`. Fait : page isolée (à fusionner dans main).
+En cours : choix d'une maquette parmi Courant, Coulée, Ruban, Voiles, Duo (`maquettes/liens/v8/index.html`) ; les précédentes restent dans `v2` à `v7`, puis codage dans le modèle `liens` + Admin. Branche `DEV/vente-billets`. Fait : page isolée (à fusionner dans main).
 
+- 2026-12-23 : mélanger Biais et Vagues (v7), aux couleurs du logo Makena : magenta #E0007A, corail #FF3A46, orange #FF9A0A, turquoise #0DB4C6. v8 : 5 propositions.
 - 2026-12-23 : « Portes » (v6) est la base retenue : deux blocs, billets puis groupe, soirées dessous, réseaux tout en bas. v7 : 5 versions plus poussées, autres couleurs, autres formes, chacune avec son ouverture animée.
 - 2026-12-23 : v5 ne convainc pas. Repartir du vrai Linktree et l'améliorer : la fonction d'abord. Acheter un billet en premier, rejoindre le groupe en deuxième, tous deux visibles sans descendre ; rien de gauche à droite. v6 : 5 habillages de cette même structure, 3 soirées phares + « See all ».
 - 2026-12-23 : v4 ne convainc pas. Règles : simple mais sophistiqué, pas de bloc 10 % OFF, ne pas montrer toutes les soirées de Portimão (trop d'un coup). v5 : 4 destinations, une idée forte par maquette.

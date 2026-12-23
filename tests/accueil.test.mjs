@@ -23,7 +23,10 @@ test('accueil : socle posé, aucune erreur JS', async () => {
 test('accueil : /#events et /#join visibles', async () => {
   const p = await page();
   for (const h of ['events', 'join']) {
-    await ouvrir(p, '/#' + h); await p.waitForTimeout(900);
+    await ouvrir(p, '/#' + h);
+    /* la page y glisse en douceur : on attend l'arrivée, puis on vérifie qu'elle y reste */
+    await p.waitForFunction(s => { const r = document.querySelector(s).getBoundingClientRect(), y = scrollY, fixe = window.yAvant === y; window.yAvant = y; return fixe && r.top < innerHeight && r.bottom > 0; }, '#' + h, { polling: 200 });
+    await p.waitForTimeout(400);
     assert.ok(await dansVue(p, '#' + h), h + ' dans la vue');
   }
 });

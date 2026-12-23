@@ -12,7 +12,7 @@ Site d'événements et de voyages Makena : soirées, festivals, voyages de group
 - Jamais de secret, d'e-mail ni de propos privé dans ces fiches.
 
 ## Garde-fous
-- Tests : à chaque étape `npm run test:vite` (seulement les tests qui citent les fichiers changés) ; la suite complète `npm test` une seule fois, avant le commit. Quatre fichiers à la fois au plus : au-delà la machine sature et des tests échouent à tort.
+- Tests : à chaque étape `npm run test:vite` (seulement les tests qui citent les fichiers changés) ; avant le commit, `npm run suite` une seule fois : elle relance chaque test dont un fichier lu a changé et reprend les autres, déjà verts le même jour. `npm run suite -- --tout` (ou `npm test`) relance tout : obligatoire avant une fusion dans `main`. Quatre fichiers à la fois au plus : au-delà la machine sature et des tests échouent à tort.
 
 - **Phase actuelle (décision du propriétaire, 2026-12-10) : refonte de toutes les pages + admin qui pilote tout le contenu.** Voir `docs/superpowers/specs/2026-12-10-site-pilote-par-admin-design.md`. Côté Supabase : aucune table créée ni modifiée par le code ; seules des lignes de `app_settings` (clés `site:`) et l'espace Storage `site` sont écrits. Tout SQL nécessaire est fourni au propriétaire, à appliquer à la main, sans risque pour l'existant. Logique Stripe, billets et check-in inchangée (seulement le design), sauf la gestion des billets et prix depuis l'admin via les tables existantes.
 - Ne jamais committer dans `main` ni fusionner sans demande explicite du propriétaire. Une branche de travail par tâche.

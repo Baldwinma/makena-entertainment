@@ -12,8 +12,16 @@ export const ANCIENS = {
  ],
  "accueil": [
   [
+   "Makena Entertainment | Afrobeats Events & Group Trips",
+   "Makena Entertainment | Afrobeats Parties & Group Trips"
+  ],
+  [
+   "Afrobeats & Caribbean events, group trips and festival weekends. Book the Afriskii ski trip, Feb 4–8, 2027, or join the list for Jamaica and Portimão.",
+   "Afrobeats & Caribbean parties by Makena: 13 parties in Portimão during Afro Nation week, June 5–13, 2027, AfroPlusFest DC in Sept and the Afriskii ski trip."
+  ],
+  [
    "Afrobeats & Caribbean events, group trips and festival weekends. Book the Afriskii ski trip, Feb 4–8, 2027, or join the list for Jamaica and Afronation Portugal.",
-   "Afrobeats & Caribbean events, group trips and festival weekends. Book the Afriskii ski trip, Feb 4–8, 2027, or join the list for Jamaica and Portimão."
+   "Afrobeats & Caribbean parties by Makena: 13 parties in Portimão during Afro Nation week, June 5–13, 2027, AfroPlusFest DC in Sept and the Afriskii ski trip."
   ],
   [
    "Afronation Portimão",
@@ -338,6 +346,16 @@ export const ANCIENS = {
   [
    "Makena Entertainment sets no tracking cookies. What the site keeps in your browser and why.",
    "Makena Entertainment only uses advertising cookies (Meta Pixel) if you accept. What the site keeps in your browser and why."
+  ]
+ ],
+ "dc": [
+  [
+   "AfroPlusFest DC 2027 | Afrobeats Parties in Washington D.C.",
+   "Afro Plus Fest DC 2027 | Sept 2–6, Washington D.C."
+  ],
+  [
+   "AfroPlusFest DC returns September 2–6, 2027: day parties, night parties and an all white boat party in Washington D.C. Get notified first.",
+   "Afro Plus Fest (AfroPlusFest) DC returns September 2–6, 2027: day parties, night parties and an all white boat party in Washington D.C. Get notified first."
   ]
  ],
  "faq": [

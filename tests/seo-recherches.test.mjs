@@ -7,11 +7,12 @@ import fs from 'node:fs';
 
 const lire = f => JSON.parse(fs.readFileSync(`donnees/pages/${f}.json`, 'utf8'));
 
-test('accueil : Portimão en vente, événements avant le voyage Afriskii, longueurs Google', () => {
+test('accueil : Portimão en vente, Paris cité, plus de mention d\'Afriskii, longueurs Google', () => {
   const a = lire('accueil');
   assert.doesNotMatch(a.seo_description, /join the list for[^.]*Portimão/i);
   assert.match(a.seo_description, /Portimão[^.]*June 5–13, 2027/);
-  assert.ok(a.seo_description.indexOf('Portimão') < a.seo_description.indexOf('Afriskii'), 'événements d\'abord');
+  assert.doesNotMatch(a.seo_titre + a.seo_description, /afriskii|ski/i);
+  assert.match(a.seo_description, /Paris/);
   assert.match(a.seo_titre, /Afrobeats Parties/);
   assert.ok(a.seo_titre.length <= 60 && a.seo_description.length <= 160);
 });

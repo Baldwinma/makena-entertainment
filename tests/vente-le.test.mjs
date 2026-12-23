@@ -1,10 +1,10 @@
 // Programme en annonce : la date d'ouverture « On sale Dec 18 » est mise en avant (bandeau plein, pas un simple contour).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { serveur, chromium, horsLigne } from './aide.mjs';
+import { serveur, chromium, horsLigne, enAnnonce } from './aide.mjs';
 
 test('navigateur : « On sale … » en bandeau plein, lisible, large et ≥ 44 px', async () => {
-  const srv = await serveur(async () => null); /* contenu du dépôt : Portimão annoncée, billets affichés */
+  const srv = await serveur(enAnnonce('portimao')); /* Portimão avant l'ouverture des ventes */
   const b = await chromium.launch();
   try {
     for (const largeur of [375, 1280]) {

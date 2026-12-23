@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { MODELES } from '../netlify/functions/lib/site/modeles/index.mjs';
 import { completer } from '../netlify/functions/lib/site/champs.mjs';
-import { serveur, chromium, horsLigne } from './aide.mjs';
+import { serveur, chromium, horsLigne, enAnnonce } from './aide.mjs';
 
 const P = JSON.parse(readFileSync(new URL('../donnees/pages/portimao.json', import.meta.url)));
 const F = MODELES.festival;
@@ -30,7 +30,7 @@ test('en vente : ni carte VIP ni script de la feuille', () => {
 });
 
 test('navigateur : Get notified ouvre la feuille Join the list sans quitter la page, Échap la ferme', async () => {
-  const srv = await serveur(async () => null); /* contenu du dépôt : Portimão annoncée */
+  const srv = await serveur(enAnnonce('portimao')); /* Portimão avant l'ouverture des ventes */
   const b = await chromium.launch();
   try {
     for (const largeur of [375, 1280]) {

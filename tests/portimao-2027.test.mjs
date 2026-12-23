@@ -83,3 +83,11 @@ test('aucune quantité de billets affichée côté site (seulement dans l’admi
     assert.doesNotMatch(src, /\.remaining\b/, f);
   }
 });
+
+test('Portimão : ventes ouvertes depuis le 18 décembre 2026 (date de la page, validFrom pour Google)', async () => {
+  assert.equal(DEFAUTS.portimao.ouverture, '2026-12-18');
+  /* la page du dépôt telle quelle (sans la mise en vente forcée des tests) */
+  const html = await rendu('/portimao', async () => null);
+  assert.match(html, /"validFrom": ?"2026-12-18/);
+  assert.match(html, /"availability": ?"https:\/\/schema.org\/InStock"/);
+});

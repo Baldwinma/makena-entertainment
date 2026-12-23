@@ -19,6 +19,12 @@ for (const f of (await readdir(DOSSIER)).filter(n => n.endsWith('.json'))) {
   if (d && !Array.isArray(d) && (d.statut === 'annonce' || d.statut === 'annonce_cache')) ANNONCES.set(`site:page:en:${f.slice(0, -5)}`, JSON.stringify({ ...d, statut: 'en_vente', ouverture: '' }));
 }
 export const enVente = async k => ANNONCES.get(k) ?? null;
+/* L'inverse : la page du dépôt servie « annoncée » (ventes pas encore ouvertes), quelle que soit sa vraie date d'ouverture. */
+export function enAnnonce(slug, ouverture = '2999-12-18') {
+  const d = JSON.parse(readFileSync(new URL(`${slug}.json`, DOSSIER), 'utf8'));
+  const page = JSON.stringify({ ...d, statut: 'annonce', ouverture, ...(d.evenements ? { evenements: d.evenements.map(e => ({ ...e, ouverture: '' })) } : {}) });
+  return async k => (k === `site:page:en:${slug}` ? page : null);
+}
 /* De même, un voyage peut rester en liste d'intérêt dans le dépôt (statut « interet ») ; les tests de sa vente le servent « en vente ». */
 export function voyagesEnVente(...slugs) {
   const m = new Map(slugs.map(s => [`site:page:en:${s}`, JSON.stringify({ ...JSON.parse(readFileSync(new URL(`${s}.json`, DOSSIER), 'utf8')), statut: 'en_vente' })]));

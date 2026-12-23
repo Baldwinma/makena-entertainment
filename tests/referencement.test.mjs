@@ -48,10 +48,10 @@ test('référencement : données structurées Organization et l’événement Po
   assert.equal(ev[0].location.address.addressLocality, 'Portimão');
 });
 
-test('référencement : texte de partage à jour (prochains voyages, pas un événement passé)', () => {
+test('référencement : texte de partage à jour (prochains événements, pas un événement passé)', () => {
   for (const k of ['property="og:title"', 'property="og:description"', 'name="twitter:title"', 'name="twitter:description"']) {
     const v = html.match(new RegExp(`<meta ${k} content="([^"]+)">`))[1];
     assert.ok(!/Upcoming Afro Plus DC/.test(v), k);
   }
-  assert.match(html.match(/<meta property="og:description" content="([^"]+)">/)[1], /Afriskii/);
+  assert.match(html.match(/<meta property="og:description" content="([^"]+)">/)[1], /Portimão[^"]*Paris/);
 });

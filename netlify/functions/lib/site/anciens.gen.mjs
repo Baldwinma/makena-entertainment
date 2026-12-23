@@ -12,16 +12,20 @@ export const ANCIENS = {
  ],
  "accueil": [
   [
+   "Afrobeats & Caribbean parties by Makena: 13 parties in Portimão during Afro Nation week, June 5–13, 2027, AfroPlusFest DC in Sept and the Afriskii ski trip.",
+   "Afrobeats & Caribbean parties by Makena: 13 parties in Portimão during Afro Nation week, June 5–13, 2027, Fête de la Musique in Paris and AfroPlusFest DC."
+  ],
+  [
    "Makena Entertainment | Afrobeats Events & Group Trips",
    "Makena Entertainment | Afrobeats Parties & Group Trips"
   ],
   [
    "Afrobeats & Caribbean events, group trips and festival weekends. Book the Afriskii ski trip, Feb 4–8, 2027, or join the list for Jamaica and Portimão.",
-   "Afrobeats & Caribbean parties by Makena: 13 parties in Portimão during Afro Nation week, June 5–13, 2027, AfroPlusFest DC in Sept and the Afriskii ski trip."
+   "Afrobeats & Caribbean parties by Makena: 13 parties in Portimão during Afro Nation week, June 5–13, 2027, Fête de la Musique in Paris and AfroPlusFest DC."
   ],
   [
    "Afrobeats & Caribbean events, group trips and festival weekends. Book the Afriskii ski trip, Feb 4–8, 2027, or join the list for Jamaica and Afronation Portugal.",
-   "Afrobeats & Caribbean parties by Makena: 13 parties in Portimão during Afro Nation week, June 5–13, 2027, AfroPlusFest DC in Sept and the Afriskii ski trip."
+   "Afrobeats & Caribbean parties by Makena: 13 parties in Portimão during Afro Nation week, June 5–13, 2027, Fête de la Musique in Paris and AfroPlusFest DC."
   ],
   [
    "Afronation Portimão",
@@ -1228,6 +1232,12 @@ export const ANCIENS = {
   [
    "/afronation",
    "/portimao"
+  ]
+ ],
+ "trips": [
+  [
+   "Makena group trips: Afriskii ski weekend in February and Jamaica in April 2027. All-inclusive, boat parties, pool parties and group dinners.",
+   "Makena group trips: Jamaica, April 21–27, 2027. All-inclusive, boat parties, pool parties and group dinners."
   ]
  ]
 };

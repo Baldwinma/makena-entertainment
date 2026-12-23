@@ -7,11 +7,12 @@ import fs from 'node:fs';
 
 const lire = f => JSON.parse(fs.readFileSync(`donnees/pages/${f}.json`, 'utf8'));
 
-test('accueil : Portimão en vente, événements avant le voyage Afriskii, longueurs Google', () => {
+test('accueil : Portimão en vente, Paris cité, plus de mention d\'Afriskii, longueurs Google', () => {
   const a = lire('accueil');
   assert.doesNotMatch(a.seo_description, /join the list for[^.]*Portimão/i);
   assert.match(a.seo_description, /Portimão[^.]*June 5–13, 2027/);
-  assert.ok(a.seo_description.indexOf('Portimão') < a.seo_description.indexOf('Afriskii'), 'événements d\'abord');
+  assert.doesNotMatch(a.seo_titre + a.seo_description, /afriskii|ski/i);
+  assert.match(a.seo_description, /Paris/);
   assert.match(a.seo_titre, /Afrobeats Parties/);
   assert.ok(a.seo_titre.length <= 60 && a.seo_description.length <= 160);
 });
@@ -22,4 +23,11 @@ test('DC : le titre et la description reprennent « Afro Plus Fest » et les dat
   assert.match(d.seo_titre, /Sept 2–6/);
   assert.match(d.seo_description, /Afro Plus Fest/);
   assert.ok(d.seo_titre.length <= 60 && d.seo_description.length <= 160);
+});
+
+test('trips : la description Google ne parle plus d\'Afriskii', () => {
+  const t = lire('trips');
+  assert.doesNotMatch(t.seo_titre + t.seo_description, /afriskii|ski/i);
+  assert.match(t.seo_description, /Jamaica/);
+  assert.ok(t.seo_description.length <= 160);
 });

@@ -1,6 +1,7 @@
 // Page Ventes : pièces communes aux vues (section, ligne touchable, barres, jauge, lecture des visites) et formats.
 import { t, etendre } from './i18n.js';
 import { el, remplir, squelette } from './dom.js';
+import { pousser } from './mouvement.js';
 
 etendre({
   vz_err_visites: ['Impossible de charger les visites.', 'Could not load visits.'], vz_reessayer: ['Réessayer', 'Try again'],
@@ -43,18 +44,19 @@ export function rang({ nom, valeur, sous, sousDroite, bas, point, faire, attrs =
   return faire ? el('button', { type: 'button', class: 'vz-rang', onclick: faire, ...attrs }, ...corps) : el('div', { class: 'vz-rang', ...attrs }, ...corps);
 }
 
-export const barre = (v, max, couleur) => el('span', { class: 'vz-barre', 'aria-hidden': 'true' }, el('i', { style: `width:${v ? Math.max(1, 100 * v / Math.max(1, max)) : 0}%;--c:${couleur || 'var(--vz-tq)'}` }));
+/** Barre qui pousse de son ancienne longueur à la nouvelle (`cle` : même barre d'un filtre à l'autre). */
+export const barre = (v, max, couleur, cle) => el('span', { class: 'vz-barre', 'aria-hidden': 'true' }, pousser(el('i', { style: `--c:${couleur || 'var(--vz-tq)'}` }), 'width', `${v ? Math.max(1, 100 * v / Math.max(1, max)) : 0}%`, { cle: cle && 'barre.' + cle }));
 
 /** Liste à barres : lignes [{ nom, v, texte, sous, couleur, faire, attrs }] ; `presse` = filtre actif. */
 export function barres(lignes, { couleur, attrs = {} } = {}) {
   const max = Math.max(1, ...lignes.map(l => l.v));
-  return el('ul', { class: 'vz-liste', role: 'list', ...attrs }, ...lignes.map(l => el('li', l.li || {}, rang({ nom: l.nom, valeur: l.texte ?? nombre(l.v), sous: l.sous, sousDroite: l.sousDroite, point: l.couleur, faire: l.faire, attrs: l.attrs, bas: barre(l.v, max, l.couleur || couleur) }))));
+  return el('ul', { class: 'vz-liste', role: 'list', ...attrs }, ...lignes.map(l => el('li', l.li || {}, rang({ nom: l.nom, valeur: l.texte ?? nombre(l.v), sous: l.sous, sousDroite: l.sousDroite, point: l.couleur, faire: l.faire, attrs: l.attrs, bas: barre(l.v, max, l.couleur || couleur, Object.keys(attrs)[0] && Object.keys(attrs)[0] + l.nom) }))));
 }
 
 /** Jauge d'une soirée : un segment par phase (largeur = places), rempli selon les ventes. Sans capacité : pas de jauge. */
 export function jauge(ligne, couleur) {
   if (!ligne.capacite) return null;
-  return el('span', { class: 'vz-jauge', style: `--c:${couleur}`, 'aria-hidden': 'true' }, ...ligne.releases.filter(r => r.capacite).map(r => el('i', { style: `flex:${r.capacite};--p:${Math.min(100, 100 * r.vendus / r.capacite)}%` })));
+  return el('span', { class: 'vz-jauge', style: `--c:${couleur}`, 'aria-hidden': 'true' }, ...ligne.releases.filter(r => r.capacite).map(r => pousser(el('i', { style: `flex:${r.capacite}` }), '--p', `${Math.min(100, 100 * r.vendus / r.capacite)}%`, { cle: ligne.id && `jauge.${ligne.id}.${r.nom}` })));
 }
 
 export const vide = texte => el('p', { class: 'vz-vide', texte });

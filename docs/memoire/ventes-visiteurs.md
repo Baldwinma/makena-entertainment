@@ -1,6 +1,7 @@
 # Ventes : visiteurs et parcours d'achat
-En cours : branche `travail` (poussée sur `DEV/vente-billets`), à fusionner ; page Ventes codée. Reste : le propriétaire choisit un des 5 entonnoirs (`maquettes/entonnoir/v1`) et les pages Admin à coder (`maquettes/admin/v1`).
+En cours : branche `travail` (poussée sur `DEV/vente-billets`), à fusionner ; page Ventes et entonnoir codés. Reste : toutes les autres pages Admin selon `maquettes/admin/v1`, en cours, écran par écran (`assets/admin/ecran-*.css`).
 
+- 2026-12-23 : entonnoir choisi par le propriétaire (image modèle) : quatre étages de verre aux couleurs du site, billets dorés qui tombent, ceux qui partent sortent sur le côté, grand billet au bout. Dessiné par le code : `ventes-entonnoir.js` (dessin), `ventes-entonnoir-calc.js` (mesures), `ventes-tunnel.js` (textes). Chiffres, barres et courbe vont de l'ancienne valeur à la nouvelle : `mouvement.js`. Rendu photo refusé.
 - 2026-12-23 : entonnoir « beaucoup plus intéressant » demandé : 5 maquettes (cocktail, foule, 100 fils, vinyles, fuites), code après choix. Même jour : maquettes de toutes les autres pages Admin.
 - 2026-12-23 : page Ventes codée selon `maquettes/ventes/v1` (cinq vues : Résumé, Visiteurs, Soirées, Commandes, Clients ; filtres et détails dans un panneau). Cadre : `assets/admin/ventes-tableau.js`, vues : `ventes-resume.js`, `ventes-visiteurs.js`, `ventes-soirees.js`, `ventes-commandes.js`, `ventes-clients.js`. Vrai entonnoir : `ventes-tunnel.js`.
 - 2026-12-23 : achats de test retirés des chiffres (variable Netlify `SALES_TEST_EMAILS`, adresses jamais dans le dépôt) ; leur nombre est dit en bas de page.

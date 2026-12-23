@@ -3,7 +3,8 @@
 import { t, etendre } from './i18n.js';
 import { el, remplir } from './dom.js';
 import { ouvertures, anneaux } from './ventes-dash-calc.js';
-import { compteur, courbe } from './ventes-graphes.js';
+import { courbe } from './ventes-graphes.js';
+import { compter } from './mouvement.js';
 import { serieMesure, savoir } from './ventes-page-calc.js';
 import { argent, argentRond, nombre, part, jourMois, section, barres, vide, deux, zoneVisites } from './ventes-pieces.js';
 import { blocTunnel } from './ventes-tunnel.js';
@@ -56,11 +57,11 @@ function blocChiffre(ctx) {
     const p = Math.round(100 * (a - b) / b);
     return el('p', { class: 'vz-evo' }, el('b', { class: p < 0 ? 'vz-mal' : 'vz-bien', texte: `${p >= 0 ? '+' : '−'}${nombre(Math.abs(p))} %` }), ' ', el('span', { class: 'vz-s', texte: t('vr_evo') }));
   }
-  function dessiner(anime) {
+  function dessiner() {
     const m = visibles.includes(etat.mesure) ? etat.mesure : visibles[0];
     const vis = ctx.visites ? ctx.visitesLues() : null, v = m === 'visites' ? vis?.parcours.visites : val[m];
     const gros = el('b', { class: 'vz-gros', texte: v == null ? '…' : f(m)(v) });
-    if (anime && v != null) compteur(gros, v, f(m));
+    if (v != null) compter(gros, v, { format: f(m), cle: 'gros.' + m });
     const evo = el('div', {}, m === 'visites' ? null : evolution(m, v, avant?.[m]));
     if (m === 'visites' && vis) ctx.visitesPrec().then(d => { const e = d && evolution(m, v, d.parcours.visites); if (e && evo.isConnected) evo.append(e); }).catch(e => console.error('visites d’avant non lues', e));
     const remb = m === 'encaisse' ? r.commandes.reduce((s, c) => s + (Number(c.rembourse) || 0), 0) : 0;
@@ -70,19 +71,19 @@ function blocChiffre(ctx) {
     const pas = m === 'visites' && !ctx.fl.du ? 'jour' : r.pas;
     const points = serieMesure(m, cases, r.commandes.filter(c => String(c.devise || devise).toLowerCase() === devise), jv);
     const reperes = pas === 'jour' && points.length ? ouvertures(r.commandes).filter(o => o.jour >= points[0].jour && o.jour <= points.at(-1).jour) : [];
-    const resume = `${t('vr_courbe', { n: nomDe(m), p: t('vr_par_' + pas) })} : ${gros.textContent}`;
+    const resume = `${t('vr_courbe', { n: nomDe(m), p: t('vr_par_' + pas) })} : ${v == null ? '…' : f(m)(v)}`;
     remplir(bloc,
       el('div', { class: 'vz-argent-g' }, el('div', { 'data-tuile': m }, el('h2', { class: 'vz-quoi', tabindex: '-1', texte: nomDe(m) }), gros), evo, remb ? el('p', { class: 'vz-s', 'data-vz-remb': true, texte: t('vr_rembourses', { m: argent(remb, devise) }) }) : null,
         el('div', { class: 'vz-mesures' }, ...visibles.filter(x => x !== m).map(x => {
           const y = x === 'visites' ? vis?.parcours.visites : val[x];
-          return el('button', { type: 'button', 'data-tuile': x, 'data-vz-mesure': x, 'aria-label': `${nomDe(x)} : ${y == null ? '…' : f(x)(y)}. ${t('vr_echanger', { n: nomDe(x) })}`, onclick: () => { etat.mesure = x; dessiner(true); bloc.querySelector('.vz-quoi').focus({ preventScroll: true }); } },
-            el('span', { texte: nomDe(x) }), el('b', { texte: y == null ? '…' : f(x)(y) }));
+          return el('button', { type: 'button', 'data-tuile': x, 'data-vz-mesure': x, 'aria-label': `${nomDe(x)} : ${y == null ? '…' : f(x)(y)}. ${t('vr_echanger', { n: nomDe(x) })}`, onclick: () => { etat.mesure = x; dessiner(); bloc.querySelector('.vz-quoi').focus({ preventScroll: true }); } },
+            el('span', { texte: nomDe(x) }), y == null ? el('b', { texte: '…' }) : compter(el('b'), y, { format: f(x), cle: 'petit.' + x }));
         }))),
       !vu('bloc.courbe') ? null : points.some(p => p.valeur) ? el('div', { class: 'vz-argent-c' }, el('p', { class: 'vz-s', texte: t('vr_courbe', { n: nomDe(m), p: t('vr_par_' + pas) }) }),
-        courbe(points, { format: f(m), jourCourt: jourMois, reperes, resume, surFenetre: (du, au) => ctx.poser({ periode: 'perso', du, au }) })) : el('div', { class: 'vz-argent-c' }, vide(t('vr_courbe_vide'))));
+        courbe(points, { format: f(m), jourCourt: jourMois, reperes, resume, cle: 'chiffre', surFenetre: (du, au) => ctx.poser({ periode: 'perso', du, au }) })) : el('div', { class: 'vz-argent-c' }, vide(t('vr_courbe_vide'))));
   }
-  dessiner(!etat.compte); etat.compte = true;
-  if (ctx.visites && !ctx.visitesLues() && visibles.includes('visites')) ctx.visites().then(() => { if (bloc.isConnected) dessiner(false); }).catch(() => { /* dit par le bloc du tunnel, avec « Réessayer » */ });
+  dessiner();
+  if (ctx.visites && !ctx.visitesLues() && visibles.includes('visites')) ctx.visites().then(() => { if (bloc.isConnected) dessiner(); }).catch(() => { /* dit par le bloc du tunnel, avec « Réessayer » */ });
   return bloc;
 }
 

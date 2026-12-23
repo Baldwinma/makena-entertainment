@@ -73,15 +73,18 @@ test('téléphone : 5 onglets sur la largeur, collés en haut ; 4 chiffres de fr
   assert.equal(await p.$eval('.vz-onglets', x => Math.round(x.getBoundingClientRect().top)), 0, 'onglets toujours à portée');
 });
 
-test('entonnoir : large en haut, étroit en bas, chaque tranche continue la précédente ; la plus grosse perte est dite', async () => {
+test('entonnoir : chaque étage dit son chiffre, sa part et ses pertes ; toucher une étape la met en avant', async () => {
   const p = await ouvrir();
   await p.waitForSelector('[data-vz-tunnel]');
-  const haut = await p.$$eval('[data-vz-etape] path', l => l.map(x => { const [, g, d, bd, bg] = x.getAttribute('d').match(/^M([\d.]+) 0H([\d.]+)L([\d.]+) \d+H([\d.]+)Z$/).map(Number); return { h: d - g, b: bd - bg }; }));
-  assert.equal(haut.length, 4);
-  haut.forEach((t, i) => { assert.ok(t.b <= t.h, 'jamais plus large en bas'); if (i) assert.ok(Math.abs(haut[i - 1].b - t.h) < 0.3 && t.h < haut[i - 1].h, 'tranche ' + i); });
+  assert.equal(await p.getAttribute('[data-vz-parts]', 'data-vz-parts'), '100,20,8,2', 'le dessin suit les vrais nombres');
+  assert.ok(await p.$eval('[data-vz-parts] canvas', c => { const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let n = 0; for (let i = 3; i < d.length; i += 40) if (d[i]) n++; return n / (d.length / 40) > .2; }), 'entonnoir dessiné');
   assert.deepEqual(await p.$$eval('[data-vz-etape] .vz-num', l => l.map(x => x.textContent.replace(/\s/g, ''))), ['1000', '200', '80', '20']);
-  assert.match(await p.textContent('[data-vz-fuite]'), /Plus grosse perte : 800/);
-  assert.match(await p.textContent('.vz-tu-fin'), /2 % des visites/);
+  assert.match(await p.textContent('[data-vz-fuite]'), /800 partent/);
+  assert.match(await p.textContent('.vz-tu-dire'), /2 % des visites.*Plus grosse perte : 800/);
+  await p.click('[data-vz-viser="ajout"]');
+  assert.equal(await p.getAttribute('[data-vz-viser="ajout"]', 'aria-pressed'), 'true');
+  assert.match(await p.textContent('.vz-tu-dire'), /120 sans ouvrir le paiement/);
+  await p.click('[data-vz-viser="ajout"]');
   await p.click('[data-vz-aller="visiteurs"]');
   await p.click('[data-vv-page="/portimao"] button');
   assert.equal(await p.locator('.vz-pan [data-vz-etape]').count(), 3, 'une page a son propre entonnoir');

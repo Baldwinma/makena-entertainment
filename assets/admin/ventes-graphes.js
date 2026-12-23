@@ -1,4 +1,4 @@
-// Page Ventes : graphiques SVG sans dépendance (courbe d'une mesure, lignes comparées du rythme) et compteur animé.
+// Page Ventes : graphiques SVG sans dépendance (courbe d'une mesure, lignes comparées du rythme).
 // Texte toujours en couleurs de texte ; couleurs de série dans le CSS.
 import { el } from './dom.js';
 
@@ -15,36 +15,36 @@ export function svg(tag, attrs = {}, ...enfants) {
 export const mouvementReduit = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 const f1 = n => (Math.round(n * 10) / 10).toString();
 
-/** Compteur qui monte de 0 à la valeur (sauf mouvement réduit) ; format(n) → texte. */
-export function compteur(noeud, valeur, format) {
-  noeud.textContent = format(valeur);
-  if (mouvementReduit() || !valeur || typeof requestAnimationFrame !== 'function') return noeud;
-  const debut = performance.now(), duree = 700;
-  const pas = maintenant => {
-    const p = Math.min(1, (maintenant - debut) / duree), e = 1 - (1 - p) ** 3;
-    noeud.textContent = format(p < 1 ? Math.round(valeur * e) : valeur);
-    if (p < 1 && noeud.isConnected) requestAnimationFrame(pas);
-  };
-  requestAnimationFrame(pas);
-  return noeud;
-}
-
 /** Graduations et étiquettes en HTML par-dessus le SVG étiré (le texte ne se déforme pas) ; positions en %. */
 function etiquette(classe, texte, gauche, haut) {
   return el('span', { class: 'ad-vd-et ' + classe, style: `left:${f1(gauche)}%;top:${f1(haut)}%`, texte });
 }
 
+const courbes = new Map(); // hauteurs montrées, par clé : la courbe se déforme de l'ancienne vers la nouvelle
+/** Ancienne forme lue aux `n` places de la nouvelle (la période peut avoir changé de longueur). */
+export const refaire = (ancienne, n) => Array.from({ length: n }, (_, i) => { const p = n > 1 ? i * (ancienne.length - 1) / (n - 1) : 0, k = Math.floor(p), t = p - k; return ancienne[k] + ((ancienne[k + 1] ?? ancienne[k]) - ancienne[k]) * t; });
+
 /**
  * Courbe d'une mesure : points [{ jour, valeur }], reperes [{ jour, nom }] (ouvertures de phases).
  * Doigt ou souris : valeur du jour dans une bulle. À la souris, glisser choisit une période : surFenetre(du, au).
  */
-export function courbe(points, { format, jourCourt, reperes = [], surFenetre, resume }) {
+export function courbe(points, { format, jourCourt, reperes = [], surFenetre, resume, cle }) {
   const L = 1000, H = 240, n = points.length;
   const max = Math.max(1, ...points.map(p => p.valeur)) * 1.06;
   const x = i => (n > 1 ? i * L / (n - 1) : L / 2);
   const y = v => H - (v / max) * H;
   const pts = points.map((p, i) => [x(i), y(p.valeur)]);
-  const trait = pts.map(([a, b], i) => { if (!i) return `M${f1(a)} ${f1(b)}`; const [c, d] = pts[i - 1], m = f1((a + c) / 2); return `C${m} ${f1(d)} ${m} ${f1(b)} ${f1(a)} ${f1(b)}`; }).join('');
+  const tracer = pts => pts.map(([a, b], i) => { if (!i) return `M${f1(a)} ${f1(b)}`; const [c, d] = pts[i - 1], m = f1((a + c) / 2); return `C${m} ${f1(d)} ${m} ${f1(b)} ${f1(a)} ${f1(b)}`; }).join('');
+  const fermer = d => `${d}L${f1(x(n - 1))} ${H}L${f1(x(0))} ${H}Z`, trait = tracer(pts);
+  const aire = trait ? svg('path', { d: fermer(trait), class: 'vz-aire' }) : null, ligne = trait ? svg('path', { d: trait, class: 'vz-trait' }) : null;
+  const ancienne = cle && courbes.get(cle), hauteurs = pts.map(p => p[1]);
+  if (cle && n) courbes.set(cle, hauteurs);
+  if (ancienne && n && !mouvementReduit() && ancienne.join() !== hauteurs.join()) {
+    const de = refaire(ancienne, n); let t0 = null;
+    const poser = e => { const d = tracer(pts.map(([a, b], i) => [a, de[i] + (b - de[i]) * e])); ligne.setAttribute('d', d); aire.setAttribute('d', fermer(d)); };
+    const pas = T => { t0 ??= T; const p = Math.min(1, (T - t0) / 750); poser(1 - (1 - p) ** 3); if (p < 1) requestAnimationFrame(pas); };
+    poser(0); requestAnimationFrame(pas);
+  }
   /* repères : première phase ouverte à cet endroit, les suivantes seulement si leur nom a la place */
   let dernier = -Infinity;
   const reps = reperes.map(r => ({ ...r, i: points.findIndex(p => p.jour >= r.jour) })).filter(r => { const ok = r.i >= 0 && x(r.i) - dernier >= 260; if (ok) dernier = x(r.i); return ok; });
@@ -52,8 +52,7 @@ export function courbe(points, { format, jourCourt, reperes = [], surFenetre, re
   const croix = svg('line', { class: 'vz-croix', y1: 0, y2: H, hidden: true });
   const dessin = svg('svg', { viewBox: `0 0 ${L} ${H}`, preserveAspectRatio: 'none', 'aria-hidden': 'true', focusable: 'false' },
     ...reps.map(r => svg('line', { class: 'vz-repere', x1: f1(x(r.i)), x2: f1(x(r.i)), y1: 0, y2: H })),
-    trait ? svg('path', { d: `${trait}L${f1(x(n - 1))} ${H}L${f1(x(0))} ${H}Z`, class: 'vz-aire' }) : null,
-    trait ? svg('path', { d: trait, class: 'vz-trait' }) : null, choix, croix);
+    aire, ligne, choix, croix);
   const point = el('i', { class: 'vz-point', hidden: true }), bulle = el('span', { class: 'vz-bulle', hidden: true });
   const plot = el('div', { class: 'vz-plot', role: 'img', 'aria-label': resume }, dessin, point, bulle,
     ...reps.map(r => { const g = x(r.i) / L * 100; return el('span', { class: 'vz-rep-n' + (g > 60 ? ' vz-rep-n--g' : ''), style: g > 60 ? `right:${f1(100 - g)}%` : `left:${f1(g)}%`, texte: r.nom }); }));

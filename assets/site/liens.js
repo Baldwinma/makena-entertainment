@@ -6,7 +6,7 @@
   const mesurer = (nom, s) => { try { if (typeof window.mkMesure === 'function') window.mkMesure(nom, { s }); } catch (e) { /* la mesure ne casse jamais la page */ } };
 
   const basculer = (li, ouvrir) => {
-    li.classList.toggle('retourne', ouvrir);
+    li.classList.toggle('retourne', ouvrir); li.removeAttribute('data-defaut');
     const bt = li.querySelector('.lk-bt'); if (bt) bt.setAttribute('aria-expanded', String(ouvrir));
     const dos = li.querySelector('.lk-dos'); if (dos) dos.setAttribute('aria-hidden', String(!ouvrir));
   };
@@ -36,10 +36,10 @@
     const a = ev.target.closest('[data-lk-ev]');
     if (a && a.dataset.lkEv !== 'liens_ouvrir') mesurer(a.dataset.lkEv, a.dataset.s || '');
   });
-  /* toucher ailleurs que sur une carte : la carte ouverte se referme */
+  /* toucher ailleurs que sur une carte : la carte ouverte se referme, sauf celle ouverte à l'arrivée (faire défiler la fermerait) */
   d.addEventListener('pointerdown', ev => {
     if (ev.target.closest('.lk-ligne')) return;
-    d.querySelectorAll('.lk-ligne.retourne').forEach(li => tourner(li, false));
+    d.querySelectorAll('.lk-ligne.retourne:not([data-defaut])').forEach(li => tourner(li, false));
   });
   d.addEventListener('keydown', ev => { if (ev.key === 'Escape') d.querySelectorAll('.lk-ligne.retourne').forEach(li => tourner(li, false)); });
 

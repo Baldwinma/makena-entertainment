@@ -50,21 +50,23 @@ const ICONE_LIEN = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" 
 const icone = k => ICONES_RESEAUX[k] || ICONE_LIEN;
 const lettre = s => e(String(s || '?').trim().charAt(0).toUpperCase());
 
-function dos(l, t) {
+function dos(l, t, ouverte) {
   const soirees = l.avant.length
     ? `<ul class="lk-evs">${l.avant.map(s => `<li><a class="lk-ev" href="${e(s.lien)}" data-lk-ev="liens_soiree" data-s="${e(l.ref)}" data-n="${e(s.nom)}"><span class="lk-ev-d"><b>${e(s.jour)}</b>${e(s.mois)}</span><span class="lk-ev-n"><b>${e(s.nom)}</b><small>${e(s.horaire)}</small></span><span class="lk-ev-t">${e(t.tickets)}</span></a></li>`).join('')}</ul>`
     : `<p class="lk-repli">${e(t.repli)}</p>`;
-  return `<div class="lk-dos" aria-hidden="true"><div class="lk-dos-h"><span class="lk-dos-t"><b>${e(l.nom)}</b><span>${e(l.dates)}</span></span><button type="button" class="lk-ret" aria-label="${e(`Close ${l.nom}`)}"><span aria-hidden="true">↺</span></button></div>${soirees}<a class="lk-plus" href="${e(l.lien)}" data-lk-ev="liens_plus" data-s="${e(l.ref)}">${e(l.bouton)} <span aria-hidden="true">→</span></a></div>`;
+  return `<div class="lk-dos" aria-hidden="${!ouverte}"><div class="lk-dos-h"><span class="lk-dos-t"><b>${e(l.nom)}</b><span>${e(l.dates)}</span></span><button type="button" class="lk-ret" aria-label="${e(`Close ${l.nom}`)}"><span aria-hidden="true">↺</span></button></div>${soirees}<a class="lk-plus" href="${e(l.lien)}" data-lk-ev="liens_plus" data-s="${e(l.ref)}">${e(l.bouton)} <span aria-hidden="true">→</span></a></div>`;
 }
 
-function ligne(l, t, i) {
+const seRetourne = l => Boolean(l.auto && l.possibles.length);
+
+function ligne(l, t, i, ouverte) {
   const ph = l.photos.map(img).filter(Boolean);
   const vignette = ph.length ? `<img src="${e(ph[0])}" alt="" width="56" height="56" loading="${i < 3 ? 'eager' : 'lazy'}" decoding="async">` : `<span class="lk-ini">${lettre(l.nom)}</span>`;
   const n = l.avant.length ? ` · ${e(t.soirees.replace('{n}', l.avant.length))}` : '';
   const info = `<span class="lk-n">${e(l.nom)}</span><span class="lk-d">${e(l.dates)}${n}</span>${l.sous_titre ? `<span class="lk-st">${e(l.sous_titre)}</span>` : ''}`;
   /* annonce sans soirée possible : la ligne mène tout droit à son lien */
-  if (!l.auto || !l.possibles.length) return `<li class="lk-ligne lk-ann" data-ref="${e(l.ref)}" style="--i:${i}"><a class="lk-avant" href="${e(l.lien)}" data-lk-ev="liens_plus" data-s="${e(l.nom)}"><span class="lk-vg">${vignette}</span><span class="lk-t">${info}</span><span class="lk-go">${e(l.bouton || '→')}</span></a></li>`;
-  return `<li class="lk-ligne" data-ref="${e(l.ref)}" style="--i:${i}"><div class="lk-carte"><div class="lk-avant"><span class="lk-vg">${vignette}</span><a class="lk-t" href="${e(l.lien)}">${info}</a><button type="button" class="lk-bt" aria-expanded="false" aria-label="${e(`Show ${l.nom}`)}" data-lk-ev="liens_ouvrir" data-s="${e(l.ref)}"><span aria-hidden="true">+</span></button></div>${dos(l, t)}</div></li>`;
+  if (!seRetourne(l)) return `<li class="lk-ligne lk-ann" data-ref="${e(l.ref)}" style="--i:${i}"><a class="lk-avant" href="${e(l.lien)}" data-lk-ev="liens_plus" data-s="${e(l.nom)}"><span class="lk-vg">${vignette}</span><span class="lk-t">${info}</span><span class="lk-go">${e(l.bouton || '→')}</span></a></li>`;
+  return `<li class="lk-ligne${ouverte ? ' retourne' : ''}" data-ref="${e(l.ref)}"${ouverte ? ' data-defaut' : ''} style="--i:${i}"><div class="lk-carte"><div class="lk-avant"><span class="lk-vg">${vignette}</span><a class="lk-t" href="${e(l.lien)}">${info}</a><button type="button" class="lk-bt" aria-expanded="${ouverte}" aria-label="${e(`Show ${l.nom}`)}" data-lk-ev="liens_ouvrir" data-s="${e(l.ref)}"><span aria-hidden="true">+</span></button></div>${dos(l, t, ouverte)}</div></li>`;
 }
 
 const externe = (x, ev) => `<li><a class="lk-ext" href="${e(x.url)}" target="_blank" rel="noopener" data-lk-ev="${ev}" data-s="${e(x.nom)}"><span class="lk-ic lk-ic--${e(x.icone || 'lien')}">${icone(x.icone)}</span><span class="lk-t"><span class="lk-n">${e(x.nom)}</span>${x.sous_titre ? `<span class="lk-d">${e(x.sous_titre)}</span>` : ''}</span><span class="lk-go" aria-hidden="true">↗</span></a></li>`;
@@ -72,13 +74,14 @@ const externe = (x, ev) => `<li><a class="lk-ext" href="${e(x.url)}" target="_bl
 export function rendre(d, ctx) {
   const h = d.haut || {}, t = d.textes || {};
   const { destinations = [], externes = [], reseaux = [] } = d._lignes || {};
+  const premiere = destinations.findIndex(seRetourne); /* ouverte dès l'arrivée (Pat, 23/12) */
   const logo = img(h.logo) || img(ctx.marque?.logo) || '/images/logo-makena-2026.png';
   const photos = (h.photos || []).map(p => img(p.image)).filter(Boolean);
   const dia = h.diaporama !== false && photos.length
     ? `<div class="lk-dia" aria-hidden="true" data-duree="${Math.max(2, Number(h.duree) || 5)}">${photos.map((p, i) => `<span class="lk-dia-ph${i === 0 ? ' on' : ''}" style="background-image:url('${e(p)}')"></span>`).join('')}</div>` : '';
   const corps = `<div class="lk">
  <header class="lk-haut${dia ? ' lk-haut--dia' : ''}">${dia}<img class="lk-logo" src="${e(logo)}" alt="" width="88" height="88"><h1>${e(h.nom || ctx.marque?.nom_long || '')}</h1>${h.bio ? `<p class="lk-bio">${e(h.bio)}</p>` : ''}</header>
- ${destinations.length ? `<section class="lk-sec" aria-labelledby="lk-t-dest"><h2 class="lk-h" id="lk-t-dest">${e(t.titre_dest)}<span>${destinations.length}</span></h2><ul class="lk-liste">${destinations.map((l, i) => ligne(l, t, i)).join('')}</ul></section>` : ''}
+ ${destinations.length ? `<section class="lk-sec" aria-labelledby="lk-t-dest"><h2 class="lk-h" id="lk-t-dest">${e(t.titre_dest)}<span>${destinations.length}</span></h2><ul class="lk-liste">${destinations.map((l, i) => ligne(l, t, i, i === premiere)).join('')}</ul></section>` : ''}
  ${externes.length ? `<section class="lk-sec" aria-labelledby="lk-t-ext"><h2 class="lk-h" id="lk-t-ext">${e(t.titre_ext)}</h2><ul class="lk-liste">${externes.map(x => externe(x, 'liens_externe')).join('')}</ul></section>` : ''}
  ${reseaux.length ? `<nav class="lk-soc" aria-label="Social">${reseaux.map(x => `<a href="${e(x.url)}" target="_blank" rel="noopener" aria-label="${e(x.nom)}" data-lk-ev="liens_reseau" data-s="${e(x.nom)}">${icone(x.icone)}</a>`).join('')}</nav>` : ''}
 </div>`;

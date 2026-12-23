@@ -31,6 +31,11 @@ const metaVerif = c => {
   const v = String(c.meta?.verification || '');
   return metaActif(c) && /^[A-Za-z0-9]{10,60}$/.test(v) ? `    <meta name="facebook-domain-verification" content="${v}">\n` : '';
 };
+/* Google Search Console (Admin › Commun › Google) : code vérifié, jamais recopié s'il est douteux. */
+const googleVerif = c => {
+  const v = String(c.google?.verification || '');
+  return /^[A-Za-z0-9_-]{20,80}$/.test(v) ? `    <meta name="google-site-verification" content="${v}">\n` : '';
+};
 const metaScript = (c, page, titre) => {
   if (!metaActif(c)) return '';
   const vue = PAGES_VUES.has(page.modele) && page.id ? ` data-vue="${e(page.id)}" data-vue-nom="${e(String(titre).split('|')[0].trim())}"` : '';
@@ -84,7 +89,7 @@ export function rendrePage(page, contenu, { apercu = false, commun, textes = nul
 <head>
     <meta charset="UTF-8">
     <meta name="business-profile-verification" content="BuaBKWuUTDFFqgwpEjYEjrciFgAwYoEppPl4tmQkqNI">
-${apercu ? '' : metaVerif(c)}    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+${apercu ? '' : metaVerif(c) + googleVerif(c)}    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
     <meta name="theme-color" content="#F4EDE2" media="(prefers-color-scheme: light)">
     <meta name="theme-color" content="#14100E" media="(prefers-color-scheme: dark)">
 ${icones(imageSure(c.marque?.icone))}

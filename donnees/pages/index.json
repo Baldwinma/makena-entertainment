@@ -421,14 +421,14 @@
   "id": "afronation-after-parties-portimao",
   "modele": "guide",
   "chemin": "/afronation-after-parties-portimao",
-  "titre": "After parties in Portimão",
+  "titre": "Afro Nation week after parties in Portimão",
   "statut": "publie"
  },
  {
   "id": "afronation-after-party-portimao",
   "modele": "guide",
   "chemin": "/afronation-after-party-portimao",
-  "titre": "The best after party in Portimão",
+  "titre": "The best Afro Nation week after party in Portimão",
   "statut": "publie"
  },
  {
@@ -562,6 +562,13 @@
   "modele": "simple",
   "chemin": "/404",
   "titre": "Page not found",
+  "statut": "publie"
+ },
+ {
+  "id": "liens",
+  "modele": "liens",
+  "chemin": "/links",
+  "titre": "Links",
   "statut": "publie"
  }
 ]

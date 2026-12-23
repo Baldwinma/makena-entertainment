@@ -125,7 +125,8 @@ html.mk[data-theme=dark] .vs .vs-c{--cb:#F4EDE2;--ct:#1A1410;--cm:#6B5B4E;--ca:#
 .vo-igt small{font-size:13px;opacity:.75}
 @media (hover:hover) and (pointer:fine){.vo-igc:hover{border-color:currentColor;transform:translateY(-2px)}}
 @media (max-width:767.98px){.vo-igs{grid-auto-flow:column;grid-template-columns:none;grid-auto-columns:72%;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px}.vo-igs>li{scroll-snap-align:start}}
-@media (prefers-reduced-motion:reduce){.vo-igc{transition:none}.vo-igc:hover{transform:none}}
+@media (prefers-reduced-motion:reduce){.vo-igc{transition:none}}
+@media (prefers-reduced-motion:reduce) and (hover:hover) and (pointer:fine){.vo-igc:hover{transform:none}}
 .vo-igph{display:grid;place-items:center;aspect-ratio:4/5;background:linear-gradient(160deg,color-mix(in srgb,var(--org,#ff8a1f) 30%,var(--paper,#fff)),color-mix(in srgb,var(--sun,#c93f0a) 22%,var(--paper,#fff)));color:var(--sun,#c93f0a)}
 .vo-igph svg{width:44px;height:44px}
 

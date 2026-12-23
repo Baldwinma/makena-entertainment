@@ -161,6 +161,12 @@
  if (rg && rcs.length) new IntersectionObserver((es, o) => { if (es.some(e => e.isIntersecting)) { o.disconnect(); rcs.forEach(run); } }, { threshold: .2 }).observe(rg);
  rcs.forEach(k => k.addEventListener('click', () => { run(k); k.classList.remove('pop'); void k.offsetWidth; k.classList.add('pop'); }));
 
+ /* décor animé hors de l'écran : en pause (classe .dort, et l'avion SVG), il reprend juste avant d'être revu */
+ if (!RM && 'IntersectionObserver' in window) {
+  const veille = new IntersectionObserver(es => es.forEach(({ target: t, isIntersecting: v }) => { t.classList.toggle('dort', !v); $$('svg', t).forEach(g => v ? g.unpauseAnimations?.() : g.pauseAnimations?.()); }), { rootMargin: '120px' });
+  [rg, ...$$('.nx,.kick,.sun', main)].forEach(x => x && veille.observe(x));
+ }
+
  /* événements passés : défilement intérieur, rail et apparitions */
  const pb = $('#pb'), ps2 = $('#ps2');
  if (pb && ps2) {
@@ -208,21 +214,25 @@
  const hero = $('#hero'), hb = $('#hb');
  if (hero && hb) {
   const L = $$('.ln', hero), AC = ['255,46,147', '255,138,31', '16,181,176'];
-  let x = .5, y = .6, tx = .5, ty = .6, idx = 0, manual = 0, vis = true;
+  let x = .5, y = .6, tx = .5, ty = .6, idx = 0, manual = 0, vis = true, rq = 0, tp = 0, reveil = () => {};
   L.forEach((l, i) => l.style.setProperty('--ac', 'rgb(' + AC[i] + ')'));
   const pos = i => { const hr = hero.getBoundingClientRect(), r = L[i].getBoundingClientRect(); return [(r.left + r.width * (i === 1 ? .62 : .38) - hr.left) / hr.width, ((r.top + r.height / 2 - hr.top) / hr.height) * .62 + .2]; };
-  const light = i => { idx = i; L.forEach((l, k) => l.classList.toggle('on', k === i)); hb.style.setProperty('--acr', AC[i]); };
+  const light = i => { idx = i; L.forEach((l, k) => l.classList.toggle('on', k === i)); hb.style.setProperty('--acr', AC[i]); reveil(); };
   light(0);
-  if (RM) { L.forEach(l => l.classList.add('on')); const q = pos(0); hb.style.setProperty('--x', (q[0] * 100) + '%'); hb.style.setProperty('--y', (q[1] * 100) + '%'); }
+  if (RM) { L.forEach(l => l.classList.add('on')); const q = pos(0); hb.style.setProperty('--x', q[0] * 100); hb.style.setProperty('--y', q[1] * 100); }
   else {
    setInterval(() => { if (vis && performance.now() > manual) light((idx + 1) % 3); }, 2800);
-   let rq = 0;
-   const f = () => { rq = 0; if (!vis) return; if (performance.now() > manual) [tx, ty] = pos(idx); x += (tx - x) * .06; y += (ty - y) * .06; hb.style.setProperty('--x', (x * 100).toFixed(2) + '%'); hb.style.setProperty('--y', (y * 100).toFixed(2) + '%'); rq = requestAnimationFrame(f); };
-   rq = requestAnimationFrame(f);
+   /* la lumière glisse (au temps écoulé, même allure sur tout écran) et s'arrête une fois arrivée : plus aucun redessin */
+   const f = t => { rq = 0; if (!vis) return; const libre = performance.now() > manual; if (libre) [tx, ty] = pos(idx);
+    const k = 1 - Math.pow(.94, Math.min(100, t - tp) / 16.7); tp = t; x += (tx - x) * k; y += (ty - y) * k;
+    hb.style.setProperty('--x', (x * 100).toFixed(2)); hb.style.setProperty('--y', (y * 100).toFixed(2));
+    if (!libre || Math.abs(tx - x) > .002 || Math.abs(ty - y) > .002) rq = requestAnimationFrame(f); };
+   reveil = () => { if (!rq && vis) { tp = performance.now(); rq = requestAnimationFrame(f); } };
+   reveil(); addEventListener('resize', reveil, { passive: true });
    const mv = e => { if (e.target.closest('a,button')) return; const r = hero.getBoundingClientRect(); tx = (e.clientX - r.left) / r.width; ty = (e.clientY - r.top) / r.height; manual = performance.now() + 3500;
-    let b = 0, bd = 1e9; L.forEach((l, i) => { const q = l.getBoundingClientRect(), dd = Math.abs(e.clientY - (q.top + q.height / 2)); if (dd < bd) { bd = dd; b = i; } }); if (b !== idx) light(b); };
+    let b = 0, bd = 1e9; L.forEach((l, i) => { const q = l.getBoundingClientRect(), dd = Math.abs(e.clientY - (q.top + q.height / 2)); if (dd < bd) { bd = dd; b = i; } }); if (b !== idx) light(b); reveil(); };
    hero.addEventListener('pointermove', mv); hero.addEventListener('pointerdown', mv);
-   new IntersectionObserver(es => { vis = es[0].isIntersecting; if (vis && !rq) rq = requestAnimationFrame(f); }).observe(hero); /* pause hors de l'écran */
+   new IntersectionObserver(es => { vis = es[0].isIntersecting; reveil(); }).observe(hero); /* pause hors de l'écran */
   }
  }
 

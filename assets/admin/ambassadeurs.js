@@ -5,7 +5,6 @@ import { el, dollars, remplir, squelette } from './dom.js';
 import { classement, blocApercu, nombre } from './apercu.js';
 
 etendre({
-  ambassadeurs: ['Ambassadeurs', 'Ambassadors'],
   am_titre: ['Ambassadeurs', 'Ambassadors'],
   am_intro: ['Candidatures, codes promo et ventes de chaque ambassadeur.', 'Applications, discount codes and sales for each ambassador.'],
   am_statut: ['Statut', 'Status'], am_tous: ['Tous', 'All'],

@@ -189,7 +189,7 @@ function interet(d) {
  <div><h2 class="fs-h2 fs-rv">${e(f.titre)}</h2>${f.texte ? `<p class="vo-intro">${e(f.texte)}</p>` : ''}${avantages(f)}</div>
  <div class="vo-carte">
  <form data-voyage-interet data-trip="${e(f.trip)}" novalidate>
-  <div class="vo-2">${champ('firstName', th('formulaires.prenom'), 'text', 'autocomplete="given-name" required')}${champ('lastName', th('formulaires.nom_option'), 'text', 'autocomplete="family-name"')}</div>
+  <div class="vo-2">${champ('firstName', th('formulaires.prenom'), 'text', 'autocomplete="given-name" autocapitalize="words" required')}${champ('lastName', th('formulaires.nom_option'), 'text', 'autocomplete="family-name" autocapitalize="words"')}</div>
   ${champ('email', th('formulaires.email'), 'email', 'autocomplete="email" inputmode="email" required')}
   ${champ('phone', th('formulaires.telephone'), 'tel', 'autocomplete="tel" inputmode="tel" required')}
   <div class="vo-2"><div class="vo-ch"><label for="vi-country">${th('formulaires.pays')}</label><select id="vi-country" name="country" required aria-describedby="vi-country-err"><option value="">${th('formulaires.choisir_pays')}</option>${PAYS.map(p => `<option>${e(p)}</option>`).join('')}</select><p class="vo-err" id="vi-country-err" aria-live="polite"></p></div>

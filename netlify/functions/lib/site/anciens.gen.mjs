@@ -12,8 +12,20 @@ export const ANCIENS = {
  ],
  "accueil": [
   [
+   "Afrobeats & Caribbean parties by Makena: 13 parties in Portimão during Afro Nation week, June 5–13, 2027, AfroPlusFest DC in Sept and the Afriskii ski trip.",
+   "Afrobeats & Caribbean parties by Makena: 13 parties in Portimão during Afro Nation week, June 5–13, 2027, Fête de la Musique in Paris and AfroPlusFest DC."
+  ],
+  [
+   "Makena Entertainment | Afrobeats Events & Group Trips",
+   "Makena Entertainment | Afrobeats Parties & Group Trips"
+  ],
+  [
+   "Afrobeats & Caribbean events, group trips and festival weekends. Book the Afriskii ski trip, Feb 4–8, 2027, or join the list for Jamaica and Portimão.",
+   "Afrobeats & Caribbean parties by Makena: 13 parties in Portimão during Afro Nation week, June 5–13, 2027, Fête de la Musique in Paris and AfroPlusFest DC."
+  ],
+  [
    "Afrobeats & Caribbean events, group trips and festival weekends. Book the Afriskii ski trip, Feb 4–8, 2027, or join the list for Jamaica and Afronation Portugal.",
-   "Afrobeats & Caribbean events, group trips and festival weekends. Book the Afriskii ski trip, Feb 4–8, 2027, or join the list for Jamaica and Portimão."
+   "Afrobeats & Caribbean parties by Makena: 13 parties in Portimão during Afro Nation week, June 5–13, 2027, Fête de la Musique in Paris and AfroPlusFest DC."
   ],
   [
    "Afronation Portimão",
@@ -50,6 +62,10 @@ export const ANCIENS = {
  ],
  "afronation-after-parties-portimao": [
   [
+   "After parties in Portimão",
+   "Afro Nation week after parties in Portimão"
+  ],
+  [
    "Nine Makena night parties during festival week 2027 in Portimão, one every night from June 5 to 13. Doors open at 10 PM and the music runs till 4 AM. Tickets for every night are on sale below.",
    "Nine Makena night parties during Afro Nation week 2027 in Portimão, one every night from June 5 to 13. Doors open at 10 PM and the music runs till 4 AM. Tickets for every night are on sale below."
   ],
@@ -63,7 +79,7 @@ export const ANCIENS = {
   ],
   [
    "Afronation after parties in Portimão",
-   "After parties in Portimão"
+   "Afro Nation week after parties in Portimão"
   ],
   [
    "Nine Makena night parties during Afronation week 2027 in Portimão, one every night from June 5 to 13. Doors open at 10 PM and the music runs till 4 AM. Tickets for every night are on sale below.",
@@ -100,6 +116,10 @@ export const ANCIENS = {
  ],
  "afronation-after-party-portimao": [
   [
+   "The best after party in Portimão",
+   "The best Afro Nation week after party in Portimão"
+  ],
+  [
    "Only one free night during festival week 2027? These are the Makena nights we would pick, based on what sold out first in 2026. Every night party is on sale below, 10 PM to 4 AM, June 5 to 13 in Portimão.",
    "Only one free night during Afro Nation week 2027? These are the Makena nights we would pick, based on what sold out first in 2026. Every night party is on sale below, 10 PM to 4 AM, June 5 to 13 in Portimão."
   ],
@@ -113,7 +133,7 @@ export const ANCIENS = {
   ],
   [
    "The best Afronation after party in Portimão",
-   "The best after party in Portimão"
+   "The best Afro Nation week after party in Portimão"
   ],
   [
    "Only one free night during Afronation week 2027? These are the Makena nights we would pick, based on what sold out first in 2026. Every night party is on sale below, 10 PM to 4 AM, June 5 to 13 in Portimão.",
@@ -330,6 +350,16 @@ export const ANCIENS = {
   [
    "Makena Entertainment sets no tracking cookies. What the site keeps in your browser and why.",
    "Makena Entertainment only uses advertising cookies (Meta Pixel) if you accept. What the site keeps in your browser and why."
+  ]
+ ],
+ "dc": [
+  [
+   "AfroPlusFest DC 2027 | Afrobeats Parties in Washington D.C.",
+   "Afro Plus Fest DC 2027 | Sept 2–6, Washington D.C."
+  ],
+  [
+   "AfroPlusFest DC returns September 2–6, 2027: day parties, night parties and an all white boat party in Washington D.C. Get notified first.",
+   "Afro Plus Fest (AfroPlusFest) DC returns September 2–6, 2027: day parties, night parties and an all white boat party in Washington D.C. Get notified first."
   ]
  ],
  "faq": [
@@ -1202,6 +1232,12 @@ export const ANCIENS = {
   [
    "/afronation",
    "/portimao"
+  ]
+ ],
+ "trips": [
+  [
+   "Makena group trips: Afriskii ski weekend in February and Jamaica in April 2027. All-inclusive, boat parties, pool parties and group dinners.",
+   "Makena group trips: Jamaica, April 21–27, 2027. All-inclusive, boat parties, pool parties and group dinners."
   ]
  ]
 };

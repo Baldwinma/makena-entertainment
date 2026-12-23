@@ -74,11 +74,11 @@ async function pagesPubliees(supabase) {
     return fusionnerPages({ index, contenus, INDEX, DEFAUTS });
 }
 
-/** Données du tableau de bord (filtres, destinations, codes, voyages) ; null si une lecture échoue (la vue simple reste). */
-async function tableau(supabase, commandes, noms) {
+/** Lectures du tableau de bord (filtres, destinations, codes, voyages), toutes en même temps ; null si une lecture échoue
+ *  (la vue simple reste). Lancées en parallèle des commandes : l'écran Ventes n'attend plus chaque étape l'une après l'autre. */
+async function lireTableau(supabase) {
     try {
-        await chargerSejours().catch(() => {});
-        const [pages, billets, ventesAmb, ambassadeurs, reservations, promoUsages, codesPromo, sources] = await Promise.all([
+        const [lus, r, invitations] = await Promise.all([Promise.all([
             pagesPubliees(supabase),
             toutesLignes(() => supabase.from('event_tickets').select('order_id, ticket_id, ticket_tier_id, ticket_tier_name, ticket_tier_amount, status, checked_in').order('order_id', { ascending: true }).order('ticket_code', { ascending: true })),
             toutesLignes(() => supabase.from('ambassador_sales').select('stripe_session_id, discount_code, discount_amount_cents').order('stripe_session_id', { ascending: true })),
@@ -87,14 +87,27 @@ async function tableau(supabase, commandes, noms) {
             toutesLignes(() => supabase.from('app_settings').select('key, value').like('key', `${promo.PREFIXE_USAGE}%`).order('key', { ascending: true })),
             promo.lireCodes(supabase),
             toutesLignes(() => supabase.from('app_settings').select('key, value').like('key', `${sourcePub.PREFIXE}%`).order('key', { ascending: true })),
-        ]);
-        const sejours = Object.fromEntries(Object.entries(TRIP_CONFIGS).map(([k, c]) => [k, (c && c.nom) || k]));
+            chargerSejours().catch(() => {}),
+        ]),
         /* taux du jour (repli fixe si le service ne répond pas) : l'écran affiche tout dans une seule devise */
-        const r = await fetchRates();
-        const taux = { usd: 1, eur: Number(r.EUR) || 0.92 };
+        fetchRates(),
         /* liens d'invitation (Réglages › Invitations) : jamais bloquant pour le tableau */
-        const invitations = await require('./lib/invitations').bilan(supabase).catch(err => { console.error('admin-sales-summary: liens d’invitation non lus', err.message); return []; });
-        return { ...normaliser({ definitions: listTicketDefinitions(), pages, commandes, billets, ventesAmb, ambassadeurs, reservations, sejours, promoUsages, codesPromo, sources, noms }), taux, invitations };
+        require('./lib/invitations').bilan(supabase).catch(err => { console.error('admin-sales-summary: liens d’invitation non lus', err.message); return []; })]);
+        const [pages, billets, ventesAmb, ambassadeurs, reservations, promoUsages, codesPromo, sources] = lus;
+        return { pages, billets, ventesAmb, ambassadeurs, reservations, promoUsages, codesPromo, sources, taux: { usd: 1, eur: Number(r.EUR) || 0.92 }, invitations };
+    } catch (err) {
+        console.error('admin-sales-summary: tableau de bord incomplet', err.message);
+        return null;
+    }
+}
+
+/** Tableau de bord calculé avec les commandes et les noms actuels ; null si ses lectures ont échoué. */
+function tableau(lu, commandes, noms) {
+    if (!lu) return null;
+    try {
+        const { taux, invitations, ...d } = lu;
+        const sejours = Object.fromEntries(Object.entries(TRIP_CONFIGS).map(([k, c]) => [k, (c && c.nom) || k]));
+        return { ...normaliser({ definitions: listTicketDefinitions(), ...d, commandes, sejours, noms }), taux, invitations };
     } catch (err) {
         console.error('admin-sales-summary: tableau de bord incomplet', err.message);
         return null;
@@ -107,16 +120,22 @@ exports.handler = async function(event) {
     if (!admin) return json(401, { error: 'Unauthorized' });
     const supabase = getSupabase();
     if (!supabase) return json(500, { error: 'Database not configured.' });
-    await chargerBilletsSite();
-    try {
-        const lignes = await toutesLignes(() => supabase.from('event_orders')
+    /* tout est lu en même temps : catalogue des billets, commandes, noms actuels et données du tableau de bord */
+    const [, commandes, noms, lu] = await Promise.all([
+        chargerBilletsSite(),
+        toutesLignes(() => supabase.from('event_orders')
             .select('id, stripe_session_id, stripe_payment_intent_id, customer_name, customer_email, amount_total, currency, quantity, event_name, purchased_at')
             .eq('payment_status', 'paid')
             .order('purchased_at', { ascending: false })
-            .order('id', { ascending: true }));
+            .order('id', { ascending: true })).then(lignes => ({ lignes }), erreur => ({ erreur })),
+        nomsSoirees(), /* soirées et pass renommés dans l'admin : nom actuel */
+        lireTableau(supabase),
+    ]);
+    try {
+        if (commandes.erreur) throw commandes.erreur;
+        const { lignes } = commandes;
         const ids = Object.fromEntries(listTicketDefinitions().map(t => [t.name, t.id]));
-        const noms = await nomsSoirees(); /* soirées et pass renommés dans l'admin : nom actuel */
-        return json(200, { ...resumer(lignes, { ids, noms }), tableau: await tableau(supabase, lignes, noms) });
+        return json(200, { ...resumer(lignes, { ids, noms }), tableau: tableau(lu, lignes, noms) });
     } catch (err) {
         console.error('admin-sales-summary: lecture des commandes impossible', err.message);
         return json(500, { error: 'Could not read the orders.' });

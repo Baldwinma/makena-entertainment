@@ -4,6 +4,9 @@ const T = {
   saut: ['Aller au contenu', 'Skip to content'],
   admin: ['Admin', 'Admin'],
   pages: ['Pages', 'Pages'],
+  /* menu : ces libellés servent avant que l'écran correspondant soit chargé */
+  ventes: ['Ventes', 'Sales'], scan: ['Scan', 'Scan'], ambassadeurs: ['Ambassadeurs', 'Ambassadors'], codes_nav: ['Codes promo', 'Promo codes'], reglages: ['Réglages', 'Settings'],
+  ecran_err: ['Cet écran n’a pas pu se charger. Vérifiez le réseau, puis rechargez.', 'This screen could not load. Check your connection, then reload.'],
   deconnexion: ['Se déconnecter', 'Log out'],
   installer: ['Installer l’appli', 'Install the app'],
   installer_ios: ['Dans Safari, touchez Partager, puis « Sur l’écran d’accueil ». L’admin s’ouvre ensuite comme une appli, à part du site.', 'In Safari, tap Share, then “Add to Home Screen”. The admin then opens as its own app, apart from the site.'],

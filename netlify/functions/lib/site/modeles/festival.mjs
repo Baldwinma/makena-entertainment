@@ -408,7 +408,9 @@ function faq(d) {
   if (!d.faq.length) return '';
   const qs = discussion(d.faq.map(q => ({ q: q.q, r: q.r, lien: q.lien && q.lien.href ? { href: href(q.lien.href), texte: q.lien.texte } : null })), '', 'fs-rv');
   const plus = d.faq_lien && d.faq_lien.href ? `<a class="mk-btn mk-btn--line fs-plus" href="${href(d.faq_lien.href)}">${e(d.faq_lien.texte)} →</a>` : '';
-  return section('fs-fq', 'faq', th('partage.reponses'), `${qs}\n ${plus}`);
+  /* « Plan your week » masqué : les guides restent liés ici (Google et visiteurs) ; affiché, ils n'ont qu'une maison */
+  const guides = !d.plan_actif && d.guides.length ? `<p class="fs-gl"><span class="mk-mono">${th('festival.plus_loin')}</span> ${d.guides.filter(g => g.lien).map(g => `<a href="${href(g.lien)}">${e(g.titre)}</a>`).join('<i aria-hidden="true"> · </i>')}</p>` : '';
+  return section('fs-fq', 'faq', th('partage.reponses'), `${qs}\n ${plus}${guides}`);
 }
 
 /* Avis (AU6) : bloc vide rendu masqué, rempli par avis.js (dès 3 avis publiés, ou formulaire si l'adresse porte ?avis=). */
@@ -417,6 +419,51 @@ function avisSoirees(d) {
   const ids = [...new Set((d.evenements || []).flatMap(ev => [ev.billet_id, ...(ev.autres_billets || []).map(x => x.billet_id)]).filter(Boolean))];
   if (!ids.length) return '';
   return `<section class="fs-av" id="avis" data-avis="${e(ids.join(','))}" hidden><div class="mk-wrap">\n <h2 class="fs-h2">${th('avis.titre')}</h2>\n <div class="fs-av-in" aria-live="polite"></div>\n</div></section>`;
+}
+
+/* SEO : chaque soirée du programme déclarée à Google (Event schema.org), avec la fourchette de prix de ses releases.
+   Sans lieu saisi : la ville de la destination. Annonce cachée : pas de prix. */
+const lendemainDe = j => { const t = new Date(j + 'T12:00:00Z'); t.setUTCDate(t.getUTCDate() + 1); return t.toISOString().slice(0, 10); };
+function offreDe(ev, d, url) {
+  if (d.statut === 'annonce_cache') return null;
+  const b = ev.billet_id && catalogue.getTicketDefinition(ev.billet_id);
+  const prix = b ? catalogue.getTicketTiers(b).map(t => t.amount).filter(Number.isFinite) : [];
+  if (!prix.length) return null;
+  return { '@type': 'AggregateOffer', url, priceCurrency: (b.currency || 'eur').toUpperCase(),
+    lowPrice: (Math.min(...prix) / 100).toFixed(2), highPrice: (Math.max(...prix) / 100).toFixed(2),
+    availability: annonceDe(d) ? 'https://schema.org/PreOrder' : 'https://schema.org/InStock',
+    ...(ouv(ev.ouverture) || ouv(d.ouverture) ? { validFrom: ouv(ev.ouverture) || ouv(d.ouverture) } : {}) };
+}
+/* La destination : fourchette de toutes ses soirées (même devise), ouverture des ventes de la page. */
+function offreDestination(soirees, d, url) {
+  const o = soirees.map(s => s.offers).filter(Boolean);
+  const devises = new Set(o.map(x => x.priceCurrency));
+  if (!o.length || devises.size !== 1) return null;
+  return { '@type': 'AggregateOffer', url, priceCurrency: [...devises][0],
+    lowPrice: Math.min(...o.map(x => +x.lowPrice)).toFixed(2), highPrice: Math.max(...o.map(x => +x.highPrice)).toFixed(2),
+    availability: o[0].availability, ...(ouv(d.ouverture) ? { validFrom: ouv(d.ouverture) } : {}) };
+}
+/* Artistes du line-up (répertoire) : seulement ceux saisis, jamais inventés. */
+const performers = ev => (ev._artistes || []).filter(a => a && a.nom).map(a => ({ '@type': 'Person', name: a.nom }));
+function soireesLd(d, ctx, organizer) {
+  return (d.evenements || []).filter(ev => ev.nom && /^\d{4}-\d{2}-\d{2}$/.test(ev.date || '') && /^[\w-]+$/.test(String(ev.id || ''))).map(ev => {
+    const url = ev._landing ? ctx.base + ev._landing : `${ctx.url}#soiree-${ev.id}`;
+    const debut = /^\d{2}:\d{2}$/.test(ev.debut || '') ? ev.debut : '';
+    const s = { '@type': 'Event', name: ev.nom, startDate: debut ? `${ev.date}T${debut}` : ev.date, url,
+      eventStatus: 'https://schema.org/EventScheduled', eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode',
+      location: { '@type': 'Place', name: ev.lieu || `${d.ville}, ${d.pays}`, address: { '@type': 'PostalAddress', ...(ev.adresse ? { streetAddress: ev.adresse } : {}), addressLocality: d.ville, ...(d.region ? { addressRegion: d.region } : {}), addressCountry: d.code_pays || '' } },
+      organizer };
+    if (ev.description) s.description = ev.description;
+    if (debut && /^\d{2}:\d{2}$/.test(ev.fin || '')) s.endDate = `${ev.fin <= debut ? lendemainDe(ev.date) : ev.date}T${ev.fin}`;
+    const photo = imageSure(ev.photo);
+    if (photo) s.image = absolue(ctx.base, photo);
+    if (d.age_min) s.typicalAgeRange = `${d.age_min}-`;
+    const o = offreDe(ev, d, url);
+    if (o) s.offers = o;
+    const p = performers(ev);
+    if (p.length) s.performer = p;
+    return s;
+  });
 }
 
 export function rendre(d0, ctx) {
@@ -429,6 +476,7 @@ export function rendre(d0, ctx) {
   const quand = periode(d.debut, d.fin);
   const apercu = annonceDe(d);
   const ps = lesPasses(d);
+  const soirees = soireesLd(d, ctx, { '@type': 'Organization', name: ctx.marque.nom_long, url: ctx.base + '/' });
   return {
     titre: `${d.titre} · ${quand} | ${ctx.marque.nom}`,
     description: `${d.accroche} ${quand}.`,
@@ -441,6 +489,8 @@ export function rendre(d0, ctx) {
       image: absolue(ctx.base, imageSure(d.photo_haut) || ''),
       location: { '@type': 'Place', name: `${d.ville}, ${d.pays}`, address: { '@type': 'PostalAddress', addressLocality: d.ville, addressRegion: d.region || '', addressCountry: d.code_pays || '' } },
       organizer: { '@type': 'Organization', name: ctx.marque.nom_long, url: ctx.base + '/' },
+      subEvent: soirees,
+      ...(offreDestination(soirees, d, ctx.url) ? { offers: offreDestination(soirees, d, ctx.url) } : {}),
     },
     tete: `<link rel="preload" as="image" href="${img(d.photo_haut)}" fetchpriority="high">\n<link rel="stylesheet" href="/assets/festival/festival.css">\n<script src="/assets/festival/festival.js" defer></script>\n<script src="/assets/festival/programme.js" defer></script>${!apercu && ps.length ? '\n<script src="/assets/festival/passes.js" defer></script>' : '\n<script src="/assets/festival/notif.js" defer></script>'}\n<script src="/assets/festival/liste.js" defer></script>${d.avis_actif === false ? '' : '\n<script src="/assets/festival/avis.js" defer></script>'}`,
     classe: 'fs',

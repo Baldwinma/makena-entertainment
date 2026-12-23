@@ -57,8 +57,17 @@ const controles = async p => {
   assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'pas de débordement de page');
   const petits = await p.evaluate(() => [...document.querySelectorAll('[data-vt] *')].filter(x => x.childElementCount === 0 && x.textContent.trim() && x.getClientRects().length && parseFloat(getComputedStyle(x).fontSize) < 12).map(x => x.textContent.trim()));
   assert.deepEqual(petits, [], 'aucun texte sous 12 px');
-  const champs = await p.$$eval('[data-vt] select, [data-vt] input', l => l.filter(x => x.getClientRects().length).map(x => parseFloat(getComputedStyle(x).fontSize)).filter(s => s < 16));
+  const champs = await p.$$eval('[data-vt] select, [data-vt] input', l => l.filter(x => x.getClientRects().length && !x.closest('.ad-vt-filtres, .ad-vc-filtres')).map(x => parseFloat(getComputedStyle(x).fontSize)).filter(s => s < 16));
   assert.deepEqual(champs, [], 'champs à 16 px (pas de zoom iOS)');
+  /* filtres : 13 px (demande du propriétaire), sauf sur iPhone où ils restent à 16 px. Règle lue dans la feuille, puis jouée sans sa condition. */
+  const surIphone = await p.evaluate(() => {
+    const trouver = l => [...l].flatMap(r => (r instanceof CSSSupportsRule && r.conditionText.includes('-webkit-touch-callout') ? [r] : r.cssRules ? trouver(r.cssRules) : []));
+    const regles = trouver([...document.styleSheets].flatMap(f => [...f.cssRules])).flatMap(r => [...r.cssRules].map(x => x.cssText));
+    const st = document.createElement('style'); st.textContent = regles.join('\n'); document.head.append(st);
+    const t = [...document.querySelectorAll(':is(.ad-vt-filtres,.ad-vc-filtres) :is(select,input)')].filter(x => x.getClientRects().length).map(x => parseFloat(getComputedStyle(x).fontSize));
+    st.remove(); return t;
+  });
+  assert.ok(surIphone.length && surIphone.every(x => x === 16), 'filtres à 16 px sur iPhone : ' + surIphone);
   const titres = await p.$$eval('[data-vd] :is(h3, h4, .ad-vd-kpi .ad-stat-l), [data-vt-onglet], [data-vd-vue]', l => l.filter(x => x.getClientRects().length)
     .filter(x => { const r = document.createRange(); r.selectNodeContents(x); const q = [...r.getClientRects()].filter(z => z.width > 1); const t = q.map(z => z.top); return (q.length && Math.max(...t) - Math.min(...t) > parseFloat(getComputedStyle(x).fontSize) * 0.8) || x.scrollWidth > x.clientWidth + 1; })
     .map(x => x.textContent.trim()));
@@ -73,6 +82,8 @@ test('téléphone : 5 onglets visibles, filtres sur 2 lignes qui défilent, 4 ch
   const lignes = await p.$$eval('.ad-vt-filtres > .ad-champ', l => new Set(l.filter(x => x.getClientRects().length).map(x => Math.round(x.getBoundingClientRect().top))).size);
   assert.equal(lignes, 2, 'filtres sur deux lignes');
   assert.ok(await p.$eval('.ad-vt-filtres', x => x.scrollWidth > x.clientWidth && getComputedStyle(x).overflowX === 'auto'), 'filtres qui défilent à l’horizontale');
+  const champs = await p.$$eval('.ad-vt-filtres :is(select,input)', l => l.filter(x => x.getClientRects().length).map(x => ({ t: parseFloat(getComputedStyle(x).fontSize), h: x.getBoundingClientRect().height, cadre: x.clientHeight })));
+  assert.ok(champs.length >= 6 && champs.every(c => c.t === 13 && c.h >= 44 && c.cadre <= 36), 'filtres petits à l’œil, zone à toucher de 44 px : ' + JSON.stringify(champs));
   const hauts = await p.$$eval('[data-vd-kpis] [data-tuile]', l => l.slice(0, 4).map(x => Math.round(x.getBoundingClientRect().top)));
   assert.equal(new Set(hauts).size, 1, '4 chiffres clés sur la même ligne');
   const fond = s => p.$eval(`[data-tuile="${s}"]`, x => getComputedStyle(x).backgroundColor);

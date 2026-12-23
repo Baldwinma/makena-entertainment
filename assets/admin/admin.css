@@ -1412,10 +1412,10 @@ button.ad-vd-case[aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--encre)}
   .ad-vt-onglet{flex:1 1 auto;justify-content:center;gap:3px;padding:0 3px;font-size:.75rem}
   .ad-vt-onglet::after{left:4px;right:4px}
   .ad-vt-onglet-n{min-width:0;padding:1px 5px}
-  .ad-vt-filtres,.ad-vc-filtres{display:grid;grid-auto-flow:column;grid-template-rows:auto auto;grid-auto-columns:max-content;align-items:start;gap:8px;padding:8px;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none}
+  .ad-vt-filtres,.ad-vc-filtres{display:grid;grid-auto-flow:column;grid-template-rows:auto auto;grid-auto-columns:max-content;align-items:start;gap:4px 8px;padding:8px 10px 4px;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none}
   .ad-vt-filtres::-webkit-scrollbar,.ad-vc-filtres::-webkit-scrollbar{display:none}
-  .ad-vt-filtres .ad-champ,.ad-vc-filtres .ad-champ{width:148px;margin:0}
-  .ad-vt-filtres .ad-champ label,.ad-vc-filtres .ad-champ label{font-size:var(--t-meta)}
+  .ad-vt-filtres .ad-champ,.ad-vc-filtres .ad-champ{width:144px;margin:0;gap:0}
+  .ad-vt-filtres .ad-champ label,.ad-vc-filtres .ad-champ label{font-size:var(--t-meta);font-weight:500;color:var(--mut)}
   .ad-vt-filtres .ad-vt-taux{width:200px;grid-row:span 2;align-self:center}
   .ad-vd,.ad-vd-vue{gap:0}
   .ad-vd-vues{margin-bottom:8px}
@@ -1917,3 +1917,14 @@ html.ad-theme-change *,html.ad-theme-change *::before,html.ad-theme-change *::af
   .lk-ad-etoiles{padding-left:0}
 }
 @media (prefers-reduced-motion:reduce){.lk-ad-sw::after{transition:none}}
+
+/* Filtres et recherches de tout l'admin : texte à la taille du reste, cadre visible de 36 px.
+   La zone à toucher garde 44 px : 4 px transparents en haut et en bas. Un nouveau filtre : type=search, ou un select dans .ad-filtres. */
+body.ad :is(input[type=search],.ad-filtres select,#am-statut,#ve-soiree,#sc-soiree){height:44px;min-height:44px;padding:0 10px;border:solid transparent;border-width:4px 0;border-radius:13px;background-clip:padding-box;box-shadow:inset 0 0 0 1px var(--ligne2);font-size:var(--t-sec)}
+body.ad :is(.ad-champ,.ad-rg-cherche):has(:is(input[type=search],.ad-filtres select,#am-statut,#ve-soiree,#sc-soiree)){gap:0}
+body.ad :is(.ad-champ,.ad-rg-cherche):has(:is(input[type=search],.ad-filtres select,#am-statut,#ve-soiree,#sc-soiree)) label{font-size:var(--t-meta);color:var(--mut)}
+body.ad .ad-arbre-filtres{padding:0 4px}
+body.ad :is(.ad-arbre-filtre,.ad-av-filtres .ad-bt,.ad-filtres .ad-bt){min-height:44px;border:solid transparent;border-width:4px 0;border-radius:13px;background-clip:padding-box;font-size:var(--t-sec)}
+body.ad :is(.ad-av-filtres .ad-bt:not([aria-pressed=true]),.ad-filtres .ad-bt){box-shadow:inset 0 0 0 1px var(--ligne2)}
+/* iPhone et iPad : sous 16 px, Safari agrandit toute la page quand on touche un champ */
+@supports (-webkit-touch-callout:none){body.ad :is(input[type=search],.ad-filtres select,#am-statut,#ve-soiree,#sc-soiree){font-size:16px}}

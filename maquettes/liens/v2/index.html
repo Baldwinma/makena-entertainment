@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<title>Page Links, 3 maquettes</title>
+<meta name="claude:search" content="Three working mockups of a link-in-bio page for an Afrobeats and Caribbean party brand: coloured buttons with filters, full-screen stories, and swipeable posters. Tap A, B or C to compare them on a phone-sized screen. A Linktree-style page redesign.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Unbounded:wght@500;600;700&display=swap">
+<style>
+:root{color-scheme:dark;--e:cubic-bezier(.22,1,.36,1)}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:#0b0908;color:#F3EBDD;font:16px/1.45 'DM Sans',system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer;touch-action:manipulation}
+a{color:inherit;text-decoration:none}
+h1,h2,h3,p,ul{margin:0;padding:0;list-style:none}
+:focus-visible{outline:3px solid #fff;outline-offset:2px}
+/* choix de la maquette */
+.choix{position:sticky;top:0;z-index:50;display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:6px;background:#1b1715;height:56px}
+.choix button{border-radius:12px;font-weight:600;font-size:14px;color:#c9bbab}
+.choix [aria-pressed=true]{background:#F3EBDD;color:#17120f}
+.scene{height:calc(100dvh - 56px)}
+.col{height:100%}.col>h2{display:none}
+.tel{position:relative;height:100%;overflow:hidden;isolation:isolate}
+.vue{height:100%;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none}
+.vue::-webkit-scrollbar,.rail::-webkit-scrollbar{display:none}
+@media(max-width:1099px){.col:not(.on){display:none}}
+@media(min-width:1100px){body{background:#231c18}.choix{display:none}.scene{height:auto;min-height:100%;display:flex;justify-content:center;gap:40px;padding:28px}.col{height:auto;width:390px}.col>h2{display:block;font:600 18px/1.3 Unbounded;margin:0 6px 4px}.col>h2+p{display:block!important}.tel{height:800px;border-radius:44px;box-shadow:0 0 0 8px #0b0908,0 30px 70px #0008}}
+.col>h2+p{display:none;margin:0 6px 16px;font-size:14px;color:#c9bbab;min-height:42px}
+/* commun aux trois pages */
+.rail{display:flex;overflow-x:auto;scrollbar-width:none;scroll-snap-type:x mandatory;overscroll-behavior-x:contain}
+.logo{border-radius:50%;background:#F3EBDD;object-fit:contain;padding:6px;display:block}
+.soc{display:flex;justify-content:center;gap:12px;padding:22px 0 34px}
+.soc a{width:48px;height:48px;border-radius:50%;display:grid;place-items:center}
+.soc svg{width:22px;height:22px}
+.mail{display:flex;gap:6px;margin-top:10px}
+.mail input{flex:1;height:48px;border:0;border-radius:14px;padding:0 14px;font:inherit;background:#fff;color:#17120f}
+.mail button{height:48px;border-radius:14px;padding:0 16px;font-weight:700}
+.press{transition:transform .16s var(--e)}.press:active{transform:scale(.97)}
+@keyframes monte{from{opacity:0;transform:translateY(18px)}}
+.vient>*{animation:monte .5s var(--e) both;animation-delay:calc(var(--i,0)*45ms)}
+/* A : couleurs du Linktree */
+#A{background:#D2B85B;color:#150506}
+#A .haut{text-align:center;padding:28px 20px 16px}
+#A .logo{width:96px;height:96px;margin:0 auto 12px}
+#A h1{font:600 21px/1.2 Unbounded}
+#A .haut p{margin-top:6px;font-weight:500}
+#A .une{position:relative;display:block;margin:0 16px;border-radius:24px;overflow:hidden;height:210px;color:#fff;background:#150506}
+#A .une img{width:100%;height:100%;object-fit:cover;display:block}
+#A .une::after{content:"";position:absolute;inset:0;background:linear-gradient(#15050600 25%,#150506e6)}
+#A .une div{position:absolute;z-index:1;left:18px;right:18px;bottom:16px;display:flex;align-items:end;justify-content:space-between;gap:10px}
+#A .une b{display:block;font:600 22px/1.15 Unbounded}
+#A .une i{flex:none;font-style:normal;font-weight:700;background:#D10057;border-radius:14px;padding:12px 16px}
+.filtres{position:sticky;top:0;z-index:5;background:#D2B85B;padding:12px 16px;gap:6px}
+.filtres button{position:relative;flex:none;height:44px;padding:0 18px;border-radius:22px;font-weight:600;background:#15050618;transition:color .3s,background .3s}
+.filtres [aria-pressed=true]{background:#150506;color:#fff}
+#A .btns{display:grid;gap:10px;padding:0 16px;min-height:420px;align-content:start}
+.bt{display:flex;align-items:center;gap:12px;min-height:76px;padding:8px 14px 8px 8px;border-radius:20px;background:#D10057;color:#fff;box-shadow:0 6px 0 #150506}
+.bt:active{transform:translateY(5px);box-shadow:0 1px 0 #150506}
+.bt{transition:transform .12s,box-shadow .12s}
+.bt img,.bt .ic{width:60px;height:60px;border-radius:14px;object-fit:cover;flex:none}
+.bt .ic{display:grid;place-items:center;background:#fff;color:#D10057}.bt .ic svg{width:28px;height:28px}
+.bt span{flex:1}.bt b{display:block;font-size:17px;line-height:1.2}.bt small{font-size:14px;opacity:.95}
+.bt em{flex:none;font-style:normal;font-weight:700;text-align:right;line-height:1.15}
+#A .cap{margin:22px 16px 0;padding:18px;border-radius:24px;background:#150506;color:#fff}
+#A .mail button{background:#D2B85B;color:#150506}
+#A .soc a{background:#150506;color:#fff}
+/* B : stories */
+#B{background:#120E0C}
+#B .tete{display:flex;align-items:center;gap:12px;padding:20px 18px 14px}
+#B .logo{width:56px;height:56px}
+#B h1{font:600 17px/1.25 Unbounded}#B .tete p{font-size:14px;color:#c9bbab}
+.bulles{gap:14px;padding:4px 18px 18px}
+.bulles button{flex:none;width:78px;text-align:center;font-size:14px;font-weight:600;scroll-snap-align:center}
+.bulles i{display:block;width:78px;height:78px;border-radius:50%;padding:3px;margin-bottom:6px;background:conic-gradient(#FF7A3D,#FF2E93,#FF7A3D)}
+.bulles img{width:100%;height:100%;border-radius:50%;object-fit:cover;border:3px solid #120E0C;display:block}
+.bulles .vu i{background:#4a3f38}
+#B h2{font:600 18px/1.2 Unbounded;padding:8px 18px 12px}
+.mur{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:0 16px}
+.mur a{position:relative;border-radius:22px;overflow:hidden;height:214px;background:#2a211c}
+.mur a:first-child{grid-column:1/3;height:250px}
+.mur img{width:100%;height:100%;object-fit:cover;display:block}
+.mur a::after{content:"";position:absolute;inset:0;background:linear-gradient(#120e0c00 35%,#120e0cf0)}
+.mur span{position:absolute;z-index:1;left:14px;right:14px;bottom:12px}
+.mur b{display:block;font-size:17px;line-height:1.2}.mur a:first-child b{font:600 22px/1.2 Unbounded}
+.mur small{font-size:14px;color:#f3e6d8}
+.mur em{position:absolute;z-index:1;top:10px;right:10px;font-style:normal;font-weight:700;font-size:14px;background:#FF7A3D;color:#17120f;border-radius:12px;padding:5px 10px}
+#B .tout{display:block;width:calc(100% - 32px);margin:12px 16px 0;height:52px;border-radius:26px;background:#F3EBDD;color:#17120f;font-weight:700}
+#B .lg{display:grid;gap:8px;padding:0 16px}
+#B .lg a{display:flex;align-items:center;gap:12px;min-height:60px;padding:8px 14px;border-radius:18px;background:#211915}
+#B .lg svg{width:24px;height:24px;color:#3ee07f;flex:none}#B .lg span{flex:1;font-weight:600}
+#B .cap{margin:18px 16px 0;padding:18px;border-radius:22px;background:#FF7A3D;color:#17120f}
+#B .mail button{background:#17120f;color:#fff}
+#B .soc a{background:#211915}
+.story{position:absolute;inset:0;z-index:20;background:#120E0C;display:flex;flex-direction:column;justify-content:flex-end;animation:ouvre .42s var(--e)}
+@keyframes ouvre{from{transform:scale(.3);opacity:0;border-radius:200px}}
+.story.part{transition:transform .28s ease-in,opacity .28s;transform:translateY(60%) scale(.8);opacity:0}
+.story>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;animation:zoom 6s linear both}
+@keyframes zoom{from{transform:scale(1.1)}}
+.story::before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(#120e0ca0,#120e0c00 22%,#120e0c00 40%,#120e0cf2 78%)}
+.barres{position:absolute;z-index:4;top:12px;left:14px;right:14px;display:flex;gap:4px}
+.barres i{flex:1;height:3px;border-radius:3px;background:#fff6;overflow:hidden}
+.barres i::after{content:"";display:block;height:100%;background:#fff;transform:scaleX(0);transform-origin:left}
+.barres .f::after{transform:none}.barres .a::after{animation:rempli 6s linear forwards}
+.pause .barres .a::after,.pause>img{animation-play-state:paused}
+@keyframes rempli{to{transform:none}}
+.story .x{position:absolute;z-index:5;top:24px;right:10px;width:48px;height:48px;font-size:26px}
+.story .g,.story .d{position:absolute;z-index:2;top:70px;bottom:210px;width:40%}.story .g{left:0}.story .d{right:0;width:60%}
+.story .bas{position:relative;z-index:3;padding:0 18px 22px}
+.story h3{font:600 27px/1.15 Unbounded}.story .bas p{margin:6px 0 14px;font-size:17px}
+.go{display:flex;align-items:center;justify-content:center;height:56px;border-radius:28px;font-weight:700;font-size:17px;background:#F3EBDD;color:#17120f}
+/* C : affiches */
+#C{background:#5B1235}
+#C .tete{display:flex;align-items:center;justify-content:space-between;padding:16px 18px 12px}
+#C .tete div{display:flex;align-items:center;gap:10px}
+#C .logo{width:48px;height:48px;padding:4px}#C h1{font:600 16px/1.2 Unbounded}
+#C .soc{padding:0;gap:4px}#C .soc a{width:44px;height:44px;background:none}
+.aff{gap:12px;padding:0 30px}
+.aff article{position:relative;flex:0 0 100%;height:400px;border-radius:28px;overflow:hidden;scroll-snap-align:center;background:#38091f}
+.aff img{width:100%;height:100%;object-fit:cover;display:block}
+.aff article::after{content:"";position:absolute;inset:0;background:linear-gradient(#38091f00 45%,#38091ff2)}
+.aff div{position:absolute;z-index:1;left:20px;right:20px;bottom:20px}
+.aff h2{font:700 32px/1.05 Unbounded}.aff p{margin-top:6px;font-size:16px}
+.pts{display:flex;justify-content:center;gap:4px;padding:8px 0 2px}
+.pts button{width:30px;height:30px;display:grid;place-items:center}
+.pts i{width:8px;height:8px;border-radius:8px;background:#fff6;transition:width .35s var(--e),background .3s}
+.pts [aria-current=true] i{width:24px;background:#FFC93C}
+#C .jours{gap:6px;padding:8px 18px 12px}
+#C .jours button{flex:none;width:54px;height:62px;border-radius:16px;background:#ffffff1c;line-height:1.1;font-size:14px}
+#C .jours b{display:block;font-size:20px}
+#C .jours [aria-pressed=true]{background:#FFC93C;color:#38091f}
+#C .tk{display:grid;gap:10px;padding:0 18px;min-height:190px;align-content:start}
+.ti{display:grid;grid-template-columns:78px 1fr auto;align-items:center;height:86px;border-radius:18px;background:#FFF3E2;color:#38091f;overflow:hidden;-webkit-mask:radial-gradient(circle 9px at calc(100% - 84px) 0,#0000 98%,#000) top/100% 51% no-repeat,radial-gradient(circle 9px at calc(100% - 84px) 100%,#0000 98%,#000) bottom/100% 51% no-repeat}
+.ti img{width:78px;height:86px;object-fit:cover}.ti span{padding:0 12px}.ti b{display:block;font-size:16px;line-height:1.2}.ti small{font-size:14px;color:#7a3a55}
+.ti em{width:84px;align-self:stretch;display:grid;place-content:center;text-align:center;font-style:normal;font-weight:700;border-left:2px dashed #38091f55;line-height:1.2}
+#C .bas2{padding:18px 18px 110px;display:grid;gap:8px}
+#C .bas2 a{display:flex;gap:12px;align-items:center;min-height:56px;padding:0 16px;border-radius:18px;background:#ffffff1c;font-weight:600}
+#C .bas2 svg{width:24px;height:24px}#C .cap{padding:16px 0 0}#C .mail button{background:#FFC93C;color:#38091f}
+.fixe{position:absolute;z-index:10;left:14px;right:14px;bottom:14px;height:60px;border-radius:30px;display:flex;align-items:center;justify-content:space-between;padding:0 24px;font-weight:700;background:#FFC93C;color:#38091f;box-shadow:0 10px 30px #38091f}
+.toast{position:fixed;z-index:99;left:50%;bottom:92px;transform:translate(-50%,30px);opacity:0;background:#fff;color:#17120f;border-radius:16px;padding:12px 18px;font-weight:600;font-size:14px;transition:.3s var(--e);pointer-events:none;width:max-content;max-width:86vw}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+@media(prefers-reduced-motion:reduce){*,::before,::after{animation-duration:.01ms!important;animation-delay:0s!important;transition-duration:.01ms!important}.barres .a::after{animation:none!important;transform:none}}
+</style></head><body>
+<div class="choix" role="group" aria-label="Choisir une maquette"><button data-v="a" aria-pressed="true">A · Boutons</button><button data-v="b" aria-pressed="false">B · Stories</button><button data-v="c" aria-pressed="false">C · Affiches</button></div>
+<div class="scene">
+<section class="col on" id="va"><h2>A · Boutons</h2><p>Les couleurs de ton Linktree. Un bouton par soirée, filtré par ville.</p><div class="tel" id="A"><div class="vue">
+ <header class="haut"><img class="logo" src="img/logo.webp" alt=""><h1>Makena Entertainment</h1><p>The MOST ICONIC PARTIES of your life</p></header>
+ <a class="une press" href="#"><img src="img/h-boat.webp" alt=""><div><span><b>Portimão</b>Jun 5–13, 2027 · 13 parties</span><i>Get tickets</i></div></a>
+ <div class="rail filtres" role="group" aria-label="Filter"></div>
+ <div class="btns vient" id="ab"></div>
+ <div class="cap"><b>First party? Get 10% off.</b><form class="mail"><input id="ma" type="email" required placeholder="your@email.com" aria-label="Email"><button>Get my code</button></form></div>
+ <nav class="soc" aria-label="Social"></nav></div></div></section>
+<section class="col" id="vb"><h2>B · Stories</h2><p>Les bulles d'Instagram. On touche, la soirée s'ouvre en plein écran.</p><div class="tel" id="B"><div class="vue">
+ <header class="tete"><img class="logo" src="img/logo.webp" alt=""><div><h1>Makena Entertainment</h1><p>The MOST ICONIC PARTIES of your life</p></div></header>
+ <div class="rail bulles"></div>
+ <h2 style="display:block">Tickets on sale</h2><div class="mur vient" id="bm"></div><button class="tout press">Show all 13 parties</button>
+ <h2 style="display:block;padding-top:26px">Join the chat</h2><div class="lg" data-chats></div>
+ <div class="cap"><b>First party? Get 10% off.</b><form class="mail"><input id="mb" type="email" required placeholder="your@email.com" aria-label="Email"><button>Get my code</button></form></div>
+ <nav class="soc" aria-label="Social"></nav></div></div></section>
+<section class="col" id="vc"><h2>C · Affiches</h2><p>Une affiche par ville. On glisse, les jours et les billets changent dessous.</p><div class="tel" id="C"><div class="vue">
+ <header class="tete"><div><img class="logo" src="img/logo.webp" alt=""><h1>Makena</h1></div><nav class="soc" aria-label="Social"></nav></header>
+ <div class="rail aff" tabindex="0" aria-label="Destinations"></div><div class="pts"></div>
+ <div class="rail jours" role="group" aria-label="Day"></div><div class="tk vient" id="ct"></div>
+ <div class="bas2"><div style="display:grid;gap:8px" data-chats></div><div class="cap"><b>First party? Get 10% off.</b><form class="mail"><input id="mc" type="email" required placeholder="your@email.com" aria-label="Email"><button>Get my code</button></form></div></div></div>
+ <a class="fixe press" href="#"><span>All Portimão tickets</span><span>from €15</span></a></div></section>
+</div><div class="toast" role="status"></div>
+<script>{
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const P=[['welcome-party','Welcome Party','05','Sat',1],['brunch-day-party-june-6','Brunch & Day Party','06','Sun',0],['sunday-funday','Sunday Funday','06','Sun',1],['festival-kick-off','Official Festival Kick-Off','07','Mon',1],['all-white-day','All White Day','08','Tue',0],['all-white-night','All White Night','08','Tue',1],['amapiano-vs-afrobeat','Amapiano vs Afrobeat Night','09','Wed',1],['soca-dancehall-kompa-reggaeton','Soca · Dancehall · Kompa · Reggaeton','10','Thu',1],['red-flag-party','Red Flag Party','11','Fri',1],['rnb-day-party','RnB Day Party','12','Sat',0],['throwback-2000-hits','Throwback 2000 Hits','12','Sat',1],['brunch-day-party-june-13','Brunch & Day Party','13','Sun',0],['closing-night','Makena Closing Night','13','Sun',1]]
+ .map(([i,n,j,s,nuit])=>({i:`img/${i}.webp`,n,j,s,h:nuit?'10 PM – 4 AM':'12 PM – 8 PM'}));
+const V=[{k:'Portimão',i:'img/h-boat.webp',d:'Jun 5–13, 2027',t:'13 day and night parties',b:'Get tickets'},{k:'Paris',i:'img/h-roof.webp',d:'Jun 18–22, 2027',t:'Fête de la Musique',b:'Get notified'},{k:'D.C.',i:'img/h-white.webp',d:'Sep 2–6, 2027',t:'AfroPlusFest',b:'Get notified'},{k:'Jamaica',i:'img/h-orange.webp',d:'Apr 21–27, 2027',t:'Group trip',b:'Join the list'}];
+const wa='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3a9 9 0 0 0-7.8 13.5L3 21l4.6-1.2A9 9 0 1 0 12 3z"/><path d="M9 8.5c0 3.5 3 6.500 6.500 6.500l1-2-2.200-1-1 1c-1.300-.6-2-1.300-2.600-2.600l1-1L10.700 7z" stroke-width="1.500"/></svg>';
+const S=[['Instagram','<rect x="4" y="4" width="16" height="16" rx="5"/><circle cx="12" cy="12" r="3.600"/><path d="M16.700 7.300h.01"/>'],['TikTok','<path d="M13 4v11.500a3.500 3.500 0 1 1-3.500-3.500M13 4c.3 3 2.200 4.800 5 5"/>'],['Snapchat','<path d="M12 4c3 0 4.500 2 4.500 4.800V11l2 .6-2 1.600c.5 1.800 1.700 2.800 3.500 3.300l-3 1-.6 1.500c-1.800-.4-2.700 1-4.400 1s-2.600-1.400-4.400-1L7 17.500l-3-1c1.800-.5 3-1.500 3.500-3.300l-2-1.600 2-.6V8.800C7.500 6 9 4 12 4z"/>'],['WhatsApp',0]];
+$$('.soc').forEach(n=>n.innerHTML=S.slice(0,n.closest('#C')?3:4).map(([l,p])=>`<a class="press" href="#" aria-label="${l}">${p?`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`:wa}</a>`).join(''));
+$$('[data-chats]').forEach(n=>n.innerHTML=['Portimão group chat','Fête de la Musique group chat'].map(t=>`<a class="press" href="#">${wa}<span>${t}</span></a>`).join(''));
+/* A */
+const fa=['All','Portimão','Paris','D.C.','Jamaica','Chats'];
+const bouton=(i,b,s,e,k)=>`<a class="bt" style="--i:${Math.min(k,9)}" href="#">${i.startsWith('<')?`<span class="ic" style="flex:none">${i}</span>`:`<img src="${i}" alt="" loading="lazy">`}<span><b>${b}</b><small>${s}</small></span><em>${e}</em></a>`;
+const chats=k=>[bouton(wa,'Portimão group chat','WhatsApp','Join',k),bouton(wa,'Fête de la Musique chat','WhatsApp','Join',k+1)];
+const soir=(p,k)=>bouton(p.i,p.n,`${p.s}, Jun ${+p.j} · ${p.h}`,'from<br>€15',k),ville=(v,k)=>bouton(v.i,v.k,`${v.d} · ${v.t}`,v.b.replace(' ','<br>'),k);
+const filtre=f=>{$$('.filtres button').forEach(b=>b.setAttribute('aria-pressed',b.textContent===f));
+ $('#ab').innerHTML=(f==='All'?[...P.slice(0,4).map(soir),...V.slice(1).map((v,i)=>ville(v,i+4)),...chats(7)]:f==='Portimão'?P.map(soir):f==='Chats'?chats(0):V.filter(v=>v.k===f).map(ville)).join('')};
+$('.filtres').innerHTML=fa.map(f=>`<button>${f}</button>`).join('');
+$('.filtres').onclick=e=>{const b=e.target.closest('button');if(!b)return;filtre(b.textContent);b.scrollIntoView({behavior:'smooth',inline:'center',block:'nearest'});const v=$('#A .vue'),y=$('#ab').offsetTop-70;if(v.scrollTop>y)v.scrollTo({top:y,behavior:'smooth'})};
+filtre('All');
+/* B */
+const mur=n=>$('#bm').innerHTML=P.slice(0,n).map((p,i)=>`<a class="press" style="--i:${i%6}" href="#"><img src="${p.i}" alt="" loading="lazy"><em>from €15</em><span><b>${p.n}</b><small>${p.s}, Jun ${+p.j}<br>${p.h}</small></span></a>`).join('');mur(5);
+$('.tout').onclick=e=>{mur(13);e.target.hidden=true};
+$('.bulles').innerHTML=V.map((v,i)=>`<button data-i="${i}"><i><img src="${v.i}" alt=""></i>${v.k}</button>`).join('');
+const pages=v=>v===V[0]?[{i:v.i,h:v.k,p:`${v.d} · ${v.t}`,b:v.b},...P.map(p=>({i:p.i,h:p.n,p:`${p.s}, Jun ${+p.j} · ${p.h}`,b:'Get tickets, from €15'}))]:[{i:v.i,h:v.k,p:`${v.d} · ${v.t}`,b:v.b}];
+let st=null,vi=0,pi=0;
+const ferme=()=>{const s=st;if(!s)return;st=null;s.classList.add('part');setTimeout(()=>s.remove(),280);$$('.bulles button')[vi].focus({preventScroll:true})};
+const montre=()=>{const L=pages(V[vi]),p=L[pi];$$('.bulles button')[vi].classList.add('vu');
+ const neuf=!st;if(neuf){st=document.createElement('div');st.className='story';st.setAttribute('role','dialog');st.setAttribute('aria-label','Story');$('#B').append(st)}else st.style.animation='none';
+ st.innerHTML=`<img src="${p.i}" alt=""><div class="barres">${L.map((_,i)=>`<i class="${i<pi?'f':i===pi?'a':''}"></i>`).join('')}</div><button class="g" aria-label="Previous"></button><button class="d" aria-label="Next"></button><button class="x" aria-label="Close">×</button><div class="bas"><h3>${p.h}</h3><p>${p.p}</p><a class="go press" href="#">${p.b}</a></div>`;
+ $('.x',st).onclick=ferme;$('.d',st).onclick=()=>va(1);$('.g',st).onclick=()=>va(-1);
+ $('.a',st).addEventListener('animationend',()=>va(1));if(neuf)$('.x',st).focus({preventScroll:true})};
+const va=n=>{pi+=n;if(pi<0){if(!vi){pi=0}else{vi--;pi=pages(V[vi]).length-1}}else if(pi>=pages(V[vi]).length){vi++;pi=0;if(vi>=V.length){vi=V.length-1;return ferme()}}montre()};
+$('.bulles').onclick=e=>{const b=e.target.closest('button');if(b){vi=+b.dataset.i;pi=0;montre()}};
+$('#B').addEventListener('pointerdown',()=>st&&st.classList.add('pause'));for(const x of['pointerup','pointercancel'])addEventListener(x,()=>st&&st.classList.remove('pause'));
+addEventListener('keydown',e=>{if(!st)return;if(e.key==='Escape')ferme();if(e.key==='ArrowRight')va(1);if(e.key==='ArrowLeft')va(-1)});
+/* C */
+const rail=$('.aff');rail.innerHTML=V.map(v=>`<article><img src="${v.i}" alt=""><div><h2>${v.k}</h2><p>${v.d} · ${v.t}</p></div></article>`).join('');
+$('.pts').innerHTML=V.map((v,i)=>`<button data-i="${i}" aria-label="${v.k}"><i></i></button>`).join('');
+const J=[...new Set(P.map(p=>p.j))];let cv=-1;
+$('.jours').innerHTML=J.map(j=>`<button data-j="${j}"><b>${+j}</b>${P.find(p=>p.j===j).s}</button>`).join('');
+const billet=(i,b,s,e,k)=>`<a class="ti press" style="--i:${k}" href="#"><img src="${i}" alt=""><span><b>${b}</b><small>${s}</small></span><em>${e}</em></a>`;
+const jour=j=>{$$('.jours button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.j===j));$('#ct').innerHTML=P.filter(p=>p.j===j).map((p,k)=>billet(p.i,p.n,p.h,'from<br>€15',k)).join('')};
+const affiche=i=>{if(i===cv)return;cv=i;const v=V[i];$$('.pts button').forEach((b,k)=>b.setAttribute('aria-current',k===i));$('.jours').hidden=i>0;
+ if(i)$('#ct').innerHTML=billet(v.i,v.t,v.d,v.b.replace(' ','<br>'),0);else jour('05');
+ $('.fixe').innerHTML=i?`<span>${v.k}</span><span>${v.b}</span>`:'<span>All Portimão tickets</span><span>from €15</span>'};
+let tk=0;rail.addEventListener('scroll',()=>{if(!tk)tk=requestAnimationFrame(()=>{tk=0;affiche(Math.max(0,Math.min(3,Math.round(rail.scrollLeft/(rail.firstChild.offsetWidth+12)))))})},{passive:true});
+const glisse=i=>rail.scrollTo({left:i*(rail.firstChild.offsetWidth+12),behavior:'smooth'});
+rail.onkeydown=e=>{const n={ArrowRight:1,ArrowLeft:-1}[e.key];if(n){e.preventDefault();glisse(Math.max(0,Math.min(3,cv+n)))}};
+$('.pts').onclick=e=>{const b=e.target.closest('button');if(b)glisse(+b.dataset.i)};
+$('.jours').onclick=e=>{const b=e.target.closest('button');if(b)jour(b.dataset.j)};affiche(0);
+/* maquette : les liens ne partent nulle part */
+let to;const dit=t=>{const z=$('.toast');z.textContent=t;z.classList.add('on');clearTimeout(to);to=setTimeout(()=>z.classList.remove('on'),1600)};
+document.addEventListener('click',e=>{const a=e.target.closest('a');if(a){e.preventDefault();dit('Maquette : ici, le lien s’ouvre')}});
+$$('form').forEach(f=>f.onsubmit=e=>{e.preventDefault();f.reset();dit('Maquette : ici, le code part par e-mail')});
+const vue=v=>{ferme();$$('.choix button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v));$$('.col').forEach(c=>c.classList.toggle('on',c.id==='v'+v))};
+$('.choix').onclick=e=>{const b=e.target.closest('button');if(b){vue(b.dataset.v);history.replaceState(null,'','#'+b.dataset.v)}};
+if(/^#[abc]$/.test(location.hash))vue(location.hash[1]);
+}</script></body></html>

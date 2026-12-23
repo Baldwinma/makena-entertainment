@@ -84,6 +84,7 @@ export function rendrePage(page, contenu, { apercu = false, commun, textes = nul
   const image = imagePartage ? absolue(BASE, imagePartage) : r.image ? absolue(BASE, r.image) : BASE + '/images/partage-accueil.jpg';
   const grande = Boolean(imagePartage || !r.image || r.image_partage);
   const robots = r.noindex || apercu ? '\n    <meta name="robots" content="noindex">' : '';
+  /* r.seule : page isolée (ex. /links, lien en bio), sans menu, en-tête, pied ni titres « affiche » */
   const html = `<!DOCTYPE html>
 <html lang="en" class="mk">
 <head>
@@ -115,16 +116,16 @@ ${r.tete || ''}
 </head>
 <body>
 <a class="mk-skip" href="#main">${e(tt('commun.evitement'))}</a>
-${menu(c)}
+${r.seule ? '' : menu(c)}
 <div class="mk-page" id="mk-page">
-${entete(c)}
+${r.seule ? '' : entete(c)}
 <main id="main" class="${e(r.classe || '')}">
-${affiche(r.corps)}
+${r.seule ? r.corps : affiche(r.corps)}
 </main>
 ${r.barre ? `<aside class="mk-sb-z" aria-label="${e(tt('commun.barre'))}">
 ${r.barre}
 </aside>` : ''}
-${pied(c, r.sans_liste)}
+${r.seule ? '' : pied(c, r.sans_liste)}
 </div>
 ${r.sans_sortie || apercu ? '' : sortie(c)}
 ${apercu ? '' : bandeauCookies(c)}</body>

@@ -145,3 +145,22 @@ test('mesure : ouvrir, soirée/plus, externe, réseau', async () => {
   assert.deepEqual(ev.map(x => x[0]), ['liens_ouvrir', 'liens_plus', 'liens_externe', 'liens_reseau']);
   assert.deepEqual(ev[0][1], { s: 'portimao' });
 });
+
+test('/links : page isolée — ni en-tête, ni menu, ni pied, titres simples ; les autres pages les gardent', async () => {
+  const h = await rendu('/links');
+  assert.ok(!/id="mk-top"|id="mk-menu"|<footer/.test(h), 'aucun habillage du site');
+  assert.ok(!/mk-tt-h/.test(h), 'titres de section sans le style « affiche »');
+  assert.match(h, /<a class="lk-logo-l" href="\/" aria-label="[^"]*home[^"]*">/, 'le logo ramène au site');
+  const autre = await rendu('/portimao');
+  assert.match(autre, /id="mk-top"/); assert.match(autre, /<footer/);
+});
+
+test('/links : petits titres de section, et réseaux accessibles au-dessus du bandeau cookies', async () => {
+  const p = await ouvrir();
+  assert.equal(await p.$eval('.lk-h', x => getComputedStyle(x).fontSize), '12px');
+  await p.waitForSelector('#mk-cookies:not([hidden])');
+  await p.evaluate(() => scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' }));
+  await p.waitForTimeout(600);
+  const [bas, haut] = await p.evaluate(() => [document.querySelector('.lk-soc').getBoundingClientRect().bottom, document.querySelector('#mk-cookies').getBoundingClientRect().top]);
+  assert.ok(bas <= haut, `réseaux ${bas} sous le bandeau ${haut}`);
+});

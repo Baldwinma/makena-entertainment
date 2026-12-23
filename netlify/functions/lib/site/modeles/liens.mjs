@@ -77,7 +77,7 @@ export function rendre(d, ctx) {
   const dia = h.diaporama !== false && photos.length
     ? `<div class="lk-dia" aria-hidden="true" data-duree="${Math.max(2, Number(h.duree) || 5)}">${photos.map((p, i) => `<span class="lk-dia-ph${i === 0 ? ' on' : ''}" style="background-image:url('${e(p)}')"></span>`).join('')}</div>` : '';
   const corps = `<div class="lk">
- <header class="lk-haut${dia ? ' lk-haut--dia' : ''}">${dia}<img class="lk-logo" src="${e(logo)}" alt="" width="88" height="88"><h1>${e(h.nom || ctx.marque?.nom_long || '')}</h1>${h.bio ? `<p class="lk-bio">${e(h.bio)}</p>` : ''}</header>
+ <header class="lk-haut${dia ? ' lk-haut--dia' : ''}">${dia}<a class="lk-logo-l" href="/" aria-label="${e(`${h.nom || 'Makena'}, home`)}"><img class="lk-logo" src="${e(logo)}" alt="" width="88" height="88"></a><h1>${e(h.nom || ctx.marque?.nom_long || '')}</h1>${h.bio ? `<p class="lk-bio">${e(h.bio)}</p>` : ''}</header>
  ${destinations.length ? `<section class="lk-sec" aria-labelledby="lk-t-dest"><h2 class="lk-h" id="lk-t-dest">${e(t.titre_dest)}<span>${destinations.length}</span></h2><ul class="lk-liste">${destinations.map((l, i) => ligne(l, t, i)).join('')}</ul></section>` : ''}
  ${externes.length ? `<section class="lk-sec" aria-labelledby="lk-t-ext"><h2 class="lk-h" id="lk-t-ext">${e(t.titre_ext)}</h2><ul class="lk-liste">${externes.map(x => externe(x, 'liens_externe')).join('')}</ul></section>` : ''}
  ${reseaux.length ? `<nav class="lk-soc" aria-label="Social">${reseaux.map(x => `<a href="${e(x.url)}" target="_blank" rel="noopener" aria-label="${e(x.nom)}" data-lk-ev="liens_reseau" data-s="${e(x.nom)}">${icone(x.icone)}</a>`).join('')}</nav>` : ''}
@@ -94,6 +94,7 @@ export function rendre(d, ctx) {
     image: photos[0] || null,
     organisation: true,
     ld: destinations.length ? [liste] : [],
+    seule: true,
     sans_sortie: true,
     classe: 'lk-main',
     tete: '<link rel="stylesheet" href="/assets/site/liens.css"><script src="/assets/site/liens.js" defer></script>',

@@ -4,7 +4,7 @@ const { toutesLignes } = require('./lignes');
 
 const PREFIXE = 'site:journal:remb:';
 
-/** Garde la trace d'un remboursement ; lève une erreur si la base échoue. */
+/** Garde la trace d'un remboursement et la rend ; lève une erreur si la base échoue. */
 async function noterRemboursement(supabase, { paymentIntentId, refundId, par, montant, soiree = null }) {
     if (!supabase) throw new Error('base non configurée');
     const le = new Date().toISOString();
@@ -15,6 +15,7 @@ async function noterRemboursement(supabase, { paymentIntentId, refundId, par, mo
         updated_by: par
     }, { onConflict: 'key' });
     if (error) throw new Error(error.message);
+    return { par, montant, le };
 }
 
 /** Traces par paiement : Map(paymentIntentId → [{ par, montant, soiree, le }]), la plus ancienne en premier. */

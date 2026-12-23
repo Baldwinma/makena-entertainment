@@ -92,3 +92,14 @@ test('remboursement : déjà rendu envoyé, trace visible ; refus 409 = montant 
   assert.match(await p.textContent('.ad-etat'), /déjà été remboursée de \$80\.00/);
   assert.equal(await p.locator('[data-ve-ouvrir="o1"]').count(), 0, 'plus de bouton : tout est remboursé');
 });
+
+test('remboursement réussi : la trace s’affiche tout de suite, sans rouvrir la soirée', async () => {
+  const { p } = await ouvrir({ resume: resume(8000) }, { '**/.netlify/functions/admin-issue-refund': r => json(r, { ok: true, amount: 7000, trace: { par: 'noe', montant: 7000, le: '2026-12-23T10:00:00Z' } }) });
+  p.on('dialog', d => d.accept());
+  await p.click('[data-vt-onglet="soiree"]');
+  await p.selectOption('#ve-soiree', 'x');
+  await p.click('[data-ve-ouvrir="o1"]'); await p.click('[data-ve-rembourser="o1"]');
+  await p.waitForFunction(() => document.querySelectorAll('[data-ve-trace]').length === 2);
+  assert.match(await p.locator('[data-ve-trace]').last().textContent(), /\$70\.00 par noe/);
+  assert.deepEqual(p.errs, []);
+});

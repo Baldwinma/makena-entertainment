@@ -252,6 +252,7 @@ export async function afficherVentes(main, ctx, { aJour = false } = {}) {
           operation = crypto.randomUUID();
           garde = null;
           o.amountRefunded = (o.amountRefunded || 0) + (r.amount || c);
+          if (r.trace) { o.remboursements = [...(o.remboursements || []), r.trace]; dessinerTraces(); }
           if (r.warning) annoncer(t('ve_ok_alerte', { m: dollars(r.amount || c), n: nom, a: r.warning }), { ton: 'erreur' });
           else annoncer(t('ve_ok_remb', { m: dollars(r.amount || c), n: nom }), { ton: 'ok' });
           dessiner(); majResume();
@@ -272,13 +273,15 @@ export async function afficherVentes(main, ctx, { aJour = false } = {}) {
       remplir(panneau, el('div', { class: 'ad-champ' }, el('label', { for: id + '-m', texte: t('ve_montant') }), el('div', { class: 'ad-actions' }, montant, bt)), err);
       panneau.hidden = !ouvert;
     }
-    dessiner();
+    const traces = el('div');
+    const dessinerTraces = () => remplir(traces, ...(o.remboursements || []).map(r => el('p', { class: 'ad-cmd-sous', 'data-ve-trace': true, texte: t('ve_rembourse_tout') + ' : ' + t('ve_trace', { m: dollars(r.montant), p: r.par, d: jour(r.le) }) })));
+    dessiner(); dessinerTraces();
     const billets = [o.packageName || o.ticket_tier_summary, o.quantity ? '× ' + o.quantity : null].filter(Boolean).join(' ');
     return el('li', { class: 'ad-cmd', 'data-commande': o.id },
       el('div', { class: 'ad-cmd-l' },
         el('p', { class: 'ad-cmd-nom' }, el('span', { texte: o.customer_name || '—' }), el('span', { class: 'ad-cmd-mail', texte: o.customer_email || '' })),
         el('p', { class: 'ad-cmd-sous', texte: [billets, jour(o.purchased_at)].filter(Boolean).join(' · ') }),
-        ...(o.remboursements || []).map(r => el('p', { class: 'ad-cmd-sous', 'data-ve-trace': true, texte: t('ve_rembourse_tout') + ' : ' + t('ve_trace', { m: dollars(r.montant), p: r.par, d: jour(r.le) }) }))),
+        traces),
       el('div', { class: 'ad-cmd-r' }, el('p', { class: 'ad-cmd-montant', texte: dollars(o.amount_total) }), etat),
       action, panneau);
   }

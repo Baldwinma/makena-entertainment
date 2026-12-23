@@ -30,7 +30,9 @@ function depart(erreurs) {
 
 test('après un remboursement partiel, la commande rechargée montre ce qui a déjà été rendu et par qui', async () => {
   depart();
-  assert.equal((await rembourser({ paymentIntentId: 'pi_1', amount: 3000, deja: 0 })).statusCode, 200);
+  const fait = await rembourser({ paymentIntentId: 'pi_1', amount: 3000, deja: 0 });
+  assert.equal(fait.statusCode, 200);
+  assert.deepEqual([JSON.parse(fait.body).trace.par, JSON.parse(fait.body).trace.montant], ['lea', 3000], 'la trace revient avec la réponse');
   const r = await commandes();
   assert.equal(r.statusCode, 200, r.body);
   const [o] = JSON.parse(r.body).fullRefundOrders;

@@ -70,13 +70,14 @@ exports.handler = async function(event) {
             console.error('Refund done but tickets not cancelled:', paymentIntentId, e && e.message);
             alertes.push('Refund issued, but the tickets could not be cancelled. Cancel them by hand.');
         }
+        let trace = null;
         try {
-            await noterRemboursement(getSupabase(), { paymentIntentId, refundId: refund.id, par: admin.username, montant: refund.amount, soiree: typeof ticketId === 'string' ? ticketId.slice(0, 80) : null });
+            trace = await noterRemboursement(getSupabase(), { paymentIntentId, refundId: refund.id, par: admin.username, montant: refund.amount, soiree: typeof ticketId === 'string' ? ticketId.slice(0, 80) : null });
         } catch (e) {
             console.error('Refund done but not written in the history:', paymentIntentId, e.message);
             alertes.push('Refund issued, but it could not be written in the history.');
         }
-        return json(200, { ok: true, refundId: refund.id, status: refund.status, amount: refund.amount, ticketsCancelled, ...(alertes.length ? { warning: alertes.join(' ') } : {}) });
+        return json(200, { ok: true, refundId: refund.id, status: refund.status, amount: refund.amount, ticketsCancelled, ...(trace ? { trace } : {}), ...(alertes.length ? { warning: alertes.join(' ') } : {}) });
     } catch (err) {
         console.error('Stripe refund error:', err);
         return json(500, { error: err.message || 'Refund failed.' });

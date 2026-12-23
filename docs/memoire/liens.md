@@ -1,6 +1,7 @@
 # Page Links (/links, lien en bio)
-En cours : choix d'une maquette parmi Courant, Coulée, Ruban, Voiles, Duo, dans le style du site (`maquettes/liens/v9/index.html`, bouton Clair / Sombre) ; les précédentes restent dans `v2` à `v8`, puis codage dans le modèle `liens` + Admin. Branche `DEV/vente-billets`. Fait : page isolée (à fusionner dans main).
+En cours : validation de la maquette finale `maquettes/liens/v10/index.html` (Courant), puis codage dans le modèle `liens` + Admin (photo 3/4, ★ soirées, groupes, Snapchat, clair et sombre). Branche `DEV/vente-billets`. Fait : page isolée (à fusionner dans main).
 
+- 2026-12-23 : base = Courant ; photo entière au format 3/4, élargie vers la gauche ; groupe en carte posée sur le ruban, comme dans Ruban. Coder seulement après validation de v10.
 - 2026-12-23 : appliquer aux 5 propositions les fonds, la police et l'architecture du site, en clair et en sombre. v9 : valeurs de `assets/socle/socle.css` (sable / noir, Unbounded + DM Sans + DM Mono, pilules orange / cyan, cartes Halo, pastille ronde des titres).
 - 2026-12-23 : mélanger Biais et Vagues (v7), aux couleurs du logo Makena : magenta #E0007A, corail #FF3A46, orange #FF9A0A, turquoise #0DB4C6. v8 : 5 propositions.
 - 2026-12-23 : « Portes » (v6) est la base retenue : deux blocs, billets puis groupe, soirées dessous, réseaux tout en bas. v7 : 5 versions plus poussées, autres couleurs, autres formes, chacune avec son ouverture animée.

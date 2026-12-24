@@ -2,7 +2,7 @@
 import { remplir, bloquerFond, squelette } from './dom.js';
 import { feuille } from './mouvement.js';
 import { animerVolets } from './ouverture.js';
-import { creerMemoire, enMemoire, LECTURES } from './memoire.js';
+import { creerMemoire, enMemoire, LECTURES, lecturesDe } from './memoire.js';
 import { icone } from './nav.js';
 import { t, langue, changerLangue } from './i18n.js';
 import { demarrerInstallation, blocInstaller } from './installer.js';
@@ -414,6 +414,8 @@ function route({ surPlace = false } = {}) {
     main.className = 'mka-main';
     return remplir(main, el('h1', { texte: t('admin') }), el('p', { class: 'mka-sous', 'data-ad-refus': true, texte: t('pas_acces') }));
   }
+  /* données demandées en même temps que le code de l'écran : il les trouve en route, ou déjà là */
+  if (!surPlace) lecturesDe(ecran, location.hash).forEach(memoire.preparer);
   const m = location.hash.match(/^#\/page\/([^/]+)(?:\/(\d+))?$/);
   if (m) return ouvrirEcran(chargerEditeur, x => x.afficherPage(contextePages(), decodeURIComponent(m[1]), { section: Number(m[2]) || 1 }), { garderMessage: true });
   if (ecran === 'billets') return ouvrirEcran(ECRAN.billets, m => m.afficherBillets(main, { api, fonction, actif: gardien(), annoncer, signaler, reprises, surChangement: v => { sale = v !== false; } }), { garderMessage: true });
@@ -423,7 +425,7 @@ function route({ surPlace = false } = {}) {
   if (ecran === 'ambassadeurs') return ouvrirEcran(ECRAN.ambassadeurs, m => m.afficherAmbassadeurs(main, { fonction, annoncer, signaler, actif: gardien() }));
   if (ecran === 'codes') return ouvrirEcran(ECRAN.codes, m => m.afficherCodesPromo(main, { api, fonction, annoncer, signaler, actif: gardien() }));
   if (ecran === 'avis') return ouvrirEcran(ECRAN.avis, m => m.afficherAvis(main, { fonction, annoncer, signaler, actif: gardien() }));
-  if (ecran === 'reglages') return ouvrirEcran(ECRAN.reglages, m => m.afficherReglages(main, { api, fonction, heure, actif: gardien(), annoncer, signaler, reprises, surChangement: v => { sale = v !== false; } }, location.hash.split('/')[2] || 'sejours'));
+  if (ecran === 'reglages') return ouvrirEcran(ECRAN.reglages, m => m.afficherReglages(main, { api, jeton, refus: sessionExpiree, fonction, heure, actif: gardien(), annoncer, signaler, reprises, surChangement: v => { sale = v !== false; } }, location.hash.split('/')[2] || 'sejours'));
   if (ecran === 'comptes') return ouvrirEcran(ECRAN.comptes, m => m.afficherComptes(main, { api, annoncer, signaler, moi: moi().nom, jeton }));
   return ouvrirEcran(chargerListe, x => x.afficherListe(contextePages()), { garderMessage: true });
 }
@@ -444,7 +446,7 @@ function viser(ev) {
   const page = a.getAttribute('href').match(/^#\/page\/([^/]+)/), e = page ? 'pages' : a.dataset.adEcran || Object.keys(LIEN).find(k => LIEN[k] === a.getAttribute('href'));
   if (!e || !peut(e) || a.getAttribute('aria-current') === 'page') return;
   (page ? chargerEditeur : chargeur(e))().catch(() => { /* réessayé à l'ouverture de l'écran */ });
-  for (const cle of page ? ['admin-site?action=page&id=' + page[1]] : LECTURES[e] || []) memoire.preparer(cle);
+  for (const cle of lecturesDe(e, a.getAttribute('href'))) memoire.preparer(cle);
 }
 for (const e of ['pointerdown', 'pointerover', 'focusin']) document.addEventListener(e, viser, { passive: true });
 window.addEventListener('hashchange', () => {

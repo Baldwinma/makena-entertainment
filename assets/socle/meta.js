@@ -1,4 +1,4 @@
-/* Pixel Meta (réglé dans Admin › Commun › Meta) : chargé seulement après « Accept » dans le bandeau #mk-cookies.
+/* Pixel Meta (réglé dans Admin › Réglages › Meta) : chargé seulement après « Accept » dans le bandeau #mk-cookies.
    Choix gardé 6 mois dans localStorage « mk-cookies » ({ c: 'oui' | 'non', t }). Un lien href="#mk-cookies" rouvre le bandeau.
    Relaie le tunnel d'achat (window.mkRelais, rempli par mesure.js) : add_to_cart → AddToCart, checkout_start → InitiateCheckout,
    purchase → Purchase (eventID = commande Stripe, le même que l'envoi du serveur : Meta ne la compte qu'une fois),

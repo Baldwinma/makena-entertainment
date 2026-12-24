@@ -106,7 +106,8 @@ test('E-mails : chaque e-mail du schéma a sa ligne', async () => {
 
 test('Séjours : prix sous l’acompte refusé dans le panneau ; masquer, dupliquer (code à ressaisir), supprimer après confirmation nommée', async () => {
   const { p, base, lu } = await ouvrir('sejours');
-  await p.click('[data-vz-aller="sejour"] >> nth=0');
+  await p.click('[data-rg-passes] > summary');
+  await p.click('[data-rg-code="PC2026"] [data-vz-aller="sejour"]');
   await p.fill('.vz-pan [data-chemin="chambres[0].prix"]', '10');
   await p.click('.vz-pan [data-ad-action="reglage"]');
   await p.waitForFunction(() => /acompte/i.test(document.querySelector('.vz-pan [data-err-serveur], .vz-pan [data-rp-err]')?.textContent || ''));
@@ -116,7 +117,7 @@ test('Séjours : prix sous l’acompte refusé dans le panneau ; masquer, dupliq
   await p.click('.vz-pan [data-ad-action="reglage"]');
   await enregistre(p);
   assert.equal(lu('site:sejours').sejours[0].masque, true);
-  await p.click('[data-vz-aller="sejour"] >> nth=1');
+  await p.click('[data-rg-code="AS2027"] [data-vz-aller="sejour"]');
   await p.click('.vz-pan .rg-ranger [data-element-dupliquer]');
   assert.equal(await p.inputValue('.vz-pan [data-chemin="code"]'), '');
   await p.fill('.vz-pan [data-chemin="code"]', 'AS2028');
@@ -124,7 +125,7 @@ test('Séjours : prix sous l’acompte refusé dans le panneau ; masquer, dupliq
   await enregistre(p);
   assert.deepEqual(lu('site:sejours').sejours.map(s => s.code), ['PC2026', 'AS2027', 'AS2028']);
   let message = ''; p.once('dialog', d => { message = d.message(); d.accept(); });
-  await p.click('[data-vz-aller="sejour"] >> nth=0');
+  await p.click('[data-rg-code="PC2026"] [data-vz-aller="sejour"]');
   await p.click('.vz-pan .rg-ranger [data-element-suppr]');
   assert.match(message, /Punta Cana 2026/);
   assert.equal(await p.locator('[data-rg-sejour]').count(), 2);
@@ -136,7 +137,7 @@ test('Séjours : prix sous l’acompte refusé dans le panneau ; masquer, dupliq
 });
 
 test('Phrases et onglets : pas de débordement à 360, 390 et 1280, mots de 44 px nommés, textes d’au moins 13 px', async () => {
-  for (const largeur of [360, 390, 1280]) for (const onglet of ['', 'emails', 'sejours', 'textes', 'meta']) {
+  for (const largeur of [360, 390, 1280]) for (const onglet of ['', 'emails', 'sejours', 'textes', 'meta', 'outils']) {
     const { p } = await ouvrir(onglet, { largeur });
     const r = await p.evaluate(() => ({ d: document.documentElement.scrollWidth - innerWidth,
       mots: [...document.querySelectorAll('.ph-mot :is(input,select)')].map(x => [x.getAttribute('aria-label'), x.getBoundingClientRect().height]),

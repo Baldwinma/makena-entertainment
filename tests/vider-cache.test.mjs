@@ -30,7 +30,7 @@ test('vider le cache : échec de la purge signalé (purge: false), jamais d\'err
 });
 
 test('Réglages : bouton « Vider le cache » relié à l\'action', () => {
-  const js = readFileSync(new URL('../assets/admin/reglages.js', import.meta.url), 'utf8');
+  const js = readFileSync(new URL('../assets/admin/reglages-outils.js', import.meta.url), 'utf8');
   assert.match(js, /data-rg-vider-cache/);
   assert.match(js, /action: 'vider-cache'/);
   const i18n = readFileSync(new URL('../assets/admin/i18n.js', import.meta.url), 'utf8');
@@ -44,7 +44,7 @@ test('Réglages : clic sur « Vider le cache » → message de confirmation, san
   try {
     for (const largeur of [1280, 375]) {
       const p = await ouvrirAdmin(nav, srv, { largeur });
-      await p.goto(srv.url + '/admin#/reglages/textes');
+      await p.goto(srv.url + '/admin#/reglages/outils');
       await p.waitForSelector('[data-rg-vider-cache]');
       assert.equal(await p.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth), true);
       if (process.env.CAPTURES) await p.screenshot({ path: `${process.env.CAPTURES}/vider-cache-${largeur}.png` });

@@ -10,11 +10,13 @@ import { apercuDirect } from './apercu-direct.js';
 import { sommaire } from './pages-sections.js';
 import { derniereSection } from './pages-fin.js';
 import { aidesGoogle, aidesLiens, textesDe } from './pages-aides.js';
+import { champsTouches, montrerChamp } from './toucher.js';
 import { ouvrirTiroir } from './pages-tiroir.js';
 import { confirmer, picto } from './pages-pieces.js';
 
 etendre({
   pe_sale: ['Pas enregistrée', 'Not saved'], pe_brouillon: ['À publier', 'To publish'], pe_ligne: ['En ligne', 'Live'], pe_archive: ['Archivée', 'Archived'],
+  pe_rien: ['Ce texte ne se change pas ici. Voyez Réglages › Textes, ou la page d’où il vient.', 'This text can’t be changed here. See Settings › Texts, or the page it comes from.'],
   pe_garder: ['Garder en brouillon', 'Keep as draft'], pe_changer: ['Changer de page : {n}', 'Switch page: {n}'],
   pe_suppr_t: ['Supprimer « {n} » ?', 'Delete “{n}”?'], pe_suppr_x: ['L’élément quitte la page. Le site change seulement quand vous publiez.', 'The item leaves the page. The site only changes when you publish.'], pe_suppr: ['Supprimer', 'Delete'],
 });
@@ -55,7 +57,7 @@ export async function afficherPage(ctx, id, { restaurer = null, section = 1 } = 
   const f = creerFormulaire(d.schema, restaurer || d.contenu, {
     surChangement: () => { saisie.sale = true; changements++; dire(); direct?.maj(); }, liens, references: d.references || {}, decouper: true, pointer: true,
     confirmerSuppr: n => confirmer({ titre: t('pe_suppr_t', { n }), texte: t('pe_suppr_x'), oui: t('pe_suppr') }),
-    surMesure: page.modele === 'liens' ? editeursLiens({ api }) : {},
+    surMesure: page.modele === 'liens' ? editeursLiens({ api }) : id === 'commun' ? { meta: () => null } : {}, /* Pixel Meta : Réglages › Meta */
   });
   if (restaurer) saisie.sale = true;
   reprises.suivre(id, () => f.valeurs());
@@ -98,13 +100,22 @@ export async function afficherPage(ctx, id, { restaurer = null, section = 1 } = 
   aidesLiens(f.element, liens);
   const google = aidesGoogle(f.element, () => page.chemin);
 
-  const som = sommaire(f.element, { depart: section - 1, surSection: s => direct?.viser(() => textesDe(s)) });
+  const som = sommaire(f.element, { depart: section - 1, surSection: s => direct?.viser(() => textesDe(s), !touche) });
   fin.querySelector('.pe-fin-r').before(som.bascule);
+  /* texte ou photo touchés dans l'aperçu : la section s'ouvre sur leur champ, l'aperçu ne bouge pas */
+  let touche = false;
+  function toucher(x) {
+    const champs = [...f.element.querySelectorAll('textarea[data-chemin], input[data-chemin]:not([type=checkbox], [type=hidden])')].map(input => ({ input, valeur: input.value }));
+    const [c] = champsTouches(champs, x);
+    if (!c) return annoncer(t('pe_rien'));
+    annoncer(''); touche = true;
+    try { f.ouvrir(c.input); montrerChamp(c.input); } finally { touche = false; }
+  }
   /* en direct : la saisie rendue sans enregistrer (pas pour la partie commune, rendue sur toutes les pages) */
   if (page.chemin && id !== 'commun') {
-    direct = apercuDirect({ chemin: () => page.chemin, valeurs: () => f.valeurs(), jeton: ctx.jeton, refus: ctx.refus, surRendu: google });
+    direct = apercuDirect({ chemin: () => page.chemin, corps: () => ({ contenu: f.valeurs() }), surTouche: toucher, jeton: ctx.jeton, refus: ctx.refus, surRendu: google });
     direct.viser(() => textesDe(som.courante()));
-    f.element.addEventListener('focusin', ev => { const s = ev.target.closest('.mka-form > .mka-section'); if (s && ev.target.dataset.chemin) direct.viser(() => textesDe(ev.target.closest('[data-element]') || s, ev.target)); });
+    f.element.addEventListener('focusin', ev => { const s = ev.target.closest('.mka-form > .mka-section'); if (s && ev.target.dataset.chemin) direct.viser(() => textesDe(ev.target.closest('[data-element]') || s, ev.target), !touche); });
   }
   f.element.addEventListener('input', () => setTimeout(som.marquerErreurs));
 

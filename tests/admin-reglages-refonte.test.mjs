@@ -13,8 +13,8 @@ test('Réglages : onglets, recherche qui filtre et ouvre les groupes, état « n
       const p = await ouvrirAdmin(nav, srv, { base, largeur });
       await p.goto(srv.url + '/admin#/reglages/textes');
       await p.waitForSelector('[data-rg="textes"] [data-rg-chercher]');
-      /* 5 onglets : ambassadeurs, invitations et avis sont réunis dans Règles */
-      assert.deepEqual(await p.locator('[data-rg-onglet]').allTextContents(), ['Règles', 'E-mails', 'Séjours', 'Textes', 'Meta']);
+      /* 6 onglets : ambassadeurs, invitations et avis sont réunis dans Règles ; taille, versions et cache dans Outils */
+      assert.deepEqual(await p.locator('[data-rg-onglet]').allTextContents(), ['Règles', 'E-mails', 'Séjours', 'Textes', 'Meta', 'Outils']);
       assert.equal(await p.getAttribute('[data-rg-onglet="textes"]', 'aria-selected'), 'true');
       /* état d'enregistrement : rien à enregistrer, la barre est rangée */
       assert.equal(await p.isVisible('[data-rg-barre]'), false);

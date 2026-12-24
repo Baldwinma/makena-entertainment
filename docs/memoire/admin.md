@@ -1,6 +1,12 @@
 # Admin (vitesse, remboursements, accès)
 En cours : branche `travail` (poussée sur `DEV/vente-billets`), à fusionner ; tous les écrans refaits selon `maquettes/admin/v1`, mémoire courte et préparation des écrans. Mis dans `migrate-new-site` le 2026-12-24 (accord du propriétaire) ; `main` seulement sur son accord. Reste : essai du scan avec un vrai téléphone et un vrai billet ; un petit remboursement réel d'essai.
 
+- 2026-12-24 : cinq optimisations demandées par le propriétaire (« faites tout dans Dev »), dans DEV, pas dans `migrate-new-site` :
+  - Éditeur : titre et contenu d'abord, champs techniques dans « Avancé » (`AVANCE` dans `modeles/index.mjs`). Toucher un texte ou une photo de l'aperçu ouvre son champ (`toucher.js`). Tests : `admin-avance`, `admin-toucher`.
+  - Réglages › Textes : une vraie page à côté des champs, touchée ou relue en direct (`reglages-apercu.js`, `POST ?apercu=1 { textes }`).
+  - Réglages : onglet Outils (taille, versions de chaque réglage, cache) au lieu d'être répété sous chaque onglet ; séjours terminés repliés en bas ; pixel et jeton Meta ensemble dans Réglages › Meta. Le pixel reste gardé dans le bloc `meta` de Commun : seul ce réglage l'écrit, un brouillon de Commun n'y touche pas. Test : `admin-reglages-outils`.
+  - Ouverture : le code, le style (`theme.js`) et les données (`lecturesDe`, `memoire.js`) de l'écran demandé partent ensemble. Mesuré (4G simulée, 5 essais) : environ 1,3 s → 0,95 s. Regrouper les fichiers a été essayé : pas plus rapide, abandonné. Test : `admin-depart`.
+  - Réservations de voyages : même dessin que les commandes (liste, panneau). Le reste de Ventes ne change pas.
 - 2026-12-24 : Admin noir sur Samsung Internet : les bloqueurs de publicité cachent les noms « ad-… » (EasyList cache `#ad-main`). Tous les noms de l'Admin commencent par `mka-` ; ne plus jamais utiliser `ad-` (test `admin-bloqueur`).
 - 2026-12-24 : Médias : une photo ouverte dit chaque endroit où elle sert (page, champ, soirée) avec un lien vers l'éditeur ; page archivée, brouillon ou page absente de la liste sont dits. « Réglages » seul n'existe plus (`lieuxDe`, `images-usages.mjs`). Les copies `site:sauvegarde:*` (SQL du 17/12) et l'historique ne comptent pas : une photo citée là seulement est « Nulle part » et peut être supprimée.
 - 2026-12-24 : titres de l'Admin comme sur le site (Unbounded, majuscules, dernier mot en couleur) : `el('h1'|'h2', { texte })` le fait seul (`titre` dans `dom.js`) ; une question et une étiquette (`vz-quoi`, `pg-gr-n`) restent du texte.

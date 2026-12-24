@@ -1,4 +1,4 @@
-// Pixel Meta : réglé dans l'Admin (Commun › Meta), chargé seulement après l'accord du visiteur (bandeau cookies).
+// Pixel Meta : réglé dans l'Admin (Réglages › Meta), chargé seulement après l'accord du visiteur (bandeau cookies).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { rendu, enVente } from './aide.mjs';

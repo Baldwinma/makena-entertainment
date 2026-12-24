@@ -13,7 +13,7 @@ const mesurer = (p, sel) => p.$eval(sel, e => { const r = e.getBoundingClientRec
 
 test('trois tailles : le texte et les boutons rétrécissent ensemble, le choix reste après un rechargement', async () => {
   const p = await ouvrir(390);
-  await p.goto(srv.url + '/admin#/reglages'); await p.waitForSelector('.ta button');
+  await p.goto(srv.url + '/admin#/reglages/outils'); await p.waitForSelector('.ta button');
   assert.deepEqual(await p.$$eval('.ta button', x => x.map(e => [e.dataset.taille, e.getAttribute('aria-pressed')])), [['petite', 'false'], ['moyenne', 'false'], ['grande', 'true']]);
   const barre = 'nav a[data-ad-ecran="ventes"]', grande = await mesurer(p, '.vz-tete h1'), boutonG = (await mesurer(p, '.vz-onglets [role=tab]'))[1], navG = (await mesurer(p, barre))[1];
   for (const [nom, k] of [['moyenne', .93], ['petite', .86]]) {

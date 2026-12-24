@@ -56,14 +56,15 @@ test('vue d’ensemble d’abord : chiffres clés, 30 jours (aujourd’hui en or
 });
 
 test('vue d’ensemble indisponible : le détail reste utilisable et « Recharger » la réaffiche', async () => {
-  let n = 0;
+  let panne = true;
   const p = await ouvrirAdmin(b, srv, { routes: {
     '**/.netlify/functions/admin-event-content': r => r.fulfill(json(200, { events: [{ id: 'e1', name: 'E1' }] })),
-    '**/.netlify/functions/admin-sales-summary': r => (n++ ? r.fulfill(json(200, RESUME)) : r.fulfill(json(500, { error: 'x' }))),
+    '**/.netlify/functions/admin-sales-summary': r => r.fulfill(panne ? json(500, { error: 'x' }) : json(200, RESUME)),
   } });
   await p.goto(srv.url + '/admin#/ventes');
   await p.waitForSelector('[data-ve-apercu] .mka-err');
   assert.ok(await p.$('#ve-soiree option[value="e1"]'));
+  panne = false;
   await p.click('[data-ve-apercu] button');
   await p.waitForSelector('[data-tuile="encaisse"]');
   await p.context().close();

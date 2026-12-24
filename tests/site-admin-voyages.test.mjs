@@ -52,9 +52,14 @@ test('réservations : filtres, lien de solde, relance, suppression confirmée, l
     const p = await ouvrirAdmin(b, srv, { largeur, routes: routes(envois) });
     await p.goto(srv.url + '/admin#/voyages');
     await p.waitForSelector('[data-resa="MK-PC-0001"]');
-    assert.match(await p.textContent('[data-resa="MK-PC-0001"] summary'), /<b>Ama<\/b>/);
+    assert.match(await p.textContent('[data-resa="MK-PC-0001"]'), /<b>Ama<\/b>/);
     assert.equal(await p.locator('[data-resa]').count(), 3);
+    /* les trois chiffres : réservations, encaissé, à encaisser (les non payées ne comptent pas) */
+    const chiffres = () => p.$$eval('.vo-resas .vz-trio dd', l => l.map(x => x.textContent.replace(/\D/g, '')));
+    assert.deepEqual(await chiffres(), ['3', '3500', '2500']);
+    await p.click('[data-vo-filtres] summary');
     await p.selectOption('#vo-statut', 'attente');
+    assert.deepEqual(await chiffres(), ['1', '0', '0']);
     assert.equal(await p.locator('[data-resa]').count(), 1);
     await p.selectOption('#vo-statut', '');
     await p.fill('#vo-cherche', 'kofi');
@@ -62,31 +67,37 @@ test('réservations : filtres, lien de solde, relance, suppression confirmée, l
     await p.fill('#vo-cherche', '');
 
     // Lien de paiement du solde (montant prérempli au reste à payer).
-    await p.click('[data-resa="MK-PC-0001"] summary');
-    assert.equal(await p.inputValue('[data-resa="MK-PC-0001"] input[type=number]'), '2500.00');
-    await p.fill('[data-resa="MK-PC-0001"] input[type=number]', '2000');
-    await p.click('[data-resa="MK-PC-0001"] >> text=/Create payment link|Créer le lien/');
-    await p.waitForSelector('[data-resa="MK-PC-0001"] input[readonly]');
-    assert.equal(await p.inputValue('[data-resa="MK-PC-0001"] input[readonly]'), 'https://checkout.stripe.com/c/pay/cs_1');
+    await p.click('[data-resa="MK-PC-0001"]');
+    assert.match(await p.textContent('.vz-pan'), /Kofi Mensah/);
+    assert.equal(await p.inputValue('.vz-pan input[type=number]'), '2500.00');
+    await p.fill('.vz-pan input[type=number]', '2000');
+    await p.click('.vz-pan >> text=/Create payment link|Créer le lien/');
+    await p.waitForSelector('.vz-pan input[readonly]');
+    assert.equal(await p.inputValue('.vz-pan input[readonly]'), 'https://checkout.stripe.com/c/pay/cs_1');
     assert.deepEqual(envois.lien, [{ bookingRef: 'MK-PC-0001', customAmount: 2000 }]);
 
     // Relance d'une réservation non payée, puis suppression refusée puis acceptée.
-    await p.click('[data-resa="MK-PC-0002"] summary');
+    await p.click('[data-vz-fermer]');
+    await p.click('[data-resa="MK-PC-0002"]');
     p.once('dialog', d => { assert.match(d.message(), /kojo@x\.com/); d.accept(); });
-    await p.click('[data-resa="MK-PC-0002"] >> text=/Send a reminder|Envoyer une relance/');
+    await p.click('.vz-pan >> text=/Send a reminder|Envoyer une relance/');
     await p.waitForFunction(() => /kojo@x\.com/.test(document.querySelector('.mka-etat')?.textContent || ''));
     assert.deepEqual(envois.relance, [{ bookingIds: ['b2'] }]);
     p.once('dialog', d => d.dismiss());
-    await p.click('[data-resa="MK-PC-0002"] >> text=/Delete booking|Supprimer la réservation/');
+    await p.click('.vz-pan >> text=/Delete booking|Supprimer la réservation/');
     await p.waitForTimeout(150);
     assert.equal(envois.suppr.length, 0);
     p.once('dialog', d => { assert.match(d.message(), /MK-PC-0002/); d.accept(); });
-    await p.click('[data-resa="MK-PC-0002"] >> text=/Delete booking|Supprimer la réservation/');
+    await p.click('.vz-pan >> text=/Delete booking|Supprimer la réservation/');
     await p.waitForTimeout(200);
     assert.deepEqual(envois.suppr, [{ m: 'DELETE', corps: { bookingId: 'b2' } }]);
 
+    /* supprimée : le panneau se ferme et la liste est relue */
+    await p.waitForSelector('.vz-pan[open]', { state: 'detached' }).catch(() => {});
+    await p.waitForSelector('[data-vo-colocs]');
+
     // Colocation : la réservation payée qui cherche un·e colocataire apparaît.
-    assert.match(await p.textContent('main'), /Owusu/);
+    assert.match(await p.textContent('[data-vo-colocs]'), /Owusu/);
 
     // Liste d'intérêt : envoi confirmé puis nouvel essai des seuls échecs.
     p.once('dialog', d => { assert.match(d.message(), /2/); d.accept(); });

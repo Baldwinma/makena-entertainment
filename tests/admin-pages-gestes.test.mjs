@@ -102,10 +102,10 @@ test('photo : on touche l’endroit à garder visible, directement dans le champ
   await p.goto(srv.url + '/admin#/page/dc-welcome-party');
   const zone = p.locator('.mka-champ:has([data-chemin="photo"]) [data-photo-point]');
   await p.waitForSelector('.mka-champ:has([data-chemin="photo"]) [data-photo-point]');
-  await zone.evaluate(x => x.scrollIntoView({ block: 'end' }));
+  await zone.evaluate(x => { x.scrollIntoView({ block: 'end' }); scrollBy(0, 100); }) /* au-dessus de la barre Enregistrer */;
   await p.waitForFunction(() => { const i = document.querySelector('.mka-champ:has([data-chemin="photo"]) [data-photo-point] img'); return i.complete && i.naturalWidth > 0; });
   const z = await zone.locator('img').boundingBox();
-  await zone.locator('img').click({ position: { x: z.width * .25, y: z.height * .75 }, force: true });
+  await zone.locator('img').click({ position: { x: z.width * .25, y: z.height * .75 + .5 }, force: true });
   assert.equal(await zone.locator('.mka-centre-point').evaluate(x => `${Math.round(parseFloat(x.style.left))} ${Math.round(parseFloat(x.style.top))}`), '25 75');
   await p.keyboard.press('ArrowRight');
   await p.click('[data-ad-action="brouillon"]');

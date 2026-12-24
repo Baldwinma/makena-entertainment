@@ -5,6 +5,9 @@ import assert from 'node:assert/strict';
 import { traiter } from '../netlify/functions/lib/site/admin.mjs';
 import { baseMemoire, createAdminToken } from './aide-admin.mjs';
 
+/* Punta Cana 2026 : passé depuis le 15 novembre 2026, rangé dans « Passés » (replié) */
+const PC = '[data-rg-code="PC2026"] [data-vz-aller="sejour"]';
+const deplier = p => p.waitForSelector('[data-rg-sejour]').then(() => p.evaluate(() => { document.querySelector('[data-rg-passes]').open = true; }));
 const purges = [];
 const appel = (base, { methode = 'GET', query = '', corps, jeton = createAdminToken('lea') } = {}) => traiter(
   new Request('https://makenaevents.com/.netlify/functions/admin-site' + query, {
@@ -54,9 +57,10 @@ test('écran Réglages › Séjours : prix modifié puis enregistré dans site:s
     const base = baseMemoire();
     const p = await ouvrirAdmin(nav, srv, { base });
     await p.goto(srv.url + '/admin#/reglages/sejours');
+    await deplier(p);
     await p.waitForSelector('[data-rg="sejours"] [data-rg-sejour]');
     assert.equal(await p.getAttribute('[data-rg-onglet="sejours"]', 'aria-selected'), 'true');
-    await p.click('[data-vz-aller="sejour"] >> nth=0');
+    await p.click(PC);
     await p.fill('.vz-pan [data-chemin="chambres[1].prix"]', '899');
     await p.click('.vz-pan [data-ad-action="reglage"]');
     await p.waitForFunction(() => /enregistr/i.test(document.querySelector('.mka-etat')?.textContent || ''));
@@ -138,15 +142,18 @@ test('écran Réglages : « Versions précédentes » remet une ancienne version
     const p = await ouvrirAdmin(nav, srv, { base });
     p.on('dialog', d => d.accept());
     await p.goto(srv.url + '/admin#/reglages/sejours');
-    const prix = '.vz-pan [data-chemin="chambres[1].prix"]', modifier = '[data-vz-aller="sejour"] >> nth=0', affiche = '[data-rg-sejour] .rg-prix > div:nth-child(2) dd';
+    await deplier(p);
+    const prix = '.vz-pan [data-chemin="chambres[1].prix"]', modifier = PC, affiche = '[data-rg-code="PC2026"] .rg-prix > div:nth-child(2) dd';
     await p.click(modifier);
     await p.fill(prix, '899');
     await p.click('.vz-pan [data-ad-action="reglage"]');
     await p.waitForFunction(() => /enregistr/i.test(document.querySelector('.mka-etat')?.textContent || '') && !document.querySelector('.vz-pan')?.open);
     assert.match(await p.textContent(affiche), /899/);
-    await p.click('[data-rg-versions]');
+    await p.click('[data-rg-onglet="outils"]');
+    await p.click('[data-rg-versions="sejours"]');
     await p.waitForSelector('[data-ad-historique] [data-version="0"] button');
     await p.click('[data-ad-historique] [data-version="0"] button');
+    await deplier(p); /* l’onglet Séjours s’ouvre sur la version remise */
     await p.waitForFunction(s => /799/.test(document.querySelector(s)?.textContent), affiche);
     assert.match(await p.textContent('[data-rg-etat]'), /pas encore enregistré/i);
     await p.click(modifier);
@@ -188,9 +195,10 @@ test('écran Réglages : après un enregistrement, la liste des versions est rel
     const base = baseMemoire();
     const p = await ouvrirAdmin(nav, srv, { base });
     await p.goto(srv.url + '/admin#/reglages/sejours');
-    const versions = async sel => { await p.click('[data-rg-versions]'); await p.waitForSelector('[data-ad-historique] ' + sel); await p.click('[data-vz-fermer]'); };
+    await deplier(p);
+    const versions = async sel => { await p.click('[data-rg-onglet="outils"]'); await p.click('[data-rg-versions="sejours"]'); await p.waitForSelector('[data-ad-historique] ' + sel); await p.click('[data-vz-fermer]'); await p.click('[data-rg-onglet="sejours"]'); await deplier(p); };
     const enregistrer = async v => {
-      await p.click('[data-vz-aller="sejour"] >> nth=0');
+      await p.click(PC);
       await p.fill('.vz-pan [data-chemin="chambres[1].prix"]', v);
       await p.click('.vz-pan [data-ad-action="reglage"]');
       await p.waitForFunction(() => !document.querySelector('.vz-pan').open);

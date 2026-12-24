@@ -25,7 +25,7 @@ const mesure = (page, apercu) => {
   return `    <script src="/assets/socle/mesure.js" defer${posthog} data-page="${e(page.chemin || `/${page.id}`)}"></script>\n`;
 };
 
-/* Pixel Meta (Admin › Commun › Meta) : numéro et code de vérification vérifiés, jamais recopiés s'ils sont douteux.
+/* Pixel Meta (Admin › Réglages › Meta) : numéro et code de vérification vérifiés, jamais recopiés s'ils sont douteux.
    Le script ne charge Meta qu'après « Accepter » dans le bandeau ; les pages à billets portent la page vue (ViewContent). */
 const PAGES_VUES = new Set(['festival', 'evenement', 'voyage']);
 const metaActif = c => Boolean(c.meta && c.meta.actif !== false && /^[0-9]{6,20}$/.test(String(c.meta.pixel || '')));

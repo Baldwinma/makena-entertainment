@@ -1,6 +1,7 @@
 # Admin (vitesse, remboursements, accès)
-En cours : branche `travail` (poussée sur `DEV/vente-billets`), à fusionner ; tous les écrans refaits selon `maquettes/admin/v1`, mémoire courte et préparation des écrans. Mis dans `migrate-new-site` le 2026-12-24 (accord du propriétaire) ; `main` seulement sur son accord. Reste : essai du scan avec un vrai téléphone et un vrai billet ; un petit remboursement réel d'essai.
+En cours : en ligne (`main` = `e01b6ad`, 24 déc. 2026, accord du propriétaire). Reste : essai du scan avec un vrai téléphone et un vrai billet ; un petit remboursement réel d'essai.
 
+- 2026-12-24 : `migrate-new-site` mis dans `main` (« Oui, mets migrate dans main »), un seul commit au contenu identique. Avant : 2156 tests verts, 90 adresses comparées. Après, sur le vrai site : 24 pages sans défaut, panier juste jusqu'à Stripe, caméra autorisée. Retour arrière : `d81bb7a`.
 - 2026-12-24 : suite des optimisations (« Oui, fais tout dans Dev »), dans DEV et `migrate-new-site` (accord du propriétaire) :
   - Nom d'un séjour : toujours celui de Réglages › Séjours (`nomsSejours` dans `lib/trips.js`), dans les réservations et dans Ventes ; jamais écrit dans le code de l'écran.
   - Un mot touché dans Réglages › Textes qui vient d'une page ouvre son champ dans cette page ; dans l'éditeur, un bouton mène à la page ou au réglage d'où vient le mot (`trouverAilleurs`, `allerAuTexte` dans `toucher.js`). Rien n'est quitté sans demander s'il reste des changements.

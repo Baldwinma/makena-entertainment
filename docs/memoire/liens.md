@@ -1,5 +1,5 @@
 # Page Links (/links, lien en bio)
-En cours : à fusionner (dans DEV et `migrate-new-site`, pas dans `main`). La vraie page `/links` suit la maquette v10 (Courant) sur `DEV/vente-billets`. Reste : vitesse vérifiée (1,7 s sur téléphone lent simulé, rien ne bouge), validation du propriétaire (pas encore en ligne à sa demande), puis dans Admin › Pages › Links les groupes par ville et la grande photo.
+En cours : en ligne (`main` = `e01b6ad`, 24 déc. 2026, accord du propriétaire). Reste : dans Admin › Pages › Links, les groupes par ville et la grande photo.
 
 - 2026-12-24 : décision du propriétaire : les pass se rapprochent en petite pile (chevauchement d'environ 17 %, carte du milieu devant), textes toujours entiers.
 - 2026-12-24 : décision du propriétaire : verre des pass plus premium : aucun trait en travers, lumière douce, tranche épaisse, couleurs plus riches.

@@ -1,5 +1,5 @@
 # Vitesse du site
-En cours : branche `travail` (poussée sur `DEV/vente-billets`), à fusionner ; photos de fond à la taille de l'écran. Dans `migrate-new-site` depuis le 2026-12-24. Reste : accueil (2,6 s) et Portimão (2,5 s), photo du haut encore l'élément le plus lent.
+En cours : en ligne (`main` = `e01b6ad`, 24 déc. 2026, accord du propriétaire). Accueil 2,6 s, Portimão 2,5 s (téléphone moyen simulé) ; aller plus loin toucherait à la qualité des photos.
 
 - 2026-12-24 : accueil accéléré, sans toucher aux photos ni aux animations (demande du propriétaire : aucune perte de qualité, aucune régression). La photo du haut passe la première ; la première carte « Coming up » est préchargée sans priorité haute, les photos d'en dessous partent à la fin du chargement, au premier geste, ou après 4 s (`accueil.js`). Mesuré avec les vraies photos : 3,26 s → 2,36 s (4 essais). Rendu comparé au pixel : identique. Dans DEV et `migrate-new-site` (accord du propriétaire) ; en ligne, même outil : 3,5 s → 2,6 s.
 - 2026-12-24 : Portimão laissé tel quel (2,6 s) : aucune photo ne passe devant celle du haut ; gagner plus demanderait de baisser sa qualité ou de retarder les scripts des pass et du programme.

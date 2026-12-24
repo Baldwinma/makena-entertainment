@@ -34,11 +34,14 @@
 
   /* les vagues penchent un peu plus quand on descend vite, puis se reposent */
   if (!calme) {
+    /* la pente est posée sur les fonds seuls, chacun sur sa couche : rien n'est redessiné pendant le défilement */
+    const fonds = page.querySelectorAll('.lk-fd');
     let y = scrollY, v = 0, r = 0;
     const pas = () => {
       const dy = scrollY - y; y = scrollY;
       v += (Math.max(-1, Math.min(1, dy / 40)) - v) * .2;
-      page.style.setProperty('--lk-a', (-6 - v * 2).toFixed(2) + 'deg');
+      const pente = `skewY(${(-5 - v * 2).toFixed(2)}deg)`;
+      fonds.forEach(f => { f.style.transform = pente; });
       r = Math.abs(v) > .01 || dy ? requestAnimationFrame(pas) : 0;
     };
     addEventListener('scroll', () => { if (!r) r = requestAnimationFrame(pas); }, { passive: true });

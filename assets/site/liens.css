@@ -133,12 +133,12 @@ html.mk[data-theme=dark] .lk{--c0:#121212;--ca:#080808;--ac:#2FC6C0;--at:#041214
  .lk-fd svg{animation:lk-houle 9s linear infinite}
  .lk-fd .q1{animation-duration:15s}.lk-fd .q2{animation-duration:12s;animation-direction:reverse}.lk-fd .q3{animation-duration:18s}
  .lk-rg{animation:lk-ondule 9s ease-in-out infinite alternate}
- /* pass : ils se balancent ; chacun son tour se soulève, un reflet le traverse */
- .vif .lk-bd{--d:1.2s;animation:lk-balance 3.6s ease-in-out infinite alternate,lk-leve 7.2s var(--d) ease-in-out infinite}
- .vif .lk-bd:nth-child(2){--d:3.6s}.vif .lk-bd:nth-child(3){--d:6s}
+ /* pass : ils se balancent ; chacun son tour sort un peu par le haut du bloc et y rentre, un reflet le traverse */
+ .vif .lk-bd{--d:.5s;animation:lk-balance 2.6s ease-in-out infinite alternate,lk-leve 4.2s var(--d) linear infinite}
+ .vif .lk-bd:nth-child(2){--d:1.3s}.vif .lk-bd:nth-child(3){--d:2.1s}
  /* puis le bouton : il bat et un anneau s'en échappe pendant que le dernier pass bouge */
- .vif+.lk-ps-b .lk-pi{animation:lk-appel 7.2s 6s ease-in-out infinite}.vif+.lk-ps-b .lk-pi::after{animation:lk-anneau 7.2s 6s ease-out infinite}
- .vif .lk-rf::after{animation:lk-reflet 7.2s var(--d) ease-in-out infinite}
+ .vif+.lk-ps-b .lk-pi{animation:lk-appel 4.2s 2.1s ease-in-out infinite}.vif+.lk-ps-b .lk-pi::after{animation:lk-anneau 4.2s 2.1s ease-out infinite}
+ .vif .lk-rf::after{animation:lk-reflet 4.2s var(--d) ease-in-out infinite}
  .lk-co.dort .lk-bd,.lk-co.dort .lk-rf::after,.lk-co.dort .lk-ps-b .lk-pi,.lk-co.dort .lk-ps-b .lk-pi::after,.lk-co.dort svg,.lk-ouvre:not(.on) svg{animation-play-state:paused}
  .lk-pr>img,.lk-pr>.lk-rb{animation:lk-vient .95s var(--e) backwards}
  .lk-gd,.lk-ev>.lk-s{animation:lk-monte .95s .06s var(--e) backwards}.lk-ev>.lk-s{animation-delay:.15s} /* jamais tout le bloc des soirées : trop haut, le téléphone le dessinait en retard */
@@ -149,8 +149,8 @@ html.mk[data-theme=dark] .lk{--c0:#121212;--ca:#080808;--ac:#2FC6C0;--at:#041214
 @media(prefers-reduced-motion:reduce){.lk-bd,.lk-bo,.lk-pi,.lk-soc a,.lk-dock,.lk-dock.la{transition:none}}
 @keyframes lk-houle{to{transform:translateX(-50%)}}
 @keyframes lk-balance{from{rotate:-1.4deg}to{rotate:1.4deg}}
-@keyframes lk-leve{0%,34%,to{translate:0 0;scale:1}12%,20%{translate:0 -2px;scale:1.03}}
-@keyframes lk-appel{0%,8%,36%,to{scale:1}13%,25%{scale:1.07}19%{scale:1}}
+@keyframes lk-leve{0%{translate:0 0;animation-timing-function:cubic-bezier(.2,.9,.3,1)}9%{translate:0 calc(-44*var(--u))}14%{translate:0 calc(-44*var(--u));animation-timing-function:cubic-bezier(.45,0,.3,1)}25%,to{translate:0 0}}
+@keyframes lk-appel{0%,6%,36%,to{scale:1}13%,27%{scale:1.07}20%{scale:1}}
 @keyframes lk-anneau{0%,12%{opacity:0;scale:1}13%{opacity:.9;scale:1}30%,to{opacity:0;scale:1.1 1.32}}
 @keyframes lk-reflet{0%,8%{translate:0 0}19%{translate:55% 0}19.01%{translate:-55% 0}32%,to{translate:0 0}}
 @keyframes lk-ondule{from{transform:translateX(-7px)}to{transform:translateX(9px)}}

@@ -30,8 +30,17 @@
  const SEL = '[data-bg], [data-bgi], img[data-src], video[data-poster]';
  const fonds = $$(SEL);
  if ('IntersectionObserver' in window) {
-  const lz = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { [e.target, ...$$(SEL, e.target)].forEach(poser); lz.unobserve(e.target); } }), { rootMargin: '600px 0px' });
-  new Set(fonds.map(f => f.closest('section') || f)).forEach(s => lz.observe(s));
+  const guetter = () => {
+   const lz = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { [e.target, ...$$(SEL, e.target)].forEach(poser); lz.unobserve(e.target); } }), { rootMargin: '600px 0px' });
+   new Set(fonds.map(f => f.closest('section') || f)).forEach(s => lz.observe(s));
+  };
+  /* haut de page : posé tout de suite ; les photos d'en dessous laissent passer celle du haut (fin du chargement, 4 s au plus, ou premier geste) */
+  fonds.filter(f => f.closest('.hero') && f.getClientRects().length).forEach(poser); /* une vignette masquée dans l'Admin ne se charge pas */
+  const GESTES = ['scroll', 'touchstart', 'pointerdown', 'wheel', 'keydown'];
+  let parti = false;
+  const suite = () => { if (parti) return; parti = true; GESTES.forEach(g => removeEventListener(g, suite, true)); guetter(); };
+  if (d.readyState === 'complete') suite();
+  else { GESTES.forEach(g => addEventListener(g, suite, { capture: true, passive: true })); addEventListener('load', suite); setTimeout(suite, 4000); }
  } else fonds.forEach(poser);
 
  /* révélations au défilement */

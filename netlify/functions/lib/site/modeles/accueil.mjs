@@ -258,7 +258,7 @@ export function rendre(d, ctx) {
     organisation: true,
     tete: (hm ? `<link rel="preload" as="image" href="${e(hm)}" media="(max-width: 767.98px)" fetchpriority="high">\n<link rel="preload" as="image" href="${e(h)}" media="(min-width: 768px)" fetchpriority="high">`
       : `<link rel="preload" as="image" href="${e(h)}" fetchpriority="high">`)
-      + (ordre(d)[0] && img(ordre(d)[0].photo) ? `\n<link rel="preload" as="image" href="${e(reduite(img(ordre(d)[0].photo)))}" fetchpriority="high">` : '')
+      + (ordre(d)[0] && img(ordre(d)[0].photo) ? `\n<link rel="preload" as="image" href="${e(reduite(img(ordre(d)[0].photo)))}">` : '')
       + `\n<link rel="stylesheet" href="/assets/accueil/accueil.css">\n<style>${fondu}${hm ? `@media (min-width:768px){.ac{--p-hero:url(${h})}}@media (max-width:767.98px){.ac{--p-hero:url(${hm})}}` : `.ac{--p-hero:url(${h})}`}</style>\n<script src="/assets/accueil/accueil.js" defer></script>`,
     classe: 'ac', sans_liste: true,
     corps: [hero(d, prochain), evenements(d), voyages(d), bande(d), records(d), galerie(d), liste(d)].filter(Boolean).join('\n'),

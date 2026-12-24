@@ -91,7 +91,7 @@ export function arbrePages({ pages, etat, surCreer, courante = null, surChoisir 
       n.enfants.length ? el('ul', { class: 'pg-enf', id: 'ad-enf-' + p.id, role: 'list', hidden: !ouvert }, ...enfants, ajout) : null);
   };
   const groupe = (g, items, action) => el('section', { class: 'pg-gr', 'data-ad-groupe': g, 'aria-labelledby': 'ad-g-' + g },
-    el('div', { class: 'pg-gr-t' }, el('h2', { id: 'ad-g-' + g, texte: t('ar_g_' + g) }), action || null), el('ul', { role: 'list' }, ...items));
+    el('div', { class: 'pg-gr-t' }, el('h2', { class: 'pg-gr-n', id: 'ad-g-' + g, texte: t('ar_g_' + g) }), action || null), el('ul', { role: 'list' }, ...items));
 
   /** sens : null = sans animation (frappe dans la recherche) ; -1, 0, 1 = d'où arrive la nouvelle liste. */
   function dessiner(sens = null) {

@@ -1,6 +1,8 @@
 # Page Links (/links, lien en bio)
-En cours : à fusionner. La vraie page `/links` suit la maquette v10 (Courant) sur `DEV/vente-billets`. Reste : vitesse vérifiée (1,7 s sur téléphone lent simulé, rien ne bouge), validation du propriétaire (pas encore en ligne à sa demande), puis dans Admin › Pages › Links les groupes par ville et la grande photo.
+En cours : à fusionner (pass en tête et cadrage : dans DEV, pas encore dans `migrate-new-site`). La vraie page `/links` suit la maquette v10 (Courant) sur `DEV/vente-billets`. Reste : vitesse vérifiée (1,7 s sur téléphone lent simulé, rien ne bouge), validation du propriétaire (pas encore en ligne à sa demande), puis dans Admin › Pages › Links les groupes par ville et la grande photo.
 
+- 2026-12-24 : pass en tête des soirées, dessinés en éventail (dessin 1 choisi, en plus petit ; pas de photo). Réglable dans l'Admin sous les ★ : quels pass se voient (`passes_masques`), « Pass en premier, en grand » (`passes_haut`). Prix = catalogue.
+- 2026-12-24 : les ★ viennent en tête de liste, dans l'ordre où elles sont touchées ; les prochaines soirées complètent. Vignettes cadrées sur le dessin des couvertures larges (`cadrage`, 84 % au départ, curseur dans l'Admin).
 - 2026-12-23 : DEV mis dans `migrate-new-site` à la demande du propriétaire (prévisualisation). « Première destination ouverte à l'arrivée » (autre session, anciennes cartes) : couvert par la page Courant, qui montre d'emblée les soirées de la destination vedette.
 - 2026-12-23 : statistiques de `/links` lues dans l'Admin (Pages › Links › Statistiques), comptées par le site sans cookies ni Meta : visites, clics par lien, provenance. Même compteur que tout le site : voir `ventes-visiteurs.md`.
 - 2026-12-23 : pas de bandeau cookies sur `/links` ; il s'affiche en entrant sur le site. Sans accord déjà donné, le pixel Meta reste éteint sur `/links`.

@@ -33,7 +33,6 @@ test('/links : le haut mène aux billets de Portimão, prix automatique', async 
 test('/links : 3 soirées, les pass, les autres lieux ; passées absentes', async () => {
   const h = await rendu('/links', async () => null);
   assert.equal((h.match(/data-lk-ev="liens_soiree"/g) || []).length, 3);
-  assert.match(h, /3X Access, Elite, VIP Infinite/);
   assert.match(h, /href="\/portimao#passes"/);
   assert.match(h, /data-s="paris"[\s\S]*?Get notified/);
   assert.match(h, /data-s="jamaica"[\s\S]*?Join the list/);
@@ -66,6 +65,28 @@ test('Admin : photo du haut, groupes par ville, Snapchat reconnu par son adresse
   assert.match(h, /chat\.whatsapp\.com\/aaa[\s\S]*?Portimão[\s\S]*?chat\.whatsapp\.com\/bbb[\s\S]*?Paris/);
   assert.match(h, /aria-label="Snapchat"[^>]*data-ic="snapchat"/);
   assert.match(h, /Grab<br><em>yours\.<\/em>/);
+});
+
+test('pass en éventail, en première ligne : nom, nombre de soirées, prix d’appel ; en bas ou cachés depuis l’Admin', async () => {
+  const bloc = h => h.match(/class="lk-ev [\s\S]*?<\/section>/)[0], ordre = x => [x.indexOf('liens_pass'), x.indexOf('liens_soiree')];
+  const h = bloc(await rendu('/links', async () => null));
+  assert.ok(ordre(h)[0] < ordre(h)[1], 'pass avant les soirées');
+  assert.deepEqual([...h.matchAll(/<b>([^<]*)<\/b><small>([^<]*(?:13|3|5) parties)/g)].map(m => m.slice(1)), [['3X Access', '3 parties'], ['Elite', '5 parties'], ['VIP Infinite', 'All 13 parties']]);
+  assert.match(h, /data-lk-des="pt27_pass_3 pt27_pass_5 pt27_pass_all"[^>]*>from €39</);
+  const bas = bloc(await rendu('/links', avec(c => { c.affichage = { passes_haut: false }; })));
+  assert.ok(ordre(bas)[0] > ordre(bas)[1]); assert.match(bas, /3X Access, Elite, VIP Infinite/);
+  const deux = bloc(await rendu('/links', avec(c => { c.destinations = [{ ref: 'portimao', passes_masques: ['pt27_pass_3'] }]; })));
+  assert.doesNotMatch(deux, /3X Access/); assert.match(deux, />from €59</);
+});
+
+test('soirées ★ en tête, dans l’ordre choisi, puis les prochaines', async () => {
+  const h = await rendu('/links', avec(c => { c.destinations = [{ ref: 'portimao', avant: ['closing-night', 'all-white-night'] }]; }));
+  const noms = [...h.matchAll(/data-lk-ev="liens_soiree" data-s="([^"]*)"/g)].map(m => m[1]);
+  assert.equal(noms.length, 3); assert.match(noms[0], /Closing/); assert.match(noms[1], /All White Night/); assert.match(noms[2], /Welcome/);
+});
+
+test('cadrage des couvertures : 84 % au départ, réglable, borné', async () => {
+  for (const [v, x] of [[undefined, 84], [40, 40], [250, 100]]) assert.match(await rendu('/links', avec(c => { c.affichage = { cadrage: v }; })), new RegExp(`--lk-x:${x}%`));
 });
 
 test('nombre de soirées réglé dans l’Admin : 5 puis 10 sur la page', async () => {

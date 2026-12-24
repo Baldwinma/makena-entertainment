@@ -9,6 +9,7 @@ import { champ, confirmer, icone, ligne, pied, refus } from './billets-pieces.js
 import { grandEscalier } from './billets-marches.js';
 import { ajouterPhase, blocPhase, brouillonDe, changements, direChangement, rangEnCours } from './billets-phase.js';
 import { blocFois } from './billets-fois.js';
+import { montrer } from './ouverture.js';
 
 etendre({
   bl_enregistrer: ['Enregistrer', 'Save'], bl_ok_phases: ['{x} : phases enregistrées.', '{x}: phases saved.'], bl_autres_chg: ['et {n} autres changements', 'and {n} more changes'],
@@ -39,7 +40,7 @@ export function ouvrirFiche(ctx, id) {
   function repartir() { d = brouillonDe(b); if (!d.phases.some(p => p.id === choisie)) choisie = d.phases[Math.max(0, rangEnCours(d))]?.id; }
   function salir() {
     const l = changements(b, d); sale = l.length > 0 || d.phases.some(p => Object.keys(p.fautes || {}).length);
-    bas.hidden = !sale; err.textContent = '';
+    montrer(bas, sale); err.textContent = '';
     remplir(recap, ...l.slice(-2).map(c => direChangement(b, c)), l.length > 2 ? el('p', { class: 'vz-s', texte: t('bl_autres_chg', { n: l.length - 2 }) }) : null);
     ctx.salir(sale);
   }
@@ -143,7 +144,7 @@ export function ouvrirFiche(ctx, id) {
       remplir(accueil, escalier, b.etat === 'passe' ? el('p', { class: 'vz-s', texte: t('bl_passee') }) : null, blocZone, remettre, reste, bas);
     }
     bouger(); montrerPhase(); peindreLignes();
-    remettre.hidden = !tk.retirees?.length;
+    montrer(remettre, !!tk.retirees?.length);
     remplir(remettre, ...(tk.retirees || []).map(r => el('button', { type: 'button', 'data-rel-retablir': r.id, texte: t('bl_remettre', { x: r.name }), onclick: e => rendrePhase(r, e.currentTarget) })));
   }
 

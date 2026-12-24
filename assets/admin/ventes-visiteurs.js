@@ -13,7 +13,7 @@ etendre({
   vv_pages: ['Visites par page', 'Visits by page'], vv_page: ['Page', 'Page'], vv_c_visites: ['Visites', 'Visits'], vv_c_ajouts: ['Panier', 'Cart'], vv_c_paiements: ['Paiement', 'Checkout'],
   vv_sources: ['D’où viennent les visiteurs', 'Where visitors come from'], vv_billets: ['Billets mis au panier', 'Tickets added to cart'],
   vv_tout: ['Voir toutes les pages ({n})', 'See all pages ({n})'],
-  vv_vide: ['Aucune visite comptée sur cette période.', 'No visits in this period.'],
+  vv_vide: ['Aucune visite comptée sur cette période. Le compteur démarre à la mise en ligne de cette version : les visites d’avant n’y sont pas.', 'No visits in this period. Counting starts when this version goes live, so earlier visits are not included.'],
   vv_aide: ['Compté tout seul, sans cookies. Une visite = une ouverture de page. Seule la période s’applique ici, pas les autres filtres.', 'Counted automatically, without cookies. One visit = one page opening. Only the period applies here, not the other filters.'],
 });
 

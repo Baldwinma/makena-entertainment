@@ -57,7 +57,9 @@
 
  const bandeau = document.getElementById('mk-cookies');
  const montrer = () => { if (bandeau) bandeau.hidden = false; };
- const cacher = () => { if (bandeau) bandeau.hidden = true; };
+ const cacher = () => { if (!bandeau || bandeau.hidden) return; const fin = () => { bandeau.hidden = true; };
+  if (!bandeau.animate || matchMedia('(prefers-reduced-motion: reduce)').matches) return fin();
+  bandeau.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateY(24px)' }], { duration: 220, easing: 'ease-in' }).onfinish = fin; };
  function effacerCookiesMeta() {
   const domaines = ['', '; domain=' + location.hostname, '; domain=.' + location.hostname.replace(/^www\./, '')];
   document.cookie.split(';').map(c => c.split('=')[0].trim()).filter(n => /^_fb[pc]$/.test(n))

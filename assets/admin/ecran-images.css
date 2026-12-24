@@ -1,5 +1,5 @@
 /* Écran images de l'admin : le mur bord à bord, la photo en grand, l'ajout et le filtre. Pièces communes (.vz-*, .mv) : admin.css. */
-.mur{display:grid;grid-template-columns:repeat(3,1fr);grid-auto-rows:calc((100vw - 4px)/3);grid-auto-flow:dense;gap:2px}
+.mur{display:grid;grid-template-columns:repeat(3,1fr);grid-auto-rows:calc((calc(100vw*var(--ech)) - 4px)/3);grid-auto-flow:dense;gap:2px}
 .me [data-groupe]{margin:14px -16px 0}.me [data-groupe]>:not(.mur){margin-inline:16px}.ad-main:has(>.me){overflow-x:clip}
 .mur-t{position:relative;min-width:0;padding:0;border:0;overflow:hidden;background:var(--vz-bloc);cursor:pointer}
 .mur-t :is(img,video){display:block;width:100%;height:100%;object-fit:cover;pointer-events:none;transition:transform .5s cubic-bezier(.2,.8,.2,1),filter .4s}
@@ -32,7 +32,7 @@ html[data-ad-theme=clair] .me .me-note--mal{color:#8A4B00}
 .me:has(.me-barre:not([hidden])){padding-bottom:120px}
 /* panneaux */
 .ip-grande{margin:0 -16px;background:var(--vz-haut)}
-.ip-grande :is(img,video){display:block;width:100%;max-height:52dvh;object-fit:contain}
+.ip-grande :is(img,video){display:block;width:100%;max-height:calc(52dvh*var(--ech));object-fit:contain}
 .ip-faits{border-top:1px solid var(--vz-ligne)}
 .ip-rang{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:4px 16px;min-height:52px;padding:8px 0;border-bottom:1px solid var(--vz-ligne)}
 .ip-rang>span{min-width:0;overflow-wrap:anywhere}.ip-rang>span:empty{display:none}.ip-oui{font-weight:600}

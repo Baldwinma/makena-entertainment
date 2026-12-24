@@ -1,6 +1,6 @@
 // Page Ventes : pièces communes aux vues (section, ligne touchable, barres, jauge, lecture des visites) et formats.
 import { t, etendre, pct } from './i18n.js';
-import { el, remplir, squelette } from './dom.js';
+import { el, remplir, squelette, titre as enAffiche } from './dom.js';
 import { pousser } from './mouvement.js';
 
 etendre({
@@ -31,7 +31,7 @@ export const couleurDe = (destinations, id) => (id === 'voyages' ? 'var(--vz-vi)
 export function section(cle, titre, { lien, droite, point, attrs = {} } = {}, ...corps) {
   const id = 'vz-' + cle + '-t';
   return el('section', { class: 'vz-sec', 'data-vz-bloc': cle, 'aria-labelledby': id, ...attrs },
-    el('header', { class: 'vz-sec-t' }, el('h2', { id }, point ? el('i', { class: 'vz-pt', style: `--c:${point}`, 'aria-hidden': 'true' }) : null, titre),
+    el('header', { class: 'vz-sec-t' }, el('h2', { id }, point ? el('i', { class: 'vz-pt', style: `--c:${point}`, 'aria-hidden': 'true' }) : null, (typeof titre === 'string' && enAffiche(titre)) || titre),
       droite ? el('b', { class: 'vz-droite', texte: droite }) : null,
       lien ? el('button', { type: 'button', class: 'vz-lien', 'data-vz-aller': lien.cle || null, onclick: lien.faire, texte: lien.texte }) : null),
     ...corps);

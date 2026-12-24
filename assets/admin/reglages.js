@@ -6,6 +6,7 @@ import { tete, onglets, echanger } from './mouvement.js';
 import { ouvrirPanneau, fermerPanneau } from './ventes-panneau.js';
 import { section } from './ventes-pieces.js';
 import { ligne } from './lignes-ecran.js';
+import { choixTaille } from './taille.js';
 import { blocHistorique } from './historique.js';
 import { creerMagasin } from './reglages-doc.js';
 import { ongletRegles } from './reglages-regles.js';
@@ -116,7 +117,7 @@ export async function afficherReglages(main, ctx, nom) {
   const barreOnglets = onglets({ liste: ONGLETS.map(o => ({ cle: o, nom: t('rg_o_' + o) })), actif: courant, titre: t('rg_titre'), panneau: 'rg-zone', attr: 'data-rg-onglet', surChoix: (o, sens) => { ancre = null; montrer(o, sens); scrollTo(0, 0); } });
   const vider = ligne({ nom: t('vc_bouton'), sous: t('vc_aide'), attrs: { 'data-rg-vider-cache': true }, faire: () => viderCache(vider, ctx) });
   const histo = ligne({ nom: t('hi_titre'), sous: t('rg_versions_s'), attrs: { 'data-rg-versions': true }, faire: versions });
-  remplir(main, el('div', { class: 'vz rg' }, tete(t('rg_titre')), barreOnglets, zone, section('rg-outils', t('rg_outils'), {}, histo, vider)), barre);
+  remplir(main, el('div', { class: 'vz rg' }, tete(t('rg_titre')), barreOnglets, zone, section('rg-taille', t('ta_titre'), {}, el('p', { class: 'vz-s', texte: t('ta_aide') }), choixTaille()), section('rg-outils', t('rg_outils'), {}, histo, vider)), barre);
   magasin.ecouter((doc, anime) => vue?.maj(doc, anime));
 
   /** Montre un onglet : il glisse du côté où on l'a pris. */

@@ -56,7 +56,9 @@
       else if (b.activeTier && !('muet' in x.dataset)) x.textContent = prix(b.activeTier.amount, b.activeTier.currency);
     });
     page.querySelectorAll('[data-lk-des]').forEach(x => {
-      const l = x.dataset.lkDes.split(' ').map(id => par.get(id)).filter(b => b && !b.soldOut && b.activeTier).map(b => b.activeTier);
+      const connus = x.dataset.lkDes.split(' ').map(id => par.get(id));
+      if (x.dataset.complet && connus.every(b => b && b.soldOut)) { x.textContent = x.dataset.complet; x.parentNode.classList.add('complet'); return; }
+      const l = connus.filter(b => b && !b.soldOut && b.activeTier).map(b => b.activeTier);
       if (!l.length) return;
       const m = l.reduce((a, b) => (b.amount < a.amount ? b : a));
       x.textContent = x.dataset.t.replace('{price}', prix(m.amount, m.currency));

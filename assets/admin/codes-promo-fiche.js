@@ -4,6 +4,7 @@ import { el } from './dom.js';
 import { ouvrirPanneau } from './ventes-panneau.js';
 import { coupon } from './codes-promo-coupon.js';
 import { choixBillets } from './codes-promo-billets.js';
+import { montrer } from './ouverture.js';
 
 etendre({
   cp_creer: ['Créer un code', 'Create a code'], cp_creer_d: ['Le coupon se remplit pendant que vous réglez.', 'The coupon fills in as you go.'], cp_utilise: ['Utilisé {n} fois', 'Uses: {n}'],
@@ -84,7 +85,7 @@ export function ouvrirCode(ctx, depart, brouillon = null) {
     el('input', { type: 'checkbox', value: x.id, checked: dests.has(x.id), onchange: e => { if (e.target.checked) dests.add(x.id); else dests.delete(x.id); c.destinations = enListe(dests); change(); } }))), faute('cp-dest'));
   const billetsFs = choixBillets({ ...donnees, choisis: billets, erreur: faute('cp-billets'), surChange: () => { c.billets = enListe(billets); effacer('cp-billets'); change(); } });
   const pass = el('label', { class: 'cp-inter', 'data-cp-pass': true }, el('span', { texte: t('cp_pass') }), el('input', { type: 'checkbox', role: 'switch', id: 'cp-pass', checked: !!c.pass, onchange: e => { c.pass = e.target.checked; } }));
-  const poserPortee = v => { c.portee = v; destFs.hidden = v !== 'destinations'; billetsFs.hidden = v !== 'billets'; pass.hidden = v === 'billets'; };
+  const poserPortee = v => { c.portee = v; montrer(destFs, v === 'destinations'); montrer(billetsFs, v === 'billets'); montrer(pass, v !== 'billets'); };
   const portee = el('div', { class: 'cp-bloc' }, segments('cp-portee', t('cp_portee'), [['tout', t('cp_p_tout')], ['destinations', t('cp_dest')], ['billets', t('cp_billets')]], c.portee, poserPortee), destFs, billetsFs, pass);
   poserPortee(c.portee);
 

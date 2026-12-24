@@ -55,3 +55,18 @@ test('session expirée : une lecture de fond refusée après coup n’efface pas
   await p.waitForTimeout(400);
   assert.equal(await p.inputValue('#ad-user'), 'lea');
 });
+
+test('session expirée pendant que le code d’un écran arrive : il ne se dessine pas par-dessus la connexion', async () => {
+  let refuser = false, laisser; const attente = new Promise(x => { laisser = x; });
+  const p = await ouvrirAdmin(b, srv, { largeur: 390, avant: () => { window.requestIdleCallback = () => 0; },
+    api: async () => (refuser ? { status: 401, contentType: 'application/json', body: '{"erreur":"session"}' } : null),
+    routes: { '**/reglages.js': async r => { await attente; return r.fallback(); } } });
+  await p.waitForSelector('[data-ad-creer]');
+  refuser = true;
+  await p.evaluate(() => { location.hash = '#/reglages'; });
+  await p.waitForSelector('.ad-sq');
+  await p.evaluate(() => window.dispatchEvent(new Event('ad:session-expiree')));
+  await p.waitForSelector('#ad-login'); await p.fill('#ad-user', 'lea');
+  laisser(); await p.waitForTimeout(600);
+  assert.equal(await p.inputValue('#ad-user'), 'lea');
+});

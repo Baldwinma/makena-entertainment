@@ -1,6 +1,12 @@
 # Admin (vitesse, remboursements, accès)
-En cours : branche `travail` (poussée sur `DEV/vente-billets`), à fusionner ; tous les écrans refaits selon `maquettes/admin/v1`, mémoire courte et préparation des écrans. Reste : essai du scan avec un vrai téléphone et un vrai billet ; un petit remboursement réel d'essai.
+En cours : branche `travail` (poussée sur `DEV/vente-billets`), à fusionner ; tous les écrans refaits selon `maquettes/admin/v1`, mémoire courte et préparation des écrans. Reste : mettre dans `migrate-new-site` (caméra, animations, « Choisir » des Médias), puis essai du scan avec un vrai téléphone et un vrai billet ; un petit remboursement réel d'essai.
 
+- 2026-12-24 : titres de l'Admin comme sur le site (Unbounded, majuscules, dernier mot en couleur) : `el('h1'|'h2', { texte })` le fait seul (`titre` dans `dom.js`) ; une question et une étiquette (`vz-quoi`, `pg-gr-n`) restent du texte.
+- 2026-12-24 : Réglages › Taille du texte : grande (d'origine), moyenne 93 %, petite 86 %, gardée sur l'appareil. Tout l'Admin suit la même échelle (`mkTaille` dans `theme.js`) ; une mesure d'écran s'écrit `calc(100dvh*var(--ech))`, jamais `100dvh` seul. Test : `admin-taille`.
+- 2026-12-24 : le premier écran de Ventes reste comme il est. C'est la liste de l'écran Pages (trop simple, trop longue) qu'on redessine : dessins proposés, choix attendu.
+- 2026-12-24 : la caméra du Scan était bloquée par le site : `_headers` envoyait `camera=()` à l'Admin aussi. `/admin` reçoit `camera=(self)`, le reste du site la garde interdite. Un message par cause (refusée, absente, déjà prise). Test : `audit-beavercheck`.
+- 2026-12-24 : ouvertures et fermetures animées partout (demande du propriétaire, Billetterie comprise) : voir `animations.md`.
+- 2026-12-24 : une session expirée pendant le chargement d'un écran ne dessine plus cet écran par-dessus la connexion.
 - 2026-12-24 : Médias : petite étiquette « Utilisée » sur chaque photo ou vidéo qui sert (page, brouillon, réglage, code du site) ; le panneau dit sur quelles pages. Serveur `images-usages.mjs` (`?action=usages`, lu après l'affichage du mur), test `admin-images-usages`.
 - 2026-12-24 : Médias : « Choisir » (onglet Envoyés) pour supprimer plusieurs photos en une fois ; une photo encore utilisée est gardée et la page est dite ; une photo cachée par le filtre n'est jamais choisie. Module `images-choix.js`, test `admin-images-ecran`. Dans DEV, pas encore dans `migrate-new-site`.
 - 2026-12-23 : écrans relus en anglais. Écriture selon la langue par quatre fonctions de `i18n.js` : `pct` (60 % / 60%), `cite`, `nomme` (nom : valeur), `enDollars` ; ne jamais coller « % », « $ », guillemets ou « : » à la main. Test : `admin-anglais`.

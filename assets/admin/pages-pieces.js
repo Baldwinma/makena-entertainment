@@ -3,6 +3,7 @@ import { t, etendre } from './i18n.js';
 import { el } from './dom.js';
 import { mouvementReduit } from './ventes-graphes.js';
 import { jourMois } from './ventes-pieces.js';
+import { fermerDoux, sortieDouce } from './ouverture.js';
 
 etendre({
   pg_annuler: ['Annuler', 'Cancel'],
@@ -52,13 +53,12 @@ export const parQuand = p => (p.maj ? (p.par ? t('pg_par', { p: p.par, d: jourMo
 export function confirmer({ titre, texte = '', details = [], oui, mal = true }) {
   return new Promise(resoudre => {
     let rep = false;
-    const d = el('dialog', { class: 'pg-conf', 'data-pg-confirmer': true, 'aria-labelledby': 'pg-conf-t', 'aria-describedby': texte ? 'pg-conf-x' : null },
+    const d = sortieDouce(el('dialog', { class: 'pg-conf', 'data-pg-confirmer': true, 'aria-labelledby': 'pg-conf-t', 'aria-describedby': texte ? 'pg-conf-x' : null },
       el('h2', { id: 'pg-conf-t', texte: titre }), texte ? el('p', { id: 'pg-conf-x', texte }) : null,
       details.length ? el('ul', { role: 'list' }, ...details.map(x => el('li', { texte: x }))) : null,
       el('div', { class: 'vz-actes' },
-        el('button', { type: 'button', class: 'vz-bt ' + (mal ? 'vz-bt--mal' : 'vz-bt--plein'), 'data-pg-oui': true, texte: oui, onclick: () => { rep = true; d.close(); } }),
-        el('button', { type: 'button', class: 'vz-bt', 'data-pg-non': true, autofocus: true, texte: t('pg_annuler'), onclick: () => d.close() })));
-    d.addEventListener('click', ev => { if (ev.target === d) d.close(); });
+        el('button', { type: 'button', class: 'vz-bt ' + (mal ? 'vz-bt--mal' : 'vz-bt--plein'), 'data-pg-oui': true, texte: oui, onclick: () => { rep = true; fermerDoux(d); } }),
+        el('button', { type: 'button', class: 'vz-bt', 'data-pg-non': true, autofocus: true, texte: t('pg_annuler'), onclick: () => fermerDoux(d) }))));
     d.addEventListener('close', () => { d.remove(); resoudre(rep); });
     document.body.append(d); d.showModal();
   });

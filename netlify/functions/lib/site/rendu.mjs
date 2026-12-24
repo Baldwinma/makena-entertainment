@@ -112,7 +112,7 @@ ${grande ? '    <meta property="og:image:width" content="1200">\n    <meta prope
 ${[...(r.organisation ? [organisation(c, BASE)] : []), ...[].concat(r.ld || [])].map(o => `<script type="application/ld+json">${ld(o)}</script>`).join('\n')}
     <script>${THEME_INIT}</script>
 ${mesure(page, apercu)}${apercu ? '' : metaScript(c, page, titre)}    <script defer data-domain="makenaevents.com" data-api="/stats/api/event" src="/stats/js/script.js"></script>
-<style id="mk-polices">${polices}</style>
+<style id="mk-polices">${polices}@media(prefers-reduced-motion:no-preference){@view-transition{navigation:auto}}</style>
 ${SOCLE_HEAD}
 ${r.tete || ''}
 <!--mk-textes-->

@@ -94,7 +94,7 @@
   const b = zone.querySelector('[data-cmd-qr]'), lib = b.querySelector('span'), voir = lib.textContent;
   b.addEventListener('click', () => {
    const ouvert = b.getAttribute('aria-expanded') !== 'true';
-   b.setAttribute('aria-expanded', String(ouvert)); grille.hidden = !ouvert;
+   b.setAttribute('aria-expanded', String(ouvert)); if (window.mkMontrer) window.mkMontrer(grille, ouvert); else grille.hidden = !ouvert;
    lib.textContent = ouvert ? T('commande.masquer_qr', 'Hide QR codes') : voir;
    if (ouvert) grille.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'nearest' });
   });
@@ -300,7 +300,7 @@
   tal.querySelector('[data-cmd-story-partage]').addEventListener('click', partager);
   const ouvrir = () => {
    if (!dlg) {
-    dlg = document.createElement('dialog'); dlg.className = 'cmd-dlg'; dlg.setAttribute('data-cmd-story', ''); dlg.setAttribute('aria-labelledby', 'cmd-dlg-t');
+    dlg = document.createElement('dialog'); dlg.className = 'cmd-dlg mk-glisse'; dlg.setAttribute('data-cmd-story', ''); dlg.setAttribute('aria-labelledby', 'cmd-dlg-t');
     dlg.innerHTML = `<div class="cmd-dlg-s"><div class="cmd-dlg-h"><p class="cmd-dlg-tt" id="cmd-dlg-t">${x(T('commande.story_fenetre', 'Your story card'))}</p><button class="cmd-dlg-x" type="button" data-cmd-story-fermer aria-label="${x(T('commande.fermer', 'Close'))}">${FERME}</button></div>
      <canvas class="cmd-dlg-c" width="1080" height="1920"></canvas>
      <div class="cmd-dlg-r"><div class="cmd-dlg-l"><span id="cmd-dlg-nom">${x(T('commande.story_nom', 'Show my name'))}</span><button class="cmd-sw" type="button" role="switch" aria-checked="true" aria-labelledby="cmd-dlg-nom" data-cmd-story-nom></button></div>
@@ -315,8 +315,8 @@
     dlg.querySelector('[data-cmd-story-photo]').addEventListener('click', () => { etatC.photo = (etatC.photo + 1) % photos.length; rendre(); });
     dlg.querySelector('[data-cmd-story-lien]').addEventListener('click', copier);
     dlg.querySelector('[data-cmd-story-partage]').addEventListener('click', partager);
-    dlg.querySelector('[data-cmd-story-fermer]').addEventListener('click', () => dlg.close());
-    dlg.addEventListener('click', ev => { if (ev.target === dlg) dlg.close(); });
+    dlg.querySelector('[data-cmd-story-fermer]').addEventListener('click', () => window.MK.fermer(dlg));
+    dlg.addEventListener('click', ev => { if (ev.target === dlg) window.MK.fermer(dlg); });
    }
    dlg.showModal(); rendre();
   };

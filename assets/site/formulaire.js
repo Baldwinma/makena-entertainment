@@ -80,7 +80,7 @@
    ecrire();
   }
   const code = f.elements.countryCode, autre = f.elements.customCountryCode;
-  code.addEventListener('change', () => { autre.hidden = code.value !== 'other'; if (autre.hidden) { autre.value = ''; montrer('customCountryCode', ''); } else autre.focus(); });
+  code.addEventListener('change', () => { const oui = code.value === 'other'; if (window.mkMontrer) window.mkMontrer(autre, oui); else autre.hidden = !oui; if (!oui) { autre.value = ''; montrer('customCountryCode', ''); } else autre.focus(); });
  }
 
  const empreinte = async m => {

@@ -18,7 +18,7 @@ etendre({
   vt2_conseil_paiement: ['Ils étaient devant le paiement. Une relance ou un moyen de paiement de plus peut suffire.', 'They were at checkout. A reminder or one more payment method may be enough.'],
   vt2_conseil_achat: ['Ils ont leur billet.', 'They have their ticket.'],
   vt2_legende: ['Touchez une étape. Les billets qui sortent sur le côté sont ceux qui partent.', 'Tap a stage. Tickets leaving on the side are the people who leave.'],
-  vt2_rien: ['Aucune visite comptée sur cette période.', 'No visits in this period.'],
+  vt2_rien: ['Aucune visite comptée sur cette période. Le compteur démarre à la mise en ligne de cette version : les visites d’avant n’y sont pas.', 'No visits in this period. Counting starts when this version goes live, so earlier visits are not included.'],
 });
 
 /** parcours : { visites, ajout, paiement, achat? } (sans achat : entonnoir d'une page). cle : même entonnoir d'un affichage à l'autre, sa forme et ses chiffres bougent. */

@@ -42,19 +42,29 @@ function soiree(ev, d, auj) {
     enVente: vente === 'ouvert', billet: p ? ev.billet_id : '', prix: p ? p.prix : null, devise: p ? p.devise : '' };
 }
 
+/** Pass de la destination : nombre de soirées (0 = toutes) et prix, lus dans le catalogue du serveur. */
+function passesDe(d, total) {
+  return ((d.packages && d.packages.liste) || []).filter(p => plein(p?.nom)).map(p => {
+    const def = plein(p.billet_id) ? catalogue.getTicketDefinition(p.billet_id) : null, prix = prixDe(p.billet_id);
+    const toutes = !!def?.toutes;
+    return { id: p.billet_id || p.nom, nom: p.nom.replace(/\s+pass$/i, ''), toutes, nombre: toutes ? total : def?.choix?.nombre || 0,
+      billet: prix ? p.billet_id : '', prix: prix ? prix.prix : null, devise: prix ? prix.devise : '', or: p.palette === 'or', vedette: p.vedette === true };
+  });
+}
+
 function ligne(d, r, soirees, auj, textes) {
   const festival = d._modele === 'festival';
   const nom = plein(r.nom) ? r.nom : (festival ? d.ville : (d.titre || d.lieu)) || '';
   const fin = d.fin || d.debut;
   const passe = fin < auj || d.statut === 'passe';
-  const possibles = festival
-    ? programmeAuto(d, [d._chemin, ...(d._anciens || [])], soirees || {}).filter(ev => ev && ev.id && DATE.test(ev.date || '') && ev.date >= auj).map(ev => soiree(ev, d, auj))
-    : [];
+  const programme = festival ? programmeAuto(d, [d._chemin, ...(d._anciens || [])], soirees || {}).filter(ev => ev && ev.id && DATE.test(ev.date || '')) : [];
+  const possibles = programme.filter(ev => ev.date >= auj).map(ev => soiree(ev, d, auj));
   const etoiles = Array.isArray(r.avant) ? r.avant : [];
   const photos = photosDe(r.photos), page = [festival ? d.photo_haut : d.photo].filter(plein);
   const vente = venteDe(d, auj), enVente = vente === 'ouvert';
   /* le prix d'appel vient d'un seul catalogue de devise : celle de la première soirée en vente */
   const ouvertes = possibles.filter(s => s.enVente && s.prix != null), memes = ouvertes.filter(s => s.devise === ouvertes[0].devise);
+  const tousPasses = festival && vente !== 'cache' ? passesDe(d, programme.length) : [], masques = Array.isArray(r.passes_masques) ? r.passes_masques : [];
   const etat = enVente ? (festival ? 'en_vente' : 'voyage') : festival ? 'prevenir' : d.statut === 'interet' ? 'liste' : 'voyage';
   const lien = lienSur(r.lien) || d._chemin;
   return {
@@ -68,10 +78,10 @@ function ligne(d, r, soirees, auj, textes) {
     billets: lienSur(r.lien) || (possibles.length ? `${d._chemin}#programme` : d._chemin),
     bouton: plein(r.bouton) ? r.bouton : textes?.[etat] || BOUTONS[etat],
     enVente, prix: memes.length ? Math.min(...memes.map(s => s.prix)) : null, devise: memes[0]?.devise || '', billets_prix: memes.map(s => s.billet),
-    passes: festival && vente !== 'cache' ? ((d.packages && d.packages.liste) || []).map(p => String(p?.nom || '').replace(/\s+pass$/i, '')).filter(Boolean) : [],
+    passes: tousPasses.filter(p => !masques.includes(p.id)), passes_possibles: tousPasses.map(({ id, nom: n }) => ({ id, nom: n })),
     lien_passes: `${d._chemin}#passes`,
-    /* soirées ★ de l'Admin ; composerLiens complète avec les prochaines */
-    avant: possibles.filter(s => etoiles.includes(s.id)), possibles,
+    /* soirées ★ de l'Admin, dans l'ordre choisi ; composerLiens complète avec les prochaines */
+    avant: etoiles.map(id => possibles.find(s => s.id === id)).filter(Boolean), possibles,
     visible: r.visible !== false && !passe,
     valide: r.valide === true, passe, absente: false,
     ordre: Number.isFinite(r.ordre) ? r.ordre : null,
@@ -118,7 +128,7 @@ export function liensAuto(contenu, pages, soirees, auj = new Date().toISOString(
 
 const estWhatsapp = x => /^https?:\/\/(?:[\w-]+\.)?(?:whatsapp\.com|wa\.me)\//i.test(x.url);
 
-/** Page affichée, à partir des lignes : une vedette (première en vente, sinon première avec des soirées), les soirées (toutes les ★,
+/** Page affichée, à partir des lignes : une vedette (première en vente, sinon première avec des soirées), les soirées (toutes les ★ d'abord,
  *  complétées par les prochaines de la vedette jusqu'au nombre choisi), les autres lieux, les groupes (sans groupe saisi : les liens WhatsApp externes), et rien de répété. */
 export function composerLiens({ destinations = [], externes = [], reseaux = [], groupes = [] } = {}, nombre = NOMBRE_SOIREES) {
   const auto = destinations.filter(d => d.auto);
@@ -126,7 +136,7 @@ export function composerLiens({ destinations = [], externes = [], reseaux = [], 
   const voulu = Number.isFinite(nombre) && nombre >= 1 ? Math.min(MAX_SOIREES, Math.floor(nombre)) : NOMBRE_SOIREES;
   const libres = Math.max(0, voulu - auto.reduce((n, d) => n + d.avant.length, 0));
   const ajoutees = vedette ? vedette.possibles.filter(s => !vedette.avant.includes(s)).slice(0, libres) : [];
-  const soirees = vedette ? [...vedette.possibles.filter(s => vedette.avant.includes(s) || ajoutees.includes(s)), ...auto.filter(d => d !== vedette).flatMap(d => d.avant)] : [];
+  const soirees = vedette ? [...vedette.avant, ...auto.filter(d => d !== vedette).flatMap(d => d.avant), ...ajoutees] : [];
   const enBas = new Set(reseaux.map(x => x.url));
   const chats = groupes.length ? groupes : externes.filter(estWhatsapp).slice(0, 1);
   const pris = new Set([...enBas, ...chats.map(x => x.url)]);

@@ -1,6 +1,7 @@
 // Panneau « Créer une page » : type, page de départ (copie), titre, adresse. Rend l'id créé, ou null si fermé.
 import { remplir, bloquerFond } from './dom.js';
 import { t } from './i18n.js';
+import { partir, rester } from './ouverture.js';
 
 const CREABLES = ['evenement', 'festival', 'voyage', 'guide', 'simple', 'formulaire'];
 const vers = titre => titre.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60).replace(/-+$/, '');
@@ -25,7 +26,7 @@ export function ouvrirCreation({ pages, versionIndex, api, modele: modeleVoulu =
     let fini = false;
     const fermer = id => {
       if (fini) return; fini = true;
-      panneau.hidden = true; panneau.replaceChildren();
+      partir(panneau, () => { panneau.hidden = true; panneau.replaceChildren(); });
       bloquerFond(false);
       document.removeEventListener('keydown', echap, true);
       if (!id) retour?.focus();
@@ -85,7 +86,7 @@ export function ouvrirCreation({ pages, versionIndex, api, modele: modeleVoulu =
       el('div', { class: 'ad-panneau-corps ad-panneau-corps--etroit' }, el('p', { class: 'ad-sous', texte: t('cr_intro') }), form));
     if (CREABLES.includes(modeleVoulu)) modele.value = modeleVoulu;
     remplirDeparts();
-    panneau.hidden = false;
+    rester(panneau); panneau.hidden = false;
     bloquerFond(true);
     document.addEventListener('keydown', echap, true);
     (CREABLES.includes(modeleVoulu) ? titre : modele).focus();

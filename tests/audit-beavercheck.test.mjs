@@ -31,6 +31,12 @@ test('fichiers statiques (_headers) : mêmes protections', () => {
   assert.match(h, /form-action 'self'/);
 });
 
+test('caméra : permise dans l’Admin (scan), interdite partout ailleurs', () => {
+  const blocs = lire('_headers').split(/\n(?=\S)/);
+  for (const c of ['/admin\n', '/admin/*\n']) assert.match(blocs.find(b => b.startsWith(c)), /Permissions-Policy: camera=\(self\), microphone=\(\)/, c);
+  assert.equal(blocs.filter(b => /camera=\(self\)/.test(b)).length, 2);
+});
+
 test('security.txt : contact et date de fin valides (RFC 9116)', () => {
   const t = lire('.well-known/security.txt');
   assert.match(t, /^Contact: https:\/\/makenaevents\.com\/contact$/m);

@@ -2,6 +2,7 @@
 // centrerImage({ src, centre }) rend « x y » (pourcentages entiers) ou null si on ferme sans garder.
 import { el, remplir, bloquerFond } from './dom.js';
 import { t } from './i18n.js';
+import { partir, rester } from './ouverture.js';
 
 const FORMATS = [['ordinateur', '16 / 9'], ['mobile', '4 / 5'], ['carre', '1 / 1']];
 const borne = n => Math.max(0, Math.min(100, Math.round(n)));
@@ -40,7 +41,7 @@ export function centrerImage({ src, centre }) {
     let [x, y] = lireCentre(centre), fini = false;
     const fermer = r => {
       if (fini) return; fini = true;
-      panneau.hidden = true; panneau.replaceChildren(); bloquerFond(false);
+      partir(panneau, () => { panneau.hidden = true; panneau.replaceChildren(); }); bloquerFond(false);
       document.removeEventListener('keydown', echap, true);
       retour?.focus();
       resoudre(r);
@@ -81,7 +82,7 @@ export function centrerImage({ src, centre }) {
           el('button', { type: 'button', class: 'ad-bt ad-bt--principal', 'data-centre-valider': true, texte: t('ce_valider'), onclick: () => fermer(`${x} ${y}`) }),
           el('button', { type: 'button', class: 'ad-bt', 'data-centre-milieu': true, texte: t('ce_milieu'), onclick: () => { x = 50; y = 50; maj(); zone.focus(); } }))));
     maj();
-    panneau.hidden = false; bloquerFond(true);
+    rester(panneau); panneau.hidden = false; bloquerFond(true);
     document.addEventListener('keydown', echap, true);
     zone.focus();
   });

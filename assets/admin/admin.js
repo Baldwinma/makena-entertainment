@@ -1,6 +1,7 @@
 // Admin du site : connexion, menu, écran demandé par l'adresse (un module par écran), aperçu plein écran du brouillon.
 import { remplir, bloquerFond, squelette } from './dom.js';
 import { feuille } from './mouvement.js';
+import { animerVolets } from './ouverture.js';
 import { creerMemoire, enMemoire, LECTURES } from './memoire.js';
 import { icone } from './nav.js';
 import { t, langue, changerLangue } from './i18n.js';
@@ -11,6 +12,7 @@ const $ = s => document.querySelector(s);
 const main = $('#ad-main');
 const etat = $('[data-ad-etat]');
 let sale = false; // modifications non enregistrées
+animerVolets();
 let formCourant = null; // { id, valeurs } : page en cours d'édition, pour garder la saisie si la session expire
 const REPRISE = 'mk-admin-reprise:';
 /** Garde la saisie en cours dans ce navigateur : proposée à la réouverture de la page. */
@@ -193,7 +195,9 @@ function animerOnglets(nav, depart) {
 /* Arrivée d'un écran : son contenu monte en fondu (classe retirée ensuite : les mises à jour de l'écran ne rejouent pas l'animation). */
 function arriver() {
   /* attribut et non classe : les écrans remplacent main.className */
-  main.removeAttribute('data-ad-arrive'); void main.offsetWidth; main.setAttribute('data-ad-arrive', '');
+  const fond = location.hash.split('/').filter(Boolean).length, sens = arriver.fond == null || fond === arriver.fond ? '' : fond > arriver.fond ? 'avant' : 'arriere';
+  arriver.fond = fond; /* plus profond (une page) : arrive de la droite ; retour à la liste : de la gauche */
+  main.removeAttribute('data-ad-arrive'); void main.offsetWidth; main.setAttribute('data-ad-arrive', sens);
   clearTimeout(arriver.fin); arriver.fin = setTimeout(() => main.removeAttribute('data-ad-arrive'), 1500);
 }
 function coque() {
@@ -386,7 +390,8 @@ async function ouvrirEcran(charger, afficher, { garderMessage = false } = {}) {
     remplir(main, el('p', { class: 'ad-err', role: 'alert', texte: t('ecran_err') }), el('button', { type: 'button', class: 'ad-bt', texte: t('recharger'), onclick: () => location.reload() }));
     return;
   }
-  if (actif()) return afficher(module);
+  /* session expirée pendant le chargement : l'écran ne se dessine pas par-dessus la connexion */
+  if (actif() && !$('#ad-login')) return afficher(module);
 }
 function route({ surPlace = false } = {}) {
   formCourant = null;

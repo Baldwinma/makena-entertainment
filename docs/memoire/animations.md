@@ -1,5 +1,10 @@
-# Animations de l'accueil
-En cours : rien
+# Animations (accueil, site, Admin)
+En cours : à fusionner. Ouvertures et fermetures dans `DEV/vente-billets`, pas encore dans `migrate-new-site`.
+
+- 2026-12-24 : tout ce qui s'ouvre ou se ferme est animé, site et Admin (Billetterie et Ventes comprises), sans ralentir le site : aucune bibliothèque, rien au chargement, immédiat en mouvement réduit.
+  Admin : `ouverture.js` (`fermerDoux`, `sortieDouce`, `partir`, `montrer`, `<details>`) ; tout nouveau dialogue passe par là, jamais `close()` nu. Une page ouverte vient de la droite, le retour à la liste de la gauche.
+  Site : fondu de page à page (`@view-transition` en ligne dans `<head>`, `rendu.mjs` : dans une feuille elle arrive trop tard), affiche d'une soirée qui s'agrandit jusqu'à sa page (`mk-affiche`), `/links` garde ses vagues ; dialogues en `mk-glisse` + `MK.fermer`, blocs avec `mkMontrer`.
+  Exception voulue : le résultat du Scan reste posé d'un coup (vitesse à l'entrée). Mesure avant/après sur 4 pages : même affichage, 2 à 6 Ko de plus. Test : `ouvertures-animees`.
 
 - 2026-12-23 : optimiser sans rien perdre à l'œil. Règle : seulement `transform` et `opacity`, et pause hors de l'écran (classe `.dort`, posée par `assets/accueil/accueil.js`).
   Lumière du haut : fenêtre ronde déplacée, image fixe à l'intérieur (`.hb .l1 em`), `--x`/`--y` sans unité. Bordures `.bd` : deux `<i>` (net, flou) dont le dégradé tourne. Égaliseur : `scaleY`.

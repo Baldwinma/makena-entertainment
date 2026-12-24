@@ -57,12 +57,12 @@ test('réglage dont la page n’est plus publiée : absente=true, non visible', 
   assert.equal(d.visible, false);
 });
 
-test('soirées ★ seulement, passées retirées, ordre par date, format court', () => {
+test('soirées ★ seulement, passées retirées, dans l’ordre choisi, format court', () => {
   const c = { destinations: [{ ref: 'portimao', avant: ['closing', 'welcome', 'disparue'] }] };
   const d = liensAuto(c, { portimao }, {}, AUJ).destinations[0];
-  assert.deepEqual(d.avant.map(s => s.id), ['welcome', 'closing']);
-  assert.deepEqual(pick(d.avant[0], ['jour', 'mois', 'nom', 'horaire', 'lien']), { jour: '05', mois: 'JUN', nom: 'Welcome Party', horaire: '10 PM – 4 AM', lien: '/events/welcome' });
-  assert.equal(d.avant[1].lien, '/portimao#programme');
+  assert.deepEqual(d.avant.map(s => s.id), ['closing', 'welcome']);
+  assert.deepEqual(pick(d.avant[1], ['jour', 'mois', 'nom', 'horaire', 'lien']), { jour: '05', mois: 'JUN', nom: 'Welcome Party', horaire: '10 PM – 4 AM', lien: '/events/welcome' });
+  assert.equal(d.avant[0].lien, '/portimao#programme');
   const tard = liensAuto(c, { portimao }, {}, '2027-06-10').destinations[0];
   assert.deepEqual(tard.avant.map(s => s.id), ['closing']);
 });
@@ -143,7 +143,7 @@ test('ventes pas ouvertes : pas en vente ; ouvertes toutes seules à la date', (
 });
 
 test('pass : noms repris de la page, sans le mot « Pass »', () => {
-  assert.deepEqual(compose({}, { portimao: vente }).vedette.passes, ['3X Access', 'VIP Infinite']);
+  assert.deepEqual(compose({}, { portimao: vente }).vedette.passes.map(p => p.nom), ['3X Access', 'VIP Infinite']);
 });
 
 test('photo 3/4 : celle choisie dans l’Admin, sinon celle du dépôt, sinon celle de la page', () => {
@@ -188,13 +188,13 @@ test('nombre de soirées : 3 sans réglage, sinon celui de l’Admin ; jamais pl
   for (const faux of [null, 0, -4, NaN, '7']) assert.ok(ids({}, faux).length > 0, 'valeur ' + faux);
 });
 
-test('★ d’abord, complétées par les prochaines jusqu’au nombre choisi, dans l’ordre des dates', () => {
+test('★ d’abord, complétées par les prochaines jusqu’au nombre choisi', () => {
   const c = { destinations: [{ ref: 'portimao', avant: ['s8', 's5'] }] };
-  assert.equal(ids(c, 4), 's1 s2 s5 s8');
-  assert.equal(ids(c, 1), 's5 s8', 'une ★ se voit toujours');
+  assert.equal(ids(c, 4), 's8 s5 s1 s2');
+  assert.equal(ids(c, 1), 's8 s5', 'une ★ se voit toujours');
 });
 
 test('★ d’une autre destination : comptée dans le nombre', () => {
   const autre = { ...serie, _id: 'rome', _chemin: '/rome', statut: 'annonce', debut: '2027-07-01', fin: '2027-07-04', evenements: [{ id: 'r1', nom: 'R1', date: '2027-07-01' }, { id: 'r2', nom: 'R2', date: '2027-07-02' }] };
-  assert.equal(ids({ destinations: [{ ref: 'rome', avant: ['r2'] }] }, 3, { portimao: serie, rome: autre }), 's1 s2 r2');
+  assert.equal(ids({ destinations: [{ ref: 'rome', avant: ['r2'] }] }, 3, { portimao: serie, rome: autre }), 'r2 s1 s2');
 });

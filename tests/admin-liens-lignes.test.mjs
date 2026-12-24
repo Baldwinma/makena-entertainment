@@ -145,10 +145,24 @@ test('nombre de soirées : − et +, ou saisi au clavier, borné de 1 à 20', as
   assert.ok(t.width >= 44 && t.height >= 44, 'cible tactile');
 });
 
+test('pass : cachés un par un sous ★ ; cadrage des couvertures au curseur', async () => {
+  const p = await ouvrir(375);
+  await p.click('[data-lk-rang="portimao"] [data-lk-etoiles]');
+  assert.equal(await p.getAttribute('[data-lk-pass="pt27_pass_3"]', 'aria-pressed'), 'true');
+  await p.click('[data-lk-pass="pt27_pass_3"]');
+  assert.equal(await p.getAttribute('[data-lk-pass="pt27_pass_3"]', 'aria-pressed'), 'false');
+  assert.equal(await p.inputValue('[data-lk-cadrage]'), '84');
+  await p.fill('[data-lk-cadrage]', '60');
+  const c = await enregistrer(p);
+  assert.deepEqual(c.destinations.find(x => x.ref === 'portimao').passes_masques, ['pt27_pass_3']);
+  assert.equal(c.affichage.cadrage, 60);
+  assert.deepEqual(p.errs, []);
+});
+
 test('un interrupteur par élément de la page, écrit dans le contenu', async () => {
   const p = await ouvrir(375);
   const l = await p.$$eval('[data-lk-element]', x => x.map(b => [b.dataset.lkElement, b.getAttribute('aria-checked')]));
-  assert.deepEqual(l.map(x => x[0]), ['logo', 'nom', 'accroche', 'billets', 'photo', 'dates', 'prix', 'groupe', 'soirees', 'tout', 'passes', 'vignettes', 'lieux', 'site', 'externes', 'reseaux', 'barre']);
+  assert.deepEqual(l.map(x => x[0]), ['logo', 'nom', 'accroche', 'billets', 'photo', 'dates', 'prix', 'groupe', 'soirees', 'tout', 'passes', 'passes_haut', 'vignettes', 'lieux', 'site', 'externes', 'reseaux', 'barre']);
   assert.ok(l.every(x => x[1] === 'true'));
   await p.click('[data-lk-element="passes"]');
   assert.equal(await p.getAttribute('[data-lk-element="passes"]', 'aria-checked'), 'false');

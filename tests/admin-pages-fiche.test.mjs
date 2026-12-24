@@ -47,6 +47,7 @@ test('mobile : la fiche monte en panneau par-dessus l’arbre, avec l’aperçu 
   const { ouvrirAdmin } = await import('./aide-admin.mjs');
   const p = await ouvrirAdmin(b, srv, { largeur: 375, routes: apercu });
   await p.goto(srv.url + '/admin#/');
+  await p.click('[data-pg-liste]'); /* téléphone : la loupe ouvre la liste complète */
   await p.waitForSelector('[data-ad-ligne="privacy"]');
   assert.equal(await p.isVisible('[data-pg-fiche]'), false);
   await p.click('[data-ad-ligne="privacy"] a');

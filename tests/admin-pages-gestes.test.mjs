@@ -23,6 +23,7 @@ test('publier depuis la liste : le nombre descend, la ligne part, l’arbre suit
   const base = await avecBrouillons(['privacy', 'terms']);
   const p = await ouvrirAdmin(b, srv, { base, largeur: 390, routes: apercu });
   await p.goto(srv.url + '/admin#/');
+  await p.click('[data-pg-liste]'); /* téléphone : la loupe ouvre la liste complète */
   await p.waitForSelector('[data-pg-attente="privacy"]');
   assert.equal((await nombre(p)).trim(), '2');
   assert.match(await p.textContent('[data-ad-ligne="privacy"]'), /À publier/);
@@ -59,6 +60,7 @@ test('mouvements : la branche s’ouvre en hauteur, la section suivante vient de
   await p.addInitScript(() => { window.__a = []; const o = Element.prototype.animate; Element.prototype.animate = function (k, x) { window.__a.push({ n: this.className + '#' + this.id, k: JSON.stringify(k) }); return o.call(this, k, x); }; });
   await p.reload();
   await p.goto(srv.url + '/admin#/');
+  await p.click('[data-pg-liste]'); /* téléphone : la loupe ouvre la liste complète */
   await p.waitForSelector('[data-ad-basculer="portimao"]');
   await p.evaluate(() => { window.__a.length = 0; });
   await p.click('[data-ad-basculer="portimao"]');

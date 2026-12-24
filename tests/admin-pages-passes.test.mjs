@@ -23,6 +23,7 @@ test('arbre : soirées passées dans « Événements passés », replié ; les s
   for (const largeur of [1280, 390]) {
     const p = await ouvrirAdmin(b, srv, { largeur });
     await p.goto(srv.url + '/admin#/');
+    if (largeur < 1024) await p.click('[data-pg-liste]'); /* téléphone : la liste complète est derrière la loupe */
     await p.waitForSelector('[data-ad-noeud="portimao"]');
     await p.click('[data-ad-basculer="portimao"]');
     /* la soirée 2027 est directement sous Portimão ; celle de 2026 est dans le sous-dossier */

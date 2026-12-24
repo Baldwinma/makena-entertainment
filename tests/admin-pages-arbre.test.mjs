@@ -33,6 +33,7 @@ test('écran Pages : arbre, filtres, recherche, clavier, + soirée', async () =>
   for (const largeur of [1280, 390]) {
     const p = await ouvrirAdmin(b, srv, { largeur });
     await p.goto(srv.url + '/admin#/');
+    if (largeur < 1024) await p.click('[data-pg-liste]'); /* téléphone : la liste complète est derrière la loupe */
     await p.waitForSelector('[data-ad-groupe="destinations"]');
     /* groupes dans l'ordre */
     assert.deepEqual(await p.$$eval('[data-ad-groupe]', l => l.map(x => x.dataset.adGroupe)), ['site', 'destinations', 'voyages', 'autres']);

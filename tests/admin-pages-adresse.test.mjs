@@ -16,6 +16,7 @@ for (const { largeur, id, avant, apres } of CAS) test(`changer l'adresse d'une p
   const base = baseMemoire();
   const p = await ouvrirAdmin(b, srv, { largeur, base, routes: apercu, langue: 'fr' });
   await p.goto(srv.url + '/admin#/');
+  if (largeur < 1024) await p.click('[data-pg-liste]');
   await p.waitForSelector(`[data-ad-ligne="${id}"] a`, { state: 'attached' });
   await p.evaluate(i => document.querySelector(`[data-ad-ligne="${i}"] a`).click(), id);
   await p.waitForFunction(i => document.querySelector('[data-pg-fiche]')?.dataset.pgFiche === i, id);

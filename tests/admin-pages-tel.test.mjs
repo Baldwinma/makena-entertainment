@@ -15,6 +15,7 @@ test('375 : l’arbre se déplie sur place, branche passée, ajout, recherche', 
   const { ouvrirAdmin } = await import('./aide-admin.mjs');
   const p = await ouvrirAdmin(b, srv, { largeur: 375, routes: apercu });
   await p.goto(srv.url + '/admin#/');
+  await p.click('[data-pg-liste]'); /* téléphone : la loupe ouvre la liste complète */
   await p.waitForSelector('[data-ad-groupe="destinations"]');
   assert.deepEqual(await p.$$eval('[data-ad-groupe]', l => l.map(x => x.dataset.adGroupe)), ['site', 'destinations', 'voyages', 'autres']);
   assert.ok(await p.isVisible('[data-ad-ajout-groupe="festival"]'));
@@ -48,6 +49,7 @@ test('375 : éditeur plein écran, sections ‹ liste › et fil, barre sur une 
   const { ouvrirAdmin } = await import('./aide-admin.mjs');
   const p = await ouvrirAdmin(b, srv, { largeur: 375, routes: apercu, sections: 'une' });
   await p.goto(srv.url + '/admin#/');
+  await p.click('[data-pg-liste]'); /* téléphone : la loupe ouvre la liste complète */
   await p.click('[data-ad-ligne="privacy"] a');
   await p.waitForSelector('[data-pg-fiche="privacy"] [data-pg-editer]');
   await p.click('[data-pg-editer]');

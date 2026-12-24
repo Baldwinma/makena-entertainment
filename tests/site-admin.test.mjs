@@ -166,6 +166,7 @@ test('modification non enregistrée : quitter vers la liste demande confirmation
 
 for (const largeur of [375, 1280]) test(`aucun débordement à ${largeur}px (liste et éditeur)`, async () => {
   const p = await ouvrir({ largeur });
+  if (largeur < 1024) await p.click('[data-pg-liste]'); /* téléphone : la liste complète est derrière la loupe */
   await p.waitForSelector('[data-ad-ligne="accueil"]');
   const deborde = () => p.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth);
   assert.equal(await deborde(), false, 'liste');

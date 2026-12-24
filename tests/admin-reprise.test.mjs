@@ -103,6 +103,7 @@ for (const largeur of [375, 1280]) test(`bouton Pages « Reprendre les textes du
   await base.ecrire(`site:page:en:${ID}`, JSON.stringify(pagePubliee()), { version: null, qui: 'ancien' });
   const p = await ouvrirAdmin(b, srv, { largeur, base, langue: 'fr', routes: { '**/*?apercu=1': r => r.fulfill({ contentType: 'text/html', body: '<!doctype html><title>x</title>' }) } });
   await p.goto(srv.url + '/admin#/');
+  if (largeur < 1024) await p.click('[data-pg-liste]'); /* téléphone : la liste complète est derrière la loupe */
   const bt = p.locator('[data-ad-reprise]');
   await bt.waitFor();
   const boite = await bt.boundingBox();

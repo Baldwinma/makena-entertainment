@@ -20,7 +20,8 @@ const projet = () => {
   return { d, e, fin: () => rmSync(d, { recursive: true, force: true }) };
 };
 const NOMS = ['a', 'absent', 'b', 'commande', 'dossier', 'module'];
-const lancer = async (p, o = {}) => { const r = await lancerSuite({ racine: p.d + '/', cache: join(p.d, 'cache.json'), jour: '2026-01-01', muet: true, ...o }); return { ...r, lances: r.lances.map(f => f.replace(/^tests\/|\.test\.mjs$/g, '')).sort() }; };
+/* un fichier écrit dans la même milliseconde que le départ n'est, par prudence, pas gardé : on laisse passer ce moment */
+const lancer = async (p, o = {}) => { await new Promise(ok => setTimeout(ok, 15)); const r = await lancerSuite({ racine: p.d + '/', cache: join(p.d, 'cache.json'), jour: '2026-01-01', muet: true, ...o }); return { ...r, lances: r.lances.map(f => f.replace(/^tests\/|\.test\.mjs$/g, '')).sort() }; };
 
 test('premier passage : tout est lancé ; second passage : seulement ce qu’on ne sait pas suivre (commande externe)', async () => {
   const p = projet();

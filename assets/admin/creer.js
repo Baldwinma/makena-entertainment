@@ -1,6 +1,7 @@
 // Panneau « Créer une page » : type, page de départ (copie), titre, adresse. Rend l'id créé, ou null si fermé.
 import { remplir, bloquerFond } from './dom.js';
 import { t } from './i18n.js';
+import { auVide, partir, rester } from './ouverture.js';
 
 const CREABLES = ['evenement', 'festival', 'voyage', 'guide', 'simple', 'formulaire'];
 const vers = titre => titre.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60).replace(/-+$/, '');
@@ -16,26 +17,31 @@ function el(tag, attrs = {}, ...enfants) {
   return e;
 }
 
+/* fermé d'un clic à côté : ce qui était tapé revient à la prochaine ouverture du même formulaire */
+let brouillon = null;
+
 /** `api(query, corps)` : appel à admin-site (lève une erreur { statut, corps } en cas de refus). */
 /** `modele` et `depuis` présélectionnent le type et la page de départ (ex. « + soirée » sous une destination). */
 export function ouvrirCreation({ pages, versionIndex, api, modele: modeleVoulu = '', depuis: depuisVoulu = '', parent = '' }) {
   return new Promise(resoudre => {
-    const panneau = document.getElementById('ad-creer');
+    const panneau = document.getElementById('mka-creer');
     const retour = document.activeElement;
-    let fini = false;
+    let fini = false, finVide = () => {};
     const fermer = id => {
       if (fini) return; fini = true;
-      panneau.hidden = true; panneau.replaceChildren();
+      partir(panneau, () => { panneau.hidden = true; panneau.replaceChildren(); });
       bloquerFond(false);
-      document.removeEventListener('keydown', echap, true);
+      document.removeEventListener('keydown', echap, true); finVide();
       if (!id) retour?.focus();
       resoudre(id);
     };
+    const cleForm = [modeleVoulu, depuisVoulu, parent].join('|');
+    const quitter = () => { brouillon = titre.value.trim() || cheminTouche ? { cle: cleForm, modele: modele.value, depuis: depuis.value, titre: titre.value, chemin: chemin.value, cheminTouche } : null; fermer(null); };
     const echap = ev => { if (ev.key === 'Escape') { ev.stopPropagation(); fermer(null); } };
 
-    const champ = (id, libelle, input, aide) => el('div', { class: 'ad-champ' },
-      el('label', { for: id }, libelle, input.required ? el('span', { class: 'ad-req', 'aria-hidden': 'true', texte: ' *' }) : null),
-      aide ? el('p', { class: 'ad-aide', id: 'aide-' + id, texte: aide }) : null, input, el('p', { class: 'ad-err', id: 'err-' + id }));
+    const champ = (id, libelle, input, aide) => el('div', { class: 'mka-champ' },
+      el('label', { for: id }, libelle, input.required ? el('span', { class: 'mka-req', 'aria-hidden': 'true', texte: ' *' }) : null),
+      aide ? el('p', { class: 'mka-aide', id: 'aide-' + id, texte: aide }) : null, input, el('p', { class: 'mka-err', id: 'err-' + id }));
     const modele = el('select', { id: 'cr-modele', required: true }, ...CREABLES.map(m => el('option', { value: m, texte: t('modeles.' + m) })));
     const depuis = el('select', { id: 'cr-depuis', 'aria-describedby': 'aide-cr-depuis' });
     const titre = el('input', { id: 'cr-titre', required: true, maxlength: 120, 'aria-describedby': 'err-cr-titre' });
@@ -53,10 +59,10 @@ export function ouvrirCreation({ pages, versionIndex, api, modele: modeleVoulu =
     titre.addEventListener('input', () => { erreur('cr-titre', ''); proposer(); });
     titre.addEventListener('blur', () => erreur('cr-titre', titre.value.trim() ? '' : t('msg.requis')));
     chemin.addEventListener('input', () => { cheminTouche = true; erreur('cr-chemin', ''); });
-    const creer = el('button', { type: 'submit', class: 'ad-bt ad-bt--principal', texte: t('cr_creer') });
-    const note = el('p', { class: 'ad-note', role: 'status' });
+    const creer = el('button', { type: 'submit', class: 'mka-bt mka-bt--principal', texte: t('cr_creer') });
+    const note = el('p', { class: 'mka-note', role: 'status' });
 
-    const form = el('form', { class: 'ad-img-envoi ad-creer-form', novalidate: true },
+    const form = el('form', { class: 'mka-img-envoi mka-creer-form', novalidate: true },
       champ('cr-modele', t('type'), modele),
       champ('cr-depuis', t('cr_depuis'), depuis, t('cr_depuis_aide')),
       champ('cr-titre', t('cr_titre'), titre),
@@ -81,13 +87,15 @@ export function ouvrirCreation({ pages, versionIndex, api, modele: modeleVoulu =
     });
 
     remplir(panneau, 
-      el('div', { class: 'ad-panneau-tete' }, el('h2', { id: 'ad-creer-t', texte: t('cr_titre_panneau') }), el('button', { type: 'button', class: 'ad-bt', texte: t('fermer_panneau'), onclick: () => fermer(null) })),
-      el('div', { class: 'ad-panneau-corps ad-panneau-corps--etroit' }, el('p', { class: 'ad-sous', texte: t('cr_intro') }), form));
+      el('div', { class: 'mka-panneau-tete' }, el('h2', { id: 'mka-creer-t', texte: t('cr_titre_panneau') }), el('button', { type: 'button', class: 'mka-bt', texte: t('fermer_panneau'), onclick: () => fermer(null) })),
+      el('div', { class: 'mka-panneau-corps mka-panneau-corps--etroit' }, el('p', { class: 'mka-sous', texte: t('cr_intro') }), form));
     if (CREABLES.includes(modeleVoulu)) modele.value = modeleVoulu;
     remplirDeparts();
-    panneau.hidden = false;
+    if (brouillon?.cle === cleForm) { modele.value = brouillon.modele; remplirDeparts(); depuis.value = brouillon.depuis; titre.value = brouillon.titre; chemin.value = brouillon.chemin; cheminTouche = brouillon.cheminTouche; }
+    brouillon = null;
+    rester(panneau); panneau.hidden = false;
     bloquerFond(true);
-    document.addEventListener('keydown', echap, true);
+    document.addEventListener('keydown', echap, true); finVide = auVide(panneau, quitter);
     (CREABLES.includes(modeleVoulu) ? titre : modele).focus();
   });
 }

@@ -10,6 +10,11 @@
   var $ = function (s, r) { return (r || document).querySelector(s); };
   var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
   var usd = function (c) { return '$' + (c / 100).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); };
+  /* parcours d'achat : paiement ouvert, puis réservation (une seule fois, même si la page est rechargée) */
+  function mesurer(nom, props) { try { if (window.mkMesure) window.mkMesure(nom, props); } catch (e) { /* la mesure ne casse jamais la page */ } }
+  function reserve(ref) {
+    try { var k = 'mk_achat_' + String(ref).slice(0, 80); if (localStorage.getItem(k)) return; localStorage.setItem(k, '1'); mesurer('trip_purchase', { trip: cfg.trip }); } catch (e) { /* idem */ }
+  }
   var dlg = $('[data-sj-dialogue]');
   var bouton = $('[data-sj-reserver]');
   var choixNombre = $('[data-sj-nombre]');
@@ -99,7 +104,7 @@
   function compte() { var c = cfg.chambres[chambre]; return c && c.fixe ? c.max : nombre; }
 
   function etape(n) {
-    $$('[data-sj-etape]', dlg).forEach(function (s) { s.hidden = Number(s.getAttribute('data-sj-etape')) !== n; });
+    $$('[data-sj-etape]', dlg).forEach(function (s) { s.hidden = Number(s.getAttribute('data-sj-etape')) !== n; if (!s.hidden && window.mkEntre) window.mkEntre(s); });
     $$('.sj-pts li', dlg).forEach(function (p, i) { p.classList.toggle('is-on', i + 1 === Math.min(n, 4)); });
     var t = $('[data-sj-etape="' + n + '"] h3', dlg); if (t) { t.setAttribute('tabindex', '-1'); t.focus(); }
   }
@@ -108,7 +113,7 @@
     var c = cfg.chambres[chambre], n = compte(), r = $('[data-sj-resume]');
     r.replaceChildren();
     ligne(r, c.label, true);
-    ligne(r, cfg.lieu + ' · ' + cfg.dates + ' · ' + cfg.age + '+');
+    ligne(r, cfg.lieu + ' · ' + cfg.dates + (cfg.age ? ' · ' + cfg.age + '+' : ''));
     ligne(r, (c.fixe ? '' : n + (n === 1 ? ' person · ' : ' people · ')) + usd(c.prix * n) + ' trip cost');
     var m = montants();
     if (m.k) ligne(r, T('reservation.recap_ski', 'Ski day pass × {n}: {amount}', { n: m.k, amount: usd0(m.ski) }));
@@ -161,6 +166,7 @@
     resume(); invites(); etape(1); ouvrir();
   });
   $('[data-sj-fermer]').addEventListener('click', fermer);
+  dlg.addEventListener('click', function (ev) { if (ev.target === dlg) fermer(); }); /* toucher le voile ferme ; la saisie reste */
   dlg.addEventListener('cancel', function (ev) { ev.preventDefault(); fermer(); });
 
   $$('[data-sj-aller]', dlg).forEach(function (b) {
@@ -206,6 +212,7 @@
     }).then(function (d) {
       b.disabled = false; b.textContent = T('reservation.payer', 'Proceed to payment'); fin(!d.error);
       if (d.error) return erreur3(d.error);
+      mesurer('trip_checkout_start', { trip: cfg.trip });
       etape(4); stripe(d.publishableKey, d.clientSecret);
     }).catch(function (e) {
       b.disabled = false; b.textContent = T('reservation.payer', 'Proceed to payment'); fin(false);
@@ -249,5 +256,5 @@
   }
   anime = true;
   if (q.get('go') === '1' && !bouton.disabled) bouton.click();
-  if (q.get('booking') === 'success' && q.get('ref')) { $('[data-sj-ref]').textContent = q.get('ref'); etape(5); ouvrir(); }
+  if (q.get('booking') === 'success' && q.get('ref')) { $('[data-sj-ref]').textContent = q.get('ref'); etape(5); ouvrir(); reserve(q.get('ref')); }
 })();

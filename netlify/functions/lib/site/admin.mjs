@@ -1,5 +1,6 @@
 // Logique de l'admin du site : lire, enregistrer en brouillon, publier, rétablir, archiver.
 // N'écrit que des clés « site: » de app_settings (jamais de table créée ni modifiée). Base et purge injectables pour les tests.
+import { createHash } from 'node:crypto';
 import auth from '../admin-auth.js';
 import comptes from '../comptes.js';
 import { MODELES } from './modeles/index.mjs';
@@ -8,6 +9,9 @@ import { ANCIENS } from './anciens.gen.mjs';
 import { valider, completer } from './champs.mjs';
 import { cle, lireIndex, normaliser, chargerPage, pagesLiees } from './contenu.mjs';
 import { liensAuto } from './liens-auto.mjs';
+import { imageSure } from './echappe.mjs';
+import { reduite, largeur } from './reduite.mjs';
+import { lireLiens, lirePassages } from './passages.mjs';
 import { SCHEMA_BILLETS } from './billets.mjs';
 import { REGLAGES } from './reglages.mjs';
 import billetsSite from '../site-tickets.js';
@@ -98,6 +102,16 @@ async function rattraperAdresses(base, purger, qui, index, enLigne) {
   return bouge;
 }
 
+/* photo qui représente une page dans l'écran Pages : celle du haut, sinon la première du contenu */
+const PHOTO = /^(\/?images\/|https:\/\/).+\.(webp|jpe?g|png|avif)$/i, PAS_PHOTO = /(^|\/)(partage|logo)-/i;
+function premierePhoto(x, n = 0) {
+  if (typeof x === 'string') return PHOTO.test(x) && !PAS_PHOTO.test(x) ? x : null;
+  if (!x || typeof x !== 'object' || n > 6) return null;
+  for (const v of [x.photo_haut, x.photo, ...Object.values(x)]) { const p = premierePhoto(v, n + 1); if (p) return p; }
+  return null;
+}
+const photoDe = (p, ligne) => { const f = p.modele !== 'commun' && imageSure(premierePhoto(valeur(ligne) || DEFAUTS[p.id])); return f ? (/^https:/.test(f) ? largeur(f, 400) : reduite(f)) : null; };
+
 const PAGES_EN = 'site:page:en:';
 /** Index et pages en ligne (anglais, valeurs comprises) en deux requêtes, au lieu d'une lecture par page. */
 async function lireListe(base) {
@@ -113,7 +127,7 @@ async function liste(base, purger, qui) {
   /* brouillon enregistré mais pas publié : signalé dans la liste pour ne pas l'oublier */
   const enAttente = new Set(brouillons.map(l => l.key.slice('site:brouillon:en:'.length)));
   const liens = parents(index, maj);
-  const pages = [...index, COMMUN].map(p => ({ id: p.id, modele: p.modele, chemin: p.chemin, titre: p.titre, statut: p.statut, brouillon: enAttente.has(p.id), maj: maj.get(p.id)?.updated_at ?? null, par: maj.get(p.id)?.updated_by ?? null, ...liens.get(p.id) }));
+  const pages = [...index, COMMUN].map(p => ({ id: p.id, modele: p.modele, chemin: p.chemin, titre: p.titre, statut: p.statut, brouillon: enAttente.has(p.id), maj: maj.get(p.id)?.updated_at ?? null, par: maj.get(p.id)?.updated_by ?? null, photo: photoDe(p, maj.get(p.id)), ...liens.get(p.id) }));
   return json(200, { pages, versionIndex: ligneIndex?.updated_at ?? null });
 }
 
@@ -151,10 +165,13 @@ async function brouillonChange(base, langue, id, corps) {
 }
 
 async function enregistrer(base, purger, qui, corps) {
-  const { action, id, langue, contenu, version } = corps;
+  const { action, id, langue, version } = corps;
+  let { contenu } = corps;
   const p = await trouver(base, id);
   if (!p || !MODELES[p.modele]) return json(404, { erreur: 'introuvable' });
   if (!contenu || typeof contenu !== 'object' || Array.isArray(contenu)) return json(400, { erreur: 'contenu', erreurs: [] });
+  /* le pixel ne se règle que dans Réglages › Meta : un brouillon ou une ancienne version de Commun n'y touche pas */
+  if (id === 'commun') contenu = { ...contenu, meta: (await lirePixel(base)).contenu };
   const schema = MODELES[p.modele].schema;
   const v = valider(schema, contenu);
   if (!v.ok) return json(400, { erreur: 'validation', erreurs: v.erreurs });
@@ -409,7 +426,26 @@ async function archiver(base, purger, qui, { id, versionIndex }) {
   return json(200, { ok: true, version: r.version, purge });
 }
 
-const reglage = nom => (typeof nom === 'string' && Object.hasOwn(REGLAGES, nom) ? REGLAGES[nom] : null);
+/* Pixel Meta et bandeau cookies : réglés dans Réglages › Meta, gardés dans le bloc « meta » de Commun, lu par toutes les pages. */
+const PIXEL = { schema: MODELES.commun.schema.find(c => c.cle === 'meta').champs, dansCommun: true };
+const cleCommun = () => cle.page('en', 'commun');
+async function lirePixel(base) {
+  const ligne = await base.lire(cleCommun()), commun = valeur(ligne) || DEFAUTS.commun || {}, contenu = completer(PIXEL.schema, commun.meta || {});
+  return { ligne, commun, contenu, version: empreinte(contenu) };
+}
+const empreinte = o => createHash('sha256').update(JSON.stringify(o)).digest('hex').slice(0, 16);
+/** Change seulement le bloc « meta » de la version en ligne : un brouillon de Commun en attente n'est ni publié ni perdu. */
+async function ecrirePixel(base, purger, qui, contenu, version) {
+  const p = await lirePixel(base), nouveau = completer(PIXEL.schema, contenu);
+  if (version !== p.version) return conflit(p.ligne);
+  const k = garde(cleCommun());
+  const e = await base.ecrire(k, JSON.stringify({ ...p.commun, meta: nouveau }), { version: p.ligne?.updated_at ?? null, qui });
+  if (e.conflit) return conflit(e.conflit);
+  if (empreinte(nouveau) !== p.version) await garderVersion(base, cleHistoriqueReglage('meta'), { contenu: p.contenu, le: p.ligne?.updated_at ?? null, par: p.ligne?.updated_by ?? null }, qui);
+  return json(200, { ok: true, version: empreinte(nouveau), purge: await purgerSansEchec(purger, ['site']) });
+}
+
+const reglage = nom => (nom === 'meta' ? PIXEL : typeof nom === 'string' && Object.hasOwn(REGLAGES, nom) ? REGLAGES[nom] : null);
 const cleHistoriqueReglage = nom => `site:historique:reglage:${nom}`;
 
 /** Réglage (séjours, e-mails…) : schéma, contenu enregistré ou valeurs du code, version.
@@ -417,7 +453,7 @@ const cleHistoriqueReglage = nom => `site:historique:reglage:${nom}`;
 async function lireReglageAdmin(base, nom, n = null, le = null) {
   const r = reglage(nom);
   if (!r) return json(400, { erreur: 'reglage' });
-  const l = await base.lire(r.cle);
+  const pixel = r.dansCommun ? await lirePixel(base) : null, l = pixel ? { updated_at: pixel.version } : await base.lire(r.cle);
   if (n !== null) {
     const h = (valeur(await base.lire(cleHistoriqueReglage(nom))) || [])[Number(n)];
     if (!/^\d+$/.test(n) || !h?.contenu) return json(404, { erreur: 'introuvable' });
@@ -425,6 +461,7 @@ async function lireReglageAdmin(base, nom, n = null, le = null) {
     if (le !== null && String(h.le) !== le) return json(409, { erreur: 'historique_change' });
     return json(200, { schema: r.schema, contenu: completer(r.schema, h.contenu), version: l?.updated_at ?? null });
   }
+  if (pixel) return json(200, { schema: r.schema, contenu: pixel.contenu, version: pixel.version });
   const v = valeur(l);
   /* codes promo : nombre de paiements par code (une clé par paiement, écrite par le webhook) */
   const usages = r.usages ? promo.usagesParCode((await base.lister(r.usages)).map(x => x.key)) : undefined;
@@ -445,6 +482,7 @@ async function enregistrerReglage(base, purger, qui, { nom, contenu, version }) 
   const v = valider(r.schema, c);
   const erreurs = [...v.erreurs, ...(v.ok && r.erreurs ? r.erreurs(c) : [])];
   if (erreurs.length) return json(400, { erreur: 'validation', erreurs });
+  if (r.dansCommun) return await ecrirePixel(base, purger, qui, c, version);
   const avant = await base.lire(r.cle);
   const e = await base.ecrire(garde(r.cle), JSON.stringify(c), { version: version ?? null, qui });
   if (e.conflit) return conflit(e.conflit);
@@ -612,6 +650,7 @@ export async function pagesPubliees(base) {
 function permission(methode, action) {
   if (action === 'moi') return null;
   if (action === 'billets') return 'billets';
+  if (action === 'passages') return 'ventes'; /* chiffres de vente : propriétaire */
   if (action === 'reglage' || action === 'meta-jeton' || action === 'vider-cache') return 'reglages';
   if (action === 'comptes' || action === 'compte' || action === 'compte-supprimer') return 'comptes';
   return 'pages';
@@ -640,6 +679,8 @@ export async function traiter(req, { base, purger }) {
       if (action === 'page') return await page(base, u.searchParams.get('id'), langue);
       if (action === 'billets') return await lireBillets(base);
       if (action === 'liens-auto') return await lignesLiens(base);
+      if (action === 'liens-stats') return json(200, await lireLiens(base, Number(u.searchParams.get('jours'))));
+      if (action === 'passages') return json(200, await lirePassages(base, { du: u.searchParams.get('du'), au: u.searchParams.get('au') }));
       if (action === 'meta-jeton') return await lireJetonMeta(base);
       if (action === 'reglage') return await lireReglageAdmin(base, u.searchParams.get('nom'), u.searchParams.get('n'), u.searchParams.get('le'));
       if (action === 'historique' && u.searchParams.has('reglage')) return await historiqueReglage(base, u.searchParams.get('reglage'));

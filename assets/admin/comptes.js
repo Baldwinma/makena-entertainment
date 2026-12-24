@@ -1,112 +1,87 @@
-// Écran « Comptes » (propriétaire) : liste des personnes qui se connectent à l'admin, leur rôle, ajout, retrait.
+// Écran « Comptes » (propriétaire) : les personnes qui se connectent à l'admin, rangées par rôle ; sous chaque nom, les écrans qu'elle peut ouvrir.
 // Les mots de passe sont hachés côté serveur (site:comptes) et ne reviennent jamais au navigateur.
-import { t } from './i18n.js';
+import { t, etendre } from './i18n.js';
 import { el, remplir, squelette } from './dom.js';
+import { tete, reordonner } from './mouvement.js';
+import { section } from './ventes-pieces.js';
+import { fermerPanneau } from './ventes-panneau.js';
+import { ligne, chevron, trace, TRACES } from './lignes-ecran.js';
+import { barreAcces, ROLES } from './comptes-acces.js';
+import { panneauCompte } from './comptes-panneau.js';
 
-const ROLES = ['proprietaire', 'editeur', 'accueil'];
+etendre({
+  co_dire: ['Chaque barre montre les écrans que la personne peut ouvrir.', 'Each bar shows the screens the person can open.'],
+  co_coupe: ['Coupé', 'Off'], co_personne: ['Personne pour l’instant.', 'Nobody yet.'], co_n: ['{n} : {r}', '{n}: {r}'],
+  co_connexion: ['Votre connexion', 'Your login'], co_2fa_s: ['Un code du téléphone, en plus du mot de passe', 'A code from your phone, on top of the password'],
+  co_env_note: ['Le compte principal se change dans les réglages Netlify, pas ici.', 'The main account is changed in the Netlify settings, not here.'],
+});
 const ERREURS = { nom: 'co_err_nom', role: 'co_err_role', mdp: 'co_err_mdp', pris: 'co_err_pris', soi: 'co_err_soi' };
+
+/** Initiales d'un identifiant : « ama.k » → AK, « lea » → LE. */
+const initiales = nom => { const m = nom.split(/[._-]+/).filter(Boolean); return (m.length > 1 ? m[0][0] + m[1][0] : nom.slice(0, 2)).toUpperCase(); };
 
 export async function afficherComptes(main, { api, annoncer, signaler, moi, jeton = () => '' }) {
   const recharger = () => afficherComptes(main, { api, annoncer, signaler, moi, jeton });
-  main.className = 'ad-main';
+  const plus = el('button', { type: 'button', class: 'vz-rond', 'data-co-ajouter': true, 'aria-label': t('co_ajouter'), title: t('co_ajouter'), onclick: () => ouvrir(null) }, trace(TRACES.ajout));
+  const zone = el('div', { 'data-co-liste': true }, squelette(t('chargement')));
+  main.className = 'mka-main mka-main--comptes';
   main.setAttribute('aria-busy', 'true');
-  remplir(main, el('h1', { texte: t('co_titre') }), squelette(t('chargement')));
+  remplir(main, el('div', { class: 'vz co' }, tete(t('co_titre'), plus), el('p', { class: 'co-dire', texte: t('co_dire') }),
+    el('div', { class: 'co-deux' }, zone, el('div', {},
+      section('co-connexion', t('co_connexion'), {}, ligne({ nom: t('se_2fa'), sous: t('co_2fa_s'), attrs: { 'data-co-securite': true }, faire: () => { location.hash = '#/securite'; } })),
+      el('p', { class: 'vz-note', texte: t('co_env_note') })))));
   let d;
   try { d = await api('?action=comptes'); } catch (e) { main.removeAttribute('aria-busy'); return signaler(e, recharger); }
   main.removeAttribute('aria-busy');
-  let version = d.version;
 
-  /** Envoie une modification ; erreurs connues affichées dans `err`, le reste par signaler(). */
-  async function envoyer(corps, err, bouton, ok) {
-    if (bouton) bouton.disabled = true;
+  const groupes = Object.fromEntries(ROLES.map(r => [r, el('div', { class: 'co-groupe', 'data-co-groupe': r })]));
+  remplir(zone, ...ROLES.map(r => { const s = section('co-' + r, t('role_' + r), { attrs: { 'data-co-role-carte': r } }, groupes[r]); s.querySelector('header').append(el('p', { class: 'vz-s', texte: t('role_' + r + '_aide') })); return s; }));
+
+  /** Envoie une modification ; rend le texte de l'erreur connue, '' quand c'est fait. */
+  async function envoyer(corps, ok) {
     try {
-      const r = await api('', { ...corps, version });
-      version = r.version;
-      await recharger();
-      annoncer(ok, { ton: 'ok' });
+      await api('', { ...corps, version: d.version });
+      d = await api('?action=comptes'); peindre(); annoncer(ok, { ton: 'ok' });
+      return '';
     } catch (e) {
-      if (e.statut === 400 && ERREURS[e.corps?.erreur] && err) err.textContent = t(ERREURS[e.corps.erreur]);
-      else signaler(e, recharger);
-    } finally { if (bouton) bouton.disabled = false; }
+      if (e.statut === 400 && ERREURS[e.corps?.erreur]) return t(ERREURS[e.corps.erreur]);
+      if (e.statut === 401 || e.statut === 409) fermerPanneau();
+      signaler(e, recharger); return ' ';
+    }
   }
-
-  const choixRole = (id, valeur, attrs = {}) => el('select', { id, ...attrs }, ...ROLES.map(r => el('option', { value: r, selected: r === valeur, texte: t('role_' + r) })));
-
-  /** Initiales d'un identifiant : « ama.k » → AK, « lea » → LE. */
-  const initiales = nom => { const m = nom.split(/[._-]+/).filter(Boolean); return (m.length > 1 ? m[0][0] + m[1][0] : nom.slice(0, 2)).toUpperCase(); };
-  const statut = actif => el('span', { class: 'ad-co-statut' + (actif ? '' : ' ad-co-statut--off'), 'data-co-statut': true, texte: actif ? t('co_actif') : t('co_inactif') });
-  const tete = (c, sous, role) => el('div', { class: 'ad-co-tete' },
-    el('span', { class: 'ad-co-init ad-co-init--' + role, 'data-co-init': true, 'aria-hidden': 'true', texte: initiales(c.nom) }),
-    el('div', { class: 'ad-co-qui' }, el('span', { class: 'ad-co-nom', texte: c.nom }), el('span', { class: 'ad-ligne-sous ad-ligne-sous--toujours', texte: sous })));
-
-  function ligne(c) {
-    if (c.env) return el('li', { class: 'ad-co-carte', 'data-compte': c.nom },
-      el('div', { class: 'ad-co-haut' }, tete(c, t('co_env'), 'proprietaire'), statut(true)),
-      el('div', { class: 'ad-co-bas' }, el('span', { class: 'ad-co-role-fixe', texte: t('role_proprietaire') }), el('span', { class: 'ad-meta', texte: t('co_env_aide') })));
-    const id = 'co-' + c.nom.replace(/[^a-z0-9]/gi, '-');
-    const err = el('p', { class: 'ad-err', id: id + '-err', role: 'alert' });
-    const role = choixRole(id + '-role', c.role, { 'aria-describedby': id + '-err', disabled: c.nom === moi });
-    role.addEventListener('change', () => envoyer({ action: 'compte', nom: c.nom, role: role.value, actif: c.actif }, err, role, t('co_ok_role', { n: c.nom })));
-    const mdp = el('input', { id: id + '-mdp', type: 'password', autocomplete: 'new-password', minlength: 12 });
-    const zoneMdp = el('div', { class: 'ad-champ ad-champ--ligne', hidden: true },
-      el('label', { for: id + '-mdp', texte: t('co_nouveau_mdp', { n: c.nom }) }), mdp,
-      el('button', { type: 'button', class: 'ad-bt ad-bt--petit', texte: t('co_mdp_enregistrer'), onclick: ev => {
-        if (mdp.value.length < 12) { err.textContent = t('co_err_mdp'); mdp.focus(); return; }
-        envoyer({ action: 'compte', nom: c.nom, role: c.role, actif: c.actif, mdp: mdp.value }, err, ev.currentTarget, t('co_ok_mdp', { n: c.nom }));
-      } }));
-    mdp.addEventListener('input', () => { err.textContent = ''; });
-    const actions = c.nom === moi ? [el('span', { class: 'ad-meta', texte: t('co_vous_aide') })] : [
-      el('button', { type: 'button', class: 'ad-bt ad-bt--petit', 'aria-expanded': 'false', texte: t('co_changer_mdp'), onclick: ev => { zoneMdp.hidden = !zoneMdp.hidden; ev.currentTarget.setAttribute('aria-expanded', String(!zoneMdp.hidden)); if (!zoneMdp.hidden) mdp.focus(); } }),
-      el('button', { type: 'button', class: 'ad-bt ad-bt--petit', texte: c.actif ? t('co_desactiver') : t('co_reactiver'), onclick: ev => envoyer({ action: 'compte', nom: c.nom, role: c.role, actif: !c.actif }, err, ev.currentTarget, t(c.actif ? 'co_ok_desactive' : 'co_ok_reactive', { n: c.nom })) }),
-      el('button', { type: 'button', class: 'ad-bt ad-bt--petit ad-bt--danger', 'data-supprimer': c.nom, texte: t('co_supprimer'), onclick: ev => {
-        if (!window.confirm(t('co_supprimer_confirmer', { n: c.nom }))) return;
-        envoyer({ action: 'compte-supprimer', nom: c.nom }, err, ev.currentTarget, t('co_ok_supprime', { n: c.nom }));
-      } }),
-    ];
-    /* Double vérification : réinitialiser celle d'un autre compte (téléphone perdu), sur sa propre ligne */
-    const deuxF = c.nom === moi ? null : el('div', { class: 'ad-co-2fa' },
-      el('button', { type: 'button', class: 'ad-bt ad-bt--petit', 'data-2fa-reinit': c.nom, texte: t('co_2fa_reinit'), onclick: async ev => {
-        if (!window.confirm(t('co_2fa_confirmer', { n: c.nom }))) return;
-        const bt = ev.currentTarget; bt.disabled = true;
-        try {
-          const r = await fetch('/.netlify/functions/admin-2fa', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + jeton() }, body: JSON.stringify({ action: 'reinitialiser', nom: c.nom }) });
-          if (!r.ok) throw Object.assign(new Error('2fa ' + r.status), { statut: r.status });
-          annoncer(t('co_2fa_ok', { n: c.nom }), { ton: 'ok' });
-        } catch (e) { signaler(e, recharger); } finally { bt.disabled = false; }
-      } }));
-    const sous = c.nom === moi ? t('co_vous') : t('co_cree', { p: c.par || '—' });
-    return el('li', { class: 'ad-co-carte' + (c.actif ? '' : ' ad-inactif'), 'data-compte': c.nom },
-      el('div', { class: 'ad-co-haut' }, tete(c, sous, c.role), statut(c.actif)),
-      el('div', { class: 'ad-co-bas' },
-        el('div', { class: 'ad-co-role' }, el('label', { class: 'ad-cache', for: id + '-role', texte: t('co_role_de', { n: c.nom }) }), role),
-        el('div', { class: 'ad-actions' }, ...actions)),
-      deuxF, zoneMdp, err);
+  /** Double vérification d'un autre compte (téléphone perdu). */
+  async function reinit(n) {
+    try {
+      const r = await fetch('/.netlify/functions/admin-2fa', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + jeton() }, body: JSON.stringify({ action: 'reinitialiser', nom: n }) });
+      if (!r.ok) throw Object.assign(new Error('2fa ' + r.status), { statut: r.status });
+      annoncer(t('co_2fa_ok', { n }), { ton: 'ok' });
+    } catch (e) { signaler(e, recharger); }
   }
+  const ouvrir = n => { annoncer(''); panneauCompte({ compte: n && d.comptes.find(c => !c.env && c.nom === n), moi, envoyer, reinit, annoncer }); };
 
-  const tableau = el('ul', { class: 'ad-co-liste', 'aria-label': t('co_titre') }, ...d.comptes.map(ligne));
-
-  /* Ajouter un compte */
-  const errAjout = el('p', { class: 'ad-err', id: 'co-ajout-err', role: 'alert' });
-  const form = el('form', { class: 'ad-carte ad-form-court', id: 'co-ajout', novalidate: true },
-    el('h2', { texte: t('co_ajouter') }),
-    el('div', { class: 'ad-champ' }, el('label', { for: 'co-nom', texte: t('co_nom') }), el('input', { id: 'co-nom', name: 'nom', autocomplete: 'off', autocapitalize: 'none', spellcheck: 'false', maxlength: 40, 'aria-describedby': 'co-nom-aide co-ajout-err', required: true }), el('p', { class: 'ad-aide', id: 'co-nom-aide', texte: t('co_nom_aide') })),
-    el('div', { class: 'ad-champ' }, el('label', { for: 'co-role', texte: t('co_col_role') }), choixRole('co-role', 'editeur', { name: 'role' })),
-    el('div', { class: 'ad-champ' }, el('label', { for: 'co-mdp', texte: t('mot_de_passe') }), el('input', { id: 'co-mdp', name: 'mdp', type: 'password', autocomplete: 'new-password', minlength: 12, 'aria-describedby': 'co-mdp-aide co-ajout-err', required: true }), el('p', { class: 'ad-aide', id: 'co-mdp-aide', texte: t('co_mdp_aide') })),
-    errAjout,
-    el('button', { type: 'submit', class: 'ad-bt ad-bt--principal', texte: t('co_creer') }));
-  form.addEventListener('input', () => { errAjout.textContent = ''; });
-  form.addEventListener('submit', ev => {
-    ev.preventDefault();
-    const nom = form.nom.value.trim();
-    if (!/^[a-z0-9][a-z0-9._-]{2,39}$/i.test(nom)) { errAjout.textContent = t('co_err_nom'); form.nom.focus(); return; }
-    if (form.mdp.value.length < 12) { errAjout.textContent = t('co_err_mdp'); form.mdp.focus(); return; }
-    envoyer({ action: 'compte', nouveau: true, nom, role: form.role.value, mdp: form.mdp.value }, errAjout, form.querySelector('[type=submit]'), t('co_ok_cree', { n: nom }));
-  });
-
-  const roles = el('ul', { class: 'ad-co-roles' }, ...ROLES.map(r => el('li', { class: 'ad-co-role-carte', 'data-co-role-carte': r },
-    el('span', { class: 'ad-co-pastille ad-co-init--' + r, 'aria-hidden': 'true' }),
-    el('div', {}, el('strong', { texte: t('role_' + r) }), el('p', { class: 'ad-aide', texte: t('role_' + r + '_aide') })))));
-  main.className = 'ad-main ad-main--comptes';
-  remplir(main, el('h1', { texte: t('co_titre') }), el('p', { class: 'ad-sous', texte: t('co_intro') }),
-    el('div', { class: 'ad-co' }, el('div', { class: 'ad-co-col' }, tableau, roles), form));
+  const lignes = new Map(); // clé → { element, poser } : une ligne garde sa place et glisse quand le rôle change
+  function creer(c) {
+    const acces = barreAcces(c.role, c.env || c.actif), statut = el('span', { class: 'le-tag', 'data-co-statut': true }), rond = el('span', { class: 'co-ini', 'aria-hidden': 'true', 'data-co-init': true, texte: initiales(c.nom) });
+    const corps = [el('span', { class: 'co-haut' }, rond, el('span', { class: 'co-qui' }, el('b', { texte: c.nom }), el('small', { texte: c.env ? t('co_env') : c.nom === moi ? t('co_vous') : c.par ? t('co_cree', { p: c.par }) : '' })), statut, c.env ? null : chevron()), acces.element];
+    const attrs = { class: 'co-pers', 'data-compte': c.nom, 'data-mv': (c.env ? 'env:' : '') + c.nom };
+    const element = c.env ? el('div', attrs, ...corps) : el('button', { type: 'button', ...attrs, onclick: () => ouvrir(c.nom) }, ...corps);
+    return { element, poser(x) {
+      const oui = x.env || x.actif; acces.poser(x.role, oui); element.dataset.coRole = x.role; element.dataset.coActif = oui ? 'oui' : 'non';
+      statut.textContent = oui ? '' : t('co_coupe');
+      if (!x.env) element.setAttribute('aria-label', `${t('co_n', { n: x.nom, r: t('role_' + x.role) })}${oui ? '' : ', ' + t('co_coupe')}. ${acces.element.getAttribute('aria-label')}`);
+    } };
+  }
+  function peindre() {
+    reordonner(zone, () => {
+      const vus = new Set();
+      for (const c of d.comptes) {
+        const cle = (c.env ? 'env:' : '') + c.nom; vus.add(cle);
+        if (!lignes.has(cle)) lignes.set(cle, creer(c));
+        const l = lignes.get(cle); (groupes[c.role] || groupes.accueil).append(l.element); l.poser(c);
+      }
+      for (const [k, l] of lignes) if (!vus.has(k)) { l.element.remove(); lignes.delete(k); }
+      for (const g of Object.values(groupes)) { g.querySelector('.vz-vide')?.remove(); if (!g.children.length) g.append(el('p', { class: 'vz-vide', texte: t('co_personne') })); }
+    });
+  }
+  peindre();
 }

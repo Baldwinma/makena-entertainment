@@ -38,14 +38,16 @@ function confiance() {
   return `<span>${IC.cadenas}${m[0]}</span><span>${m.slice(1, -1).join(' · ')}</span><span>${IC.mail}${m[m.length - 1]}</span>`;
 }
 
+/** Largeur affichée de la grande photo : la même pour l'image et son préchargement. */
+export const TAILLES_HAUT = '(min-width: 1100px) 1000px, 100vw';
 function haut(d, b) {
   const cur = b ? b.currency || 'eur' : 'eur';
   const annee = String(d.date || '').slice(0, 4);
-  const f = [[tt('evenement.ld_date'), dateCourte(d.date)], [tt('evenement.ld_portes'), d.debut ? heure(d.debut) : ''], [tt('evenement.ld_ville'), d.ville], [tt('evenement.ld_entree'), `${d.age_min}+`]]
+  const f = [[tt('evenement.ld_date'), dateCourte(d.date)], [tt('evenement.ld_portes'), d.debut ? heure(d.debut) : ''], [tt('evenement.ld_ville'), d.ville], [tt('evenement.ld_entree'), d.age_affiche ? `${d.age_min}+` : '']]
     .filter(([, v]) => v).map(([k, v]) => `<div><small>${e(k)}</small>${e(v)}</div>`).join('');
   const src = imageSure(d.photo) || '/images/accueil/boat.webp';
   return `<section class="ld-hero" id="top"><div class="ld-tk">
- <div class="ld-ph"><img src="${e(src)}"${tailles(src, '(min-width: 1100px) 1000px, 100vw')} alt="${e(d.photo_alt)}" width="900" height="300" fetchpriority="high" decoding="async"></div>
+ <div class="ld-ph"><img src="${e(src)}"${tailles(src, TAILLES_HAUT)} alt="${e(d.photo_alt)}" width="900" height="300" fetchpriority="high" decoding="async"></div>
  <div class="ld-in"><div class="ld-a"><p class="ld-k">${e(tt('evenement.ld_kicker', { city: d.ville, year: annee }))}</p><h1>${e(d.nom)}</h1><p class="ld-hk">${e(d.accroche)}</p></div>
  <div class="ld-cut" aria-hidden="true"></div>
  <div class="ld-f">${f}</div>
@@ -112,7 +114,7 @@ function infos(d) {
   if (!on(d, 'ld_infos')) return '';
   const lieu = [d.lieu, d.ville].filter(Boolean).join(', ');
   const ou = d.adresse ? `<a href="https://www.google.com/maps/search/?api=1&amp;query=${encodeURIComponent(d.adresse)}" rel="noopener" target="_blank">${e(lieu || d.adresse)} ↗</a>` : e(lieu);
-  const l = [['id', th('evenement.ld_entree'), th('evenement.age_texte', { age: d.age_min })], ['heure', th('evenement.ld_portes'), e(horaire(d))], ['lieu', th('evenement.ld_ou'), ou],
+  const l = [['id', th('evenement.ld_entree'), d.age_affiche ? th('evenement.age_texte', { age: d.age_min }) : ''], ['heure', th('evenement.ld_portes'), e(horaire(d))], ['lieu', th('evenement.ld_ou'), ou],
     d.affiche && d.affiche.length ? ['musique', th('evenement.programme'), e(d.affiche.map(a => a.nom).join(' · '))] : null,
     d.tenue ? ['tenue', th('partage.tenue'), e(d.tenue)] : null, ['mail', th('evenement.ld_billets'), th('evenement.ld_billets_texte')]].filter(x => x && x[2]);
   // maquette C : deux colonnes ; le line-up (long) et un élément resté seul prennent toute la largeur

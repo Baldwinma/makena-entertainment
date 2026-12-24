@@ -1,4 +1,6 @@
 // Sécurité du rendu : tout texte venant de l'admin passe par echappe(), tout lien par lienSur(), toute image par imageSure(), toute vidéo par videoSure().
+import { reduite } from './reduite.mjs';
+
 const TABLE = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
 
 export const echappe = v => String(v ?? '').replace(/[&<>"']/g, c => TABLE[c]);
@@ -40,5 +42,5 @@ export function videoSure(u, supabaseUrl = process.env.SUPABASE_URL) {
 export function videoMuette(src, affiche, alt, classe = 'mk-vd', differe = false) {
   const v = videoSure(src);
   /* différé : l'affiche attend data-poster → poster (posé en approchant par le script de la page), sinon elle se télécharge à l'ouverture */
-  return v ? `<video class="${classe}" data-muet src="${echappe(v)}"${affiche ? ` ${differe ? 'data-poster' : 'poster'}="${echappe(affiche)}"` : ''} muted loop playsinline preload="none" disablepictureinpicture tabindex="-1" aria-label="${echappe(alt)}"></video>` : '';
+  return v ? `<video class="${classe}" data-muet src="${echappe(v)}"${affiche ? ` ${differe ? 'data-poster' : 'poster'}="${echappe(reduite(affiche))}"` : ''} muted loop playsinline preload="none" disablepictureinpicture tabindex="-1" aria-label="${echappe(alt)}"></video>` : '';
 }

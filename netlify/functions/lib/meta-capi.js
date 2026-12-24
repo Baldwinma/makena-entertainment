@@ -1,6 +1,6 @@
 // API Conversions de Meta : l'achat est envoyé par le serveur quand Stripe le confirme, en plus du pixel du navigateur
 // (bloqueurs de pub, iPhone). Même event_id que le pixel (identifiant de la session Stripe) : Meta ne compte l'achat qu'une fois.
-// Seulement si le visiteur a accepté le pixel (bandeau cookies), si le pixel est actif dans Admin › Commun › Meta
+// Seulement si le visiteur a accepté le pixel (bandeau cookies), si le pixel est actif dans Admin › Réglages › Meta
 // et si un jeton existe (Admin › Réglages › Meta, sinon variable Netlify META_CAPI_TOKEN). Ne lève jamais : une panne de Meta ne touche ni billets ni e-mails.
 const { createHash } = require('node:crypto');
 const { delai } = require('./delais');

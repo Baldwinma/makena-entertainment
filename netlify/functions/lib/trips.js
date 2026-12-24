@@ -71,7 +71,7 @@ function convertir(s) {
     const max = Number.isInteger(s.personnes_max) && s.personnes_max >= 1 && s.personnes_max <= 10 ? s.personnes_max : 4;
     return {
         config: {
-            refPrefix: s.code, depositPerPerson: acompte, returnPage: retour, productName: txt(s.produit) || txt(s.nom),
+            nom: txt(s.nom), refPrefix: s.code, depositPerPerson: acompte, returnPage: retour, productName: txt(s.produit) || txt(s.nom),
             balanceProductName: txt(s.solde_produit) || `${txt(s.produit) || txt(s.nom)} — {room} (Balance)`, balancePage: page(s.solde_page) || retour,
             endsOn: typeof s.fin === 'string' && JOUR.test(s.fin) ? s.fin : null,
             roommate: s.colocation === true, guestChoice: s.nombre_choisi === true, maxGuests: max, rooms,
@@ -120,7 +120,10 @@ function sejourTermine(config, maintenant = Date.now()) {
     return new Date(maintenant - 12 * 60 * 60 * 1000).toISOString().slice(0, 10) > config.endsOn;
 }
 
+/** Nom affiché de chaque séjour (Réglages › Séjours), par code. */
+const nomsSejours = () => Object.fromEntries(Object.entries(TRIP_CONFIGS).map(([code, c]) => [code, c.nom]));
+
 function configEmail(code) { return EMAILS[code] || null; }
 function oublierSejours() { oublierReglages(CLE); appliquerSejours(null); sejoursLus = false; }
 
-module.exports = { TRIP_CONFIGS, DEFAUTS_SEJOURS, CLE, appliquerSejours, chargerSejours, configEmail, convertir, oublierSejours, sejourTermine };
+module.exports = { TRIP_CONFIGS, DEFAUTS_SEJOURS, CLE, appliquerSejours, chargerSejours, configEmail, convertir, nomsSejours, oublierSejours, sejourTermine };

@@ -14,7 +14,7 @@ function prixDes(p) {
 }
 
 /** Carte complète tirée d'une page voyage (pour un voyage que la liste ne cite pas encore). */
-const carte = p => ({ titre: p.titre, lieu: p.lieu || p.pays || '', debut: p.debut, fin: p.fin, statut: p.statut, age_min: p.age_min,
+const carte = p => ({ titre: p.titre, lieu: p.lieu || p.pays || '', debut: p.debut, fin: p.fin, statut: p.statut, age_min: p.age_min, age_affiche: p.age_affiche === true,
   prix_des: prixDes(p), texte: p.accroche || '', photo: p.photo, photo_alt: p.photo_alt || p.titre, lien: p._chemin });
 
 /** Voyages de la page /trips : lignes liées à une page voyage publiée mises à jour (dates, statut, âge ; vides complétés),
@@ -30,7 +30,7 @@ export function voyagesAuto(liste, pages) {
     vus.add(normaliser(p._chemin));
     const c = carte(p);
     const vides = Object.fromEntries(Object.entries(c).filter(([k, x]) => !plein(v[k]) && plein(x)));
-    return { ...v, ...vides, debut: p.debut, fin: p.fin || v.fin, statut: p.statut || v.statut, ...(plein(p.age_min) ? { age_min: p.age_min } : {}) };
+    return { ...v, ...vides, debut: p.debut, fin: p.fin || v.fin, statut: p.statut || v.statut, ...(plein(p.age_min) ? { age_min: p.age_min } : {}), age_affiche: p.age_affiche === true };
   });
   const ajouts = [...parChemin.entries()].filter(([k]) => !vus.has(k)).map(([, p]) => carte(p));
   return [...lies, ...ajouts];

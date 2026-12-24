@@ -106,17 +106,29 @@
       c.classList.remove('is-cible'); void c.offsetWidth; c.classList.add('is-cible'); setTimeout(() => c.classList.remove('is-cible'), 2000);
     });
     d.body.append(barre);
+    /* toucher le vide de la page replie le détail ; un bouton ou un lien de la page (ajouter un billet) le laisse ouvert */
+    let vide = false;
+    d.addEventListener('pointerdown', e => { vide = ouvert && !barre.contains(e.target) && !e.target.closest('a,button,input,select,textarea,label,summary,dialog,[role=button],.cart-panel,.cart-overlay,.checkout-modal'); }, true);
+    d.addEventListener('click', () => { if (vide && ouvert) basculer(); vide = false; });
     libelle();
   }
   const libelle = () => { const b = barre.querySelector('.fs-cb-tg'); b.textContent = ouvert ? T('festival.masquer', 'Hide details') + ' ▾' : T('festival.details', 'Details') + ' ▴'; b.setAttribute('aria-expanded', String(ouvert)); };
   function montrer() {
     if (!barre) creer();
+    if (depart) { depart.onfinish = null; depart.cancel(); depart = null; }
     if (!barre.hidden) return;
     barre.hidden = false; d.body.classList.add('fs-cb-on');
     hauteur();
     if (!RM()) barre.animate([{ transform: 'translateY(110%)', opacity: 0 }, { transform: 'translateY(0)', opacity: 1 }], { duration: 420, easing: 'cubic-bezier(.2,.8,.2,1)' });
   }
-  function cacher() { if (!barre || barre.hidden) return; barre.hidden = true; d.body.classList.remove('fs-cb-on'); }
+  let depart = null; /* la barre redescend avant de disparaître ; un billet remis entre-temps la garde */
+  function cacher() {
+    if (!barre || barre.hidden || depart) return;
+    const fin = () => { depart = null; barre.hidden = true; d.body.classList.remove('fs-cb-on'); };
+    if (RM()) { fin(); return; }
+    depart = barre.animate([{ transform: 'translateY(0)', opacity: 1 }, { transform: 'translateY(110%)', opacity: 0 }], { duration: 260, easing: 'ease-in' });
+    depart.onfinish = fin;
+  }
   const hauteur = () => d.body.style.setProperty('--fs-cb-h', barre.offsetHeight + 'px');
   /* apparition préparée (socle) : la place s'ouvre puis le contenu arrive ; la barre suit sa hauteur à chaque image */
   const apparait = (el, oui) => (window.mkMontrer ? window.mkMontrer(el, oui, hauteur) : (el.hidden = !oui, hauteur()));

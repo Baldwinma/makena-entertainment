@@ -38,9 +38,9 @@ const FONDS = {
 };
 export function icone(nom) {
   const s = document.createElementNS(SVG, 'svg');
-  s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('aria-hidden', 'true'); s.setAttribute('class', 'ad-ico');
-  if (FONDS[nom]) { const f = document.createElementNS(SVG, 'path'); f.setAttribute('class', 'ad-ico-fond'); f.setAttribute('d', FONDS[nom]); s.append(f); }
+  s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('aria-hidden', 'true'); s.setAttribute('class', 'mka-ico');
+  if (FONDS[nom]) { const f = document.createElementNS(SVG, 'path'); f.setAttribute('class', 'mka-ico-fond'); f.setAttribute('d', FONDS[nom]); s.append(f); }
   /* pathLength = 1 : le tracé peut se redessiner (onglet qui devient actif) quelle que soit sa longueur */
-  const p = document.createElementNS(SVG, 'path'); p.setAttribute('class', 'ad-ico-trait'); p.setAttribute('pathLength', '1'); p.setAttribute('d', TRACES[nom] || ''); s.append(p);
+  const p = document.createElementNS(SVG, 'path'); p.setAttribute('class', 'mka-ico-trait'); p.setAttribute('pathLength', '1'); p.setAttribute('d', TRACES[nom] || ''); s.append(p);
   return s;
 }

@@ -57,6 +57,13 @@ export function imagesDuSite() {
     .filter(x => !(/-800\.webp$/i.test(x) && existsSync(join(RACINE, x.replace(/-800\.webp$/i, '.webp'))))).sort();
   return JSON.stringify(l, null, 0) + '\n';
 }
+/** Images du dépôt écrites dans le code du site (modèles, styles, scripts), hors contenus et Admin : l'écran Médias les dit utilisées. */
+export function imagesDuCode() {
+  const textes = ['netlify/functions', 'assets'].flatMap(d => readdirSync(join(RACINE, d), { recursive: true }).map(x => d + '/' + String(x).split('\\').join('/')))
+    .filter(x => /\.(mjs|js|css)$/.test(x) && !/\.gen\.mjs$|^assets\/admin\//.test(x)).concat('admin/index.html').map(lire);
+  const cites = new Set(textes.flatMap(x => x.match(/images\/[\w./-]+\.(?:webp|jpe?g|png)/gi) || []).map(x => x.replace(/-800\.webp$/i, '.webp')));
+  return JSON.parse(imagesDuSite()).filter(x => cites.has(x));
+}
 const lire = p => readFileSync(join(RACINE, p), 'utf8');
 
 function images(schema, v, chemin, err) {
@@ -108,6 +115,7 @@ export function construire() {
   const texte = '// Fichier généré par outils/site/genere.mjs : modifier donnees/pages, puis relancer l\'outil.\n'
     + `export const INDEX = ${JSON.stringify(index, null, 1)};\n`
     + `export const DEFAUTS = ${JSON.stringify(defauts)};\n`
+    + `export const IMAGES_CODE = ${JSON.stringify(imagesDuCode())};\n`
     + `export const STATIQUES = ${JSON.stringify(adressesStatiques())};\n`;
   return { texte, err };
 }

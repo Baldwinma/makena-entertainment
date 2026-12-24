@@ -5,7 +5,7 @@ import { mouvementReduit } from './ventes-graphes.js';
 import { srcImage } from './images.js';
 import { trace, TRACES } from './lignes-ecran.js';
 
-etendre({ mur_photo: ['Photo {n}', 'Photo {n}'], mur_video: ['Vidéo {n}, {d}', 'Video {n}, {d}'], mur_envoi: ['{n}, envoi en cours', '{n}, uploading'] });
+etendre({ mur_photo: ['Photo {n}', 'Photo {n}'], mur_video: ['Vidéo {n}, {d}', 'Video {n}, {d}'], mur_envoi: ['{n}, envoi en cours', '{n}, uploading'], mur_utilisee: ['Utilisée', 'In use'], mur_utilisee_aria: ['{n}, utilisée sur le site', '{n}, in use on the site'] });
 const DOUX = 'cubic-bezier(.2,.8,.2,1)';
 export const estVideo = m => !!m.video || /\.(mp4|webm)(\?|$)/i.test(m.url);
 export const duree = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
@@ -24,13 +24,17 @@ export function forme(nom) {
 export function vignette(m, surChoix) {
   let courant = m;
   const temps = el('span', { class: 'mur-duree', hidden: true }), barre = m.envoi ? el('i', { class: 'mur-envoi' }) : null, visuel = media(m, estVideo(m) ? { 'aria-hidden': 'true' } : {});
-  const nommer = () => element.setAttribute('aria-label', barre?.isConnected ? t('mur_envoi', { n: courant.nom }) : estVideo(courant) ? t('mur_video', { n: courant.nom, d: temps.textContent }) : t('mur_photo', { n: courant.nom }));
+  let marque = null; /* étiquette « Utilisée » */
+  const nommer = () => { const n = barre?.isConnected ? t('mur_envoi', { n: courant.nom }) : estVideo(courant) ? t('mur_video', { n: courant.nom, d: temps.textContent }) : t('mur_photo', { n: courant.nom });
+    element.setAttribute('aria-label', marque ? t('mur_utilisee_aria', { n }) : n); };
   const element = el('button', { type: 'button', class: 'mur-t ' + forme(m.nom), 'data-tuile': true, 'data-nom': m.nom.toLowerCase(), title: m.nom, onclick: () => surChoix(courant) }, visuel, temps, barre);
   if (barre) element.setAttribute('aria-disabled', 'true');
   visuel.addEventListener('loadedmetadata', () => { if (Number.isFinite(visuel.duration)) { temps.textContent = duree(visuel.duration); temps.hidden = false; nommer(); } });
   visuel.addEventListener('error', () => element.classList.add('mur-vide'));
   nommer();
   return { element,
+    /* pages : où le média sert ; vide ou null = pas d'étiquette */
+    utiliser(pages) { const oui = !!pages?.length; if (oui === !!marque) return; marque?.remove(); marque = oui ? el('span', { class: 'mur-usage', 'data-usage': true, texte: t('mur_utilisee') }) : null; if (marque) element.append(marque); nommer(); },
     /* mode « Choisir » : null = hors du mode, sinon choisie ou non */
     marquer(v) { if (v == null) { element.removeAttribute('aria-pressed'); element.querySelector('.mur-coche')?.remove(); return; }
       element.setAttribute('aria-pressed', String(v)); if (!element.querySelector('.mur-coche')) element.append(el('span', { class: 'mur-coche', 'aria-hidden': 'true' }, trace(TRACES.coche))); },

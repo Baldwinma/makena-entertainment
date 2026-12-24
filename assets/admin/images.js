@@ -4,7 +4,7 @@
 import { remplir, bloquerFond, squelette } from './dom.js';
 import { t } from './i18n.js';
 
-const API = '/.netlify/functions/admin-images';
+export const API = '/.netlify/functions/admin-images';
 const MAX_OCTETS = 8 * 1024 * 1024;
 const COTE_MAX = 1600;
 const TYPES = ['image/jpeg', 'image/png', 'image/webp'];
@@ -26,7 +26,7 @@ function el(tag, attrs = {}, ...enfants) {
   return e;
 }
 export const srcImage = v => (!v ? '' : /^https?:\/\//.test(v) ? v : '/' + String(v).replace(/^\//, ''));
-const jeton = () => { try { return localStorage.getItem('makena_admin_token'); } catch { return null; } };
+export const jeton = () => { try { return localStorage.getItem('makena_admin_token'); } catch { return null; } };
 
 /** Réduit l'image à 1600 px au plus et la convertit en WebP (PNG si le navigateur ne sait pas faire de WebP). */
 async function enWebp(fichier) {

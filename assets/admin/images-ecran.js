@@ -7,6 +7,7 @@ import { fermerPanneau } from './ventes-panneau.js';
 import { trace, TRACES } from './lignes-ecran.js';
 import { charger, envoyerFichier, nomDuFichier, refusFichier, supprimerImage } from './images.js';
 import { vignette, glisser, estVideo } from './images-mur.js';
+import { chargerUsages, usageDe, nomPage } from './images-usages.js';
 import { choixMultiple } from './images-choix.js';
 import { panneauPhoto, panneauAjout, panneauFiltre, TYPES_MEDIA } from './images-panneau.js';
 
@@ -35,7 +36,7 @@ export function afficherImages(main, { annoncer }) {
   remplir(main, ecran);
 
   const vus = () => { const q = filtre.q.trim().toLowerCase(); return listes[groupe].filter(m => (!q || m.nom.toLowerCase().includes(q)) && (!filtre.type || (filtre.type === 'video') === estVideo(m))); };
-  const ouvrir = m => { if (m.envoi) return; if (choix.actif()) return choix.cocher(m); annoncer?.(''); panneauPhoto(m, { annoncer, supprimer: groupe === 'envois' ? supprimer : null }); };
+  const ouvrir = m => { if (m.envoi) return; if (choix.actif()) return choix.cocher(m); annoncer?.(''); panneauPhoto(m, { annoncer, usage: usageDe(m), nomPage, supprimer: groupe === 'envois' ? supprimer : null }); };
   function aller(g, sens) { groupe = g; if (!raison && !listes.envois.some(m => m.envoi)) note.textContent = ''; /* le bilan d'un envoi fini ne suit pas d'un onglet à l'autre */
     choix.montrer(g === 'envois' && listes.envois.length > 0);
     if (pret) { zone.dataset.groupe = g; mur.replaceChildren(); peindre(); echanger(zone, sens, ...contenu()); } }
@@ -45,7 +46,7 @@ export function afficherImages(main, { annoncer }) {
   function peindre() {
     const l = vus();
     glisser(mur, () => {
-      const garde = new Set(l.map(m => { if (!vignettes.has(m.cle)) vignettes.set(m.cle, vignette(m, ouvrir)); return vignettes.get(m.cle).element; }));
+      const garde = new Set(l.map(m => { if (!vignettes.has(m.cle)) { const v = vignette(m, ouvrir); v.utiliser(usageDe(m)); vignettes.set(m.cle, v); } return vignettes.get(m.cle).element; }));
       for (const x of [...mur.children]) if (!garde.has(x)) x.remove();
       [...garde].forEach((x, i) => { if (mur.children[i] !== x) mur.insertBefore(x, mur.children[i] || null); });
     });
@@ -108,5 +109,7 @@ export function afficherImages(main, { annoncer }) {
     listes.site = site.map(u => ({ cle: u, url: u, nom: u.replace(/^images\//, '') }));
     pret = true; zone.dataset.groupe = groupe; zone.removeAttribute('aria-busy');
     peindre(); echanger(zone, 0, ...contenu());
+    /* après l'affichage du mur : l'étiquette « Utilisée » ne le retarde jamais */
+    chargerUsages().then(() => { for (const m of [...listes.envois, ...listes.site]) vignettes.get(m.cle)?.utiliser(usageDe(m)); });
   });
 }

@@ -2,6 +2,7 @@
 import { t, etendre } from './i18n.js';
 import { el } from './dom.js';
 import { supprimerImage } from './images.js';
+import { nomPage } from './images-usages.js';
 
 etendre({
   mc_choisir: ['Choisir', 'Select'], mc_terminer: ['Terminer', 'Done'], mc_tout: ['Tout choisir', 'Select all'], mc_rien: ['Tout enlever', 'Clear all'],
@@ -57,7 +58,7 @@ export function choixMultiple({ vus, marquer, retirer, dire }) {
         compte.textContent = t('mc_progres', { i: Math.min(++vu, n), n });
         const r = await supprimerImage(m.nom).catch(() => ({ erreur: 'base' }));
         if (r.ok) partis.push(m); else if (r.erreur === 'session') session = true;
-        else if (r.erreur === 'utilisee') gardes.push(`${m.nom} (${r.pages.join(', ')})`); else rates.push(m.nom);
+        else if (r.erreur === 'utilisee') gardes.push(`${m.nom} (${r.pages.map(nomPage).join(', ')})`); else rates.push(m.nom);
       }
     };
     await Promise.all(Array.from({ length: Math.min(ENSEMBLE, n) }, ouvrier));

@@ -13,10 +13,11 @@ const SB = 'https://sb.test/storage/v1/object/public/site/envois/';
 const PNG = join(RACINE, 'images/logo-transparent.png');
 
 /** Stockage simulé : liste, envois (POST) et suppressions (DELETE) ; `utilisee` rend une image impossible à supprimer. */
-function faux({ images = [{ nom: '2026-12-plage-aaa.webp' }, { nom: '2026-12-bateau-bbb.webp' }], utilisee = '' } = {}) {
+function faux({ images = [{ nom: '2026-12-plage-aaa.webp' }, { nom: '2026-12-bateau-bbb.webp' }], utilisee = '', usages = {} } = {}) {
   const etat = { images: images.map(i => ({ url: SB + i.nom, nom: i.nom, date: '2026-12-10' })), envois: [], suppr: [] };
   const route = async r => {
     const q = r.request(), u = new URL(q.url());
+    if (u.searchParams.get('action') === 'usages') return usages ? r.fulfill({ contentType: 'application/json', body: JSON.stringify({ usages, titres: { accueil: 'Home' } }) }) : r.fulfill({ status: 503, contentType: 'application/json', body: '{}' });
     if (q.method() === 'GET') return r.fulfill({ contentType: 'application/json', body: JSON.stringify({ espace: true, images: etat.images }) });
     if (q.method() === 'DELETE') {
       const nom = u.searchParams.get('nom'); etat.suppr.push(nom);
@@ -105,8 +106,8 @@ test('supprimer une image : confirmation nommée, tuile retirée ; image utilis�
   assert.deepEqual(f.etat.suppr, ['2026-12-plage-aaa.webp']);
   await p.click('[data-tuile][data-nom="2026-12-bateau-bbb.webp"]');
   await p.click('[data-image-supprimer="2026-12-bateau-bbb.webp"]');
-  await p.waitForFunction(() => /accueil/.test(document.querySelector('[data-ip-err]')?.textContent || ''));
-  assert.equal(await p.textContent('[data-ip-usage], .ip-oui'), 'accueil', 'où elle est utilisée');
+  await p.waitForFunction(() => /Home/.test(document.querySelector('[data-ip-err]')?.textContent || ''));
+  assert.equal(await p.textContent('[data-ip-usage], .ip-oui'), 'Home', 'où elle est utilisée');
   assert.equal(await p.$$eval('[data-tuile][data-nom="2026-12-bateau-bbb.webp"]', l => l.length), 1, 'toujours là');
   p.removeAllListeners('dialog');
   p.on('dialog', d => d.dismiss());
@@ -195,10 +196,10 @@ test('choisir plusieurs photos : compte, tout choisir, une seule confirmation, l
   p.on('dialog', d => { dialogues.push(d.message()); d.accept(); });
   await p.click('[data-images-supprimer]');
   await p.waitForFunction(() => document.querySelectorAll('[data-tuile]').length === 2);
-  await p.waitForFunction(() => /accueil/.test(document.querySelector('[data-images-note]').textContent));
+  await p.waitForFunction(() => /Home/.test(document.querySelector('[data-images-note]').textContent));
   assert.equal(dialogues.length, 2); assert.match(dialogues[1], /3/);
   assert.deepEqual([...f.etat.suppr].sort(), ['2026-12-bateau-bbb.webp', '2026-12-piscine-ccc.webp', '2026-12-plage-aaa.webp']);
-  assert.match(await p.textContent('[data-images-note]'), /2 .*supprim.*2026-12-bateau-bbb\.webp \(accueil\)/);
+  assert.match(await p.textContent('[data-images-note]'), /2 .*supprim.*2026-12-bateau-bbb\.webp \(Home\)/);
   assert.equal(await p.textContent('[data-images-onglet="envois"]'), 'Envoyés, 2');
   assert.deepEqual(p.errs, []);
   await p.context().close();
@@ -219,5 +220,32 @@ test('choisir : une photo cachée par le filtre n’est plus choisie ; photos du
   await p.click('[data-images-onglet="envois"]'); await p.waitForTimeout(400);
   await p.click('[data-tuile]'); await p.waitForSelector('.vz-pan [data-image-supprimer]');
   assert.deepEqual(p.errs, []);
+  await p.context().close();
+});
+
+test('étiquette « Utilisée » : seulement sur les médias qui servent, avec les pages dans le panneau', async () => {
+  const f = faux({ usages: { '2026-12-plage-aaa.webp': ['accueil', 'brouillon:accueil', 'emails'], 'images/voyages/afriskii.webp': ['modele'] } });
+  const p = await ecran(f, { largeur: 390 }), plage = '[data-nom="2026-12-plage-aaa.webp"]', bateau = '[data-nom="2026-12-bateau-bbb.webp"]';
+  await p.waitForSelector(plage + ' [data-usage]');
+  assert.equal(await p.textContent(plage + ' [data-usage]'), 'Utilisée');
+  assert.match(await p.getAttribute(plage, 'aria-label'), /utilisée sur le site/);
+  assert.equal(await p.locator(bateau + ' [data-usage]').count(), 0);
+  await p.click(plage);
+  assert.equal(await p.textContent('[data-ip-usage]'), 'Home, Home (brouillon), Réglages');
+  await p.click('[data-vz-fermer]'); await p.waitForTimeout(500);
+  await p.click(bateau); assert.equal(await p.textContent('[data-ip-usage]'), 'Nulle part');
+  await p.keyboard.press('Escape'); await p.waitForTimeout(500);
+  await p.click('[data-images-onglet="site"]');
+  await p.waitForSelector('[data-nom="voyages/afriskii.webp"] [data-usage]');
+  assert.equal(await p.locator('[data-tuile] [data-usage]').count(), 1);
+  assert.deepEqual(p.errs, []);
+  await p.context().close();
+});
+
+test('usages illisibles : aucun média n’est dit inutilisé', async () => {
+  const p = await ecran(faux({ usages: null }));
+  await p.click('[data-tuile]');
+  assert.equal(await p.textContent('[data-ip-usage]'), 'Vérifié avant de supprimer');
+  assert.equal(await p.locator('[data-usage]').count(), 0);
   await p.context().close();
 });

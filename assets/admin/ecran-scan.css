@@ -1,0 +1,73 @@
+/* Écran scan de l'admin : préfixe et règles propres à cet écran. Pièces communes (.vz-*, .mv) : admin.css. */
+.sc :is(.mka-champ,.sc-form) select{width:100%;font-weight:600}
+.sc .mka-err{margin-top:8px}
+.sc-actu[aria-busy] svg{animation:sc-tourne .8s linear infinite}
+@keyframes sc-tourne{to{transform:rotate(360deg)}}
+/* compteur : le grand chiffre, les quarts d'heure, la part entrée */
+.sc-cpt{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:14px 16px;margin:20px 0 18px}
+.vz .sc-n{font-size:56px}
+.sc-ryt-b{text-align:right}
+.sc-ryt{display:flex;align-items:flex-end;justify-content:flex-end;gap:3px;height:56px;margin-bottom:4px}
+.sc-ryt i{width:10px;border-radius:2px 2px 0 0;background:color-mix(in srgb,var(--vz-tq) 38%,var(--vz-haut))}
+.sc-ryt i[data-n="0"]{background:var(--vz-haut)}
+.sc-ryt i:last-child:not([data-n="0"]){background:var(--vz-tq)}
+.sc-part{flex:1 0 100%}
+.sc-jauge{display:block;height:6px;margin-bottom:6px;border-radius:3px;background:var(--vz-haut);overflow:hidden}
+.sc-jauge i{display:block;height:100%;border-radius:3px;background:var(--vz-tq)}
+/* viseur : toujours sombre, dans les deux thèmes, comme l'image d'une caméra */
+.sc-vis{position:relative;aspect-ratio:1/.86;margin:0 -16px;background:#0B0B0D;color:#fff;overflow:hidden}
+.sc-image{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%)}
+.sc-image #qr-shaded-region>div{display:none}
+.sc-allumer{position:absolute;inset:0;width:100%;border:0;background:none;color:#fff;font-size:16px;font-weight:600;cursor:pointer}
+.sc-allumer:focus-visible{outline-offset:-6px}
+.sc-allumer span{position:absolute;left:0;right:0;bottom:16px}
+.sc-dessin{position:absolute;left:50%;top:46%;width:104px;height:152px;margin:-76px 0 0 -52px;transform:rotate(-7deg);transition:transform .3s cubic-bezier(.2,.8,.2,1)}
+.sc-coins{position:absolute;left:50%;top:50%;width:240px;height:240px;margin:-120px 0 0 -120px;pointer-events:none;
+  --c:linear-gradient(#fff 0 0);background:var(--c) 0 0/40px 4px,var(--c) 0 0/4px 40px,var(--c) 100% 0/40px 4px,var(--c) 100% 0/4px 40px,var(--c) 0 100%/40px 4px,var(--c) 0 100%/4px 40px,var(--c) 100% 100%/40px 4px,var(--c) 100% 100%/4px 40px;background-repeat:no-repeat}
+[data-sc-vis=eteint] .sc-coins{width:208px;height:208px;margin:-114px 0 0 -104px;opacity:.85}
+.sc-ray{position:absolute;left:0;right:0;top:0;height:2px;background:#45D3DF;animation:sc-ray 2.6s ease-in-out infinite alternate}
+@keyframes sc-ray{from{transform:translateY(20px)}to{transform:translateY(218px)}}
+[data-sc-vis=eteint] .sc-ray{display:none}
+.vz .sc-verif{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);padding:8px 16px;border-radius:20px;background:#fff;color:#111;font-size:15px;font-weight:600;white-space:nowrap}
+.vz .sc-couper{display:block;margin:4px auto 0}
+.sc-form{display:grid;gap:12px;padding-top:20px}
+.sc-form .mka-err{margin-top:-4px}
+.sc .sc-form input{min-height:48px;border-radius:12px;font-weight:500}
+.sc-actes{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.sc-actes .vz-bt{padding:0 8px}
+/* entrées et acheteurs */
+.sc-cote{padding-top:28px;min-width:0}
+.sc .sc-liste{list-style:none}
+.sc-liste li{display:flex;align-items:center;gap:12px;min-height:60px;padding:8px 0;border-bottom:1px solid var(--vz-ligne)}
+.sc-init{flex:none;display:grid;place-items:center;width:38px;height:38px;border-radius:50%;background:var(--vz-haut);font-size:13px;font-weight:600}
+[data-sc-recents]>li:first-child .sc-init{background:var(--vz-tq);color:#06181B}
+.sc-qui{flex:1;min-width:0}.sc-qui :is(b,small){display:block;overflow-wrap:anywhere}.sc-qui b{font-weight:600}
+.sc-h{flex:none;font-weight:500}
+.sc-etat{flex:none;font-size:13px;font-weight:500;color:var(--mut)}.sc-etat[data-sc-etat=entre]{color:var(--ok)}
+.sc #sc-cherche{width:100%;margin-top:14px}
+.vz .sc-suite{padding-top:14px}
+/* résultat : couleur franche, un dessin, un mot */
+.sc-res{position:fixed;inset:0;width:calc(100vw*var(--ech));max-width:none;height:calc(100dvh*var(--ech));max-height:none;margin:0;padding:0;border:0;color:#fff;font-family:'DM Sans',system-ui,sans-serif;overflow:auto;cursor:pointer}
+.sc-res::backdrop{background:none}
+.sc-res--ok{background:#17784A}.sc-res--info{background:#066D79}.sc-res--attention{background:#D97C06;color:#16120F}.sc-res--erreur{background:#C4281C}
+.sc-res-c{box-sizing:border-box;min-height:100%;display:flex;flex-direction:column;justify-content:space-between;gap:24px;padding:max(36px,env(safe-area-inset-top)) 24px max(28px,env(safe-area-inset-bottom))}
+.sc-res p{margin:0}
+.sc-ico svg{display:block;width:112px;height:112px;margin-left:-8px}[data-sc-icone=attention] svg,[data-sc-icone=info] svg{margin-left:-42px}
+.sc-res .sc-res-t{font-family:Unbounded,'DM Sans',sans-serif;font-weight:500;font-size:clamp(44px,14vw,110px);line-height:1;letter-spacing:-.03em;overflow-wrap:anywhere}
+.sc-res .sc-res-n{padding-top:18px;font-size:28px;font-weight:600;line-height:1.2;overflow-wrap:anywhere}
+.sc-res .sc-res-d{padding-top:6px;font-size:18px;line-height:1.35;overflow-wrap:anywhere}
+.sc-res-b{display:grid;gap:18px}
+.sc-res-b button{min-height:56px;border:0;color:inherit;font:600 17px 'DM Sans',system-ui,sans-serif;text-align:left;cursor:pointer}
+.sc-res-b .sc-suiv{padding:16px 0 0;border-top:2px solid currentColor;background:none}
+.sc-res-b .sc-faire{border-radius:28px;background:#fff;color:#0A3A40;text-align:center}
+.sc-res button:focus-visible{outline:3px solid currentColor;outline-offset:4px;border-radius:6px}
+.sc-res .sc-faire:focus-visible{outline-color:#fff;border-radius:28px}
+.sc-res[open] .sc-ico svg{animation:sc-tape .28s cubic-bezier(.2,.8,.2,1)}
+@keyframes sc-tape{from{transform:scale(1.25)}}
+@media (min-width:1024px){
+  .sc-poste{display:grid;grid-template-columns:440px minmax(0,1fr);gap:0 56px;align-items:start}
+  .sc-cote{padding-top:0}.sc-vis{margin:0;border-radius:16px}
+  .sc-res-c{padding:56px 80px}.sc-ico svg{width:150px;height:150px}.sc-res-b .sc-faire{width:320px}
+}
+@media (hover:hover) and (pointer:fine){.sc-allumer:hover .sc-dessin{transform:rotate(-3deg) scale(1.05)}}
+@media (prefers-reduced-motion:reduce){.sc-actu[aria-busy] svg,.sc-ray,.sc-res[open] .sc-ico svg{animation:none}.sc-ray{top:50%}.sc-dessin{transition:none}}

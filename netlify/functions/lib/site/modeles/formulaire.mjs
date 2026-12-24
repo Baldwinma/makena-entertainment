@@ -1,6 +1,7 @@
 // Modèle « formulaire » : une page qui fait agir (liste d'invités, candidature ambassadeur).
 // Les champs et l'adresse d'envoi dépendent du type et restent ceux des anciennes pages ; tous les textes se changent dans l'admin.
 import { echappe as e, lienSur, imageSure, videoMuette } from '../echappe.mjs';
+import { moyenne } from '../reduite.mjs';
 import { tt, th, compte } from '../textes.mjs';
 import { discussion } from './questions.mjs';
 import { periode, instant } from '../format.mjs';
@@ -120,7 +121,7 @@ export function cible(d) {
   if (!c || !c.debut || !c.titre) return '';
   const photo = imageSure(c.photo);
   return `<aside class="fo-ev" aria-label="${e(tt('formulaires.prochain_evenement'))}">
-  <div class="fo-ev-ph"${photo ? ` style="background-image:url(${e(photo)})" role="img" aria-label="${e(c.photo_alt || c.titre)}"` : ''}><span class="fs-chip">${th('formulaires.prochain_evenement')}</span></div>
+  <div class="fo-ev-ph"${photo ? ` style="background-image:url(${e(moyenne(photo))})" role="img" aria-label="${e(c.photo_alt || c.titre)}"` : ''}><span class="fs-chip">${th('formulaires.prochain_evenement')}</span></div>
   <div class="fo-ev-b"><p class="fo-ev-n">${e(c.titre)}</p>
   <p class="fo-ev-m"><span class="fo-ev-d">${CAL}${e(periode(c.debut, c.fin))}</span>${c.lieu ? `<span class="fo-ev-l">${PIN}${e(c.lieu)}</span>` : ''}</p>
   ${c.texte ? `<p class="fo-ev-t">${e(c.texte)}</p>` : ''}

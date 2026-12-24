@@ -22,8 +22,8 @@ etendre({
 });
 
 const quand = iso => (iso ? new Date(iso).toLocaleString('en-US', { month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit' }) : '—');
-const stat = (libelle, valeur, sous) => el('div', { class: 'ad-stat' },
-  el('p', { class: 'ad-stat-l', texte: libelle }), el('p', { class: 'ad-stat-v', texte: valeur }), el('p', { class: 'ad-stat-s', texte: sous }));
+const stat = (libelle, valeur, sous) => el('div', { class: 'mka-stat' },
+  el('p', { class: 'mka-stat-l', texte: libelle }), el('p', { class: 'mka-stat-v', texte: valeur }), el('p', { class: 'mka-stat-s', texte: sous }));
 
 /** Remplit `zone` (une section de l'écran Ventes) avec les ventes Afriskii. */
 export async function afficherAfriskii(zone, { fonction, annoncer, signaler }) {
@@ -45,12 +45,12 @@ export async function afficherAfriskii(zone, { fonction, annoncer, signaler }) {
     annoncer(t('af_csv_ok'), { ton: 'ok' });
   };
   remplir(zone,
-    el('div', { class: 'ad-titre ad-titre--actions' }, el('h2', { texte: t('af_titre') }),
-      el('div', { class: 'ad-actions' },
-        el('button', { type: 'button', class: 'ad-bt ad-bt--petit', texte: t('af_actualiser'), onclick: recharger }),
-        el('button', { type: 'button', class: 'ad-bt ad-bt--petit', 'data-pa-csv': true, texte: t('af_csv'), onclick: exporter }))),
-    el('p', { class: 'ad-sous', texte: t('af_sous', { d: quand(d.generatedAt) }) }),
-    el('div', { class: 'ad-stats', 'data-pa-stats': true },
+    el('div', { class: 'mka-titre mka-titre--actions' }, el('h2', { texte: t('af_titre') }),
+      el('div', { class: 'mka-actions' },
+        el('button', { type: 'button', class: 'mka-bt mka-bt--petit', texte: t('af_actualiser'), onclick: recharger }),
+        el('button', { type: 'button', class: 'mka-bt mka-bt--petit', 'data-pa-csv': true, texte: t('af_csv'), onclick: exporter }))),
+    el('p', { class: 'mka-sous', texte: t('af_sous', { d: quand(d.generatedAt) }) }),
+    el('div', { class: 'mka-stats', 'data-pa-stats': true },
       stat(t('af_s_commandes'), String(s.totalEventOrders ?? 0), t('af_s_billets', { n: s.totalTicketsSold ?? 0 })),
       stat(t('af_s_ca'), `$${s.totalEventRevenueUsd ?? '0.00'}`, t('af_s_net', { v: net })),
       stat(t('af_s_sejours'), String(s.snowEscapeBookings ?? 0), t('af_s_sejours_s', { v: `$${s.snowEscapeRevenueUsd ?? '0.00'}` })),

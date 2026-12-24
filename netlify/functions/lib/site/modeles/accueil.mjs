@@ -1,6 +1,6 @@
 // Modèle « accueil » : la page d'accueil, chaque texte, image, date, ville et chiffre venant du contenu.
 import { echappe as e, lienSur, imageSure, absolue, videoMuette } from '../echappe.mjs';
-import { reduite, largeur } from '../reduite.mjs';
+import { reduite, largeur, grande, moyenne } from '../reduite.mjs';
 import { tt, th } from '../textes.mjs';
 import { periode, periodeCourte, jour, MOIS_LONG, instant } from '../format.mjs';
 import { SEP_ACCUEIL as SEP, ICONES_AMBIANCE } from './deco.mjs';
@@ -216,7 +216,7 @@ function destinations(d) {
   if (!items.length) return '';
   const MOIS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
   const dateFmt = (a, b) => { const [,ma,da] = a.split('-').map(Number), [,mb,db] = (b||a).split('-').map(Number); return ma === mb ? `${MOIS[ma-1]} ${da}–${db}` : `${MOIS[ma-1]} ${da} – ${MOIS[mb-1]} ${db}`; };
-  const cards = items.map(v => `<a class="dstc" href="${href(v.bouton.href)}"><div class="dstc-img" style="background-image:url(${e(img(v.photo))})"></div><div class="dstc-body"><p class="dstc-sub">${e(v.sous_titre)}</p><h3 class="dstc-city">${e(v.court || v.ville)}</h3><p class="dstc-date">${dateFmt(v.debut, v.fin)}</p><span class="dstc-btn">${e(v.bouton.texte)}</span></div></a>`).join('');
+  const cards = items.map(v => `<a class="dstc" href="${href(v.bouton.href)}"><div class="dstc-img" style="background-image:url(${e(reduite(img(v.photo)))})"></div><div class="dstc-body"><p class="dstc-sub">${e(v.sous_titre)}</p><h3 class="dstc-city">${e(v.court || v.ville)}</h3><p class="dstc-date">${dateFmt(v.debut, v.fin)}</p><span class="dstc-btn">${e(v.bouton.texte)}</span></div></a>`).join('');
   return `<section class="dsts" id="events"><div class="wrap"><h2 class="d h2 dsts-h">${titre2(d.evenements_titre)}</h2><div class="dsts-grid">${cards}</div></div></section>`;
 }
 
@@ -245,8 +245,11 @@ export function rendre(d, ctx) {
     ...d.evenements.filter(v => v.seo && v.seo.nom).map(v => ldEvenement(ctx, v.ville, v, v.debut, v.fin, v.bouton.href, v.photo))];
   /* photo de l'admin sans version mobile : le service d'images la sert en 800 px au téléphone, 1600 px à l'ordinateur */
   const h0 = img(d.hero.photo), loin = /^https:\/\//.test(h0) && !imageSure(d.hero.photo_mobile);
-  const h = loin ? largeur(h0, 1600) : h0, hm = loin ? largeur(h0, 800) : imageSure(d.hero.photo_mobile);
-  const fondu = d.hero.photos.length ? `.ac{${d.hero.photos.map(p => `--p-${cleFondu(p.photo)}:url(${e(img(p.photo))})`).join(';')}}` : '';
+  const h = loin ? largeur(h0, 1600) : grande(h0), hm = loin ? largeur(h0, 800) : moyenne(imageSure(d.hero.photo_mobile));
+  /* photos qui défilent : même règle, à la taille de l'écran (<style> : adresses déjà sûres, posées telles quelles) */
+  const fondus = (taille, l = d.hero.photos) => `.ac{${l.map(p => `--p-${cleFondu(p.photo)}:url(${taille(img(p.photo))})`).join(';')}}`;
+  const lointaines = d.hero.photos.filter(p => grande(img(p.photo)) !== img(p.photo));
+  const fondu = d.hero.photos.length ? fondus(grande) + (lointaines.length ? `@media (max-width:767.98px){${fondus(moyenne, lointaines)}}` : '') : '';
   return {
     titre: 'Makena Entertainment | Afrobeats & Caribbean Events',
     description: 'Afrobeats, Amapiano, Dancehall, Soca and R&B events across DC, Portimão and Paris.',
@@ -255,7 +258,7 @@ export function rendre(d, ctx) {
     organisation: true,
     tete: (hm ? `<link rel="preload" as="image" href="${e(hm)}" media="(max-width: 767.98px)" fetchpriority="high">\n<link rel="preload" as="image" href="${e(h)}" media="(min-width: 768px)" fetchpriority="high">`
       : `<link rel="preload" as="image" href="${e(h)}" fetchpriority="high">`)
-      + (ordre(d)[0] && img(ordre(d)[0].photo) ? `\n<link rel="preload" as="image" href="${e(reduite(img(ordre(d)[0].photo)))}" fetchpriority="high">` : '')
+      + (ordre(d)[0] && img(ordre(d)[0].photo) ? `\n<link rel="preload" as="image" href="${e(reduite(img(ordre(d)[0].photo)))}">` : '')
       + `\n<link rel="stylesheet" href="/assets/accueil/accueil.css">\n<style>${fondu}${hm ? `@media (min-width:768px){.ac{--p-hero:url(${h})}}@media (max-width:767.98px){.ac{--p-hero:url(${hm})}}` : `.ac{--p-hero:url(${h})}`}</style>\n<script src="/assets/accueil/accueil.js" defer></script>`,
     classe: 'ac', sans_liste: true,
     corps: [hero(d, prochain), evenements(d), voyages(d), bande(d), records(d), galerie(d), liste(d)].filter(Boolean).join('\n'),

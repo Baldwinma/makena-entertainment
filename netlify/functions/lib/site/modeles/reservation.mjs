@@ -4,6 +4,7 @@
 import trips from '../../trips.js';
 import currency from '../../currency.js';
 import { echappe as e, lienSur, imageSure } from '../echappe.mjs';
+import { moyenne } from '../reduite.mjs';
 import { tt, th, compte } from '../textes.mjs';
 import { PAYS } from './voyage.mjs';
 import catalogue from '../../ticket-catalog.js';
@@ -27,6 +28,8 @@ export const schema = [
   T('lieu', 'Lieu (récapitulatif)', 'Place (summary)', { requis: true, max: 80 }),
   T('dates', 'Dates (récapitulatif)', 'Dates (summary)', { requis: true, max: 60 }),
   { cle: 'age_min', type: 'nombre', requis: true, libelle: L('Âge minimum', 'Minimum age') },
+  { cle: 'age_affiche', type: 'booleen', libelle: L('Afficher l’âge et la pièce d’identité', 'Show the age and photo ID line'),
+    aide: L('Décoché : la mention n’apparaît que dans la FAQ. Son texte se change dans Réglages › Textes.', 'Off: only the FAQ mentions it. Edit the wording in Settings › Texts.') },
   T('solde_avant', 'Solde à payer avant le', 'Balance due by', { requis: true, max: 40 }),
   { cle: 'retour', type: 'groupe', libelle: L('Lien retour', 'Back link'), champs: [T('texte', 'Texte', 'Text', { requis: true, max: 40 }), LIEN('href', 'Lien', 'Link', { requis: true })] },
   { cle: 'chambres', type: 'liste', requis: true, libelle: L('Chambres proposées', 'Rooms offered'), champs: [
@@ -65,7 +68,7 @@ export function chambres(d) {
 
 function haut(d) {
   return `<section class="fs-hero vo-hero sj-hero" id="top"><div class="fs-hg">
- <div class="fs-ph" style="background-image:url(${e(imageSure(d.photo) || '/images/accueil/boat.webp')})" role="img" aria-label="${e(d.photo_alt)}"><div class="fs-chp"><span class="fs-chip"><span class="fs-dt" aria-hidden="true"></span>${e(d.age_min)}+</span><span class="fs-chip">${th('partage.en_vente')}</span></div></div>
+ <div class="fs-ph" style="background-image:url(${e(moyenne(imageSure(d.photo) || '/images/accueil/boat.webp'))})" role="img" aria-label="${e(d.photo_alt)}"><div class="fs-chp"><span class="fs-chip"><span class="fs-dt" aria-hidden="true"></span>${d.age_affiche ? `${e(d.age_min)}+</span><span class="fs-chip">` : ''}${th('partage.en_vente')}</span></div></div>
  <div class="fs-ht mk-wrap">
   <p class="mk-mono fs-k">${e(d.etiquette)}</p>
   <h1>${e(d.titre)}${d.titre_accent ? ` <em>${e(d.titre_accent)}</em>` : ''}</h1>
@@ -118,7 +121,7 @@ function dialogue(d) {
   const ch = (i, n, lib, type, o = '') => `<div class="vo-ch"><label for="sj-${i}-${n}">${lib}</label><input id="sj-${i}-${n}" data-champ="${n}" type="${type}" ${o}></div>`;
   return `<dialog class="sj-dlg mk-glisse" data-sj-dialogue aria-labelledby="sj-dlg-t">
  <div class="sj-dlg-t"><p class="mk-mono" id="sj-dlg-t">${th('reservation.titre')}</p><ol class="sj-pts" aria-hidden="true"><li></li><li></li><li></li><li></li></ol><button class="sj-x" type="button" data-sj-fermer aria-label="${e(tt('commun.fermer'))}">×</button></div>
- <section class="sj-et" data-sj-etape="1"><h3>${th('reservation.confirmer')}</h3><p class="sj-sous">${e(d.lieu)} · ${e(d.dates)} · ${e(d.age_min)}+</p><div class="sj-recap" data-sj-resume></div>
+ <section class="sj-et" data-sj-etape="1"><h3>${th('reservation.confirmer')}</h3><p class="sj-sous">${e(d.lieu)} · ${e(d.dates)}${d.age_affiche ? ` · ${e(d.age_min)}+` : ''}</p><div class="sj-recap" data-sj-resume></div>
   <div class="sj-nav"><button class="mk-btn mk-btn--org" type="button" data-sj-aller="2">${th('reservation.details')}</button></div></section>
  <section class="sj-et" data-sj-etape="2" hidden><h3>${th('reservation.invites')}</h3><p class="sj-sous" data-sj-invites-sous></p>
   <template data-sj-invite><fieldset class="sj-inv"><legend></legend>
@@ -165,7 +168,7 @@ export function blocSejour(r, liste) {
 export function rendre(d, ctx) {
   const ch = chambres(d);
   const ski = optionSki(trips.TRIP_CONFIGS[d.sejour]);
-  const config = { trip: d.sejour, ski, lieu: d.lieu, dates: d.dates, age: d.age_min, solde: d.solde_avant, chambres: montantsChambres(ch) };
+  const config = { trip: d.sejour, ski, lieu: d.lieu, dates: d.dates, age: d.age_affiche ? d.age_min : 0, solde: d.solde_avant, chambres: montantsChambres(ch) };
   const json = enJson(config);
   const titre = `${d.titre}${d.titre_accent ? ' ' + d.titre_accent : ''}`;
   return {

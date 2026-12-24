@@ -89,6 +89,7 @@
    let meta = null; try { meta = window.mkMetaCorps ? window.mkMetaCorps() : null; } catch (e) { meta = null; }
    const { ok, d } = await poster('groupe-payer', meta ? { g, t, meta } : { g, t });
    if (!ok || !d.url) throw new Error(d.error || T('erreur', 'Something went wrong. Please try again.'));
+   try { if (window.mkMesure) window.mkMesure('group_checkout_start', {}); } catch (e) { /* la mesure ne bloque jamais le paiement */ }
    fin(true); location.href = d.url;
   } catch (e) { dire(e.message); bouton.disabled = false; fin(false); }
  }
@@ -102,14 +103,15 @@
  function confirmer({ titre: tt, texte, oui, non }) {
   return new Promise(resolve => {
    const d = document.createElement('dialog');
-   d.className = 'grp-dlg';
+   d.className = 'grp-dlg mk-glisse';
    d.setAttribute('aria-labelledby', 'grp-dlg-t');
    d.innerHTML = `<h2 class="grp-dlg-t" id="grp-dlg-t">${x(tt)}</h2><p class="grp-dlg-p">${x(texte)}</p>
     <div class="grp-dlg-ac"><button class="grp-bt grp-bt--rouge" type="button" value="oui">${x(oui)}</button><button class="grp-bt grp-bt--ligne" type="button" value="non">${x(non)}</button></div>`;
    document.body.append(d);
-   const fin = v => { d.close(); d.remove(); resolve(v); };
+   let rep = false;
+   const fin = v => { rep = v; window.MK.fermer(d); };
+   d.addEventListener('close', () => { d.remove(); resolve(rep); });
    d.addEventListener('click', ev => { const b = ev.target.closest('button'); if (b) fin(b.value === 'oui'); else if (ev.target === d) fin(false); });
-   d.addEventListener('cancel', ev => { ev.preventDefault(); fin(false); });
    d.showModal();
    d.querySelector('[value=non]').focus();
   });
@@ -240,7 +242,8 @@
    }
    if (b.dataset.ouvrir) {
     const volet = zone.querySelector(`[data-volet="${b.dataset.ouvrir}"]`), ouvert = volet.hidden;
-    volet.hidden = !ouvert; b.setAttribute('aria-expanded', String(ouvert));
+    if (window.mkMontrer) window.mkMontrer(volet, ouvert); else volet.hidden = !ouvert;
+    b.setAttribute('aria-expanded', String(ouvert));
     if (ouvert && b.dataset.ouvrir === 'ami') volet.querySelector('input').focus();
     if (ouvert && b.dataset.ouvrir === 'soiree') autresSoirees(v, zone.querySelector('[data-autres]'));
     return;

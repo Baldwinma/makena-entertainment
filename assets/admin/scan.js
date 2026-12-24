@@ -1,251 +1,209 @@
-// Écran « Scan » (accueil et propriétaire) : choisir la soirée, faire entrer un billet (caméra ou code), voir les entrées.
+// Écran « Scan » (accueil et propriétaire) : choisir la soirée, faire entrer un billet (caméra ou code), voir les entrées monter.
 // Appelle sans les changer admin-events, validate-ticket et check-in-ticket. Tout texte reçu est inséré comme texte.
 import { t, etendre } from './i18n.js';
 import { el, remplir, squelette } from './dom.js';
-import { nombre } from './apercu.js';
+import { svg } from './ventes-graphes.js';
+import { nombre } from './ventes-pieces.js';
+import { compter, pousser, echanger, reordonner, onglets, tete } from './mouvement.js';
+import { extraireCode, entreesDe, rythme, dateCourte, QUARTS } from './scan-calc.js';
+import { ecranResultat, son } from './scan-resultat.js';
+import { viseur } from './scan-camera.js';
+export { extraireCode };
 
 etendre({
-  sc_titre: ['Scan des billets', 'Ticket scan'],
-  sc_intro: ['Choisissez la soirée, puis scannez chaque billet à l’entrée.', 'Choose the event, then scan each ticket at the door.'],
-  sc_soiree: ['Soirée', 'Event'], sc_choisir: ['Choisir la soirée', 'Choose the event'],
-  sc_entres: ['{n} entrés sur {t}', '{n} in of {t}'],
-  sc_code: ['Code du billet', 'Ticket code'], sc_code_aide: ['Ex. MKN-7KQ2XW9RTD-01, ou le lien du QR code.', 'E.g. MKN-7KQ2XW9RTD-01, or the QR code link.'],
-  sc_entrer: ['Faire entrer', 'Check in'], sc_verifier: ['Vérifier sans faire entrer', 'Check without letting in'],
-  sc_camera: ['Scanner avec la caméra', 'Scan with the camera'], sc_camera_stop: ['Arrêter la caméra', 'Stop the camera'],
-  sc_camera_err: ['Caméra indisponible. Autorisez la caméra dans le navigateur, ou tapez le code.', 'Camera unavailable. Allow the camera in the browser, or type the code.'],
-  sc_ok: ['Entrée validée', 'Checked in'], sc_valide: ['Billet valable, pas encore entré', 'Valid ticket, not yet in'],
-  sc_deja: ['Déjà entré', 'Already checked in'], sc_deja_le: ['Entré le {d}', 'Checked in on {d}'],
-  sc_mauvais: ['Billet d’une autre soirée', 'Ticket for another event'], sc_mauvais_d: ['Ce billet est pour « {e} ».', 'This ticket is for “{e}”.'],
-  sc_introuvable: ['Billet introuvable', 'Ticket not found'], sc_introuvable_d: ['Vérifiez le code, ou demandez la confirmation d’achat.', 'Check the code, or ask for the purchase confirmation.'],
-  sc_invalide: ['Billet non valable ({s})', 'Ticket not valid ({s})'],
-  sc_err_code: ['Tapez ou scannez un code de billet.', 'Type or scan a ticket code.'],
-  sc_err_soiree: ['Choisissez d’abord la soirée.', 'Choose the event first.'],
-  sc_recents: ['Dernières entrées', 'Latest check-ins'], sc_aucun_recent: ['Personne n’est encore entré.', 'Nobody has checked in yet.'],
+  sc_titre: ['Scan', 'Scan'], sc_soiree: ['Soirée', 'Event'], sc_choisir: ['Choisir la soirée', 'Choose the event'],
+  sc_code: ['Ou taper le code du billet', 'Or type the ticket code'], sc_code_ex: ['Ex. MKN-7KQ2XW9RTD-01', 'E.g. MKN-7KQ2XW9RTD-01'],
+  sc_entrer: ['Faire entrer', 'Check in'], sc_verifier: ['Vérifier seulement', 'Check only'],
+  sc_ok: ['Entrée', 'Welcome'], sc_valide: ['Valable', 'Valid'], sc_valide_d: ['Pas encore entré', 'Not in yet'],
+  sc_deja: ['Déjà entré', 'Already in'], sc_deja_le: ['Entré le {d}', 'Checked in on {d}'], sc_deja_a: ['Entré aujourd’hui à {h}', 'Checked in today at {h}'],
+  sc_refuse: ['Refusé', 'Refused'], sc_mauvais_d: ['Ce billet est pour « {e} ».', 'This ticket is for “{e}”.'],
+  sc_inconnu: ['Inconnu', 'Unknown'], sc_introuvable_d: ['Billet introuvable. Vérifiez le code, ou demandez la confirmation d’achat.', 'Ticket not found. Check the code, or ask for the purchase confirmation.'],
+  sc_invalide: ['Billet non valable : {s}.', 'Ticket not valid: {s}.'], sc_s_refunded: ['remboursé', 'refunded'], sc_s_cancelled: ['annulé', 'cancelled'],
+  sc_err_code: ['Tapez ou scannez un code de billet.', 'Type or scan a ticket code.'], sc_err_soiree: ['Choisissez d’abord la soirée.', 'Choose the event first.'],
+  sc_listes: ['Entrées et acheteurs', 'Check-ins and buyers'], sc_recents: ['Dernières entrées', 'Latest check-ins'], sc_aucun_recent: ['Personne n’est encore entré.', 'Nobody has checked in yet.'],
   sc_participants: ['Acheteurs', 'Buyers'], sc_cherche: ['Rechercher un acheteur', 'Search buyers'], sc_cherche_aide: ['Nom, e-mail ou code', 'Name, email or code'],
-  sc_entre: ['Entré', 'In'], sc_pas_entre: ['Pas entré', 'Not in'], sc_eventbrite: ['Eventbrite', 'Eventbrite'],
+  sc_entre: ['Entré', 'In'], sc_pas_entre: ['Pas entré', 'Not in'], sc_eventbrite: ['Eventbrite', 'Eventbrite'], sc_plus: ['{n} premiers sur {t}. Cherchez un nom pour voir les autres.', 'First {n} of {t}. Search a name to see the others.'],
   sc_aucun: ['Aucun acheteur ne correspond.', 'No buyer matches.'], sc_aucune_soiree: ['Aucune soirée à scanner pour le moment.', 'No event to scan right now.'],
-  sc_actualiser: ['Actualiser', 'Refresh'],
-  sc_c_sur: ['entrés sur {t} billets', 'in, out of {t} tickets'], sc_c_reste: ['{r} pas encore entrés', '{r} not in yet'],
-  sc_rythme: ['{n} entrées sur les 15 dernières minutes', '{n} check-ins in the last 15 minutes'], sc_rythme_1: ['1 entrée sur les 15 dernières minutes', '1 check-in in the last 15 minutes'],
-  sc_rythme_0: ['Aucune entrée sur les 15 dernières minutes', 'No check-in in the last 15 minutes'],
+  sc_actualiser: ['Actualiser', 'Refresh'], sc_entres: ['{n} entrés sur {t}', '{n} in of {t}'],
+  sc_c_sur: ['entrés sur {t}', 'in, out of {t}'], sc_c_reste: ['{p} %, {r} pas encore entrés', '{p}%, {r} not in yet'], sc_rythme: ['{n} ces 15 min', '{n} in the last 15 min'],
 });
 
-const CLE = 'mk-scan-soiree';
-const SVG = 'http://www.w3.org/2000/svg';
-const RAYON = 52, TOUR = 2 * Math.PI * RAYON;
-const QUART_HEURE = 15 * 60000;
-const ICONES = { ok: 'M8 16.5l5 5L24 10.5', erreur: 'M10 10l12 12M22 10L10 22', attention: 'M16 8v10M16 23v.5', info: 'M16 14v9M16 9v.5' };
-const svg = (tag, attrs = {}, ...enfants) => { const e = document.createElementNS(SVG, tag); for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v); e.append(...enfants); return e; };
-/** Grande icône du résultat (dessinée, pas une police) : coche, croix, point d'exclamation ou i. */
-const icone = ton => el('span', { class: 'ad-sc-icone', 'data-sc-icone': ton, 'aria-hidden': 'true' },
-  svg('svg', { viewBox: '0 0 32 32', width: '32', height: '32' }, svg('path', { d: ICONES[ton] || ICONES.info, fill: 'none', stroke: 'currentColor', 'stroke-width': '3', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' })));
+const CLE = 'mk-scan-soiree', RECENTS = 10, ACHETEURS = 200, RELECTURE_MS = 30000;
 const initiales = n => String(n || '').trim().split(/[\s@._-]+/).filter(Boolean).slice(0, 2).map(m => m[0].toUpperCase()).join('') || '·';
-const MEME_CODE_MS = 3500;
-let minuteur = null, camera = null, enCours = false, dernier = { code: '', a: 0 };
+const langue = () => (document.documentElement.lang === 'en' ? 'en' : 'fr');
+const garder = v => { try { sessionStorage.setItem(CLE, v || ''); } catch { /* rien */ } };
+let minuteur = null, enCours = null;
 
-/** Code du billet depuis un code tapé ou un lien de QR (?ticket=). */
-export function extraireCode(v) {
-  const s = String(v || '').trim();
-  try { return (new URL(s).searchParams.get('ticket') || s).trim().toUpperCase(); } catch { return s.toUpperCase(); }
-}
+let relecture = null; // relit les entrées de l'écran ouvert, sans rien bouger d'autre
+export const relireScan = () => relecture?.();
+export function quitterScan() { clearInterval(minuteur); minuteur = null; relecture = null; enCours?.arreter(); enCours = null; }
 
-function son(ok) {
-  try {
-    const c = new (window.AudioContext || window.webkitAudioContext)(), d = c.currentTime;
-    (ok ? [523.25, 659.25, 783.99] : [180, 180]).forEach((f, i) => {
-      const o = c.createOscillator(), g = c.createGain(), at = d + i * (ok ? 0.13 : 0.22);
-      o.type = ok ? 'sine' : 'sawtooth'; o.frequency.value = f; o.connect(g); g.connect(c.destination);
-      g.gain.setValueAtTime(0.001, at); g.gain.linearRampToValueAtTime(0.25, at + 0.03); g.gain.exponentialRampToValueAtTime(0.001, at + 0.25);
-      o.start(at); o.stop(at + 0.26);
-    });
-    navigator.vibrate?.(ok ? 80 : [120, 80, 120]);
-  } catch { /* son indisponible : l'écran suffit */ }
-}
-
-async function arreterCamera() {
-  const c = camera; camera = null;
-  if (c) { try { await c.stop(); c.clear(); } catch { /* déjà arrêtée */ } }
-}
-export function quitterScan() { clearInterval(minuteur); minuteur = null; arreterCamera(); }
-
-function chargerBibliotheque() {
-  if (window.__Html5QrcodeLibrary__) return Promise.resolve(window.__Html5QrcodeLibrary__.Html5Qrcode);
-  return new Promise((ok, ko) => {
-    const s = el('script', { src: '/assets/admin/vendor/html5-qrcode.min.js' });
-    s.onload = () => ok(window.__Html5QrcodeLibrary__.Html5Qrcode); s.onerror = ko;
-    document.head.append(s);
-  });
+/** Compteur de la soirée : grand chiffre, quarts d'heure, part des billets entrés. */
+function compteurSoiree() {
+  const n = el('span', { class: 'vz-gros sc-n', 'data-sc-n': true }), sur = el('p', { 'data-sc-sur': true }), reste = el('small', { 'data-sc-reste': true }), r15 = el('small', { 'data-sc-rythme': true });
+  const quarts = Array.from({ length: QUARTS }, () => el('i')), plein = el('i'), jauge = el('span', { class: 'sc-jauge', 'data-sc-jauge': true }, plein), dit = el('p', { class: 'mka-cache', role: 'status' });
+  const noeud = el('div', { class: 'sc-cpt', 'data-sc-compte': true, hidden: true }, dit,
+    el('div', { 'aria-hidden': 'true' }, n, sur), el('div', { class: 'sc-ryt-b' }, el('div', { class: 'sc-ryt', 'aria-hidden': 'true' }, ...quarts), r15), el('div', { class: 'sc-part' }, jauge, reste));
+  function peindre(e, entrees) {
+    noeud.hidden = !e;
+    if (!e) return;
+    const total = e.totalTickets || 0, fait = e.checkedInTickets || 0, pct = total ? Math.min(100, Math.round(fait / total * 100)) : 0;
+    compter(n, fait, { format: nombre, cle: 'scan:n:' + e.id });
+    sur.textContent = t('sc_c_sur', { t: nombre(total) });
+    reste.textContent = t('sc_c_reste', { p: pct, r: nombre(Math.max(0, total - fait)) });
+    jauge.dataset.pct = String(pct);
+    pousser(plein, 'width', pct + '%', { cle: 'scan:p:' + e.id });
+    const phrase = t('sc_entres', { n: nombre(fait), t: nombre(total) });
+    if (dit.textContent !== phrase) dit.textContent = phrase;
+    const l = rythme(entrees), max = Math.max(1, ...l);
+    l.forEach((v, i) => { quarts[i].dataset.n = v; pousser(quarts[i], 'height', v ? Math.max(14, Math.round(100 * v / max)) + '%' : '4px', { cle: `scan:q${i}:${e.id}`, depart: '0%' }); });
+    r15.textContent = t('sc_rythme', { n: nombre(l.at(-1)) });
+  }
+  return { noeud, peindre };
 }
 
 export async function afficherScan(main, { fonction, signaler, heure, actif = () => true }, { codeInitial = '' } = {}) {
   quitterScan();
-  main.className = 'ad-main ad-main--scan';
+  main.className = 'mka-main mka-main--scan';
   main.setAttribute('aria-busy', 'true');
-  remplir(main, el('h1', { texte: t('sc_titre') }), squelette(t('chargement'), 'tuiles'));
-  let donnees = { events: [], attendees: [], recentScans: [] };
-  let choisi = null;
+  remplir(main, el('div', { class: 'vz' }, tete(t('sc_titre')), squelette(t('chargement'), 'tuiles')));
+  let donnees = { events: [], attendees: [], recentScans: [] }, choisi = null, envoi = false, lecture = 0;
   try { choisi = sessionStorage.getItem(CLE); } catch { /* rien */ }
 
-  const choix = el('select', { id: 'sc-soiree' });
-  /* compteur de la soirée choisie, dans le poste : anneau de progression et gros chiffre lisible de loin */
-  const compteur = el('p', { class: 'ad-sc-compte', 'data-sc-compte': true, 'aria-live': 'polite', hidden: true });
-  let dejaVu = '';
-  const arc = svg('circle', { class: 'ad-sc-arc', cx: '60', cy: '60', r: String(RAYON), 'stroke-dasharray': TOUR.toFixed(1), 'stroke-dashoffset': TOUR.toFixed(1) });
-  const anneau = el('span', { class: 'ad-sc-anneau', 'data-sc-anneau': true, 'data-pct': '0', 'aria-hidden': 'true' },
-    svg('svg', { viewBox: '0 0 120 120' }, svg('circle', { class: 'ad-sc-piste', cx: '60', cy: '60', r: String(RAYON) }), arc),
-    el('span', { class: 'ad-sc-pct' }));
-  const rythme = el('p', { class: 'ad-sc-rythme', 'data-sc-rythme': true, 'aria-live': 'off' });
-  const code = el('input', { id: 'sc-code', name: 'code', autocomplete: 'off', autocapitalize: 'characters', spellcheck: 'false', enterkeyhint: 'go', 'aria-describedby': 'sc-code-aide', value: codeInitial });
-  const resultat = el('div', { class: 'ad-sc-res', 'data-sc-resultat': true, role: 'status', 'aria-live': 'assertive', hidden: true });
-  const zoneCamera = el('div', { id: 'sc-camera', class: 'ad-sc-camera', hidden: true });
-  /* viseur : coins et ligne de balayage posés sur l'image de la caméra */
-  const viseur = el('div', { class: 'ad-sc-viseur', hidden: true }, zoneCamera, el('span', { class: 'ad-sc-coins', 'aria-hidden': 'true' }), el('span', { class: 'ad-sc-ligne', 'aria-hidden': 'true' }));
-  const btCamera = el('button', { type: 'button', class: 'ad-bt ad-bt--plein', 'data-sc-camera': true, 'aria-pressed': 'false', texte: t('sc_camera') });
-  const recents = el('ol', { class: 'ad-sc-liste', 'data-sc-recents': true });
-  const cherche = el('input', { id: 'sc-cherche', type: 'search', autocomplete: 'off', placeholder: t('sc_cherche_aide') });
-  const acheteurs = el('ul', { class: 'ad-sc-liste', 'data-sc-acheteurs': true });
+  const erreurs = Object.fromEntries(['soiree', 'camera', 'code'].map(k => [k, el('p', { class: 'mka-err sc-err', id: 'sc-err-' + k, role: 'alert', 'data-sc-err': k })]));
+  const dire = (k, texte = '') => { erreurs[k].textContent = texte; };
+  const choix = el('select', { id: 'sc-soiree', 'aria-describedby': 'sc-err-soiree' });
+  const code = el('input', { id: 'sc-code', name: 'code', autocomplete: 'off', autocapitalize: 'characters', spellcheck: 'false', enterkeyhint: 'go', placeholder: t('sc_code_ex'), 'aria-describedby': 'sc-err-code', value: codeInitial });
+  const compteur = compteurSoiree();
+  const recents = el('ol', { class: 'sc-liste', role: 'list', 'data-sc-recents': true });
+  const cherche = el('input', { id: 'sc-cherche', type: 'search', autocomplete: 'off', placeholder: t('sc_cherche_aide'), 'aria-label': t('sc_cherche') });
+  const acheteurs = el('ul', { class: 'sc-liste', role: 'list', 'data-sc-acheteurs': true }), suite = el('p', { class: 'vz-s sc-suite' });
 
   /* soirée choisie par son identifiant (deux soirées peuvent porter le même nom) ; un ancien choix enregistré par nom est retrouvé */
   const soiree = () => donnees.events.find(e => e.id === choisi) || donnees.events.find(e => e.name === choisi) || null;
   const norme = n => String(n || '').trim().toLowerCase();
   const memeSoiree = (id, nom) => { const e = soiree(); return id ? id === (e ? e.id : choisi) : !!e && norme(nom) === norme(e.name); };
 
-  function montrer(ton, titre, lignes = []) {
-    resultat.hidden = false;
-    resultat.className = 'ad-sc-res ad-sc-res--' + ton;
-    remplir(resultat, icone(ton), el('div', { class: 'ad-sc-res-c' }, el('p', { class: 'ad-sc-res-t', texte: titre }), ...lignes.filter(Boolean).map(l => el('p', { texte: l }))));
-    /* rejouer l'apparition à chaque scan, même quand le ton ne change pas */
-    resultat.classList.remove('ad-sc-res--neuf'); void resultat.offsetWidth; resultat.classList.add('ad-sc-res--neuf');
-  }
-  const billet = b => (b ? [b.holder_name || null, b.holder_email || null, b.ticket_code || null] : []);
+  const vise = () => { if (!cam.allumee()) code.focus(); };
+  const resultat = ecranResultat({ surSuivant: vise, surFrappe: () => { code.value = ''; code.focus(); } });
+  const cam = viseur({ actif, lireCode: extraireCode, surErreur: x => dire('camera', x), pret: () => { dire('camera'); return aSoiree(); },
+    /* un refus reste affiché jusqu'au geste de l'accueil ; une entrée validée laisse passer le billet suivant */
+    surCode: v => { if (envoi || (resultat.ton() && resultat.ton() !== 'ok')) return false; code.value = v; entrer(); return true; } });
+  enCours = { arreter: () => { cam.arreter(); resultat.fermer(); } };
+
+  const ligneEntree = x => el('li', { 'data-mv': x.code },
+    el('span', { class: 'sc-init', 'data-sc-init': true, 'aria-hidden': 'true', texte: initiales(x.nom || x.code) }),
+    el('span', { class: 'sc-qui' }, el('b', { texte: x.nom || x.code }), el('small', { texte: [x.type, x.nom ? x.code : ''].filter(Boolean).join(', ') })),
+    el('span', { class: 'sc-h', texte: heureCourte(x.le) }));
+  const aujourdhui = iso => new Date(iso).toDateString() === new Date().toDateString();
+  const heureCourte = iso => (aujourdhui(iso) ? new Date(iso).toLocaleTimeString(langue() === 'en' ? 'en-US' : 'fr-FR', { hour: '2-digit', minute: '2-digit' }) : heure(iso));
 
   function dessiner() {
     const e = soiree();
-    remplir(choix, el('option', { value: '', texte: t('sc_choisir') }), ...donnees.events.map(x => el('option', { value: x.id, selected: !!e && x.id === e.id, texte: [x.name, x.date].filter(Boolean).join(' · ') })));
-    compteur.hidden = !e;
-    const cle = e ? `${e.name}:${e.checkedInTickets}:${e.totalTickets}` : '';
-    if (cle !== dejaVu) {
-      dejaVu = cle;
-      const pct = e && e.totalTickets ? Math.round((e.checkedInTickets / e.totalTickets) * 100) : 0;
-      const borne = Math.min(100, pct);
-      anneau.dataset.pct = String(borne);
-      arc.setAttribute('stroke-dashoffset', (TOUR * (1 - borne / 100)).toFixed(1));
-      anneau.querySelector('.ad-sc-pct').textContent = borne + ' %';
-      remplir(compteur, e ? [anneau, el('span', { class: 'ad-sc-c' }, el('span', { class: 'ad-sc-n', texte: nombre(e.checkedInTickets) }),
-        el('span', { texte: t('sc_c_sur', { t: nombre(e.totalTickets) }) }),
-        el('span', { class: 'ad-meta', texte: t('sc_c_reste', { r: nombre(Math.max(0, e.totalTickets - e.checkedInTickets)) }) }))] : null);
-    }
-    const r = donnees.recentScans.filter(x => memeSoiree(x.event_id, x.event_name)).sort((a, b) => String(b.checked_in_at).localeCompare(String(a.checked_in_at)));
-    const n15 = r.filter(x => Date.now() - new Date(x.checked_in_at).getTime() <= QUART_HEURE).length;
-    rythme.hidden = !e;
-    remplir(rythme, el('span', { class: 'ad-sc-pouls' + (n15 ? ' ad-sc-pouls--actif' : ''), 'aria-hidden': 'true' }),
-      el('span', { texte: n15 === 0 ? t('sc_rythme_0') : n15 === 1 ? t('sc_rythme_1') : t('sc_rythme', { n: nombre(n15) }) }));
-    remplir(recents, ...(r.length ? r.slice(0, 10).map((x, i) => el('li', { class: i === 0 ? 'ad-sc-recent--dernier' : null },
-      el('span', { class: 'ad-sc-qui' }, el('span', { class: 'ad-sc-init', 'data-sc-init': true, 'aria-hidden': 'true', texte: initiales(x.holder_name || x.ticket_code) }),
-        el('span', { class: 'ad-sc-qui-n' }, el('span', { texte: x.holder_name || x.ticket_code }), x.holder_name ? el('span', { class: 'ad-meta', texte: x.ticket_code }) : null)),
-      el('span', { class: 'ad-meta ad-sc-h', texte: heure(x.checked_in_at) }))) : [el('li', { class: 'ad-meta', texte: t('sc_aucun_recent') })]));
+    remplir(choix, el('option', { value: '', texte: t('sc_choisir') }), ...donnees.events.map(x => el('option', { value: x.id, selected: !!e && x.id === e.id, texte: [x.name, dateCourte(x.date, langue())].filter(Boolean).join(', ') })));
+    const l = entreesDe(donnees, memeSoiree);
+    compteur.peindre(e, l);
+    reordonner(recents, () => remplir(recents, ...(l.length ? l.slice(0, RECENTS).map(ligneEntree) : [el('li', { class: 'vz-vide', texte: t('sc_aucun_recent') })])));
     filtrer();
   }
   function filtrer() {
-    const q = cherche.value.trim().toLowerCase();
-    const l = donnees.attendees.filter(a => memeSoiree(a.eventId, a.eventName) && (!q || [a.holderName, a.holderEmail, a.ticketCode].some(v => String(v || '').toLowerCase().includes(q))));
-    remplir(acheteurs, ...(l.length ? l.slice(0, 200).map(a => el('li', {},
-      el('span', {}, el('span', { texte: a.holderName || a.holderEmail || '—' }), el('span', { class: 'ad-meta', texte: [a.holderEmail, a.ticketCode].filter(Boolean).join(' · ') })),
-      el('span', { class: 'ad-statut ad-statut--' + (a.source === 'eventbrite' ? 'brouillon' : a.checkedIn ? 'publie' : 'archive'), texte: a.source === 'eventbrite' ? t('sc_eventbrite') : a.checkedIn ? t('sc_entre') : t('sc_pas_entre') }))) : [el('li', { class: 'ad-meta', texte: t('sc_aucun') })]));
+    const q = norme(cherche.value);
+    const l = donnees.attendees.filter(a => memeSoiree(a.eventId, a.eventName) && (!q || [a.holderName, a.holderEmail, a.ticketCode].some(v => norme(v).includes(q))));
+    remplir(acheteurs, ...(l.length ? l.slice(0, ACHETEURS).map(a => {
+      const etat = a.source === 'eventbrite' ? 'eventbrite' : a.checkedIn ? 'entre' : 'pas_entre';
+      return el('li', {}, el('span', { class: 'sc-qui' }, el('b', { texte: a.holderName || a.holderEmail || '—' }), el('small', { texte: [a.holderEmail, a.ticketCode].filter(Boolean).join(', ') })), el('span', { class: 'sc-etat', 'data-sc-etat': etat, texte: t('sc_' + etat) }));
+    }) : [el('li', { class: 'vz-vide', texte: t('sc_aucun') })]));
+    suite.textContent = l.length > ACHETEURS ? t('sc_plus', { n: nombre(ACHETEURS), t: nombre(l.length) }) : '';
   }
 
   async function charger(silencieux) {
-    try { donnees = await fonction('admin-events'); } catch (e) { if (!silencieux) signaler(e, () => charger(false)); return; }
+    const n = ++lecture;
+    actualiser.setAttribute('aria-busy', 'true');
+    let lu;
+    try { lu = await fonction('admin-events'); } catch (e) { if (!silencieux) signaler(e, () => charger(false)); return; } finally { if (n === lecture) actualiser.removeAttribute('aria-busy'); }
+    if (n !== lecture) return; /* une entrée ou une lecture plus récente est passée devant : jamais de compteur qui recule à tort */
+    donnees = { events: [], attendees: [], recentScans: [], ...lu };
     const e = soiree();
     choisi = e ? e.id : donnees.events.length === 1 ? donnees.events[0].id : null;
     dessiner();
   }
 
-  function reponseRefus(e) {
-    const c = e.corps || {};
-    if (c.status === 'already_checked_in') return montrer('attention', t('sc_deja'), [c.ticket?.checked_in_at ? t('sc_deja_le', { d: heure(c.ticket.checked_in_at) }) : null, ...billet(c.ticket)]);
-    if (c.status === 'wrong_event') return montrer('erreur', t('sc_mauvais'), [t('sc_mauvais_d', { e: c.ticket?.event_name || '' }), ...billet(c.ticket)]);
-    if (c.status === 'not_found') return montrer('erreur', t('sc_introuvable'), [t('sc_introuvable_d')]);
-    return montrer('erreur', t('sc_invalide', { s: c.status || e.statut }), billet(c.ticket));
+  const infos = b => ({ nom: b?.holder_name || '', lignes: [donnees.attendees.find(a => a.ticketCode && a.ticketCode === b?.ticket_code)?.tierName, b?.holder_email, b?.ticket_code] });
+  function refuser(c, statut) {
+    const i = infos(c.ticket), le = c.ticket?.checked_in_at, mot = 'sc_s_' + c.status;
+    if (c.status === 'already_checked_in') return resultat.montrer({ ton: 'attention', titre: t('sc_deja'), nom: i.nom, lignes: [le ? (aujourdhui(le) ? t('sc_deja_a', { h: heureCourte(le) }) : t('sc_deja_le', { d: heure(le) })) : null, ...i.lignes] });
+    if (c.status === 'wrong_event') return resultat.montrer({ ton: 'erreur', titre: t('sc_refuse'), nom: i.nom, lignes: [t('sc_mauvais_d', { e: c.ticket?.event_name || '' }), ...i.lignes] });
+    if (c.status === 'not_found') return resultat.montrer({ ton: 'erreur', titre: t('sc_inconnu'), lignes: [t('sc_introuvable_d'), extraireCode(code.value)] });
+    resultat.montrer({ ton: 'erreur', titre: t('sc_refuse'), nom: i.nom, lignes: [t('sc_invalide', { s: ['refunded', 'cancelled'].includes(c.status) ? t(mot) : c.status || statut }), ...i.lignes] });
   }
 
+  function aSoiree() {
+    dire('soiree', choisi ? '' : t('sc_err_soiree'));
+    if (!choisi) choix.focus();
+    return !!choisi;
+  }
   function pret() {
     const v = extraireCode(code.value);
-    code.value = v;
-    if (!choisi) { montrer('erreur', t('sc_err_soiree')); choix.focus(); return null; }
-    if (!v) { montrer('erreur', t('sc_err_code')); code.focus(); return null; }
+    code.value = v; dire('code');
+    if (!aSoiree()) return null;
+    if (!v) { dire('code', t('sc_err_code')); code.focus(); return null; }
     return v;
   }
-
-  async function entrer() {
-    const v = pret(); if (!v || enCours) return;
-    enCours = true; btEntrer.disabled = true;
-    try {
+  /* pendant la question au serveur, plus aucun ancien résultat à l'écran */
+  async function demander(faire, encore) {
+    if (envoi) return;
+    envoi = true; resultat.fermer(); btEntrer.disabled = btVerifier.disabled = true; cam.attendre(true);
+    try { await faire(); } catch (e) {
+      if (e.statut === 404 || e.statut === 409) { refuser(e.corps || {}, e.statut); son(false); } else signaler(e, encore);
+    } finally { envoi = false; btEntrer.disabled = btVerifier.disabled = false; cam.attendre(false); }
+  }
+  function entrer() {
+    const v = pret();
+    return v && demander(async () => {
       const d = await fonction('check-in-ticket', { methode: 'POST', corps: { ticket: v, eventId: choisi, eventName: soiree()?.name || '' } });
-      montrer('ok', t('sc_ok'), billet(d.ticket)); son(true);
-      const e = soiree(); if (e) e.checkedInTickets += 1;
+      resultat.montrer({ ton: 'ok', titre: t('sc_ok'), ...infos(d.ticket) }); son(true);
+      const e = soiree(), qui = d.ticket || {};
+      lecture++;
+      donnees = { ...donnees, events: donnees.events.map(x => (x === e ? { ...x, checkedInTickets: x.checkedInTickets + 1 } : x)),
+        attendees: donnees.attendees.map(a => (a.ticketCode && a.ticketCode === qui.ticket_code ? { ...a, checkedIn: true } : a)),
+        recentScans: [{ ticket_code: qui.ticket_code || v, event_id: e?.id, holder_name: qui.holder_name, checked_in_at: qui.checked_in_at || new Date().toISOString() }, ...donnees.recentScans] };
       code.value = '';
       dessiner(); charger(true);
-    } catch (e) {
-      if (e.statut === 404 || e.statut === 409) { reponseRefus(e); son(false); } else signaler(e, entrer);
-    } finally { enCours = false; btEntrer.disabled = false; if (!camera) code.focus(); }
+    }, entrer);
   }
-
-  async function verifier() {
-    const v = pret(); if (!v) return;
-    try {
+  function verifier() {
+    const v = pret();
+    return v && demander(async () => {
       const d = await fonction('validate-ticket', { query: `?ticket=${encodeURIComponent(v)}&eventId=${encodeURIComponent(choisi)}&eventName=${encodeURIComponent(soiree()?.name || '')}` });
-      if (d.status === 'already_checked_in') return reponseRefus({ corps: d });
-      if (d.valid) return montrer('info', t('sc_valide'), billet(d.ticket));
-      return reponseRefus({ corps: d });
-    } catch (e) { if (e.statut === 404 || e.statut === 409) reponseRefus(e); else signaler(e, verifier); }
+      if (d.status === 'already_checked_in' || !d.valid) return refuser(d);
+      const i = infos(d.ticket);
+      resultat.montrer({ ton: 'info', titre: t('sc_valide'), nom: i.nom, lignes: [t('sc_valide_d'), ...i.lignes], action: { texte: t('sc_entrer'), faire: entrer } });
+    }, verifier);
   }
 
-  btCamera.addEventListener('click', async () => {
-    if (camera) { await arreterCamera(); viseur.hidden = zoneCamera.hidden = true; btCamera.textContent = t('sc_camera'); btCamera.setAttribute('aria-pressed', 'false'); return; }
-    if (!choisi) { montrer('erreur', t('sc_err_soiree')); choix.focus(); return; }
-    viseur.hidden = zoneCamera.hidden = false; btCamera.textContent = t('sc_camera_stop'); btCamera.setAttribute('aria-pressed', 'true');
-    try {
-      const Html5Qrcode = await chargerBibliotheque();
-      camera = new Html5Qrcode('sc-camera');
-      const cam = camera;
-      await cam.start({ facingMode: 'environment' }, { fps: 10, qrbox: { width: 240, height: 240 }, aspectRatio: 1 }, lu => {
-        const v = extraireCode(lu), maintenant = Date.now();
-        if (enCours || (v === dernier.code && maintenant - dernier.a < MEME_CODE_MS)) return;
-        dernier = { code: v, a: maintenant };
-        code.value = v; entrer();
-      }, () => {});
-      if (!actif()) { try { await cam.stop(); } catch { /* déjà arrêtée */ } }
-    } catch {
-      camera = null; viseur.hidden = zoneCamera.hidden = true; btCamera.textContent = t('sc_camera'); btCamera.setAttribute('aria-pressed', 'false');
-      montrer('erreur', t('sc_camera_err'));
-    }
-  });
-
-  choix.addEventListener('change', () => { choisi = choix.value || null; try { sessionStorage.setItem(CLE, choisi || ''); } catch { /* rien */ } resultat.hidden = true; dessiner(); });
-  cherche.addEventListener('input', filtrer);
-  const btEntrer = el('button', { type: 'submit', class: 'ad-bt ad-bt--principal', 'data-sc-entrer': true, texte: t('sc_entrer') });
-  const form = el('form', { class: 'ad-sc-form', novalidate: true },
-    el('div', { class: 'ad-champ' }, el('label', { for: 'sc-code', texte: t('sc_code') }), code, el('p', { class: 'ad-aide', id: 'sc-code-aide', texte: t('sc_code_aide') })),
-    el('div', { class: 'ad-actions' }, btEntrer, el('button', { type: 'button', class: 'ad-bt', 'data-sc-verifier': true, texte: t('sc_verifier'), onclick: verifier })));
+  const actualiser = el('button', { type: 'button', class: 'vz-rond sc-actu', 'data-sc-actualiser': true, 'aria-label': t('sc_actualiser'), onclick: () => charger(false) },
+    svg('svg', { viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', 'stroke-width': 2, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', 'aria-hidden': 'true' }, svg('path', { d: 'M20 11a8 8 0 1 0-2.3 6M20 5v6h-6' })));
+  const btEntrer = el('button', { type: 'submit', class: 'vz-bt vz-bt--plein', 'data-sc-entrer': true, texte: t('sc_entrer') });
+  const btVerifier = el('button', { type: 'button', class: 'vz-bt', 'data-sc-verifier': true, texte: t('sc_verifier'), onclick: verifier });
+  const form = el('form', { class: 'sc-form', novalidate: true }, el('div', { class: 'mka-champ' }, el('label', { for: 'sc-code', texte: t('sc_code') }), code), erreurs.code, el('div', { class: 'sc-actes' }, btVerifier, btEntrer));
   form.addEventListener('submit', ev => { ev.preventDefault(); entrer(); });
+  code.addEventListener('input', () => dire('code'));
+  cherche.addEventListener('input', filtrer);
+  choix.addEventListener('change', () => { choisi = choix.value || null; garder(choisi); dire('soiree'); dessiner(); });
 
   await charger(false);
   if (!actif()) return;
   main.removeAttribute('aria-busy');
-  remplir(main, 
-    el('h1', { texte: t('sc_titre') }), el('p', { class: 'ad-sous', texte: t('sc_intro') }),
-    el('div', { class: 'ad-sc' },
-      el('section', { class: 'ad-carte ad-sc-poste' },
-        el('div', { class: 'ad-champ' }, el('label', { for: 'sc-soiree', texte: t('sc_soiree') }), choix),
-        donnees.events.length ? null : el('p', { class: 'ad-meta', texte: t('sc_aucune_soiree') }),
-        compteur, rythme,
-        btCamera, viseur, resultat, form),
-      el('div', { class: 'ad-sc-listes' },
-        el('section', { class: 'ad-section' }, el('h2', { texte: t('sc_recents') }), el('div', { class: 'ad-cadre' }, recents)),
-        el('section', { class: 'ad-section' }, el('h2', { texte: t('sc_participants') }),
-          el('div', { class: 'ad-champ' }, el('label', { for: 'sc-cherche', texte: t('sc_cherche') }), cherche), el('div', { class: 'ad-cadre' }, acheteurs)))));
-  dessiner();
+  const vueR = el('div', {}, recents), vueA = el('div', { hidden: true }, cherche, acheteurs, suite), vue = el('div', { id: 'sc-vue', role: 'tabpanel' }, vueR, vueA);
+  const barre = onglets({ titre: t('sc_listes'), panneau: 'sc-vue', attr: 'data-sc-onglet', actif: 'recents', liste: [{ cle: 'recents', nom: t('sc_recents') }, { cle: 'acheteurs', nom: t('sc_participants') }],
+    surChoix: (c, sens) => { vueR.hidden = c !== 'recents'; vueA.hidden = c === 'recents'; echanger(vue, sens, vueR, vueA); } });
+  remplir(main, el('div', { class: 'vz sc' }, tete(t('sc_titre'), actualiser),
+    el('div', { class: 'sc-poste' },
+      el('div', {}, el('div', { class: 'mka-champ' }, el('label', { class: 'mka-cache', for: 'sc-soiree', texte: t('sc_soiree') }), choix), erreurs.soiree,
+        donnees.events.length ? null : el('p', { class: 'vz-vide', texte: t('sc_aucune_soiree') }),
+        compteur.noeud, ...cam.noeuds, erreurs.camera, form),
+      el('div', { class: 'sc-cote' }, barre, vue)), resultat.noeud));
   if (codeInitial && choisi) verifier();
-  minuteur = setInterval(() => { if (document.visibilityState === 'visible' && !enCours) charger(true); }, 30000);
+  relecture = () => charger(true);
+  minuteur = setInterval(() => { if (document.visibilityState === 'visible' && !envoi) charger(true); }, RELECTURE_MS);
 }

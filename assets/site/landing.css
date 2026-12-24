@@ -16,7 +16,7 @@
 /* haut : le billet */
 .ld-hero{max-width:1080px;margin:0 auto;padding:0 16px}
 .ld-tk{border:1px solid var(--ln);border-radius:22px;background:var(--cd)}
-.ld-ph{border-radius:21px 21px 0 0;overflow:hidden}
+.ld-ph{border-radius:21px 21px 0 0;overflow:hidden;view-transition-name:mk-affiche}
 .ld-ph img{aspect-ratio:3/1;height:auto}
 .ld-a{padding:16px 16px 14px}
 .ld-hero h1{font-size:clamp(28px,8.5vw,56px);line-height:1.05;margin-top:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -25,7 +25,7 @@
 /* encoches : demi-cercles couleur de la page posés sur le bord du billet (aucun débord), trait seulement côté billet */
 .ld-cut::before,.ld-cut::after{content:"";position:absolute;top:-12px;width:22px;height:22px;border-radius:50%;background:var(--sand,#f4ede2);box-shadow:inset 0 0 0 1px var(--ln)}
 .ld-cut::before{left:-24px;clip-path:inset(0 0 0 calc(50% - 1px))}.ld-cut::after{right:-24px;clip-path:inset(0 calc(50% - 1px) 0 0)}
-.ld-f{display:grid;grid-template-columns:repeat(4,auto);justify-content:space-between;gap:8px;padding:14px 16px}
+.ld-f{display:grid;grid-auto-flow:column;grid-auto-columns:auto;justify-content:space-between;gap:8px;padding:14px 16px}
 .ld-f>div{font-size:14px;font-weight:600;white-space:nowrap}
 .ld-f small{display:block;font:500 12px var(--mono,monospace);letter-spacing:.06em;text-transform:uppercase;color:var(--mut,inherit);opacity:.9}
 .ld-c{padding:0 16px 16px}

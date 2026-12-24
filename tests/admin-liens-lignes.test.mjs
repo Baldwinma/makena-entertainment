@@ -162,7 +162,7 @@ test('pass : cachés un par un sous ★ ; cadrage des couvertures au curseur', a
 test('un interrupteur par élément de la page, écrit dans le contenu', async () => {
   const p = await ouvrir(375);
   const l = await p.$$eval('[data-lk-element]', x => x.map(b => [b.dataset.lkElement, b.getAttribute('aria-checked')]));
-  assert.deepEqual(l.map(x => x[0]), ['logo', 'nom', 'accroche', 'billets', 'photo', 'dates', 'prix', 'groupe', 'soirees', 'tout', 'passes', 'passes_haut', 'vignettes', 'lieux', 'site', 'externes', 'reseaux', 'barre']);
+  assert.deepEqual(l.map(x => x[0]), ['logo', 'nom', 'accroche', 'billets', 'photo', 'dates', 'prix', 'groupe', 'groupe_apres', 'soirees', 'tout', 'passes', 'passes_haut', 'passes_animes', 'vignettes', 'lieux', 'site', 'externes', 'reseaux', 'barre']);
   assert.ok(l.every(x => x[1] === 'true'));
   await p.click('[data-lk-element="passes"]');
   assert.equal(await p.getAttribute('[data-lk-element="passes"]', 'aria-checked'), 'false');

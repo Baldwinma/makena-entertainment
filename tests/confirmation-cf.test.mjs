@@ -47,7 +47,7 @@ test('merci personnalisé, un seul message (billets prêts + e-mail), billet com
   assert.equal(await bt.getAttribute('aria-expanded'), 'false');
   await bt.click();
   assert.equal(await bt.getAttribute('aria-expanded'), 'true');
-  assert.equal(await p.isVisible('[data-cmd-billets]'), true);
+  await p.waitForSelector('[data-cmd-billets]', { timeout: 3000 }); /* s'ouvre en glissant : hauteur nulle à la première image */
   assert.match(await p.textContent('[data-cmd-billets]'), /MK-2/);
   assert.deepEqual(p.errs, []);
 });

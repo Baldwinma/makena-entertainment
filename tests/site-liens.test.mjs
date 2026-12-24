@@ -10,14 +10,21 @@ import { lireIndex, chargerPage } from '../netlify/functions/lib/site/contenu.mj
 const lds = h => [...h.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map(m => JSON.parse(m[1]));
 const INTERDIT = /(official|partner|sponsor|presents)[^.<]{0,40}afro ?nation|afro ?nation[^.<]{0,40}(official|partner|sponsor|presents)/i;
 
-test('/links : un seul h1 avec le nom, phrase courte, billets puis groupe puis soirées puis réseaux', async () => {
+test('/links : un seul h1 avec le nom, phrase courte, billets puis soirées puis groupe puis réseaux ; ordre réglable', async () => {
   const h = await rendu('/links');
   assert.ok(h, 'page rendue');
   assert.equal((h.match(/<h1[\s>]/g) || []).length, 1);
   assert.match(h, /<h1[^>]*>Makena Entertainment<\/h1>/);
   assert.match(h, /The most iconic parties of your life/);
-  const ordre = ['class="lk-pr', 'class="lk-gd', 'class="lk-ev', 'class="lk-fin', 'class="lk-soc'].map(x => h.indexOf(x));
-  assert.ok(ordre.every((x, i) => x > 0 && (!i || x > ordre[i - 1])), 'ordre : ' + ordre);
+  const suivi = (h, blocs) => { const o = blocs.map(x => h.indexOf(`class="lk-${x}`)); assert.ok(o.every((x, i) => x > 0 && (!i || x > o[i - 1])), 'ordre : ' + o); };
+  suivi(h, ['pr', 'ev', 'gd', 'fin', 'soc']);
+  const avant = await rendu('/links', avec(c => { c.affichage = { groupe_apres: false }; }));
+  suivi(avant, ['pr', 'gd', 'ev', 'fin', 'soc']);
+  /* les vagues de couleur suivent toujours la photo, une seule fois */
+  for (const [x, bloc] of [[h, 'ev'], [avant, 'gd'], [await rendu('/links', avec(c => { c.affichage = { soirees: false }; })), 'gd']]) {
+    assert.equal(x.split('class="q1"').length, 2, 'vagues une fois');
+    assert.match(x, new RegExp(`class="lk-${bloc} lk-co"><span class="lk-fd" aria-hidden="true">(?:(?!</span>).)*class="q1"`));
+  }
 });
 
 test('/links : le haut mène aux billets de Portimão, prix automatique', async () => {
@@ -185,11 +192,11 @@ const ouvrir = async (o = {}, avant = null) => {
   return p;
 };
 
-test('premier écran : acheter et rejoindre le groupe visibles sans descendre', async () => {
+test('premier écran : acheter et le prix des pass visibles sans descendre', async () => {
   for (const [width, height] of [[390, 844], [360, 660]]) {
     const p = await ouvrir({ viewport: { width, height }, reducedMotion: 'reduce' });
-    const [achat, groupe, larg] = await p.evaluate(() => [document.querySelector('.lk-pr .lk-bo').getBoundingClientRect().bottom, document.querySelector('.lk-gd .lk-bo').getBoundingClientRect().bottom, (i => i.width / i.height)(document.querySelector('.lk-pr img').getBoundingClientRect())]);
-    assert.ok(achat < height && groupe < height, `${width} × ${height} : ${achat}, ${groupe}`);
+    const [achat, pass, larg] = await p.evaluate(() => [document.querySelector('.lk-pr .lk-bo').getBoundingClientRect().bottom, document.querySelector('.lk-ps .lk-pi').getBoundingClientRect().bottom, (i => i.width / i.height)(document.querySelector('.lk-pr img').getBoundingClientRect())]);
+    assert.ok(achat < height && pass < height, `${width} × ${height} : ${achat}, ${pass}`);
     assert.ok(Math.abs(larg - .75) < .01, 'photo 3/4 : ' + larg);
     assert.deepEqual(p.errs, []);
   }
@@ -294,4 +301,48 @@ test('grande photo masquée : le bouton ne touche pas les dates', async () => {
       assert.ok(haut - bas >= 16, `${width} : ${haut - bas}`);
     }
   } finally { autre.close(); }
+});
+
+test('pass animés : balancement et reflet sans mise en page, au repos hors de l’écran, coupés par l’interrupteur ou le mouvement réduit', async () => {
+  assert.match(await rendu('/links'), /class="lk-ev3 vif"/);
+  assert.match(await rendu('/links', avec(c => { c.affichage = { passes_animes: false }; })), /class="lk-ev3"/);
+  const etats = p => p.evaluate(() => document.getAnimations().filter(a => /^lk-(balance|leve|reflet)$/.test(a.animationName || '')).map(a => [a.playState, ...new Set(a.effect.getKeyframes().flatMap(k => Object.keys(k)))].filter(x => !/offset|easing|composite|Offset/.test(x)).join()));
+  const p = await ouvrir({});
+  await p.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }));
+  await p.waitForFunction(() => document.querySelector('.lk-ev').classList.contains('dort') || document.querySelector('.lk-ev').getBoundingClientRect().top < innerHeight + 140);
+  await p.evaluate(() => document.querySelector('.lk-ps').scrollIntoView({ block: 'center', behavior: 'instant' }));
+  await p.waitForFunction(() => !document.querySelector('.lk-ev').classList.contains('dort'));
+  const l = await etats(p);
+  assert.equal(l.length, 9);
+  assert.ok(l.every(x => /^running,(rotate|translate|scale|,)+$/.test(x)), l.join(' | '));
+  /* le badge levé reste dans son bloc */
+  const hors = await p.evaluate(() => { const ca = document.querySelector('.lk-ps').closest('.lk-ca').getBoundingClientRect(); let pire = 1e9; for (let t = 0; t < 14400; t += 200) { document.getAnimations().filter(a => /^lk-(balance|leve)$/.test(a.animationName || '')).forEach(a => { a.pause(); a.currentTime = t; }); for (const b of document.querySelectorAll('.lk-bd')) { const r = b.getBoundingClientRect(); pire = Math.min(pire, r.top - ca.top, r.left - ca.left, ca.right - r.right); } } return pire; });
+  assert.ok(hors >= 1, 'marge ' + hors);
+});
+
+test('premier écran : le haut des pass se voit déjà ; la vague ne mord pas le bouton', async () => {
+  for (const [width, height] of [[360, 640], [390, 664], [412, 780]]) {
+    const p = await ouvrir({ viewport: { width, height }, reducedMotion: 'reduce' });
+    const haut = await p.$eval('.lk-bd--fort', x => x.getBoundingClientRect().top);
+    assert.ok(haut <= height - 25, `${width} × ${height} : ${haut}`);
+    /* points du contour du bouton (pilule), comparés au vrai tracé des trois vagues */
+    const mordus = await p.evaluate(() => {
+      const r = document.querySelector('.lk-pr .lk-bo').getBoundingClientRect(), ray = r.height / 2, pts = [];
+      for (let x = r.left + ray; x <= r.right - ray; x += 4) pts.push([x, r.bottom]);
+      for (let a = 0; a <= 90; a += 10) pts.push([r.right - ray + ray * Math.sin(a * Math.PI / 180), r.bottom - ray + ray * Math.cos(a * Math.PI / 180)]);
+      const traces = [...document.querySelectorAll('.lk-ev .lk-fd [class^=q] path, .lk-ev .lk-fd path[class^=q]')];
+      return [traces.length, traces.flatMap(t => { const m = t.getScreenCTM().inverse(); return pts.filter(([x, y]) => t.isPointInFill(new DOMPoint(x, y).matrixTransform(m))); }).length];
+    });
+    assert.ok(mordus[0] >= 3, 'tracés trouvés : ' + mordus[0]);
+    assert.equal(mordus[1], 0, 'bouton dégagé à ' + width);
+  }
+});
+
+test('défilement : la pente est posée sur les fonds seuls, jamais sur la page entière', async () => {
+  const p = await ouvrir({});
+  await p.evaluate(() => new Promise(ok => { let i = 0; (function f() { scrollBy({ top: 30, behavior: 'instant' }); i++ < 8 ? requestAnimationFrame(f) : ok(); })(); }));
+  assert.equal(await p.$eval('.lk', x => x.getAttribute('style')?.includes('--lk-a') ?? false), false);
+  assert.match(await p.$eval('.lk-ev .lk-fd', x => x.style.transform), /skewY/);
+  assert.equal(await p.$eval('.lk-ev .lk-fd', x => getComputedStyle(x).willChange), 'transform');
+  assert.equal(await p.$eval('.lk-ev', x => getComputedStyle(x).animationName), 'none');
 });

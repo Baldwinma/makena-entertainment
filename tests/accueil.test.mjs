@@ -283,15 +283,32 @@ test('menu de l’accueil : « Events » mène bien à sa section', async () => 
   }
 });
 
-/* LCP mobile = photo de la première carte « Coming up » : posée dans le HTML et préchargée, pas découverte par le script */
-test('Coming up : la photo de la première carte est dans le HTML et préchargée (LCP)', async () => {
+/* les photos d'en dessous ne prennent pas la connexion de celle du haut ; un geste du visiteur les fait partir tout de suite */
+for (const geste of [false, true]) test(`ouverture : les photos d’en dessous attendent ${geste ? 'mais un geste les lance' : 'la photo du haut'}`, async () => {
+  const p = await b.newPage({ viewport: { width: 390, height: 844 } });
+  let lacher; const attente = new Promise(r => { lacher = r; });
+  await p.route(/hero(-800)?\.webp/, async r => { await attente; await r.continue(); });
+  await p.goto(srv.url + '/', { waitUntil: 'domcontentloaded' });
+  await p.waitForTimeout(700);
+  const n = await p.locator('[data-bg], [data-bgi]').count();
+  assert.ok(n > 0, 'elles attendent');
+  assert.equal(await p.locator('.hero [data-bg]').count(), 0, 'la vignette du haut n’attend pas');
+  assert.ok(await p.locator('.rowb[data-bgi]').count() > 0, 'cartes suivantes en attente');
+  if (geste) await p.mouse.wheel(0, 200); else lacher();
+  await p.waitForFunction(() => !document.querySelector('.rowb[data-bgi]'), null, { timeout: 2500 });
+  lacher();
+  await p.close();
+});
+
+/* photo de la première carte « Coming up » : visible dès l'ouverture, donc dans le HTML et préchargée, après la photo du haut */
+test('Coming up : la photo de la première carte est dans le HTML et préchargée', async () => {
   const html = await (await fetch(srv.url + '/')).text();
   const carte = html.match(/<div id="ev-[^"]+" class="rowb"[^>]*>/);
   assert.ok(carte, 'première carte trouvée');
   assert.doesNotMatch(carte[0], /data-bgi=/, 'pas de chargement différé sur la première carte');
   const u = carte[0].match(/--bgi:url\(([^)]+)\)/);
   assert.ok(u, 'image posée directement : ' + carte[0]);
-  assert.match(html, new RegExp(`<link rel="preload" as="image" href="${u[1].replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}"[^>]*fetchpriority="high"`), 'préchargée en priorité');
+  assert.match(html, new RegExp(`<link rel="preload" as="image" href="${u[1].replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}">`), 'préchargée, sans passer devant la photo du haut');
   const autres = html.match(/<div id="ev-[^"]+" class="rowb"[^>]*>/g).slice(1);
   assert.ok(autres.every(x => /data-bgi=/.test(x)), 'les autres cartes restent différées');
 });

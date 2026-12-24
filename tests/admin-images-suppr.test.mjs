@@ -32,6 +32,7 @@ test('supprimer une image envoyée et inutilisée : retirée de site/envois', as
   const l = s.appels.find(a => a.url.includes('/rest/v1/'));
   assert.match(decodeURIComponent(l.url), /key=like\.site:\*/);
   assert.match(decodeURIComponent(l.url), /key=not\.like\.site:historique:\*/, 'l’historique ne bloque pas');
+  assert.match(decodeURIComponent(l.url), /key=not\.like\.site:sauvegarde:\*/, 'une copie de sécurité non plus');
 });
 
 test('image encore utilisée : 409 avec les pages, rien supprimé', async () => {

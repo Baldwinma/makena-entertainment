@@ -49,15 +49,15 @@ async function dejaEnvoye(empreinte, ext, { url, entetes, f }) {
 /** Nom d'un fichier de site/envois : lettres, chiffres, points et tirets, jamais de dossier ni de fichier caché. */
 const NOM_ENVOI = /^[a-z0-9][a-z0-9._-]{0,120}\.(webp|jpe?g|png|mp4|webm)$/i;
 
-/** Réglages du site (pages, brouillons, communs), sans l'historique ; null si la base ne répond pas. */
+/** Réglages du site (pages, brouillons, communs), sans l'historique ni les copies de sécurité ; null si la base ne répond pas. */
 async function reglages({ url, entetes, f }) {
-  const r = await f(`${url}/rest/v1/app_settings?select=key,value&key=like.${encodeURIComponent('site:*')}&key=not.like.${encodeURIComponent('site:historique:*')}`, {
+  const r = await f(`${url}/rest/v1/app_settings?select=key,value&key=like.${encodeURIComponent('site:*')}&key=not.like.${encodeURIComponent('site:historique:*')}&key=not.like.${encodeURIComponent('site:sauvegarde:*')}`, {
     headers: entetes(), signal: AbortSignal.timeout(DELAI_MS),
   });
   return r.ok ? r.json() : null;
 }
 
-/** Supprime une image envoyée, sauf si une page, un brouillon ou un réglage du site l'utilise encore (l'historique ne compte pas). */
+/** Supprime une image envoyée, sauf si une page, un brouillon ou un réglage du site l'utilise encore (l'historique et les copies de sécurité ne comptent pas). */
 async function supprimer(nom, { url, cle, entetes, f }) {
   if (!NOM_ENVOI.test(nom) || nom.includes('..')) return json(400, { erreur: 'nom' });
   if (!url || !cle) return json(503, { erreur: 'base' });

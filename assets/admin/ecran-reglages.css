@@ -79,6 +79,7 @@ html[data-ad-theme=clair] .le-tag{color:#8A4B00}
 .rg-textes .mka-groupe>.mka-aide{display:none} /* déjà dite une fois, en haut */
 :is(.rg,.vz-pan-corps) :is(.mka-aide,.mka-meta,.mka-err){font-size:13px}
 .rg-bloc{padding-top:20px}.rg-cherche{display:grid;gap:6px}.vz .rg-compte:empty{display:none}
+.rg-jumeaux{display:grid;gap:8px;justify-items:start}.rg-jumeaux .vz-bt{width:auto;padding:0 20px}
 .rg-bloc>.vz-s{margin:12px 0 8px}
 .rg-textes .mka-groupe{margin:0;padding:0;border:0;border-bottom:1px solid var(--vz-ligne)}
 .rg-textes .mka-groupe--replie>summary{min-height:60px;font-size:17px;font-weight:600}

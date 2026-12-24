@@ -5,7 +5,7 @@
 import { t, etendre } from './i18n.js';
 import { el, dollars, telechargerCsv, remplir, squelette } from './dom.js';
 import { champEssai } from './essai.js';
-import { nombre, rang, vide, deux } from './ventes-pieces.js';
+import { enAnglais, nombre, rang, vide, deux } from './ventes-pieces.js';
 import { ouvrirPanneau, fermerPanneau } from './ventes-panneau.js';
 
 etendre({
@@ -48,9 +48,8 @@ etendre({
   vo_reessayer: ['Réessayer les échecs ({n})', 'Retry the failures ({n})'], vo_voir_contacts: ['Voir les contacts', 'See contacts'],
 });
 
-const SEJOURS = { PC2026: 'Punta Cana 2026', AS2027: 'Afriskii 2027' };
 const CHAMBRES = { triple: 'Triple', double: 'Double', single: 'Single', shared: 'Shared', private: 'Private' };
-const jour = iso => (iso ? new Date(iso).toLocaleDateString('en-CA') : '—');
+const jour = iso => (iso ? new Date(iso).toLocaleDateString(enAnglais() ? 'en-US' : 'fr-FR', { day: 'numeric', month: 'short', year: 'numeric' }) : '—');
 
 /** Montants d'une réservation (centimes). */
 export function comptes(b) {
@@ -64,8 +63,9 @@ export function comptes(b) {
 const PAR_PAGE = 25;
 const statutDe = b => (b.payment_status !== 'paid' ? 'attente' : comptes(b).reste === 0 ? 'solde' : 'paye');
 const nomDe = b => [b.primary_first_name, b.primary_last_name].filter(Boolean).join(' ') || b.primary_email || '—';
-const sejourDe = b => SEJOURS[b.trip_id] || b.trip_id || '';
-const quoi = b => [sejourDe(b), CHAMBRES[b.room_type] || b.room_type, b.guest_count ? t('vo_personnes', { n: b.guest_count }) : ''].filter(Boolean).join(', ');
+/** Nom du séjour, tel qu'il est écrit dans Réglages › Séjours ; son code s'il n'y est plus. */
+const sejourDe = (ctx, b) => ctx.sejours[b.trip_id] || b.trip_id || '';
+const quoi = (ctx, b) => [sejourDe(ctx, b), CHAMBRES[b.room_type] || b.room_type, b.guest_count ? t('vo_personnes', { n: b.guest_count }) : ''].filter(Boolean).join(', ');
 const contient = (b, q) => !q || [b.booking_ref, b.primary_first_name, b.primary_last_name, b.primary_email, b.primary_phone, ...(b.guests || []).flatMap(g => [g.first_name, g.last_name, g.email])].some(v => String(v || '').toLowerCase().includes(q));
 const trio = (l, attrs) => el('dl', { class: 'vz-trio', ...attrs }, ...l.map(([v, k]) => el('div', {}, el('dt', { texte: t(k) }), el('dd', { texte: v }))));
 /** Grands chiffres : sans « .00 ». */
@@ -78,7 +78,7 @@ function etiquette(b) {
   const s = statutDe(b), texte = s === 'attente' ? t('vo_non_payee') : s === 'solde' ? t('vo_solde_ok') : t('vo_reste', { m: dollars(comptes(b).reste) });
   return el('span', { class: 'vz-st vz-st--' + (s === 'paye' ? 'acompte' : s), texte });
 }
-const ligneResa = (ctx, b) => rang({ nom: nomDe(b), valeur: dollars(comptes(b).paye), sous: quoi(b), sousDroite: etiquette(b), faire: () => panneauResa(ctx, b), attrs: { 'data-resa': b.booking_ref } });
+const ligneResa = (ctx, b) => rang({ nom: nomDe(b), valeur: dollars(comptes(b).paye), sous: quoi(ctx, b), sousDroite: etiquette(b), faire: () => panneauResa(ctx, b), attrs: { 'data-resa': b.booking_ref } });
 
 /** Lien de paiement du solde : créé ici, envoyé par vous. */
 function blocLien(ctx, b, err) {
@@ -127,7 +127,7 @@ function panneauResa(ctx, b) {
   ouvrirPanneau({ titre: nomDe(b), sous: t('vo_p_sous', { r: b.booking_ref || '—', d: jour(b.created_at) }), cle: 'resa:' + b.id },
     trio([[rond(c.total), 'vo_p_total'], [rond(c.paye), 'vo_p_paye'], [rond(c.reste), 'vo_p_reste']]),
     el('section', { 'data-resa-fiche': b.booking_ref },
-      rang({ nom: t('vo_statut'), valeur: etiquette(b) }), info('vo_sejour', sejourDe(b)), info('vo_chambre', CHAMBRES[b.room_type] || b.room_type), info('vo_d_prix', dollars(b.price_per_person)),
+      rang({ nom: t('vo_statut'), valeur: etiquette(b) }), info('vo_sejour', sejourDe(ctx, b)), info('vo_chambre', CHAMBRES[b.room_type] || b.room_type), info('vo_d_prix', dollars(b.price_per_person)),
       c.acompte ? info('vo_d_acompte', dollars(c.acompte)) : null, c.solde ? info('vo_d_solde', dollars(c.solde)) : null, info('vo_d_paye_le', b.paid_at && jour(b.paid_at)),
       info('vo_col_email', e), info('vo_d_tel', b.primary_phone), info('vo_d_pays', b.primary_country), info('vo_d_coloc', b.needs_roommate && t('vo_oui')),
       info('vo_relancee', b.reminder_sent_at && jour(b.reminder_sent_at)), info('vo_d_demandes', b.special_requests)),
@@ -148,7 +148,7 @@ function vueResas(ctx, resas) {
   const sejours = [...new Set(resas.map(b => b.trip_id).filter(Boolean))].sort();
   const resume = el('span'), pli = el('details', { class: 'vz-pli', 'data-vo-filtres': true, open: !!(e.sejour || e.statut) }, el('summary', {}, resume),
     el('div', { class: 'vz-pli-corps' }, el('div', { class: 'mka-filtres vz-champs', role: 'group', 'aria-label': t('vo_filtrer') },
-      choix('statut', [['paye', t('vo_f_paye')], ['solde', t('vo_f_solde')], ['attente', t('vo_f_attente')]]), sejours.length > 1 ? choix('sejour', sejours.map(x => [x, SEJOURS[x] || x])) : null)));
+      choix('statut', [['paye', t('vo_f_paye')], ['solde', t('vo_f_solde')], ['attente', t('vo_f_attente')]]), sejours.length > 1 ? choix('sejour', sejours.map(x => [x, ctx.sejours[x] || x])) : null)));
   const chiffres = el('div', { 'aria-live': 'polite' }), liste = el('div', { 'data-vo-liste': true });
   const csv = bouton(t('vo_csv'), () => exporter(resas)); csv.disabled = !resas.length;
   function dessiner() {
@@ -182,7 +182,7 @@ function blocRelances(ctx, attente) {
   }, 'vz-bt--plein'));
 }
 
-const blocColocs = (ctx, l) => bloc(t('vo_colocs'), { 'data-vo-colocs': true }, l.length ? deux(...l.map(b => rang({ nom: nomDe(b), valeur: CHAMBRES[b.room_type] || b.room_type || '', sous: b.primary_email || '', sousDroite: sejourDe(b), faire: () => panneauResa(ctx, b) }))) : vide(t('vo_colocs_vide')));
+const blocColocs = (ctx, l) => bloc(t('vo_colocs'), { 'data-vo-colocs': true }, l.length ? deux(...l.map(b => rang({ nom: nomDe(b), valeur: CHAMBRES[b.room_type] || b.room_type || '', sous: b.primary_email || '', sousDroite: sejourDe(ctx, b), faire: () => panneauResa(ctx, b) }))) : vide(t('vo_colocs_vide')));
 
 /** Liste d'intérêt : contacts, essai à soi, envoi à tous, nouvel essai des seuls échecs. */
 function blocInteret(ctx, contacts) {
@@ -215,7 +215,7 @@ export async function afficherVoyages(main, outils) {
   try {
     [res, attente, interet] = await Promise.all([fonction('admin-trip-bookings'), fonction('admin-send-reminder'), fonction('admin-trip-blast').catch(() => ({ contacts: [] }))]);
   } catch (e) { return signaler(e, recharger); } finally { main.removeAttribute('aria-busy'); }
-  const ctx = Object.assign(outils, { recharger }), resas = res.bookings || [];
+  const ctx = Object.assign(outils, { recharger, sejours: res.sejours || {} }), resas = res.bookings || [];
   remplir(main, el('div', { class: 'vz vo' }, main.closest('details') ? null : el('h2', { texte: t('vo_titre') }),
     vueResas(ctx, resas), blocRelances(ctx, attente.bookings || []), blocColocs(ctx, resas.filter(b => b.payment_status === 'paid' && b.needs_roommate)), blocInteret(ctx, interet.contacts || [])));
 }

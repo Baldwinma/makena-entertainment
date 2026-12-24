@@ -157,7 +157,7 @@ export const sortie = c => {
   const x = c.sortie;
   if (!x || x.actif === false) return '';
   const sugg = ((x.suggestions || []).length ? x.suggestions : (c.menu || []).flatMap(m => m.sous || [])).filter(s => s && s.href && s.texte).slice(0, 3);
-  const ligne = s => { const im = imageSure(s.image); return `<li><a class="mk-exit-s" href="${href(s.href)}" data-mk-ev="exit_suggestion">${im ? `<img src="${e(im)}" alt="" width="56" height="56" loading="lazy" decoding="async">` : ''}<span><b>${e(s.texte)}</b>${s.info ? `<small>${e(s.info)}</small>` : ''}</span><i aria-hidden="true">→</i></a></li>`; };
+  const ligne = s => { const im = imageSure(s.image); return `<li><a class="mk-exit-s" href="${href(s.href)}" data-mk-ev="exit_suggestion">${im ? `<img src="${e(reduite(im))}" alt="" width="56" height="56" loading="lazy" decoding="async">` : ''}<span><b>${e(s.texte)}</b>${s.info ? `<small>${e(s.info)}</small>` : ''}</span><i aria-hidden="true">→</i></a></li>`; };
   const texteP = e(x.texte_panier || '').replace('{n}', '<b class="mk-exit-n">0</b>');
   return `<dialog class="mk-exit mk-glisse" aria-labelledby="mk-exit-tv">
  <button type="button" class="mk-exit-x"><span class="mk-vh">${th('commun.fermer')}</span><span aria-hidden="true">×</span></button>

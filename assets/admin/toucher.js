@@ -43,3 +43,34 @@ export function montrerChamp(input) {
   boite.scrollIntoView({ block: 'center', behavior: 'auto' });
   if (!immobile()) boite.animate?.([{ backgroundColor: 'color-mix(in srgb,var(--vz-tq) 34%,transparent)' }, { backgroundColor: 'transparent' }], { duration: 1100, easing: 'ease-out' });
 }
+
+/** Contenu d'une page → champs cherchables, sans dessiner son formulaire. */
+const champsDe = o => (typeof o === 'string' ? [{ input: Symbol('champ'), valeur: o }] : o && typeof o === 'object' ? Object.values(o).flatMap(champsDe) : []);
+
+/** Pages d'où peut venir un texte vu sur la page `id` : elle-même, la partie commune, puis sa destination, ses soirées, et pour l'accueil ce qu'il annonce. */
+function voisines(pages, id) {
+  const ici = pages.find(p => p.id === id), enLigne = p => p.id !== id && p.id !== 'commun' && p.statut === 'publie';
+  return [[id], ['commun'], pages.filter(p => enLigne(p) && (p.parent === id || p.id === ici?.parent || (ici?.chemin === '/' && /^(festival|voyage)$/.test(p.modele)))).map(p => p.id)];
+}
+
+/** Où se change un texte absent du formulaire ouvert ? Rend { id, titre } d'une page, { textes: true }, ou null. */
+export async function trouverAilleurs({ api, pages, id, touche, sauf = [], textes = false }) {
+  const porte = async x => { try { const d = await api('?action=page&id=' + encodeURIComponent(x)); return champsTouches(champsDe(d.contenu), touche).length > 0; } catch { return false; /* page illisible : on cherche dans les autres */ } };
+  for (const groupe of voisines(pages, id)) {
+    const l = groupe.filter(x => !sauf.includes(x)), oui = await Promise.all(l.map(porte)), i = oui.indexOf(true);
+    if (i >= 0) return pages.find(p => p.id === l[i]) || { id: l[i] };
+  }
+  if (!textes) return null;
+  try {
+    const d = await api('?action=reglage&nom=textes');
+    const champs = d.schema.flatMap(g => g.champs.map(c => ({ input: Symbol('champ'), valeur: d.contenu?.[g.cle]?.[c.cle] || c.libelle?.en || '' })));
+    return champsTouches(champs, { textes: touche.textes }).length ? { textes: true } : null;
+  } catch { return null; /* compte sans accès aux Réglages */ }
+}
+
+/* le texte touché voyage avec le changement d'écran : l'écran d'arrivée ouvre son champ */
+const DELAI = 20_000;
+let attente = null;
+export function allerAuTexte(hash, touche, page = null) { attente = { hash, touche, page, le: Date.now() }; location.hash = hash; }
+/** Texte à ouvrir en arrivant sur cet écran (une seule fois), ou null. */
+export function texteAttendu() { const a = attente; attente = null; return a && a.hash === location.hash && Date.now() - a.le < DELAI ? a : null; }

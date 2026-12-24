@@ -6,6 +6,7 @@ import { periode, horaire, jour, MOIS, MOIS_LONG, JOURS, JOURS_LONG, prixBillet,
 import catalogue from '../../ticket-catalog.js';
 import { resoudre } from './repertoire.mjs';
 import { tailles } from '../tailles.mjs';
+import { grande, prechargerFond } from '../reduite.mjs';
 import { pastilles } from './pastilles.mjs';
 
 const L = (fr, en) => ({ fr, en });
@@ -128,6 +129,7 @@ const ICONES = {
 };
 const svg = n => `<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONES[n] || ICONES.lune}</svg>`;
 const img = p => e(imageSure(p) || '/images/accueil/boat.webp');
+const photoHaut = d => imageSure(d.photo_haut) || '/images/accueil/boat.webp';
 const href = l => e(lienSur(l) || '#');
 
 /* preuve sociale sous la date : un chiffre fort + une phrase, réglables dans l'admin ; rien si vide */
@@ -169,7 +171,7 @@ function haut(d) {
   const ed = d.edition_passee || {};
   return `<section class="fs-hero" id="top">
  <div class="fs-hg">
- <div class="fs-ph" style="background-image:url(${img(d.photo_haut)})" role="img" aria-label="${e(tt('festival.photo', { city: d.ville }))}">${pastilles([d.age_affiche ? `${e(d.age_min)}+` : '', e(d.etiquette || '')])}</div>
+ <div class="fs-ph" style="background-image:url(${e(grande(photoHaut(d)))})" role="img" aria-label="${e(tt('festival.photo', { city: d.ville }))}">${pastilles([d.age_affiche ? `${e(d.age_min)}+` : '', e(d.etiquette || '')])}</div>
  <div class="fs-ht mk-wrap">
   <h1>${titreStyle(d)}</h1>
   ${embarquement(d)}${fomo(d)}
@@ -495,7 +497,7 @@ export function rendre(d0, ctx) {
       subEvent: soirees,
       ...(offreDestination(soirees, d, ctx.url) ? { offers: offreDestination(soirees, d, ctx.url) } : {}),
     },
-    tete: `<link rel="preload" as="image" href="${img(d.photo_haut)}" fetchpriority="high">\n<link rel="stylesheet" href="/assets/festival/festival.css">\n<script src="/assets/festival/festival.js" defer></script>\n<script src="/assets/festival/programme.js" defer></script>${!apercu && ps.length ? '\n<script src="/assets/festival/passes.js" defer></script>' : '\n<script src="/assets/festival/notif.js" defer></script>'}\n<script src="/assets/festival/liste.js" defer></script>${d.avis_actif === false ? '' : '\n<script src="/assets/festival/avis.js" defer></script>'}`,
+    tete: `${prechargerFond(photoHaut(d))}\n<link rel="stylesheet" href="/assets/festival/festival.css">\n<script src="/assets/festival/festival.js" defer></script>\n<script src="/assets/festival/programme.js" defer></script>${!apercu && ps.length ? '\n<script src="/assets/festival/passes.js" defer></script>' : '\n<script src="/assets/festival/notif.js" defer></script>'}\n<script src="/assets/festival/liste.js" defer></script>${d.avis_actif === false ? '' : '\n<script src="/assets/festival/avis.js" defer></script>'}`,
     classe: 'fs',
     corps: [haut, passes, programme, galerie, plan, avisSoirees, faq].map(f => f(d)).filter(Boolean).join('\n'),
     barre: !apercu && ps.length

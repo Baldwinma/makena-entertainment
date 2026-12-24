@@ -1,6 +1,11 @@
 # Admin (vitesse, remboursements, accès)
 En cours : branche `travail` (poussée sur `DEV/vente-billets`), à fusionner ; tous les écrans refaits selon `maquettes/admin/v1`, mémoire courte et préparation des écrans. Mis dans `migrate-new-site` le 2026-12-24 (accord du propriétaire) ; `main` seulement sur son accord. Reste : essai du scan avec un vrai téléphone et un vrai billet ; un petit remboursement réel d'essai.
 
+- 2026-12-24 : suite des optimisations (« Oui, fais tout dans Dev »), dans DEV, pas dans `migrate-new-site` :
+  - Nom d'un séjour : toujours celui de Réglages › Séjours (`nomsSejours` dans `lib/trips.js`), dans les réservations et dans Ventes ; jamais écrit dans le code de l'écran.
+  - Un mot touché dans Réglages › Textes qui vient d'une page ouvre son champ dans cette page ; dans l'éditeur, un bouton mène à la page ou au réglage d'où vient le mot (`trouverAilleurs`, `allerAuTexte` dans `toucher.js`). Rien n'est quitté sans demander s'il reste des changements.
+  - Même texte à plusieurs endroits : « Changer partout » sous le champ, jamais d'office (`proposer` dans `reglages-textes.js`).
+  - Dates des réservations de voyages écrites comme dans les commandes ; le fichier CSV garde les dates brutes.
 - 2026-12-24 : cinq optimisations demandées par le propriétaire (« faites tout dans Dev »), dans DEV, pas dans `migrate-new-site` :
   - Éditeur : titre et contenu d'abord, champs techniques dans « Avancé » (`AVANCE` dans `modeles/index.mjs`). Toucher un texte ou une photo de l'aperçu ouvre son champ (`toucher.js`). Tests : `admin-avance`, `admin-toucher`.
   - Réglages › Textes : une vraie page à côté des champs, touchée ou relue en direct (`reglages-apercu.js`, `POST ?apercu=1 { textes }`).

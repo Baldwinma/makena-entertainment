@@ -4,6 +4,7 @@
 import trips from '../../trips.js';
 import currency from '../../currency.js';
 import { echappe as e, lienSur, imageSure } from '../echappe.mjs';
+import { moyenne } from '../reduite.mjs';
 import { tt, th, compte } from '../textes.mjs';
 import { PAYS } from './voyage.mjs';
 import catalogue from '../../ticket-catalog.js';
@@ -67,7 +68,7 @@ export function chambres(d) {
 
 function haut(d) {
   return `<section class="fs-hero vo-hero sj-hero" id="top"><div class="fs-hg">
- <div class="fs-ph" style="background-image:url(${e(imageSure(d.photo) || '/images/accueil/boat.webp')})" role="img" aria-label="${e(d.photo_alt)}"><div class="fs-chp"><span class="fs-chip"><span class="fs-dt" aria-hidden="true"></span>${d.age_affiche ? `${e(d.age_min)}+</span><span class="fs-chip">` : ''}${th('partage.en_vente')}</span></div></div>
+ <div class="fs-ph" style="background-image:url(${e(moyenne(imageSure(d.photo) || '/images/accueil/boat.webp'))})" role="img" aria-label="${e(d.photo_alt)}"><div class="fs-chp"><span class="fs-chip"><span class="fs-dt" aria-hidden="true"></span>${d.age_affiche ? `${e(d.age_min)}+</span><span class="fs-chip">` : ''}${th('partage.en_vente')}</span></div></div>
  <div class="fs-ht mk-wrap">
   <p class="mk-mono fs-k">${e(d.etiquette)}</p>
   <h1>${e(d.titre)}${d.titre_accent ? ` <em>${e(d.titre_accent)}</em>` : ''}</h1>

@@ -73,3 +73,64 @@ test('serveur : l’aperçu accepte des textes pas encore enregistrés, échapp�
   assert.equal((await appel({ textes: {} }, null)).status, 401);
   for (const x of [{}, { textes: [] }, { textes: 'x' }]) assert.equal((await appel(x)).status, 400, JSON.stringify(x));
 });
+
+const apercus = (p, corps) => p.route('**/*?apercu=1', r => r.fulfill({ contentType: 'text/html', body: html(r.request().method() === 'POST' ? corps : '') }));
+
+test('Réglages › Textes : un mot qui vient de la page ouvre son champ dans cette page ; rien d’enregistré : on demande d’abord', async () => {
+  for (const largeur of [1280, 390]) {
+    const p = await ouvrirAdmin(b, srv, { largeur, sections: 'une', avant: () => { try { localStorage.setItem('mk-textes-page', '/portimao'); } catch { /* cadre isolé */ } } });
+    const q = await p.evaluate(async () => { const j = localStorage.getItem('makena_admin_token'); const r = await fetch('/.netlify/functions/admin-site?action=page&id=portimao', { headers: { Authorization: 'Bearer ' + j } }); return (await r.json()).contenu.faq[1].q; });
+    await apercus(p, `<p id="q">${q}</p>`);
+    await p.goto(srv.url + '/admin#/reglages/textes');
+    await (await cadre(p)).click('#q');
+    await p.waitForFunction(() => location.hash === '#/page/portimao' && document.activeElement?.dataset?.chemin === 'faq[1].q');
+    assert.ok(await p.isVisible('[data-chemin="faq[1].q"]'));
+    /* un texte changé, pas enregistré : on ne quitte pas l'écran sans le dire */
+    await p.goto(srv.url + '/admin#/reglages/textes');
+    const f = await cadre(p);
+    await p.fill('[data-rg-chercher]', 'Get notified');
+    await p.locator('[data-rg="textes"] .mka-champ:not(.mka-rg-hors) [data-chemin]').first().fill('Tell me');
+    await f.waitForTimeout(900);
+    await (await cadre(p)).click('#q');
+    await p.waitForSelector('[data-ad-etat] button');
+    assert.equal(await p.evaluate(() => location.hash), '#/reglages/textes');
+    assert.deepEqual(p.errs, []);
+    await p.context().close();
+  }
+});
+
+test('éditeur : un mot de l’interface touché mène à son champ dans Réglages › Textes', async () => {
+  const p = await ouvrirAdmin(b, srv, { largeur: 390, sections: 'une' });
+  await apercus(p, '<button id="a">Coming with friends?</button>');
+  await p.goto(srv.url + '/admin#/page/portimao');
+  await (await cadre(p)).click('#a');
+  await p.waitForSelector('[data-ad-etat] button');
+  assert.match(await p.textContent('[data-ad-etat]'), /Réglages › Textes/);
+  await p.click('[data-ad-etat] button');
+  await p.waitForFunction(() => location.hash === '#/reglages/textes' && /coming with friends/i.test(document.activeElement?.placeholder || ''));
+  assert.deepEqual(p.errs, []);
+  await p.context().close();
+});
+
+test('Réglages › Textes : même texte à plusieurs endroits, changé partout en un geste ; jamais d’office', async () => {
+  for (const largeur of [1280, 390]) {
+    const p = await ouvrirAdmin(b, srv, { largeur }), v = c => p.inputValue(`[data-chemin="${c}"]`);
+    await apercus(p, '<p>x</p>');
+    await p.goto(srv.url + '/admin#/reglages/textes');
+    await p.fill('[data-rg-chercher]', '{n} tickets');
+    await p.fill('[data-chemin="panier.n_billets"]', '{n} entries');
+    assert.equal(await v('evenement.billets_n'), '{n} tickets');
+    await p.waitForSelector('[data-rg-jumeaux]');
+    assert.ok((await p.locator('[data-rg-partout]').boundingBox()).height >= 44);
+    await p.click('[data-rg-partout]');
+    assert.equal(await v('evenement.billets_n'), '{n} entries');
+    assert.equal(await p.locator('[data-rg-jumeaux]').count(), 0);
+    await p.click('[data-rg-barre] [data-ad-action="reglage"]');
+    await p.waitForFunction(() => document.querySelector('[data-rg-barre]')?.dataset.rgBarre !== 'sale');
+    const envoi = p.requetes.filter(r => r.methode === 'POST' && r.corps.nom === 'textes').at(-1).corps.contenu;
+    assert.equal(envoi.evenement.billets_n, '{n} entries'); assert.equal(envoi.panier.n_billets, '{n} entries');
+    assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth));
+    assert.deepEqual(p.errs, []);
+    await p.context().close();
+  }
+});

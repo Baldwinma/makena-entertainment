@@ -8,6 +8,7 @@ etendre({
   rg_trouves: ['{n} textes trouvés', '{n} texts found'], rg_trouve_1: ['1 texte trouvé', '1 text found'], rg_rien: ['Aucun texte ne correspond. Essayez un autre mot.', 'No text matches. Try another word.'],
   rg_textes_aide: ['Le texte d’origine est écrit au-dessus de chaque champ. Laissez le champ vide pour le garder. Les mots entre accolades, ex. {city}, sont remplacés à l’affichage ; *mot* s’affiche en couleur.', 'The original text is written above each field. Leave the field empty to keep it. Words in braces, e.g. {city}, are replaced when shown; *word* shows in colour.'],
   rg_tout: ['Voir tous les textes', 'See all texts'], rg_apercu_ko: ['Aperçu indisponible. Les champs marchent toujours.', 'Preview unavailable. The fields still work.'],
+  rg_jumeaux: ['Le même texte existe dans : {l}.', 'The same text exists in: {l}.'], rg_partout: ['Changer partout', 'Change everywhere'], rg_partout_ok: ['Changé aussi dans : {l}.', 'Also changed in: {l}.'],
   rg_changes: ['{n} changés', '{n} changed'], rg_change_1: ['1 changé', '1 changed'],
 });
 const normal = x => String(x || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
@@ -46,6 +47,25 @@ export async function ongletTextes(R) {
     let p = s.querySelector('.rg-n'); if (!p) s.append(p = el('span', { class: 'rg-n' }));
     p.textContent = n ? t(n === 1 ? 'rg_change_1' : 'rg_changes', { n }) : '';
   });
+  /* même texte d'origine à plusieurs endroits du site : proposé sous le champ qu'on change, jamais fait d'office */
+  const parTexte = new Map();
+  for (const g of schema) for (const c of g.champs) { const k = JSON.stringify(c.libelle); parTexte.set(k, [...(parTexte.get(k) || []), { chemin: g.cle + '.' + c.cle, lieu: lib(g.libelle) }]); }
+  const freres = new Map([...parTexte.values()].filter(l => l.length > 1).flatMap(l => l.map(x => [x.chemin, l.filter(y => y !== x)])));
+  const lieux = l => [...new Set(l.map(x => x.lieu))].join(', ');
+  const champDe = chemin => zone.querySelector(`[data-chemin="${chemin}"]`);
+  function proposer(input) {
+    zone.querySelector('[data-rg-jumeaux]')?.remove();
+    const autres = (freres.get(input.dataset?.chemin) || []).filter(x => (champDe(x.chemin)?.value ?? '') !== input.value);
+    if (!autres.length) return;
+    input.closest('.mka-champ').append(el('div', { class: 'rg-jumeaux', 'data-rg-jumeaux': true }, el('p', { class: 'vz-s', texte: t('rg_jumeaux', { l: lieux(autres) }) }),
+      el('button', { type: 'button', class: 'vz-bt', 'data-rg-partout': true, texte: t('rg_partout'), onclick: () => {
+        for (const x of autres) { const i = champDe(x.chemin); i.value = input.value; i.dispatchEvent(new Event('input', { bubbles: true })); }
+        zone.querySelector('[data-rg-jumeaux]')?.remove(); input.focus({ preventScroll: true });
+        annoncer(t('rg_partout_ok', { l: lieux(autres) }), { ton: 'ok' });
+      } })));
+  }
+  zone.addEventListener('input', e => { if (e.isTrusted) proposer(e.target); });
+  zone.addEventListener('focusin', e => { const i = e.target; if (i.dataset?.chemin && i.value && i.value !== i.placeholder) proposer(i); });
   function dessiner() {
     const ouverts = new Set([...zone.querySelectorAll('details[open] [data-chemin]')].map(x => x.dataset.chemin.split('.')[0]));
     const contenu = magasin.doc('textes').contenu;
@@ -66,7 +86,7 @@ export async function ongletTextes(R) {
   /* l'aperçu arrive après les champs : une page du site illisible n'empêche jamais de changer un texte */
   import('./reglages-apercu.js').then(m => m.apercuTextes(R, { form: () => f.element, textes: () => f.valeurs(), surTrouves: l => { champ.value = ''; touches = l; filtrer(l); poserTout(); } })).then(a => {
     if (!a || !cote.isConnected) return;
-    direct = a.direct; cote.append(a.choix, direct.panneau); direct.demarrer();
+    direct = a.direct; cote.append(a.choix, direct.panneau); direct.demarrer(); a.reprendre();
   }).catch(() => annoncer(t('rg_apercu_ko'), { ton: 'erreur' }));
   return {
     noeuds: [el('div', { 'data-rg': 'textes', class: 'rg-bloc rg-bloc--deux' }, cote, el('div', { class: 'rg-champs-t' }, el('div', { class: 'rg-cherche' }, champ, compte), tout, el('p', { class: 'vz-s', texte: t('rg_textes_aide', { city: '{city}' }) }), rien, zone))],

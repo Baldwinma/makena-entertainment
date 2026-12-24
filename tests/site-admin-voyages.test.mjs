@@ -1,5 +1,6 @@
 // Écran « Voyages » : réservations, filtres, lien de paiement du solde, relance, suppression confirmée,
 // liste d'intérêt avec nouvel essai des échecs. Fonctions existantes simulées : on vérifie les requêtes envoyées (contrat inchangé).
+import { createRequire } from 'node:module';
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { serveur, chromium } from './aide.mjs';
@@ -24,7 +25,7 @@ const RESAS = [
 function routes(envois, extra = {}) {
   const req = r => ({ m: r.request().method(), corps: r.request().postData() ? JSON.parse(r.request().postData()) : null });
   return {
-    '**/.netlify/functions/admin-trip-bookings': r => r.fulfill(json(200, { bookings: RESAS })),
+    '**/.netlify/functions/admin-trip-bookings': r => r.fulfill(json(200, { bookings: RESAS, sejours: { PC2026: 'Punta Cana du réglage' } })),
     '**/.netlify/functions/admin-send-reminder': r => {
       const x = req(r); if (x.m === 'GET') return r.fulfill(json(200, { bookings: [RESAS[1]] }));
       envois.relance.push(x.corps); return r.fulfill(json(200, { sent: 1, failed: [], total: 1 }));
@@ -54,6 +55,8 @@ test('réservations : filtres, lien de solde, relance, suppression confirmée, l
     await p.waitForSelector('[data-resa="MK-PC-0001"]');
     assert.match(await p.textContent('[data-resa="MK-PC-0001"]'), /<b>Ama<\/b>/);
     assert.equal(await p.locator('[data-resa]').count(), 3);
+    /* nom du séjour : celui de Réglages › Séjours, jamais un nom écrit dans le code */
+    assert.match(await p.textContent('[data-resa="MK-PC-0001"]'), /Punta Cana du réglage/);
     /* les trois chiffres : réservations, encaissé, à encaisser (les non payées ne comptent pas) */
     const chiffres = () => p.$$eval('.vo-resas .vz-trio dd', l => l.map(x => x.textContent.replace(/\D/g, '')));
     assert.deepEqual(await chiffres(), ['3', '3500', '2500']);
@@ -137,4 +140,23 @@ test('liste d’intérêt : « Envoyer un essai » écrit seulement à l’adres
   assert.equal(dialogues, 0);
   assert.deepEqual(p.errs, []);
   await p.context().close();
+});
+
+test('fiche d’une réservation : dates écrites comme dans les commandes', async () => {
+  for (const [langue, attendu] of [['fr', /1 janv\. 2026/], ['en', /Jan 1, 2026/]]) {
+    const p = await ouvrirAdmin(b, srv, { langue, routes: routes({ relance: [], blast: [], lien: [], suppr: [] }) });
+    await p.goto(srv.url + '/admin#/voyages');
+    await p.click('[data-resa="MK-PC-0001"]');
+    await p.waitForSelector('[data-resa-fiche]');
+    assert.match(await p.textContent('[data-resa-fiche]'), attendu);
+    assert.doesNotMatch(await p.textContent('.vz-pan'), /2026-01-01/);
+    await p.context().close();
+  }
+});
+
+test('noms des séjours : ceux de l’admin, un séjour ajouté compris', () => {
+  const trips = createRequire(import.meta.url)('../netlify/functions/lib/trips.js');
+  assert.equal(trips.nomsSejours().PC2026, 'Punta Cana 2026');
+  const neuf = { ...structuredClone(trips.DEFAUTS_SEJOURS[0]), code: 'XX2030', nom: 'Séjour neuf 2030' };
+  try { trips.appliquerSejours({ sejours: [neuf] }); assert.equal(trips.nomsSejours().XX2030, 'Séjour neuf 2030'); } finally { trips.oublierSejours(); }
 });

@@ -38,6 +38,8 @@ function confiance() {
   return `<span>${IC.cadenas}${m[0]}</span><span>${m.slice(1, -1).join(' · ')}</span><span>${IC.mail}${m[m.length - 1]}</span>`;
 }
 
+/** Largeur affichée de la grande photo : la même pour l'image et son préchargement. */
+export const TAILLES_HAUT = '(min-width: 1100px) 1000px, 100vw';
 function haut(d, b) {
   const cur = b ? b.currency || 'eur' : 'eur';
   const annee = String(d.date || '').slice(0, 4);
@@ -45,7 +47,7 @@ function haut(d, b) {
     .filter(([, v]) => v).map(([k, v]) => `<div><small>${e(k)}</small>${e(v)}</div>`).join('');
   const src = imageSure(d.photo) || '/images/accueil/boat.webp';
   return `<section class="ld-hero" id="top"><div class="ld-tk">
- <div class="ld-ph"><img src="${e(src)}"${tailles(src, '(min-width: 1100px) 1000px, 100vw')} alt="${e(d.photo_alt)}" width="900" height="300" fetchpriority="high" decoding="async"></div>
+ <div class="ld-ph"><img src="${e(src)}"${tailles(src, TAILLES_HAUT)} alt="${e(d.photo_alt)}" width="900" height="300" fetchpriority="high" decoding="async"></div>
  <div class="ld-in"><div class="ld-a"><p class="ld-k">${e(tt('evenement.ld_kicker', { city: d.ville, year: annee }))}</p><h1>${e(d.nom)}</h1><p class="ld-hk">${e(d.accroche)}</p></div>
  <div class="ld-cut" aria-hidden="true"></div>
  <div class="ld-f">${f}</div>

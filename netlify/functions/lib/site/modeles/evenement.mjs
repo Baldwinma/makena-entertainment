@@ -6,9 +6,10 @@ import { periode, horaire, dateLongue, instant } from '../format.mjs';
 import catalogue from '../../ticket-catalog.js';
 import { faits } from './faits.mjs';
 import { resoudre } from './repertoire.mjs';
-import { tailles } from '../tailles.mjs';
+import { tailles, prechargerImage } from '../tailles.mjs';
+import { reduite } from '../reduite.mjs';
 import { pastilles } from './pastilles.mjs';
-import { landing } from './landing.mjs';
+import { landing, TAILLES_HAUT } from './landing.mjs';
 
 const L = (fr, en) => ({ fr, en });
 const T = (cle, fr, en, o = {}) => ({ cle, type: 'texte', libelle: L(fr, en), ...o });
@@ -69,7 +70,9 @@ export const schema = [
 ];
 
 const NOM_TYPE = { jour: 'evenement.jour', nuit: 'evenement.nuit', bateau: 'evenement.bateau' };
-const img = p => e(imageSure(p) || '/images/accueil/boat.webp');
+const photo = p => imageSure(p) || '/images/accueil/boat.webp';
+const img = p => e(photo(p));
+const TAILLES_PHOTO = '(min-width: 1024px) 900px, 100vw';
 const href = l => e(lienSur(l) || '#');
 const carte = a => `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(a)}`;
 const aSuite = d => d.statut === 'passe' && d.suite && d.suite.lien && d.suite.debut;
@@ -134,7 +137,7 @@ function haut(d) {
   const a = action(d), lieu = [d.lieu, d.ville].filter(Boolean).join(' · ');
   const avenir = d.statut !== 'passe';
   return `<section class="fs-hero ev-hero" id="top"><div class="fs-hg">
- <div class="fs-ph ev-ph" style="--ev-img:url(${img(d.photo)})"><img src="${img(d.photo)}"${tailles(imageSure(d.photo) || '/images/accueil/boat.webp', '(min-width: 1024px) 900px, 100vw')} alt="${e(d.photo_alt)}" width="900" height="450" fetchpriority="high" decoding="async">${pastilles([d.age_affiche ? `${e(d.age_min)}+` : '', NOM_TYPE[d.type] ? th(NOM_TYPE[d.type]) : ''])}</div>
+ <div class="fs-ph ev-ph" style="--ev-img:url(${e(reduite(photo(d.photo)))})"><img src="${img(d.photo)}"${tailles(photo(d.photo), TAILLES_PHOTO)} alt="${e(d.photo_alt)}" width="900" height="450" fetchpriority="high" decoding="async">${pastilles([d.age_affiche ? `${e(d.age_min)}+` : '', NOM_TYPE[d.type] ? th(NOM_TYPE[d.type]) : ''])}</div>
  <div class="fs-ht mk-wrap">
   <h1>${e(d.nom)}</h1>
   ${faits([['date', dateLongue(d.date)], ['duree', horaire(d)], ['lieu', d.lieu ? lieu : [tt('evenement.lieu_annonce'), d.ville].filter(Boolean).join(' · ')]])}
@@ -212,9 +215,9 @@ export function rendre(d0, ctx) {
     image: imageSure(d.photo),
     image_alt: d.photo_alt,
     ld,
-    tete: `<link rel="preload" as="image" href="${img(d.photo)}" fetchpriority="high">\n<link rel="stylesheet" href="/assets/festival/festival.css">\n<link rel="stylesheet" href="/assets/site/evenement.css">\n<script src="/assets/festival/festival.js" defer></script>`, /* panier.js et achat.css : chargés au premier clic (MK.chargerPanier dans billets-soiree.js) */
+    tete: `${prechargerImage(photo(d.photo), TAILLES_PHOTO)}\n<link rel="stylesheet" href="/assets/festival/festival.css">\n<link rel="stylesheet" href="/assets/site/evenement.css">\n<script src="/assets/festival/festival.js" defer></script>`, /* panier.js et achat.css : chargés au premier clic (MK.chargerPanier dans billets-soiree.js) */
     classe: ld1 ? 'fs ev ld-page' : 'fs ev',
-    ...(ld1 ? { tete: `<link rel="preload" as="image" href="${img(d.photo)}" fetchpriority="high">\n<link rel="stylesheet" href="/assets/site/landing.css">`,
+    ...(ld1 ? { tete: `${prechargerImage(photo(d.photo), TAILLES_HAUT)}\n<link rel="stylesheet" href="/assets/site/landing.css">`,
       corps: ld1.corps + regles(d) + SCRIPT_LANDING, barre: ld1.barre } : {}),
     ...(ld1 ? {} : { corps: [haut, billets, texte, regles].map(f => f(d)).filter(Boolean).join('\n') + (enLigne(d) ? SCRIPT_BILLETS : d.statut === 'en_vente' && d.billet_id ? SCRIPT_PALIERS : '') }),
     ...(ld1 ? {} : { barre: `<div class="mk-sb"><span class="mk-sb-l"><span class="mk-mono">${e(quand)}</span><b>${e(d.nom)}</b></span>${enLigne(d) ? lienBillets(d, ' ev-sbb') : `<a class="mk-btn mk-btn--org" href="${href(a.lien)}" data-mk-ev="${a.ev}" data-s="${e(d.slug)}">${e(a.texte)}</a>`}</div>` }),

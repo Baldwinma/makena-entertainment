@@ -35,8 +35,10 @@ test('page destination : la photo du haut prend son centre', () => {
   const d = completer(MODELES.festival.schema, { ...DEFAUTS.dc, photo_haut: PHOTO, photo_haut_centre: '25 75' });
   const html = rendrePage({ id: 'dc', modele: 'festival', chemin: '/dc' }, d, { commun: commun() });
   const css = bloc(html);
-  assert.ok(html.includes(`background-image:url(${PHOTO})`));
-  assert.ok(css.includes(`[style*="${PHOTO}"]`), css);
+  /* photo de l'admin : servie à la taille de l'écran, le centre la reconnaît quelle que soit la largeur */
+  const servie = `/.netlify/images?url=${encodeURIComponent(PHOTO)}&w=`;
+  assert.ok(html.includes(`background-image:url(${servie.replace('&', '&amp;')}1600)`));
+  assert.ok(css.includes(`[style*="${servie}"]`), css);
   assert.match(css, /background-position:25% 75%\s*!important/);
 });
 

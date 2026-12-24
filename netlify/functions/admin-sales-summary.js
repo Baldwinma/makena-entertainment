@@ -10,7 +10,7 @@ const { listTicketDefinitions } = require('./lib/ticket-catalog');
 const { normaliser, fusionnerPages } = require('./lib/ventes-tableau');
 const promo = require('./lib/codes-promo');
 const sourcePub = require('./lib/source-pub');
-const { TRIP_CONFIGS, chargerSejours } = require('./lib/trips');
+const { chargerSejours, nomsSejours } = require('./lib/trips');
 const { fetchRates } = require('./lib/currency');
 const { emailsDeTest } = require('./lib/agent-ventes');
 
@@ -115,7 +115,7 @@ function tableau(lu, commandes, noms) {
     if (!lu) return null;
     try {
         const { taux, invitations, ...d } = lu;
-        const sejours = Object.fromEntries(Object.entries(TRIP_CONFIGS).map(([k, c]) => [k, (c && c.nom) || k]));
+        const sejours = nomsSejours();
         return { ...normaliser({ definitions: listTicketDefinitions(), ...d, commandes, sejours, noms }), taux, invitations };
     } catch (err) {
         console.error('admin-sales-summary: tableau de bord incomplet', err.message);

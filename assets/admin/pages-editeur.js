@@ -10,13 +10,14 @@ import { apercuDirect } from './apercu-direct.js';
 import { sommaire } from './pages-sections.js';
 import { derniereSection } from './pages-fin.js';
 import { aidesGoogle, aidesLiens, textesDe } from './pages-aides.js';
-import { champsTouches, montrerChamp } from './toucher.js';
+import { allerAuTexte, champsTouches, montrerChamp, texteAttendu, trouverAilleurs } from './toucher.js';
 import { ouvrirTiroir } from './pages-tiroir.js';
 import { confirmer, picto } from './pages-pieces.js';
 
 etendre({
   pe_sale: ['Pas enregistrée', 'Not saved'], pe_brouillon: ['À publier', 'To publish'], pe_ligne: ['En ligne', 'Live'], pe_archive: ['Archivée', 'Archived'],
-  pe_rien: ['Ce texte ne se change pas ici. Voyez Réglages › Textes, ou la page d’où il vient.', 'This text can’t be changed here. See Settings › Texts, or the page it comes from.'],
+  pe_rien: ['Ce texte ne se change pas ici.', 'This text can’t be changed here.'], pe_cherche: ['Recherche de ce texte', 'Looking for this text'],
+  pe_vient: ['Ce texte est dans la page « {n} ».', 'This text is in the page “{n}”.'], pe_vient_t: ['Ce texte est dans Réglages › Textes.', 'This text is in Settings › Texts.'], pe_ouvrir: ['Ouvrir ce texte', 'Open this text'],
   pe_garder: ['Garder en brouillon', 'Keep as draft'], pe_changer: ['Changer de page : {n}', 'Switch page: {n}'],
   pe_suppr_t: ['Supprimer « {n} » ?', 'Delete “{n}”?'], pe_suppr_x: ['L’élément quitte la page. Le site change seulement quand vous publiez.', 'The item leaves the page. The site only changes when you publish.'], pe_suppr: ['Supprimer', 'Delete'],
 });
@@ -104,16 +105,25 @@ export async function afficherPage(ctx, id, { restaurer = null, section = 1 } = 
   fin.querySelector('.pe-fin-r').before(som.bascule);
   /* texte ou photo touchés dans l'aperçu : la section s'ouvre sur leur champ, l'aperçu ne bouge pas */
   let touche = false;
-  function toucher(x) {
+  async function ailleurs(x) {
+    annoncer(t('pe_cherche'));
+    let ou = null;
+    try { ou = await trouverAilleurs({ api, pages: (await api('?action=liste')).pages, id, touche: x, sauf: [id], textes: true }); } catch { /* liste illisible : même réponse que « introuvable » */ }
+    if (!f.element.isConnected) return; /* on a changé d'écran entre-temps */
+    if (!ou) return annoncer(t('pe_rien'));
+    /* on est en train de modifier cette page : on ne la quitte pas sans le dire */
+    annoncer(ou.textes ? t('pe_vient_t') : t('pe_vient', { n: ou.id === 'commun' ? t('commun_titre') : ou.titre || ou.id }), { action: { texte: t('pe_ouvrir'), faire: () => (ou.textes ? allerAuTexte('#/reglages/textes', x, page.chemin) : allerAuTexte('#/page/' + encodeURIComponent(ou.id), x)) } });
+  }
+  function toucher(x, chercher = true) {
     const champs = [...f.element.querySelectorAll('textarea[data-chemin], input[data-chemin]:not([type=checkbox], [type=hidden])')].map(input => ({ input, valeur: input.value }));
     const [c] = champsTouches(champs, x);
-    if (!c) return annoncer(t('pe_rien'));
+    if (!c) return chercher ? ailleurs(x) : annoncer(t('pe_rien'));
     annoncer(''); touche = true;
     try { f.ouvrir(c.input); montrerChamp(c.input); } finally { touche = false; }
   }
   /* en direct : la saisie rendue sans enregistrer (pas pour la partie commune, rendue sur toutes les pages) */
   if (page.chemin && id !== 'commun') {
-    direct = apercuDirect({ chemin: () => page.chemin, corps: () => ({ contenu: f.valeurs() }), surTouche: toucher, jeton: ctx.jeton, refus: ctx.refus, surRendu: google });
+    direct = apercuDirect({ chemin: () => page.chemin, corps: () => ({ contenu: f.valeurs() }), surTouche: x => toucher(x), jeton: ctx.jeton, refus: ctx.refus, surRendu: google });
     direct.viser(() => textesDe(som.courante()));
     f.element.addEventListener('focusin', ev => { const s = ev.target.closest('.mka-form > .mka-section'); if (s && ev.target.dataset.chemin) direct.viser(() => textesDe(ev.target.closest('[data-element]') || s, ev.target), !touche); });
   }
@@ -129,6 +139,8 @@ export async function afficherPage(ctx, id, { restaurer = null, section = 1 } = 
   el('div', { class: 'mka-barre pe-barre' }, ...boutons));
   dire(); som.montrer(section - 1);
   direct?.demarrer();
+  const attendu = texteAttendu(); /* texte touché dans un autre écran */
+  if (attendu) toucher(attendu.touche, false);
   if (reprise) annoncer(t('reprise_dispo'), { ton: 'erreur', action: { texte: t('reprise_restaurer'), faire: () => {
     reprises.oublier(id);
     afficherPage(ctx, id, { restaurer: reprise }).then(() => annoncer(t('reprise_ok'), { ton: 'ok' }));

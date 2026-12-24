@@ -24,7 +24,7 @@ export async function afficherComptes(main, { api, annoncer, signaler, moi, jeto
   const recharger = () => afficherComptes(main, { api, annoncer, signaler, moi, jeton });
   const plus = el('button', { type: 'button', class: 'vz-rond', 'data-co-ajouter': true, 'aria-label': t('co_ajouter'), title: t('co_ajouter'), onclick: () => ouvrir(null) }, trace(TRACES.ajout));
   const zone = el('div', { 'data-co-liste': true }, squelette(t('chargement')));
-  main.className = 'ad-main ad-main--comptes';
+  main.className = 'mka-main mka-main--comptes';
   main.setAttribute('aria-busy', 'true');
   remplir(main, el('div', { class: 'vz co' }, tete(t('co_titre'), plus), el('p', { class: 'co-dire', texte: t('co_dire') }),
     el('div', { class: 'co-deux' }, zone, el('div', {},

@@ -1,6 +1,6 @@
 /* Écran images de l'admin : le mur bord à bord, la photo en grand, l'ajout et le filtre. Pièces communes (.vz-*, .mv) : admin.css. */
 .mur{display:grid;grid-template-columns:repeat(3,1fr);grid-auto-rows:calc((calc(100vw*var(--ech)) - 4px)/3);grid-auto-flow:dense;gap:2px}
-.me [data-groupe]{margin:14px -16px 0}.me [data-groupe]>:not(.mur){margin-inline:16px}.ad-main:has(>.me){overflow-x:clip}
+.me [data-groupe]{margin:14px -16px 0}.me [data-groupe]>:not(.mur){margin-inline:16px}.mka-main:has(>.me){overflow-x:clip}
 .mur-t{position:relative;min-width:0;padding:0;border:0;overflow:hidden;background:var(--vz-bloc);cursor:pointer}
 .mur-t :is(img,video){display:block;width:100%;height:100%;object-fit:cover;pointer-events:none;transition:transform .5s cubic-bezier(.2,.8,.2,1),filter .4s}
 .mur-g{grid-column:span 2;grid-row:span 2}.mur-h{grid-row:span 2}
@@ -41,11 +41,11 @@ html[data-ad-theme=clair] .me .me-note--mal{color:#8A4B00}
 .ip-lieu>span:first-child{min-width:0;overflow-wrap:anywhere}.ip-lieu b{display:block;font-weight:600}.ip-lieu small{display:block}
 .ip-lieu-m{flex:none;color:var(--vz-lien);font-weight:500}
 .ip-lien{display:flex;align-items:center;min-height:52px;color:var(--vz-lien);font-weight:500}
-.vz-pan-corps>.ad-err{margin:0;font-size:14px;overflow-wrap:anywhere}.vz-pan-corps>.ad-err:empty{display:none}
+.vz-pan-corps>.mka-err{margin:0;font-size:14px;overflow-wrap:anywhere}.vz-pan-corps>.mka-err:empty{display:none}
 .ip-duo{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .ip-depot{position:relative;display:grid;place-items:center;align-content:center;gap:10px;min-height:210px;padding:20px;border:2px dashed var(--mut);border-radius:18px;text-align:center;cursor:pointer;transition:border-color .2s,background-color .2s,transform .2s}
 .ip-depot svg{width:34px;height:34px;color:var(--vz-lien)}
-.ad .ip-depot input,.vz-pan .ip-depot input{position:absolute;inset:0;width:100%;height:100%;min-height:0;opacity:0;cursor:pointer}
+.mka .ip-depot input,.vz-pan .ip-depot input{position:absolute;inset:0;width:100%;height:100%;min-height:0;opacity:0;cursor:pointer}
 .ip-depot:is(:focus-within,.ip-depot--oui){border-color:var(--vz-lien);background:color-mix(in srgb,var(--vz-tq) 12%,transparent)}.ip-depot--oui{transform:scale(1.02)}
 .ip-depot:has(input:disabled){opacity:.5}
 .ip-types{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:4px;border-radius:14px;background:var(--vz-haut)}

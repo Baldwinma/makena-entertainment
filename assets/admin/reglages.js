@@ -49,7 +49,7 @@ function creerBarre({ enregistrer, annuler }) {
   const etat = el('p', { class: 'rg-etat', 'data-rg-etat': true, role: 'status', texte: t('rg_etat_ok') });
   const oui = el('button', { type: 'button', class: 'vz-bt vz-bt--plein', 'data-ad-action': 'reglage', texte: t('rg_enregistrer'), onclick: enregistrer });
   const non = el('button', { type: 'button', class: 'vz-bt', 'data-rg-annuler': true, texte: t('rg_annuler'), onclick: annuler });
-  const barre = el('div', { class: 'ad-barre rg-barre', 'data-rg-barre': 'cachee' }, etat, non, oui);
+  const barre = el('div', { class: 'mka-barre rg-barre', 'data-rg-barre': 'cachee' }, etat, non, oui);
   let fin;
   return Object.assign(barre, {
     dire(sale) {
@@ -111,7 +111,7 @@ export async function afficherReglages(main, ctx, nom) {
     ouvrirPanneau({ titre: t('hi_titre'), sous: t('rg_versions_s'), cle: 'versions' }, ...blocs);
   }
 
-  main.className = 'ad-main ad-main--reglages';
+  main.className = 'mka-main mka-main--reglages';
   const barre = creerBarre({ enregistrer: () => enregistrer(), annuler: () => { magasin.annuler(); annoncer(''); } });
   const zone = el('div', { id: 'rg-zone', role: 'tabpanel', class: 'rg-zone' });
   const barreOnglets = onglets({ liste: ONGLETS.map(o => ({ cle: o, nom: t('rg_o_' + o) })), actif: courant, titre: t('rg_titre'), panneau: 'rg-zone', attr: 'data-rg-onglet', surChoix: (o, sens) => { ancre = null; montrer(o, sens); scrollTo(0, 0); } });

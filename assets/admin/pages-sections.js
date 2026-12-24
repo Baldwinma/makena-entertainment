@@ -14,11 +14,11 @@ const MODE = 'mk-admin-sections';
 const titreDe = s => s.querySelector(':scope > h2, :scope > fieldset > legend, :scope > :first-child > h2')?.textContent || '';
 
 /**
- * form : le formulaire et ses .ad-section ; depart : section montrée ; surSection(section, i) quand elle change.
+ * form : le formulaire et ses .mka-section ; depart : section montrée ; surSection(section, i) quand elle change.
  * Rend { nav (ordinateur), tel (téléphone), bascule (ligne à interrupteur), montrer(i), marquerErreurs() }.
  */
 export function sommaire(form, { depart = 0, surSection = () => {} } = {}) {
-  const secs = [...form.querySelectorAll(':scope > .ad-section')], n = secs.length, titres = secs.map(titreDe);
+  const secs = [...form.querySelectorAll(':scope > .mka-section')], n = secs.length, titres = secs.map(titreDe);
   let tout = false, cour = -1;
   try { tout = localStorage.getItem(MODE) === 'toutes'; } catch { /* stockage bloqué */ }
 
@@ -72,7 +72,7 @@ export function sommaire(form, { depart = 0, surSection = () => {} } = {}) {
   }
   if (typeof ResizeObserver === 'function') new ResizeObserver(placerTrait).observe(nav);
   /* champ en erreur : sa section s'affiche avant de recevoir le focus */
-  form.addEventListener('ad-montrer', ev => { const i = secs.indexOf(ev.target.closest('.ad-form > .ad-section')); if (i >= 0 && !tout && i !== cour) montrer(i); });
+  form.addEventListener('mka-montrer', ev => { const i = secs.indexOf(ev.target.closest('.mka-form > .mka-section')); if (i >= 0 && !tout && i !== cour) montrer(i); });
   montrer(Math.min(Math.max(0, depart), n - 1));
   return {
     nav, tel, bascule, montrer, courante: () => secs[cour],

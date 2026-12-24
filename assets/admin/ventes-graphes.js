@@ -18,7 +18,7 @@ const f1 = n => (Math.round(n * 10) / 10).toString();
 
 /** Graduations et étiquettes en HTML par-dessus le SVG étiré (le texte ne se déforme pas) ; positions en %. */
 function etiquette(classe, texte, gauche, haut) {
-  return el('span', { class: 'ad-vd-et ' + classe, style: `left:${f1(gauche)}%;top:${f1(haut)}%`, texte });
+  return el('span', { class: 'mka-vd-et ' + classe, style: `left:${f1(gauche)}%;top:${f1(haut)}%`, texte });
 }
 
 const courbes = new Map(); // hauteurs montrées, par clé : la courbe se déforme de l'ancienne vers la nouvelle
@@ -101,14 +101,14 @@ export function lignesRythme(series, { capacite, prevision, jAujourdhui, resume,
   const y = v => H - v / max * H;
   const chemin = pts => 'M' + pts.map(p => `${f1(x(p.j))} ${f1(y(p.cumul))}`).join('L');
   const fin = series[0]?.points.at(-1);
-  const dessin = svg('svg', { viewBox: `0 0 ${L} ${H}`, class: 'ad-vd-svg', preserveAspectRatio: 'none', 'aria-hidden': 'true', focusable: 'false' },
-    ...[0.5, 1].map(k => svg('line', { class: 'ad-vd-grad', x1: 0, x2: L, y1: f1(y(max / 1.05 * k)), y2: f1(y(max / 1.05 * k)) })),
-    capacite ? svg('line', { class: 'ad-vd-cap', x1: 0, x2: L, y1: f1(y(capacite)), y2: f1(y(capacite)) }) : null,
-    ...series.filter(s => s.points.length > 1).map(s => svg('path', { d: chemin(s.points), class: `ad-vd-ligne ${s.classe} ad-vd-trace`, pathLength: '1' })),
-    fin && prevision != null && jAujourdhui > 0 ? svg('line', { class: 'ad-vd-prev', x1: f1(x(fin.j)), y1: f1(y(fin.cumul)), x2: L, y2: f1(y(prevision)) }) : null);
-  const point = fin ? el('span', { class: 'ad-vd-point', style: `left:${f1(x(fin.j) / L * 100)}%;top:${f1(y(fin.cumul) / H * 100)}%` }) : null;
-  const plot = el('div', { class: 'ad-vd-plot', role: 'img', 'aria-label': resume }, dessin, point);
-  const axeY = el('div', { class: 'ad-vd-axe-y', 'aria-hidden': 'true' }, ...[1, 0.5, 0].map(k => etiquette('', format(Math.round(max / 1.05 * k)), 100, y(max / 1.05 * k) / H * 100)));
-  const axeX = el('div', { class: 'ad-vd-axe-x', 'aria-hidden': 'true' }, ...[jMax, Math.round(jMax / 2), 0].filter((v, i, l) => l.indexOf(v) === i).map(j => etiquette('', `J-${j}`, x(j) / L * 100, 0)));
-  return el('div', { class: 'ad-vd-graphe' }, axeY, plot, el('span'), axeX);
+  const dessin = svg('svg', { viewBox: `0 0 ${L} ${H}`, class: 'mka-vd-svg', preserveAspectRatio: 'none', 'aria-hidden': 'true', focusable: 'false' },
+    ...[0.5, 1].map(k => svg('line', { class: 'mka-vd-grad', x1: 0, x2: L, y1: f1(y(max / 1.05 * k)), y2: f1(y(max / 1.05 * k)) })),
+    capacite ? svg('line', { class: 'mka-vd-cap', x1: 0, x2: L, y1: f1(y(capacite)), y2: f1(y(capacite)) }) : null,
+    ...series.filter(s => s.points.length > 1).map(s => svg('path', { d: chemin(s.points), class: `mka-vd-ligne ${s.classe} mka-vd-trace`, pathLength: '1' })),
+    fin && prevision != null && jAujourdhui > 0 ? svg('line', { class: 'mka-vd-prev', x1: f1(x(fin.j)), y1: f1(y(fin.cumul)), x2: L, y2: f1(y(prevision)) }) : null);
+  const point = fin ? el('span', { class: 'mka-vd-point', style: `left:${f1(x(fin.j) / L * 100)}%;top:${f1(y(fin.cumul) / H * 100)}%` }) : null;
+  const plot = el('div', { class: 'mka-vd-plot', role: 'img', 'aria-label': resume }, dessin, point);
+  const axeY = el('div', { class: 'mka-vd-axe-y', 'aria-hidden': 'true' }, ...[1, 0.5, 0].map(k => etiquette('', format(Math.round(max / 1.05 * k)), 100, y(max / 1.05 * k) / H * 100)));
+  const axeX = el('div', { class: 'mka-vd-axe-x', 'aria-hidden': 'true' }, ...[jMax, Math.round(jMax / 2), 0].filter((v, i, l) => l.indexOf(v) === i).map(j => etiquette('', `J-${j}`, x(j) / L * 100, 0)));
+  return el('div', { class: 'mka-vd-graphe' }, axeY, plot, el('span'), axeX);
 }

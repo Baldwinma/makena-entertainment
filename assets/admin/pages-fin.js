@@ -36,7 +36,7 @@ export function derniereSection({ ctx, page, nom, index, versions, recharger, li
     if (!await confirmer({ titre: t('pf_archiver_t', { n: nom }), texte: t('pf_archiver_x'), oui: t('archiver') })) return;
     try { await api('', { action: 'archiver', id, versionIndex: index.versionIndex }); saisie.sale = false; location.hash = '#/'; annoncer(t('ok_archive'), { ton: 'ok' }); } catch (e) { signaler(e, recharger); }
   });
-  const section = el('section', { class: 'ad-section pe-fin' }, el('h2', { texte: t('pf_titre') }),
+  const section = el('section', { class: 'mka-section pe-fin' }, el('h2', { texte: t('pf_titre') }),
     page.chemin && id !== 'commun' ? el('div', { class: 'pe-fin-a' }, el('h3', { texte: t('pf_adresse') }), blocAdresse({ page, index, api, annoncer, surChange: surAdresse }), live) : null,
     historique, el('div', { class: 'vz-actes pe-fin-r' }, retablir, archiver));
   return { section, historique };

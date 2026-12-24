@@ -27,7 +27,7 @@ export function ouvrirAjout(ctx) {
   let fini = false, envoi = false;
   const de = d => modeles.filter(b => (ctx.destDe(b.id)?.id || '') === d);
   const modele = () => modeles.find(b => b.id === n.copie);
-  const err = el('p', { class: 'ad-err', id: 'bn-err', role: 'alert' });
+  const err = el('p', { class: 'mka-err', id: 'bn-err', role: 'alert' });
   const saisie = (id, cle, attrs = {}) => { const i = el('input', { id, class: 'bl-f', autocomplete: 'off', 'aria-describedby': 'bn-err', ...attrs }); i.addEventListener('input', () => { n[cle] = i.value; err.textContent = ''; i.removeAttribute('aria-invalid'); if (cle === 'nom') ctx.salir(!!n.nom.trim()); }); return i; };
   const nom = saisie('bn-nom', 'nom', { maxlength: 200 }), date = saisie('bn-date', 'date', { type: 'date' }), heure = saisie('bn-heure', 'heure', { maxlength: 80, placeholder: '10 PM - 3 AM' });
   const dest = el('select', { id: 'bn-dest', class: 'bl-f' }, ...dests.map(d => el('option', { value: d.id, texte: d.titre }))); dest.value = n.dest;

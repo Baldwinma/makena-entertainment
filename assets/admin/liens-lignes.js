@@ -107,10 +107,10 @@ function rang(r, f) {
   const etoiles = r.possibles?.length || r.passes?.length ? bouton({ 'data-lk-etoiles': '', 'aria-expanded': 'false', class: 'lk-ad-bt lk-ad-bt--etoile' }, '★', t('lk_etoiles')) : null;
   if (etoiles) etoiles.onclick = () => {
     if (panneau) { fermerEtoiles(); return; }
-    panneau = el('div', { class: 'lk-ad-etoiles' }, r.possibles.length ? el('p', { class: 'ad-aide', texte: t('lk_etoiles_aide') }) : null,
+    panneau = el('div', { class: 'lk-ad-etoiles' }, r.possibles.length ? el('p', { class: 'mka-aide', texte: t('lk_etoiles_aide') }) : null,
       ...r.possibles.map(s => { const b = el('button', { type: 'button', class: 'lk-ad-soiree', 'data-lk-etoile': s.id, 'aria-pressed': String(r.avant.includes(s.id)), texte: `★ ${s.jour} ${s.mois} · ${s.nom}` });
         b.onclick = () => { f.etoile(s.id); b.setAttribute('aria-pressed', String(r.avant.includes(s.id))); }; return b; }),
-      ...(r.passes.length ? [el('p', { class: 'ad-aide' }, el('strong', { texte: t('lk_passes') }), ' · ' + t('lk_passes_aide'))] : []),
+      ...(r.passes.length ? [el('p', { class: 'mka-aide' }, el('strong', { texte: t('lk_passes') }), ' · ' + t('lk_passes_aide'))] : []),
       ...r.passes.map(p => { const b = el('button', { type: 'button', class: 'lk-ad-soiree', 'data-lk-pass': p.id, 'aria-pressed': String(!r.masques.includes(p.id)), texte: p.nom });
         b.onclick = () => { f.pass(p.id); b.setAttribute('aria-pressed', String(!r.masques.includes(p.id))); }; return b; }));
     li.append(panneau); etoiles.setAttribute('aria-expanded', 'true');
@@ -153,7 +153,7 @@ function triable(ul, apres) {
 }
 
 function bloc(titre, aide, ul, ...apres) {
-  return el('div', { class: 'lk-ad' }, el('h2', { texte: titre }), aide ? el('p', { class: 'ad-aide', texte: aide }) : null, ul, ...apres);
+  return el('div', { class: 'lk-ad' }, el('h2', { texte: titre }), aide ? el('p', { class: 'mka-aide', texte: aide }) : null, ul, ...apres);
 }
 
 const MIN = 1, MAX = 20;
@@ -195,7 +195,7 @@ function affichage(acces, c) {
 /** Destinations, voyages et annonces mêlés, triés ensemble. */
 function destinations({ api }, acces) {
   const ul = el('ul', { class: 'lk-ad-liste', 'data-lk-liste': 'destinations' });
-  const statut = el('p', { class: 'ad-aide', role: 'status', texte: t('lk_charge') });
+  const statut = el('p', { class: 'mka-aide', role: 'status', texte: t('lk_charge') });
   const ajout = el('button', { type: 'button', class: 'lk-ad-ajout', 'data-lk-ajouter': 'annonces', texte: '+ ' + t('lk_ajout_annonce') });
   const objets = new Map(); /* clé de ligne → objet du contenu qu'elle règle */
   const liste = k => { const v = acces.lire(k); return Array.isArray(v) ? v : []; };
@@ -250,7 +250,7 @@ function destinations({ api }, acces) {
       }).filter(Boolean));
       statut.hidden = true;
     } catch {
-      remplir(statut, t('lk_err'), ' ', el('button', { type: 'button', class: 'ad-lien', texte: t('lk_reessayer'), onclick: charger }));
+      remplir(statut, t('lk_err'), ' ', el('button', { type: 'button', class: 'mka-lien', texte: t('lk_reessayer'), onclick: charger }));
     }
   };
   ajout.onclick = () => {

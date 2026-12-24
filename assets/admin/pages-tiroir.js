@@ -17,5 +17,5 @@ export async function ouvrirTiroir(courante, { api }) {
     corps.addEventListener('click', ev => { if (ev.target.closest('a[href^="#"]')) fermerPanneau(); });
     const ici = corps.querySelector('a[aria-current="page"]');
     ici?.scrollIntoView({ block: 'center' }); ici?.focus({ preventScroll: true });
-  } catch { remplir(corps, el('p', { class: 'ad-err', role: 'alert', texte: t('err_reseau') })); } finally { corps.removeAttribute('aria-busy'); }
+  } catch { remplir(corps, el('p', { class: 'mka-err', role: 'alert', texte: t('err_reseau') })); } finally { corps.removeAttribute('aria-busy'); }
 }

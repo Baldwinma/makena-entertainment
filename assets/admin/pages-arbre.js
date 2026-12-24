@@ -53,7 +53,7 @@ export function arbrePages({ pages, etat, surCreer, courante = null, surChoisir 
   for (const id of (courante && parents(Object.values(groupes).flat(), courante)) || []) ouverts.add(id);
   const archives = pages.filter(p => p.id !== 'commun' && statutDe(p) === 'archive').map(page => ({ page, enfants: [] }));
 
-  const cherche = el('input', { id: 'ad-cherche', class: 'vz-cherche', type: 'search', placeholder: t('ar_chercher'), 'aria-label': t('ar_chercher'), autocomplete: 'off', spellcheck: 'false', value: etat.q || '', 'aria-describedby': 'ad-arbre-aide' });
+  const cherche = el('input', { id: 'mka-cherche', class: 'vz-cherche', type: 'search', placeholder: t('ar_chercher'), 'aria-label': t('ar_chercher'), autocomplete: 'off', spellcheck: 'false', value: etat.q || '', 'aria-describedby': 'mka-arbre-aide' });
   const resultats = el('p', { class: 'vz-s pg-res', 'data-ad-resultats': true, role: 'status' });
   const effacer = () => { cherche.value = ''; etat.q = ''; etat.statut = 'tout'; surFiltre(); dessiner(0); cherche.focus(); };
   const rien = el('div', { class: 'pg-rien', 'data-ad-rien': true, hidden: true }, el('p', { texte: t('ar_rien') }), el('button', { type: 'button', class: 'vz-bt', texte: t('ar_effacer'), onclick: effacer }));
@@ -68,7 +68,7 @@ export function arbrePages({ pages, etat, surCreer, courante = null, surChoisir 
   };
   const ligne = (n, q, ouvert) => {
     const p = n.page, compte = n.enfants.length ? el('span', { class: 'pg-compte', 'data-ad-compte': true, texte: compteEnfants(n) }) : null;
-    const bascule = { type: 'button', 'data-ad-basculer': p.id, 'aria-expanded': String(ouvert), 'aria-controls': 'ad-enf-' + p.id };
+    const bascule = { type: 'button', 'data-ad-basculer': p.id, 'aria-expanded': String(ouvert), 'aria-controls': 'mka-enf-' + p.id };
     if (p.virtuel) return el('div', { class: 'pg-ligne' }, el('button', { ...bascule, class: 'pg-ouv pg-ouv--nom' }, picto('droite'), el('span', { class: 'pg-t', 'data-ad-titre': true, texte: p.titre }), compte));
     const parAdresse = q && !sansAccents(p.titre).includes(q);
     return el('div', { class: 'pg-ligne', 'data-ad-ligne': p.id },
@@ -88,10 +88,10 @@ export function arbrePages({ pages, etat, surCreer, courante = null, surChoisir 
     const ajout = !filtre && p.modele === 'festival' ? el('li', { class: 'pg-ajout' }, el('button', { type: 'button', class: 'vz-lien', 'data-ad-ajout-soiree': p.id, texte: t('ar_ajout_soiree'),
       onclick: () => surCreer({ modele: 'evenement', parent: p.id, depuis: n.enfants.find(e => e.page.modele === 'evenement')?.page.id }) })) : null;
     return el('li', { class: 'pg-noeud' + (haut ? ' pg-noeud--haut' : '') + (passe ? '' : ' pg-noeud--contexte'), 'data-ad-noeud': n.enfants.length ? p.id : null }, ligne(n, q, ouvert),
-      n.enfants.length ? el('ul', { class: 'pg-enf', id: 'ad-enf-' + p.id, role: 'list', hidden: !ouvert }, ...enfants, ajout) : null);
+      n.enfants.length ? el('ul', { class: 'pg-enf', id: 'mka-enf-' + p.id, role: 'list', hidden: !ouvert }, ...enfants, ajout) : null);
   };
-  const groupe = (g, items, action) => el('section', { class: 'pg-gr', 'data-ad-groupe': g, 'aria-labelledby': 'ad-g-' + g },
-    el('div', { class: 'pg-gr-t' }, el('h2', { class: 'pg-gr-n', id: 'ad-g-' + g, texte: t('ar_g_' + g) }), action || null), el('ul', { role: 'list' }, ...items));
+  const groupe = (g, items, action) => el('section', { class: 'pg-gr', 'data-ad-groupe': g, 'aria-labelledby': 'mka-g-' + g },
+    el('div', { class: 'pg-gr-t' }, el('h2', { class: 'pg-gr-n', id: 'mka-g-' + g, texte: t('ar_g_' + g) }), action || null), el('ul', { role: 'list' }, ...items));
 
   /** sens : null = sans animation (frappe dans la recherche) ; -1, 0, 1 = d'où arrive la nouvelle liste. */
   function dessiner(sens = null) {
@@ -154,7 +154,7 @@ export function arbrePages({ pages, etat, surCreer, courante = null, surChoisir 
   cherche.addEventListener('input', () => { etat.q = cherche.value; surFiltre(); dessiner(); });
   dessiner();
 
-  return Object.assign(el('div', { class: 'pg-arbre-z' }, el('p', { class: 'ad-cache', id: 'ad-arbre-aide', texte: t('ar_aide_clavier') }), resultats, cadre), {
+  return Object.assign(el('div', { class: 'pg-arbre-z' }, el('p', { class: 'mka-cache', id: 'mka-arbre-aide', texte: t('ar_aide_clavier') }), resultats, cadre), {
     cherche, dessiner, marquer,
     /** L'état d'une page a changé (publiée, brouillon) : seule sa ligne bouge. */
     majPage(id) {

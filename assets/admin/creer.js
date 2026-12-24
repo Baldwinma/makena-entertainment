@@ -24,7 +24,7 @@ let brouillon = null;
 /** `modele` et `depuis` présélectionnent le type et la page de départ (ex. « + soirée » sous une destination). */
 export function ouvrirCreation({ pages, versionIndex, api, modele: modeleVoulu = '', depuis: depuisVoulu = '', parent = '' }) {
   return new Promise(resoudre => {
-    const panneau = document.getElementById('ad-creer');
+    const panneau = document.getElementById('mka-creer');
     const retour = document.activeElement;
     let fini = false, finVide = () => {};
     const fermer = id => {
@@ -39,9 +39,9 @@ export function ouvrirCreation({ pages, versionIndex, api, modele: modeleVoulu =
     const quitter = () => { brouillon = titre.value.trim() || cheminTouche ? { cle: cleForm, modele: modele.value, depuis: depuis.value, titre: titre.value, chemin: chemin.value, cheminTouche } : null; fermer(null); };
     const echap = ev => { if (ev.key === 'Escape') { ev.stopPropagation(); fermer(null); } };
 
-    const champ = (id, libelle, input, aide) => el('div', { class: 'ad-champ' },
-      el('label', { for: id }, libelle, input.required ? el('span', { class: 'ad-req', 'aria-hidden': 'true', texte: ' *' }) : null),
-      aide ? el('p', { class: 'ad-aide', id: 'aide-' + id, texte: aide }) : null, input, el('p', { class: 'ad-err', id: 'err-' + id }));
+    const champ = (id, libelle, input, aide) => el('div', { class: 'mka-champ' },
+      el('label', { for: id }, libelle, input.required ? el('span', { class: 'mka-req', 'aria-hidden': 'true', texte: ' *' }) : null),
+      aide ? el('p', { class: 'mka-aide', id: 'aide-' + id, texte: aide }) : null, input, el('p', { class: 'mka-err', id: 'err-' + id }));
     const modele = el('select', { id: 'cr-modele', required: true }, ...CREABLES.map(m => el('option', { value: m, texte: t('modeles.' + m) })));
     const depuis = el('select', { id: 'cr-depuis', 'aria-describedby': 'aide-cr-depuis' });
     const titre = el('input', { id: 'cr-titre', required: true, maxlength: 120, 'aria-describedby': 'err-cr-titre' });
@@ -59,10 +59,10 @@ export function ouvrirCreation({ pages, versionIndex, api, modele: modeleVoulu =
     titre.addEventListener('input', () => { erreur('cr-titre', ''); proposer(); });
     titre.addEventListener('blur', () => erreur('cr-titre', titre.value.trim() ? '' : t('msg.requis')));
     chemin.addEventListener('input', () => { cheminTouche = true; erreur('cr-chemin', ''); });
-    const creer = el('button', { type: 'submit', class: 'ad-bt ad-bt--principal', texte: t('cr_creer') });
-    const note = el('p', { class: 'ad-note', role: 'status' });
+    const creer = el('button', { type: 'submit', class: 'mka-bt mka-bt--principal', texte: t('cr_creer') });
+    const note = el('p', { class: 'mka-note', role: 'status' });
 
-    const form = el('form', { class: 'ad-img-envoi ad-creer-form', novalidate: true },
+    const form = el('form', { class: 'mka-img-envoi mka-creer-form', novalidate: true },
       champ('cr-modele', t('type'), modele),
       champ('cr-depuis', t('cr_depuis'), depuis, t('cr_depuis_aide')),
       champ('cr-titre', t('cr_titre'), titre),
@@ -87,8 +87,8 @@ export function ouvrirCreation({ pages, versionIndex, api, modele: modeleVoulu =
     });
 
     remplir(panneau, 
-      el('div', { class: 'ad-panneau-tete' }, el('h2', { id: 'ad-creer-t', texte: t('cr_titre_panneau') }), el('button', { type: 'button', class: 'ad-bt', texte: t('fermer_panneau'), onclick: () => fermer(null) })),
-      el('div', { class: 'ad-panneau-corps ad-panneau-corps--etroit' }, el('p', { class: 'ad-sous', texte: t('cr_intro') }), form));
+      el('div', { class: 'mka-panneau-tete' }, el('h2', { id: 'mka-creer-t', texte: t('cr_titre_panneau') }), el('button', { type: 'button', class: 'mka-bt', texte: t('fermer_panneau'), onclick: () => fermer(null) })),
+      el('div', { class: 'mka-panneau-corps mka-panneau-corps--etroit' }, el('p', { class: 'mka-sous', texte: t('cr_intro') }), form));
     if (CREABLES.includes(modeleVoulu)) modele.value = modeleVoulu;
     remplirDeparts();
     if (brouillon?.cle === cleForm) { modele.value = brouillon.modele; remplirDeparts(); depuis.value = brouillon.depuis; titre.value = brouillon.titre; chemin.value = brouillon.chemin; cheminTouche = brouillon.cheminTouche; }

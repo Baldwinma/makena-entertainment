@@ -19,7 +19,7 @@ const rang = (nom, valeur, attrs) => el('div', { class: 'ip-rang' }, el('span', 
 
 /** Un média en grand. usage : pages où il sert ([] = nulle part, null = pas encore su). supprimer(media) → { ok } ou { erreur, pages } ; absent pour une photo du site. */
 export function panneauPhoto(m, { supprimer, annoncer, usage: pages = null, lieux = [], nomPage = x => x }) {
-  const video = estVideo(m), noms = l => [...new Set(l.map(nomPage))].join(', '), usage = rang(t('ip_usage'), lieux.length ? '' : pages ? noms(pages) || t('ip_nulle') : t('ip_verif'), { 'data-ip-usage': true, ...(pages?.length ? { class: 'ip-oui' } : {}) }), err = el('p', { class: 'ad-err', role: 'alert', 'data-ip-err': true });
+  const video = estVideo(m), noms = l => [...new Set(l.map(nomPage))].join(', '), usage = rang(t('ip_usage'), lieux.length ? '' : pages ? noms(pages) || t('ip_nulle') : t('ip_verif'), { 'data-ip-usage': true, ...(pages?.length ? { class: 'ip-oui' } : {}) }), err = el('p', { class: 'mka-err', role: 'alert', 'data-ip-err': true });
   /* chaque endroit : la page, le champ exact, et l'éditeur ouvert dessus au toucher */
   const liste = lieux.length ? el('ul', { class: 'ip-lieux', 'data-ip-lieux': true }, ...lieux.map(l => el('li', {}, el(l.href ? 'a' : 'div', { class: 'ip-lieu', ...(l.href ? { href: l.href, onclick: () => fermerPanneau() } : {}) },
     el('span', {}, el('b', { texte: l.nom }), l.detail ? el('small', { texte: l.detail }) : null), l.href ? el('span', { class: 'ip-lieu-m', texte: t('ip_modifier') }) : null)))) : null;
@@ -46,12 +46,12 @@ export function panneauPhoto(m, { supprimer, annoncer, usage: pages = null, lieu
 /** Ajouter : choisir ou déposer des fichiers ; ils partent aussitôt. raison : pourquoi l'envoi est impossible ('' sinon). */
 export function panneauAjout({ raison, envoyer }) {
   const partir = l => { if (l.length) { fermerPanneau(); envoyer([...l]); } };
-  const champ = el('input', { id: 'ad-imgs-fichiers', type: 'file', multiple: true, disabled: !!raison, accept: 'image/jpeg,image/png,image/webp,video/mp4,video/webm,video/quicktime', 'aria-describedby': 'ip-limites', onchange: () => partir(champ.files) });
-  const zone = el('label', { class: 'ip-depot', for: 'ad-imgs-fichiers' }, champ, trace(TRACES.ajout), el('b', { texte: t('ip_choisir') }));
+  const champ = el('input', { id: 'mka-imgs-fichiers', type: 'file', multiple: true, disabled: !!raison, accept: 'image/jpeg,image/png,image/webp,video/mp4,video/webm,video/quicktime', 'aria-describedby': 'ip-limites', onchange: () => partir(champ.files) });
+  const zone = el('label', { class: 'ip-depot', for: 'mka-imgs-fichiers' }, champ, trace(TRACES.ajout), el('b', { texte: t('ip_choisir') }));
   const survol = oui => ev => { ev.preventDefault(); zone.classList.toggle('ip-depot--oui', oui && !raison); };
   zone.addEventListener('dragover', survol(true)); zone.addEventListener('dragleave', survol(false));
   zone.addEventListener('drop', ev => { survol(false)(ev); if (!raison) partir(ev.dataTransfer.files); });
-  ouvrirPanneau({ titre: t('ip_ajout'), sous: t('ip_ajout_s'), cle: 'ajout' }, raison ? el('p', { class: 'ad-err', role: 'alert', texte: raison }) : null, zone, el('p', { class: 'vz-s', id: 'ip-limites', texte: t('ip_limites') }));
+  ouvrirPanneau({ titre: t('ip_ajout'), sous: t('ip_ajout_s'), cle: 'ajout' }, raison ? el('p', { class: 'mka-err', role: 'alert', texte: raison }) : null, zone, el('p', { class: 'vz-s', id: 'ip-limites', texte: t('ip_limites') }));
 }
 
 /** Filtrer : le mur suit derrière le panneau. filtre : { q, type }, modifié par changer(cle, valeur) → nombre de médias vus. */
@@ -61,6 +61,6 @@ export function panneauFiltre({ filtre, nombre, changer }) {
   const types = TYPES_MEDIA.map(([v, k]) => el('button', { type: 'button', 'data-ip-type': v || 'tout', 'aria-pressed': String(filtre.type === v), texte: t(k), onclick: () => { types.forEach((b, i) => b.setAttribute('aria-pressed', String(TYPES_MEDIA[i][0] === v))); dire(changer('type', v)); } }));
   dire(nombre);
   ouvrirPanneau({ titre: t('ip_filtrer'), sous: t('images'), cle: 'filtre' },
-    el('div', { class: 'ad-champ' }, el('label', { for: 'ad-imgs-cherche', texte: t('ip_nom') }), el('input', { id: 'ad-imgs-cherche', type: 'search', autocomplete: 'off', value: filtre.q, oninput: e => dire(changer('q', e.target.value)) })),
+    el('div', { class: 'mka-champ' }, el('label', { for: 'mka-imgs-cherche', texte: t('ip_nom') }), el('input', { id: 'mka-imgs-cherche', type: 'search', autocomplete: 'off', value: filtre.q, oninput: e => dire(changer('q', e.target.value)) })),
     el('div', { class: 'ip-types', role: 'group', 'aria-label': t('ip_type') }, ...types), voir);
 }

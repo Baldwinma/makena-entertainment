@@ -16,18 +16,18 @@ function chercheur(form, { rien, compte }) {
   const ouverts = new Set();
   return q => {
     const mot = normal(q.trim());
-    form.querySelectorAll('.ad-rg-hors').forEach(x => x.classList.remove('ad-rg-hors'));
+    form.querySelectorAll('.mka-rg-hors').forEach(x => x.classList.remove('mka-rg-hors'));
     for (const d of ouverts) d.open = false;
     ouverts.clear();
     if (!mot) { rien.hidden = true; compte.textContent = ''; return; }
     let n = 0;
-    for (const c of form.querySelectorAll('.ad-champ')) {
+    for (const c of form.querySelectorAll('.mka-champ')) {
       const champ = c.querySelector('[data-chemin]');
-      const texte = normal(c.querySelector('label')?.textContent + ' ' + (c.querySelector('.ad-aide')?.textContent || '') + ' ' + (champ?.type === 'checkbox' ? '' : champ?.value || ''));
+      const texte = normal(c.querySelector('label')?.textContent + ' ' + (c.querySelector('.mka-aide')?.textContent || '') + ' ' + (champ?.type === 'checkbox' ? '' : champ?.value || ''));
       if (texte.includes(mot)) { n++; for (let d = c.closest('details'); d; d = d.parentElement?.closest('details')) if (!d.open) { d.open = true; ouverts.add(d); } }
-      else c.classList.add('ad-rg-hors');
+      else c.classList.add('mka-rg-hors');
     }
-    for (const b of [...form.querySelectorAll('.ad-groupe, .ad-element, .ad-section')].reverse()) if (!b.querySelector('.ad-champ:not(.ad-rg-hors)')) b.classList.add('ad-rg-hors');
+    for (const b of [...form.querySelectorAll('.mka-groupe, .mka-element, .mka-section')].reverse()) if (!b.querySelector('.mka-champ:not(.mka-rg-hors)')) b.classList.add('mka-rg-hors');
     rien.hidden = n > 0;
     compte.textContent = n ? (n === 1 ? t('rg_trouve_1') : t('rg_trouves', { n })) : '';
   };
@@ -52,7 +52,7 @@ export async function ongletTextes(R) {
     origine = JSON.stringify(f.valeurs()); /* revenir au texte de départ n'est pas un changement */
     remplir(zone, f.element);
     /* texte d'origine montré en gris dans le champ vide : c'est ce que voit le client */
-    for (const i of zone.querySelectorAll('.ad-champ [data-chemin]')) if ('placeholder' in i) i.placeholder = i.closest('.ad-champ').querySelector('label')?.textContent || '';
+    for (const i of zone.querySelectorAll('.mka-champ [data-chemin]')) if ('placeholder' in i) i.placeholder = i.closest('.mka-champ').querySelector('label')?.textContent || '';
     for (const d of zone.querySelectorAll('details')) if (ouverts.has(d.querySelector('[data-chemin]')?.dataset.chemin.split('.')[0])) d.open = true;
     pastilles(); filtrer = chercheur(f.element, { rien, compte }); if (champ.value) filtrer(champ.value);
   }

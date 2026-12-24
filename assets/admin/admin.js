@@ -9,7 +9,7 @@ import { demarrerInstallation, blocInstaller } from './installer.js';
 
 const JETON = 'makena_admin_token';
 const $ = s => document.querySelector(s);
-const main = $('#ad-main');
+const main = $('#mka-main');
 const etat = $('[data-ad-etat]');
 let sale = false; // modifications non enregistrées
 animerVolets();
@@ -56,8 +56,8 @@ function el(tag, attrs = {}, ...enfants) {
 
 /** Message d'état (zone annoncée aux lecteurs d'écran) ; `action` ajoute un bouton. */
 function annoncer(texte, { ton = 'info', action } = {}) {
-  etat.className = 'ad-etat ad-etat--' + ton;
-  remplir(etat, ...(texte ? [el('span', { texte }), action ? el('button', { type: 'button', class: 'ad-bt ad-bt--petit', texte: action.texte, onclick: action.faire }) : null] : []));
+  etat.className = 'mka-etat mka-etat--' + ton;
+  remplir(etat, ...(texte ? [el('span', { texte }), action ? el('button', { type: 'button', class: 'mka-bt mka-bt--petit', texte: action.texte, onclick: action.faire }) : null] : []));
 }
 
 class Erreur extends Error { constructor(statut, corps) { super(corps?.erreur || String(statut)); this.statut = statut; this.corps = corps; } }
@@ -72,7 +72,7 @@ async function appeler(cle, { methode = 'GET', corps } = {}) {
   } catch { throw new Erreur(0, { erreur: 'reseau' }); }
   const d = await r.json().catch(() => ({}));
   /* refus d'une ancienne session, ou connexion déjà affichée : ne pas effacer ce qui se tape */
-  if (r.status === 401) { if (envoye === jeton() && !$('#ad-login')) sessionExpiree(); throw new Erreur(401, d); }
+  if (r.status === 401) { if (envoye === jeton() && !$('#mka-login')) sessionExpiree(); throw new Erreur(401, d); }
   if (!r.ok) throw new Erreur(r.status, d);
   return d;
 }
@@ -118,8 +118,8 @@ function signaler(e, recharger) {
 
 /* ───────── Coque ───────── */
 function boutonsLangue() {
-  return el('div', { class: 'ad-langue', role: 'group', 'aria-label': t('langue') }, ...['fr', 'en'].map(l => el('button', {
-    type: 'button', class: 'ad-langue-bt', 'data-ad-langue': l, 'aria-pressed': String(langue === l), texte: l.toUpperCase(),
+  return el('div', { class: 'mka-langue', role: 'group', 'aria-label': t('langue') }, ...['fr', 'en'].map(l => el('button', {
+    type: 'button', class: 'mka-langue-bt', 'data-ad-langue': l, 'aria-pressed': String(langue === l), texte: l.toUpperCase(),
     onclick: () => { if (langue !== l && peutQuitter()) { sale = false; changerLangue(l); route(); } },
   })));
 }
@@ -127,7 +127,7 @@ function boutonsLangue() {
 const THEME = 'mk-admin-theme';
 const themeCourant = () => document.documentElement.dataset.adTheme === 'clair' ? 'clair' : 'sombre';
 function changerTheme(th) {
-  const h = document.documentElement; h.classList.add('ad-theme-change'); clearTimeout(changerTheme.fin); changerTheme.fin = setTimeout(() => h.classList.remove('ad-theme-change'), 400);
+  const h = document.documentElement; h.classList.add('mka-theme-change'); clearTimeout(changerTheme.fin); changerTheme.fin = setTimeout(() => h.classList.remove('mka-theme-change'), 400);
   if (th === 'clair') document.documentElement.dataset.adTheme = 'clair'; else delete document.documentElement.dataset.adTheme;
   try { localStorage.setItem(THEME, th); } catch { /* rien */ }
   document.querySelector('meta[name=theme-color]')?.setAttribute('content', th === 'clair' ? '#FFFFFF' : '#000000');
@@ -135,12 +135,12 @@ function changerTheme(th) {
   for (const b of document.querySelectorAll('[data-ad-theme-bt]')) b.setAttribute('aria-pressed', String(b.dataset.adThemeBt === th));
 }
 function boutonsTheme() {
-  return el('div', { class: 'ad-langue ad-theme', role: 'group', 'aria-label': t('theme') }, ...['sombre', 'clair'].map(th => el('button', {
-    type: 'button', class: 'ad-langue-bt', 'data-ad-theme-bt': th, 'aria-pressed': String(themeCourant() === th), 'aria-label': t('theme_' + th), title: t('theme_' + th),
+  return el('div', { class: 'mka-langue mka-theme', role: 'group', 'aria-label': t('theme') }, ...['sombre', 'clair'].map(th => el('button', {
+    type: 'button', class: 'mka-langue-bt', 'data-ad-theme-bt': th, 'aria-pressed': String(themeCourant() === th), 'aria-label': t('theme_' + th), title: t('theme_' + th),
     onclick: () => changerTheme(th),
   }, icone(th === 'clair' ? 'soleil' : 'lune'))));
 }
-const boutonsVue = () => el('div', { class: 'ad-vue' }, boutonsLangue(), boutonsTheme());
+const boutonsVue = () => el('div', { class: 'mka-vue' }, boutonsLangue(), boutonsTheme());
 /* ───────── Coque : tiroir à gauche (ordinateur, se replie en rail) ; onglets en bas + « Plus » (mobile) ───────── */
 const ECRANS = ['pages', 'billets', 'ventes', 'scan', 'images', 'ambassadeurs', 'codes', 'avis', 'reglages', 'comptes'];
 const LIEN = { pages: '#/', images: '#/images', billets: '#/billets', ventes: '#/ventes', scan: '#/scan', ambassadeurs: '#/ambassadeurs', codes: '#/codes', avis: '#/avis', reglages: '#/reglages', comptes: '#/comptes' };
@@ -151,15 +151,15 @@ const RAIL = 'mk-admin-rail';
 const enRail = () => { try { return localStorage.getItem(RAIL) === '1'; } catch { return false; } };
 function deconnecter() { if (!peutQuitter()) return; try { localStorage.removeItem(JETON); } catch { /* rien */ } sale = false; fermerFeuille(); afficherConnexion(); }
 function lienEcran(k, i) {
-  return el('a', { href: LIEN[k], 'data-ad-ecran': k, class: i >= 4 ? 'ad-nav-sup' : null, title: t(NOM[k]), 'aria-current': ecranCourant() === k ? 'page' : null }, icone(k), el('span', { class: 'ad-nav-t' }, ...(COURT[k] ? [el('span', { class: 'ad-nav-long', texte: t(NOM[k]) }), el('span', { class: 'ad-nav-court', texte: t(COURT[k]) })] : [t(NOM[k])])));
+  return el('a', { href: LIEN[k], 'data-ad-ecran': k, class: i >= 4 ? 'mka-nav-sup' : null, title: t(NOM[k]), 'aria-current': ecranCourant() === k ? 'page' : null }, icone(k), el('span', { class: 'mka-nav-t' }, ...(COURT[k] ? [el('span', { class: 'mka-nav-long', texte: t(NOM[k]) }), el('span', { class: 'mka-nav-court', texte: t(COURT[k]) })] : [t(NOM[k])])));
 }
 /* Bulle de l'onglet actif : un seul élément, qui glisse de l'ancien onglet au nouveau (le menu est reconstruit à chaque écran). */
 let ongletAvant = null, veilleNav = null;
 const petitEcran = () => matchMedia('(max-width:767.98px)').matches;
 const placerCurseur = (c, pos) => { c.style.setProperty('--cx', pos.x + 'px'); c.style.setProperty('--cy', pos.y + 'px'); c.style.setProperty('--ch', pos.h + 'px'); };
 function poserCurseur(nav, c) {
-  const actif = [...nav.querySelectorAll('a[aria-current="page"], .ad-nav-plus.ad-on')].find(e => e.offsetWidth > 0);
-  c.classList.toggle('ad-nav-curseur--vide', !actif);
+  const actif = [...nav.querySelectorAll('a[aria-current="page"], .mka-nav-plus.mka-on')].find(e => e.offsetWidth > 0);
+  c.classList.toggle('mka-nav-curseur--vide', !actif);
   if (!actif) return null;
   const tel = petitEcran();
   /* téléphone : bulle centrée sur l'onglet (glisse en largeur) ; ordinateur : bulle sur toute la ligne (glisse en hauteur) */
@@ -169,26 +169,26 @@ function poserCurseur(nav, c) {
 }
 /** Où la bulle se trouve à l'écran en ce moment (même en pleine glissade), pour repartir de là. */
 function curseurVisible(tete) {
-  const v = tete.querySelector('.ad-nav-curseur');
-  if (!v || v.classList.contains('ad-nav-curseur--vide')) return null;
+  const v = tete.querySelector('.mka-nav-curseur');
+  if (!v || v.classList.contains('mka-nav-curseur--vide')) return null;
   const m = new DOMMatrixReadOnly(getComputedStyle(v).transform);
   return { x: m.m41, y: m.m42, h: v.offsetHeight, tel: petitEcran() };
 }
 function animerOnglets(nav, depart) {
-  const c = el('span', { class: 'ad-nav-curseur ad-nav-curseur--fixe', 'aria-hidden': 'true' });
+  const c = el('span', { class: 'mka-nav-curseur mka-nav-curseur--fixe', 'aria-hidden': 'true' });
   nav.prepend(c);
   const cle = ecranCourant();
   if (depart && depart.tel === petitEcran()) placerCurseur(c, depart); else poserCurseur(nav, c);
   void c.offsetWidth; /* la position de départ est prise en compte avant de lancer la glissade */
-  c.classList.remove('ad-nav-curseur--fixe');
+  c.classList.remove('mka-nav-curseur--fixe');
   poserCurseur(nav, c);
-  if (ongletAvant !== null && ongletAvant !== cle) [...nav.querySelectorAll('a[aria-current="page"], .ad-nav-plus.ad-on')].forEach(a => a.classList.add('ad-nav-arrive'));
+  if (ongletAvant !== null && ongletAvant !== cle) [...nav.querySelectorAll('a[aria-current="page"], .mka-nav-plus.mka-on')].forEach(a => a.classList.add('mka-nav-arrive'));
   ongletAvant = cle;
   veilleNav?.disconnect();
   if (typeof ResizeObserver === 'function') {
     /* largeur de l'écran ou tiroir replié : la bulle se recale sans glisser */
     let premier = true;
-    veilleNav = new ResizeObserver(() => { if (premier) { premier = false; return; } c.classList.add('ad-nav-curseur--fixe'); poserCurseur(nav, c); void c.offsetWidth; c.classList.remove('ad-nav-curseur--fixe'); });
+    veilleNav = new ResizeObserver(() => { if (premier) { premier = false; return; } c.classList.add('mka-nav-curseur--fixe'); poserCurseur(nav, c); void c.offsetWidth; c.classList.remove('mka-nav-curseur--fixe'); });
     veilleNav.observe(nav);
   }
 }
@@ -202,51 +202,51 @@ function arriver() {
 }
 function coque() {
   document.documentElement.lang = langue;
-  $('.ad-saut').textContent = t('saut');
-  document.body.classList.add('ad-avec-nav');
-  document.body.classList.toggle('ad-rail', enRail());
-  const tete = $('.ad-tete');
+  $('.mka-saut').textContent = t('saut');
+  document.body.classList.add('mka-avec-nav');
+  document.body.classList.toggle('mka-rail', enRail());
+  const tete = $('.mka-tete');
   const depart = tete.hidden ? null : curseurVisible(tete);
   tete.hidden = false;
   const ecrans = ECRANS.filter(peut);
   const courantSup = ecranCourant() === 'securite' || ecrans.indexOf(ecranCourant()) >= 4;
-  const replier = el('button', { type: 'button', class: 'ad-replier', 'data-ad-replier': true, 'aria-expanded': String(!enRail()), 'aria-label': t('nav_replier'), title: t('nav_replier'), onclick: () => {
-    const r = !document.body.classList.contains('ad-rail');
-    document.body.classList.toggle('ad-rail', r); replier.setAttribute('aria-expanded', String(!r));
+  const replier = el('button', { type: 'button', class: 'mka-replier', 'data-ad-replier': true, 'aria-expanded': String(!enRail()), 'aria-label': t('nav_replier'), title: t('nav_replier'), onclick: () => {
+    const r = !document.body.classList.contains('mka-rail');
+    document.body.classList.toggle('mka-rail', r); replier.setAttribute('aria-expanded', String(!r));
     try { localStorage.setItem(RAIL, r ? '1' : '0'); } catch { /* rien */ }
   } }, icone('replier'));
   remplir(tete,
-    el('div', { class: 'ad-marque' }, el('a', { class: 'ad-logo', href: ACCUEIL[moi().role] || '#/', 'aria-label': 'Makena ' + t('admin') }, el('img', { class: 'ad-logo-m', src: '/assets/socle/logo-120.webp', srcset: '/assets/socle/logo-120.webp 120w, /assets/socle/logo.webp 240w', sizes: '40px', width: 40, height: 36, alt: '' }), el('span', { class: 'ad-logo-t' }, el('span', { texte: 'Makena' }), el('span', { class: 'ad-logo-s', texte: t('admin') }))), replier),
-    el('nav', { class: 'ad-nav', 'aria-label': t('admin') }, ...ecrans.map(lienEcran),
-      el('button', { type: 'button', class: 'ad-nav-plus' + (courantSup ? ' ad-on' : ''), 'data-ad-plus': true, 'aria-haspopup': 'dialog', onclick: ouvrirFeuille }, icone('plus'), el('span', { class: 'ad-nav-t', texte: t('nav_plus') }))),
-    el('div', { class: 'ad-tete-pied' }, boutonsVue(),
-      el('a', { class: 'ad-bt ad-bt--discret ad-sortir', href: '#/securite', 'data-ad-securite': true, title: t('securite'), 'aria-current': location.hash.startsWith('#/securite') ? 'page' : null }, icone('cadenas'), el('span', { class: 'ad-nav-t', texte: t('securite') })),
-      el('button', { type: 'button', class: 'ad-bt ad-bt--discret ad-sortir', 'data-ad-sortir': true, title: t('deconnexion'), onclick: deconnecter }, icone('sortir'), el('span', { class: 'ad-nav-t', texte: t('deconnexion') }))),
-  );  animerOnglets(tete.querySelector('.ad-nav'), depart);
+    el('div', { class: 'mka-marque' }, el('a', { class: 'mka-logo', href: ACCUEIL[moi().role] || '#/', 'aria-label': 'Makena ' + t('admin') }, el('img', { class: 'mka-logo-m', src: '/assets/socle/logo-120.webp', srcset: '/assets/socle/logo-120.webp 120w, /assets/socle/logo.webp 240w', sizes: '40px', width: 40, height: 36, alt: '' }), el('span', { class: 'mka-logo-t' }, el('span', { texte: 'Makena' }), el('span', { class: 'mka-logo-s', texte: t('admin') }))), replier),
+    el('nav', { class: 'mka-nav', 'aria-label': t('admin') }, ...ecrans.map(lienEcran),
+      el('button', { type: 'button', class: 'mka-nav-plus' + (courantSup ? ' mka-on' : ''), 'data-ad-plus': true, 'aria-haspopup': 'dialog', onclick: ouvrirFeuille }, icone('plus'), el('span', { class: 'mka-nav-t', texte: t('nav_plus') }))),
+    el('div', { class: 'mka-tete-pied' }, boutonsVue(),
+      el('a', { class: 'mka-bt mka-bt--discret mka-sortir', href: '#/securite', 'data-ad-securite': true, title: t('securite'), 'aria-current': location.hash.startsWith('#/securite') ? 'page' : null }, icone('cadenas'), el('span', { class: 'mka-nav-t', texte: t('securite') })),
+      el('button', { type: 'button', class: 'mka-bt mka-bt--discret mka-sortir', 'data-ad-sortir': true, title: t('deconnexion'), onclick: deconnecter }, icone('sortir'), el('span', { class: 'mka-nav-t', texte: t('deconnexion') }))),
+  );  animerOnglets(tete.querySelector('.mka-nav'), depart);
 }
 /* Feuille « Plus » (mobile) : écrans restants, installation de l'appli, langue, déconnexion */
 let retourFeuille = null;
 function ouvrirFeuille() {
-  const f = $('#ad-feuille');
+  const f = $('#mka-feuille');
   retourFeuille = document.activeElement;
   const ecrans = ECRANS.filter(peut).slice(4);
-  remplir(f, el('div', { class: 'ad-feuille-corps' },
-    el('div', { class: 'ad-feuille-tete' }, el('h2', { id: 'ad-feuille-t', texte: t('nav_plus') }), el('button', { type: 'button', class: 'ad-bt ad-bt--discret ad-bt--icone', 'aria-label': t('nav_fermer'), onclick: fermerFeuille }, icone('fermer'))),
-    ecrans.length ? el('nav', { class: 'ad-feuille-nav', 'aria-label': t('admin') }, ...ecrans.map(k => el('a', { href: LIEN[k], 'aria-current': ecranCourant() === k ? 'page' : null, onclick: fermerFeuille }, icone(k), el('span', { texte: t(NOM[k]) })))) : null,
+  remplir(f, el('div', { class: 'mka-feuille-corps' },
+    el('div', { class: 'mka-feuille-tete' }, el('h2', { id: 'mka-feuille-t', texte: t('nav_plus') }), el('button', { type: 'button', class: 'mka-bt mka-bt--discret mka-bt--icone', 'aria-label': t('nav_fermer'), onclick: fermerFeuille }, icone('fermer'))),
+    ecrans.length ? el('nav', { class: 'mka-feuille-nav', 'aria-label': t('admin') }, ...ecrans.map(k => el('a', { href: LIEN[k], 'aria-current': ecranCourant() === k ? 'page' : null, onclick: fermerFeuille }, icone(k), el('span', { texte: t(NOM[k]) })))) : null,
     blocInstaller(el, t),
-    el('div', { class: 'ad-feuille-pied' }, boutonsVue(), el('a', { class: 'ad-bt', href: '#/securite', onclick: fermerFeuille, texte: t('securite') }), el('button', { type: 'button', class: 'ad-bt', texte: t('deconnexion'), onclick: deconnecter }))));
+    el('div', { class: 'mka-feuille-pied' }, boutonsVue(), el('a', { class: 'mka-bt', href: '#/securite', onclick: fermerFeuille, texte: t('securite') }), el('button', { type: 'button', class: 'mka-bt', texte: t('deconnexion'), onclick: deconnecter }))));
   clearTimeout(fermerFeuille.fin); fermerFeuille.fin = 0;
   f.onclick = ev => { if (ev.target === f) fermerFeuille(); }; /* le voile au-dessus */
   f.hidden = false;
-  requestAnimationFrame(() => f.classList.add('ad-ouvert'));
+  requestAnimationFrame(() => f.classList.add('mka-ouvert'));
   bloquerFond(true);
   f.querySelector('button').focus();
 }
 function fermerFeuille() {
-  const f = $('#ad-feuille');
+  const f = $('#mka-feuille');
   if (!f || f.hidden) return;
-  if (!f.classList.contains('ad-ouvert') && fermerFeuille.fin) return;
-  f.classList.remove('ad-ouvert');
+  if (!f.classList.contains('mka-ouvert') && fermerFeuille.fin) return;
+  f.classList.remove('mka-ouvert');
   /* la feuille redescend et le voile s'efface avant de la retirer */
   const finir = () => { fermerFeuille.fin = 0; f.hidden = true; f.replaceChildren(); };
   clearTimeout(fermerFeuille.fin);
@@ -259,26 +259,26 @@ function fermerFeuille() {
 function afficherConnexion() {
   memoire.vider();
   document.documentElement.lang = langue;
-  $('.ad-tete').hidden = true;
-  document.body.classList.remove('ad-avec-nav', 'ad-rail');
+  $('.mka-tete').hidden = true;
+  document.body.classList.remove('mka-avec-nav', 'mka-rail');
   annoncer('');
-  const err = el('p', { class: 'ad-err', id: 'ad-login-err', role: 'alert' });
-  const form = el('form', { id: 'ad-login', class: 'ad-carte ad-login', novalidate: true },
-    el('p', { class: 'ad-logo ad-logo--grand' }, el('span', { texte: 'Makena' }), el('span', { class: 'ad-logo-s', texte: t('admin') })),
+  const err = el('p', { class: 'mka-err', id: 'mka-login-err', role: 'alert' });
+  const form = el('form', { id: 'mka-login', class: 'mka-carte mka-login', novalidate: true },
+    el('p', { class: 'mka-logo mka-logo--grand' }, el('span', { texte: 'Makena' }), el('span', { class: 'mka-logo-s', texte: t('admin') })),
     el('h1', { texte: t('connexion_titre') }),
-    el('p', { class: 'ad-sous', texte: t('connexion_texte') }),
-    el('div', { class: 'ad-champ' }, el('label', { for: 'ad-user', texte: t('identifiant') }), el('input', { id: 'ad-user', name: 'username', autocomplete: 'username', autocapitalize: 'none', spellcheck: 'false', required: true })),
-    el('div', { class: 'ad-champ' }, el('label', { for: 'ad-pass', texte: t('mot_de_passe') }), el('input', { id: 'ad-pass', name: 'password', type: 'password', autocomplete: 'current-password', required: true })),
+    el('p', { class: 'mka-sous', texte: t('connexion_texte') }),
+    el('div', { class: 'mka-champ' }, el('label', { for: 'mka-user', texte: t('identifiant') }), el('input', { id: 'mka-user', name: 'username', autocomplete: 'username', autocapitalize: 'none', spellcheck: 'false', required: true })),
+    el('div', { class: 'mka-champ' }, el('label', { for: 'mka-pass', texte: t('mot_de_passe') }), el('input', { id: 'mka-pass', name: 'password', type: 'password', autocomplete: 'current-password', required: true })),
     /* Double vérification : montrée seulement quand le serveur la demande (après le bon mot de passe) */
-    el('div', { class: 'ad-champ', 'data-ad-code': true, hidden: true }, el('label', { for: 'ad-code', texte: t('connexion_code') }),
-      el('input', { id: 'ad-code', name: 'code', inputmode: 'numeric', autocomplete: 'one-time-code', pattern: '[0-9 ]*', maxlength: 7, 'aria-describedby': 'ad-code-aide ad-login-err' }),
-      el('p', { class: 'ad-aide', id: 'ad-code-aide', texte: t('connexion_code_aide') }),
-      el('button', { type: 'button', class: 'ad-bt ad-bt--discret ad-bt--petit', 'data-ad-code-secours': true, texte: t('connexion_secours'), onclick: ev => {
+    el('div', { class: 'mka-champ', 'data-ad-code': true, hidden: true }, el('label', { for: 'mka-code', texte: t('connexion_code') }),
+      el('input', { id: 'mka-code', name: 'code', inputmode: 'numeric', autocomplete: 'one-time-code', pattern: '[0-9 ]*', maxlength: 7, 'aria-describedby': 'mka-code-aide mka-login-err' }),
+      el('p', { class: 'mka-aide', id: 'mka-code-aide', texte: t('connexion_code_aide') }),
+      el('button', { type: 'button', class: 'mka-bt mka-bt--discret mka-bt--petit', 'data-ad-code-secours': true, texte: t('connexion_secours'), onclick: ev => {
         const i = form.code; i.setAttribute('inputmode', 'text'); i.removeAttribute('pattern'); i.setAttribute('autocomplete', 'off'); i.maxLength = 11;
-        form.querySelector('#ad-code-aide').textContent = t('connexion_secours_aide'); ev.currentTarget.hidden = true; i.value = ''; i.focus();
+        form.querySelector('#mka-code-aide').textContent = t('connexion_secours_aide'); ev.currentTarget.hidden = true; i.value = ''; i.focus();
       } })),
     err,
-    el('button', { type: 'submit', class: 'ad-bt ad-bt--principal ad-bt--plein', texte: t('se_connecter') }),
+    el('button', { type: 'submit', class: 'mka-bt mka-bt--principal mka-bt--plein', texte: t('se_connecter') }),
     boutonsVue(),
   );
   form.addEventListener('input', () => { err.textContent = ''; });
@@ -300,7 +300,7 @@ function afficherConnexion() {
       route();
     } catch { err.textContent = t('connexion_reseau'); } finally { bt.disabled = false; }
   });
-  main.className = 'ad-main ad-main--centre';
+  main.className = 'mka-main mka-main--centre';
   remplir(main, form);
   form.username.focus();
 }
@@ -314,7 +314,7 @@ const chargerEditeur = () => { annoncerModules('pages-editeur.js'); return avecS
 /* ───────── Aperçu du brouillon (panneau) ───────── */
 let retourFocus = null;
 async function ouvrirApercu(chemin) {
-  const p = $('#ad-apercu');
+  const p = $('#mka-apercu');
   retourFocus = document.activeElement;
   let html;
   try {
@@ -322,23 +322,23 @@ async function ouvrirApercu(chemin) {
     if (r.status === 401) { afficherConnexion(); return; }
     html = await r.text();
   } catch { annoncer(t('err_reseau'), { ton: 'erreur' }); return; }
-  const cadre = el('iframe', { title: t('apercu_titre'), class: 'ad-apercu-cadre', sandbox: 'allow-scripts' });
+  const cadre = el('iframe', { title: t('apercu_titre'), class: 'mka-apercu-cadre', sandbox: 'allow-scripts' });
   cadre.srcdoc = html;
-  const choix = l => el('button', { type: 'button', class: 'ad-bt ad-bt--petit', 'aria-pressed': String(l === 'ordinateur'), texte: t(l), onclick: ev => {
-    cadre.classList.toggle('ad-apercu-cadre--mobile', l === 'mobile');
+  const choix = l => el('button', { type: 'button', class: 'mka-bt mka-bt--petit', 'aria-pressed': String(l === 'ordinateur'), texte: t(l), onclick: ev => {
+    cadre.classList.toggle('mka-apercu-cadre--mobile', l === 'mobile');
     ev.currentTarget.parentElement.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b === ev.currentTarget)));
   } });
-  remplir(p, el('div', { class: 'ad-apercu-tete' },
-    el('h2', { id: 'ad-apercu-t', texte: t('apercu_titre') }),
-    el('div', { class: 'ad-apercu-taille', role: 'group' }, choix('mobile'), choix('ordinateur')),
-    el('button', { type: 'button', class: 'ad-bt', 'data-ad-fermer': true, texte: t('fermer'), onclick: fermerApercu })), cadre);
+  remplir(p, el('div', { class: 'mka-apercu-tete' },
+    el('h2', { id: 'mka-apercu-t', texte: t('apercu_titre') }),
+    el('div', { class: 'mka-apercu-taille', role: 'group' }, choix('mobile'), choix('ordinateur')),
+    el('button', { type: 'button', class: 'mka-bt', 'data-ad-fermer': true, texte: t('fermer'), onclick: fermerApercu })), cadre);
   p.onclick = ev => { if (ev.target === p) fermerApercu(); }; /* le vide de chaque côté du téléphone */
   p.hidden = false;
   bloquerFond(true);
   p.querySelector('[data-ad-fermer]').focus();
 }
 function fermerApercu() {
-  const p = $('#ad-apercu');
+  const p = $('#mka-apercu');
   if (p.hidden) return;
   p.hidden = true; p.replaceChildren();
   bloquerFond(false);
@@ -369,7 +369,7 @@ const JAMAIS = () => new Promise(() => {});
 /* chaque écran a sa feuille de style (ecran-<nom>.css), prête avant qu'il s'affiche */
 const avecStyle = (nom, module) => Promise.all([module, feuille(nom)]).then(([m]) => m);
 /* modules de chaque écran, écrits dans la page par outils/site/genere.mjs : demandés tous ensemble, pas l'un après l'autre */
-const modules = (() => { try { return JSON.parse($('#ad-modules').textContent); } catch { return {}; } })();
+const modules = (() => { try { return JSON.parse($('#mka-modules').textContent); } catch { return {}; } })();
 function annoncerModules(entree) {
   for (const f of modules[entree] || []) document.head.append(el('link', { rel: 'modulepreload', href: new URL(f, import.meta.url).href }));
   delete modules[entree];
@@ -383,17 +383,17 @@ async function ouvrirEcran(charger, afficher, { garderMessage = false } = {}) {
   const actif = gardien();
   coque();
   if (!garderMessage) annoncer('');
-  main.className = 'ad-main';
+  main.className = 'mka-main';
   remplir(main, squelette(t('chargement')));
   let module;
   try { module = await charger(); } catch (e) {
     if (!actif()) return;
     console.error('écran non chargé :', e);
-    remplir(main, el('p', { class: 'ad-err', role: 'alert', texte: t('ecran_err') }), el('button', { type: 'button', class: 'ad-bt', texte: t('recharger'), onclick: () => location.reload() }));
+    remplir(main, el('p', { class: 'mka-err', role: 'alert', texte: t('ecran_err') }), el('button', { type: 'button', class: 'mka-bt', texte: t('recharger'), onclick: () => location.reload() }));
     return;
   }
   /* session expirée pendant le chargement : l'écran ne se dessine pas par-dessus la connexion */
-  if (actif() && !$('#ad-login')) return afficher(module);
+  if (actif() && !$('#mka-login')) return afficher(module);
 }
 function route({ surPlace = false } = {}) {
   formCourant = null;
@@ -411,8 +411,8 @@ function route({ surPlace = false } = {}) {
   if (!peut(ecran)) {
     if (ecran === 'pages' && !location.hash.replace(/^#\/?/, '')) { location.replace(ACCUEIL[moi().role] || '#/'); return; }
     coque(); annoncer('');
-    main.className = 'ad-main';
-    return remplir(main, el('h1', { texte: t('admin') }), el('p', { class: 'ad-sous', 'data-ad-refus': true, texte: t('pas_acces') }));
+    main.className = 'mka-main';
+    return remplir(main, el('h1', { texte: t('admin') }), el('p', { class: 'mka-sous', 'data-ad-refus': true, texte: t('pas_acces') }));
   }
   const m = location.hash.match(/^#\/page\/([^/]+)(?:\/(\d+))?$/);
   if (m) return ouvrirEcran(chargerEditeur, x => x.afficherPage(contextePages(), decodeURIComponent(m[1]), { section: Number(m[2]) || 1 }), { garderMessage: true });
@@ -458,9 +458,9 @@ document.addEventListener('click', ev => {
 });
 window.addEventListener('beforeunload', ev => { if (sale) { ev.preventDefault(); ev.returnValue = ''; } });
 document.addEventListener('keydown', ev => {
-  if (ev.key === 'Escape' && !$('#ad-feuille').hidden) { fermerFeuille(); return; }
-  if (ev.key === 'Escape' && !$('#ad-apercu').hidden) fermerApercu();
-  if (ev.key === '/' && !ev.target.closest('input, textarea, select') && $('#ad-cherche')) { ev.preventDefault(); $('#ad-cherche').focus(); }
+  if (ev.key === 'Escape' && !$('#mka-feuille').hidden) { fermerFeuille(); return; }
+  if (ev.key === 'Escape' && !$('#mka-apercu').hidden) fermerApercu();
+  if (ev.key === '/' && !ev.target.closest('input, textarea, select') && $('#mka-cherche')) { ev.preventDefault(); $('#mka-cherche').focus(); }
 });
 /* liste des pages, écran d'accueil de l'admin : son module part tout de suite */
 if (jeton() && !location.hash.replace(/^#\/?/, '')) chargerListe().catch(() => { /* repris à l'ouverture de l'écran */ });

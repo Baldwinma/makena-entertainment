@@ -41,7 +41,7 @@ export function quitterScan() { clearInterval(minuteur); minuteur = null; relect
 /** Compteur de la soirée : grand chiffre, quarts d'heure, part des billets entrés. */
 function compteurSoiree() {
   const n = el('span', { class: 'vz-gros sc-n', 'data-sc-n': true }), sur = el('p', { 'data-sc-sur': true }), reste = el('small', { 'data-sc-reste': true }), r15 = el('small', { 'data-sc-rythme': true });
-  const quarts = Array.from({ length: QUARTS }, () => el('i')), plein = el('i'), jauge = el('span', { class: 'sc-jauge', 'data-sc-jauge': true }, plein), dit = el('p', { class: 'ad-cache', role: 'status' });
+  const quarts = Array.from({ length: QUARTS }, () => el('i')), plein = el('i'), jauge = el('span', { class: 'sc-jauge', 'data-sc-jauge': true }, plein), dit = el('p', { class: 'mka-cache', role: 'status' });
   const noeud = el('div', { class: 'sc-cpt', 'data-sc-compte': true, hidden: true }, dit,
     el('div', { 'aria-hidden': 'true' }, n, sur), el('div', { class: 'sc-ryt-b' }, el('div', { class: 'sc-ryt', 'aria-hidden': 'true' }, ...quarts), r15), el('div', { class: 'sc-part' }, jauge, reste));
   function peindre(e, entrees) {
@@ -64,13 +64,13 @@ function compteurSoiree() {
 
 export async function afficherScan(main, { fonction, signaler, heure, actif = () => true }, { codeInitial = '' } = {}) {
   quitterScan();
-  main.className = 'ad-main ad-main--scan';
+  main.className = 'mka-main mka-main--scan';
   main.setAttribute('aria-busy', 'true');
   remplir(main, el('div', { class: 'vz' }, tete(t('sc_titre')), squelette(t('chargement'), 'tuiles')));
   let donnees = { events: [], attendees: [], recentScans: [] }, choisi = null, envoi = false, lecture = 0;
   try { choisi = sessionStorage.getItem(CLE); } catch { /* rien */ }
 
-  const erreurs = Object.fromEntries(['soiree', 'camera', 'code'].map(k => [k, el('p', { class: 'ad-err sc-err', id: 'sc-err-' + k, role: 'alert', 'data-sc-err': k })]));
+  const erreurs = Object.fromEntries(['soiree', 'camera', 'code'].map(k => [k, el('p', { class: 'mka-err sc-err', id: 'sc-err-' + k, role: 'alert', 'data-sc-err': k })]));
   const dire = (k, texte = '') => { erreurs[k].textContent = texte; };
   const choix = el('select', { id: 'sc-soiree', 'aria-describedby': 'sc-err-soiree' });
   const code = el('input', { id: 'sc-code', name: 'code', autocomplete: 'off', autocapitalize: 'characters', spellcheck: 'false', enterkeyhint: 'go', placeholder: t('sc_code_ex'), 'aria-describedby': 'sc-err-code', value: codeInitial });
@@ -185,7 +185,7 @@ export async function afficherScan(main, { fonction, signaler, heure, actif = ()
     svg('svg', { viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', 'stroke-width': 2, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', 'aria-hidden': 'true' }, svg('path', { d: 'M20 11a8 8 0 1 0-2.3 6M20 5v6h-6' })));
   const btEntrer = el('button', { type: 'submit', class: 'vz-bt vz-bt--plein', 'data-sc-entrer': true, texte: t('sc_entrer') });
   const btVerifier = el('button', { type: 'button', class: 'vz-bt', 'data-sc-verifier': true, texte: t('sc_verifier'), onclick: verifier });
-  const form = el('form', { class: 'sc-form', novalidate: true }, el('div', { class: 'ad-champ' }, el('label', { for: 'sc-code', texte: t('sc_code') }), code), erreurs.code, el('div', { class: 'sc-actes' }, btVerifier, btEntrer));
+  const form = el('form', { class: 'sc-form', novalidate: true }, el('div', { class: 'mka-champ' }, el('label', { for: 'sc-code', texte: t('sc_code') }), code), erreurs.code, el('div', { class: 'sc-actes' }, btVerifier, btEntrer));
   form.addEventListener('submit', ev => { ev.preventDefault(); entrer(); });
   code.addEventListener('input', () => dire('code'));
   cherche.addEventListener('input', filtrer);
@@ -199,7 +199,7 @@ export async function afficherScan(main, { fonction, signaler, heure, actif = ()
     surChoix: (c, sens) => { vueR.hidden = c !== 'recents'; vueA.hidden = c === 'recents'; echanger(vue, sens, vueR, vueA); } });
   remplir(main, el('div', { class: 'vz sc' }, tete(t('sc_titre'), actualiser),
     el('div', { class: 'sc-poste' },
-      el('div', {}, el('div', { class: 'ad-champ' }, el('label', { class: 'ad-cache', for: 'sc-soiree', texte: t('sc_soiree') }), choix), erreurs.soiree,
+      el('div', {}, el('div', { class: 'mka-champ' }, el('label', { class: 'mka-cache', for: 'sc-soiree', texte: t('sc_soiree') }), choix), erreurs.soiree,
         donnees.events.length ? null : el('p', { class: 'vz-vide', texte: t('sc_aucune_soiree') }),
         compteur.noeud, ...cam.noeuds, erreurs.camera, form),
       el('div', { class: 'sc-cote' }, barre, vue)), resultat.noeud));

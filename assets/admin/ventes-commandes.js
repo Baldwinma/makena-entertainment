@@ -74,7 +74,7 @@ export function vueCommandes(ctx) {
     const s = el('select', { id: 'vc-' + cle }, ...options.map(([v, texte]) => el('option', { value: v, texte })));
     s.value = valeur; if (s.selectedIndex < 0) s.value = '';
     s.addEventListener('change', () => { poser(s.value); e.page = 0; dessiner(); });
-    return el('div', { class: 'ad-champ' }, el('label', { for: 'vc-' + cle, texte: libelle }), s);
+    return el('div', { class: 'mka-champ' }, el('label', { for: 'vc-' + cle, texte: libelle }), s);
   };
   const filtre = (cle, options, tout = 'vc_tous') => choix(cle, t('vc_' + cle), [['', t(tout)], ...options], e[cle], v => { e[cle] = v; });
   const barre = () => [
@@ -83,7 +83,7 @@ export function vueCommandes(ctx) {
     filtre('statut', ['paye', 'partiel', 'rembourse', 'acompte'].map(x => [x, t('vc_st_' + x)])), filtre('scan', ['tous', 'partiel', 'aucun'].map(x => [x, t('vc_sc_' + x)]))];
   const q = el('input', { id: 'vt-q', type: 'search', class: 'vz-cherche', autocomplete: 'off', enterkeyhint: 'search', placeholder: t('vc_chercher_ex'), 'aria-label': t('vc_chercher'), value: e.q });
   q.addEventListener('input', () => { e.q = q.value.trim(); e.page = 0; dessiner(); });
-  const resume = el('span'), champs = el('div', { class: 'ad-filtres vz-champs', role: 'group', 'aria-label': t('vc_groupe') }, ...barre());
+  const resume = el('span'), champs = el('div', { class: 'mka-filtres vz-champs', role: 'group', 'aria-label': t('vc_groupe') }, ...barre());
   const pli = el('details', { class: 'vz-pli', 'data-vc-filtres': true, open: !!(e.release || e.code || e.statut || e.scan) }, el('summary', {}, resume), el('div', { class: 'vz-pli-corps' }, champs));
   const trio = el('dl', { class: 'vz-trio', 'data-vc-compte': true, 'aria-live': 'polite' }), liste = el('div', { 'data-vc-liste': true, tabindex: '-1' });
   const pages = el('nav', { class: 'vz-pages', 'aria-label': t('vc_pagination') });
@@ -100,9 +100,9 @@ export function vueCommandes(ctx) {
     const a = e.page * PAR_PAGE;
     remplir(liste, ...(l.length ? [deux(...l.slice(a, a + PAR_PAGE).map(c => ligneCommande(ctx, c)))] : [vide(t('vc_vide')), e.q || n ? el('button', { type: 'button', class: 'vz-bt', 'data-vc-effacer': true, texte: t('vc_effacer'), onclick: () => { Object.assign(e, VIDE); q.value = ''; remplir(champs, ...barre()); dessiner(); q.focus(); } }) : null]));
     pages.hidden = nPages < 2;
-    remplir(pages, el('button', { type: 'button', class: 'ad-bt ad-bt--petit', 'data-vc-prec': true, disabled: !e.page, texte: t('vc_prec'), onclick: () => tourner(-1) }),
+    remplir(pages, el('button', { type: 'button', class: 'mka-bt mka-bt--petit', 'data-vc-prec': true, disabled: !e.page, texte: t('vc_prec'), onclick: () => tourner(-1) }),
       el('span', { class: 'vz-s', texte: t('vc_pages', { a: nombre(a + 1), b: nombre(Math.min(l.length, a + PAR_PAGE)), n: nombre(l.length) }) }),
-      el('button', { type: 'button', class: 'ad-bt ad-bt--petit', 'data-vc-suiv': true, disabled: e.page >= nPages - 1, texte: t('vc_suiv'), onclick: () => tourner(1) }));
+      el('button', { type: 'button', class: 'mka-bt mka-bt--petit', 'data-vc-suiv': true, disabled: e.page >= nPages - 1, texte: t('vc_suiv'), onclick: () => tourner(1) }));
     csv.disabled = !l.length;
     csv.onclick = () => telechargerCsv(`commandes-${ctx.auj}.csv`, [
       ['order', 'date', 'name', 'email', 'event', 'type', 'releases', 'tickets', 'promo_code', 'discount', 'paid', 'currency', 'status', 'scanned', 'refunded', 'source'],

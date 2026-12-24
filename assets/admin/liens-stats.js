@@ -31,16 +31,16 @@ const barres = (titre, lignes) => (lignes.length ? el('div', {}, el('h3', { text
 }))) : null);
 
 export function statsLiens({ api }) {
-  const resume = el('span', { class: 'ad-meta', 'data-ls-resume': true });
+  const resume = el('span', { class: 'mka-meta', 'data-ls-resume': true });
   const corps = el('div', { 'data-ls-corps': true, 'aria-live': 'polite' }, squelette(t('ls_titre'), 'court'));
   let demande = 0;
-  const boutons = PERIODES.map(n => el('button', { type: 'button', class: 'ad-bt ad-bt--petit', 'data-ls-jours': n, 'aria-pressed': 'false', texte: t('ls_p_' + n), onclick: () => charger(n) }));
+  const boutons = PERIODES.map(n => el('button', { type: 'button', class: 'mka-bt mka-bt--petit', 'data-ls-jours': n, 'aria-pressed': 'false', texte: t('ls_p_' + n), onclick: () => charger(n) }));
   const montrer = d => remplir(corps,
     el('dl', { class: 'ls-chiffres' }, ...[['ls_vues', d.vues], ['ls_billets', d.billets], ['ls_groupe', d.groupe]].map(([k, n]) => el('div', { 'data-ls': k.slice(3) }, el('dt', { texte: t(k) }), el('dd', { texte: String(n) })))),
-    d.vues || d.clics.length ? null : el('p', { class: 'ad-meta', texte: t('ls_vide') }),
+    d.vues || d.clics.length ? null : el('p', { class: 'mka-meta', texte: t('ls_vide') }),
     barres(t('ls_clics'), d.clics.map(c => [[t('ls_c_' + c.type), c.type === 'liens_site' ? '' : majuscule(c.cible)].filter(Boolean).join(' · '), c.n])),
     barres(t('ls_sources'), d.sources.map(s => [nomSource(s.source), s.n])),
-    el('p', { class: 'ad-aide', texte: t('ls_aide') }));
+    el('p', { class: 'mka-aide', texte: t('ls_aide') }));
   async function charger(jours) {
     const moi = ++demande;
     boutons.forEach(b => b.setAttribute('aria-pressed', String(Number(b.dataset.lsJours) === jours)));
@@ -49,10 +49,10 @@ export function statsLiens({ api }) {
       if (jours === 7) resume.textContent = t('ls_resume', { v: d.vues, c: d.clicsTotal });
       if (moi === demande) montrer(d);
     } catch {
-      if (moi === demande) remplir(corps, el('p', { class: 'ad-err', role: 'alert', texte: t('ls_err') }), el('button', { type: 'button', class: 'ad-bt ad-bt--petit', texte: t('ls_reessayer'), onclick: () => charger(jours) }));
+      if (moi === demande) remplir(corps, el('p', { class: 'mka-err', role: 'alert', texte: t('ls_err') }), el('button', { type: 'button', class: 'mka-bt mka-bt--petit', texte: t('ls_reessayer'), onclick: () => charger(jours) }));
     }
   }
   charger(7);
-  return el('details', { class: 'ad-historique ls-bloc', 'data-ls': 'bloc' }, el('summary', {}, el('span', { texte: t('ls_titre') }), resume),
-    el('div', { class: 'ad-historique-corps' }, el('div', { class: 'ls-periodes', role: 'group', 'aria-label': t('ls_periode') }, ...boutons), corps));
+  return el('details', { class: 'mka-historique ls-bloc', 'data-ls': 'bloc' }, el('summary', {}, el('span', { texte: t('ls_titre') }), resume),
+    el('div', { class: 'mka-historique-corps' }, el('div', { class: 'ls-periodes', role: 'group', 'aria-label': t('ls_periode') }, ...boutons), corps));
 }

@@ -18,7 +18,7 @@ etendre({
 export async function afficherCodesPromo(main, ctx) {
   const { api, annoncer, signaler, actif = () => true } = ctx;
   const recharger = () => { fermerPanneau(); return afficherCodesPromo(main, ctx); };
-  main.className = 'ad-main ad-main--codes';
+  main.className = 'mka-main mka-main--codes';
   main.setAttribute('aria-busy', 'true');
   remplir(main, el('div', { class: 'vz' }, tete(t('cp_titre')), squelette(t('chargement'))));
   let d, cfg, site;

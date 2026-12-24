@@ -82,7 +82,7 @@ export async function charger() {
 export function choisirImage({ video = false } = {}) {
   const types = video ? TYPES_VIDEO : TYPES, tx = k => t(video ? 'vid_' + k : 'img_' + k);
   return new Promise(resoudre => {
-    const panneau = document.getElementById('ad-images');
+    const panneau = document.getElementById('mka-images');
     const retour = document.activeElement;
     let fini = false, envoi = false, finVide = () => {};
     const fermer = resultat => {
@@ -95,12 +95,12 @@ export function choisirImage({ video = false } = {}) {
     };
     const echap = ev => { if (ev.key === 'Escape') { ev.stopPropagation(); fermer(null); } };
 
-    const errFichier = el('p', { class: 'ad-err', id: 'err-ad-img-fichier', role: 'alert' });
-    const errDesc = el('p', { class: 'ad-err', id: 'err-ad-img-desc' });
-    const fichier = el('input', { id: 'ad-img-fichier', type: 'file', multiple: true, accept: types.join(','), 'aria-describedby': 'aide-ad-img-fichier err-ad-img-fichier' });
-    const desc = el('input', { id: 'ad-img-desc', maxlength: 140, 'aria-describedby': 'aide-ad-img-desc err-ad-img-desc' });
-    const envoyer = el('button', { type: 'submit', class: 'ad-bt ad-bt--principal', 'data-image-envoyer': true, texte: t('img_envoyer') });
-    const note = el('p', { class: 'ad-note', role: 'status' });
+    const errFichier = el('p', { class: 'mka-err', id: 'err-ad-img-fichier', role: 'alert' });
+    const errDesc = el('p', { class: 'mka-err', id: 'err-ad-img-desc' });
+    const fichier = el('input', { id: 'mka-img-fichier', type: 'file', multiple: true, accept: types.join(','), 'aria-describedby': 'aide-ad-img-fichier err-ad-img-fichier' });
+    const desc = el('input', { id: 'mka-img-desc', maxlength: 140, 'aria-describedby': 'aide-ad-img-desc err-ad-img-desc' });
+    const envoyer = el('button', { type: 'submit', class: 'mka-bt mka-bt--principal', 'data-image-envoyer': true, texte: t('img_envoyer') });
+    const note = el('p', { class: 'mka-note', role: 'status' });
     const verifierFichier = () => {
       const l = [...fichier.files], refus = l.map(f => refusFichier(f, video)).find(Boolean);
       const e = !l.length ? t('img_fichier_requis') : refus ? tx(refus) : '';
@@ -109,10 +109,10 @@ export function choisirImage({ video = false } = {}) {
     };
     fichier.addEventListener('change', verifierFichier);
 
-    const formEnvoi = el('form', { class: 'ad-img-envoi', novalidate: true },
+    const formEnvoi = el('form', { class: 'mka-img-envoi', novalidate: true },
       el('h3', { texte: tx('envoi_titre') }),
-      el('div', { class: 'ad-champ' }, el('label', { for: 'ad-img-fichier', texte: t('img_fichier') }), el('p', { class: 'ad-aide', id: 'aide-ad-img-fichier', texte: tx('fichier_aide') }), fichier, errFichier),
-      el('div', { class: 'ad-champ' }, el('label', { for: 'ad-img-desc', texte: t('img_desc_facultatif') }), el('p', { class: 'ad-aide', id: 'aide-ad-img-desc', texte: t('img_desc_aide') }), desc, errDesc),
+      el('div', { class: 'mka-champ' }, el('label', { for: 'mka-img-fichier', texte: t('img_fichier') }), el('p', { class: 'mka-aide', id: 'aide-ad-img-fichier', texte: tx('fichier_aide') }), fichier, errFichier),
+      el('div', { class: 'mka-champ' }, el('label', { for: 'mka-img-desc', texte: t('img_desc_facultatif') }), el('p', { class: 'mka-aide', id: 'aide-ad-img-desc', texte: t('img_desc_aide') }), desc, errDesc),
       note, envoyer);
     formEnvoi.addEventListener('submit', async ev => {
       ev.preventDefault();
@@ -137,12 +137,12 @@ export function choisirImage({ video = false } = {}) {
       afficherGrilles();
     });
 
-    const cherche = el('input', { id: 'ad-img-cherche', type: 'search', autocomplete: 'off', placeholder: t('img_cherche_aide') });
-    const grilles = el('div', { class: 'ad-img-grilles', 'aria-busy': 'true' }, squelette(t('chargement'), 'grille'));
+    const cherche = el('input', { id: 'mka-img-cherche', type: 'search', autocomplete: 'off', placeholder: t('img_cherche_aide') });
+    const grilles = el('div', { class: 'mka-img-grilles', 'aria-busy': 'true' }, squelette(t('chargement'), 'grille'));
     remplir(panneau, 
-      el('div', { class: 'ad-panneau-tete' }, el('h2', { id: 'ad-images-t', texte: tx('titre') }), el('button', { type: 'button', class: 'ad-bt', 'data-images-fermer': true, texte: t('fermer_panneau'), onclick: () => fermer(null) })),
-      el('div', { class: 'ad-panneau-corps' }, formEnvoi,
-        el('div', { class: 'ad-img-choix' }, el('div', { class: 'ad-champ' }, el('label', { for: 'ad-img-cherche', texte: t('img_cherche') }), cherche), grilles)));
+      el('div', { class: 'mka-panneau-tete' }, el('h2', { id: 'mka-images-t', texte: tx('titre') }), el('button', { type: 'button', class: 'mka-bt', 'data-images-fermer': true, texte: t('fermer_panneau'), onclick: () => fermer(null) })),
+      el('div', { class: 'mka-panneau-corps' }, formEnvoi,
+        el('div', { class: 'mka-img-choix' }, el('div', { class: 'mka-champ' }, el('label', { for: 'mka-img-cherche', texte: t('img_cherche') }), cherche), grilles)));
     rester(panneau); panneau.hidden = false;
     bloquerFond(true);
     document.addEventListener('keydown', echap, true); finVide = auVide(panneau, () => { if (!envoi) fermer(null); });
@@ -151,9 +151,9 @@ export function choisirImage({ video = false } = {}) {
     const afficherGrilles = () => charger().then(({ site, envois }) => {
       if (fini) return;
       if (envois.erreur) { note.textContent = t('img_base'); envoyer.disabled = true; } else if (!envois.espace) { note.textContent = t('img_espace'); envoyer.disabled = true; }
-      const tuile = (url, nom) => el('li', {}, el('button', { type: 'button', class: 'ad-img', 'data-image': url, 'data-nom': nom.toLowerCase(), onclick: () => fermer({ url, description: '' }) },
+      const tuile = (url, nom) => el('li', {}, el('button', { type: 'button', class: 'mka-img', 'data-image': url, 'data-nom': nom.toLowerCase(), onclick: () => fermer({ url, description: '' }) },
         video ? el('video', { src: srcImage(url), muted: true, playsinline: true, preload: 'metadata', 'aria-hidden': 'true' }) : el('img', { src: srcImage(url), alt: '', loading: 'lazy', decoding: 'async' }), el('span', { texte: nom })));
-      const groupe = (titre, liste) => (liste.length ? el('section', {}, el('h3', { texte: `${titre} (${liste.length})` }), el('ul', { class: 'ad-img-grille' }, liste)) : null);
+      const groupe = (titre, liste) => (liste.length ? el('section', {}, el('h3', { texte: `${titre} (${liste.length})` }), el('ul', { class: 'mka-img-grille' }, liste)) : null);
       const envoyees = (envois.images || []).filter(i => (i.video || estVideo(i.url)) === video).map(i => tuile(i.url, i.nom));
       const duSite = video ? [] : site.filter(u => !estVideo(u)).map(u => tuile(u, u.replace(/^images\//, '')));
       remplir(grilles, ...[groupe(tx('envoyees'), envoyees), groupe(t('img_site'), duSite)].filter(Boolean));

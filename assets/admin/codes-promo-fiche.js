@@ -56,8 +56,8 @@ export function ouvrirCode(ctx, depart, brouillon = null) {
   let fini = false;
   const vif = coupon({ noms: donnees.noms, destinations: donnees.destinations, attrs: { 'data-cp-vif': true } });
   const change = () => vif.peindre(c);
-  const faute = id => el('p', { class: 'ad-err', id: id + '-err', role: 'alert' });
-  const champ = (x, libelle, aide, avecErreur) => { x.setAttribute('aria-describedby', [aide && x.id + '-aide', avecErreur && x.id + '-err'].filter(Boolean).join(' ')); return el('div', { class: 'ad-champ' }, el('label', { for: x.id, texte: libelle }), x, aide ? el('p', { class: 'vz-s', id: x.id + '-aide', texte: aide }) : null, avecErreur ? faute(x.id) : null); };
+  const faute = id => el('p', { class: 'mka-err', id: id + '-err', role: 'alert' });
+  const champ = (x, libelle, aide, avecErreur) => { x.setAttribute('aria-describedby', [aide && x.id + '-aide', avecErreur && x.id + '-err'].filter(Boolean).join(' ')); return el('div', { class: 'mka-champ' }, el('label', { for: x.id, texte: libelle }), x, aide ? el('p', { class: 'vz-s', id: x.id + '-aide', texte: aide }) : null, avecErreur ? faute(x.id) : null); };
 
   const code = el('input', { id: 'cp-code', value: c.code, maxlength: 30, autocomplete: 'off', autocapitalize: 'characters', spellcheck: 'false' });
   code.addEventListener('input', () => { const p = code.selectionStart; c.code = code.value = code.value.toUpperCase().replace(/\s/g, ''); code.setSelectionRange(p, p); });
@@ -70,18 +70,18 @@ export function ouvrirCode(ctx, depart, brouillon = null) {
     const m = v === 'montant', memeType = c.type === v; c.type = v;
     libValeur.textContent = t(m ? 'cp_valeur_montant' : 'cp_valeur_pct'); aideValeur.hidden = !m; sortie.hidden = m;
     valeur.removeAttribute('max');
-    if (m) Object.assign(valeur, { type: 'number', min: '0', step: 'any', inputMode: 'decimal', className: '' }); else Object.assign(valeur, { type: 'range', min: '1', max: '100', step: '1', className: 'ad-cp-curseur cp-curseur' });
+    if (m) Object.assign(valeur, { type: 'number', min: '0', step: 'any', inputMode: 'decimal', className: '' }); else Object.assign(valeur, { type: 'range', min: '1', max: '100', step: '1', className: 'mka-cp-curseur cp-curseur' });
     valeur.value = memeType && c.valeur ? String(c.valeur) : m ? '' : '10';
     lireValeur();
   }
   valeur.addEventListener('input', lireValeur);
   const remise = el('div', { class: 'cp-bloc' }, segments('cp-type', t('cp_remise'), [['pourcentage', t('cp_pct')], ['montant', t('cp_montant')]], c.type, poserType),
-    el('div', { class: 'ad-champ' }, el('div', { class: 'cp-val-t' }, libValeur, sortie), valeur, aideValeur, faute('cp-valeur')));
+    el('div', { class: 'mka-champ' }, el('div', { class: 'cp-val-t' }, libValeur, sortie), valeur, aideValeur, faute('cp-valeur')));
   poserType(c.type);
 
   /* billets concernés */
   const dests = new Set(c.destinations.map(x => x.id)), billets = new Set(c.billets.map(x => x.id)), enListe = s => [...s].map(id => ({ id }));
-  const destFs = el('fieldset', { class: 'cp-sous', 'data-cp-dest': true }, el('legend', { class: 'ad-cache', texte: t('cp_choisir_dest') }), ...donnees.destinations.map(x => el('label', { class: 'cp-case' }, el('span', { texte: x.titre }),
+  const destFs = el('fieldset', { class: 'cp-sous', 'data-cp-dest': true }, el('legend', { class: 'mka-cache', texte: t('cp_choisir_dest') }), ...donnees.destinations.map(x => el('label', { class: 'cp-case' }, el('span', { texte: x.titre }),
     el('input', { type: 'checkbox', value: x.id, checked: dests.has(x.id), onchange: e => { if (e.target.checked) dests.add(x.id); else dests.delete(x.id); c.destinations = enListe(dests); change(); } }))), faute('cp-dest'));
   const billetsFs = choixBillets({ ...donnees, choisis: billets, erreur: faute('cp-billets'), surChange: () => { c.billets = enListe(billets); effacer('cp-billets'); change(); } });
   const pass = el('label', { class: 'cp-inter', 'data-cp-pass': true }, el('span', { texte: t('cp_pass') }), el('input', { type: 'checkbox', role: 'switch', id: 'cp-pass', checked: !!c.pass, onchange: e => { c.pass = e.target.checked; } }));
@@ -94,7 +94,7 @@ export function ouvrirCode(ctx, depart, brouillon = null) {
   const note = el('input', { id: 'cp-note', maxlength: 200, value: c.note || '', oninput: () => { c.note = note.value; } });
   const marche = el('label', { class: 'cp-inter' }, el('span', { texte: t('cp_actif') }), el('input', { type: 'checkbox', role: 'switch', id: 'cp-actif', checked: c.actif !== false, onchange: e => { c.actif = e.target.checked; } }));
 
-  const err = el('p', { class: 'ad-err', id: 'cp-err', role: 'alert' });
+  const err = el('p', { class: 'mka-err', id: 'cp-err', role: 'alert' });
   const bt = el('button', { type: 'submit', class: 'vz-bt vz-bt--plein', 'data-cp-enregistrer': true, texte: t(depart ? 'cp_enregistrer' : 'cp_creer') });
   const jeter = depart ? el('button', { type: 'button', class: 'vz-bt vz-bt--mal', 'data-cp-supprimer': depart.code, texte: t('cp_supprimer'), onclick: async () => {
     if (!window.confirm(t('cp_supprimer_confirmer', { c: depart.code }))) return;
@@ -108,7 +108,7 @@ export function ouvrirCode(ctx, depart, brouillon = null) {
   form.addEventListener('change', change);
   form.addEventListener('submit', async ev => {
     ev.preventDefault();
-    form.querySelectorAll('.ad-err').forEach(x => { x.textContent = ''; });
+    form.querySelectorAll('.mka-err').forEach(x => { x.textContent = ''; });
     /* seule la portée choisie est gardée */
     const net = { code: c.code, actif: c.actif !== false, type: c.type, valeur: c.valeur, portee: c.portee, pass: c.portee !== 'billets' && !!c.pass, destinations: c.portee === 'destinations' ? c.destinations : [], billets: c.portee === 'billets' ? c.billets : [], fin: c.fin || null, max: c.max, note: (c.note || '').trim() };
     const fautes = fautesCode(net, ctx.autres(depart?.code));

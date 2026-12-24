@@ -23,7 +23,7 @@ const DEPART_MS = 280;
 export async function afficherAvis(main, ctx) {
   const { fonction, annoncer, signaler, actif = () => true } = ctx;
   const recharger = () => afficherAvis(main, ctx);
-  main.className = 'ad-main ad-main--avis';
+  main.className = 'mka-main mka-main--avis';
   main.setAttribute('aria-busy', 'true');
   remplir(main, el('div', { class: 'vz' }, tete(t('av_nav')), squelette(t('chargement'))));
   let liste, seuil;

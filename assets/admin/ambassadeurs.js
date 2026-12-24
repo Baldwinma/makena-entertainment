@@ -29,7 +29,7 @@ export async function afficherAmbassadeurs(main, ctx) {
   const n = ++demande;
   const { fonction, annoncer, signaler } = ctx;
   const perime = () => n !== demande || (ctx.actif && !ctx.actif());
-  main.className = 'ad-main ad-main--ambassadeurs';
+  main.className = 'mka-main mka-main--ambassadeurs';
   main.setAttribute('aria-busy', 'true');
   remplir(main, el('div', { class: 'vz' }, tete(t('am_titre')), squelette(t('chargement'))));
   const lire = async () => (await fonction('admin-ambassadors')).ambassadors || [];
@@ -52,7 +52,7 @@ export async function afficherAmbassadeurs(main, ctx) {
 
   const cartes = new Map(); /* candidature → sa carte, gardée d'un dessin à l'autre */
   function candidature(a) {
-    const err = el('p', { class: 'ad-err', role: 'alert' });
+    const err = el('p', { class: 'mka-err', role: 'alert' });
     const bt = (texte, attr, classe, faire) => el('button', { type: 'button', class: 'vz-bt ' + classe, [attr]: a.id, texte: t(texte), 'aria-label': nomme(t(texte), nomDe(a)), onclick: async () => {
       const tous = [...li.querySelectorAll('button')]; err.textContent = ''; tous.forEach(b => { b.disabled = true; });
       try { await faire(); } catch (e) { err.textContent = e.corps?.error || t('err_reseau'); } finally { tous.forEach(b => { b.disabled = false; }); }

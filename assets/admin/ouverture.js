@@ -1,5 +1,5 @@
 // Ouvertures et fermetures de l'Admin : ce qui s'ouvre arrive, ce qui se ferme repart par où il est venu.
-// Le mouvement est dans admin.css (classe ad-sort). Mouvement réduit : tout est posé d'un coup.
+// Le mouvement est dans admin.css (classe mka-sort). Mouvement réduit : tout est posé d'un coup.
 const DOUX = 'cubic-bezier(.2,.8,.2,1)', PART = 'cubic-bezier(.4,0,.9,.5)', ATTENTE_MS = 420;
 const immobile = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 const sorties = new WeakMap(); // nœud -> annule sa sortie en cours
@@ -8,12 +8,12 @@ const sorties = new WeakMap(); // nœud -> annule sa sortie en cours
 export function partir(noeud, fin) {
   if (immobile()) return fin();
   if (sorties.has(noeud)) return;
-  const nettoyer = () => { clearTimeout(minuterie); noeud.removeEventListener('animationend', finie); noeud.classList.remove('ad-sort'); sorties.delete(noeud); };
+  const nettoyer = () => { clearTimeout(minuterie); noeud.removeEventListener('animationend', finie); noeud.classList.remove('mka-sort'); sorties.delete(noeud); };
   const conclure = () => { nettoyer(); fin(); }, finie = e => { if (e.target === noeud && !e.pseudoElement) conclure(); };
   const minuterie = setTimeout(conclure, ATTENTE_MS);
   noeud.addEventListener('animationend', finie);
   sorties.set(noeud, nettoyer);
-  noeud.classList.add('ad-sort');
+  noeud.classList.add('mka-sort');
 }
 /** Le nœud est rouvert avant d'avoir fini de partir : il reste. */
 export const rester = noeud => sorties.get(noeud)?.();

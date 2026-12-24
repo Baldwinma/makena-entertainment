@@ -58,7 +58,7 @@ let garde = null;
 
 export async function afficherVentes(main, ctx, { aJour = false } = {}) {
   const { fonction, annoncer, signaler, session = '' } = ctx;
-  main.className = 'ad-main ad-main--large';
+  main.className = 'mka-main mka-main--large';
   main.setAttribute('aria-busy', 'true');
   remplir(main, el('h1', { texte: t('ve_titre') }), squelette(t('chargement'), 'tuiles'));
   if (garde?.session !== session) garde = null;
@@ -75,7 +75,7 @@ export async function afficherVentes(main, ctx, { aJour = false } = {}) {
   const outils = { fonction, annoncer, signaler };
   const detail = detailSoiree({ ...outils, surChangement: () => { garde = null; } });
   /* voyages, Afriskii, listes et groupes : chargés quand leur bloc s'ouvre */
-  const charge = (module, montrer) => zone => { remplir(zone, squelette(t('chargement'), 'court')); return module().then(m => montrer(m, zone)).catch(e => { console.error('ventes : bloc non chargé', e); remplir(zone, el('p', { class: 'ad-err', role: 'alert', texte: t('ecran_err') })); }); };
+  const charge = (module, montrer) => zone => { remplir(zone, squelette(t('chargement'), 'court')); return module().then(m => montrer(m, zone)).catch(e => { console.error('ventes : bloc non chargé', e); remplir(zone, el('p', { class: 'mka-err', role: 'alert', texte: t('ecran_err') })); }); };
   const lectures = {
     voyages: charge(() => import('./voyages.js'), (m, z) => m.afficherVoyages(z, outils, { integre: true })), afriskii: charge(() => import('./partenaire.js'), (m, z) => m.afficherAfriskii(z, outils)),
     listes: charge(() => import('./listes.js'), (m, z) => m.afficherListes(z, outils)), groupes: charge(() => import('./groupes.js'), (m, z) => m.afficherGroupes(z, outils)),
@@ -104,8 +104,8 @@ export async function afficherVentes(main, ctx, { aJour = false } = {}) {
     const commandes = el('div'), email = el('div');
     const charger = () => { if (!choix.value) { commandes.replaceChildren(); email.replaceChildren(); return; } detail.commandes(commandes, choix.value); detail.email(email, choix.value); };
     choix.addEventListener('change', charger);
-    const bloc = el('section', { class: 'ad-ve-detail', id: 've-detail', 'aria-labelledby': 've-detail-t' }, el('h2', { id: 've-detail-t', texte: t('ve_detail') }),
-      el('div', { class: 'ad-champ ad-champ--court' }, el('label', { for: 've-soiree', texte: t('ve_soiree') }), choix), commandes, email);
+    const bloc = el('section', { class: 'mka-ve-detail', id: 've-detail', 'aria-labelledby': 've-detail-t' }, el('h2', { id: 've-detail-t', texte: t('ve_detail') }),
+      el('div', { class: 'mka-champ mka-champ--court' }, el('label', { for: 've-soiree', texte: t('ve_soiree') }), choix), commandes, email);
     const zones = { voyages: el('section', { id: 've-voyages', 'data-ve-voyages': true }), afriskii: el('section', { 'data-ve-afriskii': true }), listes: el('section', { 'data-ve-listes': true }), groupes: el('section', { 'data-ve-groupes': true }) };
     const vers = n => n.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
     return { blocs: [bloc, ...Object.values(zones)],
@@ -130,10 +130,10 @@ export async function afficherVentes(main, ctx, { aJour = false } = {}) {
   }
 
   function apercuErreur() {
-    const bloc = el('section', { class: 'ad-ve-apercu', 'data-ve-apercu': true },
-      el('h2', { class: 'ad-cache', texte: t('ve_apercu') }),
-      el('div', { class: 'ad-carte ad-ve-apercu-err' }, el('p', { class: 'ad-err', role: 'alert', texte: t('ve_apercu_err') }),
-        el('button', { type: 'button', class: 'ad-bt ad-bt--petit', texte: t('recharger'), onclick: async () => {
+    const bloc = el('section', { class: 'mka-ve-apercu', 'data-ve-apercu': true },
+      el('h2', { class: 'mka-cache', texte: t('ve_apercu') }),
+      el('div', { class: 'mka-carte mka-ve-apercu-err' }, el('p', { class: 'mka-err', role: 'alert', texte: t('ve_apercu_err') }),
+        el('button', { type: 'button', class: 'mka-bt mka-bt--petit', texte: t('recharger'), onclick: async () => {
           bloc.setAttribute('aria-busy', 'true');
           try { montrer(await fonction('admin-sales-summary')); } catch (e) { bloc.removeAttribute('aria-busy'); signaler(e); }
         } })));
@@ -148,8 +148,8 @@ function apercu(r, ouvrir) {
   const jours = parJour.map(j => ({ jour: j.jour, valeur: j.revenu }));
   const total30 = jours.reduce((s, j) => s + j.valeur, 0);
   const meilleur = jours.reduce((a, j) => (j.valeur > (a?.valeur || 0) ? j : a), null);
-  return el('section', { class: 'ad-ve-apercu', 'data-ve-apercu': true, 'aria-labelledby': 've-apercu-t' },
-    el('h2', { id: 've-apercu-t', class: 'ad-cache', texte: t('ve_apercu') }),
+  return el('section', { class: 'mka-ve-apercu', 'data-ve-apercu': true, 'aria-labelledby': 've-apercu-t' },
+    el('h2', { id: 've-apercu-t', class: 'mka-cache', texte: t('ve_apercu') }),
     tuiles([
       { cle: 'encaisse', libelle: t('ve_t_encaisse'), valeur: dollars(totaux.revenu), sous: evo ? t('ve_t_evol', { m: dollars(tendance.revenu30), p: evo.texte }) : t('ve_t_30', { m: dollars(tendance.revenu30) }), ton: evo?.ton },
       { cle: 'commandes', libelle: t('ve_t_commandes'), valeur: nombre(totaux.commandes) },
@@ -157,9 +157,9 @@ function apercu(r, ouvrir) {
       { cle: 'panier', libelle: t('ve_t_panier'), valeur: dollars(totaux.panier) },
       { cle: 'acheteurs', libelle: t('ve_t_acheteurs'), valeur: nombre(totaux.acheteurs) },
     ]),
-    el('p', { class: 'ad-aide ad-ve-brut', texte: t('ve_brut') }),
-    el('div', { class: 'ad-apercu-grille' },
-      el('div', { class: 'ad-apercu-col' }, histogramme(jours, { format: dollars, titre: t('ve_histo'), aujourdhui: aujourdhui(),
+    el('p', { class: 'mka-aide mka-ve-brut', texte: t('ve_brut') }),
+    el('div', { class: 'mka-apercu-grille' },
+      el('div', { class: 'mka-apercu-col' }, histogramme(jours, { format: dollars, titre: t('ve_histo'), aujourdhui: aujourdhui(),
         resume: meilleur ? t('ve_histo_resume', { m: dollars(total30), j: jourJ(meilleur.jour), b: dollars(meilleur.valeur) }) : t('ve_histo_vide'),
         colonne: { voir: t('ve_histo_voir'), jour: t('ve_col_jour'), valeur: t('ve_col_montant') } }), recentesBloc(recentes, ouvrir)),
       classement(parSoiree.map(s => ({ cle: s.id, nom: s.nom, valeur: s.revenu, detail: t('ve_classement_d', { c: nombre(s.commandes), b: nombre(s.billets) }) })),
@@ -167,10 +167,10 @@ function apercu(r, ouvrir) {
 }
 
 function recentesBloc(recentes, ouvrir) {
-  return recentes.length ? el('section', { class: 'ad-carte ad-ve-recentes', 'data-ve-recentes': true }, el('h2', { texte: t('ve_recentes') }),
-      el('ul', { class: 'ad-recentes', role: 'list' }, ...recentes.map(c => {
-        const corps = [el('span', { class: 'ad-recentes-n' }, el('span', { class: 'ad-recentes-nom', texte: c.nom || c.email || '—' }), el('span', { class: 'ad-recentes-d', texte: [c.soiree, c.billets ? '× ' + c.billets : null, jour(c.date)].filter(Boolean).join(' · ') })),
-          el('span', { class: 'ad-recentes-v', texte: dollars(c.montant) })];
-        return el('li', {}, c.id_soiree ? el('button', { type: 'button', class: 'ad-recentes-bt', 'data-recente': c.id, 'aria-label': `${nomme(t('ve_ouvrir_detail'), c.soiree)} · ${c.nom || c.email}`, onclick: () => ouvrir(c.id_soiree) }, ...corps) : el('div', { class: 'ad-recentes-bt ad-recentes-bt--fixe' }, ...corps));
+  return recentes.length ? el('section', { class: 'mka-carte mka-ve-recentes', 'data-ve-recentes': true }, el('h2', { texte: t('ve_recentes') }),
+      el('ul', { class: 'mka-recentes', role: 'list' }, ...recentes.map(c => {
+        const corps = [el('span', { class: 'mka-recentes-n' }, el('span', { class: 'mka-recentes-nom', texte: c.nom || c.email || '—' }), el('span', { class: 'mka-recentes-d', texte: [c.soiree, c.billets ? '× ' + c.billets : null, jour(c.date)].filter(Boolean).join(' · ') })),
+          el('span', { class: 'mka-recentes-v', texte: dollars(c.montant) })];
+        return el('li', {}, c.id_soiree ? el('button', { type: 'button', class: 'mka-recentes-bt', 'data-recente': c.id, 'aria-label': `${nomme(t('ve_ouvrir_detail'), c.soiree)} · ${c.nom || c.email}`, onclick: () => ouvrir(c.id_soiree) }, ...corps) : el('div', { class: 'mka-recentes-bt mka-recentes-bt--fixe' }, ...corps));
       }))) : null;
 }

@@ -55,7 +55,7 @@ async function listesCases(ctx) {
 
 /** Une phrase liée à un document : mots, erreurs, pastilles « avant → maintenant ». */
 function phraseLiee(R, nom, prefixe, cle, mots, { extra = {}, options = {} } = {}) {
-  const errId = 'ph-err-' + cle, erreur = el('p', { class: 'ad-err', id: errId, role: 'alert' });
+  const errId = 'ph-err-' + cle, erreur = el('p', { class: 'mka-err', id: errId, role: 'alert' });
   const poses = {};
   const val = k => R.magasin.valeur(nom, prefixe + k);
   const dire = k => { const e = poses[k].erreur(); erreur.textContent = e; };

@@ -55,7 +55,7 @@ const jourTexte = d => new Intl.DateTimeFormat(loc(), { day: 'numeric', month: '
 
 /** Pastille de la liste des billets (« Paiement 3× ») ; null si le billet n'a pas de règle active. */
 export function pastilleFois(regle) {
-  return regle?.actif ? el('span', { class: 'ad-fp-pastille', 'data-fp-pastille': regle.fois, texte: t('fp_pastille', { n: regle.fois }) }) : null;
+  return regle?.actif ? el('span', { class: 'mka-fp-pastille', 'data-fp-pastille': regle.fois, texte: t('fp_pastille', { n: regle.fois }) }) : null;
 }
 
 /**
@@ -68,42 +68,42 @@ export function blocFois({ ticket, regles = [], tickets = [], prix = null, enreg
   const id = s => `fp-${s}-${String(ticket.id).replace(/[^a-z0-9_-]/gi, '')}`;
   const devise = ticket.currency;
 
-  const radio = (nom, v, texte, coche) => el('label', { class: 'ad-cp-choix' }, el('input', { type: 'radio', name: id(nom), value: v, checked: coche }), el('span', { texte }));
-  const groupe = (nom, legende, choix, actuel) => el('fieldset', { class: 'ad-fp-champ', 'data-fp': nom }, el('legend', { texte: legende }),
-    el('div', { class: 'ad-cp-choix-ligne' }, ...choix.map(([v, texte]) => radio(nom, v, texte, String(actuel) === String(v)))));
-  const erreur = nom => el('p', { class: 'ad-err', id: id(nom) + '-err', role: 'alert' });
+  const radio = (nom, v, texte, coche) => el('label', { class: 'mka-cp-choix' }, el('input', { type: 'radio', name: id(nom), value: v, checked: coche }), el('span', { texte }));
+  const groupe = (nom, legende, choix, actuel) => el('fieldset', { class: 'mka-fp-champ', 'data-fp': nom }, el('legend', { texte: legende }),
+    el('div', { class: 'mka-cp-choix-ligne' }, ...choix.map(([v, texte]) => radio(nom, v, texte, String(actuel) === String(v)))));
+  const erreur = nom => el('p', { class: 'mka-err', id: id(nom) + '-err', role: 'alert' });
   const nombre = (nom, valeur, attrs = {}) => el('input', { id: id(nom), type: 'number', inputmode: 'decimal', step: 'any', min: 0, value: valeur, 'aria-describedby': id(nom) + '-err', 'data-fp-champ': nom, ...attrs });
 
   const actif = el('input', { type: 'checkbox', role: 'switch', id: id('actif'), checked: r.actif, 'data-fp-actif': true });
   const fois = groupe('fois', t('fp_fois'), [2, 3, 4, 5].map(n => [n, t('fp_n_fois', { n })]), r.fois);
   const acompte = nombre('acompte', r.acompte);
-  const unite = el('div', { class: 'ad-cp-choix-ligne', role: 'radiogroup', 'aria-label': t('fp_unite') }, radio('unite', 'montant', symbole(devise), r.acompte_type !== 'pourcentage'), radio('unite', 'pourcentage', '%', r.acompte_type === 'pourcentage'));
+  const unite = el('div', { class: 'mka-cp-choix-ligne', role: 'radiogroup', 'aria-label': t('fp_unite') }, radio('unite', 'montant', symbole(devise), r.acompte_type !== 'pourcentage'), radio('unite', 'pourcentage', '%', r.acompte_type === 'pourcentage'));
   const rythme = groupe('rythme', t('fp_rythme'), [['mois', t('fp_mois')], ['deux_semaines', t('fp_2sem')]], r.rythme);
   const jours = nombre('jours', r.jours_avant, { step: 1, inputmode: 'numeric', max: 365 });
   const relances = el('select', { id: id('relances'), 'data-fp-champ': 'relances' }, ...[0, 1, 2, 3, 4, 5].map(n => el('option', { value: n, selected: n === r.relances, texte: n === 0 ? t('fp_relances_0') : t(n === 1 ? 'fp_relances_1' : 'fp_relances_n', { n }) })));
   const min = nombre('min', r.min);
-  const cases = ['confirmation', 'rappel', 'recu', 'echec'].map(k => el('label', { class: 'ad-case' }, el('input', { type: 'checkbox', role: 'switch', 'data-fp-email': k, checked: r.emails[k] }), el('span', { texte: t('fp_e_' + k) })));
+  const cases = ['confirmation', 'rappel', 'recu', 'echec'].map(k => el('label', { class: 'mka-case' }, el('input', { type: 'checkbox', role: 'switch', 'data-fp-email': k, checked: r.emails[k] }), el('span', { texte: t('fp_e_' + k) })));
 
-  const champ = (nom, libelle, ...contenu) => el('div', { class: 'ad-champ ad-fp-champ' }, el('label', { for: id(nom), texte: libelle }), ...contenu, erreur(nom));
-  const reglages = el('div', { class: 'ad-fp-grille', 'data-fp-reglages': true },
+  const champ = (nom, libelle, ...contenu) => el('div', { class: 'mka-champ mka-fp-champ' }, el('label', { for: id(nom), texte: libelle }), ...contenu, erreur(nom));
+  const reglages = el('div', { class: 'mka-fp-grille', 'data-fp-reglages': true },
     fois,
-    el('div', { class: 'ad-champ ad-fp-champ' }, el('label', { for: id('acompte'), texte: t('fp_acompte') }), el('div', { class: 'ad-fp-ligne' }, acompte, unite), erreur('acompte')),
+    el('div', { class: 'mka-champ mka-fp-champ' }, el('label', { for: id('acompte'), texte: t('fp_acompte') }), el('div', { class: 'mka-fp-ligne' }, acompte, unite), erreur('acompte')),
     rythme,
-    champ('jours', t('fp_derniere'), el('div', { class: 'ad-fp-ligne' }, jours, el('span', { class: 'ad-meta', texte: t('fp_jours') }))),
+    champ('jours', t('fp_derniere'), el('div', { class: 'mka-fp-ligne' }, jours, el('span', { class: 'mka-meta', texte: t('fp_jours') }))),
     champ('relances', t('fp_echec'), relances),
-    champ('min', t('fp_min'), el('div', { class: 'ad-fp-ligne' }, min, el('span', { class: 'ad-meta', texte: `${symbole(devise)} · ${t('fp_par_commande')}` }))),
-    el('fieldset', { class: 'ad-fp-emails' }, el('legend', { texte: t('fp_emails') }), el('div', { class: 'ad-fp-cases' }, ...cases),
-      el('a', { href: '#/reglages/emails', class: 'ad-fp-lien', 'data-fp-textes': true, texte: t('fp_textes') + ' ›' })));
+    champ('min', t('fp_min'), el('div', { class: 'mka-fp-ligne' }, min, el('span', { class: 'mka-meta', texte: `${symbole(devise)} · ${t('fp_par_commande')}` }))),
+    el('fieldset', { class: 'mka-fp-emails' }, el('legend', { texte: t('fp_emails') }), el('div', { class: 'mka-fp-cases' }, ...cases),
+      el('a', { href: '#/reglages/emails', class: 'mka-fp-lien', 'data-fp-textes': true, texte: t('fp_textes') + ' ›' })));
 
   /* Appliquer aussi à : autres billets, cochés pour recevoir la même règle */
   const autres = tickets.filter(x => x.id !== ticket.id);
   const choisis = new Set();
-  const compte = el('span', { class: 'ad-meta' });
+  const compte = el('span', { class: 'mka-meta' });
   const majCompte = () => { compte.textContent = choisis.size ? t('fp_choisis', { n: choisis.size }) : ''; };
-  const aussi = autres.length ? el('details', { class: 'ad-fp-aussi', 'data-fp-aussi': true },
-    el('summary', {}, el('span', { class: 'ad-fp-aussi-titre', texte: t('fp_aussi') }), compte, el('span', { class: 'ad-bt ad-bt--petit', 'aria-hidden': 'true', texte: t('fp_choisir') })),
-    el('p', { class: 'ad-aide', texte: t('fp_aussi_aide') }),
-    el('div', { class: 'ad-fp-aussi-liste' }, ...autres.map(x => el('label', { class: 'ad-case' },
+  const aussi = autres.length ? el('details', { class: 'mka-fp-aussi', 'data-fp-aussi': true },
+    el('summary', {}, el('span', { class: 'mka-fp-aussi-titre', texte: t('fp_aussi') }), compte, el('span', { class: 'mka-bt mka-bt--petit', 'aria-hidden': 'true', texte: t('fp_choisir') })),
+    el('p', { class: 'mka-aide', texte: t('fp_aussi_aide') }),
+    el('div', { class: 'mka-fp-aussi-liste' }, ...autres.map(x => el('label', { class: 'mka-case' },
       el('input', { type: 'checkbox', 'data-fp-aussi-billet': x.id, onchange: e => { if (e.target.checked) choisis.add(x.id); else choisis.delete(x.id); majCompte(); } }),
       el('span', { texte: x.name }))))) : null;
 
@@ -117,19 +117,19 @@ export function blocFois({ ticket, regles = [], tickets = [], prix = null, enreg
   });
 
   /* aperçu acheteur */
-  const apercu = el('div', { class: 'ad-fp-apercu', 'data-fp-apercu': true, 'aria-live': 'polite' });
+  const apercu = el('div', { class: 'mka-fp-apercu', 'data-fp-apercu': true, 'aria-live': 'polite' });
   const date = premierJour(ticket.date);
   function majApercu() {
     const v = lire();
     const plan = v.actif && prix ? apercuFois({ regle: v, prix, date, aujourdhui }) : null;
-    const tete = [el('h3', { texte: t('fp_apercu') }), prix ? el('p', { class: 'ad-meta', texte: t('fp_apercu_rel', { p: argent(prix, devise) }) }) : null];
-    if (!plan) { apercu.replaceChildren(...tete, el('p', { class: 'ad-aide', texte: v.actif ? t('fp_pas_propose') : t('fp_eteint') })); return; }
-    const ligne = (i, quand, quoi, m) => el('li', { class: 'ad-fp-ech' }, el('span', { class: 'ad-fp-rond', 'data-premier': i === 1 ? '' : null, texte: String(i) }),
-      el('span', { class: 'ad-fp-ech-txt' }, el('span', { texte: quand }), el('span', { class: 'ad-meta', texte: quoi })), el('b', { texte: argent(m, devise) }));
-    apercu.replaceChildren(...tete, el('div', { class: 'ad-fp-carte', lang: 'en' },
-      el('div', { class: 'ad-fp-option' }, el('span', { texte: 'Pay in full' }), el('b', { texte: argent(prix, devise) })),
-      el('div', { class: 'ad-fp-option', 'data-choisie': '' }, el('span', { texte: `Pay in ${plan.fois}` }), el('span', { texte: `${argent(plan.acompte, devise)} today` })),
-      el('ol', { class: 'ad-fp-echs', lang: langue === 'en' ? 'en' : 'fr' }, ligne(1, t('fp_aujourdhui'), t('fp_acompte'), plan.acompte),
+    const tete = [el('h3', { texte: t('fp_apercu') }), prix ? el('p', { class: 'mka-meta', texte: t('fp_apercu_rel', { p: argent(prix, devise) }) }) : null];
+    if (!plan) { apercu.replaceChildren(...tete, el('p', { class: 'mka-aide', texte: v.actif ? t('fp_pas_propose') : t('fp_eteint') })); return; }
+    const ligne = (i, quand, quoi, m) => el('li', { class: 'mka-fp-ech' }, el('span', { class: 'mka-fp-rond', 'data-premier': i === 1 ? '' : null, texte: String(i) }),
+      el('span', { class: 'mka-fp-ech-txt' }, el('span', { texte: quand }), el('span', { class: 'mka-meta', texte: quoi })), el('b', { texte: argent(m, devise) }));
+    apercu.replaceChildren(...tete, el('div', { class: 'mka-fp-carte', lang: 'en' },
+      el('div', { class: 'mka-fp-option' }, el('span', { texte: 'Pay in full' }), el('b', { texte: argent(prix, devise) })),
+      el('div', { class: 'mka-fp-option', 'data-choisie': '' }, el('span', { texte: `Pay in ${plan.fois}` }), el('span', { texte: `${argent(plan.acompte, devise)} today` })),
+      el('ol', { class: 'mka-fp-echs', lang: langue === 'en' ? 'en' : 'fr' }, ligne(1, t('fp_aujourdhui'), t('fp_acompte'), plan.acompte),
         ...plan.echeances.map((e, i) => ligne(i + 2, jourTexte(e.date), t('fp_paiement_n', { n: i + 2 }), e.montant)))));
   }
   const majEtat = () => { montrer(reglages, actif.checked); majApercu(); };
@@ -142,7 +142,7 @@ export function blocFois({ ticket, regles = [], tickets = [], prix = null, enreg
       if (!(Number.isInteger(v.jours_avant) && v.jours_avant >= 0 && v.jours_avant <= 365)) fautes.push(['jours', 'fp_err_jours']);
       if (!(v.min >= 0)) fautes.push(['min', 'fp_err_min']);
     }
-    bloc.querySelectorAll('.ad-err').forEach(p => { p.textContent = ''; });
+    bloc.querySelectorAll('.mka-err').forEach(p => { p.textContent = ''; });
     bloc.querySelectorAll('[aria-invalid]').forEach(i => i.removeAttribute('aria-invalid'));
     for (const [nom, cle] of fautes) { bloc.querySelector('#' + id(nom) + '-err').textContent = t(cle); bloc.querySelector('#' + id(nom)).setAttribute('aria-invalid', 'true'); }
     if (fautes.length) bloc.querySelector('#' + id(fautes[0][0])).focus();
@@ -164,12 +164,12 @@ export function blocFois({ ticket, regles = [], tickets = [], prix = null, enreg
     } finally { enr.disabled = false; }
   });
 
-  const bloc = el('section', { class: 'ad-fp', 'data-fp-bloc': ticket.id, 'aria-labelledby': id('titre') },
-    el('div', { class: 'ad-fp-reglage' },
-      el('div', { class: 'ad-fp-tete' }, el('h3', { id: id('titre'), texte: t('fp_titre') }),
-        el('label', { class: 'ad-fp-interrupteur', for: id('actif') }, el('span', { texte: t('fp_propose') }), actif)),
-      el('p', { class: 'ad-aide', texte: t('fp_aide') }),
-      reglages, aussi, el('div', { class: 'ad-actions ad-fp-actions' }, enr)),
+  const bloc = el('section', { class: 'mka-fp', 'data-fp-bloc': ticket.id, 'aria-labelledby': id('titre') },
+    el('div', { class: 'mka-fp-reglage' },
+      el('div', { class: 'mka-fp-tete' }, el('h3', { id: id('titre'), texte: t('fp_titre') }),
+        el('label', { class: 'mka-fp-interrupteur', for: id('actif') }, el('span', { texte: t('fp_propose') }), actif)),
+      el('p', { class: 'mka-aide', texte: t('fp_aide') }),
+      reglages, aussi, el('div', { class: 'mka-actions mka-fp-actions' }, enr)),
     apercu);
   bloc.addEventListener('input', majApercu);
   bloc.addEventListener('change', e => { if (e.target === actif) majEtat(); else majApercu(); });

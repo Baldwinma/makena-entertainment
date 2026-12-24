@@ -66,7 +66,7 @@ export async function afficherVoyages(main, ctx, { integre = false } = {}) {
   const { fonction, annoncer, signaler } = ctx;
   const recharger = () => afficherVoyages(main, ctx, { integre });
   const titre = integre ? 'h2' : 'h1'; // dans l'écran Ventes : une section, pas une page
-  if (!integre) main.className = 'ad-main ad-main--large';
+  if (!integre) main.className = 'mka-main mka-main--large';
   main.setAttribute('aria-busy', 'true');
   remplir(main, el(titre, { texte: t('vo_titre') }), squelette(t('chargement')));
   let res, attente, interet;
@@ -76,7 +76,7 @@ export async function afficherVoyages(main, ctx, { integre = false } = {}) {
   main.removeAttribute('aria-busy');
   const resas = res.bookings || [];
 
-  const action = (texte, faire, classe = '') => el('button', { type: 'button', class: 'ad-bt ad-bt--petit ' + classe, texte, onclick: async ev => { const bt = ev.currentTarget; bt.disabled = true; try { await faire(bt); } finally { bt.disabled = false; } } });
+  const action = (texte, faire, classe = '') => el('button', { type: 'button', class: 'mka-bt mka-bt--petit ' + classe, texte, onclick: async ev => { const bt = ev.currentTarget; bt.disabled = true; try { await faire(bt); } finally { bt.disabled = false; } } });
 
   const payees = resas.filter(b => b.payment_status === 'paid');
 
@@ -85,7 +85,7 @@ export async function afficherVoyages(main, ctx, { integre = false } = {}) {
   const fSejour = el('select', { id: 'vo-sejour' }, el('option', { value: '', texte: t('vo_tous') }), ...sejours.map(s => el('option', { value: s, texte: SEJOURS[s] || s })));
   const fStatut = el('select', { id: 'vo-statut' }, el('option', { value: '', texte: t('vo_tous') }), ...[['paye', 'vo_f_paye'], ['solde', 'vo_f_solde'], ['attente', 'vo_f_attente']].map(([v, k]) => el('option', { value: v, texte: t(k) })));
   const fCherche = el('input', { id: 'vo-cherche', type: 'search', autocomplete: 'off', placeholder: t('vo_cherche_aide') });
-  const liste = el('div', { class: 'ad-cadre ad-resas', 'data-vo-liste': true });
+  const liste = el('div', { class: 'mka-cadre mka-resas', 'data-vo-liste': true });
 
   function statut(b) {
     if (b.payment_status !== 'paid') return 'attente';
@@ -95,7 +95,7 @@ export async function afficherVoyages(main, ctx, { integre = false } = {}) {
     const q = fCherche.value.trim().toLowerCase();
     const l = resas.filter(b => (!fSejour.value || b.trip_id === fSejour.value) && (!fStatut.value || statut(b) === fStatut.value)
       && (!q || [b.booking_ref, b.primary_first_name, b.primary_last_name, b.primary_email, b.primary_phone, ...(b.guests || []).flatMap(g => [g.first_name, g.last_name, g.email])].some(v => String(v || '').toLowerCase().includes(q))));
-    remplir(liste, ...(l.length ? l.map(carte) : [el('p', { class: 'ad-vide', texte: t('vo_aucune') })]));
+    remplir(liste, ...(l.length ? l.map(carte) : [el('p', { class: 'mka-vide', texte: t('vo_aucune') })]));
   }
   for (const x of [fSejour, fStatut]) x.addEventListener('change', filtrer);
   fCherche.addEventListener('input', filtrer);
@@ -104,7 +104,7 @@ export async function afficherVoyages(main, ctx, { integre = false } = {}) {
     const c = comptes(b), s = statut(b);
     const nom = [b.primary_first_name, b.primary_last_name].filter(Boolean).join(' ') || b.primary_email || '—';
     const etat = s === 'attente' ? t('vo_non_payee') : s === 'solde' ? t('vo_solde_ok') : t('vo_reste', { m: dollars(c.reste) });
-    const err = el('p', { class: 'ad-err', role: 'alert' });
+    const err = el('p', { class: 'mka-err', role: 'alert' });
     const actions = [];
     if (b.payment_status === 'paid') actions.push(action(t('vo_renvoyer_acompte'), async () => {
       if (!window.confirm(t('vo_confirmer_renvoi', { e: b.primary_email }))) return;
@@ -122,62 +122,62 @@ export async function afficherVoyages(main, ctx, { integre = false } = {}) {
       actions.push(action(t('vo_supprimer'), async () => {
         if (!window.confirm(t('vo_confirmer_supprimer', { r: b.booking_ref, n: nom }))) return;
         try { await fonction('admin-delete-trip-booking', { methode: 'DELETE', corps: { bookingId: b.id } }); await recharger(); annoncer(t('vo_ok_supprime', { r: b.booking_ref }), { ton: 'ok' }); } catch (e) { err.textContent = e.corps?.error || t('err_reseau'); }
-      }, 'ad-bt--danger'));
+      }, 'mka-bt--danger'));
     }
     let lien = null;
     if (b.payment_status === 'paid' && c.reste > 0) {
       const id = 'vo-m-' + String(b.id).replace(/[^a-z0-9]/gi, '');
       const montant = el('input', { id, type: 'number', min: 0.01, step: '0.01', inputmode: 'decimal', value: (c.reste / 100).toFixed(2) });
-      const sortie = el('div', { class: 'ad-lien-paiement', role: 'status' });
-      lien = el('div', { class: 'ad-sous-bloc' }, el('h3', { texte: t('vo_lien_titre') }), el('p', { class: 'ad-aide', texte: t('vo_lien_aide') }),
-        el('div', { class: 'ad-actions' }, el('label', { class: 'ad-cache', for: id, texte: t('vo_montant') }), montant,
+      const sortie = el('div', { class: 'mka-lien-paiement', role: 'status' });
+      lien = el('div', { class: 'mka-sous-bloc' }, el('h3', { texte: t('vo_lien_titre') }), el('p', { class: 'mka-aide', texte: t('vo_lien_aide') }),
+        el('div', { class: 'mka-actions' }, el('label', { class: 'mka-cache', for: id, texte: t('vo_montant') }), montant,
           action(t('vo_lien'), async () => {
             const v = Number(montant.value);
             if (!(v > 0)) { err.textContent = t('vo_err_montant'); montant.focus(); return; }
             try {
               const r = await fonction('admin-trip-balance-request', { methode: 'POST', corps: { bookingRef: b.booking_ref, customAmount: v } });
-              const champ = el('input', { readonly: true, value: r.checkoutUrl, 'aria-label': t('vo_lien'), class: 'ad-mono' });
-              remplir(sortie, el('p', { class: 'ad-meta', texte: `${r.balanceTotalFormatted} · ${r.email}` }), el('div', { class: 'ad-actions' }, champ,
-                el('button', { type: 'button', class: 'ad-bt ad-bt--petit', texte: t('vo_copier'), onclick: async () => { try { await navigator.clipboard.writeText(r.checkoutUrl); annoncer(t('vo_copie'), { ton: 'ok' }); } catch { champ.select(); } } })));
+              const champ = el('input', { readonly: true, value: r.checkoutUrl, 'aria-label': t('vo_lien'), class: 'mka-mono' });
+              remplir(sortie, el('p', { class: 'mka-meta', texte: `${r.balanceTotalFormatted} · ${r.email}` }), el('div', { class: 'mka-actions' }, champ,
+                el('button', { type: 'button', class: 'mka-bt mka-bt--petit', texte: t('vo_copier'), onclick: async () => { try { await navigator.clipboard.writeText(r.checkoutUrl); annoncer(t('vo_copie'), { ton: 'ok' }); } catch { champ.select(); } } })));
             } catch (e) { err.textContent = e.corps?.error || t('err_reseau'); }
           })), sortie);
     }
     const info = (k, v) => (v ? [el('dt', { texte: t(k) }), el('dd', { texte: v })] : []);
     const voyageurs = (b.guests || []);
-    return el('details', { class: 'ad-resa', 'data-resa': b.booking_ref },
+    return el('details', { class: 'mka-resa', 'data-resa': b.booking_ref },
       el('summary', {},
-        el('span', { class: 'ad-resa-t' }, el('b', { class: 'ad-mono', texte: b.booking_ref || '—' }), el('span', { texte: nom })),
-        el('span', { class: 'ad-meta', texte: [SEJOURS[b.trip_id] || b.trip_id, CHAMBRES[b.room_type] || b.room_type, t('vo_personnes', { n: b.guest_count })].filter(Boolean).join(' · ') }),
-        el('span', { class: 'ad-statut ad-statut--' + (s === 'attente' ? 'archive' : s === 'solde' ? 'publie' : 'brouillon'), texte: etat })),
-      el('div', { class: 'ad-resa-corps' },
-        el('dl', { class: 'ad-infos' }, ...info('vo_col_email', b.primary_email), ...info('vo_d_tel', b.primary_phone), ...info('vo_d_pays', b.primary_country),
+        el('span', { class: 'mka-resa-t' }, el('b', { class: 'mka-mono', texte: b.booking_ref || '—' }), el('span', { texte: nom })),
+        el('span', { class: 'mka-meta', texte: [SEJOURS[b.trip_id] || b.trip_id, CHAMBRES[b.room_type] || b.room_type, t('vo_personnes', { n: b.guest_count })].filter(Boolean).join(' · ') }),
+        el('span', { class: 'mka-statut mka-statut--' + (s === 'attente' ? 'archive' : s === 'solde' ? 'publie' : 'brouillon'), texte: etat })),
+      el('div', { class: 'mka-resa-corps' },
+        el('dl', { class: 'mka-infos' }, ...info('vo_col_email', b.primary_email), ...info('vo_d_tel', b.primary_phone), ...info('vo_d_pays', b.primary_country),
           ...info('vo_d_prix', dollars(b.price_per_person)), ...info('vo_d_total', dollars(c.total)), ...info('vo_d_acompte', dollars(c.acompte)), ...info('vo_d_solde', dollars(c.solde)),
           ...info('vo_d_cree', jour(b.created_at)), ...info('vo_d_paye_le', b.paid_at ? jour(b.paid_at) : null), ...info('vo_d_coloc', b.needs_roommate ? '✓' : null),
           ...info('vo_d_demandes', b.special_requests), ...info('vo_relance_le', b.reminder_sent_at ? jour(b.reminder_sent_at) : null).slice(0, 0), b.reminder_sent_at ? [el('dt', { texte: t('vo_relancer') }), el('dd', { texte: t('vo_relance_le', { d: jour(b.reminder_sent_at) }) })] : []),
-        voyageurs.length ? el('div', { class: 'ad-cadre' }, el('table', { class: 'ad-table ad-table--donnees ad-table--empile' }, el('caption', { class: 'ad-cache', texte: t('vo_voyageurs') }),
+        voyageurs.length ? el('div', { class: 'mka-cadre' }, el('table', { class: 'mka-table mka-table--donnees mka-table--empile' }, el('caption', { class: 'mka-cache', texte: t('vo_voyageurs') }),
           el('thead', {}, el('tr', {}, ...['#', t('vo_col_nom'), t('vo_col_email'), t('vo_col_tel'), t('vo_col_pays')].map(h => el('th', { scope: 'col', texte: h })))),
           el('tbody', {}, ...voyageurs.map(g => el('tr', {}, el('td', { texte: String(g.guest_number ?? '') }), el('th', { scope: 'row', texte: [g.first_name, g.last_name].filter(Boolean).join(' ') }),
             el('td', { 'data-libelle': t('vo_col_email'), texte: g.email || '—' }), el('td', { 'data-libelle': t('vo_col_tel'), texte: g.phone || '—' }), el('td', { 'data-libelle': t('vo_col_pays'), texte: g.country || '—' })))))) : null,
-        lien, actions.length ? el('div', { class: 'ad-actions' }, ...actions) : null, err));
+        lien, actions.length ? el('div', { class: 'mka-actions' }, ...actions) : null, err));
   }
 
   /* Relances groupées */
   const uneHeure = Date.now() - 3600 * 1000;
   const eligibles = (attente.bookings || []).filter(b => !b.reminder_sent_at && Date.parse(b.created_at) < uneHeure);
-  const relances = eligibles.length ? el('section', { class: 'ad-section ad-carte ad-form-court' }, el('h2', { texte: t('vo_relances') }), el('p', { class: 'ad-aide', texte: t('vo_relances_aide', { n: eligibles.length }) }),
+  const relances = eligibles.length ? el('section', { class: 'mka-section mka-carte mka-form-court' }, el('h2', { texte: t('vo_relances') }), el('p', { class: 'mka-aide', texte: t('vo_relances_aide', { n: eligibles.length }) }),
     action(t('vo_relancer_tout', { n: eligibles.length }), async () => {
       if (!window.confirm(t('vo_confirmer_relances', { n: eligibles.length }))) return;
       try { const r = await fonction('admin-send-reminder', { methode: 'POST', corps: {} }); await recharger(); annoncer(t('vo_ok_relances', { s: r.sent, t: r.total }), { ton: r.failed?.length ? 'erreur' : 'ok' }); } catch (e) { signaler(e, recharger); }
-    }, 'ad-bt--principal')) : null;
+    }, 'mka-bt--principal')) : null;
 
   /* Colocations */
   const colocs = payees.filter(b => b.needs_roommate);
-  const sectionColocs = el('section', { class: 'ad-section' }, el('h2', { texte: t('vo_colocs') }),
-    colocs.length ? el('div', { class: 'ad-cadre' }, el('table', { class: 'ad-table ad-table--donnees ad-table--empile' },
+  const sectionColocs = el('section', { class: 'mka-section' }, el('h2', { texte: t('vo_colocs') }),
+    colocs.length ? el('div', { class: 'mka-cadre' }, el('table', { class: 'mka-table mka-table--donnees mka-table--empile' },
       el('thead', {}, el('tr', {}, ...[t('vo_col_nom'), t('vo_sejour'), t('vo_chambre'), t('vo_col_email'), t('vo_col_tel'), t('vo_d_pays')].map(h => el('th', { scope: 'col', texte: h })))),
       el('tbody', {}, ...colocs.map(b => el('tr', {}, el('th', { scope: 'row', texte: [b.primary_first_name, b.primary_last_name].filter(Boolean).join(' ') }),
         el('td', { 'data-libelle': t('vo_sejour'), texte: SEJOURS[b.trip_id] || b.trip_id || '—' }), el('td', { 'data-libelle': t('vo_chambre'), texte: CHAMBRES[b.room_type] || b.room_type }),
-        el('td', { 'data-libelle': t('vo_col_email'), texte: b.primary_email }), el('td', { 'data-libelle': t('vo_col_tel'), texte: b.primary_phone || '—' }), el('td', { 'data-libelle': t('vo_d_pays'), texte: b.primary_country || '—' })))))) : el('p', { class: 'ad-meta', texte: t('vo_colocs_vide') }));
+        el('td', { 'data-libelle': t('vo_col_email'), texte: b.primary_email }), el('td', { 'data-libelle': t('vo_col_tel'), texte: b.primary_phone || '—' }), el('td', { 'data-libelle': t('vo_d_pays'), texte: b.primary_country || '—' })))))) : el('p', { class: 'mka-meta', texte: t('vo_colocs_vide') }));
 
   /* Liste d'intérêt */
   const contacts = interet.contacts || [];
@@ -190,34 +190,34 @@ export async function afficherVoyages(main, ctx, { integre = false } = {}) {
     try {
       const r = await fonction('admin-trip-blast', { methode: 'POST', corps: { ...(emails ? { emails } : {}), envoi: crypto.randomUUID() } });
       const echecs = (r.failed || []).map(f => f.email);
-      remplir(resInteret, el('p', { class: 'ad-note', texte: r.message || t('ve_envoye', { s: r.sent, t: r.total }) }),
+      remplir(resInteret, el('p', { class: 'mka-note', texte: r.message || t('ve_envoye', { s: r.sent, t: r.total }) }),
         echecs.length ? action(t('vo_reessayer', { n: echecs.length }), () => envoyerInteret(echecs)) : null);
     } catch (e) { signaler(e); }
   }
-  const errEssai = el('p', { class: 'ad-err', id: 'vo-essai-err', role: 'alert' });
+  const errEssai = el('p', { class: 'mka-err', id: 'vo-essai-err', role: 'alert' });
   const resEssai = el('div', { role: 'status', 'data-vo-essai-resultat': true });
   const essai = champEssai({ prefixe: 'vo', erreur: errEssai, resultat: resEssai, annoncer, envoyer: a => fonction('admin-trip-blast', { methode: 'POST', corps: { test: a } }) });
-  const sectionInteret = contacts.length ? el('section', { class: 'ad-section ad-carte ad-form-court ad-form-large' }, el('h2', { texte: t('vo_interet') }), el('p', { class: 'ad-aide', texte: t('vo_interet_aide', { n: contacts.length }) }),
-    el('details', { class: 'ad-details' }, el('summary', { texte: t('vo_voir_contacts') }), el('ul', { class: 'ad-sc-liste' }, ...contacts.map(x => el('li', {}, el('span', { texte: [x.first_name, x.last_name].filter(Boolean).join(' ') || '—' }), el('span', { class: 'ad-meta', texte: x.email }))))),
+  const sectionInteret = contacts.length ? el('section', { class: 'mka-section mka-carte mka-form-court mka-form-large' }, el('h2', { texte: t('vo_interet') }), el('p', { class: 'mka-aide', texte: t('vo_interet_aide', { n: contacts.length }) }),
+    el('details', { class: 'mka-details' }, el('summary', { texte: t('vo_voir_contacts') }), el('ul', { class: 'mka-sc-liste' }, ...contacts.map(x => el('li', {}, el('span', { texte: [x.first_name, x.last_name].filter(Boolean).join(' ') || '—' }), el('span', { class: 'mka-meta', texte: x.email }))))),
     essai.champ, errEssai,
-    el('div', { class: 'ad-actions' }, essai.bouton, action(t('vo_interet_envoyer', { n: adresses }), () => envoyerInteret(null), 'ad-bt--principal')), resEssai, resInteret) : null;
+    el('div', { class: 'mka-actions' }, essai.bouton, action(t('vo_interet_envoyer', { n: adresses }), () => envoyerInteret(null), 'mka-bt--principal')), resEssai, resInteret) : null;
 
-  const csv = el('button', { type: 'button', class: 'ad-bt ad-bt--petit', texte: t('vo_csv'), onclick: () => telechargerCsv(`reservations-${new Date().toISOString().slice(0, 10)}.csv`, [
+  const csv = el('button', { type: 'button', class: 'mka-bt mka-bt--petit', texte: t('vo_csv'), onclick: () => telechargerCsv(`reservations-${new Date().toISOString().slice(0, 10)}.csv`, [
     ['ref', 'trip', 'room', 'status', 'balance_status', 'guest_number', 'first_name', 'last_name', 'email', 'phone', 'country', 'trip_total', 'paid', 'remaining', 'created_at'],
     ...resas.flatMap(b => { const c = comptes(b); const g = b.guests?.length ? b.guests : [{ guest_number: 1, first_name: b.primary_first_name, last_name: b.primary_last_name, email: b.primary_email, phone: b.primary_phone, country: b.primary_country }];
       return g.map(x => [b.booking_ref, b.trip_id, b.room_type, b.payment_status, b.balance_payment_status, x.guest_number, x.first_name, x.last_name, x.email, x.phone, x.country, c.total / 100, c.paye / 100, c.reste / 100, b.created_at]); }),
   ]) });
 
-  remplir(main, el(titre, { texte: t('vo_titre') }), el('p', { class: 'ad-sous', texte: t('vo_intro') }),
+  remplir(main, el(titre, { texte: t('vo_titre') }), el('p', { class: 'mka-sous', texte: t('vo_intro') }),
     integre ? null : apercu(resas, id => {
       if (![...fSejour.options].some(o => o.value === id)) return;
       fSejour.value = id; filtrer();
       liste.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
     }),
-    el('div', { class: 'ad-filtres' },
-      el('div', { class: 'ad-champ' }, el('label', { for: 'vo-cherche', texte: t('vo_cherche') }), fCherche),
-      sejours.length > 1 ? el('div', { class: 'ad-champ' }, el('label', { for: 'vo-sejour', texte: t('vo_sejour') }), fSejour) : null,
-      el('div', { class: 'ad-champ' }, el('label', { for: 'vo-statut', texte: t('vo_statut') }), fStatut), csv),
+    el('div', { class: 'mka-filtres' },
+      el('div', { class: 'mka-champ' }, el('label', { for: 'vo-cherche', texte: t('vo_cherche') }), fCherche),
+      sejours.length > 1 ? el('div', { class: 'mka-champ' }, el('label', { for: 'vo-sejour', texte: t('vo_sejour') }), fSejour) : null,
+      el('div', { class: 'mka-champ' }, el('label', { for: 'vo-statut', texte: t('vo_statut') }), fStatut), csv),
     liste, relances, sectionColocs, sectionInteret);
   filtrer();
 }
@@ -235,17 +235,17 @@ function apercu(resas, voirSejour) {
   }).sort((a, b) => b.paye + b.reste - (a.paye + a.reste));
   const ligne = s => {
     const part = s.paye + s.reste ? Math.round((s.paye / (s.paye + s.reste)) * 100) : 0;
-    return el('li', {}, el('button', { type: 'button', class: 'ad-paie-bt', 'data-sejour': s.id, 'aria-label': nomme(t('vo_voir_sejour'), s.nom), onclick: () => voirSejour(s.id) },
-      el('span', { class: 'ad-paie-n' }, el('span', { class: 'ad-paie-nom', texte: s.nom }),
-        el('span', { class: 'ad-meta', texte: t(s.l.length === 1 ? 'vo_par_sejour_d1' : 'vo_par_sejour_d', { r: nombre(s.l.length), p: nombre(s.pers) }) })),
-      el('span', { class: 'ad-paie-v' }, el('strong', { texte: dollars(s.paye) }), el('span', { class: 'ad-meta', texte: t('vo_reste_m', { m: dollars(s.reste) }) })),
-      el('span', { class: 'ad-paie-barre', 'aria-hidden': 'true' }, el('i', { style: `width:${part}%` }))));
+    return el('li', {}, el('button', { type: 'button', class: 'mka-paie-bt', 'data-sejour': s.id, 'aria-label': nomme(t('vo_voir_sejour'), s.nom), onclick: () => voirSejour(s.id) },
+      el('span', { class: 'mka-paie-n' }, el('span', { class: 'mka-paie-nom', texte: s.nom }),
+        el('span', { class: 'mka-meta', texte: t(s.l.length === 1 ? 'vo_par_sejour_d1' : 'vo_par_sejour_d', { r: nombre(s.l.length), p: nombre(s.pers) }) })),
+      el('span', { class: 'mka-paie-v' }, el('strong', { texte: dollars(s.paye) }), el('span', { class: 'mka-meta', texte: t('vo_reste_m', { m: dollars(s.reste) }) })),
+      el('span', { class: 'mka-paie-barre', 'aria-hidden': 'true' }, el('i', { style: `width:${part}%` }))));
   };
-  return blocApercu('voyages', el('section', { class: 'ad-carte ad-paie' },
+  return blocApercu('voyages', el('section', { class: 'mka-carte mka-paie' },
     el('h2', { texte: t('vo_paiements') }),
-    el('p', { class: 'ad-paie-total', 'data-vo-total': true },
+    el('p', { class: 'mka-paie-total', 'data-vo-total': true },
       el('span', {}, el('strong', { texte: dollars(somme(resas, b => comptes(b).paye)) }), ' ', t('vo_encaisses')),
       el('span', {}, el('strong', { texte: dollars(aEncaisser(resas)) }), ' ', t('vo_a_encaisser')),
-      nonPayees ? el('span', { class: 'ad-paie-alerte', texte: t(nonPayees === 1 ? 'vo_np_1' : 'vo_np_n', { n: nombre(nonPayees) }) }) : null),
-    el('ul', { class: 'ad-paie-l', role: 'list' }, ...parSejour.map(ligne))));
+      nonPayees ? el('span', { class: 'mka-paie-alerte', texte: t(nonPayees === 1 ? 'vo_np_1' : 'vo_np_n', { n: nombre(nonPayees) }) }) : null),
+    el('ul', { class: 'mka-paie-l', role: 'list' }, ...parSejour.map(ligne))));
 }

@@ -21,7 +21,7 @@ const JETON_META = /^[A-Za-z0-9_-]{20,500}$/;
 export async function ongletMeta(R) {
   const { api, annoncer, signaler, heure = x => x } = R.ctx;
   const etat = await api('?action=meta-jeton');
-  const err = el('p', { class: 'ad-err', id: 'rg-meta-err', role: 'alert', 'data-meta-err': true });
+  const err = el('p', { class: 'mka-err', id: 'rg-meta-err', role: 'alert', 'data-meta-err': true });
   const champ = el('input', { id: 'rg-meta-jeton', type: 'password', autocomplete: 'off', spellcheck: 'false', autocapitalize: 'none', 'aria-describedby': 'rg-meta-err', 'data-meta-jeton': true, oninput: () => { err.textContent = ''; } });
   const envoyer = async (jeton, ok) => {
     try { await api('', { action: 'meta-jeton', jeton }); annoncer(t(ok), { ton: 'ok' }); await R.redessiner(); }
@@ -36,7 +36,7 @@ export async function ongletMeta(R) {
     try { await envoyer(v, 'rg_meta_ok'); } finally { enregistrer.disabled = false; }
   } },
   el('p', { class: 'rg-jeton' + (etat.enregistre ? ' rg-jeton--oui' : ''), role: 'status', 'data-meta-etat': true, texte: etat.enregistre ? t('rg_meta_ok_etat', { d: heure(etat.le), p: etat.par || '' }) : t('rg_meta_aucun') }),
-  el('div', { class: 'ad-champ' }, el('label', { for: 'rg-meta-jeton', texte: t(etat.enregistre ? 'rg_meta_champ_remplacer' : 'rg_meta_champ') }), champ, err),
+  el('div', { class: 'mka-champ' }, el('label', { for: 'rg-meta-jeton', texte: t(etat.enregistre ? 'rg_meta_champ_remplacer' : 'rg_meta_champ') }), champ, err),
   enregistrer,
   etat.enregistre ? el('button', { type: 'button', class: 'vz-bt vz-bt--mal', 'data-meta-supprimer': true, texte: t('rg_meta_supprimer'), onclick: async () => { if (window.confirm(t('rg_meta_confirmer'))) await envoyer('', 'rg_meta_suppr_ok'); } }) : null,
   el('p', { class: 'vz-s', texte: t('rg_meta_ou') }), el('p', { class: 'vz-s', texte: t('rg_meta_pixel') }));

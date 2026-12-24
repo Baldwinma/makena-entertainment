@@ -19,6 +19,15 @@ export const LECTURES = {
   comptes: ['admin-site?action=comptes'],
 };
 
+const DOCS = { regles: ['ambassadeurs', 'invitations', 'emails'], emails: ['emails'], sejours: ['sejours'], textes: ['textes'], meta: ['meta'] };
+/** Lectures de l'écran d'une adresse (#/ventes, #/page/portimao, #/reglages/textes), demandées sans attendre son module. */
+export function lecturesDe(ecran, hash = '') {
+  const page = hash.match(/^#\/page\/([^/]+)/);
+  if (page) return ['admin-site?action=page&id=' + page[1]];
+  if (ecran === 'reglages') return (DOCS[hash.split('/')[2] || 'regles'] || []).map(d => 'admin-site?action=reglage&nom=' + d);
+  return LECTURES[ecran] || [];
+}
+
 /** lire(cle) va au serveur et rend un objet. surNouveau(cle) : la réponse gardée a été montrée, et elle a changé depuis ; surEchec(cle) : montrée, mais impossible à relire. */
 export function creerMemoire({ lire, surNouveau = () => {}, surEchec = () => {}, maintenant = Date.now }) {
   let gardees = new Map(), enCours = new Map(), epoque = 0;

@@ -1,6 +1,6 @@
 // Centre des photos choisi dans l'admin : champ voisin « <cle>_centre » = "x y" (pourcentages entiers 0–100).
 // Une seule feuille de style par page place chaque photo là où elle est affichée (fond ou <img>), sans toucher aux modèles.
-import { reduite } from './reduite.mjs';
+import { reduite, largeur } from './reduite.mjs';
 
 const CENTRE = /^(\d{1,3}) (\d{1,3})$/;
 const PROFONDEUR_MAX = 12;
@@ -38,7 +38,9 @@ export function styleCentres(carte, html = '') {
   const regles = [];
   for (const [url, p] of carte) {
     const urls = [...new Set([url, reduite(url)])].map(chaine);
-    regles.push(`${urls.flatMap(u => [`[style*=${u}]`, `[data-bg*=${u}]`, `[data-bgi*=${u}]`]).join(',')}{background-position:${p} !important;--pos:${p}}`);
+    /* photo de l'admin en fond : reconnue à toutes les largeurs (800, 1200, 1600) */
+    const fonds = /^https:\/\//.test(url) ? [chaine(url), chaine(largeur(url, ''))] : urls;
+    regles.push(`${fonds.flatMap(u => [`[style*=${u}]`, `[data-bg*=${u}]`, `[data-bgi*=${u}]`]).join(',')}{background-position:${p} !important;--pos:${p}}`);
     regles.push(`${urls.flatMap(u => [`img[src=${u}]`, `img[data-src=${u}]`]).join(',')}{object-position:${p} !important}`);
   }
   /* photo du haut de l'accueil : variable --p-hero, une par format d'écran */

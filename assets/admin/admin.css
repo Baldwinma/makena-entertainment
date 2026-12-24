@@ -285,42 +285,13 @@ kbd{font:500 var(--t-meta) ui-monospace,monospace;border:1px solid var(--ligne2)
 .mka-filtres{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end;margin-bottom:12px}
 .mka-filtres .mka-champ{margin:0;flex:0 1 220px}
 .mka-filtres .mka-champ:first-child{flex:1 1 280px}
-.mka-resas{overflow:visible}
-.mka-resa{border-bottom:1px solid var(--ligne)}
-.mka-resa:last-child{border-bottom:0}
-.mka-resa>summary{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) auto;gap:4px 16px;align-items:center;min-height:56px;padding:10px 16px;cursor:pointer;list-style:none}
-.mka-resa>summary::-webkit-details-marker{display:none}
-.mka-resa>summary::after{content:'›';font-size:1.25rem;color:var(--mut);grid-column:4;transition:transform .15s}
-.mka-resa[open]>summary::after{transform:rotate(90deg)}
-.mka-resa>summary:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
-.mka-resa-t{display:flex;flex-direction:column;min-width:0}
-.mka-resa-t>span{font-size:var(--t-corps);overflow-wrap:anywhere}
-.mka-resa-t>.mka-meta{font-size:var(--t-sec)}
-.mka-resa .mka-statut{font-size:var(--t-sec);font-weight:500;white-space:nowrap}
-.mka-resa-corps{padding:4px 16px 16px;display:flex;flex-direction:column;gap:14px}
-.mka-infos{display:grid;grid-template-columns:max-content 1fr;gap:6px 16px;margin:0;font-size:var(--t-sec)}
-.mka-infos dt,.mka-infos dd{margin:0}
-.mka-infos>dt{color:var(--mut)}
-.mka-infos>dd{overflow-wrap:anywhere}
-.mka-sous-bloc{border-top:1px solid var(--ligne);padding-top:12px}
-.mka-sous-bloc h3{font-size:1rem;margin:0 0 4px}
-.mka-sous-bloc input[type=number]{width:160px;min-height:44px;padding:10px 12px;border:1px solid var(--ligne2);border-radius:10px;font-size:16px}
-.mka-lien-paiement .mka-actions input{flex:1 1 240px;min-width:0;min-height:44px;padding:10px 12px;border:1px solid var(--ligne2);border-radius:10px;background:var(--papier2)}
-@media (hover:hover) and (pointer:fine){.mka-resa>summary:hover{background:var(--papier2)}}
 @media (max-width:767.98px){
-  .mka-resa>summary{grid-template-columns:minmax(0,1fr) auto}
-  .mka-resa>summary>.mka-meta{grid-column:1/-1;grid-row:2}
-  .mka-resa>summary::after{grid-column:2;grid-row:1}
-  .mka-resa .mka-statut{grid-column:1/-1;grid-row:3;justify-self:start}
   .mka-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
   .mka-stat-v{font-size:1.375rem}
-  .mka-infos{grid-template-columns:1fr;gap:2px}
-  .mka-infos>dd{margin-bottom:6px}
 }
 
 .mka-form-court>.mka-aide{margin:0 0 14px}
 
-.mka-resa-corps>h3{font-size:1rem;margin:4px 0 0}
 
 /* Réglages : onglets (un document de réglages par onglet) */
 
@@ -545,22 +516,6 @@ button.mka-classement-bt,button.mka-recentes-bt{cursor:pointer}
 
 /* ═════ Têtes d'écran propres à chaque page : à publier (Pages), paiements par séjour (Voyages), alerte candidatures (Ambassadeurs) ═════ */
 
-.mka-paie{padding:16px}
-.mka-paie h2{margin:0 0 4px}
-.mka-paie-total{display:flex;flex-wrap:wrap;gap:4px 16px;margin:0 0 8px;font-size:var(--t-sec);color:var(--mut)}
-.mka-paie-total strong{color:var(--encre);font-weight:600;font-variant-numeric:tabular-nums}
-.mka-paie-alerte{color:var(--orange);font-weight:500}
-.mka-paie-l{list-style:none;margin:0;padding:0}
-.mka-paie-l li+li{border-top:1px solid var(--ligne)}
-.mka-paie-bt{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;align-items:center;width:100%;min-height:44px;padding:10px 8px;margin:0;background:none;border:0;border-radius:8px;color:inherit;font:inherit;text-align:left;cursor:pointer}
-@media (hover:hover) and (pointer:fine){.mka-paie-bt:hover{background:var(--accent-f)}}
-.mka-paie-bt:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
-.mka-paie-n,.mka-paie-v{display:flex;flex-direction:column;min-width:0}
-.mka-paie-v{align-items:flex-end;text-align:right}
-.mka-paie-nom{font-size:var(--t-sec);font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.mka-paie-v strong{font-size:var(--t-sec);font-weight:600;font-variant-numeric:tabular-nums}
-.mka-paie-barre{grid-column:1/-1;display:block;height:8px;border-radius:4px;background:var(--ligne);overflow:hidden;margin-top:6px}
-.mka-paie-barre i{display:block;height:100%;border-radius:4px;background:var(--accent)}
 
 /* Centrer une photo */
 .mka-image-boutons{display:flex;gap:8px;flex-wrap:wrap}
@@ -1168,6 +1123,8 @@ html[data-ad-theme=clair] :is(.vz-st--partiel,.vz-st--acompte){color:#8A4B00}
 .vz-bt{display:flex;align-items:center;justify-content:center;width:100%;min-height:48px;padding:0 20px;border:0;border-radius:24px;background:var(--vz-haut);color:var(--encre);font-size:15px;font-weight:600;text-align:center;text-decoration:none;cursor:pointer}
 .vz-bt--plein{background:var(--vz-lien);color:var(--sable)}.vz-bt--mal{background:#C4281C;color:#fff}.vz-bt:disabled{opacity:.5;cursor:default}
 .vz-actes{display:grid;gap:10px}
+/* réservations de voyages : même liste que les commandes */
+.vo-resas,.vo-bloc,.vo-lien{display:grid;gap:14px}.vo-resas [data-vo-liste]{display:grid;gap:14px}.vz .vz.vo{padding:0}.vo-bloc h3{margin:0}.vo-lien :is(h3,.vz-s){margin:0}
 .vz .vz-note{margin-top:44px;color:var(--mut);font-size:13px}.vz .vz-note+.vz-note,.vz-vue+.vz-note{margin-top:20px}
 .vz-perso{margin:20px 0 0;padding:0;border:0;min-width:0}.vz-perso legend{padding:0;font-weight:600}
 .vz [data-vt-perso-reset]{margin-top:20px}

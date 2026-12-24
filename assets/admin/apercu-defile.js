@@ -1,5 +1,6 @@
 // Chargé dans l'aperçu en direct (iframe isolée) : reprend la position de lecture du rendu précédent, la renvoie à
 // l'admin quand on fait défiler, et entoure la zone en cours de modification (textes envoyés par l'éditeur).
+// Un texte ou une photo touchés sont envoyés à l'admin, qui ouvre leur champ.
 (function () {
   var m = document.querySelector('meta[name="mk-defile"]');
   var y = m ? Number(m.getAttribute('content')) || 0 : 0, t = null, avant = null;
@@ -46,7 +47,24 @@
       window.scrollTo({ top: Math.max(0, haut), behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
     }
   }
-  function pret() { aller(); parent.postMessage({ mkPret: true }, '*'); }
+  /* ce qu'on touche : son texte, puis celui des éléments qui l'entourent (3 au plus) ; les images sous le doigt */
+  function adresses(e) {
+    var l = [], i, m = e.tagName === 'PICTURE' ? e.querySelectorAll('img, source') : [e];
+    for (i = 0; i < m.length; i++) l.push((m[i].getAttribute('src') || '') + ' ' + (m[i].getAttribute('srcset') || '') + ' ' + (m[i].getAttribute('poster') || ''));
+    return l;
+  }
+  function toucher(ev) {
+    var c = ev.target.nodeType === 1 ? ev.target : ev.target.parentElement;
+    if (!c) return;
+    var a = c.closest('a[href]'), textes = [], images = [], e, i, sous, s;
+    if (a && (a.getAttribute('href') || '').charAt(0) !== '#' || c.closest('[type=submit]')) ev.preventDefault();
+    for (e = c, i = 0; e && e !== document.body && i < 4; e = e.parentElement, i++) { s = String(e.textContent || '').replace(/\s+/g, ' ').trim(); if (s && s.length <= 600 && textes.indexOf(s) < 0) textes.push(s); }
+    sous = document.elementsFromPoint(ev.clientX, ev.clientY);
+    for (i = 0; i < sous.length; i++) if (/^(IMG|VIDEO|PICTURE)$/.test(sous[i].tagName)) images = images.concat(adresses(sous[i]));
+    parent.postMessage({ mkTouche: { textes: textes, images: images, photo: /^(IMG|VIDEO|PICTURE)$/.test(c.tagName) } }, '*');
+  }
+  document.addEventListener('click', toucher, true);
+  function pret() { document.documentElement.setAttribute('data-mk-pret', ''); aller(); parent.postMessage({ mkPret: true }, '*'); }
   if (document.readyState === 'complete') pret(); else window.addEventListener('load', pret);
   aller();
   window.addEventListener('message', function (ev) { if (ev.source === parent && ev.data && Array.isArray(ev.data.mkViser)) viser(ev.data.mkViser, ev.data.mkBouger); });

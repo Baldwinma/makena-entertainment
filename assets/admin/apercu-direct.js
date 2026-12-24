@@ -8,6 +8,7 @@ import { rond, immobile, DOUX, picto } from './pages-pieces.js';
 etendre({
   di_titre: ['Aperçu en direct', 'Live preview'], di_maj: ['Mise à jour…', 'Updating…'], di_ok: ['À jour', 'Up to date'], di_fermer: ['Fermer', 'Close'],
   di_format: ['Format de l’aperçu', 'Preview format'], di_agrandir: ['Agrandir l’aperçu', 'Enlarge the preview'], di_masquer: ['Masquer l’aperçu', 'Hide the preview'], di_montrer: ['Montrer l’aperçu', 'Show the preview'],
+  di_toucher: ['Touchez un texte ou une photo : son champ s’ouvre.', 'Tap a text or a photo: its field opens.'],
   di_err: ['Aperçu indisponible. Nouvel essai à la prochaine modification.', 'Preview unavailable. It will try again on your next change.'],
 });
 
@@ -16,8 +17,8 @@ const ATTENTE_MS = 700;
 const LARGEUR = { mobile: 390, ordinateur: 1280 };
 const DEFILE = '/assets/admin/apercu-defile.js';
 
-/** chemin() : adresse de la page ; valeurs() : contenu en cours ; jeton() : session ; refus() : session expirée ; surRendu(html) : page rendue. */
-export function apercuDirect({ chemin, valeurs, jeton, refus = () => {}, surRendu = () => {} }) {
+/** chemin() : adresse de la page ; corps() : ce qui est rendu (contenu, ou textes, en cours) ; surTouche({ textes, images }) : élément touché ; jeton() : session ; refus() : session expirée ; surRendu(html) : page rendue. */
+export function apercuDirect({ chemin, corps, jeton, surTouche = null, refus = () => {}, surRendu = () => {} }) {
   let taille = 'mobile', ouvert = true, grand = false, minuterie = null, numero = 0, defile = 0, cible = () => [];
   try { const m = JSON.parse(localStorage.getItem(CLE) || '{}'); if (m.taille in LARGEUR) taille = m.taille; ouvert = m.masque !== true; } catch { /* préférence illisible */ }
   const garder = () => { try { localStorage.setItem(CLE, JSON.stringify({ masque: !ouvert, taille })); } catch { /* rien */ } };
@@ -35,7 +36,7 @@ export function apercuDirect({ chemin, valeurs, jeton, refus = () => {}, surRend
   const btMontrer = el('button', { type: 'button', class: 'pe-direct-m', 'data-ad-action': 'direct', onclick: () => basculer(true) }, picto('oeil'), t('di_montrer'));
   const panneau = el('aside', { class: 'pe-direct', id: 'mka-direct', 'data-ad-direct': 'pose', 'aria-label': t('di_titre') },
     el('div', { class: 'pe-direct-t' }, el('div', { class: 'pe-direct-n' }, el('h2', { texte: t('di_titre') }), etat), el('div', { class: 'pe-direct-f', role: 'group', 'aria-label': t('di_format') }, choix('mobile'), choix('ordinateur')), fermer),
-    scene, el('div', { class: 'pe-direct-b' }, btGrand, btMasquer), btMontrer);
+    scene, el('div', { class: 'pe-direct-b' }, btGrand, btMasquer), surTouche ? el('p', { class: 'pe-direct-a vz-s', 'data-direct-toucher': true, texte: t('di_toucher') }) : null, btMontrer);
 
   panneau.addEventListener('click', e => { if (grand && e.target === panneau) agrandir(false); }); /* le vide autour du téléphone */
 
@@ -54,6 +55,8 @@ export function apercuDirect({ chemin, valeurs, jeton, refus = () => {}, surRend
     if (e.source !== cadre.contentWindow) return;
     if (typeof e.data?.mkDefile === 'number') defile = e.data.mkDefile;
     if (e.data?.mkPret) viserLa(!defile);
+    const x = e.data?.mkTouche;
+    if (x && surTouche) { const liste = l => (Array.isArray(l) ? l : []).slice(0, 12).map(String); agrandir(false); surTouche({ textes: liste(x.textes), images: liste(x.images), photo: x.photo === true }); }
   };
   window.addEventListener('message', surMessage);
 
@@ -62,7 +65,7 @@ export function apercuDirect({ chemin, valeurs, jeton, refus = () => {}, surRend
     etat.textContent = t('di_maj'); panneau.classList.add('pe-direct--maj');
     let html;
     try {
-      const r = await fetch(chemin() + '?apercu=1', { method: 'POST', headers: { 'content-type': 'application/json', Authorization: `Bearer ${jeton()}` }, body: JSON.stringify({ contenu: valeurs() }) });
+      const r = await fetch(chemin() + '?apercu=1', { method: 'POST', headers: { 'content-type': 'application/json', Authorization: `Bearer ${jeton()}` }, body: JSON.stringify(corps()) });
       if (r.status === 401) { refus(); return; }
       if (!r.ok) throw new Error(String(r.status));
       html = await r.text();
@@ -103,9 +106,11 @@ export function apercuDirect({ chemin, valeurs, jeton, refus = () => {}, surRend
     panneau, detruire, agrandir,
     /** À appeler à chaque modification du formulaire. */
     maj() { if (!ouvert) return; clearTimeout(minuterie); minuterie = setTimeout(rendre, ATTENTE_MS); },
+    /** Autre page : rendue tout de suite, depuis le haut. */
+    changer() { clearTimeout(minuterie); defile = 0; if (ouvert) rendre(); },
     /** Textes et adresses de la zone modifiée, du plus précis au plus large : la page défile jusqu'à elle. */
     /* textes : fonction, relue à chaque rendu (la saisie a pu changer) */
-    viser(textes) { cible = textes; if (ouvert) viserLa(true); },
+    viser(textes, bouger = true) { cible = textes; if (ouvert) viserLa(bouger); },
     demarrer() { if (ouvert) { poserTaille(); rendre(); } },
   };
 }

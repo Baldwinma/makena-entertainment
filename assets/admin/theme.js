@@ -17,3 +17,14 @@ window.mkTaille = function (nom) {
   if (m && window.CSS && CSS.supports('-webkit-touch-callout', 'none')) m.content = m.content.replace(/, maximum-scale=1/, '') + (z === 1 ? '' : ', maximum-scale=1');
 };
 try { var taille = localStorage.getItem('mk-admin-taille'); if (taille) window.mkTaille(taille); } catch (e) { /* stockage bloqué : taille d'origine */ }
+// Écran demandé par l'adresse : son code et son style partent tout de suite, avec admin.js, au lieu d'attendre qu'il ait démarré.
+try {
+  if (localStorage.getItem('makena_admin_token')) {
+    var ici = document.currentScript.src, ecran = (location.hash.match(/^#\/([a-z]+)/) || [])[1] || 'pages';
+    var entree = { pages: 'pages-liste.js', page: 'pages-editeur.js', images: 'images-ecran.js', codes: 'codes-promo.js', voyages: 'ventes.js' }[ecran] || ecran + '.js';
+    var modules = JSON.parse(document.getElementById('mka-modules').textContent)[entree] || [];
+    var annoncer = function (rel, f) { var l = document.createElement('link'); l.rel = rel; if (rel === 'preload') l.as = 'style'; l.href = new URL(f, ici).href; document.head.append(l); };
+    if (modules.length && !/^(ventes|securite)\.js$/.test(entree)) annoncer('preload', 'ecran-' + (ecran === 'page' ? 'pages' : ecran) + '.css');
+    modules.forEach(function (f) { annoncer('modulepreload', f); });
+  }
+} catch (e) { /* pas d'avance : admin.js les demande à l'ouverture de l'écran */ }

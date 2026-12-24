@@ -8,6 +8,7 @@ import { retirer } from './mouvement.js';
 import { mouvementReduit } from './ventes-graphes.js';
 import { montrer } from './ouverture.js';
 
+const TITRES = ['titre', 'nom'];
 const MAX = { texte: 300, texte_long: 5000 };
 /** Libellé d'une valeur de liste de choix ; la valeur brute si elle n'a pas de traduction. */
 const nomChoix = x => { const s = t('choix.' + x); return s === 'choix.' + x ? x : s; };
@@ -274,15 +275,18 @@ export function creerFormulaire(schema, contenu, { surChangement = () => {}, lie
     return noeud;
   }
 
-  /* Sections : champs simples d'abord, puis un bloc par groupe ou liste, Google à la fin. */
+  /* Sections : ce qui change souvent d'abord (textes, photos, dates), puis un bloc par groupe ou liste, le technique (« avance ») et Google à la fin. */
   const seo = schema.filter(c => c.cle.startsWith('seo_'));
-  const simples = schema.filter(c => !seo.includes(c) && c.type !== 'groupe' && c.type !== 'liste');
+  const avances = decouper ? schema.filter(c => c.avance) : [];
+  const simples = schema.filter(c => !seo.includes(c) && !avances.includes(c) && c.type !== 'groupe' && c.type !== 'liste');
   const blocs = schema.filter(c => c.type === 'groupe' || c.type === 'liste');
+  /* le titre d'abord : c'est lui qu'on vient changer */
+  if (decouper) simples.sort((a, b) => TITRES.includes(b.cle) - TITRES.includes(a.cle));
   const section = (titre, ...contenu) => el('section', { class: 'mka-section' }, el('h2', { texte: titre }), ...contenu);
   /* éditeur de page : « Contenu principal » long coupé en blocs plus courts (texte, date et options, médias) */
   const familles = { image: 'medias', video: 'medias', texte: 'essentiel', texte_long: 'essentiel', lien: 'essentiel' };
-  if (decouper && simples.length >= 6) {
-    for (const f of ['essentiel', 'date', 'medias']) {
+  if (decouper && simples.length + avances.length >= 6) {
+    for (const f of ['essentiel', 'medias', 'date']) {
       const liste = simples.filter(c => (familles[c.type] || 'date') === f);
       if (liste.length) racine.append(section(t('section_' + f), ...liste.map(c => champ(c, c.cle))));
     }
@@ -293,6 +297,7 @@ export function creerFormulaire(schema, contenu, { surChangement = () => {}, lie
     const n = surMesure[c.cle] ? surMesure[c.cle](acces, c) : champ(c, c.cle);
     if (n) racine.append(el('section', { class: 'mka-section' }, n));
   }
+  if (avances.length) racine.append(section(t('section_avance'), el('p', { class: 'mka-aide', texte: t('section_avance_x') }), ...avances.map(c => champ(c, c.cle))));
   if (seo.length) racine.append(section(t('section_seo'), ...seo.map(c => champ(c, c.cle))));
 
   /** Contenu à envoyer : groupes facultatifs entièrement vides → null. */
@@ -355,5 +360,5 @@ export function creerFormulaire(schema, contenu, { surChangement = () => {}, lie
   }
 
   if (liens.length) racine.append(el('datalist', { id: 'mka-liens' }, ...liens.map(l => el('option', { value: l.chemin, label: l.titre || '' }))));
-  return { element: racine, valeurs, verifier, erreursServeur };
+  return { element: racine, valeurs, verifier, erreursServeur, ouvrir };
 }

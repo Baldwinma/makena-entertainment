@@ -48,6 +48,8 @@ const T = {
   section_essentiel: ['L’essentiel', 'Essentials'],
   section_date: ['Date, statut et options', 'Date, status and options'],
   section_medias: ['Images et vidéos', 'Images and videos'],
+  section_avance: ['Avancé', 'Advanced'],
+  section_avance_x: ['Réglages techniques, choisis une fois à la création de la page. À changer rarement.', 'Technical settings, chosen once when the page is created. Rarely change them.'],
   section_plus: ['Historique et actions', 'History and actions'],
   som_suivant: ['Suivant', 'Next'],
   som_precedent: ['Précédent', 'Previous'],

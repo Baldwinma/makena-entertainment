@@ -1,48 +1,31 @@
-// Écran « Réglages » (propriétaire) : règles en phrases, e-mails, séjours, textes du site, Meta. Tous les onglets partagent
+// Écran « Réglages » (propriétaire) : règles en phrases, e-mails, séjours, textes du site, Meta, outils. Tous les onglets partagent
 // le même magasin de documents « site:… » (reglages-doc.js) et la même barre « pas encore enregistré ».
 import { t, lib, etendre } from './i18n.js';
 import { el, remplir, squelette } from './dom.js';
 import { tete, onglets, echanger } from './mouvement.js';
-import { ouvrirPanneau, fermerPanneau } from './ventes-panneau.js';
-import { section } from './ventes-pieces.js';
-import { ligne } from './lignes-ecran.js';
-import { choixTaille } from './taille.js';
-import { blocHistorique } from './historique.js';
+import { fermerPanneau } from './ventes-panneau.js';
 import { creerMagasin } from './reglages-doc.js';
 import { ongletRegles } from './reglages-regles.js';
 import { ongletEmails } from './reglages-emails.js';
 import { ongletSejours } from './reglages-sejours.js';
 import { ongletTextes } from './reglages-textes.js';
 import { ongletMeta } from './reglages-meta.js';
+import { ongletOutils } from './reglages-outils.js';
 
 etendre({
   rg_titre: ['Réglages', 'Settings'],
-  rg_o_regles: ['Règles', 'Rules'], rg_o_emails: ['E-mails', 'Emails'], rg_o_sejours: ['Séjours', 'Trips'], rg_o_textes: ['Textes', 'Texts'], rg_o_meta: ['Meta', 'Meta'],
+  rg_o_regles: ['Règles', 'Rules'], rg_o_emails: ['E-mails', 'Emails'], rg_o_sejours: ['Séjours', 'Trips'], rg_o_textes: ['Textes', 'Texts'], rg_o_meta: ['Meta', 'Meta'], rg_o_outils: ['Outils', 'Tools'],
   rg_enregistrer: ['Enregistrer', 'Save'], rg_annuler: ['Annuler', 'Cancel'],
   rg_etat_ok: ['Tout est enregistré', 'Everything is saved'], rg_etat_sale: ['Pas encore enregistré', 'Not saved yet'],
   rg_ok: ['Réglages enregistrés. Le site les utilise d’ici une minute.', 'Settings saved. The site uses them within a minute.'],
-  rg_outils: ['Versions et cache', 'Versions and cache'],
-  rg_versions_s: ['Revenir à des réglages d’avant', 'Go back to earlier settings'],
-  rg_d_ambassadeurs: ['Ambassadeurs', 'Ambassadors'], rg_d_invitations: ['Invitations', 'Invites'], rg_d_emails: ['E-mails et avis', 'Emails and reviews'], rg_d_sejours: ['Séjours', 'Trips'], rg_d_textes: ['Textes du site', 'Site texts'],
 });
 
-export const ONGLETS = ['regles', 'emails', 'sejours', 'textes', 'meta'];
-const FAIRE = { regles: ongletRegles, emails: ongletEmails, sejours: ongletSejours, textes: ongletTextes, meta: ongletMeta };
-const DOCS = { regles: ['ambassadeurs', 'invitations', 'emails'], emails: ['emails'], sejours: ['sejours'], textes: ['textes'], meta: [] };
+export const ONGLETS = ['regles', 'emails', 'sejours', 'textes', 'meta', 'outils'];
+const FAIRE = { regles: ongletRegles, emails: ongletEmails, sejours: ongletSejours, textes: ongletTextes, meta: ongletMeta, outils: ongletOutils };
 /* anciennes adresses : #/reglages/ambassadeurs et /invitations ouvrent Règles au bon endroit */
 const SECTIONS = ['ambassadeurs', 'invitations', 'avis', 'qui'];
-const OU = { ambassadeurs: 'regles', invitations: 'regles', sejours: 'sejours', textes: 'textes' };
+const OU = { ambassadeurs: 'regles', invitations: 'regles', sejours: 'sejours', textes: 'textes', meta: 'meta' };
 const demande = nom => (/^#\/reglages\/?$/.test(location.hash) ? ['regles'] : SECTIONS.includes(nom) ? ['regles', nom] : [ONGLETS.includes(nom) ? nom : 'regles']);
-
-/* Vider le cache du site (étiquette « site ») : après un changement fait directement dans Supabase. */
-async function viderCache(bouton, { api, annoncer, signaler }) {
-  bouton.disabled = true;
-  bouton.setAttribute('aria-busy', 'true');
-  try {
-    const r = await api('', { action: 'vider-cache' });
-    annoncer(t(r.purge ? 'vc_fait' : 'vc_rate'), { ton: r.purge ? 'ok' : 'erreur' });
-  } catch (e) { signaler(e); } finally { if (bouton.isConnected) { bouton.disabled = false; bouton.removeAttribute('aria-busy'); } }
-}
 
 /** Barre du bas : monte dès qu'un réglage change, dit « Tout est enregistré », puis redescend. */
 function creerBarre({ enregistrer, annuler }) {
@@ -69,7 +52,7 @@ export async function afficherReglages(main, ctx, nom) {
   let [courant, ancre] = demande(nom), vue = null, tour = 0;
   const recharger = () => afficherReglages(main, ctx, courant);
   const magasin = creerMagasin({ api, reprises: ctx.reprises, surEtat: sale => { ctx.surChangement(sale); barre.dire(sale); } });
-  const R = { ctx, magasin, annoncer, signaler, enregistrer, redessiner: () => montrer(courant, 0) };
+  const R = { ctx, magasin, annoncer, signaler, enregistrer, redessiner: () => montrer(courant, 0), recharger, montrerDoc: doc => allerA(OU[doc] || 'emails') };
 
   /** Enregistre tout ce qui a changé. `panneau` : { nom, prefixe, erreurs } du panneau ouvert, pour y montrer un refus. Rend vrai si c'est fait. */
   async function enregistrer(panneau) {
@@ -89,41 +72,23 @@ export async function afficherReglages(main, ctx, nom) {
     fermerPanneau();
     if (vue.refuser?.(doc, chemin, message, erreurs)) return;
     const ou = OU[doc] || (/^(soiree_lendemain\.(seuil_avis|mots_interdits)|candidature|messages|contact)/.test(chemin) ? 'regles' : 'emails');
-    if (ou !== courant) { barreOnglets.choisir(ou); await montrer(ou, 0); if (vue.refuser?.(doc, chemin, message, erreurs)) return; }
+    if (ou !== courant) { await allerA(ou); if (vue.refuser?.(doc, chemin, message, erreurs)) return; }
     annoncer(message, { ton: 'erreur' });
   }
 
-  /* Versions précédentes : une version remise dans les réglages reste à enregistrer ; ses valeurs arrivent en mouvement. */
-  function versions() {
-    const blocs = DOCS[courant].map(doc => {
-      const h = blocHistorique(doc, { api, signaler, heure, suffixe: '_rg', url: '?action=historique&reglage=' + doc, restaurer: async (n, quand, le) => {
-        if (magasin.sale(doc) && !window.confirm(t('hi_confirmer_rg', { d: quand }))) return;
-        try {
-          const r = await api(`?action=reglage&nom=${doc}&n=${n}&le=${encodeURIComponent(String(le))}`);
-          fermerPanneau(); magasin.poser(doc, r.contenu, { anime: true }); annoncer(t('hi_ok_rg', { d: quand }), { ton: 'ok' });
-        } catch (e) {
-          if (e.statut === 409 && e.corps?.erreur === 'historique_change') { h.recharger(); annoncer(t('hi_change'), { ton: 'erreur' }); } else { fermerPanneau(); signaler(e, recharger); }
-        }
-      } });
-      h.open = true; h.dataset.rgVersionsDe = doc;
-      return el('div', { class: 'rg-versions' }, DOCS[courant].length > 1 ? el('h3', { texte: t('rg_d_' + doc) }) : null, h);
-    });
-    ouvrirPanneau({ titre: t('hi_titre'), sous: t('rg_versions_s'), cle: 'versions' }, ...blocs);
-  }
+  const allerA = o => { if (o === courant) return null; barreOnglets.choisir(o); scrollTo(0, 0); return montrer(o, 0); };
 
   main.className = 'mka-main mka-main--reglages';
   const barre = creerBarre({ enregistrer: () => enregistrer(), annuler: () => { magasin.annuler(); annoncer(''); } });
   const zone = el('div', { id: 'rg-zone', role: 'tabpanel', class: 'rg-zone' });
   const barreOnglets = onglets({ liste: ONGLETS.map(o => ({ cle: o, nom: t('rg_o_' + o) })), actif: courant, titre: t('rg_titre'), panneau: 'rg-zone', attr: 'data-rg-onglet', surChoix: (o, sens) => { ancre = null; montrer(o, sens); scrollTo(0, 0); } });
-  const vider = ligne({ nom: t('vc_bouton'), sous: t('vc_aide'), attrs: { 'data-rg-vider-cache': true }, faire: () => viderCache(vider, ctx) });
-  const histo = ligne({ nom: t('hi_titre'), sous: t('rg_versions_s'), attrs: { 'data-rg-versions': true }, faire: versions });
-  remplir(main, el('div', { class: 'vz rg' }, tete(t('rg_titre')), barreOnglets, zone, section('rg-taille', t('ta_titre'), {}, el('p', { class: 'vz-s', texte: t('ta_aide') }), choixTaille()), section('rg-outils', t('rg_outils'), {}, histo, vider)), barre);
+  remplir(main, el('div', { class: 'vz rg' }, tete(t('rg_titre')), barreOnglets, zone), barre);
   magasin.ecouter((doc, anime) => vue?.maj(doc, anime));
 
   /** Montre un onglet : il glisse du côté où on l'a pris. */
   async function montrer(o, sens) {
     const n = ++tour; courant = o; vue = null;
-    zone.setAttribute('aria-label', t('rg_o_' + o)); histo.hidden = !DOCS[o].length;
+    zone.setAttribute('aria-label', t('rg_o_' + o));
     if (location.hash.startsWith('#/reglages') && !ancre) history.replaceState(history.state, '', '#/reglages/' + o);
     remplir(zone, squelette(t('chargement')));
     let v;

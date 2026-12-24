@@ -1,5 +1,6 @@
 // Logique de l'admin du site : lire, enregistrer en brouillon, publier, rétablir, archiver.
 // N'écrit que des clés « site: » de app_settings (jamais de table créée ni modifiée). Base et purge injectables pour les tests.
+import { createHash } from 'node:crypto';
 import auth from '../admin-auth.js';
 import comptes from '../comptes.js';
 import { MODELES } from './modeles/index.mjs';
@@ -164,10 +165,13 @@ async function brouillonChange(base, langue, id, corps) {
 }
 
 async function enregistrer(base, purger, qui, corps) {
-  const { action, id, langue, contenu, version } = corps;
+  const { action, id, langue, version } = corps;
+  let { contenu } = corps;
   const p = await trouver(base, id);
   if (!p || !MODELES[p.modele]) return json(404, { erreur: 'introuvable' });
   if (!contenu || typeof contenu !== 'object' || Array.isArray(contenu)) return json(400, { erreur: 'contenu', erreurs: [] });
+  /* le pixel ne se règle que dans Réglages › Meta : un brouillon ou une ancienne version de Commun n'y touche pas */
+  if (id === 'commun') contenu = { ...contenu, meta: (await lirePixel(base)).contenu };
   const schema = MODELES[p.modele].schema;
   const v = valider(schema, contenu);
   if (!v.ok) return json(400, { erreur: 'validation', erreurs: v.erreurs });
@@ -422,7 +426,26 @@ async function archiver(base, purger, qui, { id, versionIndex }) {
   return json(200, { ok: true, version: r.version, purge });
 }
 
-const reglage = nom => (typeof nom === 'string' && Object.hasOwn(REGLAGES, nom) ? REGLAGES[nom] : null);
+/* Pixel Meta et bandeau cookies : réglés dans Réglages › Meta, gardés dans le bloc « meta » de Commun, lu par toutes les pages. */
+const PIXEL = { schema: MODELES.commun.schema.find(c => c.cle === 'meta').champs, dansCommun: true };
+const cleCommun = () => cle.page('en', 'commun');
+async function lirePixel(base) {
+  const ligne = await base.lire(cleCommun()), commun = valeur(ligne) || DEFAUTS.commun || {}, contenu = completer(PIXEL.schema, commun.meta || {});
+  return { ligne, commun, contenu, version: empreinte(contenu) };
+}
+const empreinte = o => createHash('sha256').update(JSON.stringify(o)).digest('hex').slice(0, 16);
+/** Change seulement le bloc « meta » de la version en ligne : un brouillon de Commun en attente n'est ni publié ni perdu. */
+async function ecrirePixel(base, purger, qui, contenu, version) {
+  const p = await lirePixel(base), nouveau = completer(PIXEL.schema, contenu);
+  if (version !== p.version) return conflit(p.ligne);
+  const k = garde(cleCommun());
+  const e = await base.ecrire(k, JSON.stringify({ ...p.commun, meta: nouveau }), { version: p.ligne?.updated_at ?? null, qui });
+  if (e.conflit) return conflit(e.conflit);
+  if (empreinte(nouveau) !== p.version) await garderVersion(base, cleHistoriqueReglage('meta'), { contenu: p.contenu, le: p.ligne?.updated_at ?? null, par: p.ligne?.updated_by ?? null }, qui);
+  return json(200, { ok: true, version: empreinte(nouveau), purge: await purgerSansEchec(purger, ['site']) });
+}
+
+const reglage = nom => (nom === 'meta' ? PIXEL : typeof nom === 'string' && Object.hasOwn(REGLAGES, nom) ? REGLAGES[nom] : null);
 const cleHistoriqueReglage = nom => `site:historique:reglage:${nom}`;
 
 /** Réglage (séjours, e-mails…) : schéma, contenu enregistré ou valeurs du code, version.
@@ -430,7 +453,7 @@ const cleHistoriqueReglage = nom => `site:historique:reglage:${nom}`;
 async function lireReglageAdmin(base, nom, n = null, le = null) {
   const r = reglage(nom);
   if (!r) return json(400, { erreur: 'reglage' });
-  const l = await base.lire(r.cle);
+  const pixel = r.dansCommun ? await lirePixel(base) : null, l = pixel ? { updated_at: pixel.version } : await base.lire(r.cle);
   if (n !== null) {
     const h = (valeur(await base.lire(cleHistoriqueReglage(nom))) || [])[Number(n)];
     if (!/^\d+$/.test(n) || !h?.contenu) return json(404, { erreur: 'introuvable' });
@@ -438,6 +461,7 @@ async function lireReglageAdmin(base, nom, n = null, le = null) {
     if (le !== null && String(h.le) !== le) return json(409, { erreur: 'historique_change' });
     return json(200, { schema: r.schema, contenu: completer(r.schema, h.contenu), version: l?.updated_at ?? null });
   }
+  if (pixel) return json(200, { schema: r.schema, contenu: pixel.contenu, version: pixel.version });
   const v = valeur(l);
   /* codes promo : nombre de paiements par code (une clé par paiement, écrite par le webhook) */
   const usages = r.usages ? promo.usagesParCode((await base.lister(r.usages)).map(x => x.key)) : undefined;
@@ -458,6 +482,7 @@ async function enregistrerReglage(base, purger, qui, { nom, contenu, version }) 
   const v = valider(r.schema, c);
   const erreurs = [...v.erreurs, ...(v.ok && r.erreurs ? r.erreurs(c) : [])];
   if (erreurs.length) return json(400, { erreur: 'validation', erreurs });
+  if (r.dansCommun) return await ecrirePixel(base, purger, qui, c, version);
   const avant = await base.lire(r.cle);
   const e = await base.ecrire(garde(r.cle), JSON.stringify(c), { version: version ?? null, qui });
   if (e.conflit) return conflit(e.conflit);

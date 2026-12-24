@@ -12,7 +12,7 @@ export function avec(o, chemin, v) {
 }
 
 export const REPRISE = 'reglages';
-const NOMS = ['ambassadeurs', 'invitations', 'emails', 'sejours', 'textes'];
+const NOMS = ['ambassadeurs', 'invitations', 'emails', 'sejours', 'textes', 'meta'];
 
 export function creerMagasin({ api, reprises, surEtat = () => {} }) {
   const docs = new Map(); // nom → { schema, contenu, version, depart }

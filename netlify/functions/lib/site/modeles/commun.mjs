@@ -60,7 +60,7 @@ export const schema = [
     { cle: 'suggestions', type: 'liste', libelle: L('Suggestions (3 au plus ; vide : destinations du menu)', 'Suggestions (3 at most; empty: menu destinations)'), champs: [...BOUTON,
       T('info', 'Détail (dates…)', 'Detail (dates…)'), { cle: 'image', type: 'image', libelle: L('Photo', 'Photo') }] }] },
   { cle: 'meta', type: 'groupe', requis: true, libelle: L('Pixel Meta (pubs Facebook et Instagram)', 'Meta Pixel (Facebook and Instagram ads)'),
-    aide: L('Le pixel ne se charge qu’après « Accepter » dans le bandeau cookies. L’achat est aussi envoyé par le serveur (API Conversions) quand un jeton est enregistré dans Réglages › Meta.', 'The pixel only loads after “Accept” in the cookie banner. Purchases are also sent by the server (Conversions API) when a token is saved in Settings › Meta.'), champs: [
+    aide: L('Le pixel ne se charge qu’après « Accepter » dans le bandeau cookies. L’achat est aussi envoyé par le serveur (API Conversions) quand un jeton est enregistré plus bas.', 'The pixel only loads after “Accept” in the cookie banner. Purchases are also sent by the server (Conversions API) when a token is saved below.'), champs: [
     { cle: 'actif', type: 'booleen', defaut: true, libelle: L('Activer le pixel Meta et le bandeau cookies', 'Turn the Meta Pixel and cookie banner on') },
     T('pixel', 'Numéro du pixel (ID de l’ensemble de données)', 'Pixel ID (dataset ID)', { defaut: '1231363645790523', max: 20, motif: '^[0-9]{6,20}$' }),
     T('verification', 'Code de vérification du domaine (facultatif)', 'Domain verification code (optional)', { max: 60, motif: '^[A-Za-z0-9]{10,60}$', aide: L('Le code de la balise facebook-domain-verification donnée par Meta (Paramètres de l’entreprise › Domaines).', 'The facebook-domain-verification code given by Meta (Business settings › Domains).') }),
@@ -157,7 +157,7 @@ export const sortie = c => {
   const x = c.sortie;
   if (!x || x.actif === false) return '';
   const sugg = ((x.suggestions || []).length ? x.suggestions : (c.menu || []).flatMap(m => m.sous || [])).filter(s => s && s.href && s.texte).slice(0, 3);
-  const ligne = s => { const im = imageSure(s.image); return `<li><a class="mk-exit-s" href="${href(s.href)}" data-mk-ev="exit_suggestion">${im ? `<img src="${e(im)}" alt="" width="56" height="56" loading="lazy" decoding="async">` : ''}<span><b>${e(s.texte)}</b>${s.info ? `<small>${e(s.info)}</small>` : ''}</span><i aria-hidden="true">→</i></a></li>`; };
+  const ligne = s => { const im = imageSure(s.image); return `<li><a class="mk-exit-s" href="${href(s.href)}" data-mk-ev="exit_suggestion">${im ? `<img src="${e(reduite(im))}" alt="" width="56" height="56" loading="lazy" decoding="async">` : ''}<span><b>${e(s.texte)}</b>${s.info ? `<small>${e(s.info)}</small>` : ''}</span><i aria-hidden="true">→</i></a></li>`; };
   const texteP = e(x.texte_panier || '').replace('{n}', '<b class="mk-exit-n">0</b>');
   return `<dialog class="mk-exit mk-glisse" aria-labelledby="mk-exit-tv">
  <button type="button" class="mk-exit-x"><span class="mk-vh">${th('commun.fermer')}</span><span aria-hidden="true">×</span></button>

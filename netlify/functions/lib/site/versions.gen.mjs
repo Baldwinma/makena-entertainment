@@ -34,7 +34,7 @@ export const VERSIONS = {
  "/assets/socle/logo-120.webp": "c12929a927",
  "/assets/socle/logo.webp": "ac665c008c",
  "/assets/socle/mesure.js": "1c0f8e9e73",
- "/assets/socle/meta.js": "a63c3c6a4c",
+ "/assets/socle/meta.js": "f97a698a88",
  "/assets/socle/polices.css": "7b7d4f3c9c",
  "/assets/socle/polices/dm-mono-400-latin-ext.woff2": "a52e19ebe0",
  "/assets/socle/polices/dm-mono-400-latin.woff2": "e1896b13b2",

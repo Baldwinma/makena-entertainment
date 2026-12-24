@@ -77,7 +77,7 @@ export async function afficherVentes(main, ctx, { aJour = false } = {}) {
   /* voyages, Afriskii, listes et groupes : chargés quand leur bloc s'ouvre */
   const charge = (module, montrer) => zone => { remplir(zone, squelette(t('chargement'), 'court')); return module().then(m => montrer(m, zone)).catch(e => { console.error('ventes : bloc non chargé', e); remplir(zone, el('p', { class: 'mka-err', role: 'alert', texte: t('ecran_err') })); }); };
   const lectures = {
-    voyages: charge(() => import('./voyages.js'), (m, z) => m.afficherVoyages(z, outils, { integre: true })), afriskii: charge(() => import('./partenaire.js'), (m, z) => m.afficherAfriskii(z, outils)),
+    voyages: charge(() => import('./voyages.js'), (m, z) => m.afficherVoyages(z, outils)), afriskii: charge(() => import('./partenaire.js'), (m, z) => m.afficherAfriskii(z, outils)),
     listes: charge(() => import('./listes.js'), (m, z) => m.afficherListes(z, outils)), groupes: charge(() => import('./groupes.js'), (m, z) => m.afficherGroupes(z, outils)),
   };
   const surVoyages = location.hash.startsWith('#/voyages');

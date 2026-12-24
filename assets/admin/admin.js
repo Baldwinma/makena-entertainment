@@ -236,6 +236,7 @@ function ouvrirFeuille() {
     blocInstaller(el, t),
     el('div', { class: 'ad-feuille-pied' }, boutonsVue(), el('a', { class: 'ad-bt', href: '#/securite', onclick: fermerFeuille, texte: t('securite') }), el('button', { type: 'button', class: 'ad-bt', texte: t('deconnexion'), onclick: deconnecter }))));
   clearTimeout(fermerFeuille.fin); fermerFeuille.fin = 0;
+  f.onclick = ev => { if (ev.target === f) fermerFeuille(); }; /* le voile au-dessus */
   f.hidden = false;
   requestAnimationFrame(() => f.classList.add('ad-ouvert'));
   bloquerFond(true);
@@ -331,6 +332,7 @@ async function ouvrirApercu(chemin) {
     el('h2', { id: 'ad-apercu-t', texte: t('apercu_titre') }),
     el('div', { class: 'ad-apercu-taille', role: 'group' }, choix('mobile'), choix('ordinateur')),
     el('button', { type: 'button', class: 'ad-bt', 'data-ad-fermer': true, texte: t('fermer'), onclick: fermerApercu })), cadre);
+  p.onclick = ev => { if (ev.target === p) fermerApercu(); }; /* le vide de chaque côté du téléphone */
   p.hidden = false;
   bloquerFond(true);
   p.querySelector('[data-ad-fermer]').focus();

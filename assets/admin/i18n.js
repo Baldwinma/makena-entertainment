@@ -78,7 +78,7 @@ const T = {
     tout: ['Toutes', 'All'], jour: ['Jour', 'Day'], nuit: ['Nuit', 'Night'], bateau: ['Bateau', 'Boat'], usd: ['Dollars US (usd)', 'US dollars (usd)'], eur: ['Euros (eur)', 'Euros (eur)'],
     partout: ['Ordinateur et mobile', 'Desktop and mobile'], ordinateur: ['Ordinateur seulement', 'Desktop only'], mobile: ['Mobile seulement', 'Mobile only'],
     rose: ['Rose', 'Pink'], orange: ['Orange', 'Orange'], turquoise: ['Turquoise', 'Teal'],
-    standard: ['Standard (crème)', 'Standard (cream)'], or: ['Or', 'Gold'],
+    standard: ['Standard (crème)', 'Standard (cream)'], noir: ['Tout noir', 'All black'], blanc: ['Tout blanc', 'All white'], or: ['Or', 'Gold'],
     soleil: ['Soleil', 'Sun'], etoiles: ['Étoiles', 'Stars'], flocon: ['Flocon', 'Snowflake'], avion: ['Avion', 'Plane'], carte: ['Carte', 'Map'], tshirt: ['T-shirt', 'T-shirt'], lune: ['Lune', 'Moon'], calendrier: ['Calendrier', 'Calendar'], horloge: ['Horloge', 'Clock'], billet: ['Billet', 'Ticket'],
     merci: ['Merci (après le paiement)', 'Thank you (after payment)'], billet: ['Billet (QR code)', 'Ticket (QR code)'],
     inscription: ['Inscription', 'Sign-up'], ambassadeur: ['Ambassadeur', 'Ambassador'],

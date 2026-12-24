@@ -13,11 +13,11 @@ const SB = 'https://sb.test/storage/v1/object/public/site/envois/';
 const PNG = join(RACINE, 'images/logo-transparent.png');
 
 /** Stockage simulé : liste, envois (POST) et suppressions (DELETE) ; `utilisee` rend une image impossible à supprimer. */
-function faux({ images = [{ nom: '2026-12-plage-aaa.webp' }, { nom: '2026-12-bateau-bbb.webp' }], utilisee = '', usages = {} } = {}) {
+function faux({ images = [{ nom: '2026-12-plage-aaa.webp' }, { nom: '2026-12-bateau-bbb.webp' }], utilisee = '', usages = {}, lieux = {} } = {}) {
   const etat = { images: images.map(i => ({ url: SB + i.nom, nom: i.nom, date: '2026-12-10' })), envois: [], suppr: [] };
   const route = async r => {
     const q = r.request(), u = new URL(q.url());
-    if (u.searchParams.get('action') === 'usages') return usages ? r.fulfill({ contentType: 'application/json', body: JSON.stringify({ usages, titres: { accueil: 'Home' } }) }) : r.fulfill({ status: 503, contentType: 'application/json', body: '{}' });
+    if (u.searchParams.get('action') === 'usages') return usages ? r.fulfill({ contentType: 'application/json', body: JSON.stringify({ usages, lieux, titres: { accueil: 'Home' } }) }) : r.fulfill({ status: 503, contentType: 'application/json', body: '{}' });
     if (q.method() === 'GET') return r.fulfill({ contentType: 'application/json', body: JSON.stringify({ espace: true, images: etat.images }) });
     if (q.method() === 'DELETE') {
       const nom = u.searchParams.get('nom'); etat.suppr.push(nom);
@@ -231,13 +231,25 @@ test('étiquette « Utilisée » : seulement sur les médias qui servent, avec l
   assert.match(await p.getAttribute(plage, 'aria-label'), /utilisée sur le site/);
   assert.equal(await p.locator(bateau + ' [data-usage]').count(), 0);
   await p.click(plage);
-  assert.equal(await p.textContent('[data-ip-usage]'), 'Home, Home (brouillon), Réglages');
+  assert.equal(await p.textContent('[data-ip-usage]'), 'Home, Home (brouillon), Réglages › E-mails');
   await p.click('[data-vz-fermer]'); await p.waitForTimeout(500);
   await p.click(bateau); assert.equal(await p.textContent('[data-ip-usage]'), 'Nulle part');
   await p.keyboard.press('Escape'); await p.waitForTimeout(500);
   await p.click('[data-images-onglet="site"]');
   await p.waitForSelector('[data-nom="voyages/afriskii.webp"] [data-usage]');
   assert.equal(await p.locator('[data-tuile] [data-usage]').count(), 1);
+  assert.deepEqual(p.errs, []);
+  await p.context().close();
+});
+
+test('photo : chaque endroit où elle sert, avec le champ, et un lien vers l’éditeur', async () => {
+  const p = await ecran(faux({ usages: { '2026-12-plage-aaa.webp': ['accueil', 'xyz'] }, lieux: { '2026-12-plage-aaa.webp': [
+    { ou: 'accueil', page: 'accueil', etat: '', champ: { fr: 'Photo du haut', en: 'Top photo' }, element: '', section: 3 }, { ou: 'xyz', page: null, etat: 'absente', champ: { fr: 'photo', en: 'photo' }, element: '', section: 1 }] } }), { largeur: 390 });
+  await p.waitForSelector('[data-nom="2026-12-plage-aaa.webp"] [data-usage]'); await p.click('[data-nom="2026-12-plage-aaa.webp"]');
+  const li = p.locator('[data-ip-lieux] li');
+  assert.match(await li.nth(0).textContent(), /Home.*Photo du haut.*Ouvrir/); assert.equal(await li.nth(0).locator('a').getAttribute('href'), '#/page/accueil/3');
+  assert.match(await li.nth(1).textContent(), /xyz.*ancienne page, plus sur le site/); assert.equal(await li.nth(1).locator('a').count(), 0);
+  await li.nth(0).locator('a').click(); await p.waitForFunction(() => location.hash === '#/page/accueil/3' && !document.querySelector('[data-ip-lieux]'));
   assert.deepEqual(p.errs, []);
   await p.context().close();
 });

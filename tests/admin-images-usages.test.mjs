@@ -6,7 +6,7 @@ import { join } from 'node:path';
 import { createRequire } from 'node:module';
 import { RACINE } from './aide.mjs';
 import { traiterImages } from '../netlify/functions/lib/site/images.mjs';
-import { usagesDe } from '../netlify/functions/lib/site/images-usages.mjs';
+import { usagesDe, lieuxDe } from '../netlify/functions/lib/site/images-usages.mjs';
 import { IMAGES_CODE } from '../netlify/functions/lib/site/defauts.gen.mjs';
 
 process.env.ADMIN_SESSION_SECRET = 'secret-de-test';
@@ -41,6 +41,25 @@ test('soirées de Portimão 2027 : la page Links montre leur photo jumelle, comp
 test('l’index enregistré dans l’Admin remplace celui du dépôt', () => {
   const { usages, titres } = usagesDe([{ key: 'site:index', value: JSON.stringify([{ id: 'neuve', titre: 'Neuve', modele: 'simple', chemin: '/n' }]) }], { index, defauts: { neuve: { p: 'images/n.webp' }, paris: { p: 'images/p.webp' } }, code: [] });
   assert.deepEqual(usages, { 'images/n.webp': ['neuve'] }); assert.deepEqual(titres, { neuve: 'Neuve' });
+});
+
+test('page enregistrée absente de la liste (Links ajoutée par le code) : son nom, pas « Réglages »', () => {
+  const { titres } = usagesDe([{ key: 'site:index', value: JSON.stringify([{ id: 'paris', titre: 'Paris', modele: 'festival', chemin: '/paris' }]) }, page('paris', { p: 'images/festival/portimao-2027/red-flag-party.webp' }), page('vieille', { nom: 'Vieille soirée' })],
+    { index: [...index, { id: 'liens', titre: 'Links' }], defauts: {}, code: [] });
+  assert.deepEqual(titres, { liens: 'Links', paris: 'Paris', vieille: 'Vieille soirée' });
+});
+
+test('endroit exact : page, champ, élément et section ; page retirée et réglage nommés', () => {
+  const ix = [{ id: 'portimao', titre: 'Portimão', modele: 'festival', statut: 'publie' }, { id: 'amapiano', titre: 'Amapiano', modele: 'evenement', statut: 'publie' }];
+  const l = lieuxDe([
+    page('portimao', { evenements: [{ nom: 'Brunch', photo: SB + 'a.webp' }] }), page('amapiano', { photo: SB + 'a.webp', seo_image: SB + 'a.webp' }),
+    page('vieille', { nom: 'Vieille', photo: SB + 'a.webp' }), { key: 'site:groupe:code-prive', value: { x: SB + 'a.webp' } }, { key: 'site:brouillon:en:amapiano', value: { photo: SB + 'b.webp' } },
+  ], { index: ix, defauts: {} });
+  assert.deepEqual(l['a.webp'].map(x => [x.ou, x.page, x.etat, x.element, x.champ.fr]), [
+    ['portimao', 'portimao', '', 'Brunch', 'Programme de cette édition › Photo (sans texte)'], ['amapiano', 'amapiano', '', '', 'Affiche ou photo'], ['amapiano', 'amapiano', '', '', 'Image de partage (facultatif)'],
+    ['vieille', null, 'absente', '', 'photo'], ['groupe', null, '', '', 'x']]);
+  assert.equal(l['a.webp'][1].section, 3); assert.equal(l['b.webp'][0].etat, 'brouillon');
+  assert.doesNotMatch(JSON.stringify(l), /code-prive/);
 });
 
 const demande = jeton => new Request('https://x/a?action=usages', { headers: { authorization: 'Bearer ' + jeton } });

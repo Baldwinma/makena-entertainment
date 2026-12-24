@@ -30,9 +30,11 @@ export const schema = [
   { cle: 'affichage', type: 'groupe', libelle: L('Afficher ou masquer', 'Show or hide'), champs: [
     ...ELEMENTS.map(([cle, fr, en]) => B(cle, fr, en, { defaut: true })),
     { cle: 'nombre', type: 'nombre', defaut: NOMBRE_SOIREES, libelle: L('Nombre de soirées', 'Number of parties') },
-    { cle: 'cadrage', type: 'nombre', defaut: CADRAGE, libelle: L('Cadrage des petites photos', 'Small photo framing') }] },
+    { cle: 'cadrage', type: 'nombre', defaut: CADRAGE, libelle: L('Cadrage des petites photos', 'Small photo framing') },
+    { cle: 'logo_passes', type: 'choix', valeurs: ['noir', 'blanc'], defaut: 'noir', libelle: L('Logo sur les pass', 'Logo on the passes') }] },
   { cle: 'haut', type: 'groupe', libelle: L('Haut de page', 'Top of page'), champs: [
     { cle: 'logo', type: 'image', libelle: L('Logo (vide : celui du site)', 'Logo (empty: the site’s)') },
+    { cle: 'logo_pass', type: 'image', libelle: L('Logo des pass (fond transparent ; vide : Makena)', 'Logo on the passes (transparent background; empty: Makena)') },
     T('nom', 'Nom', 'Name', { requis: true, max: 60, defaut: 'Makena Entertainment' }),
     T('accroche', 'Phrase sous le nom', 'Line under the name', { max: 60, defaut: 'The most iconic parties of your life' }),
     { cle: 'photo', type: 'image', libelle: L('Grande photo (verticale, 3/4)', 'Main photo (portrait, 3:4)'), aide: L('Le visage au centre ou à droite. Vide : la photo de la destination en vente.', 'Face in the centre or on the right. Empty: the photo of the destination on sale.') },
@@ -99,21 +101,22 @@ function groupe(groupes, t, vagues) {
   return `<section class="lk-gd lk-co">${fond(vagues)}${RUBAN_GROUPE}<div class="lk-ca">${section(ICONES.whatsapp, t.titre_groupe)}<div class="lk-gs">${groupes.map(g => lien('lk-bo lk-bo--n', g.url, 'liens_groupe', g.nom, `<span>${e(g.nom)}</span>${FLECHE}`)).join('')}</div></div></section>`;
 }
 
-/* un pass dessiné comme un badge : nombre de soirées en grand, ∞ pour toutes */
-const badge = (p, t, logo) => `<span class="lk-bd${p.or ? ' lk-bd--or' : p.vedette ? ' lk-bd--fort' : ''}"><img src="${e(logo)}"${tailles(logo, '34px')} alt="" width="34" height="26" loading="lazy" decoding="async">`
+const LOGO = '/images/logo-makena-2026.png'; /* fond transparent : peut devenir tout noir ou tout blanc */
+/* un pass dessiné comme un badge : logo d'une seule couleur (réglage), nombre de soirées en grand, ∞ pour toutes */
+const badge = (p, t, logo) => `<span class="lk-bd${p.or ? ' lk-bd--or' : p.vedette ? ' lk-bd--fort' : ''}"><i class="lk-rf" aria-hidden="true"></i><img src="${e(logo)}"${tailles(logo, '40px')} alt="" width="40" height="34" loading="lazy" decoding="async">`
   + `${p.toutes || p.nombre ? `<strong aria-hidden="true">${p.toutes ? '∞' : p.nombre}</strong>` : ''}<b>${e(p.nom)}</b>${p.nombre ? `<small>${e((p.toutes ? t.passe_tout : t.passe_n).replace('{n}', p.nombre))}</small>` : ''}</span>`;
 const EVENTAIL = 3; /* au-delà, les badges ne se liraient plus sur un téléphone */
-function eventail(v, t, voir, logo) {
+function eventail(v, t, voir, logo, blanc) {
   const payants = v.passes.filter(p => p.prix != null), prix = payants.filter(p => p.devise === payants[0].devise), min = Math.min(...prix.map(p => p.prix));
   const pilule = voir('prix') && prix.length ? `<span data-lk-des="${e(prix.map(p => p.billet).join(' '))}" data-t="${e(t.des)}" data-complet="${e(t.complet)}">${e(t.des.replace('{price}', prixBillet(min, prix[0].devise)))}</span>` : e(t.voir);
-  return lien('lk-ps', v.lien_passes, 'liens_pass', v.ref, `<span class="lk-ev3${voir('passes_animes') ? ' vif' : ''}">${v.passes.slice(0, EVENTAIL).map(p => badge(p, t, logo)).join('')}</span><span class="lk-ps-b"><span class="lk-n"><b>${e(t.passes)}</b><small>${e(t.passes_texte)}</small></span><span class="lk-pi">${pilule}</span></span>`);
+  return lien('lk-ps', v.lien_passes, 'liens_pass', v.ref, `<span class="lk-ev3${voir('passes_animes') ? ' vif' : ''}${blanc ? ' blanc' : ''}">${v.passes.slice(0, EVENTAIL).map(p => badge(p, t, logo)).join('')}</span><span class="lk-ps-b"><span class="lk-n"><b>${e(t.passes)}</b><small>${e(t.passes_texte)}</small></span><span class="lk-pi">${pilule}</span></span>`);
 }
 
-function soirees(v, liste, t, voir, logo, vagues) {
+function soirees(v, liste, t, voir, logo, vagues, blanc) {
   const rang = s => lien('lk-r', s.lien, 'liens_soiree', s.nom, `${vignette(s.photo, s.nom, voir)}<span class="lk-n"><b>${e(s.nom)}</b><span class="lk-m">${e(s.quand)}</span></span>`
     + `<span class="lk-pi"${s.enVente && s.billet ? ` data-lk-prix="${e(s.billet)}" data-complet="${e(t.complet)}"${voir('prix') ? '' : ' data-muet'}` : ''}>${e(voir('prix') && s.prix != null ? prixBillet(s.prix, s.devise) : t.voir)}</span>`);
   const enTete = voir('passes_haut');
-  const passes = !voir('passes') || !v.passes.length ? '' : enTete ? eventail(v, t, voir, logo) : lien('lk-r', v.lien_passes, 'liens_pass', v.ref, `${voir('vignettes') ? `<span class="lk-th lk-th--p">${BILLET}</span>` : ''}<span class="lk-n"><b>${e(t.passes)}</b><small>${e(v.passes.map(p => p.nom).join(', '))}</small></span><span class="lk-pi">${e(t.voir)}</span>`);
+  const passes = !voir('passes') || !v.passes.length ? '' : enTete ? eventail(v, t, voir, logo, blanc) : lien('lk-r', v.lien_passes, 'liens_pass', v.ref, `${voir('vignettes') ? `<span class="lk-th lk-th--p">${BILLET}</span>` : ''}<span class="lk-n"><b>${e(t.passes)}</b><small>${e(v.passes.map(p => p.nom).join(', '))}</small></span><span class="lk-pi">${e(t.voir)}</span>`);
   if (!liste.length && !passes) return '';
   return `<section class="lk-ev lk-co">${fond(vagues)}${section(BILLET, t.titre_soirees, voir('tout') ? lien('lk-tout', v.billets, 'liens_plus', v.ref, e(t.tout)) : '')}<div class="lk-ca">${enTete ? passes : ''}${liste.map(rang).join('')}${enTete ? '' : passes}</div></section>`;
 }
@@ -125,7 +128,7 @@ export function rendre(d, ctx) {
   const { destinations = [] } = d._lignes || {};
   const voir = k => d.affichage?.[k] !== false; /* interrupteur jamais touché : affiché */
   const c = composerLiens(d._lignes, d.affichage?.nombre), v = c.vedette;
-  const logo = img(h.logo) || img(ctx.marque?.logo) || '/images/logo-makena-2026.png';
+  const logo = img(h.logo) || img(ctx.marque?.logo) || LOGO;
   const photo = v ? img(h.photo) || img(v.photo) : '';
   const chat = voir('groupe') && c.groupes[0], lieux = voir('lieux') ? c.lieux : [];
   const nom = `<h1${voir('nom') ? '' : ' class="mk-vh"'}>${e(h.nom || ctx.marque?.nom_long || '')}</h1>`;
@@ -134,7 +137,7 @@ export function rendre(d, ctx) {
   const x = d.affichage?.cadrage, cadrage = Number.isFinite(x) ? Math.min(100, Math.max(0, Math.round(x))) : CADRAGE;
   /* les vagues de couleur ferment la photo : elles vont au premier bloc qui la suit */
   const apres = voir('groupe_apres');
-  const fete = vagues => (v && voir('soirees') ? soirees(v, c.soirees, t, voir, logo, vagues) : ''), whatsapp = vagues => (voir('groupe') ? groupe(c.groupes, t, vagues) : '');
+  const fete = vagues => (v && voir('soirees') ? soirees(v, c.soirees, t, voir, img(h.logo_pass) || LOGO, vagues, d.affichage?.logo_passes === 'blanc') : ''), whatsapp = vagues => (voir('groupe') ? groupe(c.groupes, t, vagues) : '');
   const premier = apres ? fete(true) : whatsapp(true), second = (apres ? whatsapp : fete)(apres && !premier);
   const groupeDernier = apres && Boolean(second); /* le fond du groupe déborde : le bas de page repose le sien par-dessus */
   const corps = `<div class="lk" style="--lk-x:${cadrage}%">

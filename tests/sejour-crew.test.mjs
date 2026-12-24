@@ -144,3 +144,13 @@ for (const [largeur, sombre] of [[375, false], [375, true], [1280, false]]) {
     await p.context().close();
   });
 }
+
+test('réservation : toucher le voile ferme la fenêtre, ce qui était saisi reste', async () => {
+  const p = await ouvrir('/afriskii-snow-escape?room=shared', { largeur: 1100 });
+  await p.check('input[name="sj-nombre"]:not([value="crew"]) >> nth=0');
+  await p.click('[data-sj-reserver]'); await p.waitForSelector('dialog[data-sj-dialogue][open]');
+  await p.click('[data-sj-aller="2"]'); await p.fill('#sj-0-firstName', 'Ama');
+  await p.mouse.click(30, 400); await p.waitForFunction(() => !document.querySelector('[data-sj-dialogue]').open);
+  await p.click('[data-sj-reserver]'); assert.equal(await p.inputValue('#sj-0-firstName'), 'Ama');
+  assert.deepEqual(p.errs, []);
+});

@@ -1,6 +1,8 @@
 # Animations (accueil, site, Admin)
-En cours : à fusionner. Ouvertures et fermetures dans `DEV/vente-billets`, pas encore dans `migrate-new-site`.
+En cours : à fusionner. Clic dans le vide et pass en verre dans `DEV/vente-billets` et `migrate-new-site` ; reste `main`, sur accord du propriétaire.
 
+- 2026-12-24 : toucher le vide ferme ce qui est ouvert (bulle, demi-écran, panneau), site et Admin. Admin : `auVide(noeud, fermer, sauf)` dans `ouverture.js` pour tout panneau sans `<dialog>` ; `sortieDouce` pour les dialogues. Un texte sélectionné jusque dehors ne ferme rien (site : garde unique dans `socle.js`).
+  Voulu : « Créer une page » garde la saisie, un envoi de photo en cours n'est pas coupé, un bouton de la page ne replie pas la barre d'achat ; bandeau cookies et questions dépliées restent. Test : `clic-vide`.
 - 2026-12-24 : tout ce qui s'ouvre ou se ferme est animé, site et Admin (Billetterie et Ventes comprises), sans ralentir le site : aucune bibliothèque, rien au chargement, immédiat en mouvement réduit.
   Admin : `ouverture.js` (`fermerDoux`, `sortieDouce`, `partir`, `montrer`, `<details>`) ; tout nouveau dialogue passe par là, jamais `close()` nu. Une page ouverte vient de la droite, le retour à la liste de la gauche.
   Site : fondu de page à page (`@view-transition` en ligne dans `<head>`, `rendu.mjs` : dans une feuille elle arrive trop tard), affiche d'une soirée qui s'agrandit jusqu'à sa page (`mk-affiche`), `/links` garde ses vagues ; dialogues en `mk-glisse` + `MK.fermer`, blocs avec `mkMontrer`.

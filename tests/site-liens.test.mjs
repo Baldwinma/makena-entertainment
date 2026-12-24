@@ -318,6 +318,27 @@ test('pass animés : balancement et reflet sans mise en page, au repos hors de l
   /* le badge levé reste dans son bloc */
   const hors = await p.evaluate(() => { const ca = document.querySelector('.lk-ps').closest('.lk-ca').getBoundingClientRect(); let pire = 1e9; for (let t = 0; t < 14400; t += 200) { document.getAnimations().filter(a => /^lk-(balance|leve)$/.test(a.animationName || '')).forEach(a => { a.pause(); a.currentTime = t; }); for (const b of document.querySelectorAll('.lk-bd')) { const r = b.getBoundingClientRect(); pire = Math.min(pire, r.top - ca.top, r.left - ca.left, ca.right - r.right); } } return pire; });
   assert.ok(hors >= 1, 'marge ' + hors);
+  /* puis le bouton de prix, pendant le tour du dernier pass */
+  const l2 = await p.evaluate(() => document.getAnimations().filter(a => /^lk-(appel|anneau)$/.test(a.animationName || '')).map(a => [a.animationName, a.effect.getTiming().delay, a.effect.getTiming().duration].join()));
+  assert.deepEqual(l2.sort(), ['lk-anneau,6000,7200', 'lk-appel,6000,7200']);
+});
+
+test('pass en verre : jamais hors du bloc, logo d’une seule couleur sans fond, police des titres, réglage noir ou blanc', async () => {
+  for (const width of [320, 360, 390, 430]) {
+    const p = await ouvrir({ viewport: { width, height: 800 } });
+    const r = await p.evaluate(() => {
+      const ca = document.querySelector('.lk-ps').closest('.lk-ca').getBoundingClientRect(), bas = document.querySelector('.lk-ps-b'); let m = 1e9;
+      const a = document.getAnimations().filter(x => /^lk-(balance|leve|appel)$/.test(x.animationName || ''));
+      for (let t = 0; t < 14400; t += 200) { a.forEach(x => { x.pause(); x.currentTime = t; });
+        for (const b of document.querySelectorAll('.lk-bd')) { const k = b.getBoundingClientRect(); m = Math.min(m, k.top - ca.top, k.left - ca.left, ca.right - k.right, bas.getBoundingClientRect().top - k.bottom); } }
+      const i = getComputedStyle(document.querySelector('.lk-bd img')), n = document.querySelectorAll('.lk-bd b,.lk-bd small');
+      return { m, fond: i.backgroundColor, filtre: i.filter, police: getComputedStyle(document.querySelector('.lk-bd b')).fontFamily, coupes: [...n].filter(x => x.scrollWidth > x.clientWidth + 1).length, reflet: getComputedStyle(document.querySelector('.lk-rf')).clipPath };
+    });
+    assert.ok(r.m >= 4, `${width} : ${r.m}`);
+    assert.equal(r.fond, 'rgba(0, 0, 0, 0)'); assert.equal(r.filtre, 'brightness(0)'); assert.match(r.police, /Unbounded/); assert.equal(r.coupes, 0); assert.match(r.reflet, /inset/);
+    await p.context().close();
+  }
+  assert.match(await rendu('/links', avec(c => { c.affichage = { logo_passes: 'blanc' }; })), /class="lk-ev3 vif blanc"/);
 });
 
 test('premier écran : le haut des pass se voit déjà ; la vague ne mord pas le bouton', async () => {

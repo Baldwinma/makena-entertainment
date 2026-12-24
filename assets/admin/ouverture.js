@@ -22,9 +22,25 @@ export const rester = noeud => sorties.get(noeud)?.();
 export function fermerDoux(d) { if (d?.open) partir(d, () => d.close()); }
 /** Dialogue qui se ferme en douceur : voile touché et touche Échap. */
 export function sortieDouce(d) {
-  d.addEventListener('click', e => { if (e.target === d) fermerDoux(d); });
+  let dedans = false; /* texte sélectionné jusque dehors : l'appui a commencé dans la fenêtre, elle reste */
+  d.addEventListener('pointerdown', e => { dedans = e.target !== d; });
+  d.addEventListener('click', e => { if (e.target === d && !dedans) fermerDoux(d); });
   d.addEventListener('cancel', e => { if (e.target === d && !immobile()) { e.preventDefault(); fermerDoux(d); } });
   return d;
+}
+
+/**
+ * Bulle ou panneau sans voile : toucher le vide à côté de `noeud` appelle `fermer()`. Rend la fonction qui arrête l'écoute.
+ * L'appui doit commencer dehors, après l'ouverture : ni le clic qui ouvre, ni un texte sélectionné jusque dehors ne ferment.
+ * `sauf` : bouton qui ouvre et ferme lui-même.
+ */
+export function auVide(noeud, fermer, sauf = null) {
+  let dehors = false;
+  const appui = e => { if (!noeud.isConnected) return arreter(); dehors = !noeud.contains(e.target) && !sauf?.contains(e.target); };
+  const clic = () => { if (dehors) { dehors = false; fermer(); } };
+  const arreter = () => { document.removeEventListener('pointerdown', appui, true); document.removeEventListener('click', clic); };
+  document.addEventListener('pointerdown', appui, true); document.addEventListener('click', clic);
+  return arreter;
 }
 
 const poses = new WeakSet(); // nœuds dont le premier état est posé

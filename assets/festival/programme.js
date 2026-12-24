@@ -106,6 +106,10 @@
       c.classList.remove('is-cible'); void c.offsetWidth; c.classList.add('is-cible'); setTimeout(() => c.classList.remove('is-cible'), 2000);
     });
     d.body.append(barre);
+    /* toucher le vide de la page replie le détail ; un bouton ou un lien de la page (ajouter un billet) le laisse ouvert */
+    let vide = false;
+    d.addEventListener('pointerdown', e => { vide = ouvert && !barre.contains(e.target) && !e.target.closest('a,button,input,select,textarea,label,summary,dialog,[role=button],.cart-panel,.cart-overlay,.checkout-modal'); }, true);
+    d.addEventListener('click', () => { if (vide && ouvert) basculer(); vide = false; });
     libelle();
   }
   const libelle = () => { const b = barre.querySelector('.fs-cb-tg'); b.textContent = ouvert ? T('festival.masquer', 'Hide details') + ' ▾' : T('festival.details', 'Details') + ' ▴'; b.setAttribute('aria-expanded', String(ouvert)); };

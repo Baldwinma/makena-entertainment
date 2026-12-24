@@ -1,6 +1,7 @@
 # Page Links (/links, lien en bio)
 En cours : à fusionner (dans DEV et `migrate-new-site`, pas dans `main`). La vraie page `/links` suit la maquette v10 (Courant) sur `DEV/vente-billets`. Reste : vitesse vérifiée (1,7 s sur téléphone lent simulé, rien ne bouge), validation du propriétaire (pas encore en ligne à sa demande), puis dans Admin › Pages › Links les groupes par ville et la grande photo.
 
+- 2026-12-24 : pass en verre teinté (cyan, orange, or), logo d'une seule couleur sans fond (Admin › Links : « Logo sur les pass » noir ou blanc, « Logo des pass »), nom dans la police des titres. Tout rapetisse ensemble sous 390 px (`--u`) : rien ne sort du bloc. Tour gauche, milieu, droite, puis le bouton de prix bat (`lk-appel`, `lk-anneau`).
 - 2026-12-24 : groupe WhatsApp sous « Next parties » (demande du propriétaire ; remplace « groupe en deuxième »). Interrupteur « Groupe sous les soirées » (`groupe_apres`). Les vagues de couleur vont au premier bloc après la photo.
 - 2026-12-24 : premier écran resserré (demande du propriétaire) : photo plus petite mais entière, « Next parties », les pass et leur prix visibles sans descendre.
 - 2026-12-24 : bloc coupé au défilement sur téléphone : la pente des vagues était posée sur toute la page, redessinée à chaque image (1 035 morceaux, puis 3). Elle est posée sur chaque fond `.lk-fd` seul ; jamais d'animation d'entrée sur un bloc plus haut que l'écran.

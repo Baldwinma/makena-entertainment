@@ -37,6 +37,8 @@ export function apercuDirect({ chemin, valeurs, jeton, refus = () => {}, surRend
     el('div', { class: 'pe-direct-t' }, el('div', { class: 'pe-direct-n' }, el('h2', { texte: t('di_titre') }), etat), el('div', { class: 'pe-direct-f', role: 'group', 'aria-label': t('di_format') }, choix('mobile'), choix('ordinateur')), fermer),
     scene, el('div', { class: 'pe-direct-b' }, btGrand, btMasquer), btMontrer);
 
+  panneau.addEventListener('click', e => { if (grand && e.target === panneau) agrandir(false); }); /* le vide autour du téléphone */
+
   /* la page garde sa largeur réelle (téléphone 390 px, ordinateur 1280 px), réduite pour tenir dans le cadre */
   function poserTaille() {
     const l = LARGEUR[grand ? taille : 'mobile'], k = Math.min(1, (scene.clientWidth || l) / l);

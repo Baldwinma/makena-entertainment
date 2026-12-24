@@ -84,22 +84,26 @@ html.mk[data-theme=dark] .lk{--c0:#121212;--ca:#080808;--ac:#2FC6C0;--at:#041214
 
 /* pass en éventail, en tête des soirées */
 .lk-ps{display:block;padding:14px 0}.lk-ps+.lk-r{border-top:1px solid var(--li)}
-.lk-ev3{position:relative;display:block;height:146px}
-.lk-bd{--x:0px;--r:0deg;position:absolute;left:50%;top:6px;width:94px;height:130px;margin-left:-47px;padding:22px 6px 0;display:flex;flex-direction:column;align-items:center;overflow:hidden;border-radius:13px;background:linear-gradient(160deg,#2FD0CA,#10B5B0 55%,#0E9C98);color:#1A1410;text-align:center;box-shadow:0 8px 18px -9px rgba(26,20,16,.55),inset 0 0 0 1.5px rgba(255,255,255,.45);transform-origin:50% 120%;transform:translateX(var(--x)) rotate(var(--r));transition:transform .7s .2s var(--ps)}
-.lk-bd--fort{z-index:1;top:1px;background:linear-gradient(160deg,#FFA64D,#FF8A1F 50%,#FF6A1F)}
-.lk-bd--or{background:linear-gradient(160deg,#F7E9AE,#D4AF37 45%,#C9A227 70%,#E9CF73)}
-.lk-bd:first-child:nth-last-child(2){--x:-38px;--r:-7deg}.lk-bd:last-child:nth-child(2){--x:38px;--r:7deg}
-.lk-bd:first-child:nth-last-child(3){--x:-86px;--r:-9deg}.lk-bd:last-child:nth-child(3){--x:86px;--r:9deg}
-@media(max-width:359.98px){.lk .lk-dock .lk-bo:first-child{padding-inline:16px;gap:6px;font-size:15px}.lk-bd{width:84px;margin-left:-42px;padding-inline:4px}.lk-bd b{font-size:13px}.lk-bd:first-child:nth-last-child(3){--x:-78px}.lk-bd:last-child:nth-child(3){--x:78px}}
-/* fente du cordon, puis reflet */
-.lk-bd::before{content:"";position:absolute;top:8px;left:50%;width:26px;height:6px;margin-left:-13px;border-radius:9px;background:var(--c0);box-shadow:inset 0 1px 2px rgba(0,0,0,.35)}
-.lk-bd::after{content:"";position:absolute;inset:0 -70%;z-index:-1;background:linear-gradient(115deg,transparent calc(50% - 25px),rgba(255,255,255,.42) calc(50% - 6px),transparent calc(50% + 11px))}
-.lk .lk-bd img{width:34px;height:26px;padding:2px 3px;border-radius:7px;background:rgba(255,255,255,.92);object-fit:contain}
-.lk-bd strong{margin-top:5px;font:700 34px/1 var(--dsp);letter-spacing:-.05em}
+.lk-ev3{--u:min(1px,100cqw/390);position:relative;display:block;height:calc(152*var(--u))}
+/* verre teinté : arêtes claires, reflet net en haut, lumière qui ressort en bas, ombre de la couleur du verre. --u : tout rapetisse ensemble sous 390 px */
+.lk-bd{--x:0;--r:0deg;--v1:#A9F3EC;--v2:#3FD0C9;--v3:#0FA39E;position:absolute;left:50%;top:calc(15*var(--u));width:calc(100*var(--u));height:calc(128*var(--u));margin-left:calc(-50*var(--u));padding:calc(18*var(--u)) 2px 0;display:flex;flex-direction:column;align-items:center;border-radius:14px;
+ background:radial-gradient(90% 46% at 50% 108%,rgba(255,255,255,.72),transparent),linear-gradient(155deg,var(--v1),var(--v2) 46%,var(--v3) 82%,var(--v2));color:#1A1410;text-align:center;
+ box-shadow:0 14px 20px -11px var(--v3),0 2px 5px -1px rgba(26,20,16,.22),inset 0 0 0 1px rgba(255,255,255,.75),inset 0 0 0 4px rgba(255,255,255,.16),inset 0 2px 2px rgba(255,255,255,.9),inset 0 -2px 3px -1px var(--v3);transform-origin:50% 120%;transform:translateX(calc(var(--x)*var(--u))) rotate(var(--r));transition:transform .7s .2s var(--ps)}
+.lk-bd--fort{--v1:#FFD9A6;--v2:#FF9E45;--v3:#F26A12;z-index:1;top:calc(10*var(--u))}
+.lk-bd--or{--v1:#FFF6CF;--v2:#E6C454;--v3:#B98A14}
+.lk-bd:first-child:nth-last-child(2){--x:-42;--r:-6deg}.lk-bd:last-child:nth-child(2){--x:42;--r:6deg}
+.lk-bd:first-child:nth-last-child(3){--x:-96;--r:-6deg}.lk-bd:last-child:nth-child(3){--x:96;--r:6deg}
+@media(max-width:359.98px){.lk .lk-dock .lk-bo:first-child{padding-inline:16px;gap:6px;font-size:15px}}
+/* fente du cordon, puis reflets : enfermés dans .lk-rf (clip-path), Safari les laissait dépasser du badge */
+.lk-bd::before{content:"";position:absolute;top:calc(7*var(--u));left:50%;width:26px;height:5px;margin-left:-13px;border-radius:9px;background:var(--c0);box-shadow:inset 0 1px 2px rgba(0,0,0,.4),0 1px 0 rgba(255,255,255,.7)}
+.lk-rf{position:absolute;inset:0;z-index:-1;overflow:hidden;clip-path:inset(0 round 14px);background:linear-gradient(118deg,rgba(255,255,255,.62),rgba(255,255,255,.16) 37%,transparent 37.4%)}
+.lk-rf::after{content:"";position:absolute;inset:0 -70%;background:linear-gradient(115deg,transparent calc(50% - 25px),rgba(255,255,255,.7) calc(50% - 6px),transparent calc(50% + 11px))}
+.lk .lk-bd img{width:calc(42*var(--u));height:calc(35*var(--u));object-fit:contain;filter:brightness(0)}.lk .blanc .lk-bd img{filter:brightness(0) invert(1)}
+.lk-bd strong{margin-top:1px;font:700 calc(32*var(--u))/1 var(--dsp);letter-spacing:-.05em}
 .lk-bd b,.lk-bd small{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.lk-bd b{margin-top:3px;font-size:14px;line-height:1.2}.lk-bd small{font-size:12px;line-height:1.3;font-weight:600}
+.lk-bd b{margin-top:3px;font:700 calc(17*var(--u))/1.15 var(--dsp);letter-spacing:-.035em;word-spacing:.12em}.lk-bd small{font:600 calc(12.5*var(--u))/1.3 var(--body)}
 .lk-ps-b{display:flex;align-items:center;gap:12px;margin-top:8px;padding-left:6px}.lk-ps-b .lk-n{flex:1;min-width:0}
-.lk-ps .lk-pi>span{display:block}.lk-ps .lk-pi>span::first-letter{text-transform:uppercase}
+.lk-ps .lk-pi{position:relative}.lk-ps .lk-pi::after{content:"";position:absolute;inset:0;border:2px solid var(--ac);border-radius:99px;opacity:0;pointer-events:none}.lk-ps .lk-pi>span{display:block}.lk-ps .lk-pi>span::first-letter{text-transform:uppercase}
 
 .lk-fin{position:relative;padding:34px 16px calc(104px + env(safe-area-inset-bottom))}
 .lk-fin .lk-ca{--hk:var(--k1);margin-bottom:8px}
@@ -132,8 +136,10 @@ html.mk[data-theme=dark] .lk{--c0:#121212;--ca:#080808;--ac:#2FC6C0;--at:#041214
  /* pass : ils se balancent ; chacun son tour se soulève, un reflet le traverse */
  .vif .lk-bd{--d:1.2s;animation:lk-balance 3.6s ease-in-out infinite alternate,lk-leve 7.2s var(--d) ease-in-out infinite}
  .vif .lk-bd:nth-child(2){--d:3.6s}.vif .lk-bd:nth-child(3){--d:6s}
- .vif .lk-bd::after{animation:lk-reflet 7.2s var(--d) ease-in-out infinite}
- .lk-co.dort .lk-bd,.lk-co.dort .lk-bd::after,.lk-co.dort svg,.lk-ouvre:not(.on) svg{animation-play-state:paused}
+ /* puis le bouton : il bat et un anneau s'en échappe pendant que le dernier pass bouge */
+ .vif+.lk-ps-b .lk-pi{animation:lk-appel 7.2s 6s ease-in-out infinite}.vif+.lk-ps-b .lk-pi::after{animation:lk-anneau 7.2s 6s ease-out infinite}
+ .vif .lk-rf::after{animation:lk-reflet 7.2s var(--d) ease-in-out infinite}
+ .lk-co.dort .lk-bd,.lk-co.dort .lk-rf::after,.lk-co.dort .lk-ps-b .lk-pi,.lk-co.dort .lk-ps-b .lk-pi::after,.lk-co.dort svg,.lk-ouvre:not(.on) svg{animation-play-state:paused}
  .lk-pr>img,.lk-pr>.lk-rb{animation:lk-vient .95s var(--e) backwards}
  .lk-gd,.lk-ev>.lk-s{animation:lk-monte .95s .06s var(--e) backwards}.lk-ev>.lk-s{animation-delay:.15s} /* jamais tout le bloc des soirées : trop haut, le téléphone le dessinait en retard */
  .lk-rg path{stroke-dasharray:1 0;animation:lk-trace 1.3s .25s var(--e) backwards}
@@ -143,7 +149,9 @@ html.mk[data-theme=dark] .lk{--c0:#121212;--ca:#080808;--ac:#2FC6C0;--at:#041214
 @media(prefers-reduced-motion:reduce){.lk-bd,.lk-bo,.lk-pi,.lk-soc a,.lk-dock,.lk-dock.la{transition:none}}
 @keyframes lk-houle{to{transform:translateX(-50%)}}
 @keyframes lk-balance{from{rotate:-1.4deg}to{rotate:1.4deg}}
-@keyframes lk-leve{0%,34%,to{translate:0 0;scale:1}12%,20%{translate:0 -3px;scale:1.05}}
+@keyframes lk-leve{0%,34%,to{translate:0 0;scale:1}12%,20%{translate:0 -2px;scale:1.03}}
+@keyframes lk-appel{0%,8%,36%,to{scale:1}13%,25%{scale:1.07}19%{scale:1}}
+@keyframes lk-anneau{0%,12%{opacity:0;scale:1}13%{opacity:.9;scale:1}30%,to{opacity:0;scale:1.1 1.32}}
 @keyframes lk-reflet{0%,8%{translate:0 0}19%{translate:55% 0}19.01%{translate:-55% 0}32%,to{translate:0 0}}
 @keyframes lk-ondule{from{transform:translateX(-7px)}to{transform:translateX(9px)}}
 @keyframes lk-vient{from{transform:translateX(70%)}}

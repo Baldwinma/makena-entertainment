@@ -4,6 +4,7 @@ import { el, remplir } from './dom.js';
 import { ouvrirPanneau, fermerPanneau } from './ventes-panneau.js';
 import { enAnglais, jour } from './ventes-pieces.js';
 import { NOMS_COLONNES } from './ventes-recap.js';
+import { montrer } from './ouverture.js';
 
 etendre({
   vt_filtres: ['Filtrer les ventes', 'Filter sales'], vt_filtres_s: ['S’applique à toute la page', 'Applies to the whole page'], vt_voir: ['Voir les ventes', 'See the sales'],
@@ -50,7 +51,7 @@ export function filtresVentes(donnees, maj) {
   const fPeriode = el('select', { id: 'vt-periode', class: 'vz-choix-p', 'aria-label': t('vt_periode') }, ...PERIODES.map(p => option(p, t('vt_p_' + p))));
   const fDu = el('input', { id: 'vt-du', type: 'date' }), fAu = el('input', { id: 'vt-au', type: 'date' });
   const dates = el('div', { class: 'vz-dates' }, champ('vt-du', t('vt_du'), fDu), champ('vt-au', t('vt_au'), fAu));
-  const refleter = () => { fPeriode.value = f.periode; fDu.value = f.du; fAu.value = f.au; dates.hidden = f.periode !== 'perso'; };
+  const refleter = () => { fPeriode.value = f.periode; fDu.value = f.du; fAu.value = f.au; montrer(dates, f.periode === 'perso'); };
   const noterPeriode = () => garder(CLE_PERIODE, JSON.stringify({ periode: f.periode, du: f.periode === 'perso' ? f.du : '', au: f.periode === 'perso' ? f.au : '' }));
   refleter();
   fPeriode.addEventListener('change', () => {

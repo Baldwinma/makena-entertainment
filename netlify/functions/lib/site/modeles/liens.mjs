@@ -3,7 +3,7 @@
 import { echappe as e, lienSur, imageSure, absolue } from '../echappe.mjs';
 import { prixBillet } from '../format.mjs';
 import { composerLiens } from '../liens-auto.mjs';
-import { NOMBRE_SOIREES } from '../liens-reglages.mjs';
+import { NOMBRE_SOIREES, CADRAGE } from '../liens-reglages.mjs';
 import { tailles } from '../tailles.mjs';
 import { ICONES, BILLET, FLECHE, REPERE, RUBANS, RUBAN_GROUPE, fond, reseauDe } from './liens-dessins.mjs';
 
@@ -21,7 +21,7 @@ const ELEMENTS = [
   ['logo', 'Logo', 'Logo'], ['nom', 'Nom', 'Name'], ['accroche', 'Phrase sous le nom', 'Line under the name'],
   ['billets', 'Grand bloc billets', 'Main tickets block'], ['photo', 'Grande photo', 'Main photo'], ['dates', 'Ville et dates', 'City and dates'], ['prix', 'Prix', 'Prices'],
   ['groupe', 'Groupe WhatsApp', 'WhatsApp group'],
-  ['soirees', 'Soirées', 'Parties'], ['tout', 'Lien « See all »', '“See all” link'], ['passes', 'Ligne des pass', 'Passes row'], ['vignettes', 'Petites photos', 'Small photos'],
+  ['soirees', 'Soirées', 'Parties'], ['tout', 'Lien « See all »', '“See all” link'], ['passes', 'Pass', 'Passes'], ['passes_haut', 'Pass en premier, en grand', 'Passes first, large'], ['vignettes', 'Petites photos', 'Small photos'],
   ['lieux', 'Autres lieux', 'Other places'], ['site', 'Lien vers le site', 'Link to the site'], ['externes', 'Liens externes', 'External links'], ['reseaux', 'Réseaux', 'Socials'],
   ['barre', 'Barre du bas', 'Bottom bar'],
 ];
@@ -29,7 +29,8 @@ const ELEMENTS = [
 export const schema = [
   { cle: 'affichage', type: 'groupe', libelle: L('Afficher ou masquer', 'Show or hide'), champs: [
     ...ELEMENTS.map(([cle, fr, en]) => B(cle, fr, en, { defaut: true })),
-    { cle: 'nombre', type: 'nombre', defaut: NOMBRE_SOIREES, libelle: L('Nombre de soirées', 'Number of parties') }] },
+    { cle: 'nombre', type: 'nombre', defaut: NOMBRE_SOIREES, libelle: L('Nombre de soirées', 'Number of parties') },
+    { cle: 'cadrage', type: 'nombre', defaut: CADRAGE, libelle: L('Cadrage des petites photos', 'Small photo framing') }] },
   { cle: 'haut', type: 'groupe', libelle: L('Haut de page', 'Top of page'), champs: [
     { cle: 'logo', type: 'image', libelle: L('Logo (vide : celui du site)', 'Logo (empty: the site’s)') },
     T('nom', 'Nom', 'Name', { requis: true, max: 60, defaut: 'Makena Entertainment' }),
@@ -44,6 +45,9 @@ export const schema = [
     TITRE('titre_soirees', 'Titre des soirées', 'Parties title', 'Next *parties.*'),
     T('tout', 'Lien vers toutes les soirées', 'Link to all parties', { defaut: 'See all', max: 20 }),
     T('passes', 'Ligne des pass', 'Passes row', { defaut: 'Passes', max: 20 }),
+    T('passes_texte', 'Petit texte des pass', 'Small line for passes', { defaut: 'One pass, many parties', max: 40 }),
+    T('passe_n', 'Pass à {n} soirées', 'Pass for {n} parties', { defaut: '{n} parties', max: 20 }),
+    T('passe_tout', 'Pass de toutes les soirées', 'Pass for every party', { defaut: 'All {n} parties', max: 20 }),
     T('voir', 'Bouton sans prix', 'Button without a price', { defaut: 'View', max: 10 }),
     T('complet', 'Soirée complète', 'Party sold out', { defaut: 'Sold out', max: 12 }),
     TITRE('titre_lieux', 'Titre des autres lieux', 'Other places title', 'More *places.*'),
@@ -59,7 +63,8 @@ export const schema = [
       T('sous_titre', 'Sous-titre SEO', 'SEO subtitle', { max: 60 }),
       PHOTOS('Photo (verticale, 3/4)', 'Photo (portrait, 3:4)'),
       { cle: 'lien', type: 'lien', libelle: L('Lien du bouton', 'Button link') }, T('bouton', 'Texte du bouton', 'Button text', { max: 40 }),
-      { cle: 'avant', type: 'cases', libelle: L('Soirées mises en avant ★', 'Highlighted parties ★') }, ...ETAT] },
+      { cle: 'avant', type: 'cases', libelle: L('Soirées mises en avant ★', 'Highlighted parties ★') },
+      { cle: 'passes_masques', type: 'cases', libelle: L('Pass masqués', 'Hidden passes') }, ...ETAT] },
   { cle: 'annonces', type: 'liste', libelle: L('Annonces sans page (ex. Berlin)', 'Announcements without a page (e.g. Berlin)'), champs: [
     T('nom', 'Nom', 'Name', { requis: true, max: 40 }), { cle: 'debut', type: 'date', libelle: L('Premier jour (tri)', 'First day (sorting)') },
     T('dates', 'Dates affichées', 'Dates shown', { max: 40 }), T('sous_titre', 'Sous-titre', 'Subtitle', { max: 60 }),
@@ -94,12 +99,23 @@ function groupe(groupes, t) {
   return `<section class="lk-gd lk-co">${fond(true)}${RUBAN_GROUPE}<div class="lk-ca">${section(ICONES.whatsapp, t.titre_groupe)}<div class="lk-gs">${groupes.map(g => lien('lk-bo lk-bo--n', g.url, 'liens_groupe', g.nom, `<span>${e(g.nom)}</span>${FLECHE}`)).join('')}</div></div></section>`;
 }
 
-function soirees(v, liste, t, voir) {
+/* un pass dessiné comme un badge : nombre de soirées en grand, ∞ pour toutes */
+const badge = (p, t, logo) => `<span class="lk-bd${p.or ? ' lk-bd--or' : p.vedette ? ' lk-bd--fort' : ''}"><img src="${e(logo)}"${tailles(logo, '34px')} alt="" width="34" height="26" loading="lazy" decoding="async">`
+  + `${p.toutes || p.nombre ? `<strong aria-hidden="true">${p.toutes ? '∞' : p.nombre}</strong>` : ''}<b>${e(p.nom)}</b>${p.nombre ? `<small>${e((p.toutes ? t.passe_tout : t.passe_n).replace('{n}', p.nombre))}</small>` : ''}</span>`;
+const EVENTAIL = 3; /* au-delà, les badges ne se liraient plus sur un téléphone */
+function eventail(v, t, voir, logo) {
+  const payants = v.passes.filter(p => p.prix != null), prix = payants.filter(p => p.devise === payants[0].devise), min = Math.min(...prix.map(p => p.prix));
+  const pilule = voir('prix') && prix.length ? `<span data-lk-des="${e(prix.map(p => p.billet).join(' '))}" data-t="${e(t.des)}" data-complet="${e(t.complet)}">${e(t.des.replace('{price}', prixBillet(min, prix[0].devise)))}</span>` : e(t.voir);
+  return lien('lk-ps', v.lien_passes, 'liens_pass', v.ref, `<span class="lk-ev3">${v.passes.slice(0, EVENTAIL).map(p => badge(p, t, logo)).join('')}</span><span class="lk-ps-b"><span class="lk-n"><b>${e(t.passes)}</b><small>${e(t.passes_texte)}</small></span><span class="lk-pi">${pilule}</span></span>`);
+}
+
+function soirees(v, liste, t, voir, logo) {
   const rang = s => lien('lk-r', s.lien, 'liens_soiree', s.nom, `${vignette(s.photo, s.nom, voir)}<span class="lk-n"><b>${e(s.nom)}</b><span class="lk-m">${e(s.quand)}</span></span>`
     + `<span class="lk-pi"${s.enVente && s.billet ? ` data-lk-prix="${e(s.billet)}" data-complet="${e(t.complet)}"${voir('prix') ? '' : ' data-muet'}` : ''}>${e(voir('prix') && s.prix != null ? prixBillet(s.prix, s.devise) : t.voir)}</span>`);
-  const passes = voir('passes') && v.passes.length ? lien('lk-r', v.lien_passes, 'liens_pass', v.ref, `${voir('vignettes') ? `<span class="lk-th lk-th--p">${BILLET}</span>` : ''}<span class="lk-n"><b>${e(t.passes)}</b><small>${e(v.passes.join(', '))}</small></span><span class="lk-pi">${e(t.voir)}</span>`) : '';
+  const enTete = voir('passes_haut');
+  const passes = !voir('passes') || !v.passes.length ? '' : enTete ? eventail(v, t, voir, logo) : lien('lk-r', v.lien_passes, 'liens_pass', v.ref, `${voir('vignettes') ? `<span class="lk-th lk-th--p">${BILLET}</span>` : ''}<span class="lk-n"><b>${e(t.passes)}</b><small>${e(v.passes.map(p => p.nom).join(', '))}</small></span><span class="lk-pi">${e(t.voir)}</span>`);
   if (!liste.length && !passes) return '';
-  return `<section class="lk-ev lk-co">${fond(false)}${section(BILLET, t.titre_soirees, voir('tout') ? lien('lk-tout', v.billets, 'liens_plus', v.ref, e(t.tout)) : '')}<div class="lk-ca">${liste.map(rang).join('')}${passes}</div></section>`;
+  return `<section class="lk-ev lk-co">${fond(false)}${section(BILLET, t.titre_soirees, voir('tout') ? lien('lk-tout', v.billets, 'liens_plus', v.ref, e(t.tout)) : '')}<div class="lk-ca">${enTete ? passes : ''}${liste.map(rang).join('')}${enTete ? '' : passes}</div></section>`;
 }
 
 const lieu = (l, voir) => lien('lk-r', l.lien, 'liens_plus', l.auto ? l.ref : l.nom, `${vignette(l.photo, l.nom, voir)}<span class="lk-n"><b>${e(l.nom)}</b><span class="lk-m">${e(l.dates.replace(/, \d{4}$/, ''))}</span></span>${l.bouton ? `<span class="lk-g">${e(l.bouton)}</span>` : FLECHE}`);
@@ -115,11 +131,12 @@ export function rendre(d, ctx) {
   const nom = `<h1${voir('nom') ? '' : ' class="mk-vh"'}>${e(h.nom || ctx.marque?.nom_long || '')}</h1>`;
   const accroche = voir('accroche') && h.accroche ? `<p>${e(h.accroche)}</p>` : '';
   const entete = `${voir('logo') ? `<a class="lk-logo-l" href="/" aria-label="${e(`${h.nom || 'Makena'}, home`)}"><img src="${e(logo)}"${tailles(logo, '58px')} alt="" width="58" height="52"></a>` : ''}<div>${nom}${accroche}</div>`;
-  const corps = `<div class="lk">
+  const x = d.affichage?.cadrage, cadrage = Number.isFinite(x) ? Math.min(100, Math.max(0, Math.round(x))) : CADRAGE;
+  const corps = `<div class="lk" style="--lk-x:${cadrage}%">
  ${voir('logo') || voir('nom') || accroche ? `<header class="lk-haut">${entete}</header>` : nom}
  ${v && voir('billets') ? haut(v, voir('photo') ? photo : '', t, voir) : ''}
  ${voir('groupe') ? groupe(c.groupes, t) : ''}
- ${v && voir('soirees') ? soirees(v, c.soirees, t, voir) : ''}
+ ${v && voir('soirees') ? soirees(v, c.soirees, t, voir, logo) : ''}
  <section class="lk-fin">${lieux.length ? `${section(REPERE, t.titre_lieux)}<div class="lk-ca">${lieux.map(l => lieu(l, voir)).join('')}</div>` : ''}
  ${voir('site') ? lien('lk-site', '/', 'liens_site', 'site', `<span>${e(ctx.base.replace(/^https?:\/\//, ''))}</span><span>${e(t.site)}</span>`) : ''}${(voir('externes') ? c.externes : []).map(x => lien('lk-site', x.url, 'liens_externe', x.nom, `<span>${e(x.nom)}</span><span>${e(x.sous_titre || t.site)}</span>`)).join('')}
  ${voir('reseaux') && c.reseaux.length ? `<nav class="lk-soc" aria-label="Social">${c.reseaux.map(x => { const k = reseauDe(x.url, x.icone); return `<a href="${e(x.url)}"${dehors(x.url)} aria-label="${e(x.nom)}" data-ic="${k}" data-lk-ev="liens_reseau" data-s="${e(x.nom)}">${ICONES[k]}</a>`; }).join('')}</nav>` : ''}</section>

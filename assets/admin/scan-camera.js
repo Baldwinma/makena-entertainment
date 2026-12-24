@@ -5,7 +5,10 @@ import { svg } from './ventes-graphes.js';
 
 etendre({
   sc_camera: ['Allumer la caméra', 'Turn on the camera'], sc_camera_stop: ['Arrêter la caméra', 'Turn off the camera'],
-  sc_camera_err: ['Caméra indisponible. Autorisez la caméra dans le navigateur, ou tapez le code.', 'Camera unavailable. Allow the camera in the browser, or type the code.'],
+  sc_camera_err: ['La caméra ne s’allume pas. Réessayez, ou tapez le code.', 'The camera won’t turn on. Try again, or type the code.'],
+  sc_camera_refus: ['Caméra bloquée. Touchez l’icône à gauche de l’adresse, puis Autorisations, et autorisez la caméra. Ensuite, réessayez.', 'Camera blocked. Tap the icon left of the address, then Permissions, and allow the camera. Then try again.'],
+  sc_camera_absente: ['Aucune caméra trouvée sur cet appareil. Tapez le code.', 'No camera found on this device. Type the code.'],
+  sc_camera_prise: ['Une autre application utilise la caméra. Fermez-la, puis réessayez.', 'Another app is using the camera. Close it, then try again.'],
   sc_verif: ['Vérification…', 'Checking…'],
 });
 const MEME_CODE_MS = 3500, VISEE = 240;
@@ -31,6 +34,15 @@ const billet = () => svg('svg', { class: 'sc-dessin', viewBox: '0 0 104 152', 'a
   svg('rect', { width: 104, height: 152, rx: 12, fill: '#2B2B31' }), svg('rect', { x: 10, y: 18, width: 84, height: 84, rx: 4, fill: '#F6F5F3' }),
   svg('path', { transform: 'translate(15 23) scale(3.52)', 'fill-rule': 'evenodd', d: carre(), fill: '#111' }),
   svg('rect', { x: 10, y: 114, width: 56, height: 7, rx: 3, fill: '#8A8992' }), svg('rect', { x: 10, y: 128, width: 36, height: 6, rx: 3, fill: '#5B5A62' }));
+
+/** Le message qui dit quoi faire, d'après l'erreur du navigateur (objet ou phrase de la bibliothèque). */
+export const messageCamera = e => {
+  const x = `${e?.name || ''} ${e?.message || e || ''}`;
+  if (/NotAllowed|PermissionDenied|Permission denied/i.test(x)) return 'sc_camera_refus';
+  if (/NotFound|DevicesNotFound|Overconstrained/i.test(x)) return 'sc_camera_absente';
+  if (/NotReadable|TrackStart|AbortError/i.test(x)) return 'sc_camera_prise';
+  return 'sc_camera_err';
+};
 
 /** pret() : vrai si on peut allumer ; surCode(code) ; surErreur(texte). */
 export function viseur({ pret, lireCode, surCode, surErreur, actif }) {
@@ -64,7 +76,7 @@ export function viseur({ pret, lireCode, surCode, surErreur, actif }) {
       if (tour !== allumage || !actif()) { try { await cam.stop(); } catch { /* déjà arrêtée */ } }
     } catch (e) {
       if (tour !== allumage) return;
-      console.error('caméra', e); camera = null; peindre(false); surErreur(t('sc_camera_err'));
+      console.error('caméra', e); camera = null; peindre(false); surErreur(t(messageCamera(e)));
     }
   });
   return { noeuds: [cadre, couper], arreter, allumee: () => !!camera, attendre: oui => { attente.hidden = !oui; } };

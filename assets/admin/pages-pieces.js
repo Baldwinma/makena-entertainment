@@ -3,6 +3,7 @@ import { t, etendre } from './i18n.js';
 import { el } from './dom.js';
 import { mouvementReduit } from './ventes-graphes.js';
 import { jourMois } from './ventes-pieces.js';
+import { fermerDoux, sortieDouce } from './ouverture.js';
 
 etendre({
   pg_annuler: ['Annuler', 'Cancel'],
@@ -13,7 +14,7 @@ etendre({
 
 const SVG = 'http://www.w3.org/2000/svg';
 const TRACES = {
-  plus: 'M12 5v14M5 12h14', filtre: 'M4 7h16M7 12h10M10 17h4', droite: 'M9 5l7 7-7 7', gauche: 'M15 5l-7 7 7 7', bas: 'M6 9l6 6 6-6',
+  plus: 'M12 5v14M5 12h14', loupe: 'M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM16 16l4.5 4.5', pages: 'M8 4h8v16H8zM4 7v10M20 7v10', filtre: 'M4 7h16M7 12h10M10 17h4', droite: 'M9 5l7 7-7 7', gauche: 'M15 5l-7 7 7 7', bas: 'M6 9l6 6 6-6',
   agrandir: 'M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7', fermer: 'M6 6l12 12M18 6 6 18', lien: 'M8 5h11v11M19 5 5 19', coche: 'M5 12.5l4.5 4.5L19 7.5', oeil: 'M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z',
 };
 export function picto(nom) {
@@ -52,13 +53,12 @@ export const parQuand = p => (p.maj ? (p.par ? t('pg_par', { p: p.par, d: jourMo
 export function confirmer({ titre, texte = '', details = [], oui, mal = true }) {
   return new Promise(resoudre => {
     let rep = false;
-    const d = el('dialog', { class: 'pg-conf', 'data-pg-confirmer': true, 'aria-labelledby': 'pg-conf-t', 'aria-describedby': texte ? 'pg-conf-x' : null },
+    const d = sortieDouce(el('dialog', { class: 'pg-conf', 'data-pg-confirmer': true, 'aria-labelledby': 'pg-conf-t', 'aria-describedby': texte ? 'pg-conf-x' : null },
       el('h2', { id: 'pg-conf-t', texte: titre }), texte ? el('p', { id: 'pg-conf-x', texte }) : null,
       details.length ? el('ul', { role: 'list' }, ...details.map(x => el('li', { texte: x }))) : null,
       el('div', { class: 'vz-actes' },
-        el('button', { type: 'button', class: 'vz-bt ' + (mal ? 'vz-bt--mal' : 'vz-bt--plein'), 'data-pg-oui': true, texte: oui, onclick: () => { rep = true; d.close(); } }),
-        el('button', { type: 'button', class: 'vz-bt', 'data-pg-non': true, autofocus: true, texte: t('pg_annuler'), onclick: () => d.close() })));
-    d.addEventListener('click', ev => { if (ev.target === d) d.close(); });
+        el('button', { type: 'button', class: 'vz-bt ' + (mal ? 'vz-bt--mal' : 'vz-bt--plein'), 'data-pg-oui': true, texte: oui, onclick: () => { rep = true; fermerDoux(d); } }),
+        el('button', { type: 'button', class: 'vz-bt', 'data-pg-non': true, autofocus: true, texte: t('pg_annuler'), onclick: () => fermerDoux(d) }))));
     d.addEventListener('close', () => { d.remove(); resoudre(rep); });
     document.body.append(d); d.showModal();
   });

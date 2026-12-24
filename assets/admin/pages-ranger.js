@@ -46,6 +46,21 @@ export function ranger(pages) {
   return g;
 }
 
+/** Rayons de la vitrine (téléphone) : ce qui vient en premier est au milieu de l'écran, le dernier à sa gauche. */
+const INFOS = new Set(['simple', 'commande']);
+export function rayons(g) {
+  const vrais = l => l.filter(n => !n.page.virtuel && n.page.statut !== 'archive');
+  const parFin = (a, b) => String(a.page.fin || '9999').localeCompare(String(b.page.fin || '9999'));
+  const tourner = l => (l.length > 2 ? [l.at(-1), ...l.slice(0, -1)] : l);
+  const autres = vrais(g.autres);
+  return [
+    ['destinations', vrais(g.destinations).sort(parFin)],
+    ['voyages', vrais(g.voyages).flatMap(n => [n, ...(n.page.modele === 'voyages' ? vrais(n.enfants) : [])])],
+    ['pages', [...vrais(g.site), ...autres.filter(n => !INFOS.has(n.page.modele))]],
+    ['infos', autres.filter(n => INFOS.has(n.page.modele))],
+  ].filter(([, l]) => l.length).map(([cle, l]) => ({ cle, premier: l[0].page.id, noeuds: tourner(l) }));
+}
+
 export function compteEnfants(n) {
   const c = m => n.enfants.filter(x => x.page.modele === m).length;
   const parts = [];

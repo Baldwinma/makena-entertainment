@@ -6,6 +6,7 @@ import { choisirImage, srcImage } from './images.js';
 import { centrerImage, lireCentre, pointSurPhoto } from './centrer.js';
 import { retirer } from './mouvement.js';
 import { mouvementReduit } from './ventes-graphes.js';
+import { montrer } from './ouverture.js';
 
 const MAX = { texte: 300, texte_long: 5000 };
 /** Libellé d'une valeur de liste de choix ; la valeur brute si elle n'a pas de traduction. */
@@ -62,7 +63,7 @@ export function creerFormulaire(schema, contenu, { surChangement = () => {}, lie
     if (x) { if (message) x.input.setAttribute('aria-invalid', 'true'); else x.input.removeAttribute('aria-invalid'); }
   };
   const conditions = []; /* champs affichés selon un autre champ (« si: [cle, valeur] ») */
-  const majConditions = () => { for (const { noeud, voisin, valeur } of conditions) noeud.hidden = lire(etat, voisin) !== valeur; };
+  const majConditions = () => { for (const { noeud, voisin, valeur } of conditions) montrer(noeud, lire(etat, voisin) === valeur); };
   const changer = (chemin, v) => { ecrire(etat, chemin, v); majConditions(); surChangement(); };
 
   function champSimple(c, chemin) {
@@ -268,7 +269,7 @@ export function creerFormulaire(schema, contenu, { surChangement = () => {}, lie
     if (Array.isArray(c.si)) {
       const voisin = chemin.replace(/[^.\]]+$/, '') + c.si[0];
       conditions.push({ noeud, voisin, valeur: c.si[1] });
-      noeud.hidden = lire(etat, voisin) !== c.si[1];
+      montrer(noeud, lire(etat, voisin) === c.si[1]);
     }
     return noeud;
   }

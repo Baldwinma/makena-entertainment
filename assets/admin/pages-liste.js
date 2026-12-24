@@ -12,9 +12,11 @@ import { plur } from './pages-ranger.js';
 import { publierEtDire } from './pages-publier.js';
 import { fichePage } from './pages-fiche.js';
 import { rond, confirmer, picto, deplier } from './pages-pieces.js';
+import { vitrine, squeletteVitrine } from './pages-vitrine.js';
 
 etendre({
   pl_filtrer: ['Filtrer les pages', 'Filter pages'], pl_quelles: ['Quelles pages', 'Which pages'], pl_retirer: ['Retirer le filtre {x}', 'Remove the {x} filter'],
+  pl_chercher: ['Chercher dans toutes les pages', 'Search all pages'], pl_vitrine: ['Revenir aux aperçus', 'Back to previews'],
   pl_reprise_x: ['Met à jour les pages restées à un ancien texte. Les textes écrits ici ne changent pas.', 'Updates pages still showing an old text. Texts written here stay as they are.'],
   pl_reprise_t: ['Mettre à jour {x} dans {p} ?', 'Update {x} in {p}?'], pl_reprise_d: ['Les textes écrits dans l’admin et les réglages ne changent pas. L’ancienne version reste dans l’historique.', 'Texts written in the admin and settings stay as they are. The old version stays in the history.'],
   pl_reprise_oui: ['Mettre à jour', 'Update'],
@@ -29,7 +31,7 @@ export async function afficherListe(ctx) {
   const { main, api, annoncer, signaler, filtre } = ctx;
   main.className = 'ad-main ad-main--pages';
   main.setAttribute('aria-busy', 'true');
-  if (!main.querySelector(':scope > .pg')) remplir(main, el('div', { class: 'vz pg' }, tete(t('pages')), squelette(t('chargement'))));
+  if (!main.querySelector(':scope > .pg')) remplir(main, el('div', { class: 'vz pg' }, tete(t('pages')), large() ? squelette(t('chargement')) : squeletteVitrine()));
   const recharger = () => afficherListe(ctx);
   let d;
   try { d = await api('?action=liste'); } catch (e) { return ctx.actif() ? signaler(e, recharger) : undefined; } finally { if (ctx.actif()) main.removeAttribute('aria-busy'); }
@@ -50,6 +52,7 @@ export async function afficherListe(ctx) {
     arbre.majPage(page.id);
     if (fiche?.dataset.pgFiche === page.id) fiche.maj();
     Object.assign(comptes, comptesDe(pages));
+    vit?.maj();
     attente?.retirer(page.id);
   }
   const colonne = el('aside', { class: 'pg-col', 'aria-label': t('pages') });
@@ -84,6 +87,25 @@ export async function afficherListe(ctx) {
   const btFiltre = rond('filtre', t('pl_filtrer'), { 'data-pg-filtrer': true, 'aria-haspopup': 'dialog', onclick: ouvrirFiltre }); btFiltre.append(badge);
   const reprise = el('button', { type: 'button', class: 'pg-reprise', 'data-ad-reprise': true, onclick: () => reprendreTextes(reprise, { ...ctx, recharger }) },
     el('span', {}, el('b', { texte: t('rp_bouton') }), el('small', { texte: t('pl_reprise_x') })), picto('droite'));
+  /* téléphone : les vraies pages d'abord ; la loupe ouvre la liste complète (recherche, filtre, arbre) */
+  const vit = large() ? null : vitrine({ pages, etat: filtre, jeton: ctx.jeton, publier, surCreer: creer, surChoisir: id => choisir(id, { panneau: true }) });
+  if (vit) {
+    const zone = el('div', { class: 'pg-zone' });
+    const loupe = el('button', { type: 'button', class: 'vz-rond', 'data-pg-liste': true, onclick: () => { filtre.liste = !filtre.liste; if (!filtre.liste) { filtre.q = ''; filtre.statut = 'tout'; arbre.cherche.value = ''; surFiltre(); arbre.dessiner(); } poser(filtre.liste ? 1 : -1); if (filtre.liste) arbre.cherche.focus({ preventScroll: true }); } });
+    const poser = sens => {
+      const l = !!filtre.liste, nom = t(l ? 'pl_vitrine' : 'pl_chercher');
+      remplir(loupe, picto(l ? 'pages' : 'loupe')); loupe.title = nom; loupe.setAttribute('aria-label', nom); loupe.setAttribute('aria-pressed', String(l));
+      btFiltre.hidden = !l;
+      const contenu = l ? [arbre.cherche, attente, puce, arbre, reprise] : [vit, attente];
+      if (sens) echanger(zone, sens, ...contenu); else remplir(zone, ...contenu);
+      if (!l) vit.placer();
+    };
+    if (filtre.q || (filtre.statut || 'tout') !== 'tout') filtre.liste = true;
+    remplir(main, el('div', { class: 'vz pg' }, tete(t('pages'), loupe, rond('plus', t('cr_bouton'), { 'data-ad-creer': true, 'aria-haspopup': 'dialog', onclick: () => creer() }), btFiltre), zone));
+    surFiltre(); poser(0);
+    if (!parId.has(filtre.choisie)) filtre.choisie = null;
+    return;
+  }
   remplir(main, el('div', { class: 'vz pg' },
     tete(t('pages'), rond('plus', t('cr_bouton'), { 'data-ad-creer': true, 'aria-haspopup': 'dialog', onclick: () => creer() }), btFiltre),
     arbre.cherche,

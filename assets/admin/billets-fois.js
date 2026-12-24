@@ -4,6 +4,7 @@
 import { t, etendre, langue } from './i18n.js';
 import { el } from './dom.js';
 import { apercuFois } from './billets-fois-calc.js';
+import { montrer } from './ouverture.js';
 
 etendre({
   fp_titre: ['Paiement en plusieurs fois', 'Pay in installments'],
@@ -131,7 +132,7 @@ export function blocFois({ ticket, regles = [], tickets = [], prix = null, enreg
       el('ol', { class: 'ad-fp-echs', lang: langue === 'en' ? 'en' : 'fr' }, ligne(1, t('fp_aujourdhui'), t('fp_acompte'), plan.acompte),
         ...plan.echeances.map((e, i) => ligne(i + 2, jourTexte(e.date), t('fp_paiement_n', { n: i + 2 }), e.montant)))));
   }
-  const majEtat = () => { reglages.hidden = !actif.checked; majApercu(); };
+  const majEtat = () => { montrer(reglages, actif.checked); majApercu(); };
 
   const enr = el('button', { type: 'button', class: 'vz-bt vz-bt--plein', 'data-fp-enregistrer': true, texte: t('fp_enregistrer') });
   const verifier = v => {

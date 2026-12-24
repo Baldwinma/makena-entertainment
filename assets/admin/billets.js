@@ -15,6 +15,7 @@ import { ouvrirMasse } from './billets-masse.js';
 import { ouvrirAjout } from './billets-ajout.js';
 import { billetsSite } from './billets-site.js';
 import { ligneDelai } from './billets-delai.js';
+import { montrer } from './ouverture.js';
 
 etendre({
   bl_titre: ['Billetterie', 'Tickets'], bl_dests: ['Destinations', 'Destinations'], bl_archives: ['Archivés', 'Archived'], bl_voyages: ['Voyages', 'Trips'], bl_ajouter: ['Ajouter un billet', 'Add a ticket'],
@@ -90,10 +91,10 @@ export async function afficherBillets(main, outils) {
   function maj() {
     remplir(zone, ...vueListe(ctx));
     const l = [['q', etat.q], ['type', etat.type && t(etat.type === 'pass' ? 'bl_t_pass' : 'bl_t_soirees')]].filter(x => x[1]), n = etat.choisis.size, v = visibles(ctx);
-    actifs.hidden = !l.length; compte.hidden = !l.length; compte.textContent = l.length;
+    montrer(actifs, l.length > 0); compte.hidden = !l.length; compte.textContent = l.length;
     btFiltre.setAttribute('aria-label', l.length ? t('bl_filtrer_n', { n: l.length }) : t('bl_filtrer'));
     remplir(actifs, ...l.map(([cle, nom]) => el('button', { type: 'button', 'data-bi-oter': cle, 'aria-label': t('bl_retirer_f', { x: nom }), onclick: () => { filtrer({ [cle]: '' }); btFiltre.focus(); } }, nom, el('span', { 'aria-hidden': 'true', texte: '×' }))));
-    selection.hidden = !etat.choisir; bModifier.disabled = !n;
+    montrer(selection, etat.choisir); bModifier.disabled = !n;
     bCompte.textContent = !n ? t('bl_b_touchez') : n === 1 ? t('bl_b_1') : t('bl_b_n', { n }); bTout.textContent = t(v.length && v.every(b => etat.choisis.has(b.id)) ? 'bl_b_aucun' : 'bl_b_tout');
   }
   /* redessine en gardant le bouton touché ; les lignes glissent à leur nouvelle place */

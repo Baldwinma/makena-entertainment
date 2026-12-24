@@ -4,6 +4,7 @@
 import { randomBytes, createHash } from 'node:crypto';
 import auth from '../admin-auth.js';
 import comptes from '../comptes.js';
+import { usagesDe, valeurLue } from './images-usages.mjs';
 
 // Fichier déjà réduit et converti en WebP par le navigateur ; Netlify refuse au-delà d’environ 4,5 Mo de binaire.
 export const TAILLE_MAX = 4 * 1024 * 1024;
@@ -48,16 +49,21 @@ async function dejaEnvoye(empreinte, ext, { url, entetes, f }) {
 /** Nom d'un fichier de site/envois : lettres, chiffres, points et tirets, jamais de dossier ni de fichier caché. */
 const NOM_ENVOI = /^[a-z0-9][a-z0-9._-]{0,120}\.(webp|jpe?g|png|mp4|webm)$/i;
 
+/** Réglages du site (pages, brouillons, communs), sans l'historique ; null si la base ne répond pas. */
+async function reglages({ url, entetes, f }) {
+  const r = await f(`${url}/rest/v1/app_settings?select=key,value&key=like.${encodeURIComponent('site:*')}&key=not.like.${encodeURIComponent('site:historique:*')}`, {
+    headers: entetes(), signal: AbortSignal.timeout(DELAI_MS),
+  });
+  return r.ok ? r.json() : null;
+}
+
 /** Supprime une image envoyée, sauf si une page, un brouillon ou un réglage du site l'utilise encore (l'historique ne compte pas). */
 async function supprimer(nom, { url, cle, entetes, f }) {
   if (!NOM_ENVOI.test(nom) || nom.includes('..')) return json(400, { erreur: 'nom' });
   if (!url || !cle) return json(503, { erreur: 'base' });
-  const r = await f(`${url}/rest/v1/app_settings?select=key,value&key=like.${encodeURIComponent('site:*')}&key=not.like.${encodeURIComponent('site:historique:*')}`, {
-    headers: entetes(), signal: AbortSignal.timeout(DELAI_MS),
-  });
-  if (!r.ok) return json(503, { erreur: 'base' });
-  const lignes = await r.json();
-  const pages = [...new Set(lignes.filter(l => (typeof l.value === 'string' ? l.value : JSON.stringify(l.value ?? '')).includes(nom))
+  const lignes = await reglages({ url, entetes, f });
+  if (!lignes) return json(503, { erreur: 'base' });
+  const pages = [...new Set(lignes.filter(l => valeurLue(l).includes(nom))
     .map(l => String(l.key).replace(/^site:(page|brouillon):[a-z]{2}:/, '').replace(/^site:/, '')))];
   if (pages.length) return json(409, { erreur: 'utilisee', pages });
   const d = await f(`${url}/storage/v1/object/site`, {
@@ -79,8 +85,10 @@ export async function traiterImages(req, { env = process.env, f = fetch } = {}) 
   const entetes = extra => ({ apikey: cle, authorization: `Bearer ${cle}`, ...extra });
   try {
     if (req.method === 'GET') {
-      if (new URL(req.url).searchParams.get('action') !== 'liste') return json(400, { erreur: 'action' });
+      const action = new URL(req.url).searchParams.get('action');
+      if (action !== 'liste' && action !== 'usages') return json(400, { erreur: 'action' });
       if (!url || !cle) return json(503, { erreur: 'base' });
+      if (action === 'usages') { const lignes = await reglages({ url, entetes, f }); return lignes ? json(200, usagesDe(lignes)) : json(503, { erreur: 'base' }); }
       const r = await f(`${url}/storage/v1/object/list/site`, {
         method: 'POST', headers: entetes({ 'content-type': 'application/json' }), signal: AbortSignal.timeout(DELAI_MS),
         body: JSON.stringify({ prefix: DOSSIER, limit: 1000, offset: 0, sortBy: { column: 'created_at', order: 'desc' } }),

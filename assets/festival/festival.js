@@ -30,9 +30,14 @@
   const actif = () => seg.querySelector('[aria-pressed="true"]');
   seg.hidden = false; if (window.mkEntre) window.mkEntre(seg);
   const placer = b => { if (!bulle || !b || !b.offsetWidth) return; bulle.style.width = b.offsetWidth + 'px'; bulle.style.transform = 'translateX(' + b.offsetLeft + 'px)'; };
+  let pose = false;
   const choisir = b => {
+   const sens = Math.sign(boutons.indexOf(b) - boutons.indexOf(actif()));
    boutons.forEach(x => x.setAttribute('aria-pressed', String(x === b)));
    jours.forEach(j => { j.hidden = !!b.dataset.j && j.dataset.j !== b.dataset.j; });
+   /* le jour choisi arrive du côté où la bulle va */
+   if (pose && sens && !matchMedia('(prefers-reduced-motion: reduce)').matches) jours.forEach(j => { if (!j.hidden && j.animate) j.animate([{ opacity: 0, transform: `translateX(${sens * 32}px)` }, { opacity: 1, transform: 'none' }], { duration: 320, easing: 'cubic-bezier(.22,1,.36,1)' }); });
+   pose = true;
    placer(b);
   };
   seg.addEventListener('click', e => { const b = e.target.closest('button'); if (b) choisir(b); });

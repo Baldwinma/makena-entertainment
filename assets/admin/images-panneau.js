@@ -7,7 +7,7 @@ import { srcImage } from './images.js';
 import { estVideo, media } from './images-mur.js';
 
 etendre({
-  ip_photo: ['Photo', 'Photo'], ip_video: ['Vidéo', 'Video'], ip_usage: ['Utilisée sur', 'Used on'], ip_verif: ['Vérifié avant de supprimer', 'Checked before deleting'], ip_date: ['Ajoutée le', 'Added on'],
+  ip_photo: ['Photo', 'Photo'], ip_video: ['Vidéo', 'Video'], ip_usage: ['Utilisée sur', 'Used on'], ip_verif: ['Vérifié avant de supprimer', 'Checked before deleting'], ip_nulle: ['Nulle part', 'Nowhere'], ip_date: ['Ajoutée le', 'Added on'],
   ip_site: ['Fait partie du site : ne se supprime pas ici', 'Part of the site: cannot be deleted here'], ip_copier: ['Copier l’adresse', 'Copy the address'], ip_copie: ['Adresse copiée.', 'Address copied.'], ip_grand: ['Ouvrir en grand', 'Open full size'],
   ip_ajout: ['Ajouter des médias', 'Add media'], ip_ajout_s: ['Plusieurs fichiers à la fois', 'Several files at once'], ip_choisir: ['Choisir des photos ou vidéos', 'Choose photos or videos'],
   ip_limites: ['Photos jusqu’à 8 Mo (JPEG, PNG, WebP), vidéos jusqu’à 90 secondes (MP4, MOV, WebM). Tout est allégé, le son des vidéos est retiré.', 'Photos up to 8 MB (JPEG, PNG, WebP), videos up to 90 seconds (MP4, MOV, WebM). Everything is made lighter, video sound is removed.'],
@@ -17,9 +17,9 @@ export const TYPES_MEDIA = [['', 'ip_tout'], ['photo', 'ip_photos'], ['video', '
 const jour = d => { const x = new Date(String(d)); return Number.isNaN(x.getTime()) ? String(d).slice(0, 10) : x.toLocaleDateString(langue === 'en' ? 'en-US' : 'fr-FR', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }); };
 const rang = (nom, valeur, attrs) => el('div', { class: 'ip-rang' }, el('span', { texte: nom }), el('span', { class: 'vz-s', ...attrs, texte: valeur }));
 
-/** Un média en grand. supprimer(media) → { ok } ou { erreur, pages } ; absent pour une photo du site. */
-export function panneauPhoto(m, { supprimer, annoncer }) {
-  const video = estVideo(m), usage = rang(t('ip_usage'), t('ip_verif'), { 'data-ip-usage': true }), err = el('p', { class: 'ad-err', role: 'alert', 'data-ip-err': true });
+/** Un média en grand. usage : pages où il sert ([] = nulle part, null = pas encore su). supprimer(media) → { ok } ou { erreur, pages } ; absent pour une photo du site. */
+export function panneauPhoto(m, { supprimer, annoncer, usage: pages = null, nomPage = x => x }) {
+  const video = estVideo(m), noms = l => [...new Set(l.map(nomPage))].join(', '), usage = rang(t('ip_usage'), pages ? noms(pages) || t('ip_nulle') : t('ip_verif'), { 'data-ip-usage': true, ...(pages?.length ? { class: 'ip-oui' } : {}) }), err = el('p', { class: 'ad-err', role: 'alert', 'data-ip-err': true });
   const copier = el('button', { type: 'button', class: 'vz-bt', 'data-ip-copier': true, texte: t('ip_copier'), onclick: async () => {
     const url = new URL(srcImage(m.url), location.href).href;
     try { await navigator.clipboard.writeText(url); annoncer(t('ip_copie'), { ton: 'ok' }); } catch { err.textContent = url; /* copie refusée : l'adresse se lit et se sélectionne */ }
@@ -30,12 +30,12 @@ export function panneauPhoto(m, { supprimer, annoncer }) {
     const r = await supprimer(m);
     if (r.ok) return;
     suppr.disabled = false;
-    if (r.erreur === 'utilisee') { usage.lastChild.textContent = r.pages.join(', '); usage.lastChild.className = 'ip-oui'; }
-    err.textContent = r.erreur === 'utilisee' ? t('im_utilisee', { n: m.nom, p: r.pages.join(', ') }) : t('err_base');
+    if (r.erreur === 'utilisee') { usage.lastChild.textContent = noms(r.pages); usage.lastChild.className = 'ip-oui'; }
+    err.textContent = r.erreur === 'utilisee' ? t('im_utilisee', { n: m.nom, p: noms(r.pages) }) : t('err_base');
   } });
   ouvrirPanneau({ titre: t(video ? 'ip_video' : 'ip_photo'), sous: m.nom, cle: 'photo' },
     el('div', { class: 'ip-grande' }, media(m, video ? { controls: true, 'aria-label': m.nom } : { loading: 'eager', alt: m.nom })),
-    el('div', { class: 'ip-faits' }, supprimer ? usage : rang(t('ip_site'), ''), m.date ? rang(t('ip_date'), jour(m.date)) : null,
+    el('div', { class: 'ip-faits' }, supprimer || pages ? usage : null, supprimer ? null : rang(t('ip_site'), ''), m.date ? rang(t('ip_date'), jour(m.date)) : null,
       el('a', { class: 'ip-lien', href: srcImage(m.url), target: '_blank', rel: 'noopener', texte: t('ip_grand') })),
     err, el('div', { class: suppr ? 'ip-duo' : '' }, copier, suppr || null));
 }

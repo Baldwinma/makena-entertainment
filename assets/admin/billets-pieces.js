@@ -2,6 +2,7 @@
 import { t, etendre } from './i18n.js';
 import { el, remplir } from './dom.js';
 import { svg } from './ventes-graphes.js';
+import { fermerDoux, sortieDouce } from './ouverture.js';
 
 etendre({ bl_moins: ['Moins, {x}', 'Less, {x}'], bl_plus: ['Plus, {x}', 'More, {x}'], bl_annuler: ['Annuler', 'Cancel'] });
 
@@ -59,14 +60,13 @@ export const pied = (...contenu) => el('div', { class: 'bl-pied' }, ...contenu);
 let conf = null;
 /** Demande avant une action qui pèse : Promise<boolean>. Le titre nomme l'objet ; le bouton rouge dit l'action. */
 export function confirmer({ titre, texte, action }) {
-  if (!conf) { conf = el('dialog', { class: 'bl-conf vz', 'aria-labelledby': 'bl-conf-t', 'aria-describedby': 'bl-conf-p' }); document.body.append(conf); }
+  if (!conf) { conf = sortieDouce(el('dialog', { class: 'bl-conf vz', 'aria-labelledby': 'bl-conf-t', 'aria-describedby': 'bl-conf-p' })); document.body.append(conf); }
   return new Promise(ok => {
     let oui = false;
-    const non = el('button', { type: 'button', class: 'vz-bt', 'data-bl-non': true, texte: t('bl_annuler'), onclick: () => conf.close() });
+    const non = el('button', { type: 'button', class: 'vz-bt', 'data-bl-non': true, texte: t('bl_annuler'), onclick: () => fermerDoux(conf) });
     remplir(conf, el('h2', { id: 'bl-conf-t', texte: titre }), el('p', { id: 'bl-conf-p', texte }),
-      el('div', { class: 'vz-actes' }, el('button', { type: 'button', class: 'vz-bt vz-bt--mal', 'data-bl-oui': true, texte: action, onclick: () => { oui = true; conf.close(); } }), non));
+      el('div', { class: 'vz-actes' }, el('button', { type: 'button', class: 'vz-bt vz-bt--mal', 'data-bl-oui': true, texte: action, onclick: () => { oui = true; fermerDoux(conf); } }), non));
     conf.addEventListener('close', () => ok(oui), { once: true });
-    conf.onclick = e => { if (e.target === conf) conf.close(); };
     conf.showModal(); non.focus();
   });
 }

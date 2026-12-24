@@ -22,7 +22,11 @@ etendre({
   lk_reessayer: ['Réessayer', 'Try again'],
   lk_visible: ['Visible sur /links', 'Visible on /links'],
   lk_etoiles: ['Soirées mises en avant', 'Featured parties'],
-  lk_etoiles_aide: ['Les ★ se voient toujours. Les prochaines soirées complètent, jusqu’au nombre choisi plus haut.', '★ parties always show. The next ones fill in, up to the number chosen above.'],
+  lk_etoiles_aide: ['Les ★ passent en tête, dans l’ordre où vous les touchez. Les prochaines soirées complètent, jusqu’au nombre choisi plus haut.', '★ parties go first, in the order you tap them. The next ones fill in, up to the number chosen above.'],
+  lk_passes: ['Pass affichés', 'Passes shown'],
+  lk_passes_aide: ['Touchez un pass pour le montrer ou le cacher. Trois au plus dans l’éventail.', 'Tap a pass to show or hide it. Three at most in the fan.'],
+  lk_cadrage: ['Cadrage des petites photos', 'Small photo framing'],
+  lk_cadrage_aide: ['Partie de la couverture qu’on voit : de gauche à droite.', 'Part of the cover that shows: from left to right.'],
   lk_modifier: ['Modifier', 'Edit'],
   lk_valider: ['Valider', 'Approve'],
   lk_supprimer: ['Supprimer', 'Delete'],
@@ -98,12 +102,15 @@ function rang(r, f) {
   modif.onclick = editer;
   /* ★ : soirées à venir de la destination */
   let panneau = null;
-  const etoiles = r.possibles?.length ? bouton({ 'data-lk-etoiles': '', 'aria-expanded': 'false', class: 'lk-ad-bt lk-ad-bt--etoile' }, '★', t('lk_etoiles')) : null;
+  const etoiles = r.possibles?.length || r.passes?.length ? bouton({ 'data-lk-etoiles': '', 'aria-expanded': 'false', class: 'lk-ad-bt lk-ad-bt--etoile' }, '★', t('lk_etoiles')) : null;
   if (etoiles) etoiles.onclick = () => {
     if (panneau) { panneau.remove(); panneau = null; etoiles.setAttribute('aria-expanded', 'false'); return; }
-    panneau = el('div', { class: 'lk-ad-etoiles' }, el('p', { class: 'ad-aide', texte: t('lk_etoiles_aide') }),
+    panneau = el('div', { class: 'lk-ad-etoiles' }, r.possibles.length ? el('p', { class: 'ad-aide', texte: t('lk_etoiles_aide') }) : null,
       ...r.possibles.map(s => { const b = el('button', { type: 'button', class: 'lk-ad-soiree', 'data-lk-etoile': s.id, 'aria-pressed': String(r.avant.includes(s.id)), texte: `★ ${s.jour} ${s.mois} · ${s.nom}` });
-        b.onclick = () => { f.etoile(s.id); b.setAttribute('aria-pressed', String(r.avant.includes(s.id))); }; return b; }));
+        b.onclick = () => { f.etoile(s.id); b.setAttribute('aria-pressed', String(r.avant.includes(s.id))); }; return b; }),
+      ...(r.passes.length ? [el('p', { class: 'ad-aide' }, el('strong', { texte: t('lk_passes') }), ' · ' + t('lk_passes_aide'))] : []),
+      ...r.passes.map(p => { const b = el('button', { type: 'button', class: 'lk-ad-soiree', 'data-lk-pass': p.id, 'aria-pressed': String(!r.masques.includes(p.id)), texte: p.nom });
+        b.onclick = () => { f.pass(p.id); b.setAttribute('aria-pressed', String(!r.masques.includes(p.id))); }; return b; }));
     li.append(panneau); etoiles.setAttribute('aria-expanded', 'true');
   };
   const sup = r.supprimable ? bouton({ 'data-lk-supprimer': '', class: 'lk-ad-bt lk-ad-bt--sup' }, '🗑', t('lk_supprimer')) : null;
@@ -164,6 +171,11 @@ function affichage(acces, c) {
     poser(n);
     return el('li', { class: 'lk-ad-el lk-ad-el--n' }, el('span', { class: 'lk-ad-el-t' }, t('lk_nombre'), el('small', { texte: t('lk_nombre_aide') })), el('span', { class: 'lk-ad-pas' }, moins, champ, plus));
   };
+  const cadrage = () => {
+    const champ = el('input', { type: 'range', min: 0, max: 100, step: 1, class: 'lk-ad-curseur', 'data-lk-cadrage': '', 'aria-label': t('lk_cadrage'), value: lire().cadrage ?? c.champs.find(x => x.cle === 'cadrage').defaut });
+    champ.addEventListener('input', () => mettre('cadrage', Number(champ.value)));
+    return el('li', { class: 'lk-ad-el lk-ad-el--n' }, el('span', { class: 'lk-ad-el-t' }, t('lk_cadrage'), el('small', { texte: t('lk_cadrage_aide') })), champ);
+  };
   for (const x of c.champs.filter(y => y.type === 'booleen')) {
     const nom = lib(x.libelle);
     const sw = el('button', { type: 'button', role: 'switch', class: 'lk-ad-sw', 'data-lk-element': x.cle, 'aria-checked': String(lire()[x.cle] !== false), 'aria-label': nom });
@@ -171,6 +183,7 @@ function affichage(acces, c) {
     sw.onclick = e => { e.stopPropagation(); basculer(); };
     ul.append(el('li', { class: 'lk-ad-el', onclick: basculer }, el('span', { class: 'lk-ad-el-t', texte: nom }), sw));
     if (x.cle === 'soirees') ul.append(nombre());
+    if (x.cle === 'vignettes') ul.append(cadrage());
   }
   return bloc(t('lk_aff'), t('lk_aff_aide'), ul);
 }
@@ -200,6 +213,7 @@ function destinations({ api }, acces) {
       visible: o.visible !== false && !row.passe, valide: o.valide === true,
       etat: row.absente ? ['abs', t('lk_e_absente')] : row.passe ? ['passe', t('lk_e_passe')] : o.valide ? ['ok', t('lk_e_valide')] : ['att', t('lk_e_attente')],
       possibles: row.possibles || [], avant: Array.isArray(o.avant) ? o.avant : (o.avant = []),
+      passes: row.passes_possibles || [], masques: Array.isArray(o.passes_masques) ? o.passes_masques : [],
       edition: annonce ? ['nom', 'url'] : ['nom'], supprimable: !!annonce || !!row.absente,
     };
     const li = rang(r, {
@@ -211,6 +225,7 @@ function destinations({ api }, acces) {
         o.nom = v.nom; if (annonce) o.lien = v.url; sauver(); return '';
       },
       etoile: id => { const i = o.avant.indexOf(id); if (i < 0) o.avant.push(id); else o.avant.splice(i, 1); r.avant = o.avant; sauver(); },
+      pass: id => { r.masques = r.masques.includes(id) ? r.masques.filter(x => x !== id) : [...r.masques, id]; o.passes_masques = r.masques; sauver(); },
       supprimer: () => {
         if (annonce) { const a = liste('annonces'); a.splice(a.indexOf(annonce), 1); }
         else { const d = liste('destinations'); const i = d.indexOf(o); if (i >= 0) d.splice(i, 1); }

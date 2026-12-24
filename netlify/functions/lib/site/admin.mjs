@@ -8,6 +8,8 @@ import { ANCIENS } from './anciens.gen.mjs';
 import { valider, completer } from './champs.mjs';
 import { cle, lireIndex, normaliser, chargerPage, pagesLiees } from './contenu.mjs';
 import { liensAuto } from './liens-auto.mjs';
+import { imageSure } from './echappe.mjs';
+import { reduite, largeur } from './reduite.mjs';
 import { lireLiens, lirePassages } from './passages.mjs';
 import { SCHEMA_BILLETS } from './billets.mjs';
 import { REGLAGES } from './reglages.mjs';
@@ -99,6 +101,16 @@ async function rattraperAdresses(base, purger, qui, index, enLigne) {
   return bouge;
 }
 
+/* photo qui représente une page dans l'écran Pages : celle du haut, sinon la première du contenu */
+const PHOTO = /^(\/?images\/|https:\/\/).+\.(webp|jpe?g|png|avif)$/i, PAS_PHOTO = /(^|\/)(partage|logo)-/i;
+function premierePhoto(x, n = 0) {
+  if (typeof x === 'string') return PHOTO.test(x) && !PAS_PHOTO.test(x) ? x : null;
+  if (!x || typeof x !== 'object' || n > 6) return null;
+  for (const v of [x.photo_haut, x.photo, ...Object.values(x)]) { const p = premierePhoto(v, n + 1); if (p) return p; }
+  return null;
+}
+const photoDe = (p, ligne) => { const f = p.modele !== 'commun' && imageSure(premierePhoto(valeur(ligne) || DEFAUTS[p.id])); return f ? (/^https:/.test(f) ? largeur(f, 400) : reduite(f)) : null; };
+
 const PAGES_EN = 'site:page:en:';
 /** Index et pages en ligne (anglais, valeurs comprises) en deux requêtes, au lieu d'une lecture par page. */
 async function lireListe(base) {
@@ -114,7 +126,7 @@ async function liste(base, purger, qui) {
   /* brouillon enregistré mais pas publié : signalé dans la liste pour ne pas l'oublier */
   const enAttente = new Set(brouillons.map(l => l.key.slice('site:brouillon:en:'.length)));
   const liens = parents(index, maj);
-  const pages = [...index, COMMUN].map(p => ({ id: p.id, modele: p.modele, chemin: p.chemin, titre: p.titre, statut: p.statut, brouillon: enAttente.has(p.id), maj: maj.get(p.id)?.updated_at ?? null, par: maj.get(p.id)?.updated_by ?? null, ...liens.get(p.id) }));
+  const pages = [...index, COMMUN].map(p => ({ id: p.id, modele: p.modele, chemin: p.chemin, titre: p.titre, statut: p.statut, brouillon: enAttente.has(p.id), maj: maj.get(p.id)?.updated_at ?? null, par: maj.get(p.id)?.updated_by ?? null, photo: photoDe(p, maj.get(p.id)), ...liens.get(p.id) }));
   return json(200, { pages, versionIndex: ligneIndex?.updated_at ?? null });
 }
 

@@ -1,9 +1,21 @@
 // Petits outils DOM partagés par les écrans de l'admin : création d'élément sans innerHTML (tout texte est du texte).
+/* Titres comme sur le site : majuscules, dernier mot en couleur. Une question reste une phrase ; `--w` (largeur en em) sert à tenir sur une ligne. */
+const LARGES = /[MWÀ-Ý]/, FINES = /[I.,:'’!()\s]/;
+export function titre(texte) {
+  const s = String(texte ?? '').trim(), i = s.lastIndexOf(' ');
+  if (!s || /\?$/.test(s)) return null;
+  const w = [...s.toUpperCase()].reduce((n, c) => n + (FINES.test(c) ? .3 : LARGES.test(c) ? 1.05 : .88), 0) - .035 * s.length;
+  const boite = document.createElement('span'); boite.className = 'tt'; boite.style.setProperty('--w', w.toFixed(1));
+  if (i < 0) { boite.textContent = s; return boite; }
+  const fin = document.createElement('em'); fin.textContent = s.slice(i + 1);
+  boite.append(s.slice(0, i + 1), fin); return boite;
+}
+const SANS_STYLE = /\b(vz-quoi|ad-cache|pg-gr-n)\b/;
 export function el(tag, attrs = {}, ...enfants) {
   const e = document.createElement(tag);
   for (const [k, v] of Object.entries(attrs)) {
     if (v === false || v == null) continue;
-    if (k === 'texte') e.textContent = v; else if (k.startsWith('on')) e.addEventListener(k.slice(2), v); else e.setAttribute(k, v === true ? '' : v);
+    if (k === 'texte') { const affiche = (tag === 'h1' || tag === 'h2') && !SANS_STYLE.test(attrs.class) && titre(v); if (affiche) e.append(affiche); else e.textContent = v; } else if (k.startsWith('on')) e.addEventListener(k.slice(2), v); else e.setAttribute(k, v === true ? '' : v);
   }
   for (const x of enfants.flat()) if (x != null && x !== false) e.append(x);
   return e;

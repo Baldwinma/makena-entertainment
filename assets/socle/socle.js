@@ -85,6 +85,10 @@
  };
  d.addEventListener('cancel', ev => { const t = ev.target; if (t.classList && t.classList.contains('mk-glisse')) { ev.preventDefault(); fermer(t); } }, true);
  window.MK = Object.assign(window.MK || {}, { chargerPanier, nbBillets, fermer });
+ /* soirée du programme : son affiche porte le même nom que celle de sa page, le navigateur fait le trajet entre les deux */
+ d.addEventListener('click', ev => { const a = ev.target.closest && ev.target.closest('.fs-ev a[href]'), im = a && !a.getAttribute('href').startsWith('#') && a.closest('.fs-ev').querySelector('.fs-th');
+  if (im && !ev.defaultPrevented) im.style.viewTransitionName = 'mk-affiche'; });
+ addEventListener('pageshow', () => d.querySelectorAll('.fs-th[style*=view-transition]').forEach(i => { i.style.viewTransitionName = ''; }));
  /* fenêtre de sortie : une fois par visite, après quelques secondes ; souris vers le haut (PC) ou remontée rapide (mobile).
     Panier rempli : rappel du panier ; panier vide : suggestions (rien à proposer : rien ne s'ouvre). */
  const ex = d.querySelector('.mk-exit');

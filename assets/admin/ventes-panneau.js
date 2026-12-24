@@ -1,6 +1,7 @@
 // Page Ventes : panneau unique (feuille du bas au téléphone, à droite sur ordinateur) pour une soirée, une commande, les filtres.
 import { t, etendre } from './i18n.js';
 import { el } from './dom.js';
+import { fermerDoux, rester, sortieDouce } from './ouverture.js';
 
 etendre({ vz_fermer: ['Fermer', 'Close'] });
 
@@ -16,24 +17,26 @@ const croix = () => {
 const messages = () => document.querySelector('[data-ad-etat]');
 
 function creer() {
-  dialogue = el('dialog', { class: 'vz-pan', id: 'vz-pan', 'aria-labelledby': 'vz-pan-t' });
-  dialogue.addEventListener('click', e => { if (e.target === dialogue) dialogue.close(); });
+  dialogue = sortieDouce(el('dialog', { class: 'vz-pan', id: 'vz-pan', 'aria-labelledby': 'vz-pan-t' }));
   dialogue.addEventListener('close', () => {
     const m = messages(); if (m && dialogue.contains(m)) document.body.append(m);
     document.body.classList.remove('vz-fige');
     dialogue.replaceChildren();
     const r = rappel; rappel = null; r?.();
   });
-  addEventListener('hashchange', () => { if (dialogue.open) dialogue.close(); });
+  addEventListener('hashchange', () => { rester(dialogue); if (dialogue.open) dialogue.close(); });
   document.body.append(dialogue);
 }
 
 /** Ouvre le panneau (ou remplace son contenu). `surFermeture` : prévenu une fois. */
 export function ouvrirPanneau({ titre, sous, cle, surFermeture }, ...contenu) {
   if (!dialogue) creer();
+  rester(dialogue); /* rouvert pendant qu'il partait */
   const m = messages(); if (m && dialogue.contains(m)) document.body.append(m);
   const avant = rappel; rappel = surFermeture || null; avant?.();
   const h = el('h2', { id: 'vz-pan-t', tabindex: '-1', texte: titre });
+  /* le contenu monte à l'ouverture et quand le panneau change de sujet, pas à chaque mise à jour */
+  if (!dialogue.open || dialogue.dataset.vzPan !== cle) { dialogue.classList.add('vz-entre'); clearTimeout(creer.fin); creer.fin = setTimeout(() => dialogue.classList.remove('vz-entre'), 800); }
   dialogue.dataset.vzPan = cle;
   dialogue.replaceChildren(
     el('div', { class: 'vz-pan-tete' }, el('div', {}, h, sous ? el('p', { class: 'vz-s', texte: sous }) : null),
@@ -44,4 +47,4 @@ export function ouvrirPanneau({ titre, sous, cle, surFermeture }, ...contenu) {
   dialogue.scrollTop = 0;
   h.focus({ preventScroll: true });
 }
-export function fermerPanneau() { if (dialogue?.open) dialogue.close(); }
+export const fermerPanneau = () => fermerDoux(dialogue);

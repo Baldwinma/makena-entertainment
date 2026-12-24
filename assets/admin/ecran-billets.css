@@ -100,7 +100,8 @@ button.bl-dire{min-height:44px;padding:0;border:0;background:none;cursor:pointer
 /* confirmation */
 .bl-conf{position:fixed;inset:auto 0 0;width:100%;max-width:none;margin:0;padding:24px 16px calc(20px + env(safe-area-inset-bottom,0px));border:0;border-radius:22px 22px 0 0;background:var(--vz-bloc);color:var(--encre)}
 .vz.bl-conf{padding:24px 16px calc(20px + env(safe-area-inset-bottom,0px))}
-.bl-conf::backdrop{background:var(--vz-voile)}.bl-conf[open]{animation:vz-monte .25s cubic-bezier(.2,.8,.2,1)}
+.bl-conf::backdrop{background:var(--vz-voile)}.bl-conf[open]{animation:vz-monte .32s cubic-bezier(.2,.8,.2,1)}.bl-conf[open]::backdrop{animation:ad-fondu .25s ease-out}.bl-conf[open].ad-sort{animation:vz-descend .22s cubic-bezier(.4,0,.9,.5) forwards}
+@keyframes bl-surgit{from{opacity:0;transform:scale(.94)}}@keyframes bl-rentre{to{opacity:0;transform:scale(.96)}}
 .bl-conf h2{overflow-wrap:anywhere}.vz.bl-conf p{margin:10px 0 20px;color:var(--mut);font-size:15px;line-height:1.45}
 
 /* formulaire complet des billets créés ici */
@@ -117,6 +118,7 @@ button.bl-dire{min-height:44px;padding:0;border:0;background:none;cursor:pointer
 
 @media (min-width:768px){
   .bl-conf,.vz.bl-conf{inset:0;width:440px;height:fit-content;margin:auto;padding:28px;border-radius:18px}
+  .bl-conf[open]{animation-name:bl-surgit}.bl-conf[open].ad-sort{animation-name:bl-rentre}
   .bl-barre{inset:auto 0 0 var(--tw,0px);border-radius:0;padding:12px 40px;justify-content:flex-end}.bl-barre span{flex:none}.bl:has(.bl-barre:not([hidden])){padding-bottom:70px}
   .bl-onglets{margin:0}.bl-onglets .vz-onglets button{padding:0 14px}
 }
@@ -135,4 +137,4 @@ button.bl-dire{min-height:44px;padding:0;border:0;background:none;cursor:pointer
   .bl-m i{transition:height .35s cubic-bezier(.2,.8,.2,1),--p .5s cubic-bezier(.2,.8,.2,1)}
   .bl-barre:not([hidden]){animation:vz-monte .28s cubic-bezier(.2,.8,.2,1)}
 }
-@media (prefers-reduced-motion:reduce){.bl-conf[open]{animation:none}}
+@media (prefers-reduced-motion:reduce){.bl-conf[open],.bl-conf[open]::backdrop{animation:none}}

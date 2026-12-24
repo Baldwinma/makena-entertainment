@@ -3,8 +3,9 @@
 // choisirImage({ video: true }) fait de même pour les petites vidéos MP4/WebM.
 import { remplir, bloquerFond, squelette } from './dom.js';
 import { t } from './i18n.js';
+import { partir, rester } from './ouverture.js';
 
-const API = '/.netlify/functions/admin-images';
+export const API = '/.netlify/functions/admin-images';
 const MAX_OCTETS = 8 * 1024 * 1024;
 const COTE_MAX = 1600;
 const TYPES = ['image/jpeg', 'image/png', 'image/webp'];
@@ -26,7 +27,7 @@ function el(tag, attrs = {}, ...enfants) {
   return e;
 }
 export const srcImage = v => (!v ? '' : /^https?:\/\//.test(v) ? v : '/' + String(v).replace(/^\//, ''));
-const jeton = () => { try { return localStorage.getItem('makena_admin_token'); } catch { return null; } };
+export const jeton = () => { try { return localStorage.getItem('makena_admin_token'); } catch { return null; } };
 
 /** Réduit l'image à 1600 px au plus et la convertit en WebP (PNG si le navigateur ne sait pas faire de WebP). */
 async function enWebp(fichier) {
@@ -86,7 +87,7 @@ export function choisirImage({ video = false } = {}) {
     let fini = false;
     const fermer = resultat => {
       if (fini) return; fini = true;
-      panneau.hidden = true; panneau.replaceChildren();
+      partir(panneau, () => { panneau.hidden = true; panneau.replaceChildren(); });
       bloquerFond(false);
       document.removeEventListener('keydown', echap, true);
       retour?.focus();
@@ -142,7 +143,7 @@ export function choisirImage({ video = false } = {}) {
       el('div', { class: 'ad-panneau-tete' }, el('h2', { id: 'ad-images-t', texte: tx('titre') }), el('button', { type: 'button', class: 'ad-bt', 'data-images-fermer': true, texte: t('fermer_panneau'), onclick: () => fermer(null) })),
       el('div', { class: 'ad-panneau-corps' }, formEnvoi,
         el('div', { class: 'ad-img-choix' }, el('div', { class: 'ad-champ' }, el('label', { for: 'ad-img-cherche', texte: t('img_cherche') }), cherche), grilles)));
-    panneau.hidden = false;
+    rester(panneau); panneau.hidden = false;
     bloquerFond(true);
     document.addEventListener('keydown', echap, true);
     panneau.querySelector('[data-images-fermer]').focus();

@@ -16,7 +16,7 @@
 /* haut : le billet */
 .ld-hero{max-width:1080px;margin:0 auto;padding:0 16px}
 .ld-tk{border:1px solid var(--ln);border-radius:22px;background:var(--cd)}
-.ld-ph{border-radius:21px 21px 0 0;overflow:hidden}
+.ld-ph{border-radius:21px 21px 0 0;overflow:hidden;view-transition-name:mk-affiche}
 .ld-ph img{aspect-ratio:3/1;height:auto}
 .ld-a{padding:16px 16px 14px}
 .ld-hero h1{font-size:clamp(28px,8.5vw,56px);line-height:1.05;margin-top:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}

@@ -322,6 +322,16 @@ html.mk[data-theme=dark] footer.vy{--vy-sand2:#000;--vy-paper:#151515;--vy-pink:
 .mk-exit-s i{font-style:normal;color:var(--c1)}
 @media(hover:hover) and (pointer:fine){.mk-exit-s:hover{box-shadow:inset 0 0 0 1px var(--c1)}.mk-exit-x:hover{background:var(--line)}}
 @media(min-width:900px){.mk-exit{margin:auto;border-radius:22px;padding:30px 28px 26px}}
+/* d'une page à l'autre : la nouvelle monte en fondu par-dessus l'ancienne ; l'affiche touchée s'agrandit jusqu'à sa page.
+   Les deux pages doivent l'accepter ; un navigateur qui ne connaît pas change de page comme avant. */
+@media(prefers-reduced-motion:no-preference){
+/* la règle @view-transition est en ligne dans <head> (rendu.mjs) : lue dans une feuille, elle arrive trop tard sur les pages à plusieurs feuilles */
+::view-transition{pointer-events:none}
+::view-transition-old(root){animation:none;mix-blend-mode:normal}
+::view-transition-new(root){animation:mk-page .34s cubic-bezier(.22,1,.36,1) both;mix-blend-mode:normal}
+::view-transition-group(mk-affiche){animation-duration:.42s;animation-timing-function:cubic-bezier(.22,1,.36,1)}
+@keyframes mk-page{from{opacity:0;transform:translateY(22px)}}
+}
 /* fenêtres qui glissent : montent du bas à l'ouverture, redescendent à la fermeture (classe mk-sort posée par socle.js) */
 @media(prefers-reduced-motion:no-preference){
 dialog.mk-glisse[open]{animation:mk-monte .42s cubic-bezier(.2,.8,.2,1)}

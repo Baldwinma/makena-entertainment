@@ -104,7 +104,7 @@
   function compte() { var c = cfg.chambres[chambre]; return c && c.fixe ? c.max : nombre; }
 
   function etape(n) {
-    $$('[data-sj-etape]', dlg).forEach(function (s) { s.hidden = Number(s.getAttribute('data-sj-etape')) !== n; });
+    $$('[data-sj-etape]', dlg).forEach(function (s) { s.hidden = Number(s.getAttribute('data-sj-etape')) !== n; if (!s.hidden && window.mkEntre) window.mkEntre(s); });
     $$('.sj-pts li', dlg).forEach(function (p, i) { p.classList.toggle('is-on', i + 1 === Math.min(n, 4)); });
     var t = $('[data-sj-etape="' + n + '"] h3', dlg); if (t) { t.setAttribute('tabindex', '-1'); t.focus(); }
   }

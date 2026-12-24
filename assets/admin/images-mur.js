@@ -3,6 +3,7 @@ import { t, etendre } from './i18n.js';
 import { el } from './dom.js';
 import { mouvementReduit } from './ventes-graphes.js';
 import { srcImage } from './images.js';
+import { trace, TRACES } from './lignes-ecran.js';
 
 etendre({ mur_photo: ['Photo {n}', 'Photo {n}'], mur_video: ['Vidéo {n}, {d}', 'Video {n}, {d}'], mur_envoi: ['{n}, envoi en cours', '{n}, uploading'] });
 const DOUX = 'cubic-bezier(.2,.8,.2,1)';
@@ -30,6 +31,9 @@ export function vignette(m, surChoix) {
   visuel.addEventListener('error', () => element.classList.add('mur-vide'));
   nommer();
   return { element,
+    /* mode « Choisir » : null = hors du mode, sinon choisie ou non */
+    marquer(v) { if (v == null) { element.removeAttribute('aria-pressed'); element.querySelector('.mur-coche')?.remove(); return; }
+      element.setAttribute('aria-pressed', String(v)); if (!element.querySelector('.mur-coche')) element.append(el('span', { class: 'mur-coche', 'aria-hidden': 'true' }, trace(TRACES.coche))); },
     /* part envoyée, 0 à 1 ; les photos n'annoncent pas la leur : la barre va et vient */
     avancer(p) { barre.classList.toggle('mur-envoi--court', p == null); if (p != null) barre.style.setProperty('--p', p); },
     fini(x) { courant = x; element.dataset.nom = x.nom.toLowerCase(); element.title = x.nom; element.removeAttribute('aria-disabled'); barre?.remove(); nommer(); if (!mouvementReduit()) element.classList.add('mur-pose'); },

@@ -171,3 +171,53 @@ test('mur au téléphone : d’un bord à l’autre de l’écran, vignettes nom
   assert.ok(r.noms && r.min >= 100);
   await p.context().close();
 });
+
+const PHOTOS = ['plage-aaa', 'bateau-bbb', 'piscine-ccc', 'soiree-ddd'].map(n => ({ nom: `2026-12-${n}.webp` }));
+const presses = p => p.$$eval('[data-tuile][aria-pressed="true"]', l => l.map(x => x.dataset.nom));
+
+test('choisir plusieurs photos : compte, tout choisir, une seule confirmation, les photos utilisées restent et le disent', async () => {
+  const f = faux({ images: PHOTOS, utilisee: '2026-12-bateau-bbb.webp' }), dialogues = [];
+  const p = await ecran(f, { largeur: 390 });
+  assert.equal(await p.isHidden('[data-images-barre]'), true);
+  await p.click('[data-images-choisir]');
+  assert.equal(await p.isDisabled('[data-images-supprimer]'), true, 'rien de choisi : rien à supprimer');
+  await p.click('[data-tuile][data-nom="2026-12-plage-aaa.webp"]');
+  await p.click('[data-tuile][data-nom="2026-12-bateau-bbb.webp"]');
+  assert.equal(await p.locator('.vz-pan [data-ip-copier]').count(), 0, 'toucher choisit, sans ouvrir la photo');
+  assert.deepEqual(await presses(p), ['2026-12-plage-aaa.webp', '2026-12-bateau-bbb.webp']);
+  assert.match(await p.textContent('[data-images-compte]'), /^2 /);
+  await p.click('[data-images-tout]');
+  assert.equal((await presses(p)).length, 4);
+  await p.click('[data-tuile][data-nom="2026-12-soiree-ddd.webp"]');
+  p.once('dialog', d => { dialogues.push(d.message()); d.dismiss(); });
+  await p.click('[data-images-supprimer]');
+  assert.equal(f.etat.suppr.length, 0, 'annuler : rien envoyé');
+  p.on('dialog', d => { dialogues.push(d.message()); d.accept(); });
+  await p.click('[data-images-supprimer]');
+  await p.waitForFunction(() => document.querySelectorAll('[data-tuile]').length === 2);
+  await p.waitForFunction(() => /accueil/.test(document.querySelector('[data-images-note]').textContent));
+  assert.equal(dialogues.length, 2); assert.match(dialogues[1], /3/);
+  assert.deepEqual([...f.etat.suppr].sort(), ['2026-12-bateau-bbb.webp', '2026-12-piscine-ccc.webp', '2026-12-plage-aaa.webp']);
+  assert.match(await p.textContent('[data-images-note]'), /2 .*supprim.*2026-12-bateau-bbb\.webp \(accueil\)/);
+  assert.equal(await p.textContent('[data-images-onglet="envois"]'), 'Envoyés, 2');
+  assert.deepEqual(p.errs, []);
+  await p.context().close();
+});
+
+test('choisir : une photo cachée par le filtre n’est plus choisie ; photos du site sans choix ; Terminer rend le mur normal', async () => {
+  const p = await ecran(faux({ images: PHOTOS }), { largeur: 1280 });
+  await p.click('[data-images-choisir]'); await p.click('[data-images-tout]');
+  await p.click('[data-images-filtrer]'); await p.fill('#ad-imgs-cherche', 'plage'); await p.click('[data-ip-voir]');
+  assert.match(await p.textContent('[data-images-compte]'), /^1 /, 'jamais supprimer une photo qu’on ne voit pas');
+  await p.click('[data-images-oter="q"]');
+  assert.equal((await presses(p)).length, 1);
+  await p.click('[data-images-choisir]');
+  assert.equal(await p.isHidden('[data-images-barre]'), true);
+  assert.equal(await p.locator('[data-tuile][aria-pressed]').count(), 0);
+  await p.click('[data-images-choisir]'); await p.click('[data-images-onglet="site"]');
+  assert.equal(await p.isHidden('[data-images-barre]'), true); assert.equal(await p.isHidden('[data-images-choisir]'), true);
+  await p.click('[data-images-onglet="envois"]'); await p.waitForTimeout(400);
+  await p.click('[data-tuile]'); await p.waitForSelector('.vz-pan [data-image-supprimer]');
+  assert.deepEqual(p.errs, []);
+  await p.context().close();
+});

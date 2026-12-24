@@ -7,6 +7,7 @@ import { fermerPanneau } from './ventes-panneau.js';
 import { trace, TRACES } from './lignes-ecran.js';
 import { charger, envoyerFichier, nomDuFichier, refusFichier, supprimerImage } from './images.js';
 import { vignette, glisser, estVideo } from './images-mur.js';
+import { choixMultiple } from './images-choix.js';
 import { panneauPhoto, panneauAjout, panneauFiltre, TYPES_MEDIA } from './images-panneau.js';
 
 etendre({
@@ -26,13 +27,17 @@ export function afficherImages(main, { annoncer }) {
   const ajouter = () => { annoncer?.(''); panneauAjout({ raison, envoyer }); };
   const filtrer = rond(t('ip_filtrer'), TRACES.filtre, { 'data-images-filtrer': true }, () => panneauFiltre({ filtre, nombre: vus().length, changer }), badge);
   const barre = onglets({ liste: [{ cle: 'envois', nom: t('me_envoyes', { n: '…' }) }, { cle: 'site', nom: t('me_site', { n: '…' }) }], actif: groupe, titre: t('images'), panneau: 'me-zone', attr: 'data-images-onglet', surChoix: aller });
+  const choix = choixMultiple({ vus: () => (groupe === 'envois' ? vus() : []), marquer: (m, v) => vignettes.get(m.cle)?.marquer(v),
+    retirer(l) { if (!l.length) return; listes.envois = listes.envois.filter(m => !l.includes(m)); l.forEach(m => vignettes.delete(m.cle)); peindre(); },
+    dire(texte, mal = false) { note.textContent = texte; note.classList.toggle('me-note--mal', mal); if (texte) note.scrollIntoView({ block: 'center' }); } });
   main.className = 'ad-main';
-  const ecran = el('div', { class: 'vz me', 'data-images-ecran': true }, tete(t('images'), rond(t('im_ajouter'), TRACES.ajout, { 'data-images-ajouter': true }, ajouter), filtrer), barre, actifs, note, zone);
+  const ecran = el('div', { class: 'vz me', 'data-images-ecran': true }, tete(t('images'), choix.bouton, rond(t('im_ajouter'), TRACES.ajout, { 'data-images-ajouter': true }, ajouter), filtrer), barre, actifs, note, zone, choix.barre);
   remplir(main, ecran);
 
   const vus = () => { const q = filtre.q.trim().toLowerCase(); return listes[groupe].filter(m => (!q || m.nom.toLowerCase().includes(q)) && (!filtre.type || (filtre.type === 'video') === estVideo(m))); };
-  const ouvrir = m => { if (m.envoi) return; annoncer?.(''); panneauPhoto(m, { annoncer, supprimer: groupe === 'envois' ? supprimer : null }); };
+  const ouvrir = m => { if (m.envoi) return; if (choix.actif()) return choix.cocher(m); annoncer?.(''); panneauPhoto(m, { annoncer, supprimer: groupe === 'envois' ? supprimer : null }); };
   function aller(g, sens) { groupe = g; if (!raison && !listes.envois.some(m => m.envoi)) note.textContent = ''; /* le bilan d'un envoi fini ne suit pas d'un onglet à l'autre */
+    choix.montrer(g === 'envois' && listes.envois.length > 0);
     if (pret) { zone.dataset.groupe = g; mur.replaceChildren(); peindre(); echanger(zone, sens, ...contenu()); } }
   const contenu = () => [mur, vide, groupe === 'site' ? sous : null];
   function changer(cle, v) { filtre[cle] = v; peindre(); return vus().length; }
@@ -49,6 +54,7 @@ export function afficherImages(main, { annoncer }) {
     if (!l.length) remplir(vide, el('p', { texte: t(listes[groupe].length ? 'me_rien' : 'me_aucun') }), listes[groupe].length || groupe === 'site' ? null : el('button', { type: 'button', class: 'vz-bt vz-bt--plein', onclick: ajouter, texte: t('im_ajouter') }));
     const q = filtre.q.trim(), n = (q ? 1 : 0) + (filtre.type ? 1 : 0), pilule = (cle, nom) => el('button', { type: 'button', 'data-images-oter': cle, 'aria-label': t('me_oter', { n: nom }), onclick: () => { changer(cle, ''); filtrer.focus(); } }, nom, el('span', { 'aria-hidden': 'true', texte: '×' }));
     badge.hidden = !n; badge.textContent = n || ''; filtrer.setAttribute('aria-label', n ? t('me_filtre_n', { n }) : t('ip_filtrer'));
+    choix.montrer(groupe === 'envois' && listes.envois.length > 0); choix.suivre();
     remplir(actifs, q ? pilule('q', q) : null, filtre.type ? pilule('type', t(TYPES_MEDIA.find(([v]) => v === filtre.type)[1])) : null);
   }
 
@@ -63,6 +69,7 @@ export function afficherImages(main, { annoncer }) {
 
   /** Les fichiers acceptés prennent leur place tout de suite, puis partent l'un après l'autre. */
   function envoyer(fichiers) {
+    choix.finir();
     const echecs = [], neufs = [];
     for (const f of fichiers) {
       const video = f.type.startsWith('video/'), refus = refusFichier(f, video);

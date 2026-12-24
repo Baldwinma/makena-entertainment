@@ -8,7 +8,7 @@ const lire = f => readFileSync(new URL('../' + f, import.meta.url), 'utf8');
 test('champ booléen des pages et réglages : interrupteur, libellé à gauche', () => {
   const s = lire('assets/admin/formulaire.js');
   assert.match(s, /c\.type === 'booleen'\) input = el\('input', \{ \.\.\.commun, type: 'checkbox', role: 'switch' \}\)/);
-  assert.match(s, /ad-case ad-case--switch' \}, libelle, input\)/);
+  assert.match(s, /mka-case mka-case--switch' \}, libelle, input\)/);
 });
 
 test('codes promo, e-mails du paiement en plusieurs fois, tuiles des ventes : interrupteurs', () => {
@@ -20,7 +20,7 @@ test('codes promo, e-mails du paiement en plusieurs fois, tuiles des ventes : in
 
 test('style commun : piste 46×28, rond blanc, couleur d’accent quand allumé, mouvement réduit respecté', () => {
   const c = lire('assets/admin/admin.css');
-  assert.match(c, /\.ad input\[type=checkbox\]\[role=switch\]\{appearance:none;[^}]*width:46px;height:28px/);
+  assert.match(c, /\.mka input\[type=checkbox\]\[role=switch\]\{appearance:none;[^}]*width:46px;height:28px/);
   assert.match(c, /\[role=switch\]:checked\{background:var\(--accent\)\}/);
-  assert.match(c, /prefers-reduced-motion:reduce\)\{\.ad input\[type=checkbox\]\[role=switch\]/);
+  assert.match(c, /prefers-reduced-motion:reduce\)\{\.mka input\[type=checkbox\]\[role=switch\]/);
 });

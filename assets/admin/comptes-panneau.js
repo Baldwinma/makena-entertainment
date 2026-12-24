@@ -37,7 +37,7 @@ function choixRole(role, surChoix) {
 export function panneauCompte({ compte, moi, envoyer, reinit, annoncer, saisie }) {
   const neuf = !compte, s = saisie || { nom: '', role: neuf ? 'accueil' : compte.role, actif: neuf || compte.actif, mdp: '' };
   const vous = !neuf && compte.nom === moi, nom = () => (neuf ? s.nom.trim() : compte.nom);
-  const err = el('p', { class: 'ad-err', id: 'co-err', role: 'alert', 'data-co-err': true });
+  const err = el('p', { class: 'mka-err', id: 'co-err', role: 'alert', 'data-co-err': true });
   const acces = barreAcces(s.role, s.actif), noms = el('p', { class: 'vz-s', 'data-co-noms': true });
   const dire = () => (s.actif ? nomsAcces(s.role).join(', ') : t('cp_rien'));
   noms.textContent = dire();
@@ -45,11 +45,11 @@ export function panneauCompte({ compte, moi, envoyer, reinit, annoncer, saisie }
   const voit = el('div', { class: 'co-voit' }, el('h3', { texte: t('cp_voit') }), acces.element, noms);
   if (vous) return ouvrirPanneau({ titre: compte.nom, sous: t('co_vous_aide'), cle: 'compte' }, voit);
 
-  const champNom = neuf ? el('div', { class: 'ad-champ' }, el('label', { for: 'co-nom', texte: t('co_nom') }),
+  const champNom = neuf ? el('div', { class: 'mka-champ' }, el('label', { for: 'co-nom', texte: t('co_nom') }),
     el('input', { id: 'co-nom', name: 'nom', autocomplete: 'off', autocapitalize: 'none', spellcheck: 'false', maxlength: 40, placeholder: 'ama.k', value: s.nom, 'aria-describedby': 'co-nom-aide co-err', oninput: e => { s.nom = e.target.value; err.textContent = ''; } }),
-    el('p', { class: 'ad-aide', id: 'co-nom-aide', texte: t('co_nom_aide') })) : null;
+    el('p', { class: 'mka-aide', id: 'co-nom-aide', texte: t('co_nom_aide') })) : null;
   const mdp = el('input', { id: 'co-mdp', name: 'mdp', type: 'password', autocomplete: 'new-password', value: s.mdp, 'aria-describedby': 'co-mdp-aide co-err', oninput: e => { s.mdp = e.target.value; err.textContent = ''; } });
-  const champMdp = el('div', { class: 'ad-champ', 'data-co-mdp': true }, el('label', { for: 'co-mdp', texte: neuf ? t('mot_de_passe') : t('cp_mdp') }), mdp, el('p', { class: 'ad-aide', id: 'co-mdp-aide', texte: t('co_mdp_aide') }));
+  const champMdp = el('div', { class: 'mka-champ', 'data-co-mdp': true }, el('label', { for: 'co-mdp', texte: neuf ? t('mot_de_passe') : t('cp_mdp') }), mdp, el('p', { class: 'mka-aide', id: 'co-mdp-aide', texte: t('co_mdp_aide') }));
   let fini = false, mdpVisible = neuf || !!s.mdp;
   const zoneMdp = el('div', {}, mdpVisible ? champMdp : null);
   const actif = neuf ? null : bascule({ nom: t('cp_actif'), sous: t('cp_actif_s'), actif: s.actif, attrs: { 'data-co-actif': true }, surChange: oui => { s.actif = oui; montrer(); } });

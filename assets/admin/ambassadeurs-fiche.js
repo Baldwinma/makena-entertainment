@@ -32,14 +32,14 @@ export const confirmerRefus = a => window.confirm(a.status === 'approved' ? t('a
  */
 export function ouvrirFiche(a, { agir, regle, saisie = {} }) {
   const ok = a.status === 'approved', attente = a.status === 'pending';
-  const err = el('p', { class: 'ad-err', role: 'alert', 'data-am-err': true });
+  const err = el('p', { class: 'mka-err', role: 'alert', 'data-am-err': true });
   const boutons = [];
   const lancer = faire => async () => {
     err.textContent = ''; boutons.forEach(b => { b.disabled = true; });
     try { await faire(); } catch (e) { err.textContent = e.corps?.error || t('err_reseau'); err.scrollIntoView({ block: 'nearest' }); } finally { boutons.forEach(b => { b.disabled = false; }); }
   };
   const bouton = (texte, attr, classe, faire) => { const b = el('button', { type: 'button', class: 'vz-bt ' + classe, [attr]: true, texte, onclick: lancer(faire) }); boutons.push(b); return b; };
-  const champ = (nom, libelle, noeud, aide) => { noeud.id = 'am-' + nom; if (aide) noeud.setAttribute('aria-describedby', 'am-' + nom + '-aide'); return el('div', { class: 'ad-champ' }, el('label', { for: noeud.id, texte: libelle }), noeud, aide ? el('p', { class: 'vz-s', id: 'am-' + nom + '-aide', texte: aide }) : null); };
+  const champ = (nom, libelle, noeud, aide) => { noeud.id = 'am-' + nom; if (aide) noeud.setAttribute('aria-describedby', 'am-' + nom + '-aide'); return el('div', { class: 'mka-champ' }, el('label', { for: noeud.id, texte: libelle }), noeud, aide ? el('p', { class: 'vz-s', id: 'am-' + nom + '-aide', texte: aide }) : null); };
 
   const code = el('input', { name: 'code', value: saisie.code ?? (a.discount_code || ''), autocomplete: 'off', autocapitalize: 'characters', spellcheck: 'false', maxlength: 30 });
   const notes = el('textarea', { name: 'notes', rows: 3, texte: saisie.notes ?? (a.notes || '') });
@@ -65,7 +65,7 @@ export function ouvrirFiche(a, { agir, regle, saisie = {} }) {
 
   function venteHorsLigne() {
     const soiree = el('input', { name: 'soiree', autocomplete: 'off' }), nb = el('input', { name: 'billets', type: 'number', min: 1, step: 1, value: 1, inputmode: 'numeric' }), montant = el('input', { name: 'montant', type: 'number', min: 0, step: '0.01', inputmode: 'decimal' });
-    const e = el('p', { class: 'ad-err', role: 'alert' });
+    const e = el('p', { class: 'mka-err', role: 'alert' });
     return el('details', { class: 'vz-pli', 'data-am-hors-ligne': true }, el('summary', { texte: t('am_vente') }), el('div', { class: 'vz-pli-corps am-vente' }, champ('soiree', t('am_soiree'), soiree), el('div', { class: 'vz-champs' }, champ('billets', t('am_nb'), nb), champ('montant', t('am_montant'), montant)), e,
       bouton(t('am_ajouter'), 'data-am-vente', '', async () => {
         const n = Number(nb.value), m = Number(montant.value); e.textContent = '';

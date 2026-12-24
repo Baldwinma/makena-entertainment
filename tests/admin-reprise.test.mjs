@@ -117,13 +117,13 @@ for (const largeur of [375, 1280]) test(`bouton Pages « Reprendre les textes du
   await bt.click();
   const message = await p.textContent('[data-pg-confirmer]');
   await p.click('[data-pg-oui]');
-  await p.waitForSelector('.ad-etat--ok');
+  await p.waitForSelector('.mka-etat--ok');
   assert.match(message, /1 page/);
   assert.ok(!base.m.get(`site:page:en:${ID}`).value.includes(JSON.stringify(VIEUX)));
-  assert.match(await p.textContent('.ad-etat'), /mis à jour/i);
+  assert.match(await p.textContent('.mka-etat'), /mis à jour/i);
   /* plus rien à reprendre : message sans boîte de confirmation */
   await bt.click();
-  await p.waitForFunction(() => /déjà à jour/i.test(document.querySelector('.ad-etat')?.textContent || ''));
+  await p.waitForFunction(() => /déjà à jour/i.test(document.querySelector('.mka-etat')?.textContent || ''));
   assert.equal(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
   assert.deepEqual(p.errs, []);
   await p.context().close();

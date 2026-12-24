@@ -15,7 +15,7 @@ const ouvrir = (p, cle = 'essai') => p.evaluate(async c => {
   const m = await import('/assets/admin/ventes-panneau.js'); window.fermes = window.fermes || [];
   m.ouvrirPanneau({ titre: 'Essai ' + c, cle: c, surFermeture: () => window.fermes.push(c) }, Object.assign(document.createElement('p'), { textContent: 'Contenu' })); window.pan = m;
 }, cle);
-const etat = p => p.evaluate(() => { const d = document.querySelector('#vz-pan'); return { ouvert: d.open, part: d.classList.contains('ad-sort'), nom: getComputedStyle(d).animationName, fermes: window.fermes }; });
+const etat = p => p.evaluate(() => { const d = document.querySelector('#vz-pan'); return { ouvert: d.open, part: d.classList.contains('mka-sort'), nom: getComputedStyle(d).animationName, fermes: window.fermes }; });
 
 test('panneau de l’admin : monte à l’ouverture, redescend à la fermeture (bouton, voile, Échap), prévenu une seule fois', async () => {
   const p = await admin('no-preference');

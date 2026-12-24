@@ -33,12 +33,12 @@ test('arbre : soirées passées dans « Événements passés », replié ; les s
     assert.equal(await p.$eval(dossier, n => n.closest('[data-ad-noeud="portimao"]') !== null), true);
     assert.match(await p.textContent(`${dossier} [data-ad-titre]`), /pass/i);
     /* le sous-dossier est le dernier élément de la destination (avant le bouton d'ajout) */
-    const ordre = await p.$eval('#ad-enf-portimao', ul => [...ul.children].filter(li => li.matches('.pg-noeud')).map(li => li.dataset.adNoeud || li.querySelector('[data-ad-ligne]')?.dataset.adLigne));
+    const ordre = await p.$eval('#mka-enf-portimao', ul => [...ul.children].filter(li => li.matches('.pg-noeud')).map(li => li.dataset.adNoeud || li.querySelector('[data-ad-ligne]')?.dataset.adLigne));
     assert.equal(ordre.at(-1), 'passes-portimao');
     await p.click(`[data-ad-basculer="passes-portimao"]`);
     assert.equal(await p.isVisible('[data-ad-ligne="portimao-welcome-party"]'), true);
     /* la recherche trouve aussi ce qui est passé */
-    await p.fill('#ad-cherche', 'french connection');
+    await p.fill('#mka-cherche', 'french connection');
     await p.waitForFunction(() => document.querySelector('[data-ad-ligne="portimao-french-connection"]')?.offsetParent);
     assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth));
     assert.deepEqual(p.errs, []);

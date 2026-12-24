@@ -64,7 +64,7 @@ test('mouvements : la branche s’ouvre en hauteur, la section suivante vient de
   await p.waitForSelector('[data-ad-basculer="portimao"]');
   await p.evaluate(() => { window.__a.length = 0; });
   await p.click('[data-ad-basculer="portimao"]');
-  assert.ok(await p.evaluate(() => window.__a.some(x => /ad-enf-portimao/.test(x.n) && /height/.test(x.k))), 'hauteur animée');
+  assert.ok(await p.evaluate(() => window.__a.some(x => /mka-enf-portimao/.test(x.n) && /height/.test(x.k))), 'hauteur animée');
   await p.goto(srv.url + '/admin#/page/privacy');
   await p.waitForSelector('[data-som-tel-suivant]');
   const depart = async () => p.evaluate(() => { const x = window.__a.map(a => /translateX\((-?[\d.]+)/.exec(a.k)).filter(Boolean)[0]; window.__a.length = 0; return x ? Number(x[1]) : 0; });
@@ -100,16 +100,16 @@ test('Google : compteurs et résultat suivent la saisie ; un lien vers une page 
 test('photo : on touche l’endroit à garder visible, directement dans le champ ; flèches au clavier ; envoyé avec la page', async () => {
   const p = await ouvrirAdmin(b, srv, { largeur: 390, routes: apercu });
   await p.goto(srv.url + '/admin#/page/dc-welcome-party');
-  const zone = p.locator('.ad-champ:has([data-chemin="photo"]) [data-photo-point]');
-  await p.waitForSelector('.ad-champ:has([data-chemin="photo"]) [data-photo-point]');
+  const zone = p.locator('.mka-champ:has([data-chemin="photo"]) [data-photo-point]');
+  await p.waitForSelector('.mka-champ:has([data-chemin="photo"]) [data-photo-point]');
   await zone.evaluate(x => x.scrollIntoView({ block: 'end' }));
-  await p.waitForFunction(() => { const i = document.querySelector('.ad-champ:has([data-chemin="photo"]) [data-photo-point] img'); return i.complete && i.naturalWidth > 0; });
+  await p.waitForFunction(() => { const i = document.querySelector('.mka-champ:has([data-chemin="photo"]) [data-photo-point] img'); return i.complete && i.naturalWidth > 0; });
   const z = await zone.locator('img').boundingBox();
   await zone.locator('img').click({ position: { x: z.width * .25, y: z.height * .75 }, force: true });
-  assert.equal(await zone.locator('.ad-centre-point').evaluate(x => `${Math.round(parseFloat(x.style.left))} ${Math.round(parseFloat(x.style.top))}`), '25 75');
+  assert.equal(await zone.locator('.mka-centre-point').evaluate(x => `${Math.round(parseFloat(x.style.left))} ${Math.round(parseFloat(x.style.top))}`), '25 75');
   await p.keyboard.press('ArrowRight');
   await p.click('[data-ad-action="brouillon"]');
-  await p.waitForSelector('.ad-etat--ok');
+  await p.waitForSelector('.mka-etat--ok');
   assert.equal(p.requetes.find(r => r.corps?.action === 'brouillon').corps.contenu.photo_centre, '27 75');
   assert.match(await p.textContent('[data-pe-etat]'), /À publier/);
   assert.deepEqual(p.errs, []);

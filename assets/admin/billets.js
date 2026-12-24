@@ -28,7 +28,7 @@ const VOYAGE = /^afriskii/; /* billets de voyage du catalogue : violet, comme da
 
 export async function afficherBillets(main, outils) {
   const { api, annoncer, signaler, surChangement, actif = () => true, reprises = null, restaurer = null } = outils;
-  main.className = 'ad-main';
+  main.className = 'mka-main';
   remplir(main, el('div', { class: 'vz' }, tete(t('bl_titre')), squelette(t('chargement'))));
   /* fonctions existantes : appel commun (session expirée gérée, refus du serveur lisible dans e.corps.error) */
   const poster = nom => corps => outils.fonction(nom, corps ? { methode: 'POST', corps } : {});
@@ -124,7 +124,7 @@ export async function afficherBillets(main, outils) {
   etat.onglet = ctx.onglets()[0]?.cle || '';
   const bas = el('section', { class: 'vz-sec bl-lignes' }, regl ? ligneDelai(regl, { enregistrer: reglages, annoncer }) : null, blocSite?.noeud);
   remplir(main, el('div', { class: 'vz bl', id: 'sec-1' }, tete(t('bl_titre'), btAjout, cfg ? btFiltre : null), zoneOnglets, actifs,
-    cfg ? zone : el('section', { class: 'vz-sec' }, el('p', { class: 'ad-err', role: 'alert', texte: t('err_base') }), el('button', { type: 'button', class: 'vz-bt', texte: t('bl_reessayer'), onclick: relireTout })), bas, selection));
+    cfg ? zone : el('section', { class: 'vz-sec' }, el('p', { class: 'mka-err', role: 'alert', texte: t('err_base') }), el('button', { type: 'button', class: 'vz-bt', texte: t('bl_reessayer'), onclick: relireTout })), bas, selection));
   if (cfg) { poserOnglets(); maj(); } else actifs.hidden = true;
   const reprise = restaurer || !site ? null : reprises?.lire('billets');
   if (reprise) annoncer(t('reprise_dispo'), { ton: 'erreur', action: { texte: t('reprise_restaurer'), faire: () => {

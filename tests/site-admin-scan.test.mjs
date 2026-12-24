@@ -38,7 +38,7 @@ test('accueil : arrive sur le scan, seul menu « Scan » ; fait entrer un billet
     const p = await ouvrirAdmin(b, srv, { base, largeur, jeton: createAdminToken('kofi', { role: 'accueil', src: 'compte' }), routes: routes(envoyes) });
     await p.waitForSelector('#sc-soiree');
     assert.match(await p.evaluate(() => location.hash), /#\/scan/);
-    assert.deepEqual(await p.$$eval('.ad-nav a', l => l.map(a => a.getAttribute('href'))), ['#/scan']);
+    assert.deepEqual(await p.$$eval('.mka-nav a', l => l.map(a => a.getAttribute('href'))), ['#/scan']);
     await p.click('[data-sc-entrer]');
     assert.match(await p.textContent('[data-sc-err="soiree"]'), /soirée|event/i, 'dit sur place, sans écran de résultat');
     assert.equal(await p.isVisible('[data-sc-resultat]'), false);

@@ -47,15 +47,15 @@ test('écran Pages : arbre, filtres, recherche, clavier, + soirée', async () =>
     await p.click('[data-ad-basculer="passes-dc"]');
     assert.equal(await p.isVisible('[data-ad-ligne="dc-welcome-party"]'), true);
     /* recherche : ouvre la branche, surligne, cache le reste */
-    await p.fill('#ad-cherche', 'boat');
+    await p.fill('#mka-cherche', 'boat');
     await p.waitForFunction(() => document.querySelector('[data-ad-ligne="portimao-makena-boat-party"]')?.offsetParent);
     assert.equal(await p.isVisible('[data-ad-ligne="privacy"]'), false);
     assert.ok(await p.locator('[data-ad-ligne="portimao-makena-boat-party"] mark').count() >= 1);
     assert.match(await p.textContent('[data-ad-resultats]'), /\d/);
     /* rien trouvé : message dans le cadre */
-    await p.fill('#ad-cherche', 'zzzqqq');
+    await p.fill('#mka-cherche', 'zzzqqq');
     await p.waitForSelector('[data-ad-rien]:visible');
-    await p.fill('#ad-cherche', '');
+    await p.fill('#mka-cherche', '');
     /* filtres de statut avec compteurs */
     await p.click('[data-pg-filtrer]');
     assert.equal(await p.locator('[data-ad-filtre]').count(), 4);
@@ -67,7 +67,7 @@ test('écran Pages : arbre, filtres, recherche, clavier, + soirée', async () =>
     await p.click('[data-ad-filtre="tout"]');
     await p.waitForSelector('[data-pg-filtre-actif]', { state: 'hidden' });
     /* clavier : flèche bas depuis la recherche, puis Entrée ouvre l'éditeur */
-    await p.focus('#ad-cherche');
+    await p.focus('#mka-cherche');
     await p.keyboard.press('ArrowDown');
     assert.equal(await p.evaluate(() => document.activeElement.closest('[data-ad-ligne]')?.dataset.adLigne), 'accueil');
     /* lignes : cibles ≥ 44 px, pas de débordement */

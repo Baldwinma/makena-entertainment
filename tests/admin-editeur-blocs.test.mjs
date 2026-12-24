@@ -13,10 +13,10 @@ const ID = 'portimao-2027-welcome-party';
 async function ouvrir(largeur) {
   const p = await ouvrirAdmin(b, srv, { largeur, sections: 'une' });
   await p.goto(srv.url + '/admin#/page/' + ID);
-  await p.waitForSelector('[data-pe-champs] .ad-section');
+  await p.waitForSelector('[data-pe-champs] .mka-section');
   return p;
 }
-const visibles = p => p.$$eval('[data-pe-champs] .ad-section', l => l.filter(s => !s.hidden && s.offsetParent).map(s => s.querySelector('h2, legend')?.textContent));
+const visibles = p => p.$$eval('[data-pe-champs] .mka-section', l => l.filter(s => !s.hidden && s.offsetParent).map(s => s.querySelector('h2, legend')?.textContent));
 
 for (const largeur of [1280]) test(`${largeur} px : une section à la fois, navigation par blocs, lien live`, async () => {
   const p = await ouvrir(largeur);
@@ -33,9 +33,9 @@ for (const largeur of [1280]) test(`${largeur} px : une section à la fois, navi
   assert.deepEqual(await visibles(p), [(await onglets.nth(2).textContent()).replace(/\s*\d+$/, '').trim()].map(x => x), 'le bloc cliqué');
   assert.equal(await onglets.nth(2).getAttribute('aria-current'), 'true');
   /* suivant / précédent en bas du bloc */
-  await p.locator('.ad-section:not([hidden]) [data-som-suivant]').click();
+  await p.locator('.mka-section:not([hidden]) [data-som-suivant]').click();
   assert.equal(await onglets.nth(3).getAttribute('aria-current'), 'true');
-  await p.locator('.ad-section:not([hidden]) [data-som-precedent]').click();
+  await p.locator('.mka-section:not([hidden]) [data-som-precedent]').click();
   assert.equal(await onglets.nth(2).getAttribute('aria-current'), 'true');
   /* lien vers la page en ligne : bouton clair */
   const live = p.locator('[data-ad-live]');
@@ -85,7 +85,7 @@ for (const largeur of [1280, 390]) test(`${largeur} px : le nom de la page ouvre
   await tiroir.locator('a[href="#/page/portimao"]').click();
   await p.waitForFunction(() => location.hash === '#/page/portimao');
   await p.waitForSelector('[data-ad-tiroir-pages]', { state: 'detached' });
-  await p.waitForSelector('[data-pe-champs] .ad-section');
+  await p.waitForSelector('[data-pe-champs] .mka-section');
   await p.waitForFunction(() => document.querySelector('[data-pg-changer]')?.textContent === 'Portimão');
   /* la liste complète reste à un clic */
   await p.click('[data-pg-changer]');

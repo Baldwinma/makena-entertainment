@@ -32,7 +32,7 @@ for (const largeur of [375, 1280]) test(`petite taille à ${largeur} px : aucun 
   const p = await ouvrir(largeur);
   await p.addInitScript(() => { if (window === top) localStorage.setItem('mk-admin-taille', 'petite'); });
   for (const e of ['ventes', 'billets', '', 'images', 'codes', 'reglages', 'comptes', 'scan']) {
-    await p.goto(srv.url + '/admin#/' + e); await p.waitForSelector('#ad-main :is(h1,h2)'); await p.waitForTimeout(400);
+    await p.goto(srv.url + '/admin#/' + e); await p.waitForSelector('#mka-main :is(h1,h2)'); await p.waitForTimeout(400);
     assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth), `${e || 'pages'} : rien ne déborde`);
   }
   const plein = await p.evaluate(() => { const d = document.createElement('div'); d.style.cssText = 'position:fixed;top:0;left:0;width:calc(100vw*var(--ech));height:calc(100dvh*var(--ech))'; document.body.append(d); const r = d.getBoundingClientRect(); d.remove(); return [Math.round(r.width) - innerWidth, Math.round(r.height) - innerHeight]; });

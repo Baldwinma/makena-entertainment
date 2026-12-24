@@ -38,8 +38,8 @@ export async function ongletSejours(R) {
     const p = panneauChamps(R, { nom: 'sejours', titre: nomDe(lire()), sous: t('rs_sous'), cle: 'sejour', schema: champs, prefixe: `sejours[${i}]`, lire, bouton: t('rs_enregistrer'),
       ecrire: v => { ids.set(v, cle); poser(liste().map((x, j) => (j === i ? v : x))); }, bas: () => ranger(i) });
     /* le formulaire range les listes à la fin : les chambres et leurs prix remontent sous l'acompte */
-    const ch = p.form.element.querySelector('[data-liste="chambres"]')?.closest('fieldset'), apres = p.form.element.querySelector('[data-chemin="personnes_max"]')?.closest('.ad-champ');
-    if (ch && apres) { const vieux = ch.parentElement; apres.after(ch); if (!vieux.querySelector('.ad-champ,fieldset')) vieux.remove(); }
+    const ch = p.form.element.querySelector('[data-liste="chambres"]')?.closest('fieldset'), apres = p.form.element.querySelector('[data-chemin="personnes_max"]')?.closest('.mka-champ');
+    if (ch && apres) { const vieux = ch.parentElement; apres.after(ch); if (!vieux.querySelector('.mka-champ,fieldset')) vieux.remove(); }
     for (const d of p.form.element.querySelectorAll('[data-liste="chambres"] > details')) d.open = true; /* les prix se voient sans rien ouvrir */
     if (erreurs) p.erreurs(erreurs);
   }

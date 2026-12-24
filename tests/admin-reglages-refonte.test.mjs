@@ -22,7 +22,7 @@ test('Réglages : onglets, recherche qui filtre et ouvre les groupes, état « n
       /* recherche : un seul texte trouvé, son groupe s'ouvre */
       await p.fill('[data-rg-chercher]', 'get notified');
       await p.waitForFunction(() => document.querySelector('[data-chemin="partage.inscrire"]')?.offsetParent);
-      const visibles = await p.locator('[data-rg="textes"] .ad-champ:visible').count();
+      const visibles = await p.locator('[data-rg="textes"] .mka-champ:visible').count();
       assert.ok(visibles >= 1 && visibles < 10, 'filtré : ' + visibles);
       assert.match(await p.textContent('[data-rg-compte]'), /\d/);
       /* aucun résultat */
@@ -30,10 +30,10 @@ test('Réglages : onglets, recherche qui filtre et ouvre les groupes, état « n
       await p.waitForSelector('[data-rg-rien]:visible');
       /* vider : tout revient, groupes refermés */
       await p.fill('[data-rg-chercher]', '');
-      await p.waitForFunction(() => !document.querySelector('[data-rg="textes"] details.ad-groupe[open]'));
+      await p.waitForFunction(() => !document.querySelector('[data-rg="textes"] details.mka-groupe[open]'));
       assert.equal(await p.isVisible('[data-rg-rien]'), false);
       /* modification : la barre le dit */
-      await p.click('[data-rg="textes"] details.ad-groupe:has([data-chemin="partage.inscrire"]) > summary');
+      await p.click('[data-rg="textes"] details.mka-groupe:has([data-chemin="partage.inscrire"]) > summary');
       await p.fill('[data-chemin="partage.inscrire"]', 'Join');
       assert.match(await p.textContent('[data-rg-etat]'), /pas encore enregistré/i);
       assert.ok(await p.isVisible('[data-rg-barre]'));

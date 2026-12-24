@@ -40,7 +40,7 @@ test('ambassadeurs : sections, approbation, refus confirmé, vente manuelle, not
     await p.fill(F + 'input[name=code]', 'ama15');
     await p.fill(F + 'textarea[name=notes]', 'Good fit');
     await p.click(F + '[data-am-approuver]');
-    await p.waitForFunction(() => /AMA15/.test(document.querySelector('.ad-etat')?.textContent || ''));
+    await p.waitForFunction(() => /AMA15/.test(document.querySelector('.mka-etat')?.textContent || ''));
     assert.deepEqual(posts.at(-1), { id: 'a1', action: 'approve', discountCode: 'ama15', notes: 'Good fit' });
 
     // Refus : confirmation refusée → rien d'envoyé.
@@ -61,7 +61,7 @@ test('ambassadeurs : sections, approbation, refus confirmé, vente manuelle, not
     await p.fill(F + 'input[name=billets]', '2');
     await p.fill(F + 'input[name=montant]', '90.50');
     await p.click(F + '[data-am-vente]');
-    await p.waitForFunction(() => /Paris Night/.test(document.querySelector('.ad-etat')?.textContent || ''));
+    await p.waitForFunction(() => /Paris Night/.test(document.querySelector('.mka-etat')?.textContent || ''));
     assert.deepEqual(posts.find(x => x.action === 'add_manual_sale'), { id: 'a2', action: 'add_manual_sale', eventName: 'Paris Night', ticketsCount: 2, amountPaidCents: 9050, discountCode: 'KOFI10' });
 
     // Ambassadeur approuvé : remplacer son code (l'ancien est désactivé chez Stripe par la fonction).
@@ -75,9 +75,9 @@ test('ambassadeurs : sections, approbation, refus confirmé, vente manuelle, not
     await p.fill(F + 'input[name=code]', 'kofivip');
     p.once('dialog', d => { assert.match(d.message(), /KOFI10[\s\S]*KOFIVIP/); d.accept(); });
     await p.click(F + '[data-am-enregistrer]');
-    await p.waitForFunction(() => /KOFIVIP/.test(document.querySelector('.ad-etat')?.textContent || ''));
+    await p.waitForFunction(() => /KOFIVIP/.test(document.querySelector('.mka-etat')?.textContent || ''));
     assert.deepEqual(posts.at(-1), { id: 'a2', action: 'approve', discountCode: 'kofivip', notes: 'Top' });
-    assert.match(await p.textContent('.ad-etat'), /KOFI10/);
+    assert.match(await p.textContent('.mka-etat'), /KOFI10/);
 
     assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'pas de débordement à ' + largeur);
     assert.deepEqual(p.errs, []);

@@ -36,7 +36,7 @@ const ELEMENTS = [
   ['vt_perso_cols_soirees', NOMS_COLONNES.map(([k, l]) => ['col.soirees.' + k, l])],
 ];
 
-const champ = (id, libelle, controle) => el('div', { class: 'ad-champ' }, el('label', { for: id, texte: libelle }), controle);
+const champ = (id, libelle, controle) => el('div', { class: 'mka-champ' }, el('label', { for: id, texte: libelle }), controle);
 const option = (v, texte) => el('option', { value: v, texte });
 
 /** État des filtres et ses commandes. `maj()` est appelé après chaque changement. */
@@ -91,7 +91,7 @@ export function filtresVentes(donnees, maj) {
     const taux = Number(donnees.taux?.eur) || 0;
     const vider = el('button', { type: 'button', class: 'vz-bt', 'data-vt-effacer': true, hidden: !actifs().length, texte: t('vt_effacer'), onclick: () => { effacer(); fDest.value = fType.value = ''; remplirSoirees(); vider.hidden = true; fDest.focus(); } });
     ouvrirPanneau({ titre: t('vt_filtres'), sous: t('vt_filtres_s'), cle: 'filtres' },
-      el('div', { class: 'ad-filtres vz-champs', role: 'group', 'aria-label': t('vt_filtres') }, champ('vt-destination', t('vt_destination'), fDest), champ('vt-type', t('vt_type'), fType), champ('vt-soiree', t('vt_soiree'), fSoiree), champ('vt-devise', t('vt_devise'), fDevise)),
+      el('div', { class: 'mka-filtres vz-champs', role: 'group', 'aria-label': t('vt_filtres') }, champ('vt-destination', t('vt_destination'), fDest), champ('vt-type', t('vt_type'), fType), champ('vt-soiree', t('vt_soiree'), fSoiree), champ('vt-devise', t('vt_devise'), fDevise)),
       taux ? el('p', { class: 'vz-s', texte: t('vt_devise_aide', { x: (1 / taux).toLocaleString(enAnglais() ? 'en-US' : 'fr-FR', { maximumFractionDigits: 4 }) }) }) : null,
       el('div', { class: 'vz-actes' }, el('button', { type: 'button', class: 'vz-bt vz-bt--plein', 'data-vz-voir': true, texte: t('vt_voir'), onclick: fermerPanneau }), vider),
       blocPerso());
@@ -107,9 +107,9 @@ export function filtresVentes(donnees, maj) {
     };
     const dessiner = () => remplir(corps, el('p', { class: 'vz-s', texte: t('vt_perso_aide') }), ...ELEMENTS.map(([titre, l]) => el('fieldset', { class: 'vz-perso' }, el('legend', { texte: t(titre) }), ...l.map(([cle, libelle]) => {
       const id = 'vt-p-' + cle.replace(/\./g, '-'), origine = t(libelle);
-      return el('div', { class: 'ad-vt-perso-l' },
+      return el('div', { class: 'mka-vt-perso-l' },
         el('input', { id, 'data-vt-nom': cle, value: perso[cle]?.nom || '', placeholder: origine, maxlength: 40, autocomplete: 'off', 'aria-label': t('vt_nom_de', { n: origine }), oninput: e => changer(cle, 'nom', e.target.value.trim()) }),
-        el('label', { class: 'ad-vt-perso-voir', for: id + '-v' }, el('input', { type: 'checkbox', role: 'switch', id: id + '-v', 'data-vt-voir': cle, checked: !perso[cle]?.cache, onchange: e => changer(cle, 'cache', !e.target.checked) }), el('span', { texte: t('vt_afficher') })));
+        el('label', { class: 'mka-vt-perso-voir', for: id + '-v' }, el('input', { type: 'checkbox', role: 'switch', id: id + '-v', 'data-vt-voir': cle, checked: !perso[cle]?.cache, onchange: e => changer(cle, 'cache', !e.target.checked) }), el('span', { texte: t('vt_afficher') })));
     }))), el('button', { type: 'button', class: 'vz-bt', 'data-vt-perso-reset': true, texte: t('vt_tout_retablir'), onclick: () => { perso = {}; garder(CLE_PERSO, '{}'); maj(); dessiner(); bt.focus(); } }));
     dessiner();
     const bt = el('summary', { 'data-vt-perso-bt': true }, el('span', { texte: t('vt_perso') }));

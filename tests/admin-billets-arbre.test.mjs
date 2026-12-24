@@ -39,7 +39,7 @@ test('billets : un onglet par destination, une soirée se règle seule, plusieur
     await p.fill('[data-palier="dc_rnb_day_party:early"] [data-prix]', '30');
     assert.match(await p.textContent('.bl-recap'), /25.*30/, 'avant et après montrés avant d’enregistrer');
     await p.click('[data-enregistrer]');
-    await p.waitForFunction(() => document.querySelector('.ad-etat')?.textContent);
+    await p.waitForFunction(() => document.querySelector('.mka-etat')?.textContent);
     assert.deepEqual(posts, [{ ticketId: 'dc_rnb_day_party', tierId: 'early', priceCents: 3000, capacity: 100 }]);
     await p.click('[data-vz-fermer]');
 
@@ -58,7 +58,7 @@ test('billets : un onglet par destination, une soirée se règle seule, plusieur
     assert.equal(posts.length, 0, 'rien envoyé avant de confirmer');
     await p.click('[data-ba-appliquer]');
     await p.click('[data-bl-oui]');
-    await p.waitForFunction(() => /3/.test(document.querySelector('.ad-etat')?.textContent || ''));
+    await p.waitForFunction(() => /3/.test(document.querySelector('.mka-etat')?.textContent || ''));
     assert.deepEqual(posts.map(x => [x.ticketId, x.tierId, x.priceCents]), [['dc_welcome_party', 'early', 2200], ['dc_welcome_party', 'ga', 3300], ['dc_rnb_day_party', 'early', 2750]]);
     assert.equal(await p.isVisible('[data-ba-barre]'), false, 'sélection terminée');
 
@@ -71,7 +71,7 @@ test('billets : un onglet par destination, une soirée se règle seule, plusieur
     await p.fill('#bn-date', '2099-09-05');
     await p.selectOption('#bn-copie', 'dc_welcome_party');
     await p.click('[data-bn-creer]');
-    await p.waitForFunction(() => /Été Brunch/.test(document.querySelector('.ad-etat')?.textContent || ''));
+    await p.waitForFunction(() => /Été Brunch/.test(document.querySelector('.mka-etat')?.textContent || ''));
     const cree = JSON.parse(base.m.get('site:billets').value)[0];
     assert.deepEqual([cree.id, cree.nom, cree.actif, cree.date], ['site_dc_ete_brunch', 'Été Brunch', false, '2099-09-05']);
     assert.deepEqual(cree.paliers.map(x => [x.nom, x.prix, x.capacite]), [['Early', 20, 100], ['GA', 30, 100]]);

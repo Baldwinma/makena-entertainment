@@ -39,8 +39,8 @@ export function aidesGoogle(form, chemin) {
     g.titre.textContent = valeur('seo_titre', titre) || t('pi_attente'); g.desc.textContent = valeur('seo_description', desc);
   }
   for (const i of [titre, desc]) i?.addEventListener('input', maj);
-  const sec = (titre || desc).closest('.ad-section');
-  (sec.querySelector('.ad-champ--image') || sec.lastElementChild).before(el('div', { class: 'pe-google-z' }, el('h3', { texte: t('pi_google') }), boite));
+  const sec = (titre || desc).closest('.mka-section');
+  (sec.querySelector('.mka-champ--image') || sec.lastElementChild).before(el('div', { class: 'pe-google-z' }, el('h3', { texte: t('pi_google') }), boite));
   maj();
   return html => {
     const d = new DOMParser().parseFromString(html, 'text/html');
@@ -63,9 +63,9 @@ export function aidesLiens(form, liens) {
     const note = i.parentElement.querySelector(':scope > [data-lien-inconnu]'), oui = lienInconnu(i.value, liens);
     if (oui && !note) i.after(el('p', { class: 'pe-alerte', role: 'status', 'data-lien-inconnu': true, texte: t('pi_lien') })); else if (!oui) note?.remove();
   };
-  form.addEventListener('change', ev => { if (ev.target.matches('input[list=ad-liens]')) verifier(ev.target); });
-  form.addEventListener('input', ev => { if (ev.target.matches('input[list=ad-liens]')) ev.target.parentElement.querySelector(':scope > [data-lien-inconnu]')?.remove(); });
-  form.querySelectorAll('input[list=ad-liens]').forEach(verifier);
+  form.addEventListener('change', ev => { if (ev.target.matches('input[list=mka-liens]')) verifier(ev.target); });
+  form.addEventListener('input', ev => { if (ev.target.matches('input[list=mka-liens]')) ev.target.parentElement.querySelector(':scope > [data-lien-inconnu]')?.remove(); });
+  form.querySelectorAll('input[list=mka-liens]').forEach(verifier);
 }
 
 /** Textes d'une section (ou d'un champ), pour la retrouver dans l'aperçu : valeurs saisies, mise en forme retirée. */

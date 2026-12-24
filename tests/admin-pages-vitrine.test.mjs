@@ -52,7 +52,7 @@ test('téléphone : glisser, rayon, pellicule ; retour sur la page quittée ; un
   await p.waitForSelector('.est-ici iframe.pg-tel-la');
   assert.equal(p.lues.filter(x => x === '/portimao').length, 1);
   await p.click('[data-pg-carte=dc]'); await attendre(p, 'dc');
-  await p.click('.pg-vi [data-pg-editer]'); await p.waitForSelector('.pe, .ad-form');
+  await p.click('.pg-vi [data-pg-editer]'); await p.waitForSelector('.pe, .mka-form');
   assert.match(p.url(), /#\/page\/dc$/);
   await p.goBack(); await attendre(p, 'dc');
   assert.deepEqual(p.errs, []); await p.context().close();
@@ -67,7 +67,7 @@ test('téléphone : soirées en panneau, fiche complète, loupe vers la liste et
   await p.click('[data-pg-enfant="portimao-makena-boat-party"]'); await p.waitForSelector('[data-pg-fiche="portimao-makena-boat-party"]');
   await p.click('[data-vz-fermer]');
   await p.click('[data-pg-options]'); await p.waitForSelector('[data-pg-fiche=portimao]'); await p.click('[data-vz-fermer]');
-  await p.click('[data-pg-liste]'); await p.fill('#ad-cherche', 'boat');
+  await p.click('[data-pg-liste]'); await p.fill('#mka-cherche', 'boat');
   assert.ok(await p.isVisible('[data-ad-ligne="portimao-makena-boat-party"]'));
   assert.equal(await p.$('[data-pg-vitrine]'), null);
   await p.click('[data-pg-liste]'); await p.waitForSelector('[data-pg-vitrine]');
@@ -88,6 +88,6 @@ for (const largeur of [320, 375]) test(`${largeur} px : rien ne déborde, cibles
 test('ordinateur : l’arbre et la fiche restent, sans vitrine', async () => {
   const p = await ouvrir({ largeur: 1280 });
   await p.waitForSelector('[data-pg-fiche]');
-  assert.equal(await p.$('[data-pg-vitrine]'), null); assert.ok(await p.isVisible('#ad-cherche'));
+  assert.equal(await p.$('[data-pg-vitrine]'), null); assert.ok(await p.isVisible('#mka-cherche'));
   await p.context().close();
 });

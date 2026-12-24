@@ -119,7 +119,7 @@ test('créer une page : type, page de départ, titre, adresse proposée, puis ou
   const p = await ouvrirAdmin(nav, srv, { base });
   await p.waitForSelector('[data-ad-ligne]');
   await p.click('[data-ad-creer]');
-  await p.waitForSelector('#ad-creer:not([hidden]) #cr-modele');
+  await p.waitForSelector('#mka-creer:not([hidden]) #cr-modele');
   await p.selectOption('#cr-modele', 'evenement');
   const departs = await p.$$eval('#cr-depuis option', l => l.map(o => o.value));
   assert.ok(departs.includes('') && departs.includes('dc-welcome-party') && !departs.includes('portimao'));
@@ -127,10 +127,10 @@ test('créer une page : type, page de départ, titre, adresse proposée, puis ou
   await p.fill('#cr-titre', 'Sunset Brunch D.C.');
   assert.equal(await p.inputValue('#cr-chemin'), '/events/sunset-brunch-d-c');
   await p.fill('#cr-chemin', '/events/dc-sunset-brunch');
-  await p.click('#ad-creer [type=submit]');
+  await p.click('#mka-creer [type=submit]');
   await p.waitForURL(/#\/page\/dc-sunset-brunch$/);
   await p.waitForSelector('[data-chemin="photo"]');
-  assert.equal(await p.isHidden('#ad-creer'), true);
+  assert.equal(await p.isHidden('#mka-creer'), true);
   assert.match(await p.textContent('h1'), /Sunset Brunch D\.C\./);
   assert.ok(base.m.has('site:brouillon:en:dc-sunset-brunch'));
   assert.deepEqual(p.errs, []);
@@ -140,16 +140,16 @@ test('créer une page : adresse prise expliquée sous le champ, titre obligatoir
   const p = await ouvrirAdmin(nav, srv, {});
   await p.waitForSelector('[data-ad-ligne]');
   await p.click('[data-ad-creer]');
-  await p.waitForSelector('#ad-creer:not([hidden]) #cr-modele');
-  await p.click('#ad-creer [type=submit]');
+  await p.waitForSelector('#mka-creer:not([hidden]) #cr-modele');
+  await p.click('#mka-creer [type=submit]');
   assert.match(await p.textContent('#err-cr-titre'), /obligatoire/);
   await p.fill('#cr-titre', 'Afronation');
   await p.fill('#cr-chemin', '/portimao');
-  await p.click('#ad-creer [type=submit]');
+  await p.click('#mka-creer [type=submit]');
   await p.waitForSelector('#err-cr-chemin:not(:empty)');
   assert.match(await p.textContent('#err-cr-chemin'), /déjà utilisée/);
   await p.keyboard.press('Escape');
-  assert.equal(await p.isHidden('#ad-creer'), true);
+  assert.equal(await p.isHidden('#mka-creer'), true);
   assert.equal(await p.evaluate(() => document.activeElement.hasAttribute('data-ad-creer')), true);
 });
 
@@ -178,14 +178,14 @@ test('panneau « créer » : Tab reste dans la fenêtre ; « / » ne va pas dans
   const p = await ouvrirAdmin(nav, srv);
   await p.waitForSelector('[data-ad-ligne]');
   await p.click('[data-ad-creer]');
-  await p.waitForSelector('#ad-creer:not([hidden]) #cr-modele');
+  await p.waitForSelector('#mka-creer:not([hidden]) #cr-modele');
   for (let i = 0; i < 15; i++) {
     await p.keyboard.press('Tab');
-    assert.ok(await p.evaluate(() => !document.activeElement || document.activeElement === document.body || !!document.activeElement.closest('#ad-creer')), 'focus hors de la fenêtre au Tab ' + (i + 1));
+    assert.ok(await p.evaluate(() => !document.activeElement || document.activeElement === document.body || !!document.activeElement.closest('#mka-creer')), 'focus hors de la fenêtre au Tab ' + (i + 1));
   }
   await p.keyboard.press('Escape');
-  await p.waitForSelector('#ad-creer', { state: 'hidden' });
-  assert.deepEqual(await p.evaluate(() => [document.querySelector('#ad-main').inert, document.querySelector('.ad-tete').inert]), [false, false]);
+  await p.waitForSelector('#mka-creer', { state: 'hidden' });
+  assert.deepEqual(await p.evaluate(() => [document.querySelector('#mka-main').inert, document.querySelector('.mka-tete').inert]), [false, false]);
   assert.deepEqual(p.errs, []);
 });
 
@@ -193,11 +193,11 @@ test('panneau « créer » : page de départ refusée par le serveur → erreur 
   const p = await ouvrirAdmin(nav, srv, { api: q => (q.method() === 'POST' ? { status: 400, contentType: 'application/json', body: '{"erreur":"depuis"}' } : null) });
   await p.waitForSelector('[data-ad-ligne]');
   await p.click('[data-ad-creer]');
-  await p.waitForSelector('#ad-creer:not([hidden]) #cr-modele');
+  await p.waitForSelector('#mka-creer:not([hidden]) #cr-modele');
   await p.fill('#cr-titre', 'Essai');
-  await p.click('#ad-creer [type=submit]');
+  await p.click('#mka-creer [type=submit]');
   await p.waitForFunction(() => document.querySelector('#cr-depuis')?.getAttribute('aria-invalid') === 'true');
-  assert.doesNotMatch(await p.textContent('#ad-creer'), /réseau/i);
+  assert.doesNotMatch(await p.textContent('#mka-creer'), /réseau/i);
   assert.equal(await p.evaluate(() => document.activeElement?.id), 'cr-depuis');
 });
 

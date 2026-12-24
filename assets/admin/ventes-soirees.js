@@ -80,8 +80,8 @@ function blocRythme(ctx) {
     x.precedenteFinale != null ? t('vs_final', { n: nombre(x.precedenteFinale) }) : null].filter(Boolean);
   const cle = (classe, texte) => el('li', {}, el('span', { class: classe, 'aria-hidden': 'true' }), el('span', { texte }));
   return section('rythme', titre, {}, el('div', { class: 'vz-rythme' },
-    el('div', {}, el('ul', { class: 'ad-vd-legende', role: 'list' }, cle('ad-vd-pastille ad-vd-c1', edition.annee), x.precedente ? cle('ad-vd-pastille ad-vd-c2', prec) : null, avenir ? cle('ad-vd-tiret', t('vs_l_prev')) : null, x.capacite ? cle('ad-vd-tiret ad-vd-tiret--cap', t('vs_l_cap')) : null),
-      lignesRythme([{ points: x.actuelle.points, classe: 'ad-vd-c1' }, ...(x.precedente ? [{ points: x.precedente.points, classe: 'ad-vd-c2' }] : [])], { capacite: x.capacite, prevision: avenir ? x.prevision : null, jAujourdhui: x.jAujourdhui, format: nombre, resume: lire.join(' ') })),
+    el('div', {}, el('ul', { class: 'mka-vd-legende', role: 'list' }, cle('mka-vd-pastille mka-vd-c1', edition.annee), x.precedente ? cle('mka-vd-pastille mka-vd-c2', prec) : null, avenir ? cle('mka-vd-tiret', t('vs_l_prev')) : null, x.capacite ? cle('mka-vd-tiret mka-vd-tiret--cap', t('vs_l_cap')) : null),
+      lignesRythme([{ points: x.actuelle.points, classe: 'mka-vd-c1' }, ...(x.precedente ? [{ points: x.precedente.points, classe: 'mka-vd-c2' }] : [])], { capacite: x.capacite, prevision: avenir ? x.prevision : null, jAujourdhui: x.jAujourdhui, format: nombre, resume: lire.join(' ') })),
     el('ul', { class: 'vz-savoir', role: 'list', 'data-vz-lire': true }, ...lire.map(l => el('li', { texte: l })))));
 }
 
@@ -90,7 +90,7 @@ function choixSoiree(ctx) {
   if (!ctx.catalogue.length) return null;
   const s = el('select', { id: 've-soiree' }, el('option', { value: '', texte: t('vs_choisir') }), ...ctx.catalogue.map(e => el('option', { value: e.id, texte: [e.name, e.date].filter(Boolean).join(', ') })));
   s.addEventListener('change', () => { const id = s.value; s.value = ''; if (id) ctx.ouvrirSoiree(id); });
-  return el('div', { class: 'ad-champ vz-choix-s' }, el('label', { for: 've-soiree', texte: t('vs_choix') }), s);
+  return el('div', { class: 'mka-champ vz-choix-s' }, el('label', { for: 've-soiree', texte: t('vs_choix') }), s);
 }
 
 function blocVoyages(ctx) {

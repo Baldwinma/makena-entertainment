@@ -23,11 +23,11 @@ for (const largeur of [390, 1280]) test(`écrans en anglais (${largeur}) : écri
   const fautes = [];
   for (const h of ECRANS) {
     await p.evaluate(x => { location.hash = '#/' + x; }, h);
-    await p.waitForFunction(() => !document.querySelector('#ad-main[aria-busy="true"]') && document.querySelector('#ad-main').innerText.trim().length > 20);
+    await p.waitForFunction(() => !document.querySelector('#mka-main[aria-busy="true"]') && document.querySelector('#mka-main').innerText.trim().length > 20);
     await p.waitForTimeout(250);
     fautes.push(...await p.evaluate(ecran => {
       /* les saisies et l'aperçu du site ne sont pas des textes de l'admin */
-      const FR = /\d\s%|«|»|\d\s\$(?!\d)|\S\s[:;!?](\s|$)/, main = document.querySelector('#ad-main');
+      const FR = /\d\s%|«|»|\d\s\$(?!\d)|\S\s[:;!?](\s|$)/, main = document.querySelector('#mka-main');
       const textes = [...main.innerText.split('\n'), ...[...main.querySelectorAll('[aria-label]')].map(e => e.getAttribute('aria-label'))];
       const l = textes.filter(x => FR.test(x)).map(x => `${ecran} : ${x.slice(0, 90)}`);
       if (document.documentElement.scrollWidth > innerWidth) l.push(ecran + ' : déborde');
@@ -44,9 +44,9 @@ test('Visiteurs sans visite : « aucune visite » dit une seule fois', async () 
   await p.evaluate(() => { location.hash = '#/ventes'; });
   await p.waitForSelector('[data-vt-onglet]');
   await p.locator('[data-vt-onglet]').nth(1).click();
-  await p.waitForFunction(() => /No visits? /.test(document.querySelector('#ad-main').innerText) && !document.querySelector('#ad-main .ad-squelette'));
+  await p.waitForFunction(() => /No visits? /.test(document.querySelector('#mka-main').innerText) && !document.querySelector('#mka-main .mka-squelette'));
   await p.waitForTimeout(300);
-  assert.equal((await p.innerText('#ad-main')).match(/No visits? /g).length, 1);
+  assert.equal((await p.innerText('#mka-main')).match(/No visits? /g).length, 1);
   await p.context().close();
 });
 
@@ -59,15 +59,15 @@ test('téléphone : le « % » reste collé à son nombre dans les règles, et S
   assert.equal(await p.evaluate(() => [...document.querySelectorAll('.ph .ph-colle')].filter(e => e.textContent.includes('%')).length), 3);
   await p.evaluate(() => { location.hash = '#/securite'; });
   await p.waitForSelector('[data-2fa-activer]');
-  assert.equal(await p.locator('.ad-nav a[aria-current="page"]').count(), 0);
-  assert.equal(await p.locator('.ad-nav-plus.ad-on').count(), 1);
+  assert.equal(await p.locator('.mka-nav a[aria-current="page"]').count(), 0);
+  assert.equal(await p.locator('.mka-nav-plus.mka-on').count(), 1);
   await p.context().close();
 });
 
 test('mots de l’admin : pourcentage, montant, citation et deux-points selon la langue', async () => {
   const p = await ouvrirAdmin(b, srv, { largeur: 1280, langue: 'en', base: baseRemplie(), routes });
   const lire = () => p.evaluate(async () => {
-    const m = await import(document.querySelector('#ad-modules') ? JSON.parse(document.querySelector('#ad-modules').textContent)['i18n.js'] || '/assets/admin/i18n.js' : '/assets/admin/i18n.js');
+    const m = await import(document.querySelector('#mka-modules') ? JSON.parse(document.querySelector('#mka-modules').textContent)['i18n.js'] || '/assets/admin/i18n.js' : '/assets/admin/i18n.js');
     return [m.pct(60), m.enDollars(1200), m.cite('Love it'), m.nomme('Open', 'Boat Party')];
   });
   assert.deepEqual(await lire(), ['60%', '$1,200', '“Love it”', 'Open: Boat Party']);

@@ -62,7 +62,7 @@ function ouvrirMail(R, cle, erreursAvant) {
   /* essai : le serveur ne sait envoyer un essai seul que pour l'annonce des réservations */
   const bas = () => {
     if (cle !== 'annonce' || !R.ctx.fonction) return null;
-    const erreur = el('p', { class: 'ad-err', id: 'rg-essai-err', role: 'alert' }), resultat = el('div', { role: 'status' });
+    const erreur = el('p', { class: 'mka-err', id: 'rg-essai-err', role: 'alert' }), resultat = el('div', { role: 'status' });
     const e = champEssai({ prefixe: 'rg', erreur, resultat, annoncer: R.annoncer, avant: () => { if (!magasin.sale('emails')) return true; erreur.textContent = t('rm_essai_ko'); return false; }, envoyer: a => R.ctx.fonction('admin-trip-blast', { methode: 'POST', corps: { test: a } }) });
     e.bouton.classList.add('vz-bt');
     return el('div', { class: 'rg-essai' }, el('h3', { texte: t('rm_essai') }), e.champ, erreur, e.bouton, resultat);

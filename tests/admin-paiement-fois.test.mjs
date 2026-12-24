@@ -33,7 +33,7 @@ for (const largeur of [375, 1280]) test(`${largeur} px : activer en 5 fois, aper
   await p.check(`${bloc} [data-fp-actif]`);
   assert.equal(await p.isVisible(`${bloc} [data-fp-reglages]`), true);
   await p.click(`${bloc} [data-fp="fois"] input[value="5"] >> xpath=..`);
-  const echs = await p.$$eval(`${bloc} .ad-fp-ech`, l => l.length);
+  const echs = await p.$$eval(`${bloc} .mka-fp-ech`, l => l.length);
   assert.equal(echs, 5, 'acompte + 4 échéances');
   assert.match(await p.textContent(`${bloc} [data-fp-apercu]`), /Pay in 5/);
   await p.fill(`${bloc} [data-fp-champ="acompte"]`, '500');
@@ -49,7 +49,7 @@ for (const largeur of [375, 1280]) test(`${largeur} px : activer en 5 fois, aper
   assert.match(await p.textContent('[data-bp-carte="pt99_vip"]'), /5×|in 5/);
   assert.equal(await p.$('[data-bp-carte="pt99_welcome"] [data-fp-pastille]'), null);
   assert.equal(await p.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth), true, 'pas de débordement');
-  const petits = await p.$$eval('[data-fp-bloc] button, [data-fp-bloc] .ad-cp-choix, [data-fp-bloc] .ad-fp-interrupteur, [data-fp-bloc] .ad-case', l => l.filter(x => x.offsetParent && x.getBoundingClientRect().height < 44).map(x => x.textContent));
+  const petits = await p.$$eval('[data-fp-bloc] button, [data-fp-bloc] .mka-cp-choix, [data-fp-bloc] .mka-fp-interrupteur, [data-fp-bloc] .mka-case', l => l.filter(x => x.offsetParent && x.getBoundingClientRect().height < 44).map(x => x.textContent));
   assert.deepEqual(petits, [], 'cibles de 44 px');
   assert.deepEqual(p.errs, []);
   await p.context().close();

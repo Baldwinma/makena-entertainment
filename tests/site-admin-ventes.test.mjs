@@ -38,8 +38,8 @@ test('vue d’ensemble d’abord : chiffres clés, 30 jours (aujourd’hui en or
     assert.match(await p.textContent('[data-tuile="encaisse"]'), /\$12,345\.00/);
     assert.match(await p.textContent('[data-tuile="encaisse"]'), /\+40 %/);
     assert.match(await p.textContent('[data-tuile="panier"]'), /\$58\.79/);
-    assert.equal(await p.locator('[data-histo] .ad-histo-b').count(), 30);
-    assert.equal(await p.locator('[data-histo] .ad-histo-b--auj .ad-histo-v').count(), 1, 'aujourd’hui marqué');
+    assert.equal(await p.locator('[data-histo] .mka-histo-b').count(), 30);
+    assert.equal(await p.locator('[data-histo] .mka-histo-b--auj .mka-histo-v').count(), 1, 'aujourd’hui marqué');
     assert.match(await p.getAttribute('[data-histo] svg', 'aria-label'), /\$420\.00/);
     assert.equal(await p.locator('[data-classement-voir]').count(), 1, 'un billet inconnu n’ouvre rien');
     const h = await p.$eval('[data-classement-voir]', x => x.getBoundingClientRect().height);
@@ -62,7 +62,7 @@ test('vue d’ensemble indisponible : le détail reste utilisable et « Recharge
     '**/.netlify/functions/admin-sales-summary': r => (n++ ? r.fulfill(json(200, RESUME)) : r.fulfill(json(500, { error: 'x' }))),
   } });
   await p.goto(srv.url + '/admin#/ventes');
-  await p.waitForSelector('[data-ve-apercu] .ad-err');
+  await p.waitForSelector('[data-ve-apercu] .mka-err');
   assert.ok(await p.$('#ve-soiree option[value="e1"]'));
   await p.click('[data-ve-apercu] button');
   await p.waitForSelector('[data-tuile="encaisse"]');
@@ -93,12 +93,12 @@ test('remboursement : montant prévu, confirmation qui nomme l’acheteur, requ�
     assert.match(await p.textContent('[data-commande="o2"]'), /Remboursé|Refunded/);
     assert.equal(await p.inputValue('[data-commande="o1"] input'), '80.00');
     assert.equal(await p.inputValue('[data-commande="o3"] input'), '60.00', 'part fixée (75) plafonnée au montant payé (60)');
-    assert.ok(await p.$eval('[data-commande="o1"] .ad-cmd-remb', x => x.hidden), 'remboursement replié par défaut');
+    assert.ok(await p.$eval('[data-commande="o1"] .mka-cmd-remb', x => x.hidden), 'remboursement replié par défaut');
     await p.click('[data-ve-ouvrir="o1"]');
     assert.equal(await p.getAttribute('[data-ve-ouvrir="o1"]', 'aria-expanded'), 'true');
     await p.fill('[data-commande="o1"] input', '200');
     await p.click('[data-ve-rembourser="o1"]');
-    assert.match(await p.textContent('[data-commande="o1"] .ad-err'), /80/);
+    assert.match(await p.textContent('[data-commande="o1"] .mka-err'), /80/);
     await p.fill('[data-commande="o1"] input', '30');
     let message = '';
     p.once('dialog', d => { message = d.message(); d.accept(); });
@@ -126,7 +126,7 @@ test('remboursement : montant prévu, confirmation qui nomme l’acheteur, requ�
     await p.fill('#ve-message', 'Hi {name},\nNew venue.');
     p.once('dialog', d => { assert.match(d.message(), /2/); d.accept(); });
     await p.click('[data-ve-envoyer]');
-    await p.waitForSelector('[data-ve-resultat] .ad-note');
+    await p.waitForSelector('[data-ve-resultat] .mka-note');
     const { envoi, ...reste } = envois.blast[0].corps;
     assert.deepEqual(reste, { eventId: 'dc_all_white_boat_party', subject: 'Change of venue', body: 'Hi {name},\nNew venue.' });
     assert.match(envoi, /^[\w-]{8,64}$/, 'un identifiant par clic : renvoyer le même jour repart');
@@ -182,7 +182,7 @@ test('e-mail aux acheteurs : « Envoyer un essai » écrit seulement à l’adre
   assert.match(await p.textContent('#ve-email-err'), /adresse|address/i, 'adresse d’essai demandée');
   await p.fill('#ve-essai', 'moi@makenaevents.com');
   await p.click('[data-ve-essai]');
-  await p.waitForSelector('[data-ve-resultat] .ad-note');
+  await p.waitForSelector('[data-ve-resultat] .mka-note');
   assert.deepEqual(blast, [{ eventId: 'dc_all_white_boat_party', subject: 'Change of venue', body: 'Hi {name}', test: 'moi@makenaevents.com' }]);
   assert.equal(dialogues, 0);
   assert.match(await p.textContent('[data-ve-resultat]'), /moi@makenaevents\.com/);

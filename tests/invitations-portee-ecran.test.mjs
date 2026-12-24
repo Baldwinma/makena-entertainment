@@ -39,13 +39,13 @@ test('Réglages › Invitations : choisir « soirées choisies » montre les cas
       const v = inv.normaliser(JSON.parse((await base.lire(inv.CLE)).value));
       assert.deepEqual([v.portee, v.billets, v.validite_mois], ['billets', ['pt_closing'], 6]);
       /* cases ≥ 44px de haut, pas de débordement */
-      const h = await p.locator('[data-chemin="billets"] label.ad-case').evaluateAll(l => l.map(x => x.getBoundingClientRect().height));
+      const h = await p.locator('[data-chemin="billets"] label.mka-case').evaluateAll(l => l.map(x => x.getBoundingClientRect().height));
       assert.ok(h.every(x => x >= 44), String(h));
       assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth));
       /* nom et date séparés, date lisible ; ligne cochée teintée */
-      assert.equal(await p.textContent('[data-chemin="billets"] label:has([value="pt_closing"]) .ad-case-nom'), 'Closing Night');
-      assert.match(await p.textContent('[data-chemin="billets"] label:has([value="pt_closing"]) .ad-case-detail'), /2027/);
-      const fonds = await p.locator('[data-chemin="billets"] label.ad-case').evaluateAll(l => l.map(x => getComputedStyle(x).backgroundColor));
+      assert.equal(await p.textContent('[data-chemin="billets"] label:has([value="pt_closing"]) .mka-case-nom'), 'Closing Night');
+      assert.match(await p.textContent('[data-chemin="billets"] label:has([value="pt_closing"]) .mka-case-detail'), /2027/);
+      const fonds = await p.locator('[data-chemin="billets"] label.mka-case').evaluateAll(l => l.map(x => getComputedStyle(x).backgroundColor));
       assert.notEqual(fonds[0], fonds[1]);
       await p.screenshot({ path: `/tmp/claude-0/s/696797096593/scratchpad/invit-portee-${largeur}.png`, fullPage: true });
       await p.locator('[data-chemin="billets"]').screenshot({ path: `/tmp/claude-0/s/696797096593/scratchpad/invit-cases-${largeur}.png` });

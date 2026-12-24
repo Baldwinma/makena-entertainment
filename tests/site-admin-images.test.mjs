@@ -119,13 +119,13 @@ async function editeur(routes, largeur) {
 test('choisir une image du site : recherche, clic, champ et vignette à jour, focus rendu', async () => {
   const p = await editeur({ '**/.netlify/functions/admin-images*': liste({ espace: true, images: [] }) });
   await p.click('[data-image-choisir="photo"]');
-  await p.waitForSelector('#ad-images:not([hidden]) [data-image]');
-  await p.fill('#ad-img-cherche', 'voyages/afriskii');
-  assert.equal(await p.$$eval('#ad-images [data-image]', l => l.filter(x => x.offsetParent).length), 1);
+  await p.waitForSelector('#mka-images:not([hidden]) [data-image]');
+  await p.fill('#mka-img-cherche', 'voyages/afriskii');
+  assert.equal(await p.$$eval('#mka-images [data-image]', l => l.filter(x => x.offsetParent).length), 1);
   await p.click('[data-image="images/voyages/afriskii.webp"]');
-  assert.equal(await p.isHidden('#ad-images'), true);
+  assert.equal(await p.isHidden('#mka-images'), true);
   assert.equal(await p.inputValue('[data-chemin="photo"]'), 'images/voyages/afriskii.webp');
-  assert.match(await p.getAttribute('.ad-champ:has([data-chemin="photo"]) .ad-vignette', 'src'), /\/images\/voyages\/afriskii\.webp$/);
+  assert.match(await p.getAttribute('.mka-champ:has([data-chemin="photo"]) .mka-vignette', 'src'), /\/images\/voyages\/afriskii\.webp$/);
   assert.equal(await p.evaluate(() => document.activeElement.dataset.imageChoisir), 'photo');
   assert.deepEqual(p.errs, []);
 });
@@ -140,41 +140,41 @@ test('envoyer une image : description facultative, convertie en WebP, adresse et
   } });
   await p.fill('[data-chemin="photo_alt"]', '');
   await p.click('[data-image-choisir="photo"]');
-  await p.waitForSelector('#ad-images:not([hidden])');
-  await p.setInputFiles('#ad-img-fichier', join(RACINE, 'images/logo-transparent.png'));
-  assert.equal(await p.$$eval('#ad-img-desc[required]', l => l.length), 0, 'description facultative');
-  await p.fill('#ad-img-desc', 'Brunch au bord de l’eau');
+  await p.waitForSelector('#mka-images:not([hidden])');
+  await p.setInputFiles('#mka-img-fichier', join(RACINE, 'images/logo-transparent.png'));
+  assert.equal(await p.$$eval('#mka-img-desc[required]', l => l.length), 0, 'description facultative');
+  await p.fill('#mka-img-desc', 'Brunch au bord de l’eau');
   await p.click('[data-image-envoyer]');
-  await p.waitForSelector('#ad-images', { state: 'hidden' });
+  await p.waitForSelector('#mka-images', { state: 'hidden' });
   assert.equal(recu.type, 'image/webp');
   assert.equal(recu.nom, 'Brunch au bord de l’eau');
   assert.equal(recu.octets.subarray(8, 12).toString(), 'WEBP');
   assert.equal(await p.inputValue('[data-chemin="photo"]'), 'https://sb.test/storage/v1/object/public/site/envois/2026-12-brunch-abc123.webp');
   assert.equal(await p.inputValue('[data-chemin="photo_alt"]'), 'Brunch au bord de l’eau');
-  assert.match(await p.getAttribute('.ad-champ:has([data-chemin="photo"]) .ad-vignette', 'src'), /^https:\/\/sb\.test\//);
+  assert.match(await p.getAttribute('.mka-champ:has([data-chemin="photo"]) .mka-vignette', 'src'), /^https:\/\/sb\.test\//);
 });
 
 test('espace absent : explication claire, envoi désactivé, images du site toujours proposées', async () => {
   const p = await editeur({ '**/.netlify/functions/admin-images*': liste({ espace: false, images: [] }) });
   await p.click('[data-image-choisir="photo"]');
-  await p.waitForSelector('#ad-images:not([hidden]) [data-image]');
-  assert.match(await p.textContent('#ad-images'), /a-appliquer\.sql/);
+  await p.waitForSelector('#mka-images:not([hidden]) [data-image]');
+  assert.match(await p.textContent('#mka-images'), /a-appliquer\.sql/);
   assert.equal(await p.isDisabled('[data-image-envoyer]'), true);
-  assert.ok((await p.$$('#ad-images [data-image]')).length > 20);
+  assert.ok((await p.$$('#mka-images [data-image]')).length > 20);
   await p.keyboard.press('Escape');
-  assert.equal(await p.isHidden('#ad-images'), true);
+  assert.equal(await p.isHidden('#mka-images'), true);
 });
 
 test('fichier trop lourd ou d’un autre type : refusé avant tout envoi, avec la raison', async () => {
   let envois = 0;
   const p = await editeur({ '**/.netlify/functions/admin-images*': r => { if (r.request().method() === 'POST') envois++; r.fulfill({ contentType: 'application/json', body: '{"espace":true,"images":[]}' }); } });
   await p.click('[data-image-choisir="photo"]');
-  await p.waitForSelector('#ad-images:not([hidden])');
-  await p.setInputFiles('#ad-img-fichier', { name: 'gros.jpg', mimeType: 'image/jpeg', buffer: Buffer.alloc(9 * 1024 * 1024) });
+  await p.waitForSelector('#mka-images:not([hidden])');
+  await p.setInputFiles('#mka-img-fichier', { name: 'gros.jpg', mimeType: 'image/jpeg', buffer: Buffer.alloc(9 * 1024 * 1024) });
   assert.match(await p.textContent('#err-ad-img-fichier'), /8 Mo/);
-  await p.setInputFiles('#ad-img-fichier', { name: 'anim.gif', mimeType: 'image/gif', buffer: Buffer.from('GIF89a') });
+  await p.setInputFiles('#mka-img-fichier', { name: 'anim.gif', mimeType: 'image/gif', buffer: Buffer.from('GIF89a') });
   assert.match(await p.textContent('#err-ad-img-fichier'), /JPEG, PNG ou WebP/);
-  await p.fill('#ad-img-desc', 'x');
+  await p.fill('#mka-img-desc', 'x');
   await p.click('[data-image-envoyer]');
   assert.equal(envois, 0);
 });
@@ -182,8 +182,8 @@ test('fichier trop lourd ou d’un autre type : refusé avant tout envoi, avec l
 for (const largeur of [375, 1280]) test(`sélecteur d’images sans débordement à ${largeur}px`, async () => {
   const p = await editeur({ '**/.netlify/functions/admin-images*': liste({ espace: true, images: [] }) }, largeur);
   await p.click('[data-image-choisir="photo"]');
-  await p.waitForSelector('#ad-images:not([hidden]) [data-image]');
-  assert.equal(await p.evaluate(() => { const e = document.querySelector('#ad-images'); return e.scrollWidth > e.clientWidth || document.documentElement.scrollWidth > document.documentElement.clientWidth; }), false);
+  await p.waitForSelector('#mka-images:not([hidden]) [data-image]');
+  assert.equal(await p.evaluate(() => { const e = document.querySelector('#mka-images'); return e.scrollWidth > e.clientWidth || document.documentElement.scrollWidth > document.documentElement.clientWidth; }), false);
 });
 
 test('taille annoncée trop grande : 413 sans lire le corps', async () => {
@@ -208,11 +208,11 @@ test('envoi d’image avec une session expirée : fenêtre fermée, écran de co
   } });
   await p.fill('[data-chemin="photo_alt"]', 'Texte en cours');
   await p.click('[data-image-choisir="photo"]');
-  await p.waitForSelector('#ad-images:not([hidden])');
-  await p.setInputFiles('#ad-img-fichier', join(RACINE, 'images/logo-transparent.png'));
-  await p.fill('#ad-img-desc', 'Une photo');
+  await p.waitForSelector('#mka-images:not([hidden])');
+  await p.setInputFiles('#mka-img-fichier', join(RACINE, 'images/logo-transparent.png'));
+  await p.fill('#mka-img-desc', 'Une photo');
   await p.click('[data-image-envoyer]');
-  await p.waitForSelector('#ad-login');
-  assert.equal(await p.isHidden('#ad-images'), true);
+  await p.waitForSelector('#mka-login');
+  assert.equal(await p.isHidden('#mka-images'), true);
   assert.equal(await p.evaluate(() => Object.keys(localStorage).filter(k => k.startsWith('mk-admin-reprise')).length), 1, 'saisie gardée');
 });

@@ -53,7 +53,7 @@ test('jauge, rythme, icônes de résultat, initiales ; 375 et 1280', async () =>
     const t = await p.$eval('[data-sc-icone]', x => x.getBoundingClientRect().width);
     assert.ok(t >= 40, 'grande icône : ' + t);
     assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
-    const petits = await p.evaluate(() => [...document.querySelectorAll('main *')].filter(x => !x.closest('.ad-cache') && x.childElementCount === 0 && x.textContent.trim() && x.getClientRects().length && parseFloat(getComputedStyle(x).fontSize) < 13).map(x => x.textContent.trim()));
+    const petits = await p.evaluate(() => [...document.querySelectorAll('main *')].filter(x => !x.closest('.mka-cache') && x.childElementCount === 0 && x.textContent.trim() && x.getClientRects().length && parseFloat(getComputedStyle(x).fontSize) < 13).map(x => x.textContent.trim()));
     assert.deepEqual(petits, []);
     assert.deepEqual(p.errs, []);
     await p.context().close();

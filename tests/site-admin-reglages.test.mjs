@@ -59,7 +59,7 @@ test('écran Réglages › Séjours : prix modifié puis enregistré dans site:s
     await p.click('[data-vz-aller="sejour"] >> nth=0');
     await p.fill('.vz-pan [data-chemin="chambres[1].prix"]', '899');
     await p.click('.vz-pan [data-ad-action="reglage"]');
-    await p.waitForFunction(() => /enregistr/i.test(document.querySelector('.ad-etat')?.textContent || ''));
+    await p.waitForFunction(() => /enregistr/i.test(document.querySelector('.mka-etat')?.textContent || ''));
     assert.equal(JSON.parse(base.m.get('site:sejours').value).sejours[0].chambres[1].prix, 899);
     assert.deepEqual(p.errs, []);
     await p.context().close();
@@ -96,13 +96,13 @@ test('écran Réglages › Textes : groupes repliés ; un texte ouvert, modifié
     const base = baseMemoire();
     const p = await ouvrirAdmin(nav, srv, { base });
     await p.goto(srv.url + '/admin#/reglages/textes');
-    await p.waitForSelector('[data-rg="textes"] details.ad-groupe');
-    assert.equal(await p.locator('[data-rg="textes"] details.ad-groupe[open]').count(), 0, 'tous repliés');
+    await p.waitForSelector('[data-rg="textes"] details.mka-groupe');
+    assert.equal(await p.locator('[data-rg="textes"] details.mka-groupe[open]').count(), 0, 'tous repliés');
     assert.equal(await p.isVisible('[data-chemin="partage.inscrire"]'), false);
-    await p.click('[data-rg="textes"] details.ad-groupe:has([data-chemin="partage.inscrire"]) > summary');
+    await p.click('[data-rg="textes"] details.mka-groupe:has([data-chemin="partage.inscrire"]) > summary');
     await p.fill('[data-chemin="partage.inscrire"]', 'Join the list');
     await p.click('[data-ad-action="reglage"]');
-    await p.waitForFunction(() => /enregistr/i.test(document.querySelector('.ad-etat')?.textContent || ''));
+    await p.waitForFunction(() => /enregistr/i.test(document.querySelector('.mka-etat')?.textContent || ''));
     assert.equal(JSON.parse(base.m.get('site:textes').value).partage.inscrire, 'Join the list');
     assert.deepEqual(p.errs, []);
     await p.context().close();
@@ -142,7 +142,7 @@ test('écran Réglages : « Versions précédentes » remet une ancienne version
     await p.click(modifier);
     await p.fill(prix, '899');
     await p.click('.vz-pan [data-ad-action="reglage"]');
-    await p.waitForFunction(() => /enregistr/i.test(document.querySelector('.ad-etat')?.textContent || '') && !document.querySelector('.vz-pan')?.open);
+    await p.waitForFunction(() => /enregistr/i.test(document.querySelector('.mka-etat')?.textContent || '') && !document.querySelector('.vz-pan')?.open);
     assert.match(await p.textContent(affiche), /899/);
     await p.click('[data-rg-versions]');
     await p.waitForSelector('[data-ad-historique] [data-version="0"] button');
@@ -196,7 +196,7 @@ test('écran Réglages : après un enregistrement, la liste des versions est rel
       await p.waitForFunction(() => !document.querySelector('.vz-pan').open);
     };
     await p.waitForSelector('[data-rg-sejour]');
-    await versions('.ad-meta');
+    await versions('.mka-meta');
     await enregistrer('899'); await versions('[data-version="0"]');
     await enregistrer('950'); await versions('[data-version="1"]');
     assert.deepEqual(p.errs, []);

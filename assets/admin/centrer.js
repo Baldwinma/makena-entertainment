@@ -15,8 +15,8 @@ export function lireCentre(v) {
 
 /** Photo d'un champ, entière, avec son point à garder visible : on touche l'endroit, ou flèches du clavier. */
 export function pointSurPhoto(img, { lire, poser }) {
-  const point = el('span', { class: 'ad-centre-point', 'aria-hidden': 'true' });
-  const zone = el('div', { class: 'ad-photo-point', 'data-photo-point': true, tabindex: '0', role: 'group' }, img, point);
+  const point = el('span', { class: 'mka-centre-point', 'aria-hidden': 'true' });
+  const zone = el('div', { class: 'mka-photo-point', 'data-photo-point': true, tabindex: '0', role: 'group' }, img, point);
   const maj = () => { const [x, y] = lireCentre(lire()); point.style.left = x + '%'; point.style.top = y + '%'; zone.setAttribute('aria-label', t('ce_zone', { x, y })); };
   const mettre = (x, y) => { const v = `${borne(x)} ${borne(y)}`; if (v !== lire()) poser(v); maj(); };
   zone.addEventListener('click', ev => { const r = img.getBoundingClientRect(); if (r.width && r.height) mettre(((ev.clientX - r.left) / r.width) * 100, ((ev.clientY - r.top) / r.height) * 100); });
@@ -27,7 +27,7 @@ export function pointSurPhoto(img, { lire, poser }) {
   });
   /* photo absente ou introuvable : pas de point à poser */
   const presence = () => { zone.hidden = !img.getAttribute('src'); };
-  img.addEventListener('error', () => zone.classList.add('ad-photo-point--sans')); img.addEventListener('load', () => { zone.classList.remove('ad-photo-point--sans'); presence(); });
+  img.addEventListener('error', () => zone.classList.add('mka-photo-point--sans')); img.addEventListener('load', () => { zone.classList.remove('mka-photo-point--sans'); presence(); });
   new MutationObserver(presence).observe(img, { attributes: true, attributeFilter: ['src', 'style'] });
   new MutationObserver(maj).observe(img, { attributes: true, attributeFilter: ['style'] });
   presence(); maj();
@@ -36,7 +36,7 @@ export function pointSurPhoto(img, { lire, poser }) {
 
 export function centrerImage({ src, centre }) {
   return new Promise(resoudre => {
-    const panneau = document.getElementById('ad-images');
+    const panneau = document.getElementById('mka-images');
     const retour = document.activeElement;
     let [x, y] = lireCentre(centre), fini = false, finVide = () => {};
     const fermer = r => {
@@ -48,10 +48,10 @@ export function centrerImage({ src, centre }) {
     };
     const echap = ev => { if (ev.key === 'Escape') { ev.stopPropagation(); fermer(null); } };
 
-    const point = el('span', { class: 'ad-centre-point', 'aria-hidden': 'true' });
+    const point = el('span', { class: 'mka-centre-point', 'aria-hidden': 'true' });
     const photo = el('img', { src, alt: '', draggable: 'false' });
-    const zone = el('div', { class: 'ad-centre-zone', 'data-centre-zone': true, tabindex: '0', role: 'group' }, photo, point);
-    const apercus = FORMATS.map(([k, ratio]) => el('figure', { class: 'ad-centre-apercu', 'data-apercu': k },
+    const zone = el('div', { class: 'mka-centre-zone', 'data-centre-zone': true, tabindex: '0', role: 'group' }, photo, point);
+    const apercus = FORMATS.map(([k, ratio]) => el('figure', { class: 'mka-centre-apercu', 'data-apercu': k },
       Object.assign(el('img', { src, alt: '' }), { style: `aspect-ratio:${ratio}` }), el('figcaption', { texte: t('ce_' + k) })));
     const maj = () => {
       point.style.left = x + '%'; point.style.top = y + '%';
@@ -73,14 +73,14 @@ export function centrerImage({ src, centre }) {
     });
 
     remplir(panneau,
-      el('div', { class: 'ad-panneau-tete' }, el('h2', { id: 'ad-images-t', texte: t('ce_titre') }), el('button', { type: 'button', class: 'ad-bt', texte: t('fermer_panneau'), onclick: () => fermer(null) })),
-      el('div', { class: 'ad-panneau-corps ad-centre' },
-        el('p', { class: 'ad-aide', texte: t('ce_aide') }),
+      el('div', { class: 'mka-panneau-tete' }, el('h2', { id: 'mka-images-t', texte: t('ce_titre') }), el('button', { type: 'button', class: 'mka-bt', texte: t('fermer_panneau'), onclick: () => fermer(null) })),
+      el('div', { class: 'mka-panneau-corps mka-centre' },
+        el('p', { class: 'mka-aide', texte: t('ce_aide') }),
         zone,
-        el('div', { class: 'ad-centre-apercus' }, ...apercus),
-        el('div', { class: 'ad-centre-actions' },
-          el('button', { type: 'button', class: 'ad-bt ad-bt--principal', 'data-centre-valider': true, texte: t('ce_valider'), onclick: () => fermer(`${x} ${y}`) }),
-          el('button', { type: 'button', class: 'ad-bt', 'data-centre-milieu': true, texte: t('ce_milieu'), onclick: () => { x = 50; y = 50; maj(); zone.focus(); } }))));
+        el('div', { class: 'mka-centre-apercus' }, ...apercus),
+        el('div', { class: 'mka-centre-actions' },
+          el('button', { type: 'button', class: 'mka-bt mka-bt--principal', 'data-centre-valider': true, texte: t('ce_valider'), onclick: () => fermer(`${x} ${y}`) }),
+          el('button', { type: 'button', class: 'mka-bt', 'data-centre-milieu': true, texte: t('ce_milieu'), onclick: () => { x = 50; y = 50; maj(); zone.focus(); } }))));
     maj();
     rester(panneau); panneau.hidden = false; bloquerFond(true);
     document.addEventListener('keydown', echap, true); finVide = auVide(panneau, () => fermer(null));

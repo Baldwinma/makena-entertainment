@@ -42,7 +42,7 @@ export function figer(html, maintenant = Date.now()) {
 const dessin = p => el('span', { class: 'pg-vi-d', 'aria-hidden': 'true' }, p.photo ? el('img', { src: p.photo, alt: '', loading: 'lazy', decoding: 'async', onerror: ev => ev.target.remove() }) : null, el('b', { texte: p.titre }));
 
 /** Forme de la vitrine pendant le chargement de la liste. */
-export const squeletteVitrine = () => el('div', { class: 'pg-vi-sq', role: 'status', 'aria-busy': 'true', 'aria-label': t('chargement') }, ...['a', 'b', 'c'].map(c => el('span', { class: 'ad-sq-b pg-vi-sq-' + c })));
+export const squeletteVitrine = () => el('div', { class: 'pg-vi-sq', role: 'status', 'aria-busy': 'true', 'aria-label': t('chargement') }, ...['a', 'b', 'c'].map(c => el('span', { class: 'mka-sq-b pg-vi-sq-' + c })));
 
 /** etat : gardé entre deux visites ({ rayon, page }) ; publier(page, bouton) ; surChoisir(id) ouvre la fiche. Porte .placer() et .maj(). */
 export function vitrine({ pages, etat, jeton, publier, surCreer, surChoisir }) {

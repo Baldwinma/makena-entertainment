@@ -10,7 +10,7 @@ export function ligneDelai(regl, { enregistrer, annoncer }) {
   let valeur = (regl.settings || []).find(x => x.key === 'sold_out_delay_hours')?.value ?? '24';
   const sous = el('small'), dire = () => { sous.textContent = t('bl_delai_s', { n: valeur }); };
   function ouvrir() {
-    const err = el('p', { class: 'ad-err', id: 'bi-delai-err', role: 'alert' });
+    const err = el('p', { class: 'mka-err', id: 'bi-delai-err', role: 'alert' });
     const c = compteur({ id: 'bi-delai', valeur, min: 1, nom: t('bl_heures'), attrs: { inputmode: 'numeric', 'aria-describedby': 'bi-delai-err' }, surSaisie: () => { err.textContent = ''; c.input.removeAttribute('aria-invalid'); } });
     const bt = el('button', { type: 'button', class: 'vz-bt vz-bt--plein', 'data-bi-delai': true, texte: t('bi_delai_enr'), onclick: async () => {
       const v = c.input.value.trim();

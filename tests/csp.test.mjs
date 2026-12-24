@@ -89,7 +89,7 @@ test('/admin sous CSP : écrans et aperçu sans violation', async () => {
   await p.keyboard.press('Escape');
   await p.evaluate(() => { location.hash = '#/page/commun'; });
   await p.click('[data-ad-action="apercu"]');
-  await p.waitForSelector('.ad-apercu-cadre');
+  await p.waitForSelector('.mka-apercu-cadre');
   await p.waitForTimeout(800);
   assert.deepEqual(violations, []);
   assert.deepEqual(p.errs, []);

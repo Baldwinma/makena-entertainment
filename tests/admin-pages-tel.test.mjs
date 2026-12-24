@@ -35,11 +35,11 @@ test('375 : l’arbre se déplie sur place, branche passée, ajout, recherche', 
   assert.equal(await p.isVisible('[data-ad-ligne="pool-parties-portimao"]'), false, 'refermée');
 
   /* recherche : la branche s'ouvre sur le résultat, effacer rend l'arbre */
-  await p.fill('#ad-cherche', 'boat');
+  await p.fill('#mka-cherche', 'boat');
   await p.waitForSelector('[data-ad-resultats]:not(:empty)');
   assert.ok(await p.isVisible('[data-ad-ligne="portimao-makena-boat-party"]'));
-  assert.equal(await p.locator('#ad-cherche').count(), 1);
-  await p.fill('#ad-cherche', '');
+  assert.equal(await p.locator('#mka-cherche').count(), 1);
+  await p.fill('#mka-cherche', '');
   await p.waitForFunction(() => document.querySelector('[data-ad-ligne="privacy"]')?.offsetParent);
   assert.deepEqual(p.errs, []);
   await p.context().close();
@@ -55,12 +55,12 @@ test('375 : éditeur plein écran, sections ‹ liste › et fil, barre sur une 
   await p.click('[data-pg-editer]');
   await p.waitForSelector('[data-som-select]');
   /* onglets du bas masqués, barre d'actions collée en bas, sur une seule ligne */
-  assert.equal(await p.isVisible('.ad-tete'), false);
-  const barre = await p.$$eval('.ad-barre > button', l => l.map(x => { const r = x.getBoundingClientRect(); return { top: Math.round(r.top), h: r.height, droite: r.right }; }));
+  assert.equal(await p.isVisible('.mka-tete'), false);
+  const barre = await p.$$eval('.mka-barre > button', l => l.map(x => { const r = x.getBoundingClientRect(); return { top: Math.round(r.top), h: r.height, droite: r.right }; }));
   assert.ok(barre.length >= 2);
   assert.equal(new Set(barre.map(x => x.top)).size, 1, JSON.stringify(barre));
   assert.ok(barre.every(x => x.h >= 44 && x.droite <= 375));
-  assert.equal(await p.$eval('.ad-barre', x => Math.round(window.innerHeight - x.getBoundingClientRect().bottom)), 0);
+  assert.equal(await p.$eval('.mka-barre', x => Math.round(window.innerHeight - x.getBoundingClientRect().bottom)), 0);
   /* sections : une à la fois, ‹ liste › */
   assert.equal(await p.isVisible('[data-som-liste]'), false);
   const n = await p.$$eval('[data-som-select] option', l => l.length);
@@ -70,7 +70,7 @@ test('375 : éditeur plein écran, sections ‹ liste › et fil, barre sur une 
   await p.click('[data-som-tel-suivant]');
   assert.equal(await p.inputValue('[data-som-select]'), '1');
   assert.deepEqual(await p.$$eval('[data-som-fil] i', l => l.slice(0, 2).map(x => x.className)), ['fait', 'ici'], 'le fil avance');
-  assert.equal(await p.$$eval('.ad-form > .ad-section', l => l.filter(s => !s.hidden).length), 1);
+  assert.equal(await p.$$eval('.mka-form > .mka-section', l => l.filter(s => !s.hidden).length), 1);
   await p.selectOption('[data-som-select]', '0');
   assert.equal(await p.isVisible('#sec-1'), true);
   /* lien vers la page en ligne : avec l'adresse, dans la dernière section */
@@ -81,7 +81,7 @@ test('375 : éditeur plein écran, sections ‹ liste › et fil, barre sur une 
   await p.screenshot({ path: '/tmp/claude-0/s/696797096593/scratchpad/pgt-editeur-375.png' });
   await p.click('[data-ad-retour]');
   await p.waitForSelector('[data-ad-arbre]');
-  assert.ok(await p.isVisible('.ad-tete'));
+  assert.ok(await p.isVisible('.mka-tete'));
   assert.deepEqual(p.errs, []);
   await p.context().close();
 });
@@ -91,7 +91,7 @@ test('375 : l’onglet Billets tient sur une ligne', async () => {
   const p = await ouvrirAdmin(b, srv, { largeur: 375 });
   await p.goto(srv.url + '/admin#/');
   await p.waitForSelector('[data-ad-ecran="billets"]');
-  const t = await p.$eval('[data-ad-ecran="billets"] .ad-nav-t', x => ({ texte: x.innerText.trim(), h: x.getBoundingClientRect().height, lh: parseFloat(getComputedStyle(x).lineHeight) || 16 }));
+  const t = await p.$eval('[data-ad-ecran="billets"] .mka-nav-t', x => ({ texte: x.innerText.trim(), h: x.getBoundingClientRect().height, lh: parseFloat(getComputedStyle(x).lineHeight) || 16 }));
   assert.equal(t.texte, 'Billets');
   assert.ok(t.h < t.lh * 1.5, JSON.stringify(t));
   await p.context().close();

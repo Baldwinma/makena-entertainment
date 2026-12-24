@@ -31,7 +31,7 @@ export function ouvrirFiche(ctx, id) {
   const zone = el('div', { class: 'bl-fiche', 'data-bp-panneau': id });
   const couleur = ctx.couleur(id), dest = ctx.destDe(id);
   const accueil = el('div', { class: 'bl-fiche-v' }), blocZone = el('div'), reste = el('div', { class: 'bl-lignes' }), remettre = el('div', { class: 'vz-actifs bl-remettre' });
-  const recap = el('div', { class: 'bl-recap', role: 'status' }), err = el('p', { class: 'ad-err', role: 'alert' });
+  const recap = el('div', { class: 'bl-recap', role: 'status' }), err = el('p', { class: 'mka-err', role: 'alert' });
   const btOk = el('button', { type: 'button', class: 'vz-bt vz-bt--plein', 'data-enregistrer': true, texte: t('bl_enregistrer'), onclick: enregistrer });
   const bas = pied(recap, err, el('div', { class: 'bl-cote' }, el('button', { type: 'button', class: 'vz-bt', 'data-bl-annuler': true, texte: t('bl_annuler'), onclick: () => { repartir(); peindre(); } }), btOk));
   let escalier = null;

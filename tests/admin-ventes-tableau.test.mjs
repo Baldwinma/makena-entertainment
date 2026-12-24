@@ -218,7 +218,7 @@ test('#/voyages ouvre Ventes sur les réservations de voyages ; plus de lien Voy
   const p = await ouvrirAdmin(b, srv, { routes });
   await p.goto(srv.url + '/admin#/voyages');
   await p.waitForSelector('[data-ve-voyages] [data-resa]');
-  assert.equal(await p.locator('.ad-nav a[href="#/voyages"]').count(), 0);
+  assert.equal(await p.locator('.mka-nav a[href="#/voyages"]').count(), 0);
   assert.ok(await p.$('[data-vt]'));
   assert.equal(await p.getAttribute('[data-vt-onglet="soirees"]', 'aria-selected'), 'true');
   assert.ok(await p.$('[data-ve-voyages][open]'), 'réservations dépliées');

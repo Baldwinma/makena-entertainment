@@ -1,6 +1,7 @@
 # Admin (vitesse, remboursements, accès)
 En cours : branche `travail` (poussée sur `DEV/vente-billets`), à fusionner ; tous les écrans refaits selon `maquettes/admin/v1`, mémoire courte et préparation des écrans. Mis dans `migrate-new-site` le 2026-12-24 (accord du propriétaire) ; `main` seulement sur son accord. Reste : essai du scan avec un vrai téléphone et un vrai billet ; un petit remboursement réel d'essai.
 
+- 2026-12-24 : Admin noir sur Samsung Internet : les bloqueurs de publicité cachent les noms « ad-… » (EasyList cache `#ad-main`). Tous les noms de l'Admin commencent par `mka-` ; ne plus jamais utiliser `ad-` (test `admin-bloqueur`).
 - 2026-12-24 : Médias : une photo ouverte dit chaque endroit où elle sert (page, champ, soirée) avec un lien vers l'éditeur ; page archivée, brouillon ou page absente de la liste sont dits. « Réglages » seul n'existe plus (`lieuxDe`, `images-usages.mjs`). Les copies `site:sauvegarde:*` (SQL du 17/12) et l'historique ne comptent pas : une photo citée là seulement est « Nulle part » et peut être supprimée.
 - 2026-12-24 : titres de l'Admin comme sur le site (Unbounded, majuscules, dernier mot en couleur) : `el('h1'|'h2', { texte })` le fait seul (`titre` dans `dom.js`) ; une question et une étiquette (`vz-quoi`, `pg-gr-n`) restent du texte.
 - 2026-12-24 : Réglages › Taille du texte : grande (d'origine), moyenne 93 %, petite 86 %, gardée sur l'appareil. Tout l'Admin suit la même échelle (`mkTaille` dans `theme.js`) ; une mesure d'écran s'écrit `calc(100dvh*var(--ech))`, jamais `100dvh` seul. Test : `admin-taille`.

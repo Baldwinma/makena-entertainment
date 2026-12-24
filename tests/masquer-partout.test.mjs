@@ -76,7 +76,7 @@ test('admin : « Masquer » sur les grands éléments d’une autre page (FAQ), 
   await p.goto(srv.url + '/admin#/page/portimao');
   await p.waitForSelector('[data-liste="faq"]');
   const n = await p.$$eval('[data-liste="faq"] > [data-element]', l => l.length);
-  assert.equal(await p.$$eval('[data-liste="faq"] > [data-element] > .ad-el-outils [data-element-masquer]', l => l.length), n);
+  assert.equal(await p.$$eval('[data-liste="faq"] > [data-element] > .mka-el-outils [data-element-masquer]', l => l.length), n);
   await p.click('[data-liste="faq"] > [data-element]:nth-child(1) > summary');
   await p.click('[data-liste="faq"] > [data-element]:nth-child(1) [data-element-masquer]');
   assert.match(await p.textContent('[data-liste="faq"] > [data-element]:nth-child(1) > summary'), /Masqué/);
@@ -89,6 +89,6 @@ test('admin : « Masquer » sur les grands éléments d’une autre page (FAQ), 
   await c.goto(srv.url + '/admin#/page/commun');
   await c.waitForSelector('[data-liste="menu"]'); await c.waitForSelector('[data-liste="lieux"]', { state: 'attached' });
   assert.equal(await c.$$eval('[data-liste="lieux"] [data-element-masquer], [data-liste="artistes"] [data-element-masquer], [data-liste="mediatheque"] [data-element-masquer]', l => l.length), 0);
-  assert.ok(await c.$$eval('[data-liste="menu"] > [data-element] > .ad-el-outils [data-element-masquer]', l => l.length) > 0, 'menu masquable');
+  assert.ok(await c.$$eval('[data-liste="menu"] > [data-element] > .mka-el-outils [data-element-masquer]', l => l.length) > 0, 'menu masquable');
   assert.deepEqual([...a.errs, ...c.errs], []);
 });

@@ -31,7 +31,7 @@ export function afficherImages(main, { annoncer }) {
   const choix = choixMultiple({ vus: () => (groupe === 'envois' ? vus() : []), marquer: (m, v) => vignettes.get(m.cle)?.marquer(v),
     retirer(l) { if (!l.length) return; listes.envois = listes.envois.filter(m => !l.includes(m)); l.forEach(m => vignettes.delete(m.cle)); peindre(); },
     dire(texte, mal = false) { note.textContent = texte; note.classList.toggle('me-note--mal', mal); if (texte) note.scrollIntoView({ block: 'center' }); } });
-  main.className = 'ad-main';
+  main.className = 'mka-main';
   const ecran = el('div', { class: 'vz me', 'data-images-ecran': true }, tete(t('images'), choix.bouton, rond(t('im_ajouter'), TRACES.ajout, { 'data-images-ajouter': true }, ajouter), filtrer), barre, actifs, note, zone, choix.barre);
   remplir(main, ecran);
 

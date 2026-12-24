@@ -49,7 +49,7 @@ test('ouvrir un écran charge son module ; un module introuvable donne un messag
   const l = await charges();
   assert.ok(l.filter(x => /\/assets\/admin/.test(x)).every(x => x.startsWith('/assets/admin-v/')), 'une seule adresse par module');
   await p.evaluate(() => { location.hash = '#/avis'; });
-  await p.waitForSelector('#ad-main [role="alert"]');
-  assert.equal(await p.locator('#ad-main button').count(), 1);
+  await p.waitForSelector('#mka-main [role="alert"]');
+  assert.equal(await p.locator('#mka-main button').count(), 1);
   assert.deepEqual(p.errs, []);
 });

@@ -24,7 +24,7 @@ const surTel = () => matchMedia('(max-width: 767.98px)').matches;
 /** ctx : { main, api, jeton, heure, annoncer, signaler, reprises, saisie, refus, ouvrirApercu } ; section : numéro de la section à montrer (1 = première). */
 export async function afficherPage(ctx, id, { restaurer = null, section = 1 } = {}) {
   const { main, api, annoncer, signaler, reprises, saisie } = ctx;
-  main.className = 'ad-main ad-main--form';
+  main.className = 'mka-main mka-main--form';
   main.setAttribute('aria-busy', 'true');
   const recharger = () => afficherPage(ctx, id);
   const retour = () => el('a', { href: '#/', class: 'vz-rond', 'data-ad-retour': true, 'aria-label': t('retour'), title: t('retour') }, picto('gauche'));
@@ -104,7 +104,7 @@ export async function afficherPage(ctx, id, { restaurer = null, section = 1 } = 
   if (page.chemin && id !== 'commun') {
     direct = apercuDirect({ chemin: () => page.chemin, valeurs: () => f.valeurs(), jeton: ctx.jeton, refus: ctx.refus, surRendu: google });
     direct.viser(() => textesDe(som.courante()));
-    f.element.addEventListener('focusin', ev => { const s = ev.target.closest('.ad-form > .ad-section'); if (s && ev.target.dataset.chemin) direct.viser(() => textesDe(ev.target.closest('[data-element]') || s, ev.target)); });
+    f.element.addEventListener('focusin', ev => { const s = ev.target.closest('.mka-form > .mka-section'); if (s && ev.target.dataset.chemin) direct.viser(() => textesDe(ev.target.closest('[data-element]') || s, ev.target)); });
   }
   f.element.addEventListener('input', () => setTimeout(som.marquerErreurs));
 
@@ -115,7 +115,7 @@ export async function afficherPage(ctx, id, { restaurer = null, section = 1 } = 
     page.modele === 'liens' ? statsLiens({ api }) : null,
     som.tel,
     el('div', { class: 'pe-grille' }, som.nav, direct?.panneau, el('div', { class: 'pe-champs', 'data-pe-champs': true }, f.element))),
-  el('div', { class: 'ad-barre pe-barre' }, ...boutons));
+  el('div', { class: 'mka-barre pe-barre' }, ...boutons));
   dire(); som.montrer(section - 1);
   direct?.demarrer();
   if (reprise) annoncer(t('reprise_dispo'), { ton: 'erreur', action: { texte: t('reprise_restaurer'), faire: () => {

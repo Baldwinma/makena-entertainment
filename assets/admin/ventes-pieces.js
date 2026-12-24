@@ -71,7 +71,7 @@ export function zoneVisites(ctx, rendre) {
     remplir(zone, squelette(t('vz_charge_visites'), 'court'));
     try { remplir(zone, ...[rendre(await ctx.visites())].flat()); } catch (e) {
       console.error('visites non lues', e);
-      remplir(zone, el('p', { class: 'ad-err', role: 'alert', texte: t('vz_err_visites') }), el('button', { type: 'button', class: 'ad-bt ad-bt--petit', 'data-vz-reessayer': true, texte: t('vz_reessayer'), onclick: lire }));
+      remplir(zone, el('p', { class: 'mka-err', role: 'alert', texte: t('vz_err_visites') }), el('button', { type: 'button', class: 'mka-bt mka-bt--petit', 'data-vz-reessayer': true, texte: t('vz_reessayer'), onclick: lire }));
     }
   };
   lire();

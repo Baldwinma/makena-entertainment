@@ -329,14 +329,32 @@ test('pass en verre : chacun sort un peu par le haut du bloc et y rentre, jamais
       for (let t = 0; t < 9000; t += 60) { a.forEach(x => { x.pause(); x.currentTime = t; });
         for (const [n, b] of [...document.querySelectorAll('.lk-bd')].entries()) { const k = b.getBoundingClientRect(); sorties[n] = Math.min(sorties[n], k.top - ca.top); repos[n] = Math.max(repos[n], k.top - ca.top); m = Math.min(m, k.left - ca.left, ca.right - k.right, bas.getBoundingClientRect().top - k.bottom); } }
       const i = getComputedStyle(document.querySelector('.lk-bd img')), n = document.querySelectorAll('.lk-bd b,.lk-bd small');
-      return { m, sorties, repos, fond: i.backgroundColor, filtre: i.filter, police: getComputedStyle(document.querySelector('.lk-bd b')).fontFamily, coupes: [...n].filter(x => x.scrollWidth > x.clientWidth + 1).length, reflet: getComputedStyle(document.querySelector('.lk-rf')).clipPath };
+      return { m, sorties, repos, fond: i.backgroundColor, filtre: i.filter, police: getComputedStyle(document.querySelector('.lk-bd b')).fontFamily, coupes: [...n].filter(x => x.scrollWidth > x.clientWidth + 1).length, reflet: getComputedStyle(document.querySelector('.lk-rf')).clipPath, trait: getComputedStyle(document.querySelector('.lk-rf')).backgroundImage };
     });
     assert.ok(r.m >= 4, `${width} : ${r.m}`);
     assert.ok(r.sorties.every(x => x <= -8 && x >= -28), `${width}, sortie nette mais petite : ${r.sorties}`); assert.ok(r.repos.every(x => x >= 4), `${width}, rentré : ${r.repos}`);
-    assert.equal(r.fond, 'rgba(0, 0, 0, 0)'); assert.equal(r.filtre, 'brightness(0)'); assert.match(r.police, /Unbounded/); assert.equal(r.coupes, 0); assert.match(r.reflet, /inset/);
+    assert.equal(r.fond, 'rgba(0, 0, 0, 0)'); assert.equal(r.filtre, 'brightness(0)'); assert.match(r.police, /Unbounded/); assert.equal(r.coupes, 0); assert.match(r.reflet, /inset/); assert.equal(r.trait, 'none', 'aucun trait en travers du verre');
     await p.context().close();
   }
   assert.match(await rendu('/links', avec(c => { c.affichage = { logo_passes: 'blanc' }; })), /class="lk-ev3 vif blanc"/);
+});
+
+test('pass en petite pile : la carte du milieu recouvre un peu ses voisines, jamais leurs textes', async () => {
+  for (const width of [320, 390, 430]) {
+    const p = await ouvrir({ viewport: { width, height: 800 } });
+    await p.evaluate(() => document.querySelector('.lk-ps').scrollIntoView({ block: 'center', behavior: 'instant' }));
+    await p.waitForFunction(() => !document.querySelector('.lk-ev').classList.contains('dort')); await p.waitForTimeout(1000);
+    const [chevauche, caches] = await p.evaluate(() => {
+      const an = document.getAnimations().filter(a => /^lk-(leve|balance)$/.test(a.animationName || '')), c = [...document.querySelectorAll('.lk-bd')], u = c[1].offsetWidth; let caches = 0;
+      for (let t = 0; t < 9000; t += 90) {
+        an.forEach(a => { a.pause(); a.currentTime = t; });
+        for (const i of [0, 2]) for (const e of c[i].querySelectorAll('b,small')) { const g = document.createRange(); g.selectNodeContents(e); const q = g.getBoundingClientRect(), y = (q.top + q.bottom) / 2; if ([q.left + 3, q.right - 3].some(x => c[1].contains(document.elementFromPoint(x, y)))) caches++; }
+      }
+      const x = b => new DOMMatrix(getComputedStyle(b).transform).e; return [[u + x(c[0]), u - x(c[2])].map(v => v / u), caches];
+    });
+    assert.ok(chevauche.every(v => v > .1 && v < .25), `${width} : ${chevauche}`); assert.equal(caches, 0, `${width} : textes cachés`);
+    await p.context().close();
+  }
 });
 
 test('premier écran : le haut des pass se voit déjà ; la vague ne mord pas le bouton', async () => {

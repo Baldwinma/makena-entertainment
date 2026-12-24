@@ -26,7 +26,7 @@ export function blocAdresse({ page, index, api, annoncer, surChange = () => {} }
   function formulaire() {
     const champ = el('input', { id: 'pg-adr', type: 'text', value: page.chemin, inputmode: 'url', autocapitalize: 'none', autocomplete: 'off', spellcheck: 'false',
       'aria-describedby': 'pg-adr-aide pg-adr-err', 'data-pg-adresse-champ': true, oninput: () => { err.textContent = ''; champ.removeAttribute('aria-invalid'); } });
-    const err = el('p', { class: 'ad-err', id: 'pg-adr-err', role: 'alert', 'data-pg-adresse-err': true });
+    const err = el('p', { class: 'mka-err', id: 'pg-adr-err', role: 'alert', 'data-pg-adresse-err': true });
     const ok = el('button', { type: 'button', class: 'vz-bt vz-bt--plein', 'data-pg-adresse-ok': true, texte: t('pg_adr_ok'), onclick: envoyer });
     champ.addEventListener('keydown', ev => { if (ev.key === 'Enter') { ev.preventDefault(); envoyer(); } if (ev.key === 'Escape') { ev.preventDefault(); ev.stopPropagation(); fermer(); } });
     async function envoyer() {
@@ -44,7 +44,7 @@ export function blocAdresse({ page, index, api, annoncer, surChange = () => {} }
         champ.setAttribute('aria-invalid', 'true'); champ.focus();
       }
     }
-    echanger(zone, 1, el('div', { class: 'ad-champ' }, el('label', { for: 'pg-adr', texte: t('pg_adr_champ') }), champ, el('p', { class: 'ad-aide', id: 'pg-adr-aide', texte: t('pg_adr_aide') }), err),
+    echanger(zone, 1, el('div', { class: 'mka-champ' }, el('label', { for: 'pg-adr', texte: t('pg_adr_champ') }), champ, el('p', { class: 'mka-aide', id: 'pg-adr-aide', texte: t('pg_adr_aide') }), err),
       el('div', { class: 'pg-deux' }, el('button', { type: 'button', class: 'vz-bt', texte: t('pg_annuler'), onclick: fermer }), ok));
     champ.focus({ preventScroll: true }); champ.select();
   }

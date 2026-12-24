@@ -33,7 +33,7 @@ export function apercuDirect({ chemin, valeurs, jeton, refus = () => {}, surRend
   const btGrand = rond('agrandir', t('di_agrandir'), { 'data-direct-agrandir': true, onclick: () => agrandir(true) });
   const btMasquer = rond('fermer', t('di_masquer'), { 'data-direct-masquer': true, onclick: () => basculer(false) });
   const btMontrer = el('button', { type: 'button', class: 'pe-direct-m', 'data-ad-action': 'direct', onclick: () => basculer(true) }, picto('oeil'), t('di_montrer'));
-  const panneau = el('aside', { class: 'pe-direct', id: 'ad-direct', 'data-ad-direct': 'pose', 'aria-label': t('di_titre') },
+  const panneau = el('aside', { class: 'pe-direct', id: 'mka-direct', 'data-ad-direct': 'pose', 'aria-label': t('di_titre') },
     el('div', { class: 'pe-direct-t' }, el('div', { class: 'pe-direct-n' }, el('h2', { texte: t('di_titre') }), etat), el('div', { class: 'pe-direct-f', role: 'group', 'aria-label': t('di_format') }, choix('mobile'), choix('ordinateur')), fermer),
     scene, el('div', { class: 'pe-direct-b' }, btGrand, btMasquer), btMontrer);
 

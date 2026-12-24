@@ -29,7 +29,7 @@ test('délai après la soirée : valeur lue, nombre entier ≥ 1 exigé, enregis
   assert.equal(posts.length, 0);
   await p.fill('#bi-delai', '48');
   await p.click('[data-bi-delai]');
-  await p.waitForFunction(() => /48/.test(document.querySelector('.ad-etat')?.textContent || ''));
+  await p.waitForFunction(() => /48/.test(document.querySelector('.mka-etat')?.textContent || ''));
   assert.match(await p.textContent('[data-bi-delai-ouvrir]'), /48 h/);
   assert.deepEqual(posts, [{ key: 'sold_out_delay_hours', value: '48' }]);
   assert.deepEqual(p.errs, []);
@@ -64,7 +64,7 @@ test('lieu imprimé sur le billet : une seule maison, dans la soirée de l’éc
   assert.equal(await p.getAttribute('[data-bi-lieu="dc_boat"] input', 'placeholder'), 'Pier 4, DC');
   await p.fill('[data-bi-lieu="dc_boat"] input', 'The Wharf, Pier 2');
   await p.click('[data-bi-lieu="dc_boat"] button');
-  await p.waitForFunction(() => /Wharf/.test(document.querySelector('.ad-etat')?.textContent || ''));
+  await p.waitForFunction(() => /Wharf/.test(document.querySelector('.mka-etat')?.textContent || ''));
   assert.deepEqual(posts, [{ ticketId: 'dc_boat', location: 'The Wharf, Pier 2' }]);
   assert.deepEqual(p.errs, []);
   await p.context().close();

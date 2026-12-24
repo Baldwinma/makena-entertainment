@@ -218,9 +218,9 @@ test('session expirée dans Billets : après reconnexion, les billets saisis peu
   await p.fill('[data-chemin="billets[0].paliers[0].nom"]', 'Early bird');
   await p.fill('[data-chemin="billets[0].paliers[0].prix"]', '25');
   await p.click('[data-ad-action="billets"]');
-  await p.waitForSelector('#ad-login');
-  await p.fill('#ad-user', 'lea'); await p.fill('#ad-pass', 'bon');
-  await p.click('#ad-login button[type=submit]');
+  await p.waitForSelector('#mka-login');
+  await p.fill('#mka-user', 'lea'); await p.fill('#mka-pass', 'bon');
+  await p.click('#mka-login button[type=submit]');
   await p.waitForFunction(() => /gardées sur cet appareil/.test(document.querySelector('[data-ad-etat]')?.textContent || ''));
   assert.equal(await p.$('[data-chemin="billets[0].nom"]'), null, 'version enregistrée affichée d’abord');
   await p.click('[data-ad-etat] button');

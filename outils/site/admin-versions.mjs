@@ -29,10 +29,10 @@ export function graphe(entree, vus = new Set()) {
 export function pageAdmin(html) {
   const depart = new Set(graphe('admin.js')), ecrans = [...new Set([...readFileSync(DOSSIER + 'admin.js', 'utf8').matchAll(/import\('\.\/([^']+)'\)/g)].map(m => m[1]))].sort();
   /* modules de chaque écran : admin.js les demande tous d'un coup à l'ouverture de l'écran */
-  const liste = `  <script type="application/json" id="ad-modules">${JSON.stringify(Object.fromEntries(ecrans.map(e => [e, graphe(e).filter(f => !depart.has(f)).sort()])))}</script>\n`;
+  const liste = `  <script type="application/json" id="mka-modules">${JSON.stringify(Object.fromEntries(ecrans.map(e => [e, graphe(e).filter(f => !depart.has(f)).sort()])))}</script>\n`;
   const base = `/assets/admin-v/${versionAdmin()}/`;
   const annonces = graphe('admin.js').filter(f => f !== 'admin.js').sort().map(f => `  <link rel="modulepreload" href="${base}${f}">\n`).join('');
-  return html.replace(/ {2}<link rel="modulepreload"[^\n]*\n/g, '').replace(/ {2}<script type="application\/json" id="ad-modules">[^\n]*\n/, '')
+  return html.replace(/ {2}<link rel="modulepreload"[^\n]*\n/g, '').replace(/ {2}<script type="application\/json" id="mka-modules">[^\n]*\n/, '')
     .replace(/\/assets\/admin(?:-v\/[0-9a-f]+)?\/(theme\.js|admin\.css|admin\.js)/g, (_, f) => base + f)
     .replace(/( {2}<script type="module")/, annonces + liste + '$1');
 }

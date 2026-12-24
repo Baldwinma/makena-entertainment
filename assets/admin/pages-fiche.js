@@ -20,7 +20,7 @@ etendre({
 /** Titres des sections telles que l'éditeur les découpe (même formulaire, jamais affiché). */
 export function sectionsDe(schema, contenu) {
   const f = creerFormulaire(schema, contenu, { decouper: true });
-  return [...f.element.querySelectorAll(':scope > .ad-section')].map(s => s.querySelector(':scope > h2, :scope > fieldset > legend')?.textContent || '');
+  return [...f.element.querySelectorAll(':scope > .mka-section')].map(s => s.querySelector(':scope > h2, :scope > fieldset > legend')?.textContent || '');
 }
 
 /**
@@ -49,7 +49,7 @@ export function fichePage(page, { ctx, index, publier, recharger, titre = true }
   async function lire() {
     let d;
     try { d = await api('?action=page&id=' + encodeURIComponent(page.id)); } catch {
-      return remplir(sections, el('p', { class: 'ad-err', role: 'alert', texte: t('pg_err') }), el('button', { type: 'button', class: 'vz-bt', texte: t('pg_reessayer'), onclick: () => { remplir(sections, squelette(t('chargement'), 'court')); lire(); } }));
+      return remplir(sections, el('p', { class: 'mka-err', role: 'alert', texte: t('pg_err') }), el('button', { type: 'button', class: 'vz-bt', texte: t('pg_reessayer'), onclick: () => { remplir(sections, squelette(t('chargement'), 'court')); lire(); } }));
     }
     const versions = blocHistorique(page.id, { api, signaler, heure, restaurer: async (n, d2, le) => {
       if (!await confirmer({ titre: t('pg_remettre_t', { d: d2 }), texte: t('pg_remettre_x', { n: page.titre }), oui: t('pg_remettre') })) return;

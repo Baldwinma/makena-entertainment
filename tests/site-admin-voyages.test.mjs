@@ -74,7 +74,7 @@ test('réservations : filtres, lien de solde, relance, suppression confirmée, l
     await p.click('[data-resa="MK-PC-0002"] summary');
     p.once('dialog', d => { assert.match(d.message(), /kojo@x\.com/); d.accept(); });
     await p.click('[data-resa="MK-PC-0002"] >> text=/Send a reminder|Envoyer une relance/');
-    await p.waitForFunction(() => /kojo@x\.com/.test(document.querySelector('.ad-etat')?.textContent || ''));
+    await p.waitForFunction(() => /kojo@x\.com/.test(document.querySelector('.mka-etat')?.textContent || ''));
     assert.deepEqual(envois.relance, [{ bookingIds: ['b2'] }]);
     p.once('dialog', d => d.dismiss());
     await p.click('[data-resa="MK-PC-0002"] >> text=/Delete booking|Supprimer la réservation/');
@@ -107,8 +107,8 @@ test('réservations : filtres, lien de solde, relance, suppression confirmée, l
 test('voyages réservé au propriétaire : un éditeur ne voit ni le lien ni l’écran', async () => {
   const p = await ouvrirAdmin(b, srv, { jeton: createAdminToken('ed', { role: 'editeur' }), routes: routes({ relance: [], blast: [], lien: [], suppr: [] }) });
   await p.goto(srv.url + '/admin#/voyages');
-  await p.waitForSelector('.ad-nav');
-  assert.equal(await p.locator('.ad-nav a[href="#/voyages"]').count(), 0);
+  await p.waitForSelector('.mka-nav');
+  assert.equal(await p.locator('.mka-nav a[href="#/voyages"]').count(), 0);
   assert.equal(await p.locator('[data-resa]').count(), 0);
   await p.context().close();
 });

@@ -1,6 +1,6 @@
 /* Écran scan de l'admin : préfixe et règles propres à cet écran. Pièces communes (.vz-*, .mv) : admin.css. */
-.sc :is(.ad-champ,.sc-form) select{width:100%;font-weight:600}
-.sc .ad-err{margin-top:8px}
+.sc :is(.mka-champ,.sc-form) select{width:100%;font-weight:600}
+.sc .mka-err{margin-top:8px}
 .sc-actu[aria-busy] svg{animation:sc-tourne .8s linear infinite}
 @keyframes sc-tourne{to{transform:rotate(360deg)}}
 /* compteur : le grand chiffre, les quarts d'heure, la part entrée */
@@ -31,7 +31,7 @@
 .vz .sc-verif{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);padding:8px 16px;border-radius:20px;background:#fff;color:#111;font-size:15px;font-weight:600;white-space:nowrap}
 .vz .sc-couper{display:block;margin:4px auto 0}
 .sc-form{display:grid;gap:12px;padding-top:20px}
-.sc-form .ad-err{margin-top:-4px}
+.sc-form .mka-err{margin-top:-4px}
 .sc .sc-form input{min-height:48px;border-radius:12px;font-weight:500}
 .sc-actes{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .sc-actes .vz-bt{padding:0 8px}

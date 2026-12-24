@@ -42,13 +42,13 @@ async function ecran(f, o = {}) {
 test('onglet Images dans le menu (propriétaire et éditeur), pas pour l’accueil', async () => {
   const f = faux();
   const p = await ouvrirAdmin(b, srv, { routes: f.routes });
-  await p.waitForSelector('.ad-nav');
+  await p.waitForSelector('.mka-nav');
   assert.equal(await p.getAttribute('[data-ad-ecran="images"]', 'href'), '#/images');
   const e = await ouvrirAdmin(b, srv, { routes: f.routes, jeton: createAdminToken('ed', { role: 'editeur' }) });
-  await e.waitForSelector('.ad-nav');
+  await e.waitForSelector('.mka-nav');
   assert.equal(await e.$$eval('[data-ad-ecran="images"]', l => l.length), 1);
   const a = await ouvrirAdmin(b, srv, { routes: f.routes, jeton: createAdminToken('acc', { role: 'accueil' }) });
-  await a.waitForSelector('.ad-nav');
+  await a.waitForSelector('.mka-nav');
   assert.equal(await a.$$eval('[data-ad-ecran="images"]', l => l.length), 0);
 });
 
@@ -57,7 +57,7 @@ test('écran Médias : envoyés puis photos du site, en mur bord à bord ; reche
   assert.equal(await p.$$eval('[data-groupe="envois"] [data-tuile]', l => l.length), 2);
   assert.equal(await p.textContent('[data-images-onglet="envois"]'), 'Envoyés, 2');
   await p.click('[data-images-filtrer]');
-  await p.fill('#ad-imgs-cherche', 'bateau');
+  await p.fill('#mka-imgs-cherche', 'bateau');
   assert.equal(await p.locator('[data-tuile]').count(), 1);
   await p.click('[data-ip-voir]');
   assert.match(await p.getAttribute('[data-images-filtrer]', 'aria-label'), /1 actif/);
@@ -82,9 +82,9 @@ test('envoyer plusieurs images en une sélection, sans nom obligatoire', async (
   await p.goto(srv.url + '/admin#/images');
   await p.waitForSelector('[data-groupe="envois"]:not([aria-busy]) .me-vide');
   await p.click('[data-images-ajouter]');
-  assert.equal(await p.getAttribute('#ad-imgs-fichiers', 'multiple'), '');
+  assert.equal(await p.getAttribute('#mka-imgs-fichiers', 'multiple'), '');
   const png = (await import('node:fs')).readFileSync(PNG);
-  await p.setInputFiles('#ad-imgs-fichiers', [{ name: 'logo-transparent.png', mimeType: 'image/png', buffer: png }, { name: 'Coucher soleil.png', mimeType: 'image/png', buffer: png }]);
+  await p.setInputFiles('#mka-imgs-fichiers', [{ name: 'logo-transparent.png', mimeType: 'image/png', buffer: png }, { name: 'Coucher soleil.png', mimeType: 'image/png', buffer: png }]);
   /* les deux photos prennent leur place tout de suite, puis perdent leur barre une fois envoyées */
   assert.equal(await p.locator('[data-groupe="envois"] [data-tuile]').count(), 2);
   await p.waitForFunction(() => document.querySelectorAll('[data-tuile]:not([aria-disabled])').length === 2);
@@ -129,19 +129,19 @@ test('sélecteur d’une page : plusieurs fichiers, description facultative', as
   await p.goto(srv.url + '/admin#/page/dc-welcome-party');
   await p.waitForSelector('[data-chemin="photo"]');
   await p.click('[data-image-choisir="photo"]');
-  await p.waitForSelector('#ad-images:not([hidden])');
-  assert.equal(await p.getAttribute('#ad-img-fichier', 'multiple'), '');
-  assert.equal(await p.$$eval('#ad-img-desc[required]', l => l.length), 0);
-  await p.setInputFiles('#ad-img-fichier', PNG);
+  await p.waitForSelector('#mka-images:not([hidden])');
+  assert.equal(await p.getAttribute('#mka-img-fichier', 'multiple'), '');
+  assert.equal(await p.$$eval('#mka-img-desc[required]', l => l.length), 0);
+  await p.setInputFiles('#mka-img-fichier', PNG);
   await p.click('[data-image-envoyer]');
-  await p.waitForSelector('#ad-images', { state: 'hidden' });
+  await p.waitForSelector('#mka-images', { state: 'hidden' });
   assert.match(await p.inputValue('[data-chemin="photo"]'), /logo-transparent/);
   await p.click('[data-image-choisir="photo"]');
-  await p.waitForSelector('#ad-images:not([hidden]) [data-image]');
-  await p.setInputFiles('#ad-img-fichier', [PNG, PNG]);
+  await p.waitForSelector('#mka-images:not([hidden]) [data-image]');
+  await p.setInputFiles('#mka-img-fichier', [PNG, PNG]);
   await p.click('[data-image-envoyer]');
-  await p.waitForFunction(() => document.querySelectorAll('#ad-images [data-image^="https://sb.test"]').length === 3);
-  assert.equal(await p.isHidden('#ad-images'), false, 'plusieurs envois : on choisit ensuite');
+  await p.waitForFunction(() => document.querySelectorAll('#mka-images [data-image^="https://sb.test"]').length === 3);
+  assert.equal(await p.isHidden('#mka-images'), false, 'plusieurs envois : on choisit ensuite');
   assert.deepEqual(p.errs, []);
 });
 
@@ -155,7 +155,7 @@ test('fichier refusé ou envoi raté : la raison est dite, les autres partent et
   await p.waitForSelector('.me-vide button');
   await p.click('.me-vide button');
   const png = (await import('node:fs')).readFileSync(PNG);
-  await p.setInputFiles('#ad-imgs-fichiers', [{ name: 'notes.txt', mimeType: 'text/plain', buffer: Buffer.from('x') }, { name: 'un.png', mimeType: 'image/png', buffer: png }, { name: 'deux.png', mimeType: 'image/png', buffer: png }]);
+  await p.setInputFiles('#mka-imgs-fichiers', [{ name: 'notes.txt', mimeType: 'text/plain', buffer: Buffer.from('x') }, { name: 'un.png', mimeType: 'image/png', buffer: png }, { name: 'deux.png', mimeType: 'image/png', buffer: png }]);
   await p.waitForFunction(() => /1 fichier/.test(document.querySelector('[data-images-note]').textContent));
   assert.match(await p.textContent('[data-images-note]'), /notes\.txt \(format refusé\).*un\.png \(réseau/);
   assert.equal(await p.locator('[data-tuile]').count(), 1);
@@ -208,7 +208,7 @@ test('choisir plusieurs photos : compte, tout choisir, une seule confirmation, l
 test('choisir : une photo cachée par le filtre n’est plus choisie ; photos du site sans choix ; Terminer rend le mur normal', async () => {
   const p = await ecran(faux({ images: PHOTOS }), { largeur: 1280 });
   await p.click('[data-images-choisir]'); await p.click('[data-images-tout]');
-  await p.click('[data-images-filtrer]'); await p.fill('#ad-imgs-cherche', 'plage'); await p.click('[data-ip-voir]');
+  await p.click('[data-images-filtrer]'); await p.fill('#mka-imgs-cherche', 'plage'); await p.click('[data-ip-voir]');
   assert.match(await p.textContent('[data-images-compte]'), /^1 /, 'jamais supprimer une photo qu’on ne voit pas');
   await p.click('[data-images-oter="q"]');
   assert.equal((await presses(p)).length, 1);

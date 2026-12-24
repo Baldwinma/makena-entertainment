@@ -24,13 +24,13 @@ test('/admin : un seul admin ; les anciens outils redirigent vers /admin', () =>
 
 test('connexion : mauvais mot de passe expliqué, bon mot de passe → liste des pages', async () => {
   const p = await ouvrir({ connecte: false });
-  await p.fill('#ad-user', 'lea');
-  await p.fill('#ad-pass', 'faux');
-  await p.click('#ad-login button[type=submit]');
-  await p.waitForSelector('#ad-login-err:not(:empty)');
-  assert.match(await p.textContent('#ad-login-err'), /identifiant ou mot de passe/i);
-  await p.fill('#ad-pass', 'bon');
-  await p.click('#ad-login button[type=submit]');
+  await p.fill('#mka-user', 'lea');
+  await p.fill('#mka-pass', 'faux');
+  await p.click('#mka-login button[type=submit]');
+  await p.waitForSelector('#mka-login-err:not(:empty)');
+  assert.match(await p.textContent('#mka-login-err'), /identifiant ou mot de passe/i);
+  await p.fill('#mka-pass', 'bon');
+  await p.click('#mka-login button[type=submit]');
   await p.waitForSelector('[data-ad-ligne="accueil"]');
   assert.equal(await p.evaluate(() => !!localStorage.getItem('makena_admin_token')), true);
   assert.deepEqual(p.errs, []);
@@ -44,12 +44,12 @@ test('liste : arbre, recherche, filtre de statut, lien vers chaque page', async 
   assert.ok(titres.length > 40, 'toutes les pages sont rangées dans l’arbre, sans pagination');
   assert.equal(new Set(titres).size, titres.length, 'deux pages n’ont jamais le même titre');
   await p.keyboard.press('/');
-  assert.equal(await p.evaluate(() => document.activeElement.id), 'ad-cherche');
+  assert.equal(await p.evaluate(() => document.activeElement.id), 'mka-cherche');
   await p.keyboard.type('afriskii');
   const trouves = '.pg-noeud:not(.pg-noeud--contexte) > [data-ad-ligne]';
   assert.deepEqual((await p.$$eval(trouves, l => l.map(x => x.dataset.adLigne))).sort(), ['afriskii', 'afriskii-snow-escape']);
   assert.equal(await p.isVisible('[data-ad-ligne="trips"]'), true, 'la page parente reste visible pour situer le résultat');
-  await p.fill('#ad-cherche', '');
+  await p.fill('#mka-cherche', '');
   await p.click('[data-ad-basculer="trips"]');
   assert.match(await p.getAttribute('[data-ad-ligne="jamaica"] a', 'href'), /#\/page\/jamaica$/);
   await p.click('[data-pg-filtrer]');
@@ -61,7 +61,7 @@ test('éditer puis publier : le titre modifié est envoyé, la page est annoncé
   const base = baseMemoire();
   const p = await ouvrir({ base });
   await p.waitForSelector('[data-ad-ligne]');
-  await p.fill('#ad-cherche', 'privacy');
+  await p.fill('#mka-cherche', 'privacy');
   await p.click('[data-ad-ligne="privacy"] a');
   await p.click('[data-pg-fiche="privacy"] [data-pg-editer]');
   await p.waitForSelector('[data-chemin="titre"]');
@@ -143,10 +143,10 @@ test('FR/EN : l’interface change de langue et s’en souvient', async () => {
   assert.equal(await p.getAttribute('html', 'lang'), 'fr');
   await p.click('[data-ad-langue="en"]');
   assert.equal(await p.getAttribute('html', 'lang'), 'en');
-  assert.match(await p.getAttribute('#ad-cherche', 'aria-label'), /Search/);
+  assert.match(await p.getAttribute('#mka-cherche', 'aria-label'), /Search/);
   await p.reload();
   await p.waitForSelector('[data-ad-ligne="accueil"]');
-  assert.match(await p.getAttribute('#ad-cherche', 'aria-label'), /Search/);
+  assert.match(await p.getAttribute('#mka-cherche', 'aria-label'), /Search/);
   await p.goto(srv.url + '/admin#/page/privacy');
   await p.waitForSelector('[data-chemin="titre"]');
   assert.match(await p.textContent('label[for="c-titre"]'), /Title/);

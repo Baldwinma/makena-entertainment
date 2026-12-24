@@ -10,7 +10,7 @@ export function titre(texte) {
   const fin = document.createElement('em'); fin.textContent = s.slice(i + 1);
   boite.append(s.slice(0, i + 1), fin); return boite;
 }
-const SANS_STYLE = /\b(vz-quoi|ad-cache|pg-gr-n)\b/;
+const SANS_STYLE = /\b(vz-quoi|mka-cache|pg-gr-n)\b/;
 export function el(tag, attrs = {}, ...enfants) {
   const e = document.createElement(tag);
   for (const [k, v] of Object.entries(attrs)) {
@@ -44,25 +44,25 @@ export function telechargerCsv(nom, lignes) {
 export function tableau(entetes, lignes, { vide = '—', attrs = {} } = {}) {
   const corps = lignes.length
     ? lignes.map(l => el('tr', {}, ...l.map(c => el('td', {}, c instanceof Node ? c : String(c ?? '—')))))
-    : [el('tr', {}, el('td', { class: 'ad-vide', colspan: entetes.length, texte: vide }))];
-  return el('div', { class: 'ad-cadre', ...attrs }, el('table', { class: 'ad-table ad-table--donnees' },
+    : [el('tr', {}, el('td', { class: 'mka-vide', colspan: entetes.length, texte: vide }))];
+  return el('div', { class: 'mka-cadre', ...attrs }, el('table', { class: 'mka-table mka-table--donnees' },
     el('thead', {}, el('tr', {}, ...entetes.map(h => el('th', { scope: 'col', texte: h })))),
     el('tbody', {}, ...corps)));
 }
 
 /** Fenêtre ouverte (images, création, aperçu) : la page derrière ne défile plus et sort du parcours au clavier. */
 export function bloquerFond(oui) {
-  document.body.classList.toggle('ad-bloque', oui);
-  for (const s of ['.ad-saut', '.ad-tete', '#ad-main']) { const x = document.querySelector(s); if (x) x.inert = oui; }
+  document.body.classList.toggle('mka-bloque', oui);
+  for (const s of ['.mka-saut', '.mka-tete', '#mka-main']) { const x = document.querySelector(s); if (x) x.inert = oui; }
 }
 
 /* Squelette de chargement : blocs gris à la forme du contenu attendu (liste, tuiles + liste, grille d'images).
    Lu comme « Chargement… » par les lecteurs d'écran ; pulsation seulement si le mouvement est permis. */
 export function squelette(libelle, forme = 'liste') {
-  const b = c => el('span', { class: 'ad-sq-b ' + c });
-  const lignes = n => Array.from({ length: n }, () => el('div', { class: 'ad-sq-l' }, b('ad-sq-a'), el('span', { class: 'ad-sq-x' }, b('ad-sq-t'), b('ad-sq-s')), b('ad-sq-v')));
-  const corps = forme === 'grille' ? [el('div', { class: 'ad-sq-g' }, ...Array.from({ length: 9 }, () => b('ad-sq-c')))]
-    : forme === 'tuiles' ? [el('div', { class: 'ad-sq-k' }, ...Array.from({ length: 4 }, () => b('ad-sq-tu'))), ...lignes(4)]
+  const b = c => el('span', { class: 'mka-sq-b ' + c });
+  const lignes = n => Array.from({ length: n }, () => el('div', { class: 'mka-sq-l' }, b('mka-sq-a'), el('span', { class: 'mka-sq-x' }, b('mka-sq-t'), b('mka-sq-s')), b('mka-sq-v')));
+  const corps = forme === 'grille' ? [el('div', { class: 'mka-sq-g' }, ...Array.from({ length: 9 }, () => b('mka-sq-c')))]
+    : forme === 'tuiles' ? [el('div', { class: 'mka-sq-k' }, ...Array.from({ length: 4 }, () => b('mka-sq-tu'))), ...lignes(4)]
     : forme === 'court' ? lignes(2) : lignes(5);
-  return el('div', { class: 'ad-sq', role: 'status', 'aria-busy': 'true', 'aria-label': libelle }, ...corps);
+  return el('div', { class: 'mka-sq', role: 'status', 'aria-busy': 'true', 'aria-label': libelle }, ...corps);
 }

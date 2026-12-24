@@ -72,8 +72,8 @@ test('mise à jour en échec : les anciens chiffres sont annoncés comme anciens
   const { p } = await ouvrir(etat);
   etat.panne = true;
   await quitterEtRevenir(p);
-  await p.waitForSelector('.ad-etat--erreur button');
-  assert.match(await p.textContent('.ad-etat'), /dernière visite/);
+  await p.waitForSelector('.mka-etat--erreur button');
+  assert.match(await p.textContent('.mka-etat'), /dernière visite/);
 });
 
 test('remboursement : déjà rendu envoyé, trace visible ; refus 409 = montant corrigé et expliqué', async () => {
@@ -86,11 +86,11 @@ test('remboursement : déjà rendu envoyé, trace visible ; refus 409 = montant 
   await p.waitForSelector('[data-ve-trace]');
   assert.match(await p.textContent('[data-ve-trace]'), /\$10\.00 par lea/);
   await p.click('[data-ve-ouvrir="o1"]'); await p.click('[data-ve-rembourser="o1"]');
-  await p.waitForSelector('.ad-etat--erreur');
+  await p.waitForSelector('.mka-etat--erreur');
   assert.equal(envois.length, 1);
   assert.equal(envois[0].deja, 1000);
   assert.match(envois[0].operation, /^[0-9a-f-]{36}$/);
-  assert.match(await p.textContent('.ad-etat'), /déjà été remboursée de \$80\.00/);
+  assert.match(await p.textContent('.mka-etat'), /déjà été remboursée de \$80\.00/);
   assert.equal(await p.locator('[data-ve-ouvrir="o1"]').count(), 0, 'plus de bouton : tout est remboursé');
 });
 

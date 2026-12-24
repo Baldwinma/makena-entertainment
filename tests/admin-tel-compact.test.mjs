@@ -19,11 +19,11 @@ const ouvrir = async (ecran, attendre) => {
   return p;
 };
 const sansDebord = p => p.evaluate(() => document.documentElement.scrollWidth <= innerWidth);
-const marge = p => p.$eval('.ad-main', m => parseFloat(getComputedStyle(m).paddingLeft));
+const marge = p => p.$eval('.mka-main', m => parseFloat(getComputedStyle(m).paddingLeft));
 const tops = (p, sel) => p.$$eval(sel, l => [...new Set(l.filter(x => x.getClientRects().length).map(x => Math.round(x.getBoundingClientRect().top)))]);
 
 test('marges de page à 8 px au plus et aucun débordement, sur chaque écran rempli', async () => {
-  for (const [ecran, sel] of [['ventes', '[data-vt]'], ['voyages', '.ad-section'], ['ambassadeurs', '[data-am-course]'], ['codes', '[data-cp-code]'], ['comptes', '[data-compte]'], ['scan', '.sc-poste'], ['images', '[data-groupe]:not([aria-busy])'], ['reglages/sejours', '[data-rg-sejour]']]) {
+  for (const [ecran, sel] of [['ventes', '[data-vt]'], ['voyages', '.mka-section'], ['ambassadeurs', '[data-am-course]'], ['codes', '[data-cp-code]'], ['comptes', '[data-compte]'], ['scan', '.sc-poste'], ['images', '[data-groupe]:not([aria-busy])'], ['reglages/sejours', '[data-rg-sejour]']]) {
     const p = await ouvrir(ecran, sel);
     assert.ok(await marge(p) <= 8, `${ecran} : marge ${await marge(p)}`);
     assert.ok(await sansDebord(p), `${ecran} : pas de débordement`);
@@ -50,8 +50,8 @@ test('Réglages : un séjour par section, ses champs dans un panneau, outils par
   assert.deepEqual(bts.map(x => x.t), ['Monter', 'Descendre', 'Dupliquer', 'Masquer', 'Supprimer le séjour']);
   assert.ok(bts.every(x => x.w >= 44 && x.h >= 44), JSON.stringify(bts));
   assert.equal((await tops(p, outils)).length, 3, 'quatre outils sur deux lignes, puis Supprimer');
-  assert.equal(await p.$eval('.vz-pan [data-element-suppr]:not(.ad-bt)', x => getComputedStyle(x).backgroundColor), 'rgb(196, 40, 28)');
-  const paire = await p.$$eval('.vz-pan .ad-champ--court', l => l.slice(0, 2).map(x => x.getBoundingClientRect().width));
+  assert.equal(await p.$eval('.vz-pan [data-element-suppr]:not(.mka-bt)', x => getComputedStyle(x).backgroundColor), 'rgb(196, 40, 28)');
+  const paire = await p.$$eval('.vz-pan .mka-champ--court', l => l.slice(0, 2).map(x => x.getBoundingClientRect().width));
   assert.ok(paire.length && paire.every(w => w < 200), 'champs courts à demi-largeur ' + paire);
   await p.context().close();
 });

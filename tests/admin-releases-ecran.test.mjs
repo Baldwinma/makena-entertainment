@@ -94,7 +94,7 @@ test('nom vide : erreur sous la phase, rien envoyé', async () => {
   await p.click('[data-enregistrer]');
   await p.waitForTimeout(200);
   assert.equal(posts.length, 0);
-  assert.match(await l.locator('.ad-err').textContent(), /nom|name/i);
+  assert.match(await l.locator('.mka-err').textContent(), /nom|name/i);
   await p.context().close();
 });
 
@@ -106,7 +106,7 @@ for (const largeur of [375, 1280]) test(`${largeur} px : places vendues protég�
   const l = await phase(p, 'tier_1');
   await l.locator('[data-capacite]').fill('5');
   await p.click('[data-enregistrer]');
-  assert.match(await l.locator('.ad-err').textContent(), /12/, 'jamais moins que les places vendues');
+  assert.match(await l.locator('.mka-err').textContent(), /12/, 'jamais moins que les places vendues');
   await l.locator('[data-bi-sans-limite]').click();
   assert.equal(await l.locator('[data-capacite]').inputValue(), '');
   await l.locator('.bl-pas button').nth(1).click();

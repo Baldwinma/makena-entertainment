@@ -45,8 +45,8 @@ export function demarrerInstallation() {
 
 /** Bloc « Installer l'appli » (caché quand l'installation est impossible ou déjà faite). */
 export function blocInstaller(el, t) {
-  const aide = el('p', { class: 'ad-installer-aide', 'data-ad-installer-aide': true, hidden: true, texte: t('installer_ios') });
-  const bt = el('button', { type: 'button', class: 'ad-bt ad-installer-bt', 'aria-expanded': surIOS() ? 'false' : null, texte: t('installer'), onclick: async () => {
+  const aide = el('p', { class: 'mka-installer-aide', 'data-ad-installer-aide': true, hidden: true, texte: t('installer_ios') });
+  const bt = el('button', { type: 'button', class: 'mka-bt mka-installer-bt', 'aria-expanded': surIOS() ? 'false' : null, texte: t('installer'), onclick: async () => {
     if (invite) {
       const e = invite; invite = null;
       await e.prompt();
@@ -57,7 +57,7 @@ export function blocInstaller(el, t) {
     aide.hidden = !aide.hidden;
     bt.setAttribute('aria-expanded', String(!aide.hidden));
   } });
-  const bloc = el('div', { class: 'ad-installer', 'data-ad-installer': true }, bt, aide);
+  const bloc = el('div', { class: 'mka-installer', 'data-ad-installer': true }, bt, aide);
   bloc.hidden = !['invite', 'ios'].includes(etatInstallation());
   return bloc;
 }

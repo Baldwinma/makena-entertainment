@@ -20,7 +20,7 @@ export function panneauChamps(R, { nom, titre, sous, cle, schema, prefixe = '', 
     const v = f.valeurs(); ecrire(JSON.stringify(v) === origine ? depart : { ...lire(), ...v }); err.textContent = ''; suivi?.(v);
   } });
   origine = JSON.stringify(f.valeurs());
-  const err = el('p', { class: 'ad-err', role: 'alert', 'data-rp-err': true });
+  const err = el('p', { class: 'mka-err', role: 'alert', 'data-rp-err': true });
   const erreurs = l => {
     const siennes = l.filter(e => !prefixe || String(e.champ || '').startsWith(prefixe)).map(e => ({ ...e, champ: String(e.champ || '').slice(prefixe.length).replace(/^\./, '') }));
     f.erreursServeur(siennes);

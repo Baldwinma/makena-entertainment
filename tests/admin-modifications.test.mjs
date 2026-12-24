@@ -30,19 +30,19 @@ test('se déconnecter avec une modification en cours demande confirmation ; refu
   const p = await editer();
   let vu = '';
   p.once('dialog', d => { vu = d.message(); d.dismiss(); });
-  await p.click('.ad-tete [data-ad-sortir]');
+  await p.click('.mka-tete [data-ad-sortir]');
   assert.match(vu, /pas enregistr/);
   assert.equal(await p.inputValue('[data-chemin="titre"]'), 'Changé');
-  assert.equal(await p.$('#ad-login'), null);
+  assert.equal(await p.$('#mka-login'), null);
 });
 
 test('session expirée pendant l\'édition : après reconnexion, la saisie peut être restaurée', async () => {
   let expire = true;
   const p = await editer({ api: async q => (expire && q.method() === 'POST' ? (expire = false, { status: 401, contentType: 'application/json', body: '{"erreur":"session"}' }) : null) });
   await p.click('[data-ad-action="publier"]');
-  await p.waitForSelector('#ad-login');
-  await p.fill('#ad-user', 'lea'); await p.fill('#ad-pass', 'bon');
-  await p.click('#ad-login button[type=submit]');
+  await p.waitForSelector('#mka-login');
+  await p.fill('#mka-user', 'lea'); await p.fill('#mka-pass', 'bon');
+  await p.click('#mka-login button[type=submit]');
   await p.waitForSelector('[data-chemin="titre"]');
   assert.notEqual(await p.inputValue('[data-chemin="titre"]'), 'Changé', 'version enregistrée affichée d\'abord');
   await p.click('[data-ad-etat] button');
@@ -54,11 +54,11 @@ test('session expirée pendant l\'édition : après reconnexion, la saisie peut 
 test('375px : l\'onglet courant du menu admin est visible (onglet du bas, ou « Plus » marqué pour les autres écrans)', async () => {
   const p = await ouvrirAdmin(b, srv, { largeur: 375 });
   await p.goto(srv.url + '/admin#/ventes');
-  await p.waitForSelector('.ad-nav a[aria-current="page"]', { state: 'visible' });
-  const r = await p.evaluate(() => { const n = document.querySelector('.ad-nav').getBoundingClientRect(), a = document.querySelector('.ad-nav [aria-current="page"]').getBoundingClientRect(); return a.left >= n.left - 1 && a.right <= n.right + 1 && a.bottom <= innerHeight; });
+  await p.waitForSelector('.mka-nav a[aria-current="page"]', { state: 'visible' });
+  const r = await p.evaluate(() => { const n = document.querySelector('.mka-nav').getBoundingClientRect(), a = document.querySelector('.mka-nav [aria-current="page"]').getBoundingClientRect(); return a.left >= n.left - 1 && a.right <= n.right + 1 && a.bottom <= innerHeight; });
   assert.equal(r, true);
   await p.goto(srv.url + '/admin#/reglages');
-  await p.waitForSelector('[data-ad-plus].ad-on', { state: 'visible' });
+  await p.waitForSelector('[data-ad-plus].mka-on', { state: 'visible' });
 });
 
 test('listes de choix : libellés lisibles en FR et en EN (plus de codes internes)', async () => {
@@ -82,10 +82,10 @@ test('liste des pages : « À publier » sur une page en ligne dont un brouillon
   await p.click('[data-ad-action="brouillon"]');
   await p.waitForSelector('[data-ad-etat]:not(:empty)');
   await p.click('[data-ad-retour]');
-  await p.waitForSelector('.ad-main #ad-cherche');
-  await p.fill('#ad-cherche', 'privacy');
+  await p.waitForSelector('.mka-main #mka-cherche');
+  await p.fill('#mka-cherche', 'privacy');
   assert.match(await p.textContent('[data-ad-ligne="privacy"]'), /À publier/);
-  await p.fill('#ad-cherche', 'terms');
+  await p.fill('#mka-cherche', 'terms');
   assert.doesNotMatch(await p.textContent('[data-ad-ligne="terms"]'), /À publier/);
 });
 
@@ -135,8 +135,8 @@ test('375px : éditeur plein écran (onglets masqués), l’en-tête reste colla
     await p.waitForSelector('[data-liste="faq"]');
     await p.evaluate(() => scrollTo(0, 1500)); await p.waitForTimeout(50);
     /* téléphone : éditeur plein écran, les onglets du bas sont masqués */
-    if (!colle) { assert.equal(await p.isVisible('.ad-tete'), false); continue; }
-    const haut = await p.$eval('.ad-tete', t => t.getBoundingClientRect().top);
+    if (!colle) { assert.equal(await p.isVisible('.mka-tete'), false); continue; }
+    const haut = await p.$eval('.mka-tete', t => t.getBoundingClientRect().top);
     assert.equal(haut === 0, colle, `${largeur} : top ${haut}`);
   }
 });
@@ -172,7 +172,7 @@ test('en-tête, menu et pied : bouton Aperçu qui ouvre l’accueil avec le brou
     await p.waitForSelector('[data-ad-action="apercu"]');
     vus.length = 0; /* l'écran Pages ouvert d'abord a pu demander l'aperçu téléphone de l'accueil */
     await p.click('[data-ad-action="apercu"]');
-    await p.waitForFunction(() => document.querySelector('#ad-apercu')?.open || document.querySelector('#ad-apercu iframe'));
+    await p.waitForFunction(() => document.querySelector('#mka-apercu')?.open || document.querySelector('#mka-apercu iframe'));
     assert.equal(vus.length, 1);
     assert.match(vus[0], /\/\?apercu=1$/);
     await p.context().close();
@@ -189,9 +189,9 @@ test('session expirée dans les Réglages : après reconnexion, la saisie peut �
   const chemin = await p.getAttribute(champ, 'data-chemin');
   await p.fill(`[data-chemin="${chemin}"]`, 'Texte à garder');
   await p.click('.vz-pan [data-ad-action="reglage"]');
-  await p.waitForSelector('#ad-login');
-  await p.fill('#ad-user', 'lea'); await p.fill('#ad-pass', 'bon');
-  await p.click('#ad-login button[type=submit]');
+  await p.waitForSelector('#mka-login');
+  await p.fill('#mka-user', 'lea'); await p.fill('#mka-pass', 'bon');
+  await p.click('#mka-login button[type=submit]');
   await p.click('[data-rg-mail="billet"]');
   assert.notEqual(await p.inputValue(`[data-chemin="${chemin}"]`), 'Texte à garder');
   await p.click('[data-vz-fermer]');

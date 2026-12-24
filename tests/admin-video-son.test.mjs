@@ -70,7 +70,7 @@ test('écran Médias : une vidéo choisie part sans son, en WebM', async () => {
     let i = 0; const t = setInterval(() => { g.fillStyle = `hsl(${(i += 30) % 360} 80% 50%)`; g.fillRect(0, 0, 160, 90); }, 40);
     rec.start(); await new Promise(r => setTimeout(r, 800)); rec.stop(); await new Promise(r => (rec.onstop = r)); clearInterval(t); o.stop();
     const dt = new DataTransfer(); dt.items.add(new File(bouts, 'soiree.webm', { type: 'video/webm' }));
-    const inp = document.querySelector('#ad-imgs-fichiers'); inp.files = dt.files; inp.dispatchEvent(new Event('change', { bubbles: true }));
+    const inp = document.querySelector('#mka-imgs-fichiers'); inp.files = dt.files; inp.dispatchEvent(new Event('change', { bubbles: true }));
   });
   await a.waitForFunction(() => /fichier\(s\) envoyé|Non envoyé/.test(document.querySelector("[data-images-ecran]").textContent), null, { timeout: 20000 });
   assert.equal(envois.length, 1);

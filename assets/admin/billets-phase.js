@@ -79,7 +79,7 @@ function info(b, d, i) {
  */
 export function blocPhase({ b, tk, d, id, bouge, retirer }) {
   const i = d.phases.findIndex(p => p.id === id), p = d.phases[i], net = String(`${b.id}-${id}`).replace(/[^a-z0-9_-]/gi, ''), modifiable = !!tk.catalogue;
-  const err = el('p', { class: 'ad-err', id: 'err-' + net, role: 'alert' });
+  const err = el('p', { class: 'mka-err', id: 'err-' + net, role: 'alert' });
   const titre = el('h3', { class: 'bl-phn', texte: p.nom }), ligneInfo = el('p', { class: 'vz-s', 'data-vendues': true }), alerte = el('p', { class: 'bl-alerte', role: 'status' });
   const fautes = p.fautes ??= {};
   const dire = () => { err.textContent = Object.values(fautes)[0] || ''; };

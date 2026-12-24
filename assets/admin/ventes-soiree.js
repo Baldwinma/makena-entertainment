@@ -80,10 +80,10 @@ export function detailSoiree({ fonction, annoncer, signaler, surChangement = () 
 
   const commandes = (zone, id, chercher = '') => lire(zone, id, 'admin-event-orders', r => {
     const completes = r.fullRefundOrders || [], partielles = r.partialRefundOrders || [], toutes = [...completes, ...partielles];
-    const resume = el('p', { class: 'ad-meta-ligne', 'data-ve-resume': true });
+    const resume = el('p', { class: 'mka-meta-ligne', 'data-ve-resume': true });
     const majResume = () => { resume.textContent = t('ve_resume', { n: completes.length, p: sommeDe(completes, 'amount_total'), r: sommeDe(toutes, 'amountRefunded') }); };
     majResume();
-    const csv = el('button', { type: 'button', class: 'ad-bt ad-bt--petit', texte: t('ve_csv'), onclick: () => telechargerCsv(`ventes-${id}.csv`, [
+    const csv = el('button', { type: 'button', class: 'mka-bt mka-bt--petit', texte: t('ve_csv'), onclick: () => telechargerCsv(`ventes-${id}.csv`, [
       ['order', 'name', 'email', 'tickets', 'quantity', 'paid', 'refunded', 'purchased_at', 'type'],
       ...toutes.map(o => [o.id, o.customer_name, o.customer_email, o.ticket_tier_summary || o.packageName || '', o.quantity, (o.amount_total || 0) / 100, o.refundStatusUnknown ? '?' : (o.amountRefunded || 0) / 100, o.purchased_at, o.refundType]),
     ]) });
@@ -91,7 +91,7 @@ export function detailSoiree({ fonction, annoncer, signaler, surChangement = () 
     const listes = [liste(id, t('ve_commandes'), null, completes, majResume)];
     if (partielles.length) listes.push(liste(id, t('ve_partielles'), t('ve_partielles_aide'), partielles, majResume));
     if (recherche) recherche.relier(listes);
-    remplir(zone, el('div', { class: 'ad-entete-section' }, resume, csv), recherche?.champ, ...listes.map(l => l.bloc));
+    remplir(zone, el('div', { class: 'mka-entete-section' }, resume, csv), recherche?.champ, ...listes.map(l => l.bloc));
     /* ouvert depuis une commande : la liste est filtrée sur son client */
     if (chercher && recherche) { const q = zone.querySelector('#ve-chercher'); q.value = chercher; q.dispatchEvent(new Event('input')); }
   });
@@ -102,14 +102,14 @@ export function detailSoiree({ fonction, annoncer, signaler, surChangement = () 
     const entree = el('input', { id: 've-chercher', type: 'search', autocomplete: 'off', enterkeyhint: 'search' });
     let cibles = [];
     entree.addEventListener('input', () => { const q = entree.value.trim().toLowerCase(); for (const l of cibles) l.filtrer(q); });
-    return { champ: el('div', { class: 'ad-champ ad-champ--court ad-ve-chercher' }, el('label', { for: 've-chercher', texte: t('ve_chercher') }), entree), relier: l => { cibles = l; } };
+    return { champ: el('div', { class: 'mka-champ mka-champ--court mka-ve-chercher' }, el('label', { for: 've-chercher', texte: t('ve_chercher') }), entree), relier: l => { cibles = l; } };
   }
 
   function liste(id_soiree, titre, aide, commandes, majResume) {
     const items = commandes.map(o => ligne(o, majResume, id_soiree));
-    const aucun = el('li', { class: 'ad-vide ad-cmd-vide', hidden: true, texte: t('ve_aucun_resultat') });
-    const ul = el('ul', { class: 'ad-cmds', role: 'list' }, ...(items.length ? [...items, aucun] : [el('li', { class: 'ad-vide ad-cmd-vide', texte: t('ve_aucune') })]));
-    const bloc = el('section', { class: 'ad-ve-liste' }, el('h3', { texte: `${titre} · ${commandes.length}` }), aide ? el('p', { class: 'ad-aide', texte: aide }) : null, ul);
+    const aucun = el('li', { class: 'mka-vide mka-cmd-vide', hidden: true, texte: t('ve_aucun_resultat') });
+    const ul = el('ul', { class: 'mka-cmds', role: 'list' }, ...(items.length ? [...items, aucun] : [el('li', { class: 'mka-vide mka-cmd-vide', texte: t('ve_aucune') })]));
+    const bloc = el('section', { class: 'mka-ve-liste' }, el('h3', { texte: `${titre} · ${commandes.length}` }), aide ? el('p', { class: 'mka-aide', texte: aide }) : null, ul);
     return { bloc, filtrer: q => {
       let n = 0;
       commandes.forEach((o, i) => { const ok = !q || `${o.customer_name || ''} ${o.customer_email || ''}`.toLowerCase().includes(q); items[i].hidden = !ok; if (ok) n++; });
@@ -121,24 +121,24 @@ export function detailSoiree({ fonction, annoncer, signaler, surChangement = () 
     const symbole = String(o.currency || 'usd').toLowerCase() === 'eur' ? '€' : '$';
     const prix = c => montant2(c, o.currency);
     const id = 've-' + String(o.id).replace(/[^a-z0-9]/gi, '');
-    const etat = el('span', { class: 'ad-cmd-etat' });
-    const action = el('div', { class: 'ad-cmd-action' });
-    const panneau = el('div', { class: 'ad-cmd-remb', id: id + '-p', hidden: true });
-    const err = el('p', { class: 'ad-err', id: id + '-err', role: 'alert' });
+    const etat = el('span', { class: 'mka-cmd-etat' });
+    const action = el('div', { class: 'mka-cmd-action' });
+    const panneau = el('div', { class: 'mka-cmd-remb', id: id + '-p', hidden: true });
+    const err = el('p', { class: 'mka-err', id: id + '-err', role: 'alert' });
     let ouvert = false, operation = crypto.randomUUID();
     function dessiner() {
       etat.replaceChildren();
-      if (o.refundStatusUnknown) etat.append(el('span', { class: 'ad-statut', texte: t('ve_rembourse_m', { m: '?' }) }), el('span', { class: 'ad-meta', texte: t('ve_inconnu') }));
-      else if (!o.stripe_payment_intent_id) etat.append(el('span', { class: 'ad-meta', texte: t('ve_sans_paiement') }));
-      else if (!remboursable(o)) etat.append(el('span', { class: 'ad-statut ad-statut--publie', texte: t('ve_rembourse_tout') }));
-      else if (o.amountRefunded) etat.append(el('span', { class: 'ad-statut', texte: t('ve_rembourse_m', { m: prix(o.amountRefunded) }) }));
+      if (o.refundStatusUnknown) etat.append(el('span', { class: 'mka-statut', texte: t('ve_rembourse_m', { m: '?' }) }), el('span', { class: 'mka-meta', texte: t('ve_inconnu') }));
+      else if (!o.stripe_payment_intent_id) etat.append(el('span', { class: 'mka-meta', texte: t('ve_sans_paiement') }));
+      else if (!remboursable(o)) etat.append(el('span', { class: 'mka-statut mka-statut--publie', texte: t('ve_rembourse_tout') }));
+      else if (o.amountRefunded) etat.append(el('span', { class: 'mka-statut', texte: t('ve_rembourse_m', { m: prix(o.amountRefunded) }) }));
       if (!o.stripe_payment_intent_id || o.refundStatusUnknown || !remboursable(o)) { ouvert = false; action.replaceChildren(); panneau.hidden = true; panneau.replaceChildren(); return; }
-      const bascule = el('button', { type: 'button', class: 'ad-bt ad-bt--petit', 'data-ve-ouvrir': o.id, 'aria-expanded': String(ouvert), 'aria-controls': id + '-p', texte: t('ve_rembourser'),
+      const bascule = el('button', { type: 'button', class: 'mka-bt mka-bt--petit', 'data-ve-ouvrir': o.id, 'aria-expanded': String(ouvert), 'aria-controls': id + '-p', texte: t('ve_rembourser'),
         onclick: () => { ouvert = !ouvert; bascule.setAttribute('aria-expanded', String(ouvert)); panneau.hidden = !ouvert; if (ouvert) panneau.querySelector('input')?.focus(); } });
       remplir(action, bascule);
       const montant = el('input', { id: id + '-m', type: 'number', min: 0.01, step: '0.01', inputmode: 'decimal', max: (remboursable(o) / 100).toFixed(2), value: (prevu(o) / 100).toFixed(2), 'aria-describedby': id + '-err' });
       montant.addEventListener('input', () => { err.textContent = ''; });
-      const bt = el('button', { type: 'button', class: 'ad-bt ad-bt--petit ad-bt--danger', 'data-ve-rembourser': o.id, texte: t('ve_rembourser_m'), onclick: async () => {
+      const bt = el('button', { type: 'button', class: 'mka-bt mka-bt--petit mka-bt--danger', 'data-ve-rembourser': o.id, texte: t('ve_rembourser_m'), onclick: async () => {
         const c = Math.round(Number(montant.value) * 100);
         if (!Number.isInteger(c) || c < 1 || c > remboursable(o)) { err.textContent = t('ve_err_montant', { m: prix(remboursable(o)) }); montant.focus(); return; }
         const nom = o.customer_name || o.customer_email || t('ve_col_acheteur');
@@ -168,50 +168,50 @@ export function detailSoiree({ fonction, annoncer, signaler, surChangement = () 
           err.textContent = e.corps?.error || t('err_reseau');
         }
       } });
-      remplir(panneau, el('div', { class: 'ad-champ' }, el('label', { for: id + '-m', texte: t('ve_montant', { d: symbole }) }), el('div', { class: 'ad-actions' }, montant, bt)), err);
+      remplir(panneau, el('div', { class: 'mka-champ' }, el('label', { for: id + '-m', texte: t('ve_montant', { d: symbole }) }), el('div', { class: 'mka-actions' }, montant, bt)), err);
       panneau.hidden = !ouvert;
     }
     const traces = el('div');
-    const dessinerTraces = () => remplir(traces, ...(o.remboursements || []).map(r => el('p', { class: 'ad-cmd-sous', 'data-ve-trace': true, texte: nomme(t('ve_rembourse_tout'), t('ve_trace', { m: prix(r.montant), p: r.par, d: jour(r.le) })) })));
+    const dessinerTraces = () => remplir(traces, ...(o.remboursements || []).map(r => el('p', { class: 'mka-cmd-sous', 'data-ve-trace': true, texte: nomme(t('ve_rembourse_tout'), t('ve_trace', { m: prix(r.montant), p: r.par, d: jour(r.le) })) })));
     dessiner(); dessinerTraces();
     const billets = [o.packageName || o.ticket_tier_summary, o.quantity ? '× ' + o.quantity : null].filter(Boolean).join(' ');
-    return el('li', { class: 'ad-cmd', 'data-commande': o.id },
-      el('div', { class: 'ad-cmd-l' },
-        el('p', { class: 'ad-cmd-nom' }, el('span', { texte: o.customer_name || '—' }), el('span', { class: 'ad-cmd-mail', texte: o.customer_email || '' })),
-        el('p', { class: 'ad-cmd-sous', texte: [billets, jour(o.purchased_at)].filter(Boolean).join(' · ') }),
+    return el('li', { class: 'mka-cmd', 'data-commande': o.id },
+      el('div', { class: 'mka-cmd-l' },
+        el('p', { class: 'mka-cmd-nom' }, el('span', { texte: o.customer_name || '—' }), el('span', { class: 'mka-cmd-mail', texte: o.customer_email || '' })),
+        el('p', { class: 'mka-cmd-sous', texte: [billets, jour(o.purchased_at)].filter(Boolean).join(' · ') }),
         traces),
-      el('div', { class: 'ad-cmd-r' }, el('p', { class: 'ad-cmd-montant', texte: prix(o.amount_total) }), etat),
+      el('div', { class: 'mka-cmd-r' }, el('p', { class: 'mka-cmd-montant', texte: prix(o.amount_total) }), etat),
       action, panneau);
   }
 
   function blocEmail(id, acheteurs) {
     const res = el('div', { 'data-ve-resultat': true, role: 'status' });
-    const err = el('p', { class: 'ad-err', id: 've-email-err', role: 'alert' });
+    const err = el('p', { class: 'mka-err', id: 've-email-err', role: 'alert' });
     const objet = el('input', { id: 've-objet', maxlength: 200, 'aria-describedby': 've-email-err' });
     const message = el('textarea', { id: 've-message', rows: 8, 'aria-describedby': 've-message-aide ve-email-err' });
     for (const x of [objet, message]) x.addEventListener('input', () => { err.textContent = ''; });
     const essai = champEssai({ prefixe: 've', erreur: err, resultat: res, annoncer,
       avant: () => { if (objet.value.trim() && message.value.trim()) return true; err.textContent = t('ve_err_email'); (objet.value.trim() ? message : objet).focus(); return false; },
       envoyer: a => fonction('admin-event-blast', { methode: 'POST', query: '?eventId=' + encodeURIComponent(id), corps: { eventId: id, subject: objet.value.trim(), body: message.value, test: a } }) });
-    const liste = el('details', { class: 'ad-details' }, el('summary', { texte: t('ve_voir') }),
-      el('ul', { class: 'ad-sc-liste' }, ...acheteurs.map(a => el('li', {}, el('span', { texte: a.name || '—' }), el('span', { class: 'ad-meta', texte: a.email })))),
-      el('button', { type: 'button', class: 'ad-bt ad-bt--petit', texte: t('ve_copier'), onclick: async () => { try { await navigator.clipboard.writeText(acheteurs.map(a => a.email).join(', ')); annoncer(t('ve_copie'), { ton: 'ok' }); } catch { annoncer(t('err_reseau'), { ton: 'erreur' }); } } }));
-    const envoyer = el('button', { type: 'button', class: 'ad-bt ad-bt--principal', 'data-ve-envoyer': true, disabled: !acheteurs.length, texte: t('ve_envoyer'), onclick: async () => {
+    const liste = el('details', { class: 'mka-details' }, el('summary', { texte: t('ve_voir') }),
+      el('ul', { class: 'mka-sc-liste' }, ...acheteurs.map(a => el('li', {}, el('span', { texte: a.name || '—' }), el('span', { class: 'mka-meta', texte: a.email })))),
+      el('button', { type: 'button', class: 'mka-bt mka-bt--petit', texte: t('ve_copier'), onclick: async () => { try { await navigator.clipboard.writeText(acheteurs.map(a => a.email).join(', ')); annoncer(t('ve_copie'), { ton: 'ok' }); } catch { annoncer(t('err_reseau'), { ton: 'erreur' }); } } }));
+    const envoyer = el('button', { type: 'button', class: 'mka-bt mka-bt--principal', 'data-ve-envoyer': true, disabled: !acheteurs.length, texte: t('ve_envoyer'), onclick: async () => {
       if (!objet.value.trim() || !message.value.trim()) { err.textContent = t('ve_err_email'); (objet.value.trim() ? message : objet).focus(); return; }
       if (!window.confirm(t('ve_confirmer_envoi', { n: acheteurs.length }))) return;
       envoyer.disabled = true;
       try {
         const r = await fonction('admin-event-blast', { methode: 'POST', query: '?eventId=' + encodeURIComponent(id), corps: { eventId: id, subject: objet.value.trim(), body: message.value, envoi: crypto.randomUUID() } });
-        remplir(res, el('p', { class: 'ad-note', texte: r.message || t('ve_envoye', { s: r.sent, t: r.total }) }), r.failed?.length ? el('p', { class: 'ad-err', texte: t('ve_echecs', { l: r.failed.map(f => f.email).join(', ') }) }) : null);
+        remplir(res, el('p', { class: 'mka-note', texte: r.message || t('ve_envoye', { s: r.sent, t: r.total }) }), r.failed?.length ? el('p', { class: 'mka-err', texte: t('ve_echecs', { l: r.failed.map(f => f.email).join(', ') }) }) : null);
         annoncer(t('ve_envoye', { s: r.sent ?? 0, t: r.total ?? 0 }), { ton: r.failed?.length ? 'erreur' : 'ok' });
       } catch (e) { err.textContent = e.corps?.error || t('err_reseau'); } finally { envoyer.disabled = !acheteurs.length; }
     } });
-    return el('section', { class: 'ad-section ad-carte ad-form-court ad-form-large' }, el('h3', { texte: t('ve_email') }),
-      el('p', { class: 'ad-meta', 'data-ve-dest': true, texte: acheteurs.length ? t('ve_dest', { n: acheteurs.length }) : t('ve_aucun_dest') }), acheteurs.length ? liste : null,
-      el('div', { class: 'ad-champ' }, el('label', { for: 've-objet', texte: t('ve_objet') }), objet),
-      el('div', { class: 'ad-champ' }, el('label', { for: 've-message', texte: t('ve_message') }), message, el('p', { class: 'ad-aide', id: 've-message-aide', texte: t('ve_message_aide') })),
+    return el('section', { class: 'mka-section mka-carte mka-form-court mka-form-large' }, el('h3', { texte: t('ve_email') }),
+      el('p', { class: 'mka-meta', 'data-ve-dest': true, texte: acheteurs.length ? t('ve_dest', { n: acheteurs.length }) : t('ve_aucun_dest') }), acheteurs.length ? liste : null,
+      el('div', { class: 'mka-champ' }, el('label', { for: 've-objet', texte: t('ve_objet') }), objet),
+      el('div', { class: 'mka-champ' }, el('label', { for: 've-message', texte: t('ve_message') }), message, el('p', { class: 'mka-aide', id: 've-message-aide', texte: t('ve_message_aide') })),
       essai.champ,
-      err, el('div', { class: 'ad-actions' }, essai.bouton, envoyer), res);
+      err, el('div', { class: 'mka-actions' }, essai.bouton, envoyer), res);
   }
 
   return { commandes, email };

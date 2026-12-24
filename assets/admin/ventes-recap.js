@@ -28,26 +28,26 @@ export const NOMS_COLONNES = COLONNES.map(([k, l]) => [k, l]);
 export function recapSoirees(ctx) {
   const { r, vu, nom, etat } = ctx;
   if (!r.soirees.length) return null;
-  const cols = COLONNES.filter(([k]) => vu('col.soirees.' + k)).map(([cle, l, num, cellule, somme, horsTel]) => ({ cle, titre: nom('col.soirees.' + cle, t(l)), num, cellule, somme, classe: [num ? 'ad-num' : '', horsTel ? 'ad-vd-hors-tel' : ''].join(' ').trim() || null }));
+  const cols = COLONNES.filter(([k]) => vu('col.soirees.' + k)).map(([cle, l, num, cellule, somme, horsTel]) => ({ cle, titre: nom('col.soirees.' + cle, t(l)), num, cellule, somme, classe: [num ? 'mka-num' : '', horsTel ? 'mka-vd-hors-tel' : ''].join(' ').trim() || null }));
   if (!cols.length) return null;
   /* une ligne est cachée si un de ses niveaux parents est plié ; au départ, seule la dernière année est ouverte */
   const plies = etat.plies ||= new Set(r.soireesGroupes.slice(1).map(a => 'a:' + (a.annee || 'aucune')));
   const total = (classe, libelle, x, attrs = {}, cle = '', parents = []) => el('tr', { class: classe, 'data-vt-parents': parents.join(' ') || null, ...attrs }, ...cols.map((c, i) => (i
     ? el('td', { class: c.classe, texte: c.somme ? c.somme(x) : '' })
-    : el('th', { scope: 'rowgroup' }, cle ? el('button', { type: 'button', class: 'ad-vt-plier', 'data-vt-plier': cle, 'aria-expanded': String(!plies.has(cle)), 'aria-label': t('vt_plier', { n: libelle }), onclick: () => basculer(cle) },
-      el('span', { class: 'ad-vt-chevron', 'aria-hidden': 'true' }), el('span', { texte: libelle })) : libelle))));
+    : el('th', { scope: 'rowgroup' }, cle ? el('button', { type: 'button', class: 'mka-vt-plier', 'data-vt-plier': cle, 'aria-expanded': String(!plies.has(cle)), 'aria-label': t('vt_plier', { n: libelle }), onclick: () => basculer(cle) },
+      el('span', { class: 'mka-vt-chevron', 'aria-hidden': 'true' }), el('span', { texte: libelle })) : libelle))));
   const ligne = (s, parents) => el('tr', { 'data-vt-ligne': s.id, 'data-vt-parents': parents.join(' ') }, ...cols.map((c, i) => el(i ? 'td' : 'th', { scope: i ? null : 'row', class: c.classe, texte: c.cellule(s) })));
   const corps = r.soireesGroupes.map(a => {
     const ka = 'a:' + (a.annee || 'aucune');
-    return el('tbody', { 'data-vt-annee': a.annee || 'aucune' }, total('ad-vt-annee', a.annee || t('vt_sans_annee'), a.total, {}, ka), ...a.groupes.flatMap(g => {
+    return el('tbody', { 'data-vt-annee': a.annee || 'aucune' }, total('mka-vt-annee', a.annee || t('vt_sans_annee'), a.total, {}, ka), ...a.groupes.flatMap(g => {
       const kg = `${ka}|g:${g.id}`;
-      return [total('ad-vt-groupe', g.nom, g.total, { 'data-vt-groupe': g.id }, kg, [ka]), ...g.types.flatMap(ty => {
+      return [total('mka-vt-groupe', g.nom, g.total, { 'data-vt-groupe': g.id }, kg, [ka]), ...g.types.flatMap(ty => {
         const kt = `${kg}|t:${ty.type}`;
-        return [total('ad-vt-type', t(ty.type === 'pass' ? 'vt_type_pass' : 'vt_type_soirees'), ty.total, {}, kt, [ka, kg]), ...ty.lignes.map(s => ligne(s, [ka, kg, kt]))];
+        return [total('mka-vt-type', t(ty.type === 'pass' ? 'vt_type_pass' : 'vt_type_soirees'), ty.total, {}, kt, [ka, kg]), ...ty.lignes.map(s => ligne(s, [ka, kg, kt]))];
       })];
     }));
   });
-  const table = el('table', { class: 'ad-table ad-vt-t' }, el('thead', {}, el('tr', {}, ...cols.map(c => el('th', { scope: 'col', class: c.classe, texte: c.titre }))), total('ad-vt-total', t('vt_total'), r.soireesTotal, { 'data-vt-total': '' })), ...corps);
+  const table = el('table', { class: 'mka-table mka-vt-t' }, el('thead', {}, el('tr', {}, ...cols.map(c => el('th', { scope: 'col', class: c.classe, texte: c.titre }))), total('mka-vt-total', t('vt_total'), r.soireesTotal, { 'data-vt-total': '' })), ...corps);
   const appliquer = () => table.querySelectorAll('tr[data-vt-parents]').forEach(tr => { tr.hidden = tr.dataset.vtParents.split(' ').some(k => plies.has(k)); });
   function basculer(cle) {
     if (plies.has(cle)) plies.delete(cle); else plies.add(cle);
@@ -56,5 +56,5 @@ export function recapSoirees(ctx) {
   }
   appliquer();
   const titre = nom('bloc.soirees', t('vt_t_soirees'));
-  return section('soirees', titre, { attrs: { 'data-vt-t-soirees': true } }, el('div', { class: 'ad-vt-table', tabindex: '0', role: 'region', 'aria-label': titre }, table));
+  return section('soirees', titre, { attrs: { 'data-vt-t-soirees': true } }, el('div', { class: 'mka-vt-table', tabindex: '0', role: 'region', 'aria-label': titre }, table));
 }

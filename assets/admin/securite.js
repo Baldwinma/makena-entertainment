@@ -24,7 +24,7 @@ export async function afficherSecurite(main, { jeton, annoncer, signaler }) {
   };
   const recharger = () => afficherSecurite(main, { jeton, annoncer, signaler });
   const zone = el('div', { 'data-se-zone': true }, squelette(t('chargement'), 'court')), cadre = el('div', { class: 'vz se' }, tete(t('se_titre')), zone);
-  main.className = 'ad-main ad-main--securite';
+  main.className = 'mka-main mka-main--securite';
   main.setAttribute('aria-busy', 'true');
   if (main.querySelector('.se')) zone.replaceChildren(...main.querySelector('[data-se-zone]').childNodes); /* rechargement : l'écran reste en place */
   remplir(main, cadre);
@@ -33,13 +33,13 @@ export async function afficherSecurite(main, { jeton, annoncer, signaler }) {
   main.removeAttribute('aria-busy');
   if (!cadre.isConnected) return;
 
-  const err = el('p', { class: 'ad-err', id: 'ad-2fa-err', role: 'alert' });
-  const champCode = () => el('div', { class: 'ad-champ' }, el('label', { for: 'ad-2fa-code', texte: t('se_code') }),
-    el('input', { id: 'ad-2fa-code', inputmode: 'numeric', autocomplete: 'one-time-code', pattern: '[0-9 ]*', maxlength: 7, 'aria-describedby': 'ad-2fa-err', required: true, oninput: () => { err.textContent = ''; } }));
+  const err = el('p', { class: 'mka-err', id: 'mka-2fa-err', role: 'alert' });
+  const champCode = () => el('div', { class: 'mka-champ' }, el('label', { for: 'mka-2fa-code', texte: t('se_code') }),
+    el('input', { id: 'mka-2fa-code', inputmode: 'numeric', autocomplete: 'one-time-code', pattern: '[0-9 ]*', maxlength: 7, 'aria-describedby': 'mka-2fa-err', required: true, oninput: () => { err.textContent = ''; } }));
   /** Envoie le code ; erreur « code » montrée sous le champ, le reste par signaler(). */
   const confirmer = (corps, ok) => async ev => {
     ev.preventDefault();
-    const champ = main.querySelector('#ad-2fa-code'), code = champ.value.replace(/\s+/g, '');
+    const champ = main.querySelector('#mka-2fa-code'), code = champ.value.replace(/\s+/g, '');
     if (!/^\d{6}$/.test(code)) { err.textContent = t('se_err_code'); champ.focus(); return; }
     const bt = ev.currentTarget.querySelector('[type=submit]'); bt.disabled = true;
     try {
@@ -69,7 +69,7 @@ export async function afficherSecurite(main, { jeton, annoncer, signaler }) {
     const bt = el('button', { type: 'button', class: 'vz-bt' + (mal === true ? ' vz-bt--mal' : mal === 'plein' ? ' vz-bt--plein' : ''), ['data-2fa-' + cle]: true, texte, onclick: async () => {
       bt.disabled = true; const f = await faire(); bt.disabled = false; if (!f) return;
       for (const x of gestes) if (x.z !== z) remplir(x.z, x.bt);
-      echanger(z, 0, f); z.querySelector('#ad-2fa-code').focus({ preventScroll: cle === 'activer' });
+      echanger(z, 0, f); z.querySelector('#mka-2fa-code').focus({ preventScroll: cle === 'activer' });
     } });
     z.append(bt); gestes.push({ z, bt });
     return z;

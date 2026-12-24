@@ -29,7 +29,7 @@ const large = () => matchMedia('(min-width: 1024px)').matches;
 /** ctx : { main, api, jeton, heure, annoncer, signaler, filtre } ; filtre = { q, statut, choisie } gardé entre deux visites. */
 export async function afficherListe(ctx) {
   const { main, api, annoncer, signaler, filtre } = ctx;
-  main.className = 'ad-main ad-main--pages';
+  main.className = 'mka-main mka-main--pages';
   main.setAttribute('aria-busy', 'true');
   if (!main.querySelector(':scope > .pg')) remplir(main, el('div', { class: 'vz pg' }, tete(t('pages')), large() ? squelette(t('chargement')) : squeletteVitrine()));
   const recharger = () => afficherListe(ctx);

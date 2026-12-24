@@ -40,9 +40,9 @@ button.cp-g{cursor:pointer}button.cp-g:focus-visible{outline-offset:-3px}
 .cp-groupe{padding-left:0}.cp-groupe>summary .cp-groupe-n{flex:1}.cp-groupe .cp-case{padding-left:14px}
 .cp-form #cp-cherche{width:100%;margin-bottom:6px}
 .cp-paire{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:end}
-.cp-paire .ad-err{position:absolute}
+.cp-paire .mka-err{position:absolute}
 .cp-pied{position:sticky;bottom:0;z-index:2;margin:0 -16px calc(-28px - env(safe-area-inset-bottom,0px));padding:12px 16px calc(12px + env(safe-area-inset-bottom,0px));background:var(--vz-bloc);border-top:1px solid var(--vz-ligne)}
-.cp-pied .ad-err{padding-bottom:10px}
+.cp-pied .mka-err{padding-bottom:10px}
 @media (min-width:1024px){.cps .cp-liste{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px 28px}}
 @media (hover:hover) and (pointer:fine){button.cp-g:hover .cp-code{color:var(--vz-lien)}}
 @media (prefers-reduced-motion:reduce){.cp-code,.cp-remise,.cp-seg>i,.cp-seg label{transition:none}}

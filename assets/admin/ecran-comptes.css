@@ -23,7 +23,7 @@ button.co-pers{cursor:pointer}
 .ca>span{flex:1;display:grid;place-items:center;height:38px;background:var(--vz-bloc);color:var(--mut);transition:background-color .3s var(--d),color .3s var(--d)}
 .ca>span:first-child{border-radius:9px 0 0 9px}.ca>span:last-child{border-radius:0 9px 9px 0}
 .ca svg{width:19px;height:19px;opacity:.5;transition:opacity .3s var(--d),transform .38s cubic-bezier(.3,1.6,.5,1) var(--d)}
-.ca svg .ad-ico-fond{display:none}.ca .ad-ico-trait{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.ca svg .mka-ico-fond{display:none}.ca .mka-ico-trait{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .ca>.ca-oui{background:color-mix(in srgb,var(--c) 30%,var(--vz-bloc));color:var(--encre)}
 .ca>.ca-oui svg{opacity:1;transform:scale(1.08)}
 .co-pers .ca{--c:var(--vz-mg)}
@@ -36,15 +36,15 @@ button.co-pers{cursor:pointer}
 .co-rond svg{width:16px;height:16px;stroke-width:3;color:var(--sable);transform:scale(0);transition:transform .28s cubic-bezier(.3,1.6,.5,1)}
 [aria-checked=true] .co-rond{background:var(--vz-lien);box-shadow:none}[aria-checked=true] .co-rond svg{transform:none}
 .co-form>div:empty{display:none}
-.vz-pan-corps :is(.ad-aide,.ad-err){font-size:13px}
+.vz-pan-corps :is(.mka-aide,.mka-err){font-size:13px}
 .co-pied{position:sticky;bottom:0;z-index:2;margin:0 -16px calc(-28px - env(safe-area-inset-bottom,0px));padding:12px 16px calc(12px + env(safe-area-inset-bottom,0px));background:var(--vz-bloc);border-top:1px solid var(--vz-ligne)}
-.vz .co-pied .ad-err:not(:empty){margin:0 0 10px}
+.vz .co-pied .mka-err:not(:empty){margin:0 0 10px}
 /* sécurité */
 .vz .se-gros{margin:2px 0 8px;font-size:clamp(40px,12vw,64px)}
 .se-gros--non{color:var(--mut)}
 .vz .se-dire{max-width:62ch;color:var(--mut)}
 .se-form{width:100%;display:grid;gap:14px;max-width:420px}
-.se-form .ad-champ input{min-height:56px;font-size:24px;font-weight:600;letter-spacing:.18em;text-align:center;font-variant-numeric:tabular-nums}
+.se-form .mka-champ input{min-height:56px;font-size:24px;font-weight:600;letter-spacing:.18em;text-align:center;font-variant-numeric:tabular-nums}
 .se-zone{display:grid;gap:14px;max-width:420px}
 .se-restants{display:flex;gap:6px;margin:4px 0 0}
 .se-restants i{flex:1;height:8px;border-radius:4px;background:var(--vz-haut);transform-origin:left}

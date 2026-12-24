@@ -1182,6 +1182,8 @@ dialog.ad-sort,.ad-panneau.ad-sort{pointer-events:none}dialog.ad-sort[open]::bac
 @keyframes vz-descend{to{transform:translateY(100%)}}
 @keyframes vz-repart{to{transform:translateX(100%)}}
 @keyframes ad-part{to{opacity:0}}
+/* voile derrière un panneau : le clic à côté le ferme (auVide) */
+.ad-panneau:not([hidden]){box-shadow:0 0 0 200vmax var(--vz-voile)}
 .ad-panneau:not([hidden]){animation:vz-glisse .34s cubic-bezier(.2,.8,.2,1)}.ad-panneau.ad-sort:not([hidden]){animation:vz-repart .24s cubic-bezier(.4,0,.9,.5) forwards}
 @keyframes vz-monte{from{transform:translateY(100%)}}
 @keyframes vz-glisse{from{transform:translateX(100%)}}

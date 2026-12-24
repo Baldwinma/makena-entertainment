@@ -3,7 +3,7 @@
 // choisirImage({ video: true }) fait de même pour les petites vidéos MP4/WebM.
 import { remplir, bloquerFond, squelette } from './dom.js';
 import { t } from './i18n.js';
-import { partir, rester } from './ouverture.js';
+import { auVide, partir, rester } from './ouverture.js';
 
 export const API = '/.netlify/functions/admin-images';
 const MAX_OCTETS = 8 * 1024 * 1024;
@@ -84,12 +84,12 @@ export function choisirImage({ video = false } = {}) {
   return new Promise(resoudre => {
     const panneau = document.getElementById('ad-images');
     const retour = document.activeElement;
-    let fini = false;
+    let fini = false, envoi = false, finVide = () => {};
     const fermer = resultat => {
       if (fini) return; fini = true;
       partir(panneau, () => { panneau.hidden = true; panneau.replaceChildren(); });
       bloquerFond(false);
-      document.removeEventListener('keydown', echap, true);
+      document.removeEventListener('keydown', echap, true); finVide();
       retour?.focus();
       resoudre(resultat);
     };
@@ -118,7 +118,7 @@ export function choisirImage({ video = false } = {}) {
       ev.preventDefault();
       if (!verifierFichier()) { fichier.focus(); return; }
       const l = [...fichier.files], nom = desc.value.trim(), urls = [];
-      envoyer.disabled = true;
+      envoyer.disabled = true; envoi = true; /* un clic à côté ne perd pas la photo qui part */
       try {
         for (const [i, f] of l.entries()) {
           note.textContent = l.length > 1 ? t('img_progres', { i: i + 1, n: l.length }) : t('img_en_cours');
@@ -128,7 +128,7 @@ export function choisirImage({ video = false } = {}) {
         /* session expirée : la fenêtre se ferme, l'admin garde la saisie de la page et demande de se reconnecter */
         if (e.message === 'session') { fermer(null); window.dispatchEvent(new Event('ad:session-expiree')); return; }
         note.textContent = e.message === 'espace' ? t('img_espace') : e.message === 'lourd' ? tx('lourd') : e.message === 'longue' ? t('vid_longue') : e.message === 'type' ? tx('type') : e.message === 'conversion' ? t('img_conversion') : t('err_base');
-      } finally { if (!fini) envoyer.disabled = false; }
+      } finally { envoi = false; if (!fini) envoyer.disabled = false; }
       if (!urls.length || fini) return;
       /* un seul fichier : il est utilisé tout de suite ; plusieurs : ils rejoignent la liste, on choisit ensuite */
       if (l.length === 1) return fermer({ url: urls[0], description: nom });
@@ -145,7 +145,7 @@ export function choisirImage({ video = false } = {}) {
         el('div', { class: 'ad-img-choix' }, el('div', { class: 'ad-champ' }, el('label', { for: 'ad-img-cherche', texte: t('img_cherche') }), cherche), grilles)));
     rester(panneau); panneau.hidden = false;
     bloquerFond(true);
-    document.addEventListener('keydown', echap, true);
+    document.addEventListener('keydown', echap, true); finVide = auVide(panneau, () => { if (!envoi) fermer(null); });
     panneau.querySelector('[data-images-fermer]').focus();
 
     const afficherGrilles = () => charger().then(({ site, envois }) => {

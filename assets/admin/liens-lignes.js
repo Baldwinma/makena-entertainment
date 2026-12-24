@@ -3,6 +3,7 @@
 // Les lignes « destination » viennent du serveur (action liens-auto) ; les réglages sont écrits dans le contenu de la page.
 import { t, lib, etendre, nomme } from './i18n.js';
 import { el, remplir } from './dom.js';
+import { auVide } from './ouverture.js';
 
 etendre({
   lk_aff: ['Afficher ou masquer', 'Show or hide'],
@@ -101,10 +102,11 @@ function rang(r, f) {
   const modif = bouton({ 'data-lk-modifier': '' }, '✎', t('lk_modifier'));
   modif.onclick = editer;
   /* ★ : soirées à venir de la destination */
-  let panneau = null;
+  let panneau = null, finVide = null;
+  const fermerEtoiles = () => { finVide?.(); finVide = null; panneau?.remove(); panneau = null; etoiles.setAttribute('aria-expanded', 'false'); };
   const etoiles = r.possibles?.length || r.passes?.length ? bouton({ 'data-lk-etoiles': '', 'aria-expanded': 'false', class: 'lk-ad-bt lk-ad-bt--etoile' }, '★', t('lk_etoiles')) : null;
   if (etoiles) etoiles.onclick = () => {
-    if (panneau) { panneau.remove(); panneau = null; etoiles.setAttribute('aria-expanded', 'false'); return; }
+    if (panneau) { fermerEtoiles(); return; }
     panneau = el('div', { class: 'lk-ad-etoiles' }, r.possibles.length ? el('p', { class: 'ad-aide', texte: t('lk_etoiles_aide') }) : null,
       ...r.possibles.map(s => { const b = el('button', { type: 'button', class: 'lk-ad-soiree', 'data-lk-etoile': s.id, 'aria-pressed': String(r.avant.includes(s.id)), texte: `★ ${s.jour} ${s.mois} · ${s.nom}` });
         b.onclick = () => { f.etoile(s.id); b.setAttribute('aria-pressed', String(r.avant.includes(s.id))); }; return b; }),
@@ -112,13 +114,15 @@ function rang(r, f) {
       ...r.passes.map(p => { const b = el('button', { type: 'button', class: 'lk-ad-soiree', 'data-lk-pass': p.id, 'aria-pressed': String(!r.masques.includes(p.id)), texte: p.nom });
         b.onclick = () => { f.pass(p.id); b.setAttribute('aria-pressed', String(!r.masques.includes(p.id))); }; return b; }));
     li.append(panneau); etoiles.setAttribute('aria-expanded', 'true');
+    finVide = auVide(panneau, fermerEtoiles, etoiles);
   };
   const sup = r.supprimable ? bouton({ 'data-lk-supprimer': '', class: 'lk-ad-bt lk-ad-bt--sup' }, '🗑', t('lk_supprimer')) : null;
   const normales = [sw, etoiles, modif, val, sup].filter(Boolean);
   if (sup) sup.onclick = () => {
-    const non = el('button', { type: 'button', class: 'lk-ad-non', 'data-lk-non': '', texte: t('lk_annuler'), onclick: () => { remplir(actions, ...normales); sup.focus(); } });
+    const non = el('button', { type: 'button', class: 'lk-ad-non', 'data-lk-non': '', texte: t('lk_annuler'), onclick: () => { fin(); remplir(actions, ...normales); sup.focus(); } });
     remplir(actions, el('span', { class: 'lk-ad-conf', 'data-lk-conf': '' }, t('lk_conf').replace('{x}', r.nom || t('lk_nouveau'))),
-      el('button', { type: 'button', class: 'lk-ad-oui', 'data-lk-oui': '', texte: t('lk_supprimer'), onclick: () => { li.remove(); f.supprimer(); } }), non);
+      el('button', { type: 'button', class: 'lk-ad-oui', 'data-lk-oui': '', texte: t('lk_supprimer'), onclick: () => { fin(); li.remove(); f.supprimer(); } }), non);
+    const fin = auVide(actions, () => { fin(); remplir(actions, ...normales); });
     non.focus();
   };
   remplir(actions, ...normales);

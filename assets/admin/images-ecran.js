@@ -7,7 +7,7 @@ import { fermerPanneau } from './ventes-panneau.js';
 import { trace, TRACES } from './lignes-ecran.js';
 import { charger, envoyerFichier, nomDuFichier, refusFichier, supprimerImage } from './images.js';
 import { vignette, glisser, estVideo } from './images-mur.js';
-import { chargerUsages, usageDe, nomPage } from './images-usages.js';
+import { chargerUsages, usageDe, lieuxDe, nomPage } from './images-usages.js';
 import { choixMultiple } from './images-choix.js';
 import { panneauPhoto, panneauAjout, panneauFiltre, TYPES_MEDIA } from './images-panneau.js';
 
@@ -36,7 +36,7 @@ export function afficherImages(main, { annoncer }) {
   remplir(main, ecran);
 
   const vus = () => { const q = filtre.q.trim().toLowerCase(); return listes[groupe].filter(m => (!q || m.nom.toLowerCase().includes(q)) && (!filtre.type || (filtre.type === 'video') === estVideo(m))); };
-  const ouvrir = m => { if (m.envoi) return; if (choix.actif()) return choix.cocher(m); annoncer?.(''); panneauPhoto(m, { annoncer, usage: usageDe(m), nomPage, supprimer: groupe === 'envois' ? supprimer : null }); };
+  const ouvrir = m => { if (m.envoi) return; if (choix.actif()) return choix.cocher(m); annoncer?.(''); panneauPhoto(m, { annoncer, usage: usageDe(m), lieux: lieuxDe(m), nomPage, supprimer: groupe === 'envois' ? supprimer : null }); };
   function aller(g, sens) { groupe = g; if (!raison && !listes.envois.some(m => m.envoi)) note.textContent = ''; /* le bilan d'un envoi fini ne suit pas d'un onglet à l'autre */
     choix.montrer(g === 'envois' && listes.envois.length > 0);
     if (pret) { zone.dataset.groupe = g; mur.replaceChildren(); peindre(); echanger(zone, sens, ...contenu()); } }

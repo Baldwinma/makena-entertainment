@@ -4,7 +4,7 @@
 import { randomBytes, createHash } from 'node:crypto';
 import auth from '../admin-auth.js';
 import comptes from '../comptes.js';
-import { usagesDe, valeurLue } from './images-usages.mjs';
+import { usagesDe, lieuxDe, endroitDe, valeurLue } from './images-usages.mjs';
 
 // Fichier déjà réduit et converti en WebP par le navigateur ; Netlify refuse au-delà d’environ 4,5 Mo de binaire.
 export const TAILLE_MAX = 4 * 1024 * 1024;
@@ -64,7 +64,7 @@ async function supprimer(nom, { url, cle, entetes, f }) {
   const lignes = await reglages({ url, entetes, f });
   if (!lignes) return json(503, { erreur: 'base' });
   const pages = [...new Set(lignes.filter(l => valeurLue(l).includes(nom))
-    .map(l => String(l.key).replace(/^site:(page|brouillon):[a-z]{2}:/, '').replace(/^site:/, '')))];
+    .map(l => endroitDe(l.key)))];
   if (pages.length) return json(409, { erreur: 'utilisee', pages });
   const d = await f(`${url}/storage/v1/object/site`, {
     method: 'DELETE', headers: entetes({ 'content-type': 'application/json' }), signal: AbortSignal.timeout(DELAI_MS),
@@ -88,7 +88,7 @@ export async function traiterImages(req, { env = process.env, f = fetch } = {}) 
       const action = new URL(req.url).searchParams.get('action');
       if (action !== 'liste' && action !== 'usages') return json(400, { erreur: 'action' });
       if (!url || !cle) return json(503, { erreur: 'base' });
-      if (action === 'usages') { const lignes = await reglages({ url, entetes, f }); return lignes ? json(200, usagesDe(lignes)) : json(503, { erreur: 'base' }); }
+      if (action === 'usages') { const lignes = await reglages({ url, entetes, f }); return lignes ? json(200, { ...usagesDe(lignes), lieux: lieuxDe(lignes) }) : json(503, { erreur: 'base' }); }
       const r = await f(`${url}/storage/v1/object/list/site`, {
         method: 'POST', headers: entetes({ 'content-type': 'application/json' }), signal: AbortSignal.timeout(DELAI_MS),
         body: JSON.stringify({ prefix: DOSSIER, limit: 1000, offset: 0, sortBy: { column: 'created_at', order: 'desc' } }),

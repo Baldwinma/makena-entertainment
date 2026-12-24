@@ -166,6 +166,7 @@
     resume(); invites(); etape(1); ouvrir();
   });
   $('[data-sj-fermer]').addEventListener('click', fermer);
+  dlg.addEventListener('click', function (ev) { if (ev.target === dlg) fermer(); }); /* toucher le voile ferme ; la saisie reste */
   dlg.addEventListener('cancel', function (ev) { ev.preventDefault(); fermer(); });
 
   $$('[data-sj-aller]', dlg).forEach(function (b) {

@@ -17,6 +17,7 @@ import { REGLAGES } from './reglages.mjs';
 import billetsSite from '../site-tickets.js';
 import catalogue from '../ticket-catalog.js';
 import promo from '../codes-promo.js';
+import incidents from '../incidents.js';
 
 const CLE_BILLETS = 'site:billets';
 
@@ -465,7 +466,7 @@ async function lireReglageAdmin(base, nom, n = null, le = null) {
   const v = valeur(l);
   /* codes promo : nombre de paiements par code (une clé par paiement, écrite par le webhook) */
   const usages = r.usages ? promo.usagesParCode((await base.lister(r.usages)).map(x => x.key)) : undefined;
-  return json(200, { schema: r.schema, contenu: completer(r.schema, v && typeof v === 'object' ? (r.fusionner ? { ...r.defauts(), ...v } : v) : r.defauts()), version: l?.updated_at ?? null, usages });
+  return json(200, { schema: r.schema, contenu: completer(r.schema, v && typeof v === 'object' ? enrichi(r, v) : r.defauts()), version: l?.updated_at ?? null, usages });
 }
 
 async function historiqueReglage(base, nom) {
@@ -474,11 +475,17 @@ async function historiqueReglage(base, nom) {
   return json(200, { versions: l.map((v, n) => ({ n, le: v.le, par: v.par, titre: null })) });
 }
 
+/** Champs absents = valeurs par défaut : premier niveau (fusionner: true), ou en profondeur comme à l'envoi (emails). */
+function enrichi(r, v, ecrit) {
+  if (typeof r.fusionner !== 'function') return r.fusionner ? { ...r.defauts(), ...v } : v;
+  return ecrit ? { ...r.fusionner(null), ...v } : r.fusionner(v); /* à l'écriture, un champ vidé reste vide : il est vérifié */
+}
+
 async function enregistrerReglage(base, purger, qui, { nom, contenu, version }) {
   const r = reglage(nom);
   if (!r) return json(400, { erreur: 'reglage' });
   const brut = contenu && typeof contenu === 'object' && !Array.isArray(contenu) ? contenu : {};
-  const c = r.fusionner ? { ...r.defauts(), ...brut } : brut; /* réglage enrichi au fil du temps : champ absent = sa valeur par défaut */
+  const c = enrichi(r, brut, true); /* réglage enrichi au fil du temps : champ absent = sa valeur par défaut */
   const v = valider(r.schema, c);
   const erreurs = [...v.erreurs, ...(v.ok && r.erreurs ? r.erreurs(c) : [])];
   if (erreurs.length) return json(400, { erreur: 'validation', erreurs });
@@ -651,7 +658,7 @@ function permission(methode, action) {
   if (action === 'moi') return null;
   if (action === 'billets') return 'billets';
   if (action === 'passages') return 'ventes'; /* chiffres de vente : propriétaire */
-  if (action === 'reglage' || action === 'meta-jeton' || action === 'vider-cache') return 'reglages';
+  if (action === 'reglage' || action === 'incidents' || action === 'meta-jeton' || action === 'vider-cache') return 'reglages';
   if (action === 'comptes' || action === 'compte' || action === 'compte-supprimer') return 'comptes';
   return 'pages';
 }
@@ -681,6 +688,7 @@ export async function traiter(req, { base, purger }) {
       if (action === 'liens-auto') return await lignesLiens(base);
       if (action === 'liens-stats') return json(200, await lireLiens(base, Number(u.searchParams.get('jours'))));
       if (action === 'passages') return json(200, await lirePassages(base, { du: u.searchParams.get('du'), au: u.searchParams.get('au') }));
+      if (action === 'incidents') return json(200, incidents.depuisLignes(await base.lireTout(incidents.PREFIXE)));
       if (action === 'meta-jeton') return await lireJetonMeta(base);
       if (action === 'reglage') return await lireReglageAdmin(base, u.searchParams.get('nom'), u.searchParams.get('n'), u.searchParams.get('le'));
       if (action === 'historique' && u.searchParams.has('reglage')) return await historiqueReglage(base, u.searchParams.get('reglage'));

@@ -88,6 +88,11 @@ const SCHEMA_EMAILS = [
     B('actif', 'Envoyer cet e-mail', 'Send this email'),
     N('heure', 'Pas avant (heure de Paris, 0 à 23)', 'Not before (Paris time, 0 to 23)', { aide: L('Un seul e-mail par inscrit, dans l’heure qui suit l’ouverture des ventes de la page. Ouverture la nuit : l’e-mail attend cette heure.', 'One email per sign-up, within an hour of the page going on sale. If it opens at night, the email waits for this hour.') }),
     SUJET, TITRE, INTRO, T('bouton', 'Bouton', 'Button', { max: 60 }), T('pied', 'Raison de l’envoi (bas de l’e-mail)', 'Why they get it (bottom of the email)', { max: 200 })])),
+  groupeMail('ouverture_rappel', 'Get notified : un seul rappel (automatique)', 'Get notified: one reminder (automatic)', '{city}, {dates}, {name}, {contact}', [
+    B('actif', 'Envoyer cet e-mail', 'Send this email'),
+    N('jours', 'Jours après l’e-mail d’ouverture (1 à 30)', 'Days after the opening email (1 to 30)', { aide: L('Un seul rappel par inscrit, seulement s’il n’a rien acheté depuis son inscription. Il part si la page vend encore.', 'One reminder per sign-up, only if they bought nothing since signing up. It goes out if the page is still selling.') }),
+    N('heure', 'Pas avant (heure de Paris, 0 à 23)', 'Not before (Paris time, 0 to 23)'),
+    SUJET, TITRE, INTRO, T('bouton', 'Bouton', 'Button', { max: 60 }), T('pied', 'Raison de l’envoi (bas de l’e-mail)', 'Why they get it (bottom of the email)', { max: 200 })]),
   groupeMail('groupe_invite', 'Paiement groupé : invitation d’un ami', 'Group payment: friend invite', '{name}, {organizer}, {event}, {amount}, {deadline}', [SUJET, TITRE, INTRO, T('bouton', 'Bouton', 'Button', { max: 60 })]),
   groupeMail('groupe_rappel', 'Paiement groupé : rappel 24 h avant', 'Group payment: reminder 24 h before', '{name}, {organizer}, {event}, {amount}, {deadline}', [SUJET, TITRE, INTRO, T('bouton', 'Bouton', 'Button', { max: 60 })]),
   groupeMail('groupe_fin', 'Paiement groupé : bilan à l’organisateur', 'Group payment: final list to organizer', '{name}, {event}, {paid}, {count}', [SUJET, TITRE, INTRO, T('bouton', 'Bouton', 'Button', { max: 60 })]),
@@ -99,7 +104,7 @@ const SCHEMA_EMAILS = [
   groupeMail('fp_recu', 'Paiement en plusieurs fois : paiement reçu', 'Pay in installments: payment received', '{event}, {name}, {amount}, {n}, {count}', [SUJET, TITRE, INTRO]),
   groupeMail('fp_echec', 'Paiement en plusieurs fois : carte refusée', 'Pay in installments: card declined', '{event}, {name}, {amount}, {retry}', [SUJET, TITRE, INTRO, T('bouton', 'Bouton', 'Button', { max: 60 })]),
   groupeMail('fp_annulation', 'Paiement en plusieurs fois : billets annulés', 'Pay in installments: tickets cancelled', '{event}, {name}, {contact}', [SUJET, TITRE, INTRO]),
-  groupeMail('retrouver', 'Find my tickets : liens vers les billets', 'Find my tickets: links to the tickets', '{count}, {contact}', [SUJET, TITRE, INTRO, T('code', 'Libellé du code', 'Code label', { max: 60 }), T('bouton', 'Bouton', 'Button', { max: 60 }), T('fin', 'Dernière ligne', 'Last line', { max: 300 })]),
+  groupeMail('retrouver', 'Find my tickets : liens vers les billets', 'Find my tickets: links to the tickets', '{count}, {contact}', [SUJET, TITRE, INTRO, T('bouton', 'Bouton', 'Button', { max: 60 }), T('fin', 'Dernière ligne', 'Last line', { max: 300 })]),
   groupeMail('invitation_cadeau', 'Lien d’invitation : soirée offerte gagnée', 'Invite link: free night earned', '{name}, {code}, {count}, {free}, {nights}, {until}, {contact}', [SUJET, TITRE, INTRO, T('code_titre', 'Titre au-dessus du code', 'Heading above the code', { max: 60 }), T('validite', 'Date limite (si le code a une durée de validité)', 'Deadline (when the code has a validity period)', { max: 200 }), T('bouton', 'Bouton', 'Button', { max: 60 }), T('ambassadeur', 'Lien « devenir ambassadeur » (si proposé)', '“Become an ambassador” link (when offered)', { max: 120 }), T('fin', 'Dernière ligne', 'Last line', { max: 300 })]),
   groupeMail('invitation_progres', 'Lien d’invitation : un ami a réservé (progrès)', 'Invite link: a friend booked (progress)', '{name}, {done}, {count}, {left}, {free}, {nights}, {contact}', [SUJET, TITRE, INTRO, T('bouton', 'Bouton (lien à repartager)', 'Button (link to share again)', { max: 60 }), T('fin', 'Dernière ligne', 'Last line', { max: 300 })]),
   groupeMail('soiree_veille', 'Soirée : rappel la veille (automatique)', 'Party: reminder the day before (automatic)', '{event}, {name}, {date}, {time}, {venue}', [B('actif', 'Envoyer cet e-mail', 'Send this email'), SUJET, TITRE, INTRO, T('bouton', 'Bouton', 'Button', { max: 60 })]),
@@ -111,6 +116,14 @@ const SCHEMA_EMAILS = [
     T('destinataire', 'Adresse qui reçoit les candidatures', 'Address that receives applications', { requis: true, max: 120, motif: MAIL })] },
   { cle: 'messages', type: 'groupe', libelle: L('Messages de la page Contact', 'Contact page messages'), champs: [
     T('destinataire', 'Adresse qui reçoit les messages (jamais affichée sur le site)', 'Address that receives messages (never shown on the site)', { requis: true, max: 120, motif: MAIL })] },
+  { cle: 'surveillance', type: 'groupe', libelle: L('Alerte en cas de panne', 'Alert when something breaks'), champs: [
+    B('actif', 'M’écrire si une page, un paiement ou un billet a un problème', 'Email me if a page, a payment or a ticket has a problem')] },
+  { cle: 'notifications', type: 'liste', unique: 'email', libelle: L('Adresses à prévenir', 'Addresses to notify'), champs: [
+    T('email', 'Adresse e-mail', 'Email address', { requis: true, max: 120, motif: MAIL }),
+    B('ventes', 'Ventes', 'Sales', { defaut: true, aide: L('Un e-mail à chaque billet, pass ou séjour payé.', 'One email for each ticket, pass or trip paid.') }),
+    B('problemes', 'Problèmes du site', 'Site problems', { defaut: true, aide: L('Une page, un paiement ou un billet ne marche plus.', 'A page, a payment or a ticket stops working.') }),
+    B('messages', 'Messages de la page Contact', 'Contact page messages'),
+    B('candidatures', 'Candidatures d’ambassadeurs', 'Ambassador applications')] },
 ];
 
 const SCHEMA_AMBASSADEURS = [
@@ -205,7 +218,8 @@ const SCHEMA_FENETRE = [
 
 export const REGLAGES = {
   sejours: { cle: trips.CLE, schema: SCHEMA_SEJOURS, defauts: () => ({ sejours: structuredClone(trips.DEFAUTS_SEJOURS) }), erreurs: erreursSejours, purge: ['site'] },
-  emails: { cle: mails.CLE, schema: SCHEMA_EMAILS, defauts: () => structuredClone(mails.DEFAUTS_EMAILS) },
+  emails: { cle: mails.CLE, schema: SCHEMA_EMAILS, fusionner: v => structuredClone(mails.fusion(mails.DEFAUTS_EMAILS, v)), defauts: () => structuredClone(mails.DEFAUTS_EMAILS),
+    erreurs: c => bornes(c.ouverture_rappel || {}, [['jours', 1, 30], ['heure', 0, 23]]).map(e => ({ ...e, champ: 'ouverture_rappel.' + e.champ })) },
   ambassadeurs: { cle: amb.CLE, schema: SCHEMA_AMBASSADEURS, defauts: () => ({ ...amb.DEFAUTS_AMBASSADEURS }),
     erreurs: c => bornes(c, [['pourcentage', 1, amb.REMISE_MAX], ['commission_scout', 0, 100], ['commission_elite', 0, 100], ['seuil_elite', 1, 100000]]) },
   codes_promo: { cle: promo.CLE, schema: SCHEMA_CODES_PROMO, defauts: () => ({ codes: [] }), erreurs: erreursCodes, usages: promo.PREFIXE_USAGE },

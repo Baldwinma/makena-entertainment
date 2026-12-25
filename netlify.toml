@@ -20,6 +20,14 @@
 [functions."ouverture-alerte"]
   schedule = "11 * * * *"
 
+# Get notified : un seul rappel à ceux qui n'ont pas acheté, quelques jours après l'ouverture, chaque heure.
+[functions."rappel-ouverture"]
+  schedule = "31 * * * *"
+
+# Alerte au propriétaire si une page, un paiement ou l'envoi d'un billet casse, toutes les 15 minutes.
+[functions."surveillance"]
+  schedule = "4,19,34,49 * * * *"
+
 [functions."rappels-soirees"]
   schedule = "17 10 * * *"
 

@@ -7,6 +7,7 @@ import { section } from './ventes-pieces.js';
 import { ligne, bascule } from './lignes-ecran.js';
 import { motNombre, motChoix, changements } from './reglages-phrase.js';
 import { panneauChamps } from './reglages-panneau.js';
+import { fermerPanneau } from './ventes-panneau.js';
 
 etendre({
   rr_amb: ['Ambassadeurs', 'Ambassadors'], rr_inv: ['Invitations', 'Invites'], rr_avis: ['Avis', 'Reviews'], rr_paiement: ['Fenêtre de paiement', 'Payment window'], rr_qui: ['Qui reçoit quoi', 'Who receives what'],
@@ -26,6 +27,13 @@ etendre({
   rr_seuil_avis: ['Étoiles pour publier tout seul', 'Stars to publish on its own'],
   rr_mots: ['Mots interdits', 'Banned words'], rr_mots_non: ['Aucun pour l’instant', 'None yet'],
   rr_candidature: ['Candidatures d’ambassadeurs', 'Ambassador applications'], rr_messages: ['Messages de la page Contact', 'Contact page messages'], rr_contact: ['Adresse montrée aux clients', 'Address shown to customers'],
+  rr_alerte: ['Alerte en cas de panne', 'Alert when something breaks'], rr_alerte_s: ['Un e-mail si une page, un paiement ou un billet a un problème', 'An email if a page, a payment or a ticket has a problem'],
+rr_n_ajout: ['Ajouter une adresse', 'Add an address'], rr_n_sous: ['Choisissez ce que cette adresse reçoit', 'Choose what this address receives'], rr_n_neuve: ['Nouvelle adresse', 'New address'], rr_n_rien: ['Ne reçoit rien', 'Receives nothing'],
+  rr_n_ventes: ['ventes', 'sales'], rr_n_problemes: ['problèmes du site', 'site problems'], rr_n_messages: ['messages', 'messages'], rr_n_candidatures: ['candidatures', 'applications'],
+  rr_n_retirer: ['Retirer cette adresse', 'Remove this address'], rr_n_confirmer: ['Retirer {n} ? Elle ne recevra plus rien dès que vous aurez enregistré.', 'Remove {n}? It stops receiving anything once you save.'],
+  rr_n_sans_ventes: ['Personne n’est prévenu des ventes.', 'Nobody is notified of sales.'], rr_n_secours: ['Pas d’adresse choisie pour {q} : envoi à {a}.', 'No address chosen for {q}: sent to {a}.'],
+  rr_e_bien: ['Tout va bien. Vérifié à {h}.', 'All good. Checked at {h}.'], rr_e_jamais: ['Premier contrôle dans les 15 minutes qui suivent la mise en ligne.', 'First check within 15 minutes of going live.'], rr_e_vieux: ['Le contrôle ne tourne plus depuis le {h}. Regardez Netlify, Functions.', 'Checks stopped on {h}. See Netlify, Functions.'],
+  rr_e_page: ['Une page ne s’ouvre plus', 'A page does not open'], rr_e_paiement: ['Un paiement sans commande', 'A payment without an order'], rr_e_billet: ['Un billet pas parti par e-mail', 'A ticket email not sent'], rr_e_caisse: ['Des clients n’arrivent pas à payer', 'Customers cannot pay'], rr_e_stripe: ['Stripe ne répond pas', 'Stripe does not respond'],
   rr_couleurs: ['Formulaire aux couleurs du thème', 'Form in the theme colours'], rr_couleurs_s: ['Éteint : le formulaire de carte reste clair, même en thème sombre', 'Off: the card form stays light, even in dark theme'],
   rr_affiches: ['Affiches des soirées', 'Party posters'], rr_affiches_s: ['En haut du billet, avant le formulaire', 'At the top of the ticket, before the form'],
   rr_liasse: ['Autres billets derrière', 'Other tickets behind'], rr_liasse_s: ['Des billets de couleur dépassent du billet principal', 'Coloured tickets stick out behind the main one'],
@@ -80,6 +88,44 @@ function phraseLiee(R, nom, prefixe, cle, mots, { extra = {}, options = {} } = {
   };
 }
 
+const NOTIFS = ['ventes', 'problemes', 'messages', 'candidatures'];
+/** Adresses de l'équipe : une ligne chacune, son panneau choisit ce qu'elle reçoit. */
+function personnes({ magasin, ...reste }) {
+  const R = { magasin, ...reste }, schema = magasin.doc('emails').schema.find(x => x.cle === 'notifications').champs;
+  const liste = () => magasin.valeur('emails', 'notifications') || [], poser = l => magasin.poser('emails', { ...magasin.doc('emails').contenu, notifications: l });
+  const rangs = el('div'), secours = el('p', { class: 'vz-s rg-secours', 'data-rg-secours': true });
+  function ouvrir(i) {
+    const lire = () => liste()[i];
+    panneauChamps(R, { nom: 'emails', titre: lire().email || t('rr_n_neuve'), sous: t('rr_n_sous'), cle: 'notif', schema, prefixe: `notifications[${i}]`, lire, ecrire: x => poser(liste().map((y, j) => (j === i ? x : y))),
+      surFermeture: () => { if (liste().some(x => !x.email)) poser(liste().filter(x => x.email)); }, /* ligne laissée vide : oubliée */
+      bas: () => el('button', { type: 'button', class: 'vz-bt vz-bt--mal', 'data-rg-notif-retirer': true, texte: t('rr_n_retirer'), onclick: () => {
+        if (lire().email && !window.confirm(t('rr_n_confirmer', { n: lire().email }))) return;
+        const l = liste().filter((_, j) => j !== i); fermerPanneau(); poser(l);
+      } }) });
+  }
+  const ajout = el('button', { type: 'button', class: 'vz-bt rg-notif-ajout', 'data-rg-notif-ajout': true, texte: t('rr_n_ajout'), onclick: () => { poser([...liste(), { email: '', ventes: true, problemes: true, messages: false, candidatures: false }]); ouvrir(liste().length - 1); } });
+  const recoit = x => { const l = NOTIFS.filter(k => x[k]).map(k => t('rr_n_' + k)).join(', '); return l ? l[0].toUpperCase() + l.slice(1) : t('rr_n_rien'); };
+  function maj() {
+    const l = liste(), sans = k => !l.some(x => x.email && x[k]), adresse = { problemes: 'messages', messages: 'messages', candidatures: 'candidature' }, par = new Map();
+    remplir(rangs, ...l.map((x, i) => ligne({ nom: x.email || t('rr_n_neuve'), sous: recoit(x), faire: () => ouvrir(i), attrs: { 'data-rg-notif': i } })));
+    for (const k of Object.keys(adresse).filter(sans)) { const a = magasin.valeur('emails', adresse[k] + '.destinataire'); par.set(a, [...(par.get(a) || []), t('rr_n_' + k)]); }
+    secours.textContent = [sans('ventes') ? t('rr_n_sans_ventes') : '', ...[...par].map(([a, q]) => t('rr_n_secours', { q: q.join(', '), a }))].filter(Boolean).join(' ');
+  }
+  return { element: el('div', {}, rangs, secours, ajout), maj };
+}
+
+const ARRET_MS = 60 * 6e4; /* un contrôle passe toutes les 15 minutes */
+const moment = (iso, jour) => new Date(iso).toLocaleString(document.documentElement.lang === 'en' ? 'en-US' : 'fr-FR', { hour: '2-digit', minute: '2-digit', ...(jour ? { day: 'numeric', month: 'long' } : {}) });
+/** Dernier contrôle du site : tout va bien, ou les pannes en cours. */
+function etatSite({ verifie, problemes = [] }) {
+  if (!verifie && !problemes.length) return [el('p', { class: 'vz-s', texte: t('rr_e_jamais') })];
+  const arrete = verifie && Date.now() - Date.parse(verifie) > ARRET_MS;
+  return [
+    ...problemes.map(p => el('p', { class: 'mka-err', 'data-rg-panne': p.type }, el('b', { texte: t('rr_e_' + p.type) }), ...(p.detail || []).map(d => el('span', { texte: d })))),
+    arrete ? el('p', { class: 'mka-err', texte: t('rr_e_vieux', { h: moment(verifie, true) }) }) : problemes.length ? null : el('p', { class: 'vz-s', texte: t('rr_e_bien', { h: moment(verifie) }) }),
+  ];
+}
+
 /** Contenu de l'onglet. Rend { noeuds, maj(nom, anime), juger(), refuser(nom, chemin, message) }. */
 export async function ongletRegles(R) {
   const { magasin } = R;
@@ -121,7 +167,10 @@ export async function ongletRegles(R) {
 
   const avis = phraseLiee(R, 'emails', AVIS, 'avis', ['seuil_avis']);
   const mots = ligne({ nom: t('rr_mots'), faire: simple('emails', t('rr_mots'), 'mots_interdits', 'soiree_lendemain'), attrs: { 'data-rg-ouvrir': 'mots' } });
-  const qui = { candidature: ['destinataire', 'candidature'], messages: ['destinataire', 'messages'], contact: ['contact', null] };
+  const alerte = bascule({ nom: t('rr_alerte'), sous: t('rr_alerte_s'), actif: v('emails', 'surveillance.actif') !== false, attrs: { 'data-chemin': 'surveillance.actif' }, surChange: oui => magasin.changer('emails', 'surveillance.actif', oui) });
+  const sante = el('div', { class: 'rg-sante', 'data-rg-sante': true, role: 'status' });
+  R.ctx.api('?action=incidents').then(s => remplir(sante, ...etatSite(s))).catch(e => console.error('état du site non lu', e));
+  const equipe = personnes(R), qui = { contact: ['contact', null] };
   const lignesQui = Object.fromEntries(Object.entries(qui).map(([k, [cle, groupe]]) => [k, ligne({ nom: t('rr_' + k), faire: simple('emails', t('rr_' + k), cle, groupe), attrs: { 'data-rg-ouvrir': k } })]));
 
   const sous = (l, texte) => { const s = l.querySelector('[data-le-sous]'); if (s.textContent !== texte) s.textContent = texte; };
@@ -135,7 +184,8 @@ export async function ongletRegles(R) {
     actif.poser(oui); progres.poser(v('invitations', 'progres') !== false); devenir.poser(v('invitations', 'ambassadeur') !== false);
     blocInv.classList.toggle('rg-lie--eteint', !oui); coupe.hidden = oui;
     sous(mots, v('emails', AVIS + 'mots_interdits') || t('rr_mots_non'));
-    sous(lignesQui.candidature, v('emails', 'candidature.destinataire') || ''); sous(lignesQui.messages, v('emails', 'messages.destinataire') || ''); sous(lignesQui.contact, v('emails', 'contact') || '');
+    alerte.poser(v('emails', 'surveillance.actif') !== false); equipe.maj();
+    sous(lignesQui.contact, v('emails', 'contact') || '');
     majCases(anime && nom === 'invitations').catch(e => R.signaler(e));
   }
   maj(null, false);
@@ -147,7 +197,7 @@ export async function ongletRegles(R) {
       s('invitations', t('rr_inv'), actif.element, blocInv, zoneCases, coupe, progres.element, devenir.element),
       s('paiement', t('rr_paiement'), ...Object.values(pai).map(x => x.element)),
       s('avis', t('rr_avis'), ...avis.noeuds, mots),
-      s('qui', t('rr_qui'), ...Object.values(lignesQui)),
+      s('qui', t('rr_qui'), equipe.element, alerte.element, sante, ...Object.values(lignesQui)),
     ],
     maj,
     juger: () => amb.juger() && inv.juger() && avis.juger(),

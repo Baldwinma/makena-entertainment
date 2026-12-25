@@ -50,10 +50,10 @@ function villesNotif(villes) {
 /** Ligne d'un inscrit, complétée avec ce qui est déjà gardé. */
 async function ligneNotif(supabase, liste, email, extra) {
     const key = `${PREFIXE}${liste}:${empreinte(email)}`;
-    const { alerte, t, ...reste } = await dejaInscrit(supabase, key);
+    const { alerte, rappel, t, ...reste } = await dejaInscrit(supabase, key);
     /* déjà prévenu d'une ouverture passée et de nouveau inscrit : il attend la prochaine */
     const attend = alerte && Date.now() - Date.parse(alerte) > REINSCRIPTION_MS;
-    return { key, value: JSON.stringify({ ...reste, ...(alerte && !attend ? { alerte } : {}), email, liste, ...extra, t: (!attend && t) || new Date().toISOString() }) };
+    return { key, value: JSON.stringify({ ...reste, ...(alerte && !attend ? { alerte, ...(rappel ? { rappel } : {}) } : {}), email, liste, ...extra, t: (!attend && t) || new Date().toISOString() }) };
 }
 
 exports.handler = async function (event) {

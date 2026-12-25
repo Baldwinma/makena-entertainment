@@ -64,4 +64,4 @@ function avecNomsAffiches(billets, noms) {
         ticket_tier_name: nomRelease(b.ticket_id, b.ticket_tier_id, b.ticket_tier_name) }));
 }
 
-module.exports = { nomsSoirees, liensSoirees, pagesEnVente, sejoursPublies, nomAffiche, nomRelease, avecNomsAffiches };
+module.exports = { lireTexte, nomsSoirees, liensSoirees, pagesEnVente, sejoursPublies, nomAffiche, nomRelease, avecNomsAffiches };

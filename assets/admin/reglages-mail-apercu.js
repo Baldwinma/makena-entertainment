@@ -21,7 +21,7 @@ function lire(texte) {
     return document.createTextNode(x);
   });
 }
-const BOUTONS = new Set(['bouton', 'second_bouton', 'whatsapp_bouton']), SANS = new Set(['actif', 'heure', 'lien', 'second_lien', 'whatsapp', 'seuil_avis', 'mots_interdits', 'code_titre']);
+const BOUTONS = new Set(['bouton', 'second_bouton', 'whatsapp_bouton']), SANS = new Set(['actif', 'heure', 'jours', 'lien', 'second_lien', 'whatsapp', 'seuil_avis', 'mots_interdits', 'code_titre']);
 const NS = 'http://www.w3.org/2000/svg';
 function qr() {
   const s = document.createElementNS(NS, 'svg'); s.setAttribute('viewBox', '0 0 21 21'); s.setAttribute('role', 'img'); s.setAttribute('aria-label', t('ma_qr')); s.setAttribute('class', 'ma-qr');

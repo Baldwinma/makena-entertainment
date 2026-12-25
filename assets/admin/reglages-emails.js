@@ -8,7 +8,7 @@ import { apercuMail, nomMot } from './reglages-mail-apercu.js';
 import { champEssai } from './essai.js';
 
 const GROUPES = [
-  ['billets', ['billet', 'pass', 'retrouver', 'panier', 'attente', 'ouverture']],
+  ['billets', ['billet', 'pass', 'retrouver', 'panier', 'attente', 'ouverture', 'ouverture_rappel']],
   ['soiree', ['soiree_veille', 'soiree_jour', 'soiree_lendemain']],
   ['fois', ['fp_confirmation', 'fp_rappel', 'fp_recu', 'fp_echec', 'fp_annulation']],
   ['groupe', ['groupe_orga', 'groupe_invite', 'groupe_rappel', 'groupe_fin', 'groupe_retire', 'groupe_annule']],
@@ -16,12 +16,12 @@ const GROUPES = [
   ['invitations', ['ambassadeur', 'invitation_cadeau', 'invitation_progres']],
 ];
 const AILLEURS = { soiree_lendemain: ['seuil_avis', 'mots_interdits'] }; /* écrits dans Règles › Avis */
-const PAS_ICI = new Set(['candidature', 'messages']); /* adresses : Règles › Qui reçoit quoi */
+const PAS_ICI = new Set(['candidature', 'messages', 'surveillance']); /* adresses et alertes : Règles › Qui reçoit quoi */
 
 etendre({
   rm_g_billets: ['Billets', 'Tickets'], rm_g_soiree: ['Autour de la soirée', 'Around the party'], rm_g_fois: ['Paiement en plusieurs fois', 'Pay in installments'],
   rm_g_groupe: ['Paiement à plusieurs', 'Group payment'], rm_g_sejours: ['Séjours', 'Trips'], rm_g_invitations: ['Ambassadeurs et invitations', 'Ambassadors and invites'], rm_g_autres: ['Autres', 'Other'],
-  rm_billet: ['Billet d’une soirée', 'Ticket for one party'], rm_pass: ['Pass de plusieurs soirées', 'Pass for several parties'], rm_ouverture_sejour: ['Get notified : séjour ouvert', 'Get notified: trip open'], rm_ouverture: ['Get notified : ventes ouvertes', 'Get notified: tickets on sale'], rm_retrouver: ['Retrouver ses billets', 'Find my tickets'], rm_panier: ['Panier abandonné', 'Abandoned cart'], rm_attente: ['Une place est revenue', 'A spot is back'],
+  rm_billet: ['Billet d’une soirée', 'Ticket for one party'], rm_pass: ['Pass de plusieurs soirées', 'Pass for several parties'], rm_ouverture_sejour: ['Get notified : séjour ouvert', 'Get notified: trip open'], rm_ouverture: ['Get notified : ventes ouvertes', 'Get notified: tickets on sale'], rm_ouverture_rappel: ['Get notified : le rappel', 'Get notified: the reminder'], rm_retrouver: ['Retrouver ses billets', 'Find my tickets'], rm_panier: ['Panier abandonné', 'Abandoned cart'], rm_attente: ['Une place est revenue', 'A spot is back'],
   rm_soiree_veille: ['La veille', 'The day before'], rm_soiree_jour: ['Le jour même', 'On the day'], rm_soiree_lendemain: ['Le lendemain, demande d’avis', 'The day after, review request'],
   rm_fp_confirmation: ['Dates des paiements', 'Payment dates'], rm_fp_rappel: ['Rappel 3 jours avant', 'Reminder 3 days before'], rm_fp_recu: ['Paiement reçu', 'Payment received'], rm_fp_echec: ['Carte refusée', 'Card declined'], rm_fp_annulation: ['Billets annulés', 'Tickets cancelled'],
   rm_groupe_orga: ['À l’organisateur', 'To the organizer'], rm_groupe_invite: ['Invitation d’un ami', 'Friend invite'], rm_groupe_rappel: ['Rappel 24 h avant', 'Reminder 24 h before'], rm_groupe_fin: ['Bilan à l’organisateur', 'Final list to the organizer'], rm_groupe_retire: ['Ami retiré du groupe', 'Friend removed from the group'], rm_groupe_annule: ['Groupe annulé', 'Group cancelled'],

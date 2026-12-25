@@ -20,7 +20,7 @@ const { getTicketDefinition } = require('./lib/ticket-catalog');
 const metaCapi = require('./lib/meta-capi');
 const fenetre = require('./lib/fenetre-paiement');
 
-exports.handler = async function (event) {
+async function repondre(event) {
     if (event.httpMethod !== 'POST') return json(405, { error: 'Method not allowed' });
     if (tropDEnvois(event, 'sejour', 10)) return REPONSE_429;
     if (!process.env.STRIPE_SECRET_KEY) return json(500, { error: 'Stripe not configured.' });
@@ -42,7 +42,10 @@ exports.handler = async function (event) {
         console.error('Unhandled trip-booking-checkout error:', err);
         return json(500, { error: 'Something went wrong. Please try again.' });
     }
-};
+}
+
+/* une panne ici empêche de payer : le propriétaire est prévenu (surveillance) */
+exports.handler = require('./lib/incidents').suivre('caisse', repondre);
 
 async function handleBooking(event, supabase, payload) {
 

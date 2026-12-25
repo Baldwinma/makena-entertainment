@@ -15,7 +15,7 @@ const metaCapi = require('./lib/meta-capi');
 const json = (statusCode, body) => ({ statusCode, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
 const CLE_SESSION = (id, k) => `site:groupe-session:${id}_${k}`;
 
-exports.handler = async function (event) {
+async function repondre(event) {
     if (event.httpMethod !== 'POST') return json(405, { error: 'Method not allowed' });
     if (tropDEnvois(event, 'groupe-payer', 20)) return REPONSE_429;
     if (!process.env.STRIPE_SECRET_KEY) return json(500, { error: 'Payments are not configured.' });
@@ -42,7 +42,10 @@ exports.handler = async function (event) {
         console.error('groupe-payer:', e && e.message);
         return json(500, { error: 'We couldn’t open the payment page. Please try again.' });
     }
-};
+}
+
+/* une panne ici empêche de payer : le propriétaire est prévenu (surveillance) */
+exports.handler = require('./lib/incidents').suivre('caisse', repondre);
 
 /* Une seule ouverture de paiement à la fois par part (double clic, ou l'organisateur et l'ami en même temps) :
    sans ce verrou, deux sessions Stripe pourraient être payées pour une seule place. Un verrou de plus d'une minute est oublié. */

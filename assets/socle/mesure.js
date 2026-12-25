@@ -7,7 +7,7 @@
  const file = [];
  /* compteur du site : sendBeacon part même si la page se ferme tout de suite ; ni aperçu, ni personne connectée à l'Admin sur cet appareil */
  const page = s && s.dataset.page;
- const ETAPES = /^(liens_\w+|add_to_cart|(group_|trip_)?checkout_start|(trip_)?purchase|signup_sent|trip_interest_sent)$/;
+ const ETAPES = /^(liens_\w+|add_to_cart|(group_|trip_)?checkout_start|(trip_)?purchase|signup_sent|trip_interest_sent|notif_(open|sent))$/;
  let equipe = false; try { equipe = !!localStorage.getItem('makena_admin_token'); } catch (e) { /* stockage bloqué : visiteur */ }
  const compter = o => { try { if (page && !equipe && window.top === window && navigator.sendBeacon) navigator.sendBeacon('/.netlify/functions/passages', JSON.stringify(Object.assign({ p: page }, o))); } catch (e) { /* idem */ } };
  try {

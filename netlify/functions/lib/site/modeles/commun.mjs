@@ -65,7 +65,7 @@ export const schema = [
     T('pixel', 'Numéro du pixel (ID de l’ensemble de données)', 'Pixel ID (dataset ID)', { defaut: '1231363645790523', max: 20, motif: '^[0-9]{6,20}$' }),
     T('verification', 'Code de vérification du domaine (facultatif)', 'Domain verification code (optional)', { max: 60, motif: '^[A-Za-z0-9]{10,60}$', aide: L('Le code de la balise facebook-domain-verification donnée par Meta (Paramètres de l’entreprise › Domaines).', 'The facebook-domain-verification code given by Meta (Business settings › Domains).') }),
     T('code_test', 'Code d’événement test (facultatif)', 'Test event code (optional)', { max: 20, motif: '^TEST[0-9A-Za-z]{1,16}$', aide: L('Onglet « Tester les événements » de Meta : les achats envoyés par le serveur y apparaissent. Videz-le après le test.', 'Meta “Test events” tab: purchases sent by the server show there. Empty it after testing.') }),
-    T('bandeau_texte', 'Texte du bandeau cookies', 'Cookie banner text', { max: 220, defaut: 'We use the Meta Pixel to measure our ads and show you our events on Facebook and Instagram. It only runs if you accept.' }),
+    T('bandeau_court', 'Texte du bandeau cookies (court : une ou deux lignes)', 'Cookie banner text (short: one or two lines)', { max: 90, defaut: 'Meta cookies for our ads, only if you accept.' }),
     T('accepter', 'Bouton Accepter', 'Accept button', { max: 24, defaut: 'Accept' }),
     T('refuser', 'Bouton Refuser', 'Decline button', { max: 24, defaut: 'Decline' }),
     T('lien', 'Lien vers la page cookies', 'Link to the cookie page', { max: 40, defaut: 'Cookie policy' })] },

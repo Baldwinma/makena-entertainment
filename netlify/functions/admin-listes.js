@@ -22,7 +22,7 @@ function regrouper(lignes) {
     }
     return [...parListe].map(([liste, inscrits]) => {
         const [type, id] = liste.split(':');
-        const nom = type === 'attente' ? (getTicketDefinition(id)?.name || id) : type === 'membres' ? 'Sign up' : id;
+        const nom = type === 'attente' ? (getTicketDefinition(id)?.name || id) : type === 'membres' ? 'Sign up' : id === 'site' ? 'Home page' : id;
         return { liste, type, id, nom, inscrits: inscrits.sort((a, b) => b.t.localeCompare(a.t)) };
     }).sort((a, b) => (b.inscrits[0]?.t || '').localeCompare(a.inscrits[0]?.t || ''));
 }

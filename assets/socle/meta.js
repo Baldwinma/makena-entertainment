@@ -56,8 +56,21 @@
  }
 
  const bandeau = document.getElementById('mk-cookies');
- const montrer = () => { if (bandeau) bandeau.hidden = false; };
- const cacher = () => { if (!bandeau || bandeau.hidden) return; const fin = () => { bandeau.hidden = true; };
+ /* La bande se pose au-dessus de la barre du bas (billets, paiement) dès qu'elle est là : aucune ne cache l'autre. */
+ const BARRES = '.mk-sb,.fs-cb';
+ const poser = () => {
+  const hauteurs = [...document.querySelectorAll(BARRES)].map(b => { const s = getComputedStyle(b);
+   return s.display === 'none' || s.visibility === 'hidden' || (b.matches('.mk-sb') && !b.classList.contains('on')) ? 0 : b.offsetHeight + (parseFloat(s.bottom) || 0); });
+  bandeau.style.setProperty('--mk-ck-b', `${Math.max(0, ...hauteurs)}px`);
+ };
+ const suivi = new MutationObserver(poser), tailles = 'ResizeObserver' in window ? new ResizeObserver(poser) : null;
+ const suivre = () => {
+  suivi.observe(document.body, { attributes: true, attributeFilter: ['class'], childList: true });
+  document.querySelectorAll(BARRES).forEach(b => { suivi.observe(b, { attributes: true, attributeFilter: ['class', 'hidden'] }); if (tailles) tailles.observe(b); });
+  poser();
+ };
+ const montrer = () => { if (!bandeau) return; bandeau.hidden = false; suivre(); };
+ const cacher = () => { if (!bandeau || bandeau.hidden) return; const fin = () => { bandeau.hidden = true; suivi.disconnect(); if (tailles) tailles.disconnect(); };
   if (!bandeau.animate || matchMedia('(prefers-reduced-motion: reduce)').matches) return fin();
   bandeau.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateY(24px)' }], { duration: 220, easing: 'ease-in' }).onfinish = fin; };
  function effacerCookiesMeta() {

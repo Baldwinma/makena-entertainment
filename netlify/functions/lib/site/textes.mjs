@@ -67,7 +67,7 @@ export const GROUPES = [
     ['attente', 'Join the waitlist', 1], ['attente_p', 'This party is sold out. Leave your email: if places open up, you hear first.', 1],
     ['email', 'Email', 1], ['envoyer', 'Notify me', 1], ['envoi', 'Sending…', 1], ['ok', 'You’re on the list.', 1],
     ['invalide', 'Enter a valid email address.', 1], ['erreur', 'We could not save your email. Please try again.', 1],
-    ['billet_p', 'Be first to know when {city} opens.'], ['billet_envoyer', 'Tell me first', 1], ['billet_q', 'What are you coming for?'], ['billet_option', 'Optional'], ['billet_choix', 'Afrobeats, Amapiano, Boat party'],
+    ['billet_p', 'Be first to know when {city} opens.'], ['billet_p_villes', 'Pick your cities. You hear first when tickets open.'], ['billet_envoyer', 'Tell me first', 1], ['billet_q', 'What are you coming for?'], ['billet_option', 'Optional'], ['billet_choix', 'Afrobeats, Amapiano, Boat party'],
     ['billet_spam', 'No spam: only Makena events.'], ['billet_ok', 'You’re on the {city} list.'], ['billet_suite', 'We email you as soon as tickets go on sale.'], ['billet_inviter', 'Invite a friend', 1], ['billet_lien', 'Link copied', 1],
     ['billet_plus', 'Add my name and WhatsApp (optional)'], ['billet_prenom', 'First name'], ['billet_tel', 'WhatsApp'], ['billet_garder', 'Save', 1], ['billet_garde', 'Saved. See you there!'],
     ['billet_tel_err', 'Start with your country code, like +33 or +1.', 1], ['billet_plus_err', 'We could not save this. Please try again.', 1],

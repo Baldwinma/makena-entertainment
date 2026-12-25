@@ -123,4 +123,4 @@ async function apresPaiement(session, { ecrire = ecrireProd, lire = lireProd } =
     } catch (e) { console.error('consentement : date non écrite pour', session && session.id, e && e.message); }
 }
 
-module.exports = { versMetaNews, apresPaiement, CLE_CONSENTEMENT, jeton, jetonValide, cle, lien, entetes, estDesinscrit, desinscrire, ensembleDesinscrits, PREFIXE, lireProd, ecrireProd, lireToutProd, PAGE };
+module.exports = { normaliser, versMetaNews, apresPaiement, CLE_CONSENTEMENT, jeton, jetonValide, cle, lien, entetes, estDesinscrit, desinscrire, ensembleDesinscrits, PREFIXE, lireProd, ecrireProd, lireToutProd, PAGE };

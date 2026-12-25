@@ -18,13 +18,15 @@ const HEURE_DEFAUT = 9;
 
 const heureParis = d => Number(new Intl.DateTimeFormat('en-GB', { hour: '2-digit', hourCycle: 'h23', timeZone: 'Europe/Paris' }).format(d));
 
-/** Inscrits pas encore prévenus, par page : Map slug → [{ key, v }]. */
-function enAttente(lignes) {
+const pasPrevenu = v => !v.alerte;
+
+/** Inscrits retenus par `garder` (défaut : pas encore prévenus), par page : Map slug → [{ key, v }]. */
+function enAttente(lignes, garder = pasPrevenu) {
     const par = new Map();
     for (const l of lignes) {
         let v;
         try { v = JSON.parse(l.value); } catch { continue; }
-        if (!v || typeof v.email !== 'string' || v.alerte) continue;
+        if (!v || typeof v.email !== 'string' || !garder(v)) continue;
         const slug = String(l.key).slice(PREFIXE.length).split(':')[0];
         if (!slug) continue;
         if (!par.has(slug)) par.set(slug, []);
@@ -46,50 +48,61 @@ async function unBilletLibre(billets, dispo, fermee) {
 /** Un séjour a son propre e-mail : réservations, pas billets. */
 const typeDe = d => (d.genre === 'voyage' ? 'ouverture_sejour' : 'ouverture');
 /** E-mail allumé et heure atteinte. */
-function permis(d, maintenant) {
-    const g = mails.emails()[typeDe(d)];
+function permis(type, maintenant) {
+    const g = mails.emails()[type];
     const heure = Number.isInteger(g.heure) && g.heure >= 0 && g.heure <= 23 ? g.heure : HEURE_DEFAUT;
     return g.actif !== false && heureParis(maintenant) >= heure;
 }
 
-function rediger(v, d, slug, base, env, periode) {
+function rediger(type, v, d, slug, { base, env, periode, campagne = slug }) {
     const valeurs = { city: d.ville, dates: periode(d.debut, d.fin), name: v.prenom || 'there' };
     const doux = 'color:inherit';
-    const pied = `${mails.html(mails.emails()[typeDe(d)].pied, valeurs, doux)} <a href="${mails.echapper(lien(v.email, env))}" style="${doux}">Unsubscribe</a>`;
-    const m = message(typeDe(d), valeurs, `${base}${d.chemin}?utm_source=get_notified&utm_medium=email&utm_campaign=${encodeURIComponent(slug)}`, '', pied);
+    const pied = `${mails.html(mails.emails()[type].pied, valeurs, doux)} <a href="${mails.echapper(lien(v.email, env))}" style="${doux}">Unsubscribe</a>`;
+    const m = message(type, valeurs, `${base}${d.chemin}?utm_source=get_notified&utm_medium=email&utm_campaign=${encodeURIComponent(campagne)}`, '', pied);
     return { from: env.TICKET_FROM_EMAIL, to: v.email, subject: m.subject, html: m.html, headers: entetes(v.email, env) };
 }
 
-async function traiterOuvertures(supabase, {
-    env = process.env,
-    envoyer = envoyerParLots,
-    lireDesinscrits = ensembleDesinscrits,
-    ouvertes = pagesEnVente,
-    dispo = id => getAvailabilityForTicket(supabase, id),
-    fermee = venteFermee,
-    charger = async () => { await chargerBilletsSite(); if (!await mails.chargerEmails()) throw new Error('emails settings unavailable'); },
-    maintenant = new Date()
-} = {}) {
+/** Ce dont un envoi a besoin ; tout se remplace dans les tests. */
+const outils = (supabase, o = {}) => ({
+    env: process.env,
+    envoyer: envoyerParLots,
+    lireDesinscrits: ensembleDesinscrits,
+    ouvertes: pagesEnVente,
+    dispo: id => getAvailabilityForTicket(supabase, id),
+    fermee: venteFermee,
+    charger: async () => { await chargerBilletsSite(); if (!await mails.chargerEmails()) throw new Error('emails settings unavailable'); },
+    maintenant: new Date(),
+    ...o
+});
+const lireInscrits = supabase => toutesLignes(() => supabase.from('app_settings').select('key, value').like('key', PREFIXE + '%').order('key'));
+function verifierEnvoi(env) {
+    if (!env.RESEND_API_KEY || !env.TICKET_FROM_EMAIL) throw new Error('email sending is not configured');
+    if (!lien('probe@makena.test', env)) throw new Error('unsubscribe link is not configured');
+}
+/** Ajoute `plus` à chaque ligne d'inscrit. */
+async function marquer(supabase, lignes, plus, quoi) {
+    for (let i = 0; i < lignes.length; i += 500) {
+        const { error } = await supabase.from('app_settings').upsert(lignes.slice(i, i + 500).map(x => ({ key: x.key, value: JSON.stringify({ ...x.v, ...plus }) })), { onConflict: 'key' });
+        if (error) console.error(quoi, 'not marked', error.message);
+    }
+}
+
+async function traiterOuvertures(supabase, o) {
+    const { env, envoyer, lireDesinscrits, ouvertes, dispo, fermee, charger, maintenant } = outils(supabase, o);
     const r = { envoyes: 0, erreurs: 0, exclus: 0 };
-    const par = enAttente(await toutesLignes(() => supabase.from('app_settings').select('key, value').like('key', PREFIXE + '%').order('key')));
+    const par = enAttente(await lireInscrits(supabase));
     if (!par.size) return r;
     await charger(); /* réglages illisibles : on ne sait pas si l'e-mail est coupé, donc aucun envoi */
     const iso = maintenant.toISOString();
     const pages = await ouvertes(new Set(par.keys()), iso.slice(0, 10));
     const prets = [];
-    for (const [slug, d] of pages) if (par.has(slug) && permis(d, maintenant) && (d.libre || await unBilletLibre(d.billets, dispo, fermee))) prets.push([slug, d]);
+    for (const [slug, d] of pages) if (par.has(slug) && permis(typeDe(d), maintenant) && (d.libre || await unBilletLibre(d.billets, dispo, fermee))) prets.push([slug, d]);
     if (!prets.length) return r;
-    if (!env.RESEND_API_KEY || !env.TICKET_FROM_EMAIL) throw new Error('email sending is not configured');
-    if (!lien('probe@makena.test', env)) throw new Error('unsubscribe link is not configured');
+    verifierEnvoi(env);
     const desinscrits = await lireDesinscrits(); /* illisible : lève, aucun envoi */
     const { periode } = await import('./lib/site/format.mjs');
     const base = getBaseUrl(null).replace(/\/$/, '');
-    const marquer = async (slug, lignes) => {
-        for (let i = 0; i < lignes.length; i += 500) {
-            const { error } = await supabase.from('app_settings').upsert(lignes.slice(i, i + 500).map(x => ({ key: x.key, value: JSON.stringify({ ...x.v, alerte: iso }) })), { onConflict: 'key' });
-            if (error) console.error('ouverture-alerte: not marked', slug, error.message);
-        }
-    };
+    const prevenir = (slug, lignes) => marquer(supabase, lignes, { alerte: iso }, 'ouverture-alerte: ' + slug);
     /* destinations d'abord : inscrit à la ville et à une de ses soirées, on reçoit un seul e-mail, celui de la ville */
     prets.sort((a, b) => (a[1].genre === 'evenement') - (b[1].genre === 'evenement'));
     const prevenus = new Map();
@@ -97,16 +110,16 @@ async function traiterOuvertures(supabase, {
         const deja = prevenus.get(d.parent) || new Set();
         const abonnes = par.get(slug).filter(x => !desinscrits.has(cle(x.v.email)));
         r.exclus += par.get(slug).length - abonnes.length;
-        await marquer(slug, abonnes.filter(x => deja.has(x.v.email)));
+        await prevenir(slug, abonnes.filter(x => deja.has(x.v.email)));
         const cibles = abonnes.filter(x => !deja.has(x.v.email));
         if (!cibles.length) continue;
         /* identifiant fixe : le même lot rejoué après une coupure ne part pas deux fois */
-        const resultats = await envoyer(cibles.map(x => rediger(x.v, d, slug, base, env, periode)), { idempotence: `ouverture-${slug}-${d.debut}` });
+        const resultats = await envoyer(cibles.map(x => rediger(typeDe(d), x.v, d, slug, { base, env, periode })), { idempotence: `ouverture-${slug}-${d.debut}` });
         const partis = cibles.filter((_, i) => resultats[i] && resultats[i].ok);
         r.envoyes += partis.length;
         r.erreurs += cibles.length - partis.length;
         prevenus.set(d.chemin, new Set(partis.map(x => x.v.email)));
-        await marquer(slug, partis);
+        await prevenir(slug, partis);
     }
     return r;
 }
@@ -124,4 +137,4 @@ exports.handler = async function () {
     }
 };
 
-exports.traiterOuvertures = traiterOuvertures;
+Object.assign(exports, { traiterOuvertures, outils, lireInscrits, enAttente, unBilletLibre, permis, rediger, verifierEnvoi, marquer });

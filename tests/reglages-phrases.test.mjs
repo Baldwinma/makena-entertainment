@@ -98,7 +98,7 @@ test('E-mail : l’aperçu suit la saisie, un mot se glisse au curseur, l’e-ma
 test('E-mails : chaque e-mail du schéma a sa ligne', async () => {
   const { p } = await ouvrir('emails');
   const { REGLAGES } = await import('../netlify/functions/lib/site/reglages.mjs');
-  const attendus = REGLAGES.emails.schema.filter(c => c.type === 'groupe' && !['candidature', 'messages'].includes(c.cle)).map(c => c.cle);
+  const attendus = REGLAGES.emails.schema.filter(c => c.type === 'groupe' && !['candidature', 'messages', 'surveillance'].includes(c.cle)).map(c => c.cle);
   const vus = await p.$$eval('[data-rg-mail]', l => l.map(x => x.dataset.rgMail));
   assert.deepEqual(attendus.filter(c => !vus.includes(c)), []);
   await p.context().close();
@@ -147,4 +147,61 @@ test('Phrases et onglets : pas de débordement à 360, 390 et 1280, mots de 44 p
     assert.deepEqual(r.petits, [], onglet + largeur);
     await p.context().close();
   }
+});
+
+test('Règles : alerte en cas de panne, son adresse et l’état du site ; jamais dans la liste des e-mails clients', async () => {
+  const base = baseMemoire(), poser = (k, v) => base.ecrire(k, v, { version: null, qui: 'x' });
+  await poser('site:incident:passage', new Date().toISOString());
+  let { p } = await ouvrir('', { base });
+  await p.waitForFunction(() => /Tout va bien/.test(document.querySelector('[data-rg-sante]')?.textContent));
+  await p.click('[data-chemin="surveillance.actif"]');
+  await p.click('[data-rg-barre] [data-ad-action="reglage"]');
+  await enregistre(p);
+  assert.equal(JSON.parse(base.m.get('site:emails').value).surveillance.actif, false);
+  await p.context().close();
+  await poser('site:incident:page', JSON.stringify({ depuis: '2027-01-01T10:00:00Z', dernier: '2027-01-01T10:00:00Z', n: 1, detail: ['/portimao (erreur 500)'] }));
+  ({ p } = await ouvrir('', { base }));
+  assert.match(await p.textContent('[data-rg-panne="page"]'), /ne s’ouvre plus.*\/portimao \(erreur 500\)/s);
+  await p.goto(srv.url + '/admin#/reglages/emails'); await p.waitForSelector('[data-rg-mail="ouverture_rappel"]');
+  assert.equal(await p.locator('[data-rg-mail="surveillance"]').count(), 0);
+  await p.click('[data-rg-mail="retrouver"]'); await p.waitForSelector('.vz-pan [data-rg-apercu]');
+  assert.equal(await p.locator('[data-chemin="retrouver.code"]').count(), 0, 'réglage sans effet retiré');
+  assert.deepEqual(p.errs, []);
+  await p.context().close();
+});
+
+test('Règles : adresses à prévenir, chacune avec ses notifications ; ajout, choix, refus d’une adresse fausse, retrait', async () => {
+  const { p, base, lu } = await ouvrir();
+  assert.match(await p.textContent('[data-rg-secours]'), /Personne n’est prévenu des ventes/);
+  await p.click('[data-rg-notif-ajout]');
+  await p.fill('.vz-pan [data-chemin="email"]', 'pas-une-adresse');
+  await p.click('.vz-pan [data-ad-action="reglage"]');
+  assert.equal(await p.getAttribute('.vz-pan [data-chemin="email"]', 'aria-invalid'), 'true');
+  await p.fill('.vz-pan [data-chemin="email"]', 'chef@exemple.com');
+  assert.ok(await p.isChecked('.vz-pan [data-chemin="ventes"]'), 'ventes cochées au départ');
+  assert.ok(await p.isChecked('.vz-pan [data-chemin="problemes"]'));
+  await p.click('.vz-pan [data-ad-action="reglage"]'); await enregistre(p);
+  assert.deepEqual(lu('site:emails').notifications, [{ email: 'chef@exemple.com', ventes: true, problemes: true, messages: false, candidatures: false }]);
+  assert.match(await p.textContent('[data-rg-notif="0"]'), /chef@exemple\.com.*Ventes, problèmes du site/s);
+  assert.doesNotMatch(await p.textContent('[data-rg-secours]'), /ventes/);
+  assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+  p.once('dialog', d => d.accept());
+  await p.click('[data-rg-notif="0"]'); await p.click('[data-rg-notif-retirer]');
+  await p.click('[data-rg-barre] [data-ad-action="reglage"]'); await enregistre(p);
+  assert.deepEqual(lu('site:emails').notifications, []);
+  assert.deepEqual(p.errs, []);
+  await p.context().close();
+});
+
+test('réglage enregistré avant l’arrivée de nouveaux champs : l’Admin montre leurs valeurs par défaut et n’éteint rien', async () => {
+  const base = baseMemoire(); await base.ecrire('site:emails', JSON.stringify({ messages: { destinataire: 'nous@exemple.com' }, retrouver: { code: 'Ticket code', sujet: 'Mon objet' } }), { version: null, qui: 'x' });
+  const { p, lu } = await ouvrir('', { base });
+  assert.equal(await p.getAttribute('[data-chemin="surveillance.actif"]', 'aria-checked'), 'true');
+  assert.match(await p.textContent('[data-rg-secours]'), /nous@exemple\.com.*admin@makenaevents\.com/s);
+  await p.click('[data-rg-notif-ajout]'); await p.fill('.vz-pan [data-chemin="email"]', 'chef@exemple.com');
+  await p.click('.vz-pan [data-ad-action="reglage"]'); await enregistre(p);
+  const e = lu('site:emails');
+  assert.equal(e.surveillance.actif, true); assert.equal(e.ouverture_rappel.actif, true); assert.equal(e.ouverture_rappel.jours, 3); assert.equal(e.ouverture.actif, true);
+  assert.equal(e.retrouver.sujet, 'Mon objet'); assert.ok(!('code' in e.retrouver));
+  await p.context().close();
 });

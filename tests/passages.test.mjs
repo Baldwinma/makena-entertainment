@@ -63,6 +63,16 @@ test('site : parcours d’achat, pages triées avec leur nom, provenance sans le
   assert.equal((await lirePassages(base, { du: '2026-12-01', au: '2026-12-22' }, J)).parcours.visites, 0);
 });
 
+test('Get notified : billet ouvert puis e-mail laissé, par page ; visites des seules pages concernées ; e-mails = une provenance', async () => {
+  const base = baseMemoire(), ok = x => compter(base, x, { date: J });
+  for (const x of [vue('/paris'), vue('/paris'), vue('/paris'), vue('/portimao'), env('notif_open', '/paris'), env('notif_open', '/paris'), env('notif_sent', '/paris')]) await ok(x);
+  const s = await lirePassages(base, { du: '', au: '' }, J);
+  assert.deepEqual(s.notif, { visites: 3, notif: 2, mail: 1 });
+  assert.deepEqual([s.pages[0].page, s.pages[0].notifs, s.pages[0].mails], ['/paris', 2, 1]);
+  assert.equal(s.parcours.inscription, 0, 'compté à part');
+  assert.equal(provenance({ utm: 'get_notified' }), 'email');
+});
+
 test('fonction : compte, refuse un autre site, base en panne sans erreur pour le visiteur', async () => {
   const base = baseMemoire(), req = (h = {}) => new Request('http://x/', { method: 'POST', headers: h, body: '{"e":"vue","p":"/"}' });
   assert.equal((await recevoir(req(), base)).status, 204);
@@ -112,6 +122,17 @@ test('destination : ajout au panier compté avec son billet ; passage interne ma
   assert.deepEqual([envois[2].p, envois[2].i], ['/sign-up', 1]);
 });
 
+test('Get notified : ouverture et envoi comptés sur la page', async () => {
+  const { p, envois, attendre } = await espionner('/paris');
+  await p.route('**/.netlify/functions/liste-courte', r => r.fulfill({ status: 200, contentType: 'application/json', body: '{"ok":true}' }));
+  await p.locator('[data-liste="notif:paris"]').first().evaluate(x => x.click());
+  await attendre(2);
+  await p.fill('#lb-e', 'ana@x.co'); await p.press('#lb-e', 'Enter');
+  await attendre(3);
+  assert.deepEqual(envois.map(x => [x.e, x.p]), [['vue', '/paris'], ['notif_open', '/paris'], ['notif_sent', '/paris']]);
+  assert.doesNotMatch(JSON.stringify(envois), /ana@/);
+});
+
 test('appareil connecté à l’Admin : jamais compté', async () => {
   const { p, envois } = await espionner('/links', true);
   await p.waitForTimeout(500);
@@ -146,7 +167,7 @@ test('visite juste avant minuit UTC : comptée le même jour que les ventes et l
 test('Admin › Ventes › Visiteurs : parcours, pages, provenance, billets ; une lecture par période ; suit la période', async () => {
   const base = baseMemoire();
   const suite = [...Array(20)].map((_, i) => vue(i % 3 ? '/portimao' : '/', i % 2 ? 'instagram' : 'tiktok'));
-  for (const x of [...suite, ...Array(5).fill(env('add_to_cart', '/portimao', { s: 'pt27_welcome_party' })), ...Array(2).fill(env('checkout_start', '/portimao')), env('purchase', '/checkout-success')]) await compter(base, x);
+  for (const x of [...suite, ...Array(5).fill(env('add_to_cart', '/portimao', { s: 'pt27_welcome_party' })), ...Array(2).fill(env('checkout_start', '/portimao')), env('purchase', '/checkout-success'), vue('/paris'), vue('/paris'), env('notif_open', '/paris'), env('notif_sent', '/paris')]) await compter(base, x);
   const json = c => r => r.fulfill({ contentType: 'application/json', body: JSON.stringify(c) });
   const tableau = { destinations: [], evenements: [{ id: 'pt27_welcome_party', nom: 'Welcome Party', type: 'soiree', devise: 'eur', prix: [] }], commandes: [], voyages: [], codes: [], taux: { usd: 1, eur: 0.8 } };
   for (const largeur of [390, 1280]) {
@@ -155,8 +176,11 @@ test('Admin › Ventes › Visiteurs : parcours, pages, provenance, billets ; un
     const lus = () => p.requetes.filter(r => /action=passages/.test(r.url)).length;
     await p.click('[data-vt-onglet="visiteurs"]');
     await p.waitForSelector('[data-vv-page="/portimao"]');
-    assert.deepEqual(await p.$$eval('[data-vz-etape] .vz-num', l => l.map(x => x.textContent)), ['20', '5', '2', '1']);
-    assert.match(await p.textContent('[data-vz-etape="visites"]'), /25 % continuent/);
+    assert.deepEqual(await p.$$eval('[data-vz-bloc="tunnel"] [data-vz-etape] .vz-num', l => l.map(x => x.textContent)), ['22', '5', '2', '1']);
+    assert.match(await p.textContent('[data-vz-etape="visites"]'), /22,7 % continuent/);
+    assert.deepEqual(await p.$$eval('[data-vz-bloc="notif"] [data-vz-etape] .vz-num', l => l.map(x => x.textContent)), ['2', '1', '1']);
+    assert.match(await p.textContent('[data-vz-bloc="notif"] .vz-tu-dire'), /50 % des visites laissent leur e-mail/);
+    assert.match(await p.textContent('[data-vv-page="/paris"]'), /1/);
     assert.equal(lus(), 1, 'une seule lecture pour toutes les vues');
     assert.match(await p.textContent('[data-vt]'), /Instagram10.*Welcome Party5/s);
     assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth));

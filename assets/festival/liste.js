@@ -10,6 +10,7 @@
  const X = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"/></svg>';
  const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/, TEL = /^\+[0-9]{7,19}$/;
  let feuille = null, billet = null, liste = '';
+ const mesurer = nom => { try { if (window.mkMesure) window.mkMesure(nom, {}); } catch (e) { /* la mesure ne casse jamais la page */ } };
 
  const fermer = d => (window.MK && window.MK.fermer ? window.MK.fermer(d) : d.close());
  const debloquer = () => document.documentElement.classList.remove('nt-bloque');
@@ -60,7 +61,7 @@
   d.addEventListener('click', ev => { if (ev.target === d) fermer(d); });
   d.addEventListener('close', debloquer);
   const f = d.querySelector('form'), ok = d.querySelector('.ls-ok');
-  formulaireEmail(f, d.querySelector('.ls-err'), email => ({ email, liste }), () => { f.hidden = true; ok.hidden = false; if (window.mkEntre) window.mkEntre(ok); });
+  formulaireEmail(f, d.querySelector('.ls-err'), email => ({ email, liste }), () => { if (liste.startsWith('notif:')) mesurer('notif_sent'); f.hidden = true; ok.hidden = false; if (window.mkEntre) window.mkEntre(ok); });
   return d;
  }
 
@@ -83,6 +84,7 @@
   d.addEventListener('close', debloquer);
 
   formulaireEmail($('.lb-f'), $('#lb-err'), email => { inscrit = email; return corps(); }, () => {
+   mesurer('notif_sent');
    d.querySelectorAll('[data-lb-avant]').forEach(x => { x.hidden = true; });
    d.querySelectorAll('[data-lb-apres]').forEach(x => { x.hidden = false; });
    const q = $('.lb-q'); if (q && choix().length) q.hidden = true;
@@ -131,6 +133,7 @@
   ev.preventDefault();
   liste = a.dataset.liste;
   const attente = liste.startsWith('attente:'), modele = document.getElementById('ls-billet');
+  if (!attente) mesurer('notif_open');
   if (!attente && modele) {
    billet = billet || creerBillet(modele);
    ouvrir(billet); billet.scrollTop = 0;

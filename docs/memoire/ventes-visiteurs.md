@@ -1,6 +1,7 @@
 # Ventes : visiteurs et parcours d'achat
-En cours : rien
+En cours : entonnoir « Get notified » codé dans `DEV/vente-billets`, à fusionner (migrate puis main, sur accord).
 
+- 2026-12-26 : accord du propriétaire (« fais tout ») : deuxième entonnoir dans Visiteurs, « Get notified : de la visite à l'e-mail » (visites des pages où la fenêtre a été ouverte, ouvertures, e-mails laissés), colonne E-mail par page, provenance « E-mails Makena ». Étapes `notif_open` et `notif_sent`, sans aucune adresse.
 - 2026-12-23 : jour des visites compté en temps universel, comme les ventes (avant : heure de Paris, visites du jour absentes juste après minuit).
 - 2026-12-23 : entonnoir choisi par le propriétaire (image modèle) : quatre étages de verre aux couleurs du site, billets dorés qui tombent, ceux qui partent sortent sur le côté, grand billet au bout. Dessiné par le code : `ventes-entonnoir.js` (dessin), `ventes-entonnoir-calc.js` (mesures), `ventes-tunnel.js` (textes). Chiffres, barres et courbe vont de l'ancienne valeur à la nouvelle : `mouvement.js`. Rendu photo refusé.
 - 2026-12-23 : entonnoir « beaucoup plus intéressant » demandé : 5 maquettes (cocktail, foule, 100 fils, vinyles, fuites), code après choix. Même jour : maquettes de toutes les autres pages Admin.

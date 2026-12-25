@@ -24,7 +24,7 @@ async function sendAdminNotification({ firstName, lastName, email, instagram, ci
     if (!process.env.RESEND_API_KEY || !process.env.TICKET_FROM_EMAIL) return;
 
     await mails.chargerEmails();
-    const adminEmail = mails.emails().candidature.destinataire;
+    const adminEmail = mails.destinataires('candidatures');
 
     const howHeardLabel = {
         instagram: 'Instagram',
@@ -61,7 +61,7 @@ async function sendAdminNotification({ firstName, lastName, email, instagram, ci
         },
         body: JSON.stringify({
             from: process.env.TICKET_FROM_EMAIL,
-            to: adminEmail,
+            to: adminEmail.length === 1 ? adminEmail[0] : adminEmail,
             subject: `New Ambassador Application — ${firstName} ${lastName}`,
             html
         })

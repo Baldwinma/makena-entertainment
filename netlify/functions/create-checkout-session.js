@@ -44,7 +44,7 @@ function metaPacks(packageEvents) {
     return { meta };
 }
 
-exports.handler = async function(event) {
+async function repondre(event) {
     await chargerBilletsSite();
     if (event.httpMethod !== 'POST') {
         return json(405, { error: 'Method not allowed' });
@@ -446,6 +446,9 @@ exports.handler = async function(event) {
 
         return json(500, { error: 'Unable to start checkout.' });
     }
-};
+}
+
+/* une panne ici empêche de payer : le propriétaire est prévenu (surveillance) */
+exports.handler = require('./lib/incidents').suivre('caisse', repondre);
 
 exports.metaPacks = metaPacks;

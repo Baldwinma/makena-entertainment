@@ -170,6 +170,10 @@ export const ANCIENS = {
  ],
  "afronation-portimao-faq": [
   [
+   "Join the guest list at the bottom of any page to get 10% off your first party. Ambassadors also share their own code.",
+   "Passes cost less per party than single tickets. Ambassadors also share their own code."
+  ],
+  [
    "Everything about Makena's festival week 2027 in Portimão: the {nombre} parties, ticket releases, prices, entry and refunds.",
    "Everything about Makena's {nombre} parties in Portimão during Afro Nation week 2027: ticket releases, prices, entry and refunds."
   ],

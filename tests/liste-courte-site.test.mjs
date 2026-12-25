@@ -23,21 +23,22 @@ test('rendu : sans le réglage, Get notified garde la page Sign up ; avec, chaqu
   assert.match(avec, /src="\/assets\/festival\/liste\.js/);
 });
 
-test('feuille e-mail seul : un champ, envoi à liste-courte, message de réussite, 375 sans débordement', async () => {
+test('billet : l’e-mail suffit, envoi à liste-courte, message de réussite, 375 sans débordement', async () => {
   const ctx = await b.newContext({ viewport: { width: 375, height: 812 } }); await horsLigne(ctx);
   const recus = [];
   await ctx.route('**/.netlify/functions/liste-courte', r => { recus.push(JSON.parse(r.request().postData())); r.fulfill({ status: 200, contentType: 'application/json', body: '{"ok":true}' }); });
   const p = await ctx.newPage();
   await p.goto(srv.url + '/paris', { waitUntil: 'load' });
   await p.locator('a[data-liste="notif:paris"]').first().click();
-  const d = p.locator('dialog.ls-sh[open]');
+  const d = p.locator('dialog.lb-sh[open]');
   await d.waitFor();
-  assert.equal(await d.locator('input').count(), 1, 'un seul champ');
+  assert.equal(await d.locator('input:visible').count(), 1, 'un seul champ visible');
   const champ = d.locator('input[type="email"]');
   assert.equal(await champ.evaluate(i => parseFloat(getComputedStyle(i).fontSize)), 16);
   await champ.fill('ana@exemple.com');
-  await d.locator('button[type="submit"]').click();
-  await d.locator('.ls-ok').waitFor();
+  await d.locator('button[type="submit"]:visible').click();
+  await d.locator('[data-lb-inviter]').waitFor();
+  assert.match(await d.locator('h2').innerText(), /on the Paris list/i);
   assert.deepEqual(recus, [{ email: 'ana@exemple.com', liste: 'notif:paris' }]);
   assert.equal(await p.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth), false);
   await ctx.close();
@@ -49,9 +50,9 @@ test('erreur du serveur : message clair, le champ garde l’e-mail', async () =>
   const p = await ctx.newPage();
   await p.goto(srv.url + '/paris', { waitUntil: 'load' });
   await p.locator('a[data-liste="notif:paris"]').first().click();
-  const d = p.locator('dialog.ls-sh[open]');
+  const d = p.locator('dialog.lb-sh[open]');
   await d.locator('input[type="email"]').fill('ana@exemple.com');
-  await d.locator('button[type="submit"]').click();
+  await d.locator('button[type="submit"]:visible').click();
   await d.locator('.ls-err:not([hidden])').waitFor();
   assert.equal(await d.locator('input[type="email"]').inputValue(), 'ana@exemple.com');
   await ctx.close();

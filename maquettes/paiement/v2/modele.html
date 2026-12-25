@@ -1,0 +1,101 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Paiement Makena, le billet entier</title>
+<style>
+@font-face{font-family:DM;src:url(@@DM);font-weight:400 700}@font-face{font-family:Un;src:url(@@UN);font-weight:500 700}
+*{box-sizing:border-box;margin:0}
+:root{--f:#FBF7EF;--t:#1A1410;--m:#6B5B4E;--l:rgba(26,20,16,.18);--ch:#fff;--ac:#FF8A1F;--voile:#5d544a;--foule:url(@@V5);--nuit:url(@@V6)}
+[data-theme=dark]{--f:#161412;--t:#F3EBDD;--m:#B6A798;--l:rgba(243,235,221,.2);--ch:#211e1b;--voile:#040404}
+[data-cas=vip]{--ac:#D9A93A}[data-cas=voyage]{--foule:url(@@JA);--nuit:url(@@JA)}
+html,body{min-height:100%}body{background:var(--voile);color:var(--t);font:400 16px/1.4 DM,sans-serif;display:flex;flex-direction:column;min-height:100dvh}
+.outil{background:#fff;color:#1A1410;padding:10px 12px;font-size:14px;display:grid;gap:8px;position:relative;z-index:3}.outil div{display:flex;gap:6px;flex-wrap:wrap}
+.outil button{min-height:44px;min-width:44px;padding:0 13px;border-radius:999px;border:1px solid #cfc6b8;background:#fff;font:600 14px DM;color:#1A1410;cursor:pointer}.outil button[aria-pressed=true]{background:#1A1410;color:#fff}.nu .outil{display:none}
+.scene{flex:1;overflow-x:clip;display:flex;justify-content:center;align-items:flex-start;padding:62px 10px 26px}
+.fen{position:relative;width:100%;max-width:460px;filter:drop-shadow(0 14px 26px rgba(0,0,0,.3))}
+.x{position:absolute;top:-52px;right:0;width:44px;height:44px;border:0;border-radius:50%;background:rgba(20,16,12,.82);color:#fff;font-size:0;cursor:pointer}
+.x:before,.x:after{content:"";position:absolute;left:14px;top:21px;width:16px;height:2px;border-radius:2px;background:currentColor;transform:rotate(45deg)}.x:after{transform:rotate(-45deg)}
+/* trois morceaux de billet : haut, formulaire, talon ; --a --b --c --d = encoches */
+.pc{--a:.01px;--b:.01px;--c:.01px;--d:.01px;position:relative;background:var(--f);
+-webkit-mask:radial-gradient(circle var(--a) at 0 0,#0000 97%,#000) 0 0/51% 51% no-repeat,radial-gradient(circle var(--b) at 100% 0,#0000 97%,#000) 100% 0/51% 51% no-repeat,radial-gradient(circle var(--c) at 100% 100%,#0000 97%,#000) 100% 100%/51% 51% no-repeat,radial-gradient(circle var(--d) at 0 100%,#0000 97%,#000) 0 100%/51% 51% no-repeat;
+mask:radial-gradient(circle var(--a) at 0 0,#0000 97%,#000) 0 0/51% 51% no-repeat,radial-gradient(circle var(--b) at 100% 0,#0000 97%,#000) 100% 0/51% 51% no-repeat,radial-gradient(circle var(--c) at 100% 100%,#0000 97%,#000) 100% 100%/51% 51% no-repeat,radial-gradient(circle var(--d) at 0 100%,#0000 97%,#000) 0 100%/51% 51% no-repeat}
+.haut{--c:13px;--d:13px;border-radius:22px 22px 0 0;overflow:hidden}.corps{--a:13px;--b:13px;--c:13px;--d:13px;margin-top:-.5px}.bas{--a:13px;--b:13px;border-radius:0 0 22px 22px;margin-top:-.5px}
+.corps:before,.corps:after{content:"";position:absolute;z-index:2;left:20px;right:20px;height:0;border-top:2px dashed var(--tr,var(--l))}.corps:before{top:-1px}.corps:after{bottom:-1px}
+.logo{height:40px;display:block}
+.aff{display:block;width:100%;aspect-ratio:3/1;object-fit:cover}
+.rail{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding:12px 14px 0;scrollbar-width:none}.rail img{width:84%;flex:none;aspect-ratio:3/1;border-radius:12px;scroll-snap-align:center;object-fit:cover}
+.photo{background:var(--foule) 60% 50%/cover}[data-cas=voyage] .photo{background-position:50% 24%;height:170px}
+.or{display:grid;align-content:space-between;color:#1A1410;padding:15px 20px;min-height:98px;background:linear-gradient(115deg,#FFC27F,#FF8A1F 48%,#E2620B)}.or i{font:600 14px DM;font-style:normal}.or b{font:700 22px/1.1 Un}
+[data-cas=vip] .or{background:radial-gradient(120% 160% at 12% 0,#FFF0BE 0,#E8C25A 36%,#B98518 74%,#8C5F0B);color:#241803}
+.quoi{padding:14px 20px 20px;display:flex;justify-content:space-between;align-items:end;gap:14px;font-size:15px}.quoi b{display:block;font-weight:600}.quoi span{color:var(--m)}
+.vign{display:flex;align-items:center}.vign img,.vign span{width:48px;height:48px;border-radius:12px;object-fit:cover;object-position:80% 50%;border:2px solid var(--bv,var(--f));margin-left:-12px;flex:none}.vign>*:first-child{margin-left:0}.vign span{display:grid;place-items:center;background:#1A1410;color:#fff;font:700 15px DM}
+/* talon */
+.talon{padding:18px 20px 20px;display:grid;grid-template-columns:auto 1fr;gap:4px 16px;align-items:center}.talon .cb{grid-row:1/3;width:86px;height:50px;background:repeating-linear-gradient(90deg,currentColor 0 2px,transparent 2px 5px,currentColor 5px 6px,transparent 6px 10px,currentColor 10px 13px,transparent 13px 15px)}
+.talon b{font:700 17px/1.15 Un;align-self:end}.talon p{text-wrap:balance;font-size:14px;color:var(--m);align-self:start}
+/* formulaire : fond, bouton, police, arrondi = ce que Stripe laisse régler */
+.st{padding:22px 20px 20px;font-family:Inter,system-ui,sans-serif;font-size:15px}
+.st .tag{display:inline-block;font:600 12px Inter,system-ui;color:var(--m);border:1px dashed var(--m);border-radius:5px;padding:2px 7px;margin-bottom:10px}
+.st .li{display:flex;justify-content:space-between;gap:12px;margin:5px 0}.st .tot{border-top:1px solid var(--l);padding-top:10px;margin-top:9px;font-weight:600}
+.st label{display:block;font-weight:500;font-size:13px;margin:13px 0 5px}.st .c{border:1px solid var(--l);background:var(--ch);border-radius:10px;padding:11px 13px;color:var(--m)}
+.st .d{display:flex}.st .d .c{flex:1;border-top:0;border-radius:0 0 0 10px}.st .d .c+.c{border-left:0;border-radius:0 0 10px 0}.st .h{border-radius:10px 10px 0 0}
+.st .p{margin-top:18px;background:var(--ac);color:#1A1410;text-align:center;border-radius:10px;padding:13px;font-weight:600}.st .pw{text-align:center;font-size:12px;color:var(--m);margin-top:12px}
+/* A. la tranche imprimée : bande de couleur sur toute la hauteur, bords dentelés */
+.mA .fen{--dent:radial-gradient(circle 6px at 0 50%,#0000 96%,#000) 0 0/51% 20px repeat-y,radial-gradient(circle 6px at 100% 50%,#0000 96%,#000) 100% 0/51% 20px repeat-y}
+.mA .tout{-webkit-mask:var(--dent);mask:var(--dent);position:relative;background:var(--f)}.mA .pc{-webkit-mask:none;mask:none;margin-left:42px;background:none;border-radius:0}
+.mA .bande{position:absolute;inset:0 auto 0 0;width:42px;background:var(--ac);color:#1A1410;overflow:hidden}.mA .bande span{position:absolute;left:50%;top:0;writing-mode:vertical-rl;translate:-42% 0;rotate:180deg;font:700 13px Un;white-space:nowrap}
+.mA .corps:before,.mA .corps:after{left:0;right:0}.mA .rail{padding-left:12px}.mA .or{background:none;color:var(--t);padding-bottom:4px;min-height:0;gap:6px}[data-cas=vip].mA .or{background:none;color:var(--t)}
+/* B. la liasse : les autres billets dépassent derrière */
+.mB .fen{isolation:isolate}.mB .sous{position:absolute;inset:4px 0 0;z-index:-1;border-radius:22px;translate:0 calc(var(--i)*9px)}.mB .sous:nth-of-type(1){background:#FF2E93;rotate:1.1deg}.mB .sous:nth-of-type(2){background:#10B5B0;rotate:-1.1deg}.mB .sous:nth-of-type(3){background:#0B1C66;rotate:.5deg}[data-cas=vip].mB .sous{background:linear-gradient(115deg,#E8C25A,#B98518)}[data-cas=vip].mB .sous:nth-of-type(2){background:#1A1410}.mB .scene{padding-bottom:58px}
+/* C. le cadre de couleur : le billet entier est imprimé, le formulaire est posé dedans */
+.mC .pc{background:var(--ac);--tr:rgba(26,20,16,.45)}.mC .haut,.mC .bas{color:#1A1410}.mC .quoi span,.mC .talon p{color:#1A1410}.mC .corps{padding:14px 12px}.mC .st{background:var(--f);border-radius:16px;padding:16px}.mC .or{border-bottom:2px solid rgba(26,20,16,.2)}
+/* D. cristal : le même billet en verre, sur votre photo */
+.mD{--f:#17111d;--t:#fff;--m:#E4DBE8;--l:rgba(255,255,255,.24);--ch:#241b2c;--tr:rgba(255,255,255,.5);background:#0a0710}
+.mD .fond{position:fixed;inset:0;background:linear-gradient(rgba(10,6,16,.08),rgba(10,6,16,.5)),var(--nuit) 50% 25%/cover}.mD .fen{filter:none;z-index:1}
+.mD .pc{background:linear-gradient(150deg,rgba(255,255,255,.26),rgba(255,255,255,.06) 34%,rgba(255,255,255,.04) 66%,rgba(255,255,255,.2)),rgba(18,10,26,.42);-webkit-backdrop-filter:blur(18px) saturate(1.5);backdrop-filter:blur(18px) saturate(1.5);box-shadow:inset 0 0 26px rgba(255,255,255,.16)}
+.mD .corps{padding:14px 12px}.mD .st{background:var(--f);border-radius:16px;padding:16px}
+/* E. aux couleurs des affiches : bleu nuit, damier rose, bande des musiques */
+.mE{--f:#0B1C66;--t:#fff;--m:#C9D2FF;--l:rgba(255,255,255,.24);--ch:#142A80;--tr:rgba(255,196,107,.75);--dam:conic-gradient(#FF2E93 25%,#0000 0 50%,#FF2E93 0 75%,#0000 0) 0 0/18px 18px}
+.mE .haut{background:radial-gradient(90% 90% at 96% 60%,#5a2a8c,transparent 66%),var(--f)}.mE .bas{background:radial-gradient(80% 140% at 8% 100%,#5a2a8c,transparent 62%),var(--f)}.mE .quoi b{color:#FFC46B}.mE .quoi{padding-bottom:14px}
+.mE .dm{position:absolute;width:54px;height:54px;right:0;bottom:0;background:var(--dam);clip-path:polygon(100% 0,100% 100%,0 100%)}.mE .talon{position:relative;padding-right:52px}
+.mE .defile{background:#0A3AA0;color:#fff;font:700 13px Un;white-space:nowrap;overflow:hidden;padding:7px 0 7px 20px}.mE .fin{height:15px}.mE .st{padding-top:24px}
+@media (min-width:860px){.scene{align-items:center;padding:64px 30px 34px}.fen{max-width:none;width:1010px}.tout{display:grid;grid-template-columns:350px 1fr 150px}
+.haut{--b:13px;--c:13px;--d:.01px;border-radius:24px 0 0 24px;display:flex;flex-direction:column}.bas{--a:13px;--d:13px;--b:.01px;border-radius:0 24px 24px 0;margin:0}.corps{margin:0 -.5px}
+.corps:before,.corps:after{left:auto;right:auto;top:20px;bottom:20px;height:auto;border-top:0;border-left:2px dashed var(--tr,var(--l))}.corps:before{left:-1px}.corps:after{right:-1px}
+.talon{height:100%;grid-template-columns:1fr;align-content:space-between;justify-items:center;text-align:center;padding:24px 14px}.talon .cb{grid-row:auto;width:74px;height:250px;background:repeating-linear-gradient(0deg,currentColor 0 2px,transparent 2px 5px,currentColor 5px 6px,transparent 6px 10px,currentColor 10px 13px,transparent 13px 15px)}.talon b{order:-1}
+.st{padding:26px 30px 22px}.rail{display:grid;grid-template-columns:1fr;gap:0;padding:0}.rail.b{grid-template-columns:1fr 1fr}.rail img{width:100%;border-radius:0}.rail.b img:last-child:nth-child(odd){grid-column:1/3}
+.haut .photo.rem,.haut .rem{display:block;flex:1;min-height:70px;height:auto!important}
+.mA .tout{padding-left:46px}.mA .pc{margin-left:0}.mA .bande{width:46px}.mA .corps:before,.mA .corps:after{left:auto;right:auto;top:0;bottom:0}.mA .corps:before{left:0}.mA .corps:after{right:0}.mA .fen{--dent:radial-gradient(circle 6px at 0 50%,#0000 96%,#000) 0 0/51% 20px repeat-y,radial-gradient(circle 6px at 100% 50%,#0000 96%,#000) 100% 0/51% 20px repeat-y}
+[data-cas=voyage].mA .haut>.photo:not(.rem),[data-cas=voyage] .haut>.photo:not(.rem){display:none}
+.mB .sous{inset:0;border-radius:24px}.mB .sous:nth-of-type(1){rotate:.8deg}.mB .sous:nth-of-type(2){rotate:-.8deg}.mC .corps,.mD .corps{padding:12px 16px;display:grid;align-content:center}.mC .st,.mD .st{padding:20px 24px 16px}.mE .talon{padding-right:14px}.mE .fin{display:none}}
+@media (max-width:859px){.rem{display:none}}
+@media (prefers-reduced-motion:no-preference){.nu0 .fen{animation:mt .42s cubic-bezier(.2,.8,.2,1)}@keyframes mt{from{translate:0 60px;opacity:0}}}
+</style></head><body>
+<div class="outil"><div id="ms"></div><div id="cs"></div><span>Le formulaire est un dessin : Stripe garde sa disposition. Prix du voyage : montant estimé affiché sur le site.</span></div><main class="scene"></main>
+<script>
+const Q=new URLSearchParams(location.search),E={m:Q.get('m')||'A',cas:Q.get('cas')||'quatre',theme:Q.get('theme')||'light'};if(Q.has('nu'))document.body.classList.add('nu');
+const NOMS={A:'La tranche imprimée',B:'La liasse',C:'Le cadre orange',D:'Le cristal',E:'Couleurs des affiches'};
+const A=['',"@@S1@","@@S2@","@@S3@","@@S4@","@@S5@","@@S6@","@@S7@","@@S8@","@@S9@","@@S10@","@@S11@","@@S12@","@@S13@"],LOGO='<img class="logo" src="@@LOGO" alt="Makena">';
+const PT='Portimão, Portugal',QR='QR code sent by email',QRS='QR codes sent by email',S15='€15.00';
+const C={
+un:{b:'1 soirée',s:[1],nom:'Welcome Party',h:'See you at Welcome Party.',quand:'Sat 5 June, 10 PM to 4 AM',ou:PT,n:'1 ticket',qr:QR,li:[['Welcome Party',S15]],f:'€0.76',t:'€15.76',garde:'Your ticket is held for 30 minutes.'},
+quatre:{b:'4 soirées',s:[1,2,3,4],nom:'4 parties in Portimão',h:'See you in Portimão.',quand:'5 to 7 June 2027',ou:PT,n:'4 tickets',qr:QRS,li:[['Welcome Party',S15],['RNB Day Party',S15],['Old School Music Party',S15],['Official Festival Kick-Off',S15]],f:'€2.10',t:'€62.10',garde:'Your 4 tickets are held for 30 minutes.'},
+elite:{b:'Elite Pass',s:[1,3,6,9,13],pass:'Elite Pass',nom:'Elite Pass, 5 parties',h:'5 parties.<br>See you there.',quand:'5 to 13 June 2027',ou:PT,n:'5 parties',qr:QRS,li:[['Elite Pass','€59.00']],f:'€2.07',t:'€61.07',garde:'Your 5 parties are held for 30 minutes.'},
+vip:{b:'VIP (13 soirées)',s:[1,2,3,4,5,6,7,8,9,10,11,12,13],pass:'VIP Infinite Pass',nom:'VIP Infinite Pass',h:'All 13 parties. See you all week.',quand:'5 to 13 June 2027',ou:PT,n:'13 parties',qr:'Pass sent by email',li:[['VIP Infinite Pass','€149.00']],f:'€4.76',t:'€153.76',garde:'Your pass is held for 30 minutes.'},
+mixte:{b:'Pass + soirées',s:[2,5,7,9,13],pass:'3X Access Pass',nom:'3X Access Pass and 2 parties',h:'5 parties.<br>See you there.',quand:'6 to 13 June 2027',ou:PT,n:'5 parties',qr:QRS,li:[['3X Access Pass','€39.00'],['Red Flag Party',S15],['Makena Closing Night',S15]],f:'€2.37',t:'€71.37',garde:'Your 5 parties are held for 30 minutes.'},
+voyage:{b:'Voyage',s:[],nom:'Jamaica 2027',h:'See you in Jamaica.',quand:'21 to 27 April 2027',ou:'North coast, Jamaica',n:'1 guest',qr:'Double share, 6 nights',li:[['Jamaica 2027, double share','$1,050.00']],f:'$31.67',t:'$1,081.67',garde:'Booking confirmation sent by email.'}};
+function form(c){return `<section class="st"><span class="tag">Formulaire Stripe (dessin)</span>${c.li.map(l=>`<div class="li"><span>${l[0]}</span><span>${l[1]}</span></div>`).join('')}<div class="li"><span>Processing fee</span><span>${c.f}</span></div><div class="li tot"><span>Total due</span><span>${c.t}</span></div><label>Email</label><div class="c">email@example.com</div><label>Card information</label><div class="c h">1234 1234 1234 1234</div><div class="d"><div class="c">MM / YY</div><div class="c">CVC</div></div><label>Cardholder name</label><div class="c">Full name on card</div><div class="p">Pay</div><div class="pw">Powered by stripe</div></section>`}
+
+function vue(){const c=C[E.cas],s=c.s,b=document.body,m=E.m,voy=!s.length;document.documentElement.dataset.theme=m==='D'||m==='E'?'dark':E.theme;b.dataset.cas=E.cas;b.className=(b.classList.contains('nu')?'nu ':'nu0 ')+'m'+m;
+const im=(i,x='')=>`<img src="${A[i]}" alt="" ${x}>`,vig=(max=6)=>voy?'':`<div class="vign">${s.slice(0,s.length>max?max-1:max).map(i=>im(i)).join('')}${s.length>max?`<span>+${s.length-max+1}</span>`:''}</div>`;
+const or=c.pass?`<div class="or"><i>${c.quand}</i><b>${c.pass}</b></div>`:'',rail=voy?'<div class="photo"></div>':s.length===1?im(s[0],'class="aff"'):`<div class="rail${s.length>4?' b':''}">${s.map(i=>im(i)).join('')}</div>`;
+const quoi=`<div class="quoi"><div><b>${voy?c.nom:c.ou}</b><span>${voy?c.quand+'<br>'+c.qr:c.qr}</span></div><b>${c.n}</b></div>`;
+const corps=`<div class="pc corps">${form(c)}</div>`,talon=(x='')=>`<div class="pc bas">${x}<div class="talon"><div class="cb" aria-hidden="true"></div><b>${c.n}</b><p>${c.garde}</p></div></div>`;
+const haut=(fin='')=>`<div class="pc haut">${or}${rail}<div class="photo rem"></div>${quoi}${fin}</div>`;
+const H={
+A:()=>`<div class="bande" aria-hidden="true"><span>${Array(14).fill(voy?'JAMAICA 2027':(c.pass||'PORTIMÃO 2027').toUpperCase()+'&emsp;MAKENA').join('&emsp;')}</span></div>${haut()}${corps}${talon()}`,
+B:()=>`${haut()}${corps}${talon()}`,C:()=>`${haut()}${corps}${talon()}`,D:()=>`${haut()}${corps}${talon()}`,
+E:()=>`${haut(`<div class="defile" aria-hidden="true">${voy?'BOAT PARTY ✦ POOL PARTIES ✦ BEACH DAY ✦ GROUP DINNERS':'AFROBEATS ✦ AMAPIANO ✦ DANCEHALL ✦ SOCA ✦ R&B ✦ AFROBEATS'}</div><div class="fin"></div>`)}${corps}${talon('<div class="dm"></div>')}`};
+const sous=m==='B'?Array.from({length:Math.min(3,Math.max(1,s.length-1))},(_,i)=>`<i class="sous" style="--i:${i+1}"></i>`).join(''):'';
+document.querySelector('.scene').innerHTML=`${m==='D'?'<div class="fond"></div>':''}<div class="fen" role="dialog" aria-label="Payment">${sous}<button class="x" aria-label="Close checkout">×</button><div class="tout">${H[m]()}</div></div>`;
+const bt=(id,l,cle)=>document.getElementById(id).innerHTML=l.map(([v,t])=>`<button data-c="${cle}" data-v="${v}" aria-pressed="${String(E[cle])===String(v)}">${t}</button>`).join('');
+bt('ms',Object.entries(NOMS).map(([k,n])=>[k,`${k}. ${n}`]),'m');bt('cs',Object.entries(C).map(([k,c])=>[k,c.b]),'cas');
+if(m<'D')document.getElementById('cs').insertAdjacentHTML('beforeend',`<button data-c="theme" data-v="${E.theme==='dark'?'light':'dark'}">${E.theme==='dark'?'Voir en clair':'Voir en sombre'}</button>`)}
+document.querySelector('.outil').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;E[b.dataset.c]=b.dataset.v;vue()});vue();
+</script></body></html>

@@ -1,12 +1,12 @@
 // Fichier généré par outils/site/genere.mjs : relancer l'outil après toute modification de assets/{socle,accueil,festival,site}.
 export const VERSIONS = {
- "/assets/accueil/accueil.css": "dd27055fa1",
- "/assets/accueil/accueil.js": "de9d657fc0",
+ "/assets/accueil/accueil.css": "d35d222b0f",
+ "/assets/accueil/accueil.js": "4e09e3df42",
  "/assets/festival/avis.js": "e879af7adb",
  "/assets/festival/billet.css": "def1f4cc87",
  "/assets/festival/festival.css": "4ee5460976",
  "/assets/festival/festival.js": "a7a5618477",
- "/assets/festival/liste.js": "0214643f95",
+ "/assets/festival/liste.js": "580d2eec0c",
  "/assets/festival/notif.js": "58c7fb9237",
  "/assets/festival/passes.js": "71ee621fd6",
  "/assets/festival/programme.js": "e2aba30130",
@@ -35,7 +35,7 @@ export const VERSIONS = {
  "/assets/socle/logo-120.webp": "c12929a927",
  "/assets/socle/logo.webp": "ac665c008c",
  "/assets/socle/mesure.js": "1c0f8e9e73",
- "/assets/socle/meta.js": "f97a698a88",
+ "/assets/socle/meta.js": "614cb82c3e",
  "/assets/socle/polices.css": "7b7d4f3c9c",
  "/assets/socle/polices/dm-mono-400-latin-ext.woff2": "a52e19ebe0",
  "/assets/socle/polices/dm-mono-400-latin.woff2": "e1896b13b2",
@@ -46,7 +46,7 @@ export const VERSIONS = {
  "/assets/socle/polices/unbounded-500-700-latin-ext.woff2": "ce0c64e241",
  "/assets/socle/polices/unbounded-500-700-latin.woff2": "923b2633a1",
  "/assets/socle/posthog.js": "33b820e653",
- "/assets/socle/socle.css": "7f8a002918",
+ "/assets/socle/socle.css": "2bb665cc50",
  "/assets/socle/socle.js": "212d307fc7",
  "/assets/socle/theme-init.js": "71a52dc8e7"
 };

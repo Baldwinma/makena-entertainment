@@ -104,3 +104,17 @@ test('bandeau lisible et cliquable sur téléphone et PC : boutons de 44 px au m
     await p.context().close();
   }
 });
+
+test('bande petite (une ligne de boutons) et posée au-dessus de la barre du bas : aucune ne cache l’autre', async () => {
+  for (const largeur of [375, 1280]) {
+    const p = await ouvrir('/portimao', { largeur });
+    const bande = p.locator('#mk-cookies');
+    await bande.waitFor({ state: 'visible' });
+    assert.ok((await bande.boundingBox()).height <= 56, `hauteur à ${largeur}px`);
+    await p.evaluate(() => scrollTo(0, 2500));
+    await p.locator('.mk-sb.on').waitFor(); await p.waitForTimeout(900);
+    const haut = await bande.boundingBox(), barre = await p.locator('.mk-sb.on').boundingBox();
+    assert.ok(haut.y + haut.height <= barre.y, `${largeur}px : bande ${haut.y + haut.height}, barre ${barre.y}`);
+    await p.context().close();
+  }
+});

@@ -8,13 +8,15 @@ import { completer } from '../netlify/functions/lib/site/champs.mjs';
 
 const commun = () => completer(MODELES.commun.schema, DEFAUTS.commun);
 const page = (id, modele, textes) => rendrePage({ id, modele, chemin: '/x' }, completer(MODELES[modele].schema, DEFAUTS[id]), { commun: commun(), textes });
+/* l'e-mail d'exemple est dans le champ de « Get on the list » (forme à champ, réglable dans l'admin) */
+const accueilAChamp = textes => rendrePage({ id: 'accueil', modele: 'accueil', chemin: '/x' }, completer(MODELES.accueil.schema, { ...DEFAUTS.accueil, liste: { ...DEFAUTS.accueil.liste, ancien: true } }), { commun: commun(), textes });
 
 test('valeurs par défaut inchangées', () => {
   const h = page('accueil', 'accueil');
   assert.match(h, /<nav aria-label="Main">/);
   assert.match(h, /aria-label="Footer"/);
   assert.match(h, /aria-label="Help"/);
-  assert.match(h, /placeholder="your@email.com"/);
+  assert.match(accueilAChamp(), /placeholder="your@email.com"/);
 });
 
 test('textes du réglage repris : navigation, pied, aide, e-mail d’exemple, lien des guides', () => {
@@ -23,7 +25,7 @@ test('textes du réglage repris : navigation, pied, aide, e-mail d’exemple, li
   assert.match(h, /<nav aria-label="Navigation">/);
   assert.match(h, /aria-label="Plan"/);
   assert.match(h, /aria-label="Infos"/);
-  assert.match(h, /placeholder="toi@mail.fr"/);
+  assert.match(accueilAChamp(textes), /placeholder="toi@mail.fr"/);
   /* guide avec une carte saisie à la main et liée (les guides de Portimão reprennent désormais les soirées de la destination) */
   const g0 = DEFAUTS['guide-pool'] || Object.values(DEFAUTS).find(d => d && d.cible && Array.isArray(d.sections));
   const guide = completer(MODELES.guide.schema, { ...g0, sections: [{ titre: 'Soirées', texte: '', cartes: [{ nom: 'Pool', quand: 'Jun 6', type: 'jour', lien: '/events/x' }] }] });

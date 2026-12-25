@@ -43,11 +43,19 @@ export async function lireIndex(lireReglage) {
 
 /** { page, contenu } ou null. `id` permet de charger une page sans passer par son chemin (404, admin). */
 /** Page enregistrée avant l'arrivée de la photo et des choix du billet Get notified : ceux du dépôt. Vidé dans l'admin : reste vide. */
+/** Phrase fausse encore dans une page enregistrée : le VIP reçoit un seul code, valable une fois à chaque soirée. */
+const VIP_FAUX = 'One QR code per party, sent by email', VIP_JUSTE = 'One QR code for the week, sent by email';
+export function avecCodeVip(contenu) {
+  const l = contenu?.packages?.liste;
+  if (!Array.isArray(l) || !l.some(p => String(p?.avantages || '').includes(VIP_FAUX))) return contenu;
+  return { ...contenu, packages: { ...contenu.packages, liste: l.map(p => ({ ...p, avantages: String(p?.avantages || '').replace(VIP_FAUX, VIP_JUSTE) })) } };
+}
 export function avecNotif(page, contenu) {
   const depot = page.modele === 'festival' && DEFAUTS[page.id];
   if (!depot) return contenu;
   const manque = ['notif_photo', 'notif_choix'].filter(k => contenu[k] === undefined && depot[k]);
-  return manque.length ? { ...contenu, ...Object.fromEntries(manque.map(k => [k, depot[k]])) } : contenu;
+  const juste = avecCodeVip(contenu);
+  return manque.length ? { ...juste, ...Object.fromEntries(manque.map(k => [k, depot[k]])) } : juste;
 }
 const signUp = lien => !lien || lien === '/sign-up';
 

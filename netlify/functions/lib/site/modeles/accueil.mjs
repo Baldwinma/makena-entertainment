@@ -5,6 +5,7 @@ import { tt, th } from '../textes.mjs';
 import { periode, periodeCourte, jour, MOIS_LONG, instant } from '../format.mjs';
 import { SEP_ACCUEIL as SEP, ICONES_AMBIANCE } from './deco.mjs';
 import { discussion } from './questions.mjs';
+import { billet, JS_BILLET } from './billet-notif.mjs';
 
 const L = (fr, en) => ({ fr, en });
 const T = (cle, fr, en, o = {}) => ({ cle, type: 'texte', libelle: L(fr, en), ...o });
@@ -76,7 +77,10 @@ export const schema = [
   { cle: 'faq', type: 'groupe', requis: true, libelle: L('Questions', 'Questions'), champs: [T('titre', 'Titre', 'Title', { requis: true }), T('accueil', 'Premier message', 'First message'),
     { cle: 'questions', type: 'liste', libelle: L('Questions', 'Questions'), champs: [T('q', 'Question', 'Question', { requis: true }), TL('r', 'Réponse', 'Answer', { requis: true })] }] },
   { cle: 'liste', type: 'groupe', requis: true, libelle: L('Inscription', 'Sign-up'), champs: [T('titre', 'Titre', 'Title', { requis: true }), T('texte', 'Texte', 'Text'), T('question', 'Question', 'Question'),
-    { cle: 'choix', type: 'liste', libelle: L('Choix', 'Choices'), champs: [T('texte', 'Choix', 'Choice', { requis: true })] }, T('bouton', 'Bouton', 'Button', { requis: true })] },
+    { cle: 'ancien', type: 'booleen', libelle: L('Ancien formulaire', 'Old form'), aide: L('Décoché (conseillé) : le bouton ouvre le billet Get notified, sans quitter la page. Les villes viennent des cartes « Coming up » pas encore en vente ; chaque inscrit reçoit l’e-mail d’ouverture de ses villes. Coché : l’ancien champ e-mail, qui mène à la page Sign up.', 'Unticked (recommended): the button opens the Get notified ticket without leaving the page. Cities come from the “Coming up” cards not on sale yet; each sign-up gets the opening email of their cities. Ticked: the old email field, which leads to the Sign up page.') },
+    IMG('notif_photo', 'Photo du billet (vide : la grande photo du haut)', 'Ticket photo (empty: the big photo at the top)'),
+    T('notif_plus', 'Autres choix du billet', 'Other ticket choices', { max: 120, defaut: 'Group trips', aide: L('Ajoutés après les villes, séparés par des virgules.', 'Added after the cities, separated by commas.') }),
+    { cle: 'choix', type: 'liste', libelle: L('Choix (ancien formulaire)', 'Choices (old form)'), champs: [T('texte', 'Choix', 'Choice', { requis: true })] }, T('bouton', 'Bouton', 'Button', { requis: true })] },
   { cle: 'barre', type: 'groupe', requis: true, libelle: L('Barre du bas', 'Bottom bar'), champs: [T('etiquette', 'Petit texte', 'Small text'), T('titre', 'Titre', 'Title', { requis: true }), BOUTON('bouton', 'Bouton', 'Button', { requis: true })] },
 ];
 
@@ -122,12 +126,20 @@ function vente(v, auj = new Date().toISOString().slice(0, 10)) {
   return date ? (date <= auj ? 'ok' : 'prog') : null;
 }
 
+/* Billet Get notified de l'accueil : liste générale « notif:site », plus la liste de chaque ville choisie (cartes pas encore en vente). */
+const VILLE = /^[a-z0-9_-]{1,60}$/, CHOIX_MAX = 6;
+const nomVille = v => String(v.court || v.ville || '').trim().slice(0, 40);
+const villesNotif = d => d.evenements.filter(v => vente(v) !== 'ok' && VILLE.test(v.id || '') && nomVille(v)).map(v => ({ texte: nomVille(v), ville: v.id }));
+const choixBillet = d => { const vus = new Set(); return [...villesNotif(d), ...String(d.liste.notif_plus || '').split(',').map(x => ({ texte: x.trim().slice(0, 40) }))].filter(c => c.texte && !vus.has(c.texte) && vus.add(c.texte)).slice(0, CHOIX_MAX); };
+/** Ville annoncée sans page : sa carte ouvre le billet, ville déjà choisie. */
+const attrVille = v => (v.billet && vente(v) !== 'ok' && v.bouton.href === '/sign-up' ? ` data-liste="notif:site" data-lb-choisi="${e(nomVille(v))}" data-mk-ev="home_notify"` : '');
+
 /* Carte « Coming up » (billet sable) : grande photo calée en haut, étiquette « On sale » seulement si en vente,
    puis une bande séparée par un pointillé : dates, event, ville, bouton à droite. */
 function ligne(v, i) {
   const sv = vente(v);
   const ch = sv === 'ok' ? `<span class="ev-ch">${th('accueil.en_vente')}</span>` : '';
-  return `<div id="ev-${e(v.id)}" class="rowb"${sv ? ` data-vente="${sv}"` : ''} ${i ? `data-bgi="${urlBg(v.photo)}" ` : ''}style="--tc:${RGBA[v.couleur]}${i ? '' : `;--bgi:${urlBg(v.photo)}`}"><a class="bk2" href="${href(v.bouton.href)}"><span class="ev-im">${ch}</span><span class="ev-bn"><span class="ev-tx"><span class="ev-dt">${e(periodeCourte(v.debut, v.fin))}</span><span class="ev-sb">${e(v.sous_titre)}</span><span class="ev-ct">${e(v.ville)}</span>${sv === 'ok' && v.prix_des ? `<span class="ev-pr">${th('festival.des', { price: v.prix_des })}</span>` : ''}</span><span class="go">${e(texteGo(v, sv))}</span></span></a></div>`;
+  return `<div id="ev-${e(v.id)}" class="rowb"${sv ? ` data-vente="${sv}"` : ''} ${i ? `data-bgi="${urlBg(v.photo)}" ` : ''}style="--tc:${RGBA[v.couleur]}${i ? '' : `;--bgi:${urlBg(v.photo)}`}"><a class="bk2" href="${href(v.bouton.href)}"${attrVille(v)}><span class="ev-im">${ch}</span><span class="ev-bn"><span class="ev-tx"><span class="ev-dt">${e(periodeCourte(v.debut, v.fin))}</span><span class="ev-sb">${e(v.sous_titre)}</span><span class="ev-ct">${e(v.ville)}</span>${sv === 'ok' && v.prix_des ? `<span class="ev-pr">${th('festival.des', { price: v.prix_des })}</span>` : ''}</span><span class="go">${e(texteGo(v, sv))}</span></span></a></div>`;
 }
 
 /* ordre de « Coming up » : d'abord en vente ; la première carte est l'élément LCP du téléphone (photo posée dans le HTML et préchargée) */
@@ -137,7 +149,7 @@ function evenements(d) {
   const tri = ordre(d);
   return `<section class="cmg dk" id="events"><div class="wrap">
  <h2 class="d h2 rv" style="margin:6px 0 14px">${titre2(d.evenements_titre)}</h2>
- <div class="cup rv" id="ac-cup"><div class="cscr" id="ac-cscr" tabindex="0" role="region" aria-label="${e(tt('accueil.a_venir'))}"><div id="ac-board">${tri.map((v, i) => ligne(v, i)).join('')}</div></div></div></div>${SEP.events}</section>`;
+ <div class="cup rv" id="ac-cup"><div class="cscr" id="ac-cscr" tabindex="0" role="region" aria-label="${e(tt('accueil.a_venir'))}"><div id="ac-board">${tri.map((v, i) => ligne(d.liste.ancien ? v : { ...v, billet: true }, i)).join('')}</div></div></div></div>${SEP.events}</section>`;
 }
 
 /* Bouton d'une carte voyage : texte saisi, sinon celui du statut de la page voyage (comme sur /trips). */
@@ -223,6 +235,16 @@ function destinations(d) {
 const faq = d => `<section class="faq" id="faq"><div class="wrap"><h2 class="d h2 rv">${e(d.faq.titre)}</h2>
  ${discussion(d.faq.questions, d.faq.accueil, 'rv')}</div>${SEP.faq}</section>`;
 
+/** « Get on the list » : villes à toucher, puis le billet (e-mail seul) ; sans script, le bouton mène à Sign up. */
+function inscription(d) {
+  const l = d.liste;
+  if (l.ancien) return liste(d);
+  const c = choixBillet(d), titre = e(l.titre);
+  return `<section class="join" id="join"><div class="wrap"><div><h2 class="d h2">${titre}</h2>${l.texte ? `<p class="t">${e(l.texte)}</p>` : ''}</div>
+ <div class="wb"><div class="fm2">${c.length ? `<fieldset><legend class="mono">${e(l.question)}</legend><div class="chips" id="ac-chips">${c.map(x => `<button type="button" aria-pressed="false">${e(x.texte)}</button>`).join('')}</div></fieldset>` : ''}<a class="btn" id="ac-notif" href="/sign-up" data-liste="notif:site" data-lb-depuis="#ac-chips" data-mk-ev="home_notify">${e(l.bouton)}</a></div><div class="bar" aria-hidden="true"></div></div></div></section>
+<link rel="stylesheet" href="/assets/festival/billet.css">
+${billet({ nom: l.titre, dates: l.texte, photo: imageSure(l.notif_photo) || img(d.hero.photo), choix: c, question: e(l.question), phrase: th('liste.billet_p_villes'), ok: th('liste.billet_ok', { city: 'Makena' }), pris: 'Makena' })}`;
+}
 const liste = d => { const l = d.liste; return `<section class="join" id="join"><div class="wrap"><div><h2 class="d h2">${e(l.titre)}</h2>${l.texte ? `<p class="t">${e(l.texte)}</p>` : ''}</div>
  <form class="wb" id="ac-jf" action="/sign-up" method="get" novalidate><div class="fm2"><fieldset><legend class="mono">${e(l.question)}</legend><div class="chips" id="ac-chips">${l.choix.map((c, i) => `<button type="button" aria-pressed="${i === 0}">${e(c.texte)}</button>`).join('')}</div></fieldset><label class="mono" for="ac-je">${th('formulaires.email')}</label><input id="ac-je" type="email" inputmode="email" autocomplete="email" spellcheck="false" enterkeyhint="send" placeholder="${e(tt('commun.email_exemple'))}" aria-describedby="ac-jm"><button class="btn" type="submit">${e(l.bouton)}</button><p class="msg" id="ac-jm" aria-live="polite"></p></div><div class="bar" aria-hidden="true"></div></form></div></section>`; };
 
@@ -259,9 +281,9 @@ export function rendre(d, ctx) {
     tete: (hm ? `<link rel="preload" as="image" href="${e(hm)}" media="(max-width: 767.98px)" fetchpriority="high">\n<link rel="preload" as="image" href="${e(h)}" media="(min-width: 768px)" fetchpriority="high">`
       : `<link rel="preload" as="image" href="${e(h)}" fetchpriority="high">`)
       + (ordre(d)[0] && img(ordre(d)[0].photo) ? `\n<link rel="preload" as="image" href="${e(reduite(img(ordre(d)[0].photo)))}">` : '')
-      + `\n<link rel="stylesheet" href="/assets/accueil/accueil.css">\n<style>${fondu}${hm ? `@media (min-width:768px){.ac{--p-hero:url(${h})}}@media (max-width:767.98px){.ac{--p-hero:url(${hm})}}` : `.ac{--p-hero:url(${h})}`}</style>\n<script src="/assets/accueil/accueil.js" defer></script>`,
+      + `\n<link rel="stylesheet" href="/assets/accueil/accueil.css">\n<style>${fondu}${hm ? `@media (min-width:768px){.ac{--p-hero:url(${h})}}@media (max-width:767.98px){.ac{--p-hero:url(${hm})}}` : `.ac{--p-hero:url(${h})}`}</style>\n<script src="/assets/accueil/accueil.js" defer></script>${d.liste.ancien ? '' : JS_BILLET}`,
     classe: 'ac', sans_liste: true,
-    corps: [hero(d, prochain), evenements(d), voyages(d), bande(d), records(d), galerie(d), liste(d)].filter(Boolean).join('\n'),
+    corps: [hero(d, prochain), evenements(d), voyages(d), bande(d), records(d), galerie(d), inscription(d)].filter(Boolean).join('\n'),
     barre: `<div class="mk-sb" data-mk-manual><span class="mk-sb-l">${d.barre.etiquette ? `<span class="mk-mono">${e(d.barre.etiquette)}</span>` : ''}<b>${e(d.barre.titre)}</b></span><a class="mk-btn mk-btn--org" href="${href(d.barre.bouton.href)}" data-mk-ev="sticky_bar">${e(d.barre.bouton.texte)}</a></div>`,
   };
 }

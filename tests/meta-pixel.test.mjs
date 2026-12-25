@@ -47,7 +47,7 @@ test('page à billets : le script du pixel porte la page vue (ViewContent)', asy
 });
 
 test('les textes du bandeau se changent dans l’Admin', async () => {
-  const h = await rendu('/', avecMeta({ bandeau_texte: 'Nous utilisons le pixel.', accepter: 'Oui', refuser: 'Non' }));
+  const h = await rendu('/', avecMeta({ bandeau_court: 'Nous utilisons le pixel.', accepter: 'Oui', refuser: 'Non' }));
   assert.match(h, /Nous utilisons le pixel\./);
   assert.match(h, /data-mk-ck="oui">Oui</);
   assert.match(h, /data-mk-ck="non">Non</);

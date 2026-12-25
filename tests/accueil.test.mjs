@@ -1,9 +1,14 @@
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
-import { chromium, serveur, horsLigne } from './aide.mjs';
+import { readFileSync } from 'node:fs';
+import { chromium, serveur, horsLigne, enVente } from './aide.mjs';
+
+/* ancien champ e-mail de « Get on the list » (interrupteur de l'admin) : ces tests gardent son parcours */
+const AC = JSON.parse(readFileSync(new URL('../donnees/pages/accueil.json', import.meta.url), 'utf8'));
+const ancien = async k => (k === 'site:page:en:accueil' ? JSON.stringify({ ...AC, liste: { ...AC.liste, ancien: true } }) : enVente(k));
 
 let srv, b;
-before(async () => { srv = await serveur(); b = await chromium.launch(); });
+before(async () => { srv = await serveur(ancien); b = await chromium.launch(); });
 after(async () => { await b.close(); srv.close(); });
 const page = async (o = {}) => { const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, ...o }); await horsLigne(ctx); const p = await ctx.newPage(); p.setDefaultTimeout(10000); p.errs = []; p.on('pageerror', e => p.errs.push(e.message)); return p; };
 const ouvrir = (p, h = '/') => p.goto(srv.url + h, { waitUntil: 'domcontentloaded' });

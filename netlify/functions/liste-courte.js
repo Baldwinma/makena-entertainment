@@ -11,6 +11,8 @@ const { getTicketDefinition } = require('./lib/ticket-catalog');
 const REINSCRIPTION_MS = 30 * 864e5;
 const PREFIXE = 'site:liste:';
 const LISTE = /^(notif|attente|membres):([a-z0-9_-]{1,60})$/;
+const VILLE = /^[a-z0-9_-]{1,60}$/;
+const VILLES_MAX = 6;
 const TEL = /^\+[0-9]{7,19}$/;
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -38,6 +40,22 @@ async function dejaInscrit(supabase, key) {
     try { const v = data ? JSON.parse(data.value) : null; return v && typeof v === 'object' ? v : {}; } catch { return {}; }
 }
 
+/** Villes choisies dans le billet de l'accueil : chacune est une liste « notif:<ville> ». null si mal formées. */
+function villesNotif(villes) {
+    if (villes === undefined) return [];
+    if (!Array.isArray(villes) || villes.length > VILLES_MAX || villes.some(v => typeof v !== 'string' || !VILLE.test(v))) return null;
+    return [...new Set(villes)];
+}
+
+/** Ligne d'un inscrit, complétée avec ce qui est déjà gardé. */
+async function ligneNotif(supabase, liste, email, extra) {
+    const key = `${PREFIXE}${liste}:${empreinte(email)}`;
+    const { alerte, t, ...reste } = await dejaInscrit(supabase, key);
+    /* déjà prévenu d'une ouverture passée et de nouveau inscrit : il attend la prochaine */
+    const attend = alerte && Date.now() - Date.parse(alerte) > REINSCRIPTION_MS;
+    return { key, value: JSON.stringify({ ...reste, ...(alerte && !attend ? { alerte } : {}), email, liste, ...extra, t: (!attend && t) || new Date().toISOString() }) };
+}
+
 exports.handler = async function (event) {
     if (event.httpMethod !== 'POST') return json(405, { error: 'Method not allowed' });
     if (tropDEnvois(event, 'liste', 10)) return REPONSE_429;
@@ -60,27 +78,29 @@ exports.handler = async function (event) {
         Object.assign(extra, { prenom, nom, tel });
     }
 
+    let villes = [];
     if (m[1] === 'notif') {
         const plus = extrasNotif(payload);
-        if (!plus) return json(400, { error: 'Invalid details.' });
+        villes = villesNotif(payload.villes);
+        if (!plus || !villes) return json(400, { error: 'Invalid details.' });
         Object.assign(extra, plus);
     }
 
     const supabase = getSupabase();
     if (!supabase) return json(500, { error: 'Database not configured.' });
-    const key = `${PREFIXE}${liste}:${empreinte(email)}`;
     /* le billet Get notified envoie l'e-mail d'abord, puis le prénom, le WhatsApp et les choix : on complète la ligne */
-    let avant = {};
+    let lignes = [{ key: `${PREFIXE}${liste}:${empreinte(email)}`, value: JSON.stringify({ email, liste, ...extra, t: new Date().toISOString() }) }];
     if (m[1] === 'notif') {
-        try { avant = await dejaInscrit(supabase, key); } catch (e) {
+        const { choix: _choix, ...personne } = extra; /* les choix d'une ville (musique…) ne sont pas les villes choisies */
+        const autres = villes.map(v => `notif:${v}`).filter(l => l !== liste);
+        try {
+            lignes = await Promise.all([ligneNotif(supabase, liste, email, extra), ...autres.map(l => ligneNotif(supabase, l, email, personne))]);
+        } catch (e) {
             console.error('liste-courte : lecture impossible', e.message);
             return json(500, { error: 'We could not save your email. Please try again.' });
         }
     }
-    /* déjà prévenu d'une ouverture passée et de nouveau inscrit : il attend la prochaine */
-    if (avant.alerte && Date.now() - Date.parse(avant.alerte) > REINSCRIPTION_MS) { avant = { ...avant }; delete avant.alerte; delete avant.t; }
-    const ligne = { key, value: JSON.stringify({ ...avant, email, liste, ...extra, t: avant.t || new Date().toISOString() }) };
-    const { error } = await supabase.from('app_settings').upsert(ligne, { onConflict: 'key' });
+    const { error } = await supabase.from('app_settings').upsert(lignes.length > 1 ? lignes : lignes[0], { onConflict: 'key' });
     if (error) {
         console.error('liste-courte : enregistrement impossible', error.message);
         return json(500, { error: 'We could not save your email. Please try again.' });

@@ -59,7 +59,7 @@ test('blocs du bas : pas de grand vide entre la séparation et le titre', async 
     const p = await page({ viewport: { width: w, height: 812 } });
     /* les blocs pas encore apparus sont décalés par leur animation : on mesure la mise en page au repos */
     await p.addStyleTag({ content: '*{transform:none!important;transition:none!important;animation:none!important}' });
-    const r = await p.evaluate(() => { const v = s => { const e = document.querySelector(s); return e ? Math.round(Math.min(...[...e.querySelectorAll('.mk-tt, form, .cf, .pb')].map(x => x.getBoundingClientRect().top)) - e.getBoundingClientRect().top) : 0; };
+    const r = await p.evaluate(() => { const v = s => { const e = document.querySelector(s); return e ? Math.round(Math.min(...[...e.querySelectorAll('.mk-tt, form, .wb, .cf, .pb')].map(x => x.getBoundingClientRect().top)) - e.getBoundingClientRect().top) : 0; };
       return { join: v('#join'), glr: v('#galerie'), n: document.querySelectorAll('#join, #galerie').length, padJoin: parseFloat(getComputedStyle(document.getElementById('join')).paddingTop) }; });
     assert.equal(r.n, 2);
     assert.ok(r.glr <= (w < 1000 ? 28 : 48), `${w} : ${r.glr}px de vide au-dessus de la galerie`);

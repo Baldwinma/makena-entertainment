@@ -73,7 +73,10 @@
   let inscrit = '', attend = 0;
   const un = Boolean($('[data-lb-un]')); /* séjour : une seule chambre */
   const choix = () => [...d.querySelectorAll('[data-lb-choix][aria-pressed="true"]')].map(b => b.dataset.lbChoix);
-  const corps = plus => ({ email: inscrit, liste: quoi, ...(choix().length ? { choix: choix() } : {}), ...plus });
+  /* accueil : chaque ville choisie est aussi une liste (« notif:<ville> »), prévenue à l'ouverture de ses ventes */
+  const villes = () => [...d.querySelectorAll('[data-lb-ville][aria-pressed="true"]')].map(b => b.dataset.lbVille);
+  const garder = () => { if (d.dataset.fin) d.querySelectorAll('[data-lb-ville][aria-pressed="true"]').forEach(b => b.setAttribute('aria-disabled', 'true')); };
+  const corps = plus => ({ email: inscrit, liste: quoi, ...(choix().length ? { choix: choix() } : {}), ...(villes().length ? { villes: villes() } : {}), ...plus });
   const talon = () => { if (choix().length) $('[data-lb-pris]').textContent = choix().join(', '); };
   $('.lb-x').addEventListener('click', () => fermer(d));
   d.addEventListener('click', ev => { if (!ev.target.closest('.lb')) fermer(d); }); /* toucher à côté du billet ferme */
@@ -83,17 +86,18 @@
    d.querySelectorAll('[data-lb-avant]').forEach(x => { x.hidden = true; });
    d.querySelectorAll('[data-lb-apres]').forEach(x => { x.hidden = false; });
    const q = $('.lb-q'); if (q && choix().length) q.hidden = true;
-   talon(); d.dataset.fin = '1'; d.scrollTop = 0; $('#lb-h').focus({ preventScroll: true });
+   talon(); d.dataset.fin = '1'; garder(); d.scrollTop = 0; $('#lb-h').focus({ preventScroll: true });
    if (window.mkEntre) window.mkEntre($('.lb-fin'));
   });
   /* choix touchés après l'envoi : gardés tout seuls, un instant après le dernier toucher */
   d.querySelectorAll('[data-lb-choix]').forEach(b => b.addEventListener('click', () => {
+   if (b.getAttribute('aria-disabled') === 'true') return; /* ville déjà inscrite */
    const mis = b.getAttribute('aria-pressed') !== 'true';
    if (un) d.querySelectorAll('[data-lb-choix]').forEach(x => x.setAttribute('aria-pressed', 'false'));
    b.setAttribute('aria-pressed', mis);
    if (!d.dataset.fin) return;
    talon(); clearTimeout(attend);
-   attend = setTimeout(() => poster({ ...corps(), choix: choix() }).catch(e => console.warn('Get notified : choix non gardé', e.message)), 700);
+   attend = setTimeout(() => poster({ ...corps(), choix: choix() }).then(garder).catch(e => console.warn('Get notified : choix non gardé', e.message)), 700);
   }));
 
   $('[data-lb-inviter]').addEventListener('click', async ev => {
@@ -131,8 +135,9 @@
    billet = billet || creerBillet(modele);
    ouvrir(billet); billet.scrollTop = 0;
    /* « Hold this room » : la chambre touchée est déjà choisie */
-   const voulu = a.dataset.lbChoisi && [...billet.querySelectorAll('[data-lb-choix]')].find(b => b.dataset.lbChoix === a.dataset.lbChoisi);
-   if (voulu && voulu.getAttribute('aria-pressed') !== 'true') voulu.click();
+   const depuis = a.dataset.lbDepuis && document.querySelector(a.dataset.lbDepuis); /* accueil : villes déjà touchées dans la page */
+   const voulus = depuis ? [...depuis.querySelectorAll('[aria-pressed="true"]')].map(b => b.textContent.trim()) : [a.dataset.lbChoisi];
+   billet.querySelectorAll('[data-lb-choix]').forEach(b => { if (voulus.includes(b.dataset.lbChoix) && b.getAttribute('aria-pressed') !== 'true') b.click(); });
    /* au doigt : le clavier ne cache pas le billet, il s'ouvre quand on touche le champ */
    const champ = billet.querySelector('#lb-e');
    (!billet.dataset.fin && window.matchMedia('(pointer: fine)').matches ? champ : billet.querySelector('#lb-h')).focus({ preventScroll: true });

@@ -1,6 +1,7 @@
 # Fenêtre de paiement (cadre autour du formulaire Stripe)
 En cours : à fusionner. Variante B codée sur `DEV/vente-billets` (cadre : `assets/site/panier.js` `ouvrirBillet`, `achat.css` `.bp*` ; voyage : `sejour.js`, `modeles/reservation.mjs` ; couleurs Stripe : `lib/fenetre-paiement.js` ; test : `tests/paiement-billet.test.mjs`). Reste : le propriétaire regarde le formulaire Stripe en thème sombre (mode test).
 
+- 2026-12-26 : signalé par le propriétaire : en thème sombre, ronds blancs aux bouts du petit billet d'attente. Les encoches sont maintenant de vrais trous (masque CSS, `.mkc` et `.mkc-seul` dans `socle.css`), jamais une couleur peinte. Test : `paiement-billet` (couleur lue dans l'encoche). Dans `DEV/vente-billets`, à fusionner.
 - 2026-12-25 : décision du propriétaire : variante B « La liasse » ; couleurs selon le thème du site (clair ou sombre), police du site quand c'est possible. Stripe ne propose ni DM Sans ni Unbounded : Be Vietnam Pro, la plus proche, dans le formulaire ; polices du site dans tout le reste.
 - 2026-12-25 : si Stripe refuse les couleurs, le même paiement repart sans elles et le tour du formulaire redevient blanc. Interrupteurs : Admin › Réglages › Règles › Fenêtre de paiement (couleurs, affiches, billets derrière), textes dans Textes › Panier et Réservation.
 - 2026-12-25 : un texte réglable presque sans mot fixe (« {a} to {b} ») attrape des phrases de la page dans l'aperçu Admin : garder le mot seul.

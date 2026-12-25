@@ -187,6 +187,46 @@ test('réservation d’un séjour : au paiement la fenêtre devient le billet, a
   }
 });
 
+/* pixel au milieu d'une encoche du petit billet (2 px du bord) et juste au-dessus de lui : la même couleur, sinon un rond se voit */
+async function encoches(p, sel) {
+  const el = p.locator(sel); await el.waitFor(); await p.addStyleTag({ content: '.mkc-b{display:none}' }); await p.waitForTimeout(900);
+  const r = await el.evaluate(e => { e.scrollIntoView({ block: 'center' }); const x = e.getBoundingClientRect(); return { x: x.x, y: x.y, width: x.width, height: x.height }; });
+  const png = (await p.screenshot({ clip: { x: r.x, y: r.y - 6, width: r.width, height: r.height + 6 } })).toString('base64');
+  const q = await b.newPage();
+  const v = await q.evaluate(async ([d, w, h]) => { const i = new Image(); i.src = 'data:image/png;base64,' + d; await i.decode(); const c = document.createElement('canvas'); c.width = i.width; c.height = i.height; const g = c.getContext('2d'); g.drawImage(i, 0, 0);
+    const lire = (x, y) => [...g.getImageData(Math.round(x), Math.round(y), 1, 1).data].slice(0, 3).join(); return { fond: lire(w / 2, 1), gauche: lire(2, 6 + h / 2), droite: lire(w - 3, 6 + h / 2), bord: lire(0, 6 + h / 2), corps: lire(w / 2 - 20, 12) }; }, [png, r.width, r.height]);
+  await q.close(); return v;
+}
+test('petit billet d’attente : ses encoches laissent voir le fond, en clair comme en sombre (panier et séjour)', async () => {
+  for (const theme of ['dark', 'light']) {
+    const ctx = await b.newContext({ viewport: { width: 390, height: 844 } }); await horsLigne(ctx);
+    const json = (r, o) => r.fulfill({ contentType: 'application/json', body: JSON.stringify(o) });
+    await ctx.route('**/.netlify/functions/offres', r => json(r, O)); await ctx.route('**/.netlify/functions/ticket-availability', r => json(r, { events: [] }));
+    await ctx.route('**/.netlify/functions/create-checkout-session', () => {}); await ctx.route('https://js.stripe.com/**', () => {});
+    await ctx.route('**/.netlify/functions/trip-booking-checkout', r => json(r, { clientSecret: 's', publishableKey: 'pk', formulaire: theme === 'dark' ? 'sombre' : 'clair', liasse: true }));
+    await ctx.addInitScript(([c, t]) => { localStorage.setItem('makena_cart', JSON.stringify(c)); localStorage.setItem('makena-theme', t); }, [[ligne(s(0))], theme]);
+    const p = await ctx.newPage(); await p.goto(srv.url + '/portimao', { waitUntil: 'load' });
+    await p.evaluate(() => window.MK.chargerPanier().then(c => c.open())); await p.locator('#makena-cart-checkout').click();
+    const q = await ctx.newPage(); await q.goto(srv.url + '/afriskii-snow-escape?room=private', { waitUntil: 'load' });
+    await q.click('[data-sj-reserver]'); await q.click('[data-sj-etape="1"] [data-sj-aller="2"]');
+    for (const [k, v] of [['firstName', 'Ada'], ['email', 'ada@example.com'], ['phone', '123456789']]) await q.fill(`[data-champ="${k}"] >> nth=0`, v);
+    await q.selectOption('[data-champ="country"] >> nth=0', { index: 1 });
+    await q.click('[data-sj-etape="2"] [data-sj-aller="3"]'); await q.check('#sj-conditions'); await q.click('[data-sj-payer]');
+    for (const [nom, page, sel] of [['panier', p, '.checkout-modal .mkc-seul'], ['séjour', q, '[data-sj-dialogue] .mkc-seul']]) {
+      await page.bringToFront(); const v = await encoches(page, sel);
+      if (process.env.MK_VUES) { const r = await page.locator(sel).boundingBox(); await page.screenshot({ path: `${process.env.MK_VUES}/attente-${nom}-${theme}.png`, clip: { x: r.x - 60, y: r.y - 30, width: r.width + 120, height: 130 } }); }
+      assert.equal(v.gauche, v.fond, `${nom} ${theme}, gauche`); assert.equal(v.droite, v.fond, `${nom} ${theme}, droite`); assert.notEqual(v.corps, v.fond, 'le billet se voit');
+    }
+    assert.equal(await q.locator('[data-sj-stripe]').evaluate(e => getComputedStyle(e).textAlign), 'center', 'texte sous le billet, au milieu');
+    /* un bouton qui se change en billet : mêmes encoches, sans trait de couleur au bord */
+    const t = await ctx.newPage(); await t.goto(srv.url + '/sign-up', { waitUntil: 'load' });
+    await t.locator('.vo-envoi').evaluate(e => { e.scrollIntoView({ block: 'center' }); window.mkCharge(e, 'Sending…'); });
+    await t.waitForTimeout(300); const v = await encoches(t, '.vo-envoi.mkc');
+    for (const k of ['gauche', 'droite', 'bord']) assert.equal(v[k], v.fond, `bouton ${theme}, ${k}`);
+    await ctx.close();
+  }
+});
+
 test('Admin › Réglages › Règles : trois interrupteurs, enregistrés dans leur propre document', async () => {
   const base = baseMemoire(), p = await ouvrirAdmin(b, srv, { largeur: 390, base, routes: ROUTES });
   await p.goto(srv.url + '/admin#/reglages/paiement'); await p.waitForSelector('[data-rg="paiement"]');

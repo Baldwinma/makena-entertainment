@@ -524,15 +524,16 @@ html.mk:not([data-theme=light]):not(#_) .ac .hero .nx{background-color:rgba(14,1
 :where(.mkc,.mkc-ok,.mkc-non,.mkc-fin){position:relative;isolation:isolate;overflow:hidden}
 .mkc{min-width:88px!important;width:88px!important;padding-left:0!important;padding-right:0!important;margin-left:var(--mkc-ml,0)!important;margin-right:var(--mkc-mr,0)!important;color:transparent!important;pointer-events:none}
 .mkc,.mkc-fin{transition:width .45s var(--e),min-width .45s var(--e),padding .45s var(--e),margin .45s var(--e)!important}
-.mkc>:not(.mkc-e):not(.mkc-b):not(.mkc-s){opacity:0}
-.mkc-e,.mkc-b,.mkc-s{position:absolute;top:50%;pointer-events:none}
-.mkc-e{z-index:2;width:12px;height:12px;margin-top:-6px;border-radius:50%;background:var(--mkc-p,var(--sand));transform:scale(0);animation:mkc-e .3s .25s var(--e) forwards}
-.mkc-g{left:-6px}.mkc-d{right:-6px}
+.mkc>:not(.mkc-b):not(.mkc-s){opacity:0}
+.mkc-b,.mkc-s{position:absolute;top:50%;pointer-events:none}
+/* encoches : de vrais trous qui s'ouvrent, le fond se voit au travers (tout thème, tout fond) */
+@property --mkc-r{syntax:"<length>";inherits:false;initial-value:0px}
+.mkc,.mkc-seul{--mkc-r:6px;--mkc-m:radial-gradient(circle at 0 50%,#0000 calc(var(--mkc-r) - .5px),#000 calc(var(--mkc-r) + .5px)) 0 0/51% 100% no-repeat,radial-gradient(circle at 100% 50%,#0000 calc(var(--mkc-r) - .5px),#000 calc(var(--mkc-r) + .5px)) 100% 0/51% 100% no-repeat;-webkit-mask:var(--mkc-m);mask:var(--mkc-m);-webkit-mask-origin:border-box;mask-origin:border-box;-webkit-mask-clip:border-box;mask-clip:border-box;animation:mkc-e .3s .25s var(--e) backwards}
 .mkc-b{z-index:1;left:-24px;width:20px;height:13px;margin-top:-6.5px;border-radius:3px;background:var(--mkc-t,var(--noir,#1A1410));opacity:0;animation:mkc-passe 1.3s .35s cubic-bezier(.45,0,.55,1) infinite}
 .mkc-b::before,.mkc-b::after{content:"";position:absolute;top:50%;width:5px;height:5px;margin-top:-2.5px;border-radius:50%;background:var(--mkc-f,var(--c1))}
 .mkc-b::before{left:-2.5px}.mkc-b::after{right:-2.5px}
 .mkc-s{z-index:1;top:9px;bottom:9px;left:50%;width:2px;margin-left:-1px;border-radius:2px;background:var(--mkc-t,var(--noir,#1A1410));opacity:.45;animation:mkc-bip 1.3s .35s infinite}
-@keyframes mkc-e{to{transform:scale(1)}}
+@keyframes mkc-e{from{--mkc-r:0px}}
 @keyframes mkc-passe{0%{transform:translateX(0);opacity:0}15%{opacity:1}85%{opacity:1}100%{transform:translateX(130px);opacity:0}}
 @keyframes mkc-bip{0%,40%,60%,100%{opacity:.45}50%{opacity:1}}
 .mkc-ok{animation:mkc-pop .45s cubic-bezier(.34,1.56,.64,1)}
@@ -543,7 +544,6 @@ html.mk:not([data-theme=light]):not(#_) .ac .hero .nx{background-color:rgba(14,1
 @keyframes mkc-non{20%,60%{transform:translateX(-5px)}40%,80%{transform:translateX(5px)}}
 .mkc-rm{opacity:.7;pointer-events:none;transition:opacity .2s}
 .mkc-seul{position:relative;isolation:isolate;overflow:hidden;display:block;width:88px;height:48px;margin:0 auto 14px;border-radius:99px;background:var(--c1);--mkc-t:var(--noir,#1A1410);--mkc-f:var(--c1)}
-.checkout-modal .mkc-seul{--mkc-p:#fff}
 
 /* Apparitions (window.mkEntre) : ce qui arrive après coup monte en fondu, l'un après l'autre ; rien en mouvement réduit. */
 @media(prefers-reduced-motion:no-preference){.mk-entre{animation:mk-entre .5s calc(var(--mk-i,0) * 70ms) var(--e) both}}

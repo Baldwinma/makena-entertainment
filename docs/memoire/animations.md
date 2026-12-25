@@ -1,5 +1,5 @@
 # Animations (accueil, site, Admin)
-En cours : rien
+En cours : rien à coder ; animations, couleurs des pass et 10% OFF masqué dans `migrate-new-site` (`85931bc`), à fusionner dans main sur demande du propriétaire
 
 - 2026-12-25 : pass : un seul bouton animé à la fois, celui de la carte à l'écran (favori par défaut ; PC : carte survolée). Classe `.pk-vue` posée par `passes.js`. Choix du propriétaire : l'onde (3X et Elite), l'or liquide avec étincelles (VIP, carte dorée).
 - 2026-12-24 : toucher le vide ferme ce qui est ouvert (bulle, demi-écran, panneau), site et Admin. Admin : `auVide(noeud, fermer, sauf)` dans `ouverture.js` pour tout panneau sans `<dialog>` ; `sortieDouce` pour les dialogues. Un texte sélectionné jusque dehors ne ferme rien (site : garde unique dans `socle.js`).

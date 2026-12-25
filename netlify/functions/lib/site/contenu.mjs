@@ -43,18 +43,22 @@ export async function lireIndex(lireReglage) {
 
 /** { page, contenu } ou null. `id` permet de charger une page sans passer par son chemin (404, admin). */
 /** Page enregistrée avant l'arrivée de la photo et des choix du billet Get notified : ceux du dépôt. Vidé dans l'admin : reste vide. */
-/** Phrase fausse encore dans une page enregistrée : le VIP reçoit un seul code, valable une fois à chaque soirée. */
-const VIP_FAUX = 'One QR code per party, sent by email', VIP_JUSTE = 'One QR code for the week, sent by email';
-export function avecCodeVip(contenu) {
+/** VIP des pages enregistrées : la liste d'avantages d'origine, jamais retouchée, prend celle du dépôt ; dans une liste
+ *  retouchée, seule la phrase fausse est corrigée (le VIP reçoit un seul code, valable une fois à chaque soirée). */
+const VIP_FAUX = 'One QR code per party, sent by email', VIP_JUSTE = 'One QR code for the whole week';
+const VIP_ORIGINE = `All 13 parties, zero exceptions\n${VIP_FAUX}\nNo picking: just show up`;
+export function avecCodeVip(contenu, depot) {
   const l = contenu?.packages?.liste;
   if (!Array.isArray(l) || !l.some(p => String(p?.avantages || '').includes(VIP_FAUX))) return contenu;
-  return { ...contenu, packages: { ...contenu.packages, liste: l.map(p => ({ ...p, avantages: String(p?.avantages || '').replace(VIP_FAUX, VIP_JUSTE) })) } };
+  const neuf = p => (depot?.packages?.liste || []).find(x => x.billet_id === p?.billet_id)?.avantages;
+  const juste = p => { const a = String(p?.avantages || ''); return (a.trim() === VIP_ORIGINE && neuf(p)) || a.replace(VIP_FAUX, VIP_JUSTE); };
+  return { ...contenu, packages: { ...contenu.packages, liste: l.map(p => ({ ...p, avantages: juste(p) })) } };
 }
 export function avecNotif(page, contenu) {
   const depot = page.modele === 'festival' && DEFAUTS[page.id];
   if (!depot) return contenu;
   const manque = ['notif_photo', 'notif_choix'].filter(k => contenu[k] === undefined && depot[k]);
-  const juste = avecCodeVip(contenu);
+  const juste = avecCodeVip(contenu, depot);
   return manque.length ? { ...juste, ...Object.fromEntries(manque.map(k => [k, depot[k]])) } : juste;
 }
 const signUp = lien => !lien || lien === '/sign-up';

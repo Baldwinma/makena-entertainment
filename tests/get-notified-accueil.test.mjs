@@ -85,9 +85,15 @@ test('soirée avec billet au catalogue, pas en vente : Get notified aussi en hau
   assert.match(enVente.split('id="top"')[1], /href="#tickets"/);
 });
 
-test('VIP : la phrase fausse d’une page enregistrée (un code par soirée) est corrigée', async () => {
-  const p = lire('portimao'), liste = p.packages.liste.map(x => ({ ...x, avantages: x.avantages.replace('One QR code for the week', 'One QR code per party') }));
-  const { contenu } = await chargerPage({ id: 'portimao', lireReglage: pages({ 'site:page:en:portimao': { ...p, packages: { ...p.packages, liste } } }) });
-  assert.match(contenu.packages.liste[2].avantages, /One QR code for the week, sent by email/);
-  assert.doesNotMatch(JSON.stringify(contenu.packages), /QR code per party/);
+test('VIP : liste d’origine d’une page enregistrée remplacée par la nouvelle ; liste retouchée : seule la phrase fausse est corrigée', async () => {
+  const p = lire('portimao'), vip = p.packages.liste[2].avantages;
+  const charger = async avantages => {
+    const liste = p.packages.liste.map((x, i) => (i === 2 ? { ...x, avantages } : x));
+    const { contenu } = await chargerPage({ id: 'portimao', lireReglage: pages({ 'site:page:en:portimao': { ...p, packages: { ...p.packages, liste } } }) });
+    return contenu.packages.liste[2].avantages;
+  };
+  assert.equal(await charger('All 13 parties, zero exceptions\nOne QR code per party, sent by email\nNo picking: just show up'), vip);
+  assert.equal(await charger('My own line\nOne QR code per party, sent by email'), 'My own line\nOne QR code for the whole week');
+  assert.equal(await charger('My own line'), 'My own line');
+  assert.match(vip, /^Welcome drinks$/m, 'sans quantité'); assert.match(vip, /Priority entry at every party/);
 });

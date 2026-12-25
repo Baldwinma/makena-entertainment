@@ -44,7 +44,7 @@ export function apercuMail({ cle, champs, valeurs, viser }) {
     for (const c of champs) {
       const x = g[c.cle];
       if (SANS.has(c.cle) || x == null || x === '' || (Array.isArray(x) && !x.length)) continue;
-      if (c.cle === 'sujet') dedans.push(morceau('sujet', 'p', { class: 'ma-sujet' }, ...lire(x)));
+      if (c.cle === 'sujet') dedans.push(morceau('sujet', 'p', { class: 'ma-sujet' }, ...lire(x)), el('div', { class: 'ma-bandeau' }, el('img', { src: '/images/logo-mail.png', width: 60, height: 59, alt: '' })));
       else if (c.cle === 'titre') dedans.push(morceau('titre', 'p', { class: 'ma-titre' }, ...lire(x)));
       else if (BOUTONS.has(c.cle)) dedans.push(morceau(c.cle, 'p', {}, el('span', { class: c.cle === 'bouton' ? 'ma-bouton' : 'ma-bouton ma-bouton--second' }, ...lire(x))));
       else if (c.type === 'liste') dedans.push(morceau(c.cle, 'ul', { class: 'ma-liste' }, ...x.map(i => el('li', {}, ...c.champs.map(s => i?.[s.cle]).filter(Boolean).map((z, n) => el(n === 1 && c.cle === 'programme' || n === 0 && c.cle === 'prix' ? 'b' : 'span', { texte: z }))))));

@@ -38,7 +38,7 @@ test('billet : sujet et intro du réglage ; sans réglage, le texte d’avant', 
   const ticket = { ticket_code: 'ABC', event_name: 'Sunset <Party>', holder_name: 'Ada' };
   let n = reseau();
   try { await sendTicketEmail({ event: { headers: {} }, ticket, to: 'a@b.c' }); } finally { n.fin(); }
-  assert.equal(n.envois[0].subject, 'Your Makena ticket: Sunset <Party>');
+  assert.equal(n.envois[0].subject, 'You\'re in! Your ticket for Sunset <Party>');
   n = reseau({ 'site:emails': { billet: { sujet: '🎟 {event} — see you there', intro: 'Merci **{name}** !' }, contact: 'help@makenaevents.com' } });
   try { await sendTicketEmail({ event: { headers: {} }, ticket, to: 'a@b.c' }); } finally { n.fin(); }
   assert.equal(n.envois[0].subject, '🎟 Sunset <Party> — see you there');

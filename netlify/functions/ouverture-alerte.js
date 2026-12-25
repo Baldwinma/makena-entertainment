@@ -54,9 +54,10 @@ function permis(d, maintenant) {
 
 function rediger(v, d, slug, base, env, periode) {
     const valeurs = { city: d.ville, dates: periode(d.debut, d.fin), name: v.prenom || 'there' };
-    const m = message(typeDe(d), valeurs, `${base}${d.chemin}?utm_source=get_notified&utm_medium=email&utm_campaign=${encodeURIComponent(slug)}`);
-    const pied = `<p style="font-family:Arial,sans-serif;font-size:12px;color:#6b7280;max-width:600px;margin:24px auto 0">${mails.html(mails.emails()[typeDe(d)].pied, valeurs, 'color:inherit')} <a href="${mails.echapper(lien(v.email, env))}" style="color:#6b7280">Unsubscribe</a></p>`;
-    return { from: env.TICKET_FROM_EMAIL, to: v.email, subject: m.subject, html: m.html + pied, headers: entetes(v.email, env) };
+    const doux = 'color:inherit';
+    const pied = `${mails.html(mails.emails()[typeDe(d)].pied, valeurs, doux)} <a href="${mails.echapper(lien(v.email, env))}" style="${doux}">Unsubscribe</a>`;
+    const m = message(typeDe(d), valeurs, `${base}${d.chemin}?utm_source=get_notified&utm_medium=email&utm_campaign=${encodeURIComponent(slug)}`, '', pied);
+    return { from: env.TICKET_FROM_EMAIL, to: v.email, subject: m.subject, html: m.html, headers: entetes(v.email, env) };
 }
 
 async function traiterOuvertures(supabase, {

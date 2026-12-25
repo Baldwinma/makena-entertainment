@@ -52,7 +52,7 @@ test('rappel 3 jours avant, une seule fois par jour (clé anti-doublon), rien d�
   assert.equal(r.rappels, 1);
   assert.equal(s.crees.length, 0);
   assert.equal(env.liste[0].to, 'ada@example.com');
-  assert.match(env.liste[0].subject, /reminder|coming up/i);
+  assert.match(env.liste[0].subject, /^Heads-up: .+ on April 5, 2027$/);
   assert.match(env.liste[0].cle, /pi_1/);
 });
 
@@ -84,7 +84,7 @@ test('carte refusée : e-mail avec lien pour changer de carte, nouvel essai 2 jo
   assert.equal(r1.refuses, 1);
   let e = planDe(pi).echeances[0];
   assert.deepEqual([e.etat, e.essais, e.prochain], ['refuse', 1, '2027-04-07']);
-  const mail = env.liste.find(m => /declined|failed/i.test(m.subject));
+  const mail = env.liste.find(m => /^Your payment for .+ didn't go through$/.test(m.subject));
   assert.ok(mail, 'e-mail d’échec envoyé');
   const lien = /href="([^"]*paiement-carte[^"]*)"/.exec(mail.html)[1].replace(/&amp;/g, '&');
   const u = new URL(lien);

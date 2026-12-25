@@ -1,0 +1,94 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Paiement Makena, maquettes v1</title>
+<style>
+@font-face{font-family:DM;src:url(@@DM);font-weight:400 700}@font-face{font-family:Un;src:url(@@UN);font-weight:500 700}
+*{box-sizing:border-box;margin:0}
+:root{--f:#FBF7EF;--t:#1A1410;--m:#6B5B4E;--l:rgba(26,20,16,.16);--ch:#fff;--ac:#FF8A1F;--act:#1A1410;--voile:#5d544a}
+[data-theme=dark]{--f:#121212;--t:#F3EBDD;--m:#B6A798;--l:rgba(243,235,221,.18);--ch:#1c1c1c;--voile:#050505}
+[data-cas=vip]{--ac:#D9A93A}
+html,body{min-height:100%}body{background:var(--voile);color:var(--t);font:400 16px/1.4 DM,sans-serif;display:flex;flex-direction:column;min-height:100dvh}
+.outil{background:#fff;color:#1A1410;padding:10px 12px;font-size:14px;display:grid;gap:8px}.outil div{display:flex;gap:6px;flex-wrap:wrap}
+.outil button{min-height:44px;min-width:44px;padding:0 13px;border-radius:999px;border:1px solid #cfc6b8;background:#fff;font:600 14px DM;color:#1A1410;cursor:pointer}.outil button[aria-pressed=true]{background:#1A1410;color:#fff}
+.nu .outil{display:none}
+.scene{overflow-x:clip;flex:1;display:flex;align-items:flex-end;justify-content:center;padding-top:44px}
+.fen{position:relative;width:100%;background:var(--f);border-radius:24px 24px 0 0;overflow:hidden}
+.x{position:absolute;top:8px;right:8px;z-index:5;width:44px;height:44px;border:0;border-radius:50%;background:var(--f);color:var(--t);font-size:0;cursor:pointer}
+.x:before,.x:after{content:"";position:absolute;left:14px;top:21px;width:16px;height:2px;border-radius:2px;background:currentColor;transform:rotate(45deg)}.x:after{transform:rotate(-45deg)}
+.nom{font:700 20px/1.15 Un,sans-serif;text-wrap:balance}.info{color:var(--m);font-size:15px;margin-top:5px}
+.garde{font-size:14px;color:var(--m);padding:0 20px 24px;text-align:center}
+/* le formulaire : seulement ce que Stripe laisse régler (fond, bouton, police, arrondi) */
+.st{padding:18px 20px 16px;font-family:Inter,system-ui,sans-serif;color:var(--t);font-size:15px}
+.st .tag{display:inline-block;font:600 12px Inter,system-ui;color:var(--m);border:1px dashed var(--m);border-radius:5px;padding:2px 7px;margin-bottom:10px}
+.st .li{display:flex;justify-content:space-between;gap:12px;margin:5px 0}.st .tot{border-top:1px solid var(--l);padding-top:10px;margin-top:9px;font-weight:600}
+.st label{display:block;font-weight:500;font-size:13px;margin:13px 0 5px}.st .c{border:1px solid var(--l);background:var(--ch);border-radius:10px;padding:11px 13px;color:var(--m)}
+.st .d{display:flex}.st .d .c{flex:1;border-top:0;border-radius:0 0 0 10px}.st .d .c+.c{border-left:0;border-radius:0 0 10px 0}.st .h{border-radius:10px 10px 0 0}
+.st .p{margin-top:18px;background:var(--ac);color:var(--act);text-align:center;border-radius:10px;padding:13px;font-weight:600}.st .pw{text-align:center;font-size:12px;color:var(--m);margin-top:12px}
+/* ce qui est acheté : 1 à 13 soirées, pass, voyage */
+:root{--foule:url(@@V5);--nuit:url(@@V6)}[data-cas=voyage]{--foule:url(@@JA);--nuit:url(@@JA)}
+.or{display:grid;align-content:space-between;color:#1A1410;padding:16px 20px;min-height:104px;background:linear-gradient(115deg,#FFC27F,#FF8A1F 48%,#E2620B)}.or i{font:600 14px DM;font-style:normal}.or b{font:700 22px/1.1 Un}
+[data-cas=vip] .or{background:radial-gradient(120% 160% at 12% 0,#FFF0BE 0,#E8C25A 36%,#B98518 74%,#8C5F0B);color:#241803}
+.vign{display:flex;align-items:center;margin-top:14px}.vign img,.vign span{width:50px;height:50px;border-radius:12px;object-fit:cover;object-position:80% 50%;border:2px solid var(--bv,var(--f));margin-left:-12px;flex:none}.vign>*:first-child{margin-left:0}.vign span{display:grid;place-items:center;background:#1A1410;color:#fff;font:700 15px DM}
+.quoi{padding:15px 20px 17px;display:flex;justify-content:space-between;align-items:end;gap:14px;font-size:15px}.quoi b{display:block;font-weight:600}.quoi span{color:var(--m)}
+.photo{background:var(--foule) 60% 50%/cover}[data-cas=voyage] .photo{background-position:50% 24%}
+/* 1. le billet */
+.m1 .fen{overflow:visible}.m1 .g{border-radius:24px 24px 0 0;overflow:hidden}.m1 .x,.m5 .x{top:-54px;right:10px;background:rgba(20,16,12,.8);color:#fff}
+.m1 .aff{display:block;width:100%;aspect-ratio:3/1;object-fit:cover}.m1 .scene{padding-top:64px}
+.m1 .rail{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding:12px 14px 0;scrollbar-width:none}.m1 .rail img{width:84%;flex:none;aspect-ratio:3/1;border-radius:12px;scroll-snap-align:center;object-fit:cover}.m1 .foule{display:none}[data-cas=voyage].m1 .foule{display:block;height:190px}
+.m1 .perf{height:0;border-top:2px dashed var(--l);margin:0 22px;position:relative}.m1 .perf:before,.m1 .perf:after{content:"";position:absolute;top:-14px;width:26px;height:26px;border-radius:50%;background:var(--voile)}.m1 .perf:before{left:-35px}.m1 .perf:after{right:-35px}
+/* 2. la nuit */
+.m2 .fen{isolation:isolate}.m2 .halo{position:absolute;inset:0 0 auto;height:340px;z-index:-1;background:linear-gradient(rgba(10,6,14,.12),rgba(10,6,14,.62) 55%,var(--f)),var(--nuit) 50% 24%/cover}
+.m2 .tet{padding:96px 22px 14px;color:#fff;--bv:rgba(255,255,255,.9)}.m2 .logo{height:56px;filter:brightness(0) invert(1)}.m2 .nom{font-size:27px;margin-top:12px;text-shadow:0 2px 18px rgba(0,0,0,.6)}.m2 .info{color:#fff;font-size:16px;text-shadow:0 1px 10px rgba(0,0,0,.7)}
+@media (max-width:799px){[data-theme=light] .m2 .halo{display:none}[data-theme=light] .m2 .tet{background:linear-gradient(rgba(10,6,14,.12),rgba(10,6,14,.74)),var(--nuit) 50% 24%/cover;padding-bottom:20px}}
+/* 3. l'essentiel */
+.m3 .bar{display:flex;align-items:center;gap:12px;padding:12px 60px 12px 18px;border-bottom:1px solid var(--l)}.m3 .bar img{height:38px}
+.m3 ol{display:flex;gap:7px;padding:0;list-style:none;font-size:14px;color:var(--m);align-items:center}.m3 ol li{display:flex;gap:7px;align-items:center}.m3 ol li+li:before{content:"";width:12px;height:1px;background:var(--l)}.m3 ol b{color:var(--t);font-weight:700}
+.m3 .lig{padding:16px 20px 2px}.m3 .lig .nom{font:700 18px/1.2 DM}
+/* 4. plein orange */
+.m4 .fen{background:var(--ac);color:#1A1410}.m4 .x{background:#1A1410;color:#fff}
+.m4 .tet{padding:22px 22px 18px;position:relative;overflow:hidden;--bv:#1A1410}.m4 .logo{height:46px;display:block;filter:brightness(0)}.m4 .foule{display:none}.m4 .tet>*:not(.arcs){position:relative}.m4 h1{font:700 33px/1.04 Un;letter-spacing:-.02em;margin-top:20px;text-wrap:balance}.m4 .info{color:#1A1410;font-weight:500;font-size:16px;margin-top:10px}
+.m4 .arcs{position:absolute;right:-76px;top:-104px;width:200px;height:200px;border-radius:50%;background:repeating-radial-gradient(circle,transparent 0 13px,rgba(26,20,16,.85) 13px 15px)}
+.m4 .cad{background:var(--f);color:var(--t);border-radius:22px;margin:0 10px 10px;overflow:hidden;position:relative}
+/* 5. l'affiche qui dépasse */
+.m5 .scene{padding-top:136px}.m5 .fen{overflow:visible}.m5 .x{top:-126px}.m5 .pile{position:relative;margin:-66px auto 0;width:86%;aspect-ratio:3/1}.m5 .pile>*{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:13px;box-shadow:0 10px 26px rgba(0,0,0,.32);translate:0 calc(var(--i)*-13px);scale:calc(1 - var(--i)*.045)}.m5 .pile .or{min-height:0}.m5 .pile.seul>*{rotate:-2.5deg}
+.m5 .quoi{padding:20px 22px 2px}.m5 .foule{display:none}
+@media (min-width:800px){.scene.scene{align-items:center;padding:30px}.fen.fen{border-radius:26px;width:920px;display:grid;grid-template-columns:400px 1fr;grid-template-rows:1fr auto}.fen>.g{grid-row:1/3}.st{padding:26px 34px 10px}.garde{padding:0 34px 24px}.nu .x.x,.x.x{top:8px;right:8px;background:var(--f);color:var(--t)}
+.m1 .g{display:flex;flex-direction:column;border-radius:26px 0 0 26px}.m1 .rail{display:grid;grid-template-columns:1fr;gap:0;padding:0;overflow:visible}.m1 .rail.b{grid-template-columns:1fr 1fr}.m1 .rail img{width:100%;border-radius:0}.m1 .rail.b img:last-child:nth-child(odd){grid-column:1/3}.m1 .foule,[data-cas=voyage].m1 .foule{display:block;flex:1 1 60px;height:auto}
+.m1 .perf{position:absolute;left:400px;top:24px;bottom:24px;height:auto;margin:0;border:0;border-left:2px dashed var(--l)}.m1 .perf:before{left:-14px;top:-38px}.m1 .perf:after{left:-14px;right:auto;top:auto;bottom:-38px}
+.m2 .fen{overflow:hidden}.m2 .halo.halo.halo{inset:0 auto 0 0;width:400px;height:auto;background:linear-gradient(rgba(10,6,14,0) 25%,rgba(10,6,14,.88) 72%),var(--nuit) 50% 30%/cover}.m2 .tet{align-self:end;padding:34px 32px}.m2 .logo{height:80px}.m2 .nom{font-size:31px}
+.m3 .fen.fen{width:560px;display:block}
+.m4 .tet{display:flex;flex-direction:column;padding:32px}.m4 h1{font-size:40px;margin-top:auto;padding-top:28px}.m4 .logo{height:64px;align-self:start}.m4 .foule{display:block;height:170px;border-radius:16px;margin-top:20px}.m4 .cad{grid-row:1/3;grid-column:2;margin:12px}.m4 .arcs{width:220px;height:220px}.m4 .x.x{background:#1A1410;color:#fff}
+.m5 .fen.fen{width:900px;grid-template-columns:380px 1fr;margin-left:50px}.m5 .g{position:relative;display:flex;flex-direction:column;justify-content:flex-end;border-radius:26px 0 0 26px}.m5 .foule{display:block;position:absolute;inset:0;border-radius:26px 0 0 26px;z-index:0}.m5 .foule:after{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(transparent 30%,rgba(10,6,14,.85))}.m5 .pile{margin:0 0 0 -56px;width:410px;z-index:1}.m5 .quoi{position:relative;z-index:1;color:#fff;padding:26px 28px 28px}.m5 .quoi span{color:#fff}}
+@media (prefers-reduced-motion:no-preference){.nu0 .fen{animation:mt .42s cubic-bezier(.2,.8,.2,1)}@keyframes mt{from{translate:0 60px;opacity:0}}}
+@media (prefers-reduced-motion:reduce){.fen{animation:none}}
+</style></head><body>
+<div class="outil"><div id="ms"></div><div id="cs"></div><span>Le formulaire est un dessin : Stripe garde sa disposition. Prix du voyage : montant estimé affiché sur le site.</span></div><main class="scene"></main>
+<script>
+const Q=new URLSearchParams(location.search),E={m:+Q.get('m')||1,cas:Q.get('cas')||'un',theme:Q.get('theme')||''};
+if(Q.has('nu'))document.body.classList.add('nu');
+const NOMS=['Le billet','La nuit','L’essentiel','Plein orange','L’affiche qui dépasse'];
+const A=['',"@@S1@","@@S2@","@@S3@","@@S4@","@@S5@","@@S6@","@@S7@","@@S8@","@@S9@","@@S10@","@@S11@","@@S12@","@@S13@"],LOGO='<img class="logo" src="@@LOGO" alt="Makena">';
+const PT='Portimão, Portugal',QR='QR code sent by email',QRS='QR codes sent by email',S15='€15.00';
+const C={
+un:{b:'1 soirée',s:[1],nom:'Welcome Party',h:'See you at Welcome Party.',quand:'Sat 5 June, 10 PM to 4 AM',ou:PT,n:'1 ticket',qr:QR,li:[['Welcome Party',S15]],f:'€0.76',t:'€15.76',garde:'Your ticket is held for 30 minutes.'},
+quatre:{b:'4 soirées',s:[1,2,3,4],nom:'4 parties in Portimão',h:'See you in Portimão.',quand:'5 to 7 June 2027',ou:PT,n:'4 tickets',qr:QRS,li:[['Welcome Party',S15],['RNB Day Party',S15],['Old School Music Party',S15],['Official Festival Kick-Off',S15]],f:'€2.10',t:'€62.10',garde:'Your 4 tickets are held for 30 minutes.'},
+elite:{b:'Elite Pass',s:[1,3,6,9,13],pass:'Elite Pass',nom:'Elite Pass, 5 parties',h:'5 parties.<br>See you there.',quand:'5 to 13 June 2027',ou:PT,n:'5 parties',qr:QRS,li:[['Elite Pass','€59.00']],f:'€2.07',t:'€61.07',garde:'Your 5 parties are held for 30 minutes.'},
+vip:{b:'VIP (13 soirées)',s:[1,2,3,4,5,6,7,8,9,10,11,12,13],pass:'VIP Infinite Pass',nom:'VIP Infinite Pass',h:'All 13 parties. See you all week.',quand:'5 to 13 June 2027',ou:PT,n:'13 parties',qr:'Pass sent by email',li:[['VIP Infinite Pass','€149.00']],f:'€4.76',t:'€153.76',garde:'Your pass is held for 30 minutes.'},
+mixte:{b:'Pass + soirées',s:[2,5,7,9,13],pass:'3X Access Pass',nom:'3X Access Pass and 2 parties',h:'5 parties.<br>See you there.',quand:'6 to 13 June 2027',ou:PT,n:'5 parties',qr:QRS,li:[['3X Access Pass','€39.00'],['Red Flag Party',S15],['Makena Closing Night',S15]],f:'€2.37',t:'€71.37',garde:'Your 5 parties are held for 30 minutes.'},
+voyage:{b:'Voyage',s:[],nom:'Jamaica 2027',h:'See you in Jamaica.',quand:'21 to 27 April 2027',ou:'North coast, Jamaica',n:'1 guest',qr:'Double share, 6 nights',li:[['Jamaica 2027, double share','$1,050.00']],f:'$31.67',t:'$1,081.67',garde:'Booking confirmation sent by email.'}};
+function form(c){return `<section class="st"><span class="tag">Formulaire Stripe (dessin)</span>${c.li.map(l=>`<div class="li"><span>${l[0]}</span><span>${l[1]}</span></div>`).join('')}<div class="li"><span>Processing fee</span><span>${c.f}</span></div><div class="li tot"><span>Total due</span><span>${c.t}</span></div><label>Email</label><div class="c">email@example.com</div><label>Card information</label><div class="c h">1234 1234 1234 1234</div><div class="d"><div class="c">MM / YY</div><div class="c">CVC</div></div><label>Cardholder name</label><div class="c">Full name on card</div><div class="p">Pay</div><div class="pw">Powered by stripe</div></section>`}
+function vue(){const c=C[E.cas],k=E.cas,g=`<p class="garde">${c.garde}</p>`,b=document.body,s=c.s;
+const th=E.theme||(E.m===2?'dark':'light');document.documentElement.dataset.theme=th;b.dataset.cas=k;b.className=(b.classList.contains('nu')?'nu ':'nu0 ')+'m'+E.m;
+const im=(i,x='')=>`<img src="${A[i]}" alt="" ${x}>`,or=c.pass?`<div class="or"><i>${c.quand}</i><b>${c.pass}</b></div>`:'',foule='<div class="photo foule"></div>';
+const max=6,vign=s.length?`<div class="vign">${s.slice(0,s.length>max?max-1:max).map(i=>im(i)).join('')}${s.length>max?`<span>+${s.length-max+1}</span>`:''}</div>`:'';
+const quoi=`<div class="quoi"><div><b>${s.length||E.m===5?c.ou:c.nom}</b><span>${s.length||E.m===5?c.qr:c.quand+'<br>'+c.qr}</span></div><b>${c.n}</b></div>`;
+const pile=s.length?(or?[...s.slice(0,3).map(i=>im(i)),or]:s.slice(0,4).reverse().map(i=>im(i))):[`<div class="or"><i>${c.quand}</i><b>${c.nom}</b></div>`];
+const M={1:`<div class="g">${or}${s.length===1?im(s[0],'class="aff"'):s.length?`<div class="rail${s.length>4?' b':''}">${s.map(i=>im(i)).join('')}</div>`:''}${foule}${quoi}</div><div class="perf"></div>${form(c)}${g}`,
+2:`<div class="halo"></div><div class="g tet">${LOGO}<h1 class="nom">${c.nom}</h1><p class="info">${c.quand}<br>${c.ou}</p>${vign}</div>${form(c)}${g}`,
+3:`<div class="bar">${LOGO}<ol><li>Cart</li><li><b>Payment</b></li><li>${s.length?'Ticket':'Trip'}</li></ol></div><div class="lig"><h1 class="nom">${c.nom}</h1><p class="info" style="margin-top:2px">${c.quand}, ${c.ou}</p>${vign}</div>${form(c)}${g}`,
+4:`<div class="g tet"><div class="arcs"></div>${LOGO}<h1>${c.h}</h1><p class="info">${c.quand}<br>${c.ou}</p>${vign}${foule}</div><div class="cad">${form(c)}${g}</div>`,
+5:`<div class="g">${foule}<div class="pile${pile.length===1?' seul':''}">${pile.map((x,i)=>x.replace(/^<(\w+)/,`<$1 style="--i:${pile.length-1-i}"`)).join('')}</div>${quoi}</div>${form(c)}${g}`};
+document.querySelector('.scene').innerHTML=`<div class="fen" role="dialog" aria-label="Payment"><button class="x" aria-label="Close checkout">×</button>${M[E.m]}</div>`;
+const bt=(id,l,cle)=>document.getElementById(id).innerHTML=l.map(([v,t])=>`<button data-c="${cle}" data-v="${v}" aria-pressed="${String(E[cle])===String(v)}">${t}</button>`).join('');
+bt('ms',NOMS.map((n,i)=>[i+1,`${i+1}. ${n}`]),'m');bt('cs',Object.entries(C).map(([k,c])=>[k,c.b]),'cas');
+document.getElementById('cs').insertAdjacentHTML('beforeend',`<button data-c="theme" data-v="${th==='dark'?'light':'dark'}">${th==='dark'?'Voir en clair':'Voir en sombre'}</button>`)}
+document.querySelector('.outil').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;E[b.dataset.c]=b.dataset.c==='m'?+b.dataset.v:b.dataset.v;if(b.dataset.c==='m')E.theme='';vue()});vue();
+</script></body></html>

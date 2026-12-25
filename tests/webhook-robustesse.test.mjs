@@ -138,11 +138,12 @@ test('acompte de séjour : renvoi du webhook → un seul e-mail, date de paiemen
     assert.ok(payeLe);
     assert.equal(base.tables.trip_bookings[0].paid_at, '2026-01-01T00:00:00.000Z', 'le renvoi ne réécrit rien');
     assert.equal(envois.length, 1);
-    assert.match(envois[0].subject, /Deposit Confirmed/);
+    assert.match(envois[0].subject, /spot is secured/i);
+    assert.doesNotMatch(envois[0].subject, /fully paid/i);
   });
 });
 
-test('séjour payé en totalité en euros : e-mail « Fully Paid » avec le montant en euros, solde compté en dollars du séjour', async () => {
+test('séjour payé en totalité en euros : e-mail « fully paid » avec le montant en euros, solde compté en dollars du séjour', async () => {
   await avecEmails(async envois => {
     const base = fausseBase({ trip_bookings: [{ ...SEJOUR(), payment_type: 'full' }], trip_booking_guests: [{ booking_id: 'b9', guest_number: 1, first_name: 'Ada', email: 'ada@example.com' }] }); utiliserBase(base);
     const s = { id: 'cs_full', amount_total: 113723, currency: 'eur', payment_intent: 'pi_full', metadata: { booking_type: 'trip', booking_id: 'b9', booking_ref: 'AS2027-ZZ', payment_type: 'full', currency: 'EUR' } };
@@ -152,8 +153,8 @@ test('séjour payé en totalité en euros : e-mail « Fully Paid » avec le mont
     assert.equal(resa.balance_payment_status, 'paid');
     assert.equal(resa.balance_paid_total, 100000, 'prix du séjour moins l’acompte, en cents de dollar (pas le montant en euros avec frais)');
     assert.equal(envois.length, 1);
-    assert.match(envois[0].subject, /Fully Paid/);
-    assert.doesNotMatch(envois[0].subject + envois[0].html, /Deposit Confirmed|Deposit paid/);
+    assert.match(envois[0].subject, /fully paid/i);
+    assert.doesNotMatch(envois[0].subject + envois[0].html, /Deposit Confirmed|Deposit paid|spot is secured/i);
     assert.match(envois[0].html, /Paid in full/);
     assert.match(envois[0].html, /€1,137\.23/);
     assert.doesNotMatch(envois[0].html, /remaining balance will be communicated/i);

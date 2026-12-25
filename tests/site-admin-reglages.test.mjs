@@ -73,7 +73,7 @@ test('écran Réglages › Séjours : prix modifié puis enregistré dans site:s
 test('e-mails : textes du code par défaut ; adresse de contact invalide refusée ; enregistrement dans site:emails', async () => {
   const b = baseMemoire();
   const { contenu } = await (await appel(b, { query: '?action=reglage&nom=emails' })).json();
-  assert.equal(contenu.billet.sujet, 'Your Makena ticket: {event}');
+  assert.equal(contenu.billet.sujet, "You're in! Your ticket for {event}");
   assert.equal(contenu.annonce.programme.length, 5);
   const r1 = await appel(b, { methode: 'POST', corps: { action: 'reglage', nom: 'emails', contenu: { ...contenu, contact: 'pas-une-adresse' }, version: null } });
   assert.equal(r1.status, 400);

@@ -40,7 +40,7 @@ test('jour J, veille, lendemain : un e-mail par client et par soirée ; billets 
   const r = await traiterRappels(b, opts(envois));
   const par = Object.fromEntries(envois.map(m => [m.to, m]));
   assert.deepEqual(Object.keys(par).sort(), ['ama@x.co', 'cat@x.co', 'dan@x.co']);
-  assert.match(par['ama@x.co'].subject, /tonight/i, 'jour J');
+  assert.match(par['ama@x.co'].subject, /^Today: /, 'jour J');
   assert.match(par['cat@x.co'].subject, /tomorrow/i, 'veille');
   assert.match(par['dan@x.co'].subject, /how was/i, 'lendemain');
   assert.match(par['ama@x.co'].html, /Kadoc/);

@@ -12,6 +12,7 @@ function json(statusCode, body) {
 }
 
 const mails = require('./lib/emails-site');
+const gab = require('./lib/gabarit-mail');
 const { ensembleDesinscrits, cle, lien, entetes } = require('./lib/desinscription');
 const { toutesLignes } = require('./lib/lignes');
 const { sejoursPublies } = require('./lib/noms-soirees');
@@ -25,81 +26,33 @@ function lienAnnonce(lien, siteUrl) {
     return '';
 }
 
-/** E-mail « We're live » : textes de Réglages › E-mails › Annonce ; mise en page fixe (modèle). */
+/** E-mail d'annonce : textes de Réglages › E-mails › Annonce ; mise en page commune (lib/gabarit-mail). */
 function buildEmail(firstName, siteUrl, desinscription) {
     const a = mails.emails().annonce;
     const v = { name: firstName };
-    const h = t => mails.html(t, v);
-    const e = mails.echapper;
-    const bouton = (texte, lien, style) => {
+    const h = t => mails.html(t, v, 'color:inherit');
+    const bouton = (texte, lien) => {
         const href = lienAnnonce(lien, siteUrl);
-        return texte && href ? `<a href="${e(href)}" style="${style}">${h(texte)}</a><br>` : '';
+        return texte && href ? gab.rangee(gab.bouton(href, h(texte))) : '';
     };
-    const programme = (a.programme || []).map(p => `
-      <tr style="border-bottom:1px solid #1e1e1e">
-        <td style="padding:11px 0;vertical-align:top;width:60px">
-          <span style="display:inline-block;background:rgba(134,239,172,0.1);border:1px solid rgba(134,239,172,0.2);border-radius:6px;padding:3px 8px;font-size:10px;font-weight:800;color:#86EFA9;letter-spacing:0.05em">${h(p.jour)}</span>
-        </td>
-        <td style="padding:11px 0 11px 8px">
-          <div style="color:#fff;font-size:13px;font-weight:700">${h(p.titre)}</div>
-          <div style="color:rgba(255,255,255,0.4);font-size:12px;margin-top:3px">${h(p.texte)}</div>
-        </td>
-      </tr>`).join('');
-    const prix = (a.prix || []).map(p => `
-      <tr style="border-bottom:1px solid #1e1e1e">
-        <td style="padding:10px 0;color:rgba(255,255,255,0.55);font-size:13px">${h(p.nom)}${p.note ? ` <span style="color:#86EFA9;font-size:11px;font-weight:700">${h(p.note)}</span>` : ''}</td>
-        <td style="padding:10px 0;color:#fff;font-size:15px;font-weight:800;text-align:right">${h(p.prix)}</td>
-      </tr>`).join('');
-    const inclus = String(a.inclus || '').split(/\r?\n/).map(x => x.trim()).filter(Boolean).map(item =>
-        `<div style="font-size:12px;color:rgba(255,255,255,0.65);padding:4px 0"><span style="color:#86EFA9;font-weight:700">✓</span> ${h(item)}</div>`).join('');
-    const bloc = (titre, contenu) => contenu ? `
-  <div style="background:#141414;border:1px solid rgba(255,255,255,0.08);border-radius:14px;padding:24px;margin-bottom:16px">
-    <div style="font-size:10px;font-weight:700;letter-spacing:0.18em;text-transform:uppercase;color:#86EFA9;margin-bottom:16px">${h(titre)}</div>
-    ${contenu}
-  </div>` : '';
-    const plein = 'display:inline-block;background:#86EFA9;color:#060d07;font-size:15px;font-weight:800;padding:15px 28px;border-radius:50px;text-decoration:none;margin-bottom:12px;width:80%;box-sizing:border-box';
-    const contour = 'display:inline-block;background:transparent;color:#86EFA9;font-size:13px;font-weight:700;padding:12px 28px;border-radius:50px;text-decoration:none;border:1px solid rgba(134,239,172,0.3);margin-bottom:12px;width:80%;box-sizing:border-box';
-    const discret = 'display:inline-block;background:transparent;color:rgba(255,255,255,0.5);font-size:13px;font-weight:600;padding:12px 28px;border-radius:50px;text-decoration:none;border:1px solid rgba(255,255,255,0.1);width:80%;box-sizing:border-box';
-
-    return `<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="color-scheme" content="light dark">
-  <meta name="supported-color-schemes" content="light dark">
-  <style>:root { color-scheme: light dark; } body { background-color: #0a0a0a !important; color: #ffffff !important; }</style>
-</head>
-<body bgcolor="#0a0a0a" style="margin:0;padding:0;background:#0a0a0a;background-color:#0a0a0a;font-family:'Helvetica Neue',Arial,sans-serif">
-<div style="background-color:#0a0a0a">
-<div style="max-width:580px;margin:0 auto;padding:32px 16px 48px">
-  <div style="text-align:center;margin-bottom:32px">
-    <span style="font-size:22px;font-weight:900;color:#86EFA9;letter-spacing:-0.5px">MAKENA</span>
-    <span style="font-size:22px;font-weight:300;color:#fff;letter-spacing:-0.5px"> ENTERTAINMENT</span>
-  </div>
-  <div style="background:linear-gradient(135deg,#0b2a1a,#0a1612);border:1px solid rgba(134,239,172,0.25);border-radius:16px;padding:36px 28px;text-align:center;margin-bottom:20px">
-    ${a.etiquette ? `<div style="font-size:10px;font-weight:700;letter-spacing:0.2em;text-transform:uppercase;color:#86EFA9;margin-bottom:14px">${h(a.etiquette)}</div>` : ''}
-    <h1 style="color:#fff;font-size:28px;font-weight:900;margin:0 0 12px;line-height:1.2">${h(a.titre)}</h1>
-    <p style="color:rgba(255,255,255,0.65);font-size:14px;line-height:1.65;margin:0 0 26px">${h(a.intro)}</p>
-    ${bouton(a.bouton, a.lien, 'display:inline-block;background:#86EFA9;color:#060d07;font-size:15px;font-weight:800;padding:14px 32px;border-radius:50px;text-decoration:none')}
-  </div>
-  ${bloc(a.programme_titre, programme ? `<table style="width:100%;border-collapse:collapse">${programme}</table>` : '')}
-  ${bloc(a.prix_titre, prix ? `<table style="width:100%;border-collapse:collapse">${prix}</table>${a.prix_note ? `<p style="font-size:11px;color:rgba(255,255,255,0.3);margin:12px 0 0;line-height:1.6">${h(a.prix_note)}</p>` : ''}` : '')}
-  ${bloc(a.inclus_titre, inclus)}
-  <div style="text-align:center;margin-bottom:16px">
-    ${bouton(a.bouton, a.lien, plein)}
-    ${bouton(a.second_bouton, a.second_lien, contour)}
-    ${bouton(a.whatsapp_bouton, a.whatsapp, discret)}
-  </div>
-  <div style="text-align:center;color:rgba(255,255,255,0.2);font-size:11px;line-height:1.8">
-    <p style="margin:0">${h(mails.emails().pied)}</p>
-    <p style="margin:4px 0 0">${h(a.pied)}</p>
-    <p style="margin:12px 0 0"><a href="${e(desinscription)}" style="color:rgba(255,255,255,0.35);font-size:11px">Unsubscribe</a></p>
-  </div>
-</div>
-</div>
-</body>
-</html>`;
+    const second = (texte, lien) => {
+        const href = lienAnnonce(lien, siteUrl);
+        return texte && href ? gab.rangee(`<p style="margin:0;text-align:center"><a href="${mails.echapper(href)}" style="color:${gab.C.encre};font-size:16px;font-weight:700">${h(texte)}</a></p>`) : '';
+    };
+    const programme = (a.programme || []).map(p => `<p style="margin:14px 0 0;font-size:16px;line-height:1.4"><strong>${h(p.jour)} · ${h(p.titre)}</strong><br><span style="font-size:15px;color:${gab.C.clair}">${h(p.texte)}</span></p>`).join('');
+    const prix = (a.prix || []).map(p => [h(p.nom) + (p.note ? `<br><strong style="color:${gab.C.orange}">${h(p.note)}</strong>` : ''), h(p.prix)]);
+    const inclus = String(a.inclus || '').split(/\r?\n/).map(x => x.trim()).filter(Boolean).map(item => `<p style="margin:8px 0 0;font-size:16px;line-height:1.4">✓ ${h(item)}</p>`).join('');
+    return gab.page({ titre: h(a.titre), etiquette: h(a.etiquette || ''), rangees: [
+        gab.texte(h(a.intro)),
+        bouton(a.bouton, a.lien),
+        programme && gab.rangee(gab.carte(gab.surtitre(h(a.programme_titre)) + programme)),
+        prix.length ? gab.tableau(h(a.prix_titre), prix) : '',
+        prix.length && a.prix_note ? gab.petit(h(a.prix_note)) : '',
+        inclus && gab.rangee(gab.carte(gab.surtitre(h(a.inclus_titre)) + inclus)),
+        bouton(a.bouton, a.lien),
+        second(a.second_bouton, a.second_lien),
+        second(a.whatsapp_bouton, a.whatsapp),
+    ], pied: `${h(mails.emails().pied)}<br>${h(a.pied)}<br><a href="${mails.echapper(desinscription)}" style="color:inherit">Unsubscribe</a>` });
 }
 
 /** Inscrits par le billet Get notified d'un séjour (« notif:<séjour> »), au format de trip_interests. Lève si la lecture échoue. */
@@ -209,7 +162,7 @@ async function traiter(event, {
                 from: env.TICKET_FROM_EMAIL,
                 to: contact.email,
                 subject: (essai !== null ? '[TEST] ' : '') + mails.texte(mails.emails().annonce.sujet, { name: firstName }),
-                html: buildEmail(firstName, siteUrl, lien(contact.email, env)),
+                html: buildEmail(contact.first_name || 'there', siteUrl, lien(contact.email, env)),
                 headers: entetes(contact.email, env)
             };
         }), { idempotence: essai === null && (envoi || true) });

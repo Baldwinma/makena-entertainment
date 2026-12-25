@@ -5,6 +5,7 @@
 // les parts payées gardent leur billet.
 const crypto = require('crypto');
 const mails = require('./emails-site');
+const gab = require('./gabarit-mail');
 const { envoyerResend } = require('./echeances');
 const { nomsSoirees, nomAffiche } = require('./noms-soirees');
 
@@ -118,15 +119,14 @@ const prix = (cents, devise) => new Intl.NumberFormat('en-US', { style: 'currenc
 const dateLimite = iso => new Date(iso).toLocaleString('en-US', { weekday: 'short', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit', timeZone: 'UTC', timeZoneName: 'short' });
 
 /** E-mail du modèle `type` (Réglages › E-mails) avec un bouton vers `lien`. */
-function message(type, v, lien, extra = '') {
+function message(type, v, lien, extra = '', pied = '') {
     const m = mails.emails()[type];
     const G = 'color:inherit';
-    const html = `
-        <div style="font-family:Arial,sans-serif;color:#111827;line-height:1.6;max-width:600px;margin:0 auto">
-            <h1 style="margin-bottom:8px">${mails.html(m.titre, v, G)}</h1>
-            <p style="margin-top:0">${mails.html(m.intro, v, G)}</p>${extra}
-            ${lien ? `<p style="margin:24px 0"><a href="${mails.echapper(lien)}" style="display:inline-block;padding:14px 22px;border-radius:999px;background:#111827;color:#fff;text-decoration:none;font-weight:700">${mails.html(m.bouton, v, G)}</a></p>` : ''}
-        </div>`;
+    const html = gab.page({ titre: mails.html(m.titre, v, G), rangees: [
+        gab.texte(mails.html(m.intro, v, G)),
+        extra && gab.rangee(gab.carte(extra)),
+        lien && gab.rangee(gab.bouton(lien, mails.html(m.bouton, v, G))),
+    ], pied: pied || mails.html(mails.emails().pied, v, G) });
     return { subject: mails.texte(m.sujet, v), html };
 }
 

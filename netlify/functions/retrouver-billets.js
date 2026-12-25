@@ -9,6 +9,7 @@ const { getBaseUrl } = require('./lib/url-site');
 const { nomsSoirees, nomAffiche, nomRelease } = require('./lib/noms-soirees');
 const QRCode = require('qrcode');
 const mails = require('./lib/emails-site');
+const gab = require('./lib/gabarit-mail');
 const codePass = require('./lib/code-pass');
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -26,26 +27,17 @@ function message(billets, base) {
     const m = mails.emails().retrouver;
     const v = { count: billets.length };
     const G = 'color:inherit';
-    const lignes = billets.map(b => {
-        const code = mails.echapper(b.ticket_code);
-        const lien = mails.echapper(`${base}/ticket?ticket=${encodeURIComponent(b.ticket_code)}`);
-        const qr = mails.echapper(`${base}/.netlify/functions/ticket-qr?ticket=${encodeURIComponent(b.ticket_code)}`);
-        const quand = [b.event_date, b.event_time].filter(Boolean).join(' · ');
-        return `<div style="border:1px solid #e5e7eb;border-radius:12px;padding:18px;margin:0 0 20px;background:#ffffff;color:#111827">`
-            + `<p style="margin:0 0 4px;font-size:17px;font-weight:700">${mails.echapper(b.nom)}</p>`
-            + `<p style="margin:0 0 12px;font-size:13px;color:#6b7280">${mails.echapper([quand, b.ticket_tier_name].filter(Boolean).join(' · '))}</p>`
-            + `<img src="${qr}" alt="QR code ${code}" width="180" height="180" style="display:block;width:180px;height:180px;border:1px solid #e5e7eb;border-radius:8px;margin:0 0 10px;background:#ffffff">`
-            + `<p style="margin:0 0 14px;font-size:14px">${mails.echapper(mails.texte(m.code, v))}: <strong style="font-family:monospace;letter-spacing:1px">${code}</strong></p>`
-            + `<a href="${lien}" style="display:inline-block;background:#111827;color:#ffffff;text-decoration:none;font-weight:600;padding:12px 20px;border-radius:999px">${mails.echapper(mails.texte(m.bouton, v))}</a>`
-            + `</div>`;
-    }).join('');
-    const html = `
-        <div style="font-family:Arial,sans-serif;color:#111827;line-height:1.6;max-width:600px;margin:0 auto">
-            <h1 style="margin-bottom:8px;font-size:22px">${mails.html(m.titre, v, G)}</h1>
-            <p style="margin-top:0">${mails.html(m.intro, v, G)}</p>
-            <div style="margin:20px 0">${lignes}</div>
-            <p style="font-size:12px;color:#6b7280">${mails.html(m.fin, v, G)}</p>
-        </div>`;
+    const cartes = billets.map(b => {
+        const lien = `${base}/ticket?ticket=${encodeURIComponent(b.ticket_code)}`;
+        const qr = `${base}/.netlify/functions/ticket-qr?ticket=${encodeURIComponent(b.ticket_code)}`;
+        const quand = [b.event_date, b.event_time].filter(Boolean).map(mails.echapper).join('<br>');
+        return gab.rangee(gab.carte(`<p style="margin:0;${gab.TITRE};font-weight:700;font-size:19px;line-height:1.25">${mails.echapper(b.nom)}</p>`
+            + (quand ? `<p style="margin:10px 0 0;font-size:16px;line-height:1.5">${quand}</p>` : '')
+            + (b.ticket_tier_name ? `<p style="margin:10px 0 0;font-size:14px;color:${gab.C.clair}">${mails.echapper(b.ticket_tier_name)}</p>` : '')
+            + gab.qr(qr, 'QR code ' + b.ticket_code, b.ticket_code)), '0 22px 12px')
+            + gab.rangee(gab.bouton(lien, mails.echapper(mails.texte(m.bouton, v))), '0 22px 28px');
+    });
+    const html = gab.page({ titre: mails.html(m.titre, v, G), rangees: [gab.texte(mails.html(m.intro, v, G)), ...cartes], pied: mails.html(m.fin, v, G) });
     return { subject: mails.texte(m.sujet, v), html };
 }
 
@@ -108,3 +100,4 @@ exports.handler = async function (event) {
     }
     return json(200, REPONSE);
 };
+exports.message = message;

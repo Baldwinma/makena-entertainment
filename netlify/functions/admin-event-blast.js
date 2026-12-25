@@ -1,4 +1,5 @@
 const mails = require('./lib/emails-site');
+const gab = require('./lib/gabarit-mail');
 const { envoyerParLots, adresseValide, idEnvoi } = require('./lib/envoi-lots');
 const { requireRole } = require('./lib/admin-auth');
 const { chargerBilletsSite } = require('./lib/site-tickets');
@@ -18,17 +19,9 @@ function json(statusCode, body) {
 const { echapper: escapeHtml } = require('./lib/html');
 
 function buildBlastEmailHtml({ name, subject, body, desinscription }) {
-    const lines = body.split('\n').map(line => line.trim() === '' ? '<br>' : `<p style="margin:0 0 12px">${escapeHtml(line)}</p>`).join('');
-    return `
-        <div style="font-family:Arial,sans-serif;color:#111827;line-height:1.6;max-width:560px">
-            <h2 style="margin-bottom:4px">${escapeHtml(subject)}</h2>
-            <hr style="border:none;border-top:1px solid #e5e7eb;margin:12px 0 20px">
-            ${lines}
-            <hr style="border:none;border-top:1px solid #e5e7eb;margin:24px 0 12px">
-            <p style="font-size:12px;color:#9ca3af;margin:0">You received this email because you purchased a ticket through Makena Events. Questions? Email ${escapeHtml(mails.emails().contact)}</p>
-            <p style="font-size:12px;color:#9ca3af;margin:8px 0 0"><a href="${mails.echapper(desinscription)}" style="color:#9ca3af">Unsubscribe</a></p>
-        </div>
-    `;
+    const lignes = body.split(/\n\s*\n/).filter(p => p.trim()).map(p => gab.texte(escapeHtml(p.trim()).replace(/\n/g, '<br>')));
+    return gab.page({ titre: escapeHtml(subject), rangees: lignes,
+        pied: `You received this email because you purchased a ticket through Makena Events. Questions? Email ${escapeHtml(mails.emails().contact)}<br><a href="${mails.echapper(desinscription)}" style="color:inherit">Unsubscribe</a>` });
 }
 
 async function getBuyers(supabase, ticketId) {

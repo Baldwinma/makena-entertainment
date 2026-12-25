@@ -2,6 +2,7 @@ const { delai } = require('./delais');
 // Textes et chiffres des séjours : lib/trips.js (valeurs du code + écran « Séjours » de l'admin).
 const { configEmail, chargerSejours } = require('./trips');
 const mails = require('./emails-site');
+const gab = require('./gabarit-mail');
 const { processingFee: fraisCarte } = require('./currency');
 
 const { echapper } = require('./html');
@@ -20,6 +21,15 @@ function getRoomLabel(config, roomType, isRoommate) {
     if (!labelFn) return roomType;
     return labelFn(isRoommate);
 }
+
+const G = 'color:inherit';
+/** Voyageurs : nom, puis adresse dessous (une adresse longue ne tient pas dans une colonne de téléphone). */
+const voyageurs = guests => (guests || []).map((g, i) => [`Guest ${i + 1}${i === 0 ? ' (You)' : ''}`,
+    `${mails.echapper(g.first_name)}${g.last_name ? ' ' + mails.echapper(g.last_name) : ''}<br><span style="font-weight:400;font-size:14px;color:${gab.C.clair}">${mails.echapper(g.email)}</span>`]);
+/** Bloc du groupe WhatsApp : bouton seulement si le lien existe. */
+const blocWhatsapp = (titre, texte, lien) => gab.rangee(gab.carte(gab.surtitre(titre) + `<p style="margin:0;font-size:16px;line-height:1.5">${texte}</p>`
+    + (lien ? `<div style="padding-top:16px">${gab.bouton(lien, 'Join the WhatsApp Group')}</div>` : '')));
+const piedSejour = () => `${mails.html(mails.emails().pied, {}, G)}<br>Questions? Message us on WhatsApp or reply to this email.`;
 
 /** Le service d'e-mail doit être configuré : sinon l'envoi échoue au lieu d'être compté comme fait. */
 function exigerEnvoi() {
@@ -89,153 +99,29 @@ async function sendTripConfirmationEmail(supabase, bookingId, paiement = null) {
         : (totalite ? montant((prixCents + fraisCarte(prixCents, 'USD')) * booking.guest_count, 'usd') : '$' + chargedTotal);
     const roomLabel = getRoomLabel(config, booking.room_type, isRoommate);
 
-    const guestRows = (guests || []).map((g, i) =>
-        `<tr style="border-bottom:1px solid #2a2a2a">
-            <td style="padding:10px 12px;color:#aaa;font-size:13px">Guest ${i + 1}${i === 0 ? ' (You)' : ''}</td>
-            <td style="padding:10px 12px;color:#fff;font-size:13px">${mails.echapper(g.first_name)}${g.last_name ? ' ' + mails.echapper(g.last_name) : ''}</td>
-            <td style="padding:10px 12px;color:#aaa;font-size:13px">${mails.echapper(g.email)}</td>
-        </tr>`
-    ).join('');
-
-    const roommateRow = isRoommate
-        ? `<tr>
-            <td style="padding:10px 12px;color:#aaa;font-size:13px">Roommate(s)</td>
-            <td colspan="2" style="padding:10px 12px;color:rgba(134,239,172,0.7);font-size:13px;font-style:italic">To be matched by Makena — we'll introduce you before the trip</td>
-           </tr>`
-        : '';
-
-    const heroEmoji   = isRoommate ? '🤝' : '🎉';
     const modele      = mails.emails()[totalite ? 'solde' : (isRoommate ? 'colocation' : 'acompte')];
     const valeurs     = { trip: config.brut.tripName, ref: booking.booking_ref, name: booking.primary_first_name || 'there' };
-    const heroTitle   = mails.html(modele.titre, valeurs);
-    const heroSubtext = mails.html(modele.intro, valeurs);
 
     const whatsappSubtext = isRoommate ? config.whatsappRoommateText : config.whatsappConfirmText;
 
     const legalText = totalite
-        ? `<strong style="color:rgba(251,191,36,0.9)">Reminder:</strong> Your ${payeTexte} payment is <strong>non-refundable and non-transferable</strong>. Your trip is paid in full: no balance is due. Flights are not included. Keep your booking reference <strong style="color:#fff">${bookingRef}</strong> for your records.`
+        ? `<strong>Reminder:</strong> Your ${payeTexte} payment is <strong>non-refundable and non-transferable</strong>. Your trip is paid in full: no balance is due. Flights are not included. Keep your booking reference <strong>${bookingRef}</strong> for your records.`
         : isRoommate
-        ? `<strong style="color:rgba(251,191,36,0.9)">Reminder:</strong> Your ${payeTexte} deposit is <strong>non-refundable and non-transferable</strong>. Makena will match you with compatible roommate(s) — if no match is possible we will contact you directly. The remaining balance will be communicated closer to the travel date. Flights not included. Keep your reference <strong style="color:#fff">${bookingRef}</strong> for your records.`
-        : `<strong style="color:rgba(251,191,36,0.9)">Reminder:</strong> Your $${(depositPerPerson * booking.guest_count).toFixed(0)} deposit is <strong>non-refundable and non-transferable</strong>. The remaining balance will be communicated by Makena Entertainment closer to the travel date. Flights are not included. Keep your booking reference <strong style="color:#fff">${bookingRef}</strong> for your records.`;
+        ? `<strong>Reminder:</strong> Your ${payeTexte} deposit is <strong>non-refundable and non-transferable</strong>. Makena will match you with compatible roommate(s) — if no match is possible we will contact you directly. The remaining balance will be communicated closer to the travel date. Flights not included. Keep your reference <strong>${bookingRef}</strong> for your records.`
+        : `<strong>Reminder:</strong> Your $${(depositPerPerson * booking.guest_count).toFixed(0)} deposit is <strong>non-refundable and non-transferable</strong>. The remaining balance will be communicated by Makena Entertainment closer to the travel date. Flights are not included. Keep your booking reference <strong>${bookingRef}</strong> for your records.`;
 
-    const whatsappBlock = config.whatsappLink
-        ? `<div style="background:linear-gradient(135deg,#0b2a1a,#0a1612);border:1px solid rgba(134,239,172,0.2);border-radius:14px;padding:24px;text-align:center;margin-bottom:16px">
-    <div style="font-size:10px;font-weight:700;letter-spacing:0.15em;text-transform:uppercase;color:#86EFA9;margin-bottom:10px">Next Step</div>
-    <p style="color:rgba(255,255,255,0.65);font-size:13px;margin:0 0 18px;line-height:1.65">${whatsappSubtext}</p>
-    <a href="${config.whatsappLink}"
-       style="display:inline-block;background:#86EFA9;color:#060d07;font-size:14px;font-weight:800;padding:13px 28px;border-radius:10px;text-decoration:none">
-      Join the WhatsApp Group
-    </a>
-  </div>`
-        : `<div style="background:linear-gradient(135deg,#0b2a1a,#0a1612);border:1px solid rgba(134,239,172,0.2);border-radius:14px;padding:24px;text-align:center;margin-bottom:16px">
-    <div style="font-size:10px;font-weight:700;letter-spacing:0.15em;text-transform:uppercase;color:#86EFA9;margin-bottom:10px">What's Next</div>
-    <p style="color:rgba(255,255,255,0.65);font-size:13px;margin:0;line-height:1.65">${whatsappSubtext}</p>
-  </div>`;
-
-    const html = `<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="color-scheme" content="light dark">
-  <meta name="supported-color-schemes" content="light dark">
-  <style>
-    :root { color-scheme: light dark; }
-    body { background-color: #0a0a0a !important; color: #ffffff !important; }
-    @media (prefers-color-scheme: dark) {
-      body { background-color: #0a0a0a !important; color: #ffffff !important; }
-      .email-outer { background-color: #0a0a0a !important; }
-    }
-    @media (prefers-color-scheme: light) {
-      body { background-color: #0a0a0a !important; color: #ffffff !important; }
-      .email-outer { background-color: #0a0a0a !important; }
-    }
-  </style>
-</head>
-<body bgcolor="#0a0a0a" style="margin:0;padding:0;background:#0a0a0a;background-color:#0a0a0a;font-family:'Helvetica Neue',Arial,sans-serif">
-<div class="email-outer" style="background-color:#0a0a0a">
-<div style="max-width:580px;margin:0 auto;padding:32px 16px 48px">
-
-  <!-- Logo / brand -->
-  <div style="text-align:center;margin-bottom:32px">
-    <span style="font-size:22px;font-weight:900;color:#86EFA9;letter-spacing:-0.5px">MAKENA</span>
-    <span style="font-size:22px;font-weight:300;color:#fff;letter-spacing:-0.5px"> ENTERTAINMENT</span>
-  </div>
-
-  <!-- Hero -->
-  <div style="background:linear-gradient(135deg,#0b2a1a,#0a1612);border:1px solid rgba(134,239,172,0.2);border-radius:16px;padding:32px 28px;text-align:center;margin-bottom:24px">
-    <div style="font-size:36px;margin-bottom:12px">${heroEmoji}</div>
-    <h1 style="color:#86EFA9;font-size:22px;font-weight:800;margin:0 0 8px">${heroTitle}</h1>
-    <p style="color:rgba(255,255,255,0.6);font-size:14px;margin:0 0 20px;line-height:1.6">${heroSubtext}</p>
-    <div style="display:inline-block;background:rgba(134,239,172,0.1);border:1px solid rgba(134,239,172,0.3);border-radius:10px;padding:10px 24px">
-      <div style="font-size:10px;font-weight:700;letter-spacing:0.15em;text-transform:uppercase;color:rgba(134,239,172,0.7);margin-bottom:4px">Booking Reference</div>
-      <div style="font-size:20px;font-weight:900;color:#86EFA9;letter-spacing:0.08em">${bookingRef}</div>
-    </div>
-  </div>
-
-  <!-- Booking details -->
-  <div style="background:#141414;border:1px solid rgba(255,255,255,0.08);border-radius:14px;padding:24px 24px 8px;margin-bottom:16px">
-    <div style="font-size:10px;font-weight:700;letter-spacing:0.15em;text-transform:uppercase;color:#86EFA9;margin-bottom:16px">Booking Details</div>
-    <table style="width:100%;border-collapse:collapse">
-      <tr style="border-bottom:1px solid #222">
-        <td style="padding:10px 0;color:rgba(255,255,255,0.45);font-size:13px">Room Type</td>
-        <td style="padding:10px 0;color:#fff;font-size:13px;text-align:right;font-weight:600">${roomLabel}</td>
-      </tr>
-      <tr style="border-bottom:1px solid #222">
-        <td style="padding:10px 0;color:rgba(255,255,255,0.45);font-size:13px">Destination</td>
-        <td style="padding:10px 0;color:#fff;font-size:13px;text-align:right;font-weight:600">${config.destination}</td>
-      </tr>
-      <tr style="border-bottom:1px solid #222">
-        <td style="padding:10px 0;color:rgba(255,255,255,0.45);font-size:13px">Accommodation</td>
-        <td style="padding:10px 0;color:#fff;font-size:13px;text-align:right;font-weight:600">${config.resort}</td>
-      </tr>
-      <tr style="border-bottom:1px solid #222">
-        <td style="padding:10px 0;color:rgba(255,255,255,0.45);font-size:13px">Travel Dates</td>
-        <td style="padding:10px 0;color:#fff;font-size:13px;text-align:right;font-weight:600">${config.dates}</td>
-      </tr>
-      <tr style="border-bottom:1px solid #222">
-        <td style="padding:10px 0;color:rgba(255,255,255,0.45);font-size:13px">${totalite ? 'Paid in full' : 'Deposit paid'}</td>
-        <td style="padding:10px 0;color:#86EFA9;font-size:13px;text-align:right;font-weight:800">${payeTexte}</td>
-      </tr>
-      <tr>
-        <td style="padding:10px 0;color:rgba(255,255,255,0.45);font-size:13px">Trip price / person</td>
-        <td style="padding:10px 0;color:#fff;font-size:13px;text-align:right;font-weight:600">$${(booking.price_per_person / 100).toLocaleString()}</td>
-      </tr>
-    </table>
-  </div>
-
-  <!-- Guest / roommate section -->
-  <div style="background:#141414;border:1px solid rgba(255,255,255,0.08);border-radius:14px;padding:24px 24px 8px;margin-bottom:16px">
-    <div style="font-size:10px;font-weight:700;letter-spacing:0.15em;text-transform:uppercase;color:#86EFA9;margin-bottom:16px">${isRoommate ? 'Your Booking' : 'Your Group'}</div>
-    <table style="width:100%;border-collapse:collapse">
-      <thead>
-        <tr style="border-bottom:1px solid #2a2a2a">
-          <th style="padding:6px 12px 10px;color:rgba(255,255,255,0.35);font-size:11px;font-weight:600;text-align:left">Role</th>
-          <th style="padding:6px 12px 10px;color:rgba(255,255,255,0.35);font-size:11px;font-weight:600;text-align:left">Name</th>
-          <th style="padding:6px 12px 10px;color:rgba(255,255,255,0.35);font-size:11px;font-weight:600;text-align:left">Email</th>
-        </tr>
-      </thead>
-      <tbody>${guestRows}${roommateRow}</tbody>
-    </table>
-  </div>
-
-  ${whatsappBlock}
-
-  <!-- Legal reminder -->
-  <div style="background:rgba(251,191,36,0.06);border:1px solid rgba(251,191,36,0.2);border-radius:10px;padding:16px 18px;margin-bottom:24px">
-    <p style="color:rgba(255,255,255,0.5);font-size:11px;line-height:1.7;margin:0">${legalText}</p>
-  </div>
-
-  <!-- Footer -->
-  <div style="text-align:center;color:rgba(255,255,255,0.2);font-size:11px;line-height:1.8">
-    <p style="margin:0">${mails.html(mails.emails().pied)}</p>
-    <p style="margin:4px 0 0">Questions? Message us on WhatsApp or reply to this email.</p>
-  </div>
-
-</div>
-</div>
-</body>
-</html>`;
+    const html = gab.page({ titre: mails.html(modele.titre, valeurs, G), rangees: [
+        gab.texte(mails.html(modele.intro, valeurs, G)),
+        gab.blocCode('Booking Reference', booking.booking_ref || ''),
+        gab.tableau('Booking Details', [
+            ['Room Type', roomLabel], ['Destination', config.destination], ['Accommodation', config.resort], ['Travel Dates', config.dates],
+            [totalite ? 'Paid in full' : 'Deposit paid', payeTexte, true],
+            ['Trip price / person', '$' + (booking.price_per_person / 100).toLocaleString()],
+        ]),
+        gab.tableau(isRoommate ? 'Your Booking' : 'Your Group', [...voyageurs(guests), ...(isRoommate ? [['Roommate(s)', "To be matched by Makena. We'll introduce you before the trip."]] : [])]),
+        blocWhatsapp(config.whatsappLink ? 'Next Step' : "What's Next", whatsappSubtext, config.brut.whatsappLink),
+        gab.petit(legalText),
+    ], pied: piedSejour() });
 
     const subject = mails.texte(modele.sujet, valeurs);
 
@@ -265,90 +151,13 @@ async function messageRelance(booking) {
         : 'Contact us';
     const depositDisplay = `$${config.depositPerPerson} + $${config.depositFee.toFixed(2)} fee = $${(config.depositPerPerson + config.depositFee).toFixed(2)}`;
 
-    const html = `<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="color-scheme" content="light dark">
-  <meta name="supported-color-schemes" content="light dark">
-  <style>
-    :root { color-scheme: light dark; }
-    body { background-color: #0a0a0a !important; color: #ffffff !important; }
-    @media (prefers-color-scheme: dark) {
-      body { background-color: #0a0a0a !important; color: #ffffff !important; }
-      .email-outer { background-color: #0a0a0a !important; }
-    }
-    @media (prefers-color-scheme: light) {
-      body { background-color: #0a0a0a !important; color: #ffffff !important; }
-      .email-outer { background-color: #0a0a0a !important; }
-    }
-  </style>
-</head>
-<body bgcolor="#0a0a0a" style="margin:0;padding:0;background:#0a0a0a;background-color:#0a0a0a;font-family:'Helvetica Neue',Arial,sans-serif">
-<div class="email-outer" style="background-color:#0a0a0a">
-<div style="max-width:580px;margin:0 auto;padding:32px 16px 48px">
-
-  <!-- Logo / brand -->
-  <div style="text-align:center;margin-bottom:32px">
-    <span style="font-size:22px;font-weight:900;color:#86EFA9;letter-spacing:-0.5px">MAKENA</span>
-    <span style="font-size:22px;font-weight:300;color:#fff;letter-spacing:-0.5px"> ENTERTAINMENT</span>
-  </div>
-
-  <!-- Hero -->
-  <div style="background:linear-gradient(135deg,#0b2a1a,#0a1612);border:1px solid rgba(134,239,172,0.2);border-radius:16px;padding:32px 28px;text-align:center;margin-bottom:24px">
-    <div style="font-size:36px;margin-bottom:12px">👀</div>
-    <h1 style="color:#86EFA9;font-size:22px;font-weight:800;margin:0 0 12px">${mails.html(mails.emails().relance.titre, rv)}</h1>
-    <p style="color:rgba(255,255,255,0.65);font-size:14px;margin:0;line-height:1.65">${mails.html(mails.emails().relance.intro, rv)}</p>
-  </div>
-
-  <!-- Details card -->
-  <div style="background:#141414;border:1px solid rgba(255,255,255,0.08);border-radius:14px;padding:24px 24px 8px;margin-bottom:16px">
-    <div style="font-size:10px;font-weight:700;letter-spacing:0.15em;text-transform:uppercase;color:#86EFA9;margin-bottom:16px">Your Trip Details</div>
-    <table style="width:100%;border-collapse:collapse">
-      <tr style="border-bottom:1px solid #222">
-        <td style="padding:10px 0;color:rgba(255,255,255,0.45);font-size:13px">Room Type</td>
-        <td style="padding:10px 0;color:#fff;font-size:13px;text-align:right;font-weight:600">${roomLabel}</td>
-      </tr>
-      <tr style="border-bottom:1px solid #222">
-        <td style="padding:10px 0;color:rgba(255,255,255,0.45);font-size:13px">Trip price / person</td>
-        <td style="padding:10px 0;color:#fff;font-size:13px;text-align:right;font-weight:600">${pricePerPerson}</td>
-      </tr>
-      <tr style="border-bottom:1px solid #222">
-        <td style="padding:10px 0;color:rgba(255,255,255,0.45);font-size:13px">Deposit needed</td>
-        <td style="padding:10px 0;color:#86EFA9;font-size:13px;text-align:right;font-weight:800">${depositDisplay}</td>
-      </tr>
-      <tr>
-        <td style="padding:10px 0;color:rgba(255,255,255,0.45);font-size:13px">Travel Dates</td>
-        <td style="padding:10px 0;color:#fff;font-size:13px;text-align:right;font-weight:600">${config.dates}</td>
-      </tr>
-    </table>
-  </div>
-
-  <!-- Urgency note -->
-  <div style="background:rgba(251,191,36,0.06);border:1px solid rgba(251,191,36,0.2);border-radius:10px;padding:16px 18px;margin-bottom:24px">
-    <p style="color:rgba(255,255,255,0.65);font-size:13px;line-height:1.7;margin:0">
-      ${mails.html(mails.emails().relance.urgence, rv, 'color:rgba(251,191,36,0.9)')}
-    </p>
-  </div>
-
-  <!-- Primary CTA -->
-  <div style="text-align:center;margin-bottom:16px">
-    <a href="${siteUrl}/${config.returnPage}"
-       style="display:inline-block;background:#86EFA9;color:#060d07;font-size:15px;font-weight:800;padding:15px 36px;border-radius:10px;text-decoration:none;letter-spacing:-0.2px">
-      ${mails.html(mails.emails().relance.bouton, rv)}
-    </a>
-  </div>
-
-  <!-- Footer -->
-  <div style="text-align:center;color:rgba(255,255,255,0.2);font-size:11px;line-height:1.8">
-    <p style="margin:0">${mails.html(mails.emails().pied)}</p>
-  </div>
-
-</div>
-</div>
-</body>
-</html>`;
+    const m = mails.emails().relance;
+    const html = gab.page({ titre: mails.html(m.titre, rv, G), rangees: [
+        gab.texte(mails.html(m.intro, rv, G)),
+        gab.tableau('Your Trip Details', [['Room Type', roomLabel], ['Trip price / person', pricePerPerson], ['Deposit needed', depositDisplay, true], ['Travel Dates', config.dates]]),
+        gab.texte(mails.html(m.urgence, rv, G)),
+        gab.rangee(gab.bouton(`${siteUrl}/${config.brut.returnPage}`, mails.html(m.bouton, rv, G))),
+    ], pied: mails.html(mails.emails().pied, {}, G) });
 
     const subject = mails.texte(mails.emails().relance.sujet, rv);
     return { from: process.env.TICKET_FROM_EMAIL, to: booking.primary_email, subject, html };
@@ -385,129 +194,15 @@ async function sendBalanceConfirmationEmail(supabase, bookingId) {
     const roomLabel = getRoomLabel(config, booking.room_type, false);
     const totalPaid = (booking.price_per_person * booking.guest_count) / 100;
 
-    const guestRows = (guests || []).map((g, i) =>
-        `<tr style="border-bottom:1px solid #2a2a2a">
-            <td style="padding:10px 12px;color:#aaa;font-size:13px">Guest ${i + 1}${i === 0 ? ' (You)' : ''}</td>
-            <td style="padding:10px 12px;color:#fff;font-size:13px">${mails.echapper(g.first_name)}${g.last_name ? ' ' + mails.echapper(g.last_name) : ''}</td>
-            <td style="padding:10px 12px;color:#aaa;font-size:13px">${mails.echapper(g.email)}</td>
-        </tr>`
-    ).join('');
-
-    const whatsappBlock = config.whatsappLink
-        ? `<div style="background:linear-gradient(135deg,#0b2a1a,#0a1612);border:1px solid rgba(134,239,172,0.2);border-radius:14px;padding:24px;text-align:center;margin-bottom:16px">
-    <div style="font-size:10px;font-weight:700;letter-spacing:0.15em;text-transform:uppercase;color:#86EFA9;margin-bottom:10px">Stay Connected</div>
-    <p style="color:rgba(255,255,255,0.65);font-size:13px;margin:0 0 18px;line-height:1.65">${config.whatsappBalanceText}</p>
-    <a href="${config.whatsappLink}"
-       style="display:inline-block;background:#86EFA9;color:#060d07;font-size:14px;font-weight:800;padding:13px 28px;border-radius:10px;text-decoration:none">
-      Join the WhatsApp Group
-    </a>
-  </div>`
-        : `<div style="background:linear-gradient(135deg,#0b2a1a,#0a1612);border:1px solid rgba(134,239,172,0.2);border-radius:14px;padding:24px;text-align:center;margin-bottom:16px">
-    <div style="font-size:10px;font-weight:700;letter-spacing:0.15em;text-transform:uppercase;color:#86EFA9;margin-bottom:10px">Stay Connected</div>
-    <p style="color:rgba(255,255,255,0.65);font-size:13px;margin:0;line-height:1.65">${config.whatsappBalanceText}</p>
-  </div>`;
-
-    const html = `<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="color-scheme" content="light dark">
-  <style>
-    :root { color-scheme: light dark; }
-    body { background-color: #0a0a0a !important; color: #ffffff !important; }
-    @media (prefers-color-scheme: dark) {
-      body { background-color: #0a0a0a !important; }
-      .email-outer { background-color: #0a0a0a !important; }
-    }
-    @media (prefers-color-scheme: light) {
-      body { background-color: #0a0a0a !important; }
-      .email-outer { background-color: #0a0a0a !important; }
-    }
-  </style>
-</head>
-<body bgcolor="#0a0a0a" style="margin:0;padding:0;background:#0a0a0a;font-family:'Helvetica Neue',Arial,sans-serif">
-<div class="email-outer" style="background-color:#0a0a0a">
-<div style="max-width:580px;margin:0 auto;padding:32px 16px 48px">
-
-  <!-- Logo -->
-  <div style="text-align:center;margin-bottom:32px">
-    <span style="font-size:22px;font-weight:900;color:#86EFA9;letter-spacing:-0.5px">MAKENA</span>
-    <span style="font-size:22px;font-weight:300;color:#fff;letter-spacing:-0.5px"> ENTERTAINMENT</span>
-  </div>
-
-  <!-- Hero -->
-  <div style="background:linear-gradient(135deg,#0b2a1a,#0a1612);border:1px solid rgba(134,239,172,0.25);border-radius:16px;padding:32px 28px;text-align:center;margin-bottom:24px">
-    <div style="font-size:40px;margin-bottom:12px">🎊</div>
-    <h1 style="color:#86EFA9;font-size:24px;font-weight:900;margin:0 0 10px;letter-spacing:-0.5px">${mails.html(mails.emails().solde.titre, sv)}</h1>
-    <p style="color:rgba(255,255,255,0.65);font-size:14px;margin:0 0 22px;line-height:1.65">
-      ${mails.html(mails.emails().solde.intro, sv)}
-    </p>
-    <div style="display:inline-block;background:rgba(134,239,172,0.1);border:1px solid rgba(134,239,172,0.3);border-radius:10px;padding:10px 24px">
-      <div style="font-size:10px;font-weight:700;letter-spacing:0.15em;text-transform:uppercase;color:rgba(134,239,172,0.7);margin-bottom:4px">Booking Reference</div>
-      <div style="font-size:20px;font-weight:900;color:#86EFA9;letter-spacing:0.08em">${bookingRef}</div>
-    </div>
-  </div>
-
-  <!-- Booking summary -->
-  <div style="background:#141414;border:1px solid rgba(255,255,255,0.08);border-radius:14px;padding:24px 24px 8px;margin-bottom:16px">
-    <div style="font-size:10px;font-weight:700;letter-spacing:0.15em;text-transform:uppercase;color:#86EFA9;margin-bottom:16px">Booking Summary</div>
-    <table style="width:100%;border-collapse:collapse">
-      <tr style="border-bottom:1px solid #222">
-        <td style="padding:10px 0;color:rgba(255,255,255,0.45);font-size:13px">Room Type</td>
-        <td style="padding:10px 0;color:#fff;font-size:13px;text-align:right;font-weight:600">${roomLabel}</td>
-      </tr>
-      <tr style="border-bottom:1px solid #222">
-        <td style="padding:10px 0;color:rgba(255,255,255,0.45);font-size:13px">Destination</td>
-        <td style="padding:10px 0;color:#fff;font-size:13px;text-align:right;font-weight:600">${config.destination}</td>
-      </tr>
-      <tr style="border-bottom:1px solid #222">
-        <td style="padding:10px 0;color:rgba(255,255,255,0.45);font-size:13px">Travel Dates</td>
-        <td style="padding:10px 0;color:#fff;font-size:13px;text-align:right;font-weight:600">${config.dates}</td>
-      </tr>
-      <tr>
-        <td style="padding:10px 0;color:rgba(255,255,255,0.45);font-size:13px">Total Paid</td>
-        <td style="padding:10px 0;color:#86EFA9;font-size:14px;text-align:right;font-weight:900">$${totalPaid.toLocaleString()}</td>
-      </tr>
-    </table>
-  </div>
-
-  <!-- Guest list -->
-  <div style="background:#141414;border:1px solid rgba(255,255,255,0.08);border-radius:14px;padding:24px 24px 8px;margin-bottom:16px">
-    <div style="font-size:10px;font-weight:700;letter-spacing:0.15em;text-transform:uppercase;color:#86EFA9;margin-bottom:16px">Your Group</div>
-    <table style="width:100%;border-collapse:collapse">
-      <thead>
-        <tr style="border-bottom:1px solid #2a2a2a">
-          <th style="padding:6px 12px 10px;color:rgba(255,255,255,0.35);font-size:11px;font-weight:600;text-align:left">Role</th>
-          <th style="padding:6px 12px 10px;color:rgba(255,255,255,0.35);font-size:11px;font-weight:600;text-align:left">Name</th>
-          <th style="padding:6px 12px 10px;color:rgba(255,255,255,0.35);font-size:11px;font-weight:600;text-align:left">Email</th>
-        </tr>
-      </thead>
-      <tbody>${guestRows}</tbody>
-    </table>
-  </div>
-
-  ${whatsappBlock}
-
-  <!-- Thank you note -->
-  <div style="background:rgba(134,239,172,0.05);border:1px solid rgba(134,239,172,0.15);border-radius:10px;padding:18px 20px;margin-bottom:24px;text-align:center">
-    <p style="color:rgba(255,255,255,0.7);font-size:13px;line-height:1.75;margin:0">
-      Thank you for trusting Makena Entertainment to curate this experience.<br>
-      We've put everything into making this trip unforgettable — and it's going to be exactly that.<br>
-      <strong style="color:#86EFA9">${config.closingText} ${config.closingEmoji}</strong>
-    </p>
-  </div>
-
-  <!-- Footer -->
-  <div style="text-align:center;color:rgba(255,255,255,0.2);font-size:11px;line-height:1.8">
-    <p style="margin:0">${mails.html(mails.emails().pied)}</p>
-    <p style="margin:4px 0 0">Questions? Message us on WhatsApp or reply to this email.</p>
-  </div>
-
-</div>
-</div>
-</body>
-</html>`;
+    const m = mails.emails().solde;
+    const html = gab.page({ titre: mails.html(m.titre, sv, G), rangees: [
+        gab.texte(mails.html(m.intro, sv, G)),
+        gab.blocCode('Booking Reference', bookingRef || ''),
+        gab.tableau('Booking Summary', [['Room Type', roomLabel], ['Destination', config.destination], ['Travel Dates', config.dates], ['Total Paid', '$' + totalPaid.toLocaleString(), true]]),
+        gab.tableau('Your Group', voyageurs(guests)),
+        blocWhatsapp('Stay Connected', config.whatsappBalanceText, config.brut.whatsappLink),
+        gab.texte(`Thank you for trusting Makena Entertainment to curate this experience.<br><strong>${config.closingText} ${config.closingEmoji}</strong>`),
+    ], pied: piedSejour() });
 
     const subject = mails.texte(mails.emails().solde.sujet, sv);
 

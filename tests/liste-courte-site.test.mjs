@@ -6,14 +6,14 @@ import { readFileSync } from 'node:fs';
 import { chromium, serveur, horsLigne, rendu, enVente } from './aide.mjs';
 
 const PARIS = JSON.parse(readFileSync(new URL('../donnees/pages/paris.json', import.meta.url), 'utf8'));
-const lireCourt = async k => (k === 'site:page:en:paris' ? JSON.stringify({ ...PARIS, inscription_courte: true }) : enVente(k));
+const lireCourt = async k => (k === 'site:page:en:paris' ? JSON.stringify({ ...PARIS }) : enVente(k));
 
 let srv, b;
 before(async () => { srv = await serveur(lireCourt); b = await chromium.launch(); });
 after(async () => { await b.close(); srv.close(); });
 
 test('rendu : sans le réglage, Get notified garde la page Sign up ; avec, chaque lien porte la liste notif:paris', async () => {
-  const sans = await rendu('/paris', async k => (k === 'site:page:en:paris' ? JSON.stringify({ ...PARIS, inscription_courte: false }) : null));
+  const sans = await rendu('/paris', async k => (k === 'site:page:en:paris' ? JSON.stringify({ ...PARIS, inscription_formulaire: true }) : null));
   assert.ok(!sans.includes('data-liste='), 'pas de liste courte par défaut');
   assert.match(sans, /data-nt /);
   const avec = await rendu('/paris', lireCourt);

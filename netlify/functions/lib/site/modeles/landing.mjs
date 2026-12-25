@@ -52,7 +52,7 @@ function haut(d, b) {
  <div class="ld-cut" aria-hidden="true"></div>
  <div class="ld-f">${f}</div>
  <div class="ld-c">${b ? `<p class="ld-from"><small>${th('evenement.ld_des')}</small><b class="ev-tp">${e(montant(b.amount, cur))}</b><span class="ld-fee">${th('evenement.ld_frais')}</span></p>` : ''}
-  <a class="mk-btn ld-cta" href="${b ? '#tickets' : e(lienSur(d.inscription) || '/sign-up')}" data-mk-ev="${b ? 'event_tickets' : 'event_notify'}" data-s="${e(d.slug)}">${b ? `${th('evenement.billets')}${IC.bas}` : th('partage.inscrire')}</a>
+  <a class="mk-btn ld-cta" href="${b ? '#tickets' : e(d._notif || lienSur(d.inscription) || '/sign-up')}" data-mk-ev="${b ? 'event_tickets' : 'event_notify'}" data-s="${e(d.slug)}">${b ? `${th('evenement.billets')}${IC.bas}` : th('partage.inscrire')}</a>
   <p class="ld-trust">${confiance()}</p></div>
  </div></div></section>`;
 }
@@ -154,6 +154,6 @@ export function landing(d, { vente }) {
   const cur = b ? b.currency || 'eur' : 'eur', nom = d.billet_nom || tt('evenement.entree');
   const barre = vente
     ? `<div class="mk-sb ld-sb"><ul class="ld-sbl" hidden></ul>${on(d, 'ld_offre') ? `<div class="ld-of" hidden><p></p><button class="ld-ofb" type="button" data-mk-ev="event_switch" data-s="${e(d.slug)}"></button></div>` : ''}<span class="mk-sb-l"><span class="mk-mono ld-sbn"><span class="ld-sbr">${e(court((b.tiers || []).find(t => t.amount === b.amount)?.name || nom))} · <span class="ev-tp">${e(montant(b.amount, cur))}</span></span><span class="ld-sbc"></span></span><b class="ld-sbt"><span class="ld-sbv">${th('evenement.ld_des')} ${e(montant(b.amount, cur))}</span> <span class="ld-fee">${th('evenement.ld_frais')}</span></b></span>${stepper(nom)}<button class="mk-btn ld-go" type="button" disabled>${th('evenement.payer')}</button></div>`
-    : `<div class="mk-sb"><span class="mk-sb-l"><span class="mk-mono">${e(dateCourte(d.date))}</span><b>${e(d.nom)}</b></span><a class="mk-btn mk-btn--org" href="${e(lienSur(d.inscription) || '/sign-up')}" data-mk-ev="event_notify" data-s="${e(d.slug)}">${th('partage.inscrire')}</a></div>`;
+    : `<div class="mk-sb"><span class="mk-sb-l"><span class="mk-mono">${e(dateCourte(d.date))}</span><b>${e(d.nom)}</b></span><a class="mk-btn mk-btn--org" href="${e(d._notif || lienSur(d.inscription) || '/sign-up')}" data-mk-ev="event_notify" data-s="${e(d.slug)}">${th('partage.inscrire')}</a></div>`;
   return { corps, barre };
 }

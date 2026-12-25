@@ -13,6 +13,7 @@ import { guideAuto, besoinProgramme } from './guide-auto.mjs';
 import { voyagesAuto } from './voyages-auto.mjs';
 import { voyagesAccueil } from './voyages-accueil.mjs';
 import { cibleAuto, suggestionDe } from './cible-auto.mjs';
+import { lienNotif } from './modeles/festival.mjs';
 import { liensAuto } from './liens-auto.mjs';
 
 export const BASE = 'https://makenaevents.com';
@@ -41,6 +42,15 @@ export async function lireIndex(lireReglage) {
 }
 
 /** { page, contenu } ou null. `id` permet de charger une page sans passer par son chemin (404, admin). */
+/** Page enregistrée avant l'arrivée de la photo et des choix du billet Get notified : ceux du dépôt. Vidé dans l'admin : reste vide. */
+export function avecNotif(page, contenu) {
+  const depot = page.modele === 'festival' && DEFAUTS[page.id];
+  if (!depot) return contenu;
+  const manque = ['notif_photo', 'notif_choix'].filter(k => contenu[k] === undefined && depot[k]);
+  return manque.length ? { ...contenu, ...Object.fromEntries(manque.map(k => [k, depot[k]])) } : contenu;
+}
+const signUp = lien => !lien || lien === '/sign-up';
+
 export async function chargerPage({ chemin, id, langue = 'en', apercu = false, lireReglage, sansLiens = false, contenuForce = null }) {
   const index = await lireIndex(lireReglage);
   const c = chemin && normaliser(chemin);
@@ -56,7 +66,7 @@ export async function chargerPage({ chemin, id, langue = 'en', apercu = false, l
   }
   contenu = contenu || DEFAUTS[page.id];
   if (!contenu || typeof contenu !== 'object') return null;
-  const complet = sansMasques(MODELES[page.modele].schema, completer(MODELES[page.modele].schema, contenu)); /* masqué dans l'admin : absent du site */
+  const complet = sansMasques(MODELES[page.modele].schema, completer(MODELES[page.modele].schema, avecNotif(page, contenu))); /* masqué dans l'admin : absent du site */
   if (sansLiens) return { page, contenu: complet };
   if (page.modele === 'accueil') {
     const auto = accueilAuto(complet, await pagesLiees(lireReglage, ['festival'], { index })); /* Coming up : une carte par destination publiée */
@@ -66,13 +76,22 @@ export async function chargerPage({ chemin, id, langue = 'en', apercu = false, l
   if (complet.cible && complet.cible.destination && ['guide', 'formulaire', 'simple'].includes(page.modele)) {
     /* carte « prochain événement » : la destination choisie fait foi (dates, titre, photo, lien) */
     const d = await destinationLiee(complet.cible.destination, lireReglage, index);
-    if (d) complet.cible = cibleAuto(complet.cible, d);
+    if (d) {
+      complet.cible = cibleAuto(complet.cible, d);
+      if (signUp(complet.cible.inscription)) complet.cible.inscription = lienNotif(d, d._chemin) || complet.cible.inscription;
+    }
   }
   if (page.modele === 'guide') return { page, contenu: await festivalLie(complet, lireReglage) };
   if (page.modele === 'festival') {
     /* programme : les pages soirée publiées qui citent cette destination (une page illisible est ignorée) */
     const soirees = await pagesLiees(lireReglage, ['evenement'], { index }).catch(() => ({}));
     return { page, contenu: { ...complet, evenements: programmeAuto(complet, [page.chemin, ...(page.anciens || [])], soirees) } };
+  }
+  if (page.modele === 'evenement' && complet.statut !== 'en_vente' && signUp(complet.inscription)) {
+    /* Get notified d'une soirée : le billet de sa destination */
+    const parent = String(complet.festival?.lien || '').split('#')[0], p = index.find(x => x.modele === 'festival' && (x.chemin === parent || (x.anciens || []).includes(parent)));
+    const d = p && await destinationLiee(p.id, lireReglage, index);
+    if (d) complet._notif = lienNotif(d, d._chemin);
   }
   if (page.modele === 'evenement' && complet.landing === true) return { page, contenu: await landingLiee(complet, lireReglage, index) };
   if (page.modele === 'liens') {

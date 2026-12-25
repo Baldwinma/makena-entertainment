@@ -12,7 +12,7 @@ process.env.SUPABASE_SERVICE_ROLE_KEY = 'cle-de-test';
 const { handler } = require('../netlify/functions/liste-courte.js');
 const { regrouper } = require('../netlify/functions/admin-listes.js');
 const PARIS = JSON.parse(readFileSync(new URL('../donnees/pages/paris.json', import.meta.url), 'utf8'));
-const paris = plus => async k => (k === 'site:page:en:paris' ? JSON.stringify({ ...PARIS, inscription_courte: true, ...plus }) : enVente(k));
+const paris = plus => async k => (k === 'site:page:en:paris' ? JSON.stringify({ ...PARIS, ...plus }) : enVente(k));
 
 let srv, b, ip = 0;
 before(async () => { srv = await serveur(paris()); b = await chromium.launch(); });
@@ -103,7 +103,7 @@ test('Admin : photo et choix de la page ; tiret = aucun choix ; option décoché
   const billet = avec.match(/<template id="ls-billet">[\s\S]*?<\/template>/)[0];
   assert.match(billet, /accueil\/boat/); assert.match(billet, /data-lb-choix="Brunch"/); assert.ok(!billet.includes('<b>x</b>'));
   assert.ok(!(await rendu('/paris', paris({ notif_choix: '-' }))).includes('data-lb-choix'));
-  assert.ok(!(await rendu('/paris', paris({ inscription_courte: false }))).includes('ls-billet'));
+  assert.ok(!(await rendu('/paris', paris({ inscription_formulaire: true }))).includes('ls-billet'));
 });
 
 test('serveur : on complète la ligne sans rien effacer ; données fausses refusées', async () => {

@@ -113,6 +113,11 @@
   return d;
  }
 
+ /* /paris#get-notified (lien d'une soirée, d'un guide, d'une story) : le billet s'ouvre tout seul */
+ const parAdresse = () => { if (location.hash === '#get-notified') { const b = document.querySelector('[data-liste^="notif:"]'); if (b) b.click(); } };
+ window.addEventListener('hashchange', parAdresse);
+ window.addEventListener('load', parAdresse, { once: true });
+
  document.addEventListener('click', ev => {
   const a = ev.target.closest && ev.target.closest('[data-liste]');
   if (!a || ev.defaultPrevented || ev.button || ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey) return;

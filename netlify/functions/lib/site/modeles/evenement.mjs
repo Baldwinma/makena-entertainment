@@ -130,7 +130,7 @@ function billetsApercu(d) {
 function action(d) {
   if (d.statut === 'en_vente' && d.billets) return { texte: d.prix_des ? tt('evenement.billets_des', { price: d.prix_des }) : tt('evenement.billets'), lien: d.billets, ev: 'event_tickets' };
   if (aSuite(d)) return { texte: tt('evenement.suite'), lien: d.suite.lien, ev: 'event_next' };
-  return { texte: tt('partage.inscrire'), lien: d.inscription || '/sign-up', ev: 'event_notify' };
+  return { texte: tt('partage.inscrire'), lien: d._notif || d.inscription || '/sign-up', ev: 'event_notify' };
 }
 
 function haut(d) {

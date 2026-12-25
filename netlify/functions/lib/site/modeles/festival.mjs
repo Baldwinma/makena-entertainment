@@ -74,7 +74,7 @@ export const schema = [
   { cle: 'photo_haut', type: 'image', libelle: L('Photo du haut', 'Top photo'), requis: true },
   { cle: 'image_partage', type: 'image', libelle: L('Image de partage 1200×630', 'Share image 1200×630'), requis: true },
   { cle: 'inscription', type: 'lien', libelle: L('Lien « Get notified »', '“Get notified” link'), requis: true },
-  { cle: 'inscription_courte', type: 'booleen', libelle: L('Get notified : e-mail seul', 'Get notified: email only'), aide: L('Coché : Get notified ouvre un billet avec le seul champ e-mail, sans quitter la page. Les inscrits sont dans Ventes → Listes et reçoivent un e-mail automatique à l’ouverture des ventes (Réglages → E-mails). Décoché : le formulaire Sign up.', 'Ticked: Get notified opens a ticket with just an email field, on the page. Sign-ups are in Sales → Lists and get an automatic email when tickets open (Settings → Emails). Unticked: the Sign up form.') },
+  { cle: 'inscription_formulaire', type: 'booleen', libelle: L('Get notified : ancien formulaire', 'Get notified: old form'), aide: L('Décoché (conseillé) : Get notified ouvre un billet avec le seul champ e-mail, sans quitter la page. Les inscrits sont dans Ventes → Listes et reçoivent un e-mail automatique à l’ouverture des ventes (Réglages → E-mails). Coché : le long formulaire Sign up.', 'Unticked (recommended): Get notified opens a ticket with the email field only, without leaving the page. Sign-ups are in Sales → Lists and get an automatic email when tickets open (Settings → Emails). Ticked: the long Sign up form.') },
   { cle: 'notif_photo', type: 'image', libelle: L('Get notified : photo du billet', 'Get notified: ticket photo'), aide: L('Vide : la photo du haut. Cadrage : bouton Centrer.', 'Empty: the top photo. Framing: Frame button.') },
   T('notif_choix', 'Get notified : choix proposés', 'Get notified: choices offered', { max: 200, aide: L('Séparés par des virgules (ex. Afrobeats, Boat party). Vide : ceux de Réglages › Textes. Un tiret (-) : aucun choix.', 'Separated by commas (e.g. Afrobeats, Boat party). Empty: those in Settings › Texts. A dash (-): no choices.') }),
   { cle: 'packages', type: 'groupe', libelle: L('Packages (avant les billets à l’unité)', 'Passes (before single tickets)'),
@@ -230,13 +230,16 @@ const montant = (a, c) => new Intl.NumberFormat('en-US', { style: 'currency', cu
 const court = n => String(n || '').replace(/ Release$/, '');
 /** Tiroir toujours ouvert (maquette W4) : entrée et âge, 4 releases (l'en-cours d'abord), − quantité +, Add to cart.
  *  Jamais de quantité en stock. La barre de paiement est posée par programme.js au premier ajout. */
-/** Get notified : feuille e-mail seul (liste.js) quand la page le demande, sinon le formulaire Sign up (notif.js). */
-const attrNotif = d => (d.inscription_courte ? `data-liste="notif:${e(d.slug)}"` : 'data-nt');
+/** Le billet e-mail seul est la règle ; l'ancien formulaire coché, ou un autre lien que Sign up, garde le lien. */
+const billetCourt = d => !d.inscription_formulaire && (!d.inscription || d.inscription === '/sign-up');
+/** Adresse qui ouvre le billet d'une destination depuis une autre page, ou '' (déjà en vente, ancien formulaire). */
+export const lienNotif = (d, chemin) => (chemin && billetCourt(d) && !enVenteAujourdhui(d) ? `${chemin}#get-notified` : '');
+/** Get notified : billet e-mail seul (liste.js), sinon le formulaire Sign up (notif.js). */
+const attrNotif = d => (billetCourt(d) ? `data-liste="notif:${e(d.slug)}"` : 'data-nt');
 /** Choix facultatifs du billet : ceux de la page, sinon ceux des Textes ; « - » : aucun. */
 const choixNotif = d => [...new Set(String(d.notif_choix || tt('liste.billet_choix')).split(/[,;\n]/).map(x => x.trim().slice(0, 40)).filter(x => x && x !== '-'))].slice(0, 6);
 /** Billet « Get notified » (liste.js) : dans un <template>, rien n'est chargé ni affiché avant le toucher. */
 function billetNotif(d) {
-  if (!d.inscription_courte) return '';
   const v = { city: d.ville }, choix = choixNotif(d), avant = 'data-lb-avant', apres = 'data-lb-apres hidden';
   return `<template id="ls-billet"><div class="lb"><i class="lb-s"></i><i class="lb-s"></i><button type="button" class="nt-x lb-x" aria-label="${e(tt('commun.fermer'))}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"/></svg></button><div class="lb-t">
  <div class="lb-g"><div class="lb-ph" style="background-image:url(${e(moyenne(imageSure(d.notif_photo) || photoHaut(d)))})"></div><div class="lb-i"><h2 id="lb-h" data-brut tabindex="-1"><span ${avant}>${e(d.ville)}</span><span ${apres}>${th('liste.billet_ok', v)}</span></h2><p>${e(periode(d.debut, d.fin))}</p></div></div>
@@ -503,6 +506,10 @@ export function rendre(d0, ctx) {
   const apercu = annonceDe(d);
   const ps = lesPasses(d);
   const soirees = soireesLd(d, ctx, { '@type': 'Organization', name: ctx.marque.nom_long, url: ctx.base + '/' });
+  const corps = [haut, passes, programme, galerie, plan, avisSoirees, faq].map(f => f(d)).filter(Boolean).join('\n');
+  const barre = !apercu && ps.length
+      ? `<div class="mk-sb"><span class="mk-sb-l"><span class="mk-mono">${e(quand)}</span><b>${th('passes.barre', { price: desPass(ps) })}</b></span><a class="mk-btn mk-btn--org" href="#passes" data-mk-ev="fest_passes" data-s="${e(d.slug)}">${th('passes.cta')}</a></div>`
+      : `<div class="mk-sb"><span class="mk-sb-l"><span class="mk-mono">${e(quand)}</span><b>${e(d.ville)}</b></span><a class="mk-btn mk-btn--org" href="${href(d.inscription)}" ${attrNotif(d)} data-mk-ev="fest_notify" data-s="${e(d.slug)}">${th('partage.inscrire')}</a></div>`;
   return {
     titre: `${d.titre} · ${quand} | ${ctx.marque.nom}`,
     description: `${d.accroche} ${quand}.`,
@@ -520,9 +527,7 @@ export function rendre(d0, ctx) {
     },
     tete: `${prechargerFond(photoHaut(d))}\n<link rel="stylesheet" href="/assets/festival/festival.css">\n<script src="/assets/festival/festival.js" defer></script>\n<script src="/assets/festival/programme.js" defer></script>${!apercu && ps.length ? '\n<script src="/assets/festival/passes.js" defer></script>' : '\n<script src="/assets/festival/notif.js" defer></script>'}\n<script src="/assets/festival/liste.js" defer></script>${d.avis_actif === false ? '' : '\n<script src="/assets/festival/avis.js" defer></script>'}`,
     classe: 'fs',
-    corps: [haut, passes, programme, galerie, plan, avisSoirees, faq, billetNotif].map(f => f(d)).filter(Boolean).join('\n'),
-    barre: !apercu && ps.length
-      ? `<div class="mk-sb"><span class="mk-sb-l"><span class="mk-mono">${e(quand)}</span><b>${th('passes.barre', { price: desPass(ps) })}</b></span><a class="mk-btn mk-btn--org" href="#passes" data-mk-ev="fest_passes" data-s="${e(d.slug)}">${th('passes.cta')}</a></div>`
-      : `<div class="mk-sb"><span class="mk-sb-l"><span class="mk-mono">${e(quand)}</span><b>${e(d.ville)}</b></span><a class="mk-btn mk-btn--org" href="${href(d.inscription)}" ${attrNotif(d)} data-mk-ev="fest_notify" data-s="${e(d.slug)}">${th('partage.inscrire')}</a></div>`,
+    corps: corps + (`${corps}${barre}`.includes('data-liste="notif:') ? '\n' + billetNotif(d) : ''),
+    barre,
   };
 }

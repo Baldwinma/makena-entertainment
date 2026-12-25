@@ -9,7 +9,8 @@ import { serveur, chromium, horsLigne, enAnnonce } from './aide.mjs';
 const P = JSON.parse(readFileSync(new URL('../donnees/pages/portimao.json', import.meta.url)));
 const F = MODELES.festival;
 const ctx = { base: 'https://makenaevents.com', url: 'https://makenaevents.com/portimao', page: { chemin: '/portimao' }, marque: { nom: 'Makena', nom_long: 'Makena Entertainment' } };
-const rendre = d => F.rendre(completer(F.schema, d), ctx);
+/* ancien formulaire : réglage « Get notified : ancien formulaire » coché */
+const rendre = d => F.rendre(completer(F.schema, { ...d, inscription_formulaire: true }), ctx);
 const passes = h => h.split('id="passes"')[1] || '';
 
 test('annonce : chaque pass a la carte VIP « Get notified » qui garde le lien vers Sign up', () => {
@@ -30,7 +31,7 @@ test('en vente : ni carte VIP ni script de la feuille', () => {
 });
 
 test('navigateur : Get notified ouvre la feuille Join the list sans quitter la page, Échap la ferme', async () => {
-  const srv = await serveur(enAnnonce('portimao')); /* Portimão avant l'ouverture des ventes */
+  const srv = await serveur(async k => { const v = await enAnnonce('portimao')(k); return v && JSON.stringify({ ...JSON.parse(v), inscription_formulaire: true }); }); /* Portimão avant l'ouverture des ventes */
   const b = await chromium.launch();
   try {
     for (const largeur of [375, 1280]) {

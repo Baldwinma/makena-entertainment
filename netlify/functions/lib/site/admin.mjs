@@ -7,7 +7,7 @@ import { MODELES } from './modeles/index.mjs';
 import { DEFAUTS, STATIQUES } from './defauts.gen.mjs';
 import { ANCIENS } from './anciens.gen.mjs';
 import { valider, completer } from './champs.mjs';
-import { cle, lireIndex, normaliser, chargerPage, pagesLiees } from './contenu.mjs';
+import { cle, lireIndex, normaliser, chargerPage, avecNotif, pagesLiees } from './contenu.mjs';
 import { liensAuto } from './liens-auto.mjs';
 import { imageSure } from './echappe.mjs';
 import { reduite, largeur } from './reduite.mjs';
@@ -146,7 +146,7 @@ async function page(base, id, langue) {
   for (const m of ['festival', 'voyage', 'evenement']) references['pages_' + m] = index.filter(x => x.modele === m && x.statut !== 'archive').map(x => ({ id: x.id, nom: x.titre || x.id, info: x.chemin }));
   const schema = MODELES[p.modele].schema;
   return json(200, {
-    page: p, schema, source, contenu: completer(schema, b || pub || DEFAUTS[id] || {}),
+    page: p, schema, source, contenu: completer(schema, avecNotif(p, b || pub || DEFAUTS[id] || {})),
     versions: { brouillon: brouillon?.updated_at ?? null, publie: publie?.updated_at ?? null }, versionIndex: ligneIndex?.updated_at ?? null, liens, references,
   });
 }

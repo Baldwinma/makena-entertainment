@@ -187,6 +187,15 @@ const DEFAUTS_EMAILS = {
         bouton: 'Get my tickets →',
         pied: 'You get this email because you tapped “Get notified” for {city} on makenaevents.com.'
     },
+    ouverture_sejour: {
+        actif: true,
+        heure: 9,
+        sujet: '{city}: bookings are open',
+        titre: '{city} is open for booking',
+        intro: 'Hey {name}, you asked to be the first to know. Bookings for {city}, **{dates}**, are open now.',
+        bouton: 'See the trip →',
+        pied: 'You get this email because you joined the {city} list on makenaevents.com.'
+    },
     soiree_veille: {
         actif: true,
         sujet: 'See you tomorrow at {event}',

@@ -13,7 +13,7 @@ import { guideAuto, besoinProgramme } from './guide-auto.mjs';
 import { voyagesAuto } from './voyages-auto.mjs';
 import { voyagesAccueil } from './voyages-accueil.mjs';
 import { cibleAuto, suggestionDe } from './cible-auto.mjs';
-import { lienNotif } from './modeles/festival.mjs';
+import { lienNotif, enVenteAujourdhui } from './modeles/festival.mjs';
 import { liensAuto } from './liens-auto.mjs';
 
 export const BASE = 'https://makenaevents.com';
@@ -87,8 +87,8 @@ export async function chargerPage({ chemin, id, langue = 'en', apercu = false, l
     const soirees = await pagesLiees(lireReglage, ['evenement'], { index }).catch(() => ({}));
     return { page, contenu: { ...complet, evenements: programmeAuto(complet, [page.chemin, ...(page.anciens || [])], soirees) } };
   }
-  if (page.modele === 'evenement' && complet.statut !== 'en_vente' && signUp(complet.inscription)) {
-    /* Get notified d'une soirée : le billet de sa destination */
+  if (page.modele === 'evenement' && complet.statut === 'passe' && !complet.inscription_formulaire && signUp(complet.inscription)) {
+    /* soirée passée : Get notified ouvre le billet de sa destination, pour la prochaine édition */
     const parent = String(complet.festival?.lien || '').split('#')[0], p = index.find(x => x.modele === 'festival' && (x.chemin === parent || (x.anciens || []).includes(parent)));
     const d = p && await destinationLiee(p.id, lireReglage, index);
     if (d) complet._notif = lienNotif(d, d._chemin);
@@ -331,19 +331,32 @@ export async function chargerOffres(lireReglage, { maintenant = new Date() } = {
   return { soirees: uniques, passes, lieux, fenetre: fenetre.depuisTexte(await Promise.resolve(lireReglage(fenetre.CLE)).catch(() => null)) };
 }
 
-/** Destinations publiées qui vendent aujourd'hui et ne sont pas finies : Map slug → { chemin, ville, debut, fin, billets (soirées et pass) }.
+/** Ce qu'une page met en vente aujourd'hui, ou null. libre : achat par un lien, sans billet du catalogue à vérifier. */
+const VENTE = {
+  festival: d => enVenteAujourdhui(d) && { ville: d.ville, debut: d.debut, fin: d.fin,
+    billets: [...(d.evenements || []).flatMap(ev => [ev.billet_id, ...(Array.isArray(ev.billets) ? ev.billets.map(b => b && b.billet_id) : [])]), ...((d.packages && d.packages.liste) || []).map(p => p.billet_id)] },
+  evenement: d => d.statut === 'en_vente' && { ville: d.nom, debut: d.date, fin: d.date, billets: [d.billet_id], libre: Boolean(d.billets), parent: String(d.festival?.lien || '').split('#')[0] },
+  voyage: d => d.statut === 'en_vente' && { ville: d.titre, debut: d.debut, fin: d.fin, billets: (d.tarifs?.liste || []).map(t => t.billet_id),
+    libre: (d.tarifs?.liste || []).some(t => t.lien) || /^(\/|https:)/.test(d.reserver?.href || '') },
+};
+/** Pages publiées (destinations, soirées, séjours) qui vendent aujourd'hui et ne sont pas finies : Map slug → { genre, chemin, ville, debut, fin, billets, libre, parent }.
  *  Page illisible : ignorée, on ne devine jamais une ouverture. */
-export async function destinationsEnVente(lireReglage, slugs, aujourdhui = new Date().toISOString().slice(0, 10)) {
-  const { enVenteAujourdhui } = await import('./modeles/festival.mjs');
-  const index = (await lireIndex(lireReglage)).filter(p => p.modele === 'festival' && p.statut === 'publie');
-  const pages = (await Promise.all(index.map(p => chargerPage({ id: p.id, lireReglage }).catch(e => { console.error('destination illisible', p.id, e.message); return null; })))).filter(Boolean);
+export async function pagesEnVente(lireReglage, slugs, aujourdhui = new Date().toISOString().slice(0, 10)) {
+  const index = (await lireIndex(lireReglage)).filter(p => Object.hasOwn(VENTE, p.modele) && p.statut === 'publie');
+  const lire = (id, sansLiens) => chargerPage({ id, lireReglage, sansLiens }).catch(e => { console.error('page illisible', id, e.message); return null; });
+  const voulues = (await Promise.all(index.map(async p => { const r = await lire(p.id, true); return r && slugs.has(r.contenu.slug) ? p : null; }))).filter(Boolean);
   const r = new Map();
-  for (const { page, contenu: d } of pages) {
-    if (!slugs.has(d.slug) || !enVenteAujourdhui(d) || String(d.fin || d.debut || '') < aujourdhui) continue;
-    const billets = [...(d.evenements || []).flatMap(ev => [ev.billet_id, ...(Array.isArray(ev.billets) ? ev.billets.map(b => b && b.billet_id) : [])]), ...((d.packages && d.packages.liste) || []).map(p => p.billet_id)];
-    r.set(d.slug, { chemin: page.chemin, ville: d.ville, debut: d.debut, fin: d.fin, billets: [...new Set(billets.filter(id => typeof id === 'string' && id))] });
+  for (const x of await Promise.all(voulues.map(p => lire(p.id)))) {
+    const v = x && VENTE[x.page.modele](x.contenu);
+    if (!v || String(v.fin || v.debut || '') < aujourdhui) continue;
+    r.set(x.contenu.slug, { ...v, genre: x.page.modele, chemin: x.page.chemin, billets: [...new Set(v.billets.filter(id => typeof id === 'string' && id))] });
   }
   return r;
+}
+
+/** Titre de chaque séjour, par slug (liste d'intérêt de l'admin). */
+export async function sejours(lireReglage) {
+  return new Map(Object.values(await pagesLiees(lireReglage, ['voyage'])).map(d => [d.slug, d.titre]));
 }
 
 /** Nom affiché de chaque billet (soirée ou pass), lu dans les pages publiées : Map billet_id → nom.

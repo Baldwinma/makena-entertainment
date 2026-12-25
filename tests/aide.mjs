@@ -46,6 +46,11 @@ export function voyagesEnVente(...slugs) {
   const m = new Map(slugs.map(s => [`site:page:en:${s}`, JSON.stringify({ ...JSON.parse(readFileSync(new URL(`${s}.json`, DOSSIER), 'utf8')), statut: 'en_vente' })]));
   return async k => m.get(k) ?? enVente(k);
 }
+/* Une page gardée sur l'ancien formulaire au lieu du billet Get notified (interrupteur de l'admin). */
+export function ancienFormulaire(slug) {
+  const page = JSON.stringify({ ...JSON.parse(readFileSync(new URL(`${slug}.json`, DOSSIER), 'utf8')), inscription_formulaire: true });
+  return async k => (k === `site:page:en:${slug}` ? page : enVente(k));
+}
 export function serveur(lire = enVente) {
   const s = http.createServer(async (req, res) => {
     let p = decodeURIComponent(new URL(req.url, 'http://x').pathname);

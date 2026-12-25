@@ -94,7 +94,7 @@ test('croix et toucher à côté : le billet se ferme et la page défile de nouv
   await d.locator('.lb-x').click(); await p.locator('dialog.lb-sh:not([open])').waitFor({ state: 'attached' });
   await p.locator('a[data-liste="notif:paris"]').first().click(); await d.waitFor();
   await p.mouse.click(10, 10); await p.locator('dialog.lb-sh:not([open])').waitFor({ state: 'attached' });
-  assert.equal(await p.evaluate(() => document.documentElement.classList.contains('nt-bloque')), false);
+  await p.waitForFunction(() => !document.documentElement.classList.contains('nt-bloque'), null, { timeout: 3000 });
   await ctx.close();
 });
 

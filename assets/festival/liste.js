@@ -71,6 +71,7 @@
   d.append(modele.content.cloneNode(true));
   document.body.append(d);
   let inscrit = '', attend = 0;
+  const un = Boolean($('[data-lb-un]')); /* séjour : une seule chambre */
   const choix = () => [...d.querySelectorAll('[data-lb-choix][aria-pressed="true"]')].map(b => b.dataset.lbChoix);
   const corps = plus => ({ email: inscrit, liste: quoi, ...(choix().length ? { choix: choix() } : {}), ...plus });
   const talon = () => { if (choix().length) $('[data-lb-pris]').textContent = choix().join(', '); };
@@ -87,7 +88,9 @@
   });
   /* choix touchés après l'envoi : gardés tout seuls, un instant après le dernier toucher */
   d.querySelectorAll('[data-lb-choix]').forEach(b => b.addEventListener('click', () => {
-   b.setAttribute('aria-pressed', b.getAttribute('aria-pressed') !== 'true');
+   const mis = b.getAttribute('aria-pressed') !== 'true';
+   if (un) d.querySelectorAll('[data-lb-choix]').forEach(x => x.setAttribute('aria-pressed', 'false'));
+   b.setAttribute('aria-pressed', mis);
    if (!d.dataset.fin) return;
    talon(); clearTimeout(attend);
    attend = setTimeout(() => poster({ ...corps(), choix: choix() }).catch(e => console.warn('Get notified : choix non gardé', e.message)), 700);
@@ -127,6 +130,9 @@
   if (!attente && modele) {
    billet = billet || creerBillet(modele);
    ouvrir(billet); billet.scrollTop = 0;
+   /* « Hold this room » : la chambre touchée est déjà choisie */
+   const voulu = a.dataset.lbChoisi && [...billet.querySelectorAll('[data-lb-choix]')].find(b => b.dataset.lbChoix === a.dataset.lbChoisi);
+   if (voulu && voulu.getAttribute('aria-pressed') !== 'true') voulu.click();
    /* au doigt : le clavier ne cache pas le billet, il s'ouvre quand on touche le champ */
    const champ = billet.querySelector('#lb-e');
    (!billet.dataset.fin && window.matchMedia('(pointer: fine)').matches ? champ : billet.querySelector('#lb-h')).focus({ preventScroll: true });

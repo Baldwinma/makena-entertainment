@@ -11,7 +11,7 @@ const { traiterOuvertures } = require('../netlify/functions/ouverture-alerte.js'
 const { cle } = require('../netlify/functions/lib/desinscription.js');
 const emails = require('../netlify/functions/lib/emails-site.js');
 const listeCourte = require('../netlify/functions/liste-courte.js');
-const { destinationsEnVente } = await import('../netlify/functions/lib/site/contenu.mjs');
+const { pagesEnVente } = await import('../netlify/functions/lib/site/contenu.mjs');
 const PARIS = JSON.parse(readFileSync(new URL('../donnees/pages/paris.json', import.meta.url), 'utf8'));
 
 const env = { RESEND_API_KEY: 'x', TICKET_FROM_EMAIL: 'Makena <t@x.co>', UNSUBSCRIBE_SECRET: 'secret-de-test-assez-long-123' };
@@ -90,7 +90,7 @@ test('envoi refusé pour un inscrit : lui seul repart au passage suivant', async
 });
 
 test('page Paris réelle : annoncée = fermée ; en vente ou date atteinte = ouverte ; finie ou date future = fermée', async () => {
-  const voir = async (plus, jour = new Date().toISOString().slice(0, 10)) => (await destinationsEnVente(async k => (k === 'site:page:en:paris' ? JSON.stringify({ ...PARIS, ...plus }) : null), new Set(['paris']), jour)).get('paris');
+  const voir = async (plus, jour = new Date().toISOString().slice(0, 10)) => (await pagesEnVente(async k => (k === 'site:page:en:paris' ? JSON.stringify({ ...PARIS, ...plus }) : null), new Set(['paris']), jour)).get('paris');
   assert.equal(await voir({ statut: 'annonce', ouverture: '' }), undefined);
   assert.equal(await voir({ statut: 'annonce', ouverture: '2099-01-01' }), undefined);
   assert.equal((await voir({ statut: 'annonce', ouverture: '2026-01-01' })).chemin, '/paris');
@@ -116,4 +116,39 @@ test('Admin : e-mail réglable, fonction planifiée chaque heure', async () => {
   const g = REGLAGES.emails.schema.find(c => c.cle === 'ouverture');
   assert.deepEqual(g.champs.map(c => c.cle).sort(), Object.keys(emails.DEFAUTS_EMAILS.ouverture).sort());
   assert.match(readFileSync(new URL('../netlify.toml', import.meta.url), 'utf8'), /\[functions\."ouverture-alerte"\]\s+schedule = "\d+ \* \* \* \*"/);
+});
+
+test('soirée et séjour : prévenus aussi ; inscrit à la ville et à sa soirée = un seul e-mail ; le séjour a son texte et son interrupteur', async () => {
+  const faire = () => fausseBase({ app_settings: [ligne('paris', 'ana@x.co'), ligne('fete', 'ana@x.co'), ligne('fete', 'zoe@x.co'), ligne('jamaica', 'kim@x.co')] }, { reel: true });
+  const pages = new Map([['fete', { genre: 'evenement', chemin: '/events/fete', ville: 'Boat Party', debut: '2027-06-19', fin: '2027-06-19', billets: ['b1'], parent: '/paris' }],
+    ['paris', { ...page, genre: 'festival' }], ['jamaica', { genre: 'voyage', chemin: '/jamaica', ville: 'Jamaica', debut: '2027-04-21', fin: '2027-04-27', billets: [], libre: true }]]);
+  const b = faire(), { envois, d } = deps({ ouvertes: async () => pages });
+  await traiterOuvertures(b, d);
+  assert.deepEqual(envois.map(m => [m.to, m.subject]).sort(), [['ana@x.co', 'Paris is open: get your tickets'], ['kim@x.co', 'Jamaica: bookings are open'], ['zoe@x.co', 'Boat Party is open: get your tickets']]);
+  assert.match(envois.find(m => m.to === 'zoe@x.co').html, /\*?Jun 19, 2027/);
+  assert.ok(b.tables.app_settings.every(l => JSON.parse(l.value).alerte), 'tous marqués');
+  emails.appliquerEmails({ ouverture_sejour: { actif: false } });
+  const x = deps({ ouvertes: async () => pages });
+  await traiterOuvertures(faire(), x.d);
+  assert.deepEqual(x.envois.map(m => m.to).sort(), ['ana@x.co', 'zoe@x.co']);
+});
+
+test('pages réelles : Jamaica et une soirée ne comptent qu’une fois en vente', async () => {
+  const lireP = n => JSON.parse(readFileSync(new URL(`../donnees/pages/${n}.json`, import.meta.url), 'utf8'));
+  const J = lireP('jamaica'), W = lireP('dc-welcome-party');
+  const voir = (o, s) => pagesEnVente(async k => (Object.hasOwn(o, k) ? JSON.stringify(o[k]) : null), new Set([s]), '2026-12-26').then(m => m.get(s));
+  assert.equal(await voir({}, 'jamaica'), undefined);
+  const j = await voir({ 'site:page:en:jamaica': { ...J, statut: 'en_vente', reserver: { texte: 'Book', href: '/book' } } }, 'jamaica');
+  assert.deepEqual([j.genre, j.chemin, j.ville, j.libre], ['voyage', '/jamaica', 'Jamaica', true]);
+  const annonce = { ...W, statut: 'annonce', date: '2027-09-02', landing: true };
+  assert.equal(await voir({ 'site:page:en:dc-welcome-party': annonce }, W.slug), undefined);
+  assert.deepEqual((await voir({ 'site:page:en:dc-welcome-party': { ...annonce, statut: 'en_vente' } }, W.slug)).billets, [W.billet_id]);
+});
+
+test('Admin › Séjours : les inscrits du billet d’un séjour rejoignent la liste d’intérêt, pas ceux d’une ville', async () => {
+  const { traiter } = require('../netlify/functions/admin-trip-blast.js');
+  const b = fausseBase({ trip_interests: [{ id: 1, first_name: 'Old', email: 'old@x.co', submitted_at: '2026-10-01T00:00:00Z' }], app_settings: [ligne('jamaica', 'kim@x.co', { prenom: 'Kim', tel: '+33612345678' }), ligne('paris', 'ana@x.co')] }, { reel: true });
+  const o = { env: { ...env }, requireRole: async () => ({ id: 1 }), getSupabase: () => b, lireDesinscrits: async () => new Set(), lireSejours: async () => new Map([['jamaica', 'Jamaica']]), charger: async () => {} };
+  const { contacts } = JSON.parse((await traiter({ httpMethod: 'GET' }, o)).body);
+  assert.deepEqual(contacts.map(c => [c.email, c.first_name]), [['kim@x.co', 'Kim'], ['old@x.co', 'Old']]);
 });

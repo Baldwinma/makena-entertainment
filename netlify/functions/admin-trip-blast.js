@@ -13,6 +13,8 @@ function json(statusCode, body) {
 
 const mails = require('./lib/emails-site');
 const { ensembleDesinscrits, cle, lien, entetes } = require('./lib/desinscription');
+const { toutesLignes } = require('./lib/lignes');
+const { sejoursPublies } = require('./lib/noms-soirees');
 const { TRIP_CONFIGS, chargerSejours, sejourTermine } = require('./lib/trips');
 
 /** Lien de l'annonce : adresse du site (/page) complétée, ou lien https tel quel. */
@@ -100,10 +102,24 @@ function buildEmail(firstName, siteUrl, desinscription) {
 </html>`;
 }
 
+/** Inscrits par le billet Get notified d'un séjour (« notif:<séjour> »), au format de trip_interests. Lève si la lecture échoue. */
+async function inscritsBillet(supabase, lireSejours) {
+    const PREFIXE = 'site:liste:notif:';
+    const lignes = await toutesLignes(() => supabase.from('app_settings').select('key, value').like('key', PREFIXE + '%').order('key'));
+    if (!lignes.length) return [];
+    const sejours = await lireSejours();
+    return lignes.flatMap(l => {
+        const slug = String(l.key).slice(PREFIXE.length).split(':')[0];
+        if (!sejours.has(slug)) return [];
+        try { const v = JSON.parse(l.value); return v && v.email ? [{ id: l.key, first_name: v.prenom || null, last_name: null, email: v.email, phone: v.tel || null, country: null, guests: null, submitted_at: v.t }] : []; } catch { return []; }
+    });
+}
+const recentsDabord = (a, b) => String(b.submitted_at || '').localeCompare(String(a.submitted_at || ''));
+
 /** Requête → réponse. deps (tests) : env, charger(), requireRole, getSupabase, envoyer = envoyerParLots, lireDesinscrits = ensembleDesinscrits. */
 async function traiter(event, {
     env = process.env, requireRole: exigerRole = requireRole, getSupabase: base = getSupabase,
-    envoyer = envoyerParLots, lireDesinscrits = ensembleDesinscrits,
+    envoyer = envoyerParLots, lireDesinscrits = ensembleDesinscrits, lireSejours = sejoursPublies,
     charger = async () => { await mails.chargerEmails(); await chargerSejours(); }
 } = {}) {
     const admin = await exigerRole(event, 'gestion');
@@ -120,7 +136,9 @@ async function traiter(event, {
             .order('submitted_at', { ascending: false });
 
         if (error) return json(500, { error: 'Unable to load interest list.' });
-        return json(200, { contacts: data || [] });
+        let billets;
+        try { billets = await inscritsBillet(supabase, lireSejours); } catch (e) { console.error('admin-trip-blast, inscrits :', e.message); return json(500, { error: 'Unable to load interest list.' }); }
+        return json(200, { contacts: [...(data || []), ...billets].sort(recentsDabord) });
     }
 
     // POST — send blast
@@ -148,13 +166,15 @@ async function traiter(event, {
         /* e-mail marketing : jamais sans lien de désinscription */
         if (!lien('probe@makena.test', env)) return json(424, { error: 'unsubscribe_not_configured' });
 
-        const { data: allContacts, error } = await supabase
+        const { data: formulaire, error } = await supabase
             .from('trip_interests')
-            .select('first_name, last_name, email')
+            .select('first_name, last_name, email, submitted_at')
             .order('submitted_at', { ascending: false });
 
         if (error) return json(500, { error: 'Unable to load contacts.' });
-        if (!allContacts || allContacts.length === 0) return json(200, { sent: 0, message: 'No contacts found.' });
+        let allContacts;
+        try { allContacts = [...(formulaire || []), ...await inscritsBillet(supabase, lireSejours)].sort(recentsDabord); } catch (e) { console.error('admin-trip-blast, inscrits :', e.message); return json(500, { error: 'Unable to load contacts.' }); }
+        if (allContacts.length === 0) return json(200, { sent: 0, message: 'No contacts found.' });
 
         let contacts;
         if (essai !== null) {

@@ -16,7 +16,7 @@ const SOIREE = 'pt27_welcome_party';
 const post = body => ({ httpMethod: 'POST', headers: {}, body: JSON.stringify(body) });
 
 function requete(resultat) {
-    const q = { select: () => q, eq: () => q, order: () => q, then: (ok, ko) => Promise.resolve(resultat).then(ok, ko) };
+    const q = { select: () => q, eq: () => q, like: () => q, range: () => q, order: () => q, then: (ok, ko) => Promise.resolve(resultat).then(ok, ko) };
     return q;
 }
 const faux = tables => ({ from: t => requete(tables[t]) });
@@ -104,7 +104,7 @@ const CONTACTS = { data: [
 test('blast séjour : un désinscrit est exclu, en-têtes et lien dans le pied', async () => {
     mails.appliquerEmails({ annonce: { sujet: 'Custom subject' } });
     try {
-        const d = deps({ trip_interests: CONTACTS });
+        const d = deps({ trip_interests: CONTACTS, app_settings: { data: [], error: null } });
         const r = await trip.traiter(post({}), d);
         assert.equal(r.statusCode, 200);
         assert.deepEqual(JSON.parse(r.body), { sent: 1, failed: [], total: 1, excluded: 1 });
@@ -120,14 +120,14 @@ test('blast séjour : un désinscrit est exclu, en-têtes et lien dans le pied',
 test('blast séjour : adresses ciblées désinscrites exclues aussi ; sans secret 424 ; lecture en échec 500', async () => {
     mails.appliquerEmails({ annonce: { sujet: 'Custom subject' } });
     try {
-        const d = deps({ trip_interests: CONTACTS });
+        const d = deps({ trip_interests: CONTACTS, app_settings: { data: [], error: null } });
         const r = await trip.traiter(post({ emails: ['PAT@mail.com', 'ana@mail.com'] }), d);
         assert.equal(JSON.parse(r.body).excluded, 1);
         assert.equal(d.appels[0].messages.length, 1);
-        const d2 = deps({ trip_interests: CONTACTS }, { env: { ...ENV, UNSUBSCRIBE_SECRET: '' } });
+        const d2 = deps({ trip_interests: CONTACTS, app_settings: { data: [], error: null } }, { env: { ...ENV, UNSUBSCRIBE_SECRET: '' } });
         assert.equal((await trip.traiter(post({}), d2)).statusCode, 424);
         assert.equal(d2.appels.length, 0);
-        const d3 = deps({ trip_interests: CONTACTS }, { lireDesinscrits: async () => { throw new Error('x'); } });
+        const d3 = deps({ trip_interests: CONTACTS, app_settings: { data: [], error: null } }, { lireDesinscrits: async () => { throw new Error('x'); } });
         const r3 = await trip.traiter(post({}), d3);
         assert.equal(r3.statusCode, 500);
         assert.equal(JSON.parse(r3.body).error, 'unsubscribe_read');

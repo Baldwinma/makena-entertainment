@@ -17,8 +17,10 @@ test('voyage, prix masqués : aucun prix non plus dans le choix de chambre de la
   const sans = MODELES.voyage.rendre({ galerie: [], instagram: [], ...jam, masquer: { prix: true } }, ctxRendu).corps;
   const prix = jam.tarifs.liste.map(c => c.prix).filter(Boolean);
   assert.ok(prix.length && prix.every(p => avec.includes(p)), 'cas réel : des prix sont affichés');
-  assert.match(sans, /name="roomPreference"/, 'le choix de chambre reste');
-  for (const p of prix) assert.ok(!sans.includes(p), `prix ${p} encore visible`);
+  assert.match(sans, /data-lb-choix="Triple share"/, 'le choix de chambre reste (billet)');
+  const ancien = MODELES.voyage.rendre({ galerie: [], instagram: [], ...jam, masquer: { prix: true }, inscription_formulaire: true }, ctxRendu).corps;
+  assert.match(ancien, /name="roomPreference"/, 'le choix de chambre reste (ancien formulaire)');
+  for (const p of prix) for (const h of [sans, ancien]) assert.ok(!h.includes(p), `prix ${p} encore visible`);
 });
 
 test('médiathèque : même photo avec deux vidéos différentes = deux médias ; un média en double n’entre qu’une fois', () => {

@@ -2,11 +2,11 @@
 // inclus regroupés dans une seule carte, liste d'intérêt plus courte avec ses raisons de s'inscrire.
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
-import { chromium, serveur, horsLigne, rendu } from './aide.mjs';
+import { chromium, serveur, horsLigne, rendu, ancienFormulaire } from './aide.mjs';
 import { MODELES } from '../netlify/functions/lib/site/modeles/index.mjs';
 
 let srv, b;
-before(async () => { srv = await serveur(); b = await chromium.launch(); });
+before(async () => { srv = await serveur(ancienFormulaire('jamaica')); b = await chromium.launch(); });
 after(async () => { await b.close(); srv.close(); });
 const page = async w => {
   const ctx = await b.newContext({ viewport: { width: w, height: 900 }, reducedMotion: 'reduce' }); await horsLigne(ctx);
@@ -21,7 +21,7 @@ test('admin : prix par nuit (option) et raisons de s’inscrire à la liste', ()
 });
 
 test('prix : prix par nuit à côté du prix, bouton « Hold this room » qui choisit la chambre dans le formulaire', async () => {
-  const h = await rendu('/jamaica');
+  const h = await rendu('/jamaica', ancienFormulaire('jamaica'));
   assert.match(h, /class="vo-pn">~\$142 a night</);
   assert.match(h, /<a class="[^"]*vo-garder[^"]*" href="#interet" data-room="double"/);
   const p = await page(375);
@@ -31,7 +31,7 @@ test('prix : prix par nuit à côté du prix, bouton « Hold this room » qui ch
   assert.deepEqual(p.errs, []);
 });
 
-test('mobile : prix en carrousel horizontal, semaine et inclus compacts, formulaire court', async () => {
+test('mobile : prix en carrousel horizontal, semaine et inclus compacts, ancien formulaire court', async () => {
   const p = await page(375);
   const r = await p.evaluate(() => {
     const H = id => document.getElementById(id).getBoundingClientRect().height;

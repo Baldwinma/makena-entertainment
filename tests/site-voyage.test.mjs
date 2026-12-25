@@ -2,14 +2,14 @@ import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
-import { serveur, chromium, horsLigne, rendu, RACINE } from './aide.mjs';
+import { serveur, chromium, horsLigne, rendu, ancienFormulaire, RACINE } from './aide.mjs';
 import page from '../netlify/functions/page.mjs';
 import { DEFAUTS } from '../netlify/functions/lib/site/defauts.gen.mjs';
 
 const sans = async () => null;
 
 test('jamaica : formulaire d\'intérêt avec les mêmes champs qu\'avant, voyage repérable', async () => {
-  const h = await rendu('/jamaica');
+  const h = await rendu('/jamaica', ancienFormulaire('jamaica'));
   assert.match(h, /<form[^>]+data-voyage-interet[^>]+data-trip="jamaica-april-2027"/);
   for (const n of ['firstName', 'lastName', 'email', 'phone', 'country', 'guests', 'roomPreference']) assert.match(h, new RegExp(`name="${n}"`), n);
   assert.match(h, /<script src="\/assets\/site\/voyage\.js\?v=\w+" defer>/);
@@ -47,11 +47,11 @@ before(async () => { srv = await serveur(); b = await chromium.launch(); });
 after(async () => { await b.close(); srv.close(); });
 
 test('jamaica : erreurs au départ du champ, envoi identique à l\'ancien formulaire', async () => {
-  const ctx = await b.newContext({ viewport: { width: 375, height: 800 } }); await horsLigne(ctx);
+  const vieux = await serveur(ancienFormulaire('jamaica')), ctx = await b.newContext({ viewport: { width: 375, height: 800 } }); await horsLigne(ctx);
   let corps = null;
   await ctx.route('**/.netlify/functions/trip-interest', r => { corps = JSON.parse(r.request().postData()); r.fulfill({ status: 200, contentType: 'application/json', body: '{"ok":true}' }); });
   const p = await ctx.newPage(); const errs = []; p.on('pageerror', e => errs.push(e.message));
-  await p.goto(srv.url + '/jamaica', { waitUntil: 'load' });
+  await p.goto(vieux.url + '/jamaica', { waitUntil: 'load' });
   await p.fill('[name="email"]', 'pas-un-mail'); await p.locator('[name="email"]').blur();
   assert.match(await p.locator('#vi-email-err').textContent(), /email/i);
   await p.fill('[name="firstName"]', 'Ada'); await p.fill('[name="lastName"]', 'L'); await p.fill('[name="email"]', 'ada@example.com');
@@ -61,7 +61,7 @@ test('jamaica : erreurs au départ du champ, envoi identique à l\'ancien formul
   await p.waitForSelector('[data-voyage-ok]:not([hidden])');
   assert.deepEqual(corps, { firstName: 'Ada', lastName: 'L', email: 'ada@example.com', phone: '+1 555 0100', country: 'Canada', guests: '2', trip: 'jamaica-april-2027', roomPreference: 'triple' });
   assert.deepEqual(errs, []);
-  await ctx.close();
+  await ctx.close(); vieux.close();
 });
 
 for (const chemin of ['/jamaica', '/trips', '/punta-cana']) for (const w of [320, 375, 1280]) {

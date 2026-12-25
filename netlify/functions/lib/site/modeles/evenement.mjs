@@ -10,6 +10,7 @@ import { tailles, prechargerImage } from '../tailles.mjs';
 import { reduite } from '../reduite.mjs';
 import { pastilles } from './pastilles.mjs';
 import { landing, TAILLES_HAUT } from './landing.mjs';
+import { CHAMPS_NOTIF, attrBillet, aBillet, billet, choixDe, CSS_BILLET, JS_BILLET } from './billet-notif.mjs';
 
 const L = (fr, en) => ({ fr, en });
 const T = (cle, fr, en, o = {}) => ({ cle, type: 'texte', libelle: L(fr, en), ...o });
@@ -54,6 +55,7 @@ export const schema = [
   TL('billet_texte', 'Ce que comprend le billet', 'What the ticket includes', { max: 160, aide: L('Une phrase sous les releases. Vide : rien.', 'One line under the releases. Empty: nothing.') }),
   LIEN('billets', 'Lien d\'achat', 'Buy link'),
   LIEN('inscription', 'Lien « Get notified »', '“Get notified” link', { defaut: '/sign-up' }),
+  ...CHAMPS_NOTIF,
   { cle: 'suite', type: 'groupe', libelle: L('Prochaine édition (soirée passée)', 'Next edition (past party)'), champs: [
     T('titre', 'Titre', 'Title', { requis: true }), { cle: 'debut', type: 'date', libelle: L('Premier jour', 'First day'), requis: true },
     { cle: 'fin', type: 'date', libelle: L('Dernier jour', 'Last day') }, LIEN('lien', 'Lien', 'Link', { requis: true })] },
@@ -126,11 +128,14 @@ function billetsApercu(d) {
 </div></section>`;
 }
 
+/** Soirée à venir : son propre billet. Passée : le billet de sa destination (d._notif, pour la prochaine édition) ou Sign up. */
+const attrSoiree = d => (d._notif || d.statut === 'passe' ? '' : attrBillet(d));
+
 /** Le bouton principal dépend du statut : billets, prochaine édition ou inscription. */
 function action(d) {
   if (d.statut === 'en_vente' && d.billets) return { texte: d.prix_des ? tt('evenement.billets_des', { price: d.prix_des }) : tt('evenement.billets'), lien: d.billets, ev: 'event_tickets' };
   if (aSuite(d)) return { texte: tt('evenement.suite'), lien: d.suite.lien, ev: 'event_next' };
-  return { texte: tt('partage.inscrire'), lien: d._notif || d.inscription || '/sign-up', ev: 'event_notify' };
+  return { texte: tt('partage.inscrire'), lien: d._notif || d.inscription || '/sign-up', ev: 'event_notify', attr: attrSoiree(d) };
 }
 
 function haut(d) {
@@ -145,7 +150,7 @@ function haut(d) {
   ${avenir ? `<div class="fs-cd" data-cible="${e(instant(d.date, d.debut, d.ville, d.lieu))}" aria-hidden="true" hidden>${compte('evenement.avant', true)}</div>` : ''}
   ${d.statut === 'en_vente' && d.billet_id && !enLigne(d) ? `<p class="ev-pal" data-ticket-id="${e(d.billet_id)}" aria-live="polite" hidden></p>` : ''}
   ${aSuite(d) ? `<p class="ev-fini"><b>${th('evenement.fini')}</b> ${e(d.suite.titre)}: <span>${e(periode(d.suite.debut, d.suite.fin))}</span></p>` : ''}
-  <div class="fs-bt">${enLigne(d) ? lienBillets(d) : `<a class="mk-btn mk-btn--org" href="${href(a.lien)}" data-mk-ev="${a.ev}" data-s="${e(d.slug)}">${e(a.texte)}</a>`}${d.festival && d.festival.lien ? `<a class="mk-btn mk-btn--line" href="${href(d.festival.lien)}">${th('evenement.toutes', { festival: d.festival.nom })}</a>` : ''}</div>
+  <div class="fs-bt">${enLigne(d) ? lienBillets(d) : `<a class="mk-btn mk-btn--org" href="${href(a.lien)}"${a.attr ? ` ${a.attr}` : ''} data-mk-ev="${a.ev}" data-s="${e(d.slug)}">${e(a.texte)}</a>`}${d.festival && d.festival.lien ? `<a class="mk-btn mk-btn--line" href="${href(d.festival.lien)}">${th('evenement.toutes', { festival: d.festival.nom })}</a>` : ''}</div>
  </div></div></section>`;
 }
 
@@ -208,8 +213,8 @@ export function rendre(d0, ctx) {
   const artistes = r._artistes.filter(x => x && x.nom).map(x => ({ '@type': 'Person', name: x.nom }));
   if (artistes.length) ld.performer = artistes;
   if (ld.offers && /^\d{4}-\d{2}-\d{2}$/.test(d.ouverture || '')) ld.offers.validFrom = d.ouverture;
-  const ld1 = d.landing === true ? landing(d, { vente: enLigne(d) }) : null;
-  return {
+  const ld1 = d.landing === true ? landing(d, { vente: enLigne(d), attr: attrSoiree(d) }) : null;
+  const page = {
     titre: `${d.nom} · ${d.ville} · ${quand} | ${ctx.marque.nom}`,
     description: `${d.accroche} ${quand}, ${horaire(d)}${d.lieu ? ', ' + d.lieu : ''}.`.slice(0, 300),
     image: imageSure(d.photo),
@@ -220,6 +225,9 @@ export function rendre(d0, ctx) {
     ...(ld1 ? { tete: `${prechargerImage(photo(d.photo), TAILLES_HAUT)}\n<link rel="stylesheet" href="/assets/site/landing.css">`,
       corps: ld1.corps + regles(d) + SCRIPT_LANDING, barre: ld1.barre } : {}),
     ...(ld1 ? {} : { corps: [haut, billets, texte, regles].map(f => f(d)).filter(Boolean).join('\n') + (enLigne(d) ? SCRIPT_BILLETS : d.statut === 'en_vente' && d.billet_id ? SCRIPT_PALIERS : '') }),
-    ...(ld1 ? {} : { barre: `<div class="mk-sb"><span class="mk-sb-l"><span class="mk-mono">${e(quand)}</span><b>${e(d.nom)}</b></span>${enLigne(d) ? lienBillets(d, ' ev-sbb') : `<a class="mk-btn mk-btn--org" href="${href(a.lien)}" data-mk-ev="${a.ev}" data-s="${e(d.slug)}">${e(a.texte)}</a>`}</div>` }),
+    ...(ld1 ? {} : { barre: `<div class="mk-sb"><span class="mk-sb-l"><span class="mk-mono">${e(quand)}</span><b>${e(d.nom)}</b></span>${enLigne(d) ? lienBillets(d, ' ev-sbb') : `<a class="mk-btn mk-btn--org" href="${href(a.lien)}"${a.attr ? ` ${a.attr}` : ''} data-mk-ev="${a.ev}" data-s="${e(d.slug)}">${e(a.texte)}</a>`}</div>` }),
   };
+  if (!aBillet(page.corps + page.barre)) return page;
+  return { ...page, tete: page.tete + CSS_BILLET + JS_BILLET,
+    corps: `${page.corps}\n${billet({ nom: d.nom, dates: dateLongue(d.date), photo: imageSure(d.notif_photo) || photo(d.photo), choix: choixDe(d.notif_choix) })}` };
 }

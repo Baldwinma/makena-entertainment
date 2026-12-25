@@ -37,12 +37,55 @@ test('ancien formulaire coché ou autre lien : pas de billet ; destination en ve
   assert.doesNotMatch(await rendu('/portimao', pages({ 'site:page:en:portimao': { ...lire('portimao'), statut: 'en_vente', ouverture: '' } })), /id="ls-billet"/);
 });
 
-test('page d’une soirée pas en vente : Get notified mène au billet de sa destination ; en vente ou autre lien : inchangé', async () => {
-  const S = { ...lire('dc-welcome-party'), statut: 'annonce', date: '2027-09-02', suite: null, landing: true };
-  const soiree = dc => rendu('/events/dc-welcome-party', pages({ 'site:page:en:dc-welcome-party': S, ...(dc ? { 'site:page:en:dc': { ...DC, ...dc } } : {}) }));
-  assert.match(await soiree(), /href="\/afro-plus-dc#get-notified"[^>]*event_notify/);
-  for (const dc of [{ statut: 'en_vente' }, { inscription_formulaire: true }]) assert.doesNotMatch(await soiree(dc), /#get-notified/);
-  assert.match(await rendu('/events/dc-welcome-party', pages({ 'site:page:en:dc-welcome-party': { ...S, inscription: '/contact' } })), /href="\/contact"[^>]*event_notify/);
+const W = lire('dc-welcome-party'), J = lire('jamaica');
+const billetDe = h => h.split('<template id="ls-billet">')[1] || '';
+
+test('soirée pas en vente : son propre billet sur sa page (nom, date, affiche), avec ou sans destination', async () => {
+  for (const plus of [{ landing: true }, { landing: true, festival: { nom: '', lien: '' } }]) {
+    const h = await rendu('/events/dc-welcome-party', pages({ 'site:page:en:dc-welcome-party': { ...W, statut: 'annonce', date: '2027-09-02', suite: null, ...plus } }));
+    assert.match(h, /data-liste="notif:dc-welcome-party"[^>]*event_notify/);
+    assert.match(h, /festival\/billet\.css/); assert.match(h, /festival\/liste\.js/);
+    assert.match(billetDe(h), /Welcome Party/); assert.match(billetDe(h), /September 2, 2027|Sep 2/);
+    assert.deepEqual(choix(billetDe(h)), []);
+  }
+});
+
+test('soirée : en vente, ancien formulaire ou autre lien = pas de billet ; passée = billet de sa destination', async () => {
+  const soiree = (plus, dc) => rendu('/events/dc-welcome-party', pages({ 'site:page:en:dc-welcome-party': { ...W, date: '2027-09-02', suite: null, landing: true, statut: 'annonce', ...plus }, ...(dc ? { 'site:page:en:dc': { ...DC, ...dc } } : {}) }));
+  assert.equal(billetDe(await soiree({ statut: 'en_vente' })), '');
+  assert.equal(billetDe(await soiree({ inscription_formulaire: true })), '');
+  assert.match(await soiree({ inscription: '/contact' }), /href="\/contact"[^>]*event_notify/);
+  assert.match(await soiree({ statut: 'passe' }), /href="\/afro-plus-dc#get-notified"/);
+  assert.doesNotMatch(await soiree({ statut: 'passe' }, { statut: 'en_vente' }), /#get-notified/);
+});
+
+test('séjour : billet avec ses chambres, le texte et le groupe WhatsApp de la liste ; ancien formulaire sur demande', async () => {
+  const h = await rendu('/jamaica'), t = billetDe(h);
+  assert.doesNotMatch(h, /data-voyage-interet/);
+  assert.equal((h.match(/data-liste="notif:jamaica"/g) || []).length, 6, 'haut, 3 chambres, section, bande');
+  assert.deepEqual(choix(t), ['Triple share', 'Double share', 'Single room']);
+  assert.match(t, /Room preference/); assert.match(t, /as soon as bookings open for Jamaica 2027/); assert.match(t, /chat\.whatsapp\.com/); assert.match(t, /--lb-y:20%/, 'visages gardés');
+  const ancien = await rendu('/jamaica', pages({ 'site:page:en:jamaica': { ...J, inscription_formulaire: true } }));
+  assert.match(ancien, /data-voyage-interet/); assert.equal(billetDe(ancien), '');
+  assert.equal(billetDe(await rendu('/jamaica', pages({ 'site:page:en:jamaica': { ...J, statut: 'en_vente', reserver: { texte: 'Book', href: '/book' }, interet: null } }))), '');
+});
+
+test('séjour : « Hold this room » ouvre le billet, chambre déjà choisie, une seule à la fois', async () => {
+  const c = await b.newContext({ viewport: { width: 390, height: 800 } }); await horsLigne(c);
+  const p = await c.newPage(); const envois = []; p.errs = []; p.on('pageerror', e => p.errs.push(e.message));
+  await p.route('**/.netlify/functions/liste-courte', r => { envois.push(r.request().postDataJSON()); return r.fulfill({ status: 200, contentType: 'application/json', body: '{"ok":true}' }); });
+  await p.goto(srv.url + '/jamaica');
+  await p.locator('.vo-garder[data-room="triple"]').evaluate(a => a.click());
+  await p.waitForSelector('.lb-sh[open]');
+  const pris = () => p.$$eval('.lb-sh [aria-pressed="true"]', l => l.map(x => x.dataset.lbChoix));
+  assert.deepEqual(await pris(), ['Triple share']);
+  await p.click('.lb-sh [data-lb-choix="Single room"]');
+  assert.deepEqual(await pris(), ['Single room']);
+  await p.fill('#lb-e', 'kim@example.com'); await p.click('.lb-f button[type="submit"]');
+  await p.waitForSelector('.lb-fin:not([hidden])');
+  assert.deepEqual([envois[0].liste, envois[0].choix], ['notif:jamaica', ['Single room']]);
+  assert.deepEqual(p.errs, []);
+  await c.close();
 });
 
 test('/afro-plus-dc#get-notified : le billet s’ouvre tout seul, l’inscription part dans notif:dc ; sans l’ancre, rien', async () => {

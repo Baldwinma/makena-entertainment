@@ -6,6 +6,8 @@ import { completer, sansMasques } from './champs.mjs';
 import { periodeCourte, prixBillet } from './format.mjs';
 import { imageSure } from './echappe.mjs';
 import catalogue from '../ticket-catalog.js';
+import { reduite } from './reduite.mjs';
+import fenetre from '../fenetre-paiement.js';
 import { programmeAuto } from './programme-auto.mjs';
 import { guideAuto, besoinProgramme } from './guide-auto.mjs';
 import { voyagesAuto } from './voyages-auto.mjs';
@@ -277,7 +279,7 @@ export async function chargerOffres(lireReglage, { maintenant = new Date() } = {
   const auj = maintenant.toISOString().slice(0, 10), jour = /^\d{4}-\d{2}-\d{2}$/;
   const index = (await lireIndex(lireReglage)).filter(p => ['evenement', 'festival'].includes(p.modele) && p.statut === 'publie');
   const pages = (await Promise.all(index.map(p => chargerPage({ id: p.id, lireReglage }).catch(() => null)))).filter(Boolean);
-  const soirees = [], passes = [];
+  const soirees = [], passes = [], lieux = [];
   for (const { page, contenu: d } of pages) {
     if (page.modele === 'evenement') {
       const b = d.statut === 'en_vente' && !d.billets && d.billet_id && catalogue.getTicketDefinition(d.billet_id);
@@ -285,6 +287,7 @@ export async function chargerOffres(lireReglage, { maintenant = new Date() } = {
       soirees.push({ id: d.billet_id, nom: String(d.nom || b.name), date: d.date, quand: periodeCourte(d.date), href: page.chemin, image: imageSure(d.photo) || '',
         groupe: (d.festival && d.festival.lien) || '', ville: String(d.ville || ''), prix: b.amount, devise: b.currency || 'eur' });
     } else if (d.statut === 'en_vente' && jour.test(d.debut || '') && (d.fin || d.debut) >= auj) {
+      lieux.push({ groupe: page.chemin, ville: String(d.ville || ''), pays: String(d.pays || ''), photo: reduite(imageSure(d.photo_haut)) || '' });
       for (const p of (d.packages && d.packages.liste) || []) {
         const b = catalogue.getTicketDefinition(p.billet_id), choix = catalogue.choixDuPass(p.billet_id, d.evenements);
         const couvertes = choix ? choix.soirees || [] : b && catalogue.soireesIncluses(p.billet_id, d.evenements) || [];
@@ -305,7 +308,8 @@ export async function chargerOffres(lireReglage, { maintenant = new Date() } = {
   const vues = new Set(); /* une soirée en vente par sa page et par le programme : proposée une fois (la page d'abord) */
   const uniques = soirees.filter(o => !vues.has(o.id) && vues.add(o.id));
   uniques.sort((a, b) => a.date.localeCompare(b.date) || a.nom.localeCompare(b.nom));
-  return { soirees: uniques, passes };
+  /* lieux et fenetre : billet de la fenêtre de paiement (photo de la destination, réglages de l'admin) */
+  return { soirees: uniques, passes, lieux, fenetre: fenetre.depuisTexte(await Promise.resolve(lireReglage(fenetre.CLE)).catch(() => null)) };
 }
 
 /** Nom affiché de chaque billet (soirée ou pass), lu dans les pages publiées : Map billet_id → nom.

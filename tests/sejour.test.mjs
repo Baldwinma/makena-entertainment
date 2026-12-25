@@ -68,7 +68,7 @@ test('chambre partagée pour 2 : même requête de paiement qu’avant ; erreur 
   await p.check('#sj-conditions');
   await p.click('[data-sj-payer]');
   await p.waitForSelector('#sj-err-3:has-text("Sold out")');
-  assert.deepEqual(p.envoi, { tripId: 'AS2027', roomType: 'shared', guestCount: 2, paymentType: 'deposit', needsRoommate: false, currency: 'USD',
+  assert.deepEqual(p.envoi, { tripId: 'AS2027', roomType: 'shared', guestCount: 2, paymentType: 'deposit', needsRoommate: false, currency: 'USD', theme: 'light',
     guests: [{ firstName: '<b>Ama</b>', lastName: '', email: 'ama@x.y', phone: '+1 555 0100', country: 'Ghana' }, { firstName: 'Kofi', lastName: '', email: 'kofi@x.y', phone: '', country: '' }] });
   assert.equal(await p.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), 0);
   assert.deepEqual(p.errs, []);

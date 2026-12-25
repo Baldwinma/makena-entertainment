@@ -139,7 +139,10 @@ function dialogue(d) {
   <label class="sj-case"><input type="checkbox" id="sj-conditions"><span>${e(d.case)}</span></label>
   <p class="vo-err" id="sj-err-3" role="alert"></p>
   <div class="sj-nav"><button class="mk-btn mk-btn--line" type="button" data-sj-aller="2">${th('reservation.retour')}</button><button class="mk-btn mk-btn--org" type="button" data-sj-payer>${th('reservation.payer')}</button></div></section>
- <section class="sj-et" data-sj-etape="4" hidden><h3>${th('reservation.securiser')}</h3><p class="sj-sous" data-sj-paie-sous></p><div data-sj-stripe class="sj-stripe"></div><p class="vo-err" id="sj-err-4" role="alert"></p></section>
+ <section class="sj-et" data-sj-etape="4" hidden><div class="bp"><i class="bp-sous" style="--i:1" data-sj-liasse></i><div class="bp-tout">
+  <div class="bp-haut"><div class="bp-photo bp-photo--seule" style="background-image:url(${e(moyenne(imageSure(d.photo) || '/images/accueil/boat.webp'))})"></div><div class="bp-infos"><div><b>${e(d.lieu)}</b><span>${e(d.dates)}</span><span data-sj-b-chambre></span></div></div></div>
+  <div class="bp-corps" data-sj-corps><div><h3>${th('reservation.securiser')}</h3><p class="sj-sous" data-sj-paie-sous></p><div data-sj-stripe class="sj-stripe"></div><p class="vo-err" id="sj-err-4" role="alert"></p></div></div>
+  <div class="bp-bas"><span class="bp-cb" aria-hidden="true"></span><b class="bp-n" data-sj-b-n></b><p class="bp-garde bp-garde--oui">${th('reservation.billet_confirme')}</p></div></div></div></section>
  <section class="sj-et" data-sj-etape="5" hidden><div class="sj-ok"><h3>${e(d.succes_titre)}</h3><p>${th('reservation.reference')}</p><p class="sj-ref mk-mono" data-sj-ref></p>${d.succes_texte ? `<p>${e(d.succes_texte)}</p>` : ''}${d.groupe ? `<a class="mk-btn mk-btn--org" href="${href(d.groupe)}" target="_blank" rel="noopener">${th('reservation.groupe')}</a>` : ''}</div></section>
 </dialog>`;
 }
@@ -175,7 +178,7 @@ export function rendre(d, ctx) {
     titre: `${titre} · ${d.dates} | ${tt('reservation.suffixe')}`,
     description: `${d.accroche}`.slice(0, 300),
     image: imageSure(d.photo), image_alt: d.photo_alt,
-    tete: `<link rel="stylesheet" href="/assets/festival/festival.css">\n<link rel="stylesheet" href="/assets/site/evenement.css">\n<link rel="stylesheet" href="/assets/site/voyage.css">\n<link rel="stylesheet" href="/assets/site/sejour.css">\n<script src="/assets/festival/festival.js" defer></script>\n<script src="/assets/site/sejour.js" defer></script>`,
+    tete: `<link rel="stylesheet" href="/assets/festival/festival.css">\n<link rel="stylesheet" href="/assets/site/evenement.css">\n<link rel="stylesheet" href="/assets/site/voyage.css">\n<link rel="stylesheet" href="/assets/site/achat.css">\n<link rel="stylesheet" href="/assets/site/sejour.css">\n<script src="/assets/festival/festival.js" defer></script>\n<script src="/assets/site/sejour.js" defer></script>`,
     classe: 'fs ev vo sj',
     corps: `<div data-sejour='${json}'></div>\n${haut(d)}\n${choix(d, ch, ski)}\n${dialogue(d)}`,
     barre: `<div class="mk-sb"><span class="mk-sb-l"><span class="mk-mono">${e(d.dates)}</span><b>${e(titre)}</b></span><a class="mk-btn mk-btn--org" href="#reserver">${th('partage.reserver')}</a></div>`,

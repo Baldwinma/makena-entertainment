@@ -69,7 +69,7 @@ test('refus (soirée complète) : message du serveur gardé, Back to cart rouvre
   assert.equal(await p.locator('[data-checkout-reessayer]').count(), 0);
   const retour = p.locator('[data-checkout-panier]');
   assert.ok(await retour.isVisible());
-  assert.ok((await retour.evaluate(x => x.getBoundingClientRect().height)) >= 44);
+  assert.ok((await retour.evaluate(x => x.offsetHeight)) >= 44);
   await retour.click();
   await p.locator('.cart-panel--open').waitFor();
   await p.waitForFunction(() => !document.querySelector('#makena-checkout-modal.checkout-modal--open'), null, { timeout: 2000 }); // refermée après sa sortie animée

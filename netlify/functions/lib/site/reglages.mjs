@@ -7,6 +7,7 @@ import * as textes from './textes.mjs';
 import promo from '../codes-promo.js';
 import fp from '../paiement-fois.js';
 import inv from '../invitations.js';
+import fenetre from '../fenetre-paiement.js';
 
 const L = (fr, en) => ({ fr, en });
 const T = (cle, fr, en, o = {}) => ({ cle, type: 'texte', libelle: L(fr, en), ...o });
@@ -191,6 +192,13 @@ const SCHEMA_INVITATIONS = [
   { cle: 'billets', type: 'cases', source: 'soirees', si: ['portee', 'billets'], libelle: L('Soirées choisies', 'Chosen nights') },
 ];
 
+/* fenêtre de paiement : ce que le client voit autour du formulaire Stripe */
+const SCHEMA_FENETRE = [
+  B('couleurs', 'Formulaire aux couleurs du thème', 'Form in the theme colours'),
+  B('affiches', 'Affiches des soirées sur le billet', 'Party posters on the ticket'),
+  B('liasse', 'Autres billets qui dépassent derrière', 'Other tickets sticking out behind'),
+];
+
 export const REGLAGES = {
   sejours: { cle: trips.CLE, schema: SCHEMA_SEJOURS, defauts: () => ({ sejours: structuredClone(trips.DEFAUTS_SEJOURS) }), erreurs: erreursSejours, purge: ['site'] },
   emails: { cle: mails.CLE, schema: SCHEMA_EMAILS, defauts: () => structuredClone(mails.DEFAUTS_EMAILS) },
@@ -203,5 +211,6 @@ export const REGLAGES = {
       ...(c.portee === 'destinations' && !(c.destinations || []).length ? [{ champ: 'destinations', code: 'bornes', message: L('choisissez au moins une destination', 'pick at least one destination') }] : []),
       ...(c.portee === 'billets' && !(c.billets || []).length ? [{ champ: 'billets', code: 'bornes', message: L('choisissez au moins une soirée', 'pick at least one night') }] : []),
       ...['seuil', 'offertes', 'validite_mois'].filter(k => (k === 'seuil' || c[k] != null) && !Number.isInteger(c[k])).map(k => ({ champ: k, code: 'bornes', message: L('nombre entier', 'whole number') }))] },
+  fenetre_paiement: { cle: fenetre.CLE, schema: SCHEMA_FENETRE, fusionner: true, defauts: () => ({ ...fenetre.DEFAUTS }), purge: ['site'] },
   textes: { cle: textes.CLE, schema: textes.SCHEMA_TEXTES, defauts: () => structuredClone(textes.DEFAUTS_TEXTES), purge: ['site'] },
 };

@@ -33,7 +33,7 @@ test('Outils : taille, versions des réglages et cache n’existent que là ; un
     await p.click('[data-rg-onglet="outils"]');
     await p.waitForSelector('.ta');
     assert.match(p.url(), /#\/reglages\/outils$/);
-    assert.deepEqual(await p.$$eval('[data-rg-versions]', l => l.map(x => x.dataset.rgVersions)), ['ambassadeurs', 'invitations', 'emails', 'sejours', 'textes', 'meta']);
+    assert.deepEqual(await p.$$eval('[data-rg-versions]', l => l.map(x => x.dataset.rgVersions)), ['ambassadeurs', 'invitations', 'fenetre_paiement', 'emails', 'sejours', 'textes', 'meta']);
     assert.equal(await p.locator('[data-rg-vider-cache]').count(), 1);
     await p.click('[data-rg-versions="sejours"]');
     await p.click('[data-ad-historique] [data-version="0"] button');

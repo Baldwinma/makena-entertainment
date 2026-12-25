@@ -61,8 +61,8 @@ const INTRO = TL('intro', 'Texte principal', 'Main text', { max: 1500 });
 const SCHEMA_EMAILS = [
   T('contact', 'Adresse de contact affichée', 'Contact address shown', { requis: true, max: 120, motif: MAIL, aide: L('Remplace {contact} dans les e-mails.', 'Replaces {contact} in emails.') }),
   T('pied', 'Pied des e-mails de voyage', 'Footer of the trip emails', { max: 200 }),
-  groupeMail('billet', 'Billet (une soirée)', 'Ticket (one party)', '{event}, {name}, {contact}', [SUJET, TITRE, INTRO, T('aide', 'Aide sous le QR code', 'Help under the QR code', { max: 300 })]),
-  groupeMail('pass', 'Pass (plusieurs soirées)', 'Pass (several parties)', '{name}, {count}, {contact}', [SUJET, TITRE, INTRO, T('fin', 'Dernière ligne', 'Last line', { max: 300 })]),
+  groupeMail('billet', 'Billet (une soirée)', 'Ticket (one party)', '{event}, {name}, {contact}', [SUJET, TITRE, INTRO, T('bouton', 'Bouton', 'Button', { max: 60 }), T('aide', 'Aide sous le QR code', 'Help under the QR code', { max: 300 })]),
+  groupeMail('pass', 'Pass (plusieurs soirées)', 'Pass (several parties)', '{name}, {count}, {contact}', [SUJET, TITRE, INTRO, T('bouton', 'Bouton', 'Button', { max: 60 }), T('fin', 'Dernière ligne', 'Last line', { max: 300 })]),
   groupeMail('acompte', 'Séjour : acompte payé', 'Trip: deposit paid', '{trip}, {ref}, {name}', [SUJET, TITRE, INTRO]),
   groupeMail('colocation', 'Séjour : acompte en colocation', 'Trip: deposit with roommate matching', '{trip}, {ref}, {name}', [SUJET, TITRE, INTRO]),
   groupeMail('relance', 'Séjour : réservation non terminée', 'Trip: unfinished booking', '{name}, {trip}', [SUJET, TITRE, INTRO, T('urgence', 'Encadré « attention »', '“Heads up” box', { max: 300 }), T('bouton', 'Bouton', 'Button', { max: 60 })]),

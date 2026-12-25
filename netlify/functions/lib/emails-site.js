@@ -8,47 +8,49 @@ const CLE = 'site:emails';
 const DEFAUTS_EMAILS = {
     contact: 'admin@makenaevents.com',
     billet: {
-        sujet: 'Your Makena ticket: {event}',
-        titre: 'Your Makena Ticket',
-        intro: 'Thank you for your purchase. Keep this email ready for entry.',
-        aide: 'If you do not receive the QR code in your email, contact {contact}.'
+        sujet: 'You\'re in! Your ticket for {event}',
+        titre: 'Your ticket is ready',
+        bouton: 'Open my ticket',
+        intro: 'Hey {name}, thank you for booking with Makena. Your ticket for **{event}** is right below.\nWe scan the QR code at the door, so keep this email handy on your phone.',
+        aide: 'Can\'t see your QR code, or something looks off? Write to us at {contact} and we\'ll sort it out.'
     },
     pass: {
-        sujet: 'Your Makena tickets — {count} events',
-        titre: 'Your Makena Pass',
-        intro: 'Hey {name} — you\'re all set. Below are your individual tickets for each event. Show the QR code at the door for the event you\'re attending.',
-        fin: 'Questions? Contact us at {contact}'
+        sujet: 'You\'re in! Your {count} Makena tickets',
+        titre: 'Your Makena Pass is ready',
+        bouton: 'Open this ticket',
+        intro: 'Hey {name}, you\'re all set for **{count} events** with us.\nEach event has its own ticket below, with its own QR code. At the door, just show the one for that day.',
+        fin: 'Questions? We\'re here: {contact}'
     },
     acompte: {
-        sujet: '🎉 Deposit Confirmed — {trip} · {ref}',
-        titre: 'Deposit Confirmed!',
-        intro: 'You\'re locked in for **{trip}**.\nYour spot is secured — here\'s everything you need.'
+        sujet: 'Your spot is secured: {trip} · {ref}',
+        titre: 'Your spot is secured',
+        intro: 'Hey {name}, your deposit for **{trip}** is in. Your spot is officially yours.\nEverything you need is below. Keep this email: your booking reference is **{ref}**.'
     },
     colocation: {
-        sujet: '🤝 You\'re on the List — {trip} · {ref}',
-        titre: 'You\'re on the List!',
-        intro: 'Your deposit is confirmed for **{trip}**.\nMakena will personally match you with compatible roommate(s) and make introductions before the trip.'
+        sujet: 'You\'re in for {trip} · {ref}',
+        titre: 'You\'re in. Next up: your roommate',
+        intro: 'Hey {name}, your deposit for **{trip}** is confirmed and your spot is secured.\nThe next step is on us: Makena will personally match you with compatible roommate(s) and introduce you before the trip.'
     },
     relance: {
-        sujet: '{name}, your {trip} spot isn\'t reserved yet',
-        titre: 'Hey {name}, you left something behind',
-        intro: 'You started booking **{trip}** but never completed your deposit.\nYour spot is **NOT** reserved yet.',
-        urgence: '**Heads up:** Spots are filling up fast — don\'t lose yours.',
-        bouton: 'Complete My Booking →'
+        sujet: '{name}, your {trip} booking is almost done',
+        titre: 'Almost there, {name}',
+        intro: 'You started booking **{trip}**, but the deposit wasn\'t completed, so your spot is **not reserved yet**.\nPick up right where you left off.',
+        urgence: '**Good to know:** a spot is only held once your deposit is paid.',
+        bouton: 'Finish my booking →'
     },
     solde: {
-        sujet: '🎊 You\'re Fully Paid — {trip} · {ref}',
-        titre: 'You\'re Fully Paid!',
-        intro: 'Your payment is complete — you are **100% confirmed** for\n**{trip}**. We can\'t wait to see you there.'
+        sujet: 'You\'re fully paid for {trip} · {ref}',
+        titre: 'You\'re 100% confirmed',
+        intro: 'Hey {name}, your final payment is in: you\'re **100% confirmed** for **{trip}**.\nWe can\'t wait to see you there.'
     },
     annonce: {
-        sujet: '{name}, Punta Cana 2026 is Live 🌴 — Boat Party, 3 Pool Parties & More',
+        sujet: '{name}, Punta Cana 2026 is open 🌴',
         etiquette: '✈ Makena Group Travel · 2026',
-        titre: 'Hey {name}, bookings are open.',
-        intro: 'Punta Cana 2026 is officially live — 5 days, 5 themed events, zero planning on your end.\n\nWe\'ve upgraded the full itinerary. Boat party, three themed pool parties, adventure day, group dinner, and more — all included in the price.',
-        bouton: 'Reserve My Spot →',
+        titre: 'Hey {name}, bookings are open',
+        intro: 'Punta Cana 2026 is officially live: 5 days, 5 themed events, and zero planning on your end.\n\nThe full itinerary got an upgrade. Boat party, three themed pool parties, an adventure day, a group dinner and more, all included in the price.',
+        bouton: 'Reserve my spot →',
         lien: '/trips',
-        programme_titre: 'The Itinerary',
+        programme_titre: 'The itinerary',
         programme: [
             { jour: 'WED', titre: 'Arrival + Welcome Mixer + All White Pool Party', texte: 'Private transfers · Check-in · Welcome gift bag · All white pool party to kick things off' },
             { jour: 'THU', titre: 'Boat Party + Group Dinner', texte: 'Full-day boat party · Open bar · DJ · Group dinner & fun activities in the evening' },
@@ -56,147 +58,147 @@ const DEFAUTS_EMAILS = {
             { jour: 'SAT', titre: 'Adventure Day + Neon Pool Party', texte: 'Morning dune buggies & zip-lining · Finish the night with a neon pool party' },
             { jour: 'SUN', titre: 'Group Breakfast + Goodbye Drinks', texte: 'Last morning together · Group breakfast · Goodbye drinks · Group photo · Airport transfers' }
         ],
-        prix_titre: 'Pricing Per Person',
+        prix_titre: 'Price per person',
         prix: [
             { nom: 'Triple Share', note: '⚠ Very Limited', prix: '$650' },
             { nom: 'Double Share', note: '★ Most Popular', prix: '$799' },
             { nom: 'Single Room', note: '', prix: '$1,399' }
         ],
         prix_note: '$250 non-refundable deposit per person to secure your spot · Flights not included · Balance due date TBC',
-        inclus_titre: 'Everything\'s Included',
+        inclus_titre: 'Everything included',
         inclus: 'Boat Party (Open Bar + DJ)\nAll White Pool Party\nPink Pool Party\nNeon Pool Party\nAdventure Day (Buggies + Zip-line)\nPrivate Group Dinner\nAll Meals & Drinks at Resort\nRound-Trip Airport Transfers\nMakena Welcome Gift Bag\n5-Star All-Inclusive Resort',
-        second_bouton: '▶ View the Full Trip Deck',
+        second_bouton: '▶ See the full trip deck',
         second_lien: '/punta-cana-deck.html',
-        whatsapp_bouton: 'Join the WhatsApp Group',
+        whatsapp_bouton: 'Join the WhatsApp group',
         whatsapp: 'https://chat.whatsapp.com/JNc6URa4lsh5qwROm2Inxn?mode=gi_t',
-        pied: 'You\'re receiving this because you expressed interest in a Makena group trip.'
+        pied: 'You\'re getting this because you told us you were interested in a Makena group trip.'
     },
     panier: {
-        sujet: '{name}, your Makena tickets are still in your cart',
-        titre: 'Your tickets are waiting, {name}',
-        intro: 'You started an order but didn\'t finish it. Nothing is reserved until you pay, and prices go up with each release.',
+        sujet: '{name}, your Makena tickets are still waiting',
+        titre: 'Still coming, {name}?',
+        intro: 'You started an order but didn\'t get to the end. Nothing is held until payment, and the price moves up with each release.',
         bouton: 'Finish my order →',
-        pied: 'You get this email because you agreed to hear from Makena at checkout. Contact {contact} to stop.'
+        pied: 'You\'re getting this because you agreed to hear from Makena at checkout. To stop these emails, just write to {contact}.'
     },
     groupe_orga: {
         sujet: 'Your group for {event} is set',
         titre: '{count} spots saved, {name}',
-        intro: 'Each friend got their own link to pay their share ({amount}). Pay yours now and follow who has paid on your group page. Spots not paid by **{deadline}** go back on sale.',
+        intro: 'Nice one! Each friend got their own link to pay their share ({amount}). Pay yours now, then follow who has paid on your group page.\nSpots not paid by **{deadline}** go back on sale.',
         bouton: 'Open my group →'
     },
     groupe_invite: {
         sujet: '{organizer} saved you a spot at {event}',
         titre: 'Your spot is saved, {name}',
-        intro: '{organizer} is booking {event} for the group. Pay your share of **{amount}** before **{deadline}** to get your ticket. After that, your spot goes back on sale.',
+        intro: '{organizer} is getting the group together for **{event}** and saved a spot for you.\nPay your share of **{amount}** before **{deadline}** to get your ticket. After that, the spot goes back on sale.',
         bouton: 'Pay my share →'
     },
     groupe_rappel: {
         sujet: '{name}, your spot at {event} is still waiting',
         titre: 'Pay your share before {deadline}',
-        intro: '{organizer} saved you a spot at {event}. If your share ({amount}) isn’t paid by **{deadline}**, your spot goes back on sale.',
+        intro: 'Quick reminder: {organizer} saved you a spot at **{event}**. Pay your share (**{amount}**) by **{deadline}** to keep it. After that, it goes back on sale.',
         bouton: 'Pay my share →'
     },
     groupe_fin: {
-        sujet: 'Your group for {event}: final list',
+        sujet: 'Your group for {event}: the final list',
         titre: '{paid} of {count} spots paid',
-        intro: 'The payment window is closed. Paid tickets are confirmed and sent to each person. Unpaid spots went back on sale.',
+        intro: 'Hey {name}, the payment window is now closed. Every paid ticket is confirmed and sent to each person. Unpaid spots went back on sale.',
         bouton: 'See my group →'
     },
     groupe_retire: {
         sujet: 'Your spot at {event} was released',
         titre: '{organizer} updated the group',
-        intro: 'Hi {name}, {organizer} took you off the group for {event}, so your spot went back on sale. Nothing was charged. You can still get your own ticket on our site.',
+        intro: 'Hi {name}, {organizer} took you off the group for **{event}**, so your spot went back on sale. Nothing was charged.\nStill want to be there? You can get your own ticket on our site.',
         bouton: 'See tickets →'
     },
     groupe_annule: {
         sujet: 'The group for {event} was cancelled',
         titre: '{organizer} cancelled the group',
-        intro: 'Hi {name}, the group for {event} is cancelled and your unpaid spot went back on sale. Nothing was charged. You can still get your own ticket on our site.',
+        intro: 'Hi {name}, the group for **{event}** has been cancelled, and your unpaid spot went back on sale. Nothing was charged.\nStill want to be there? You can get your own ticket on our site.',
         bouton: 'See tickets →'
     },
     ambassadeur: {
         sujet: 'Welcome to the Makena Ambassadors, {name} 🎉',
         titre: 'You\'re in, {name}!',
-        intro: 'Your application is approved. Share your code with your community: it gives them **{percent}% off** Makena tickets, and every ticket sold with it counts toward your commission.',
+        intro: 'Your application is approved: welcome to the team. Share your code with your people. It gives them **{percent}% off** Makena tickets, and every ticket sold with it counts toward your commission.',
         code_titre: 'Your code',
-        fin: 'Questions? Reply to this email or contact {contact}.'
+        fin: 'Questions? Just reply to this email or write to {contact}.'
     },
     fp_confirmation: {
-        sujet: 'Your payment plan — {event}',
+        sujet: 'Your payment plan for {event} is set',
         titre: 'Your payment plan is set',
-        intro: 'Hey {name}, your first payment of **{amount}** is done and your tickets are on their way in a separate email.\nThe next payments will be taken from the same card on the dates below.'
+        intro: 'Hey {name}, your first payment of **{amount}** is done, and your tickets for **{event}** are on their way in a separate email.\nThe next payments will be taken from the same card on the dates below. Nothing else to do.'
     },
     fp_rappel: {
-        sujet: 'Reminder: {amount} for {event} on {date}',
+        sujet: 'Heads-up: {amount} for {event} on {date}',
         titre: 'Your next payment is coming up',
-        intro: 'Hey {name}, payment {n} of {count} (**{amount}**) will be taken from your card on **{date}**.'
+        intro: 'Hey {name}, payment {n} of {count} (**{amount}**) for **{event}** will be taken from your card on **{date}**.'
     },
     fp_recu: {
-        sujet: 'Payment received — {event} ({n} of {count})',
-        titre: 'Payment received',
-        intro: 'Hey {name}, we received **{amount}** for {event}. Thank you!'
+        sujet: 'Payment received: {event} ({n} of {count})',
+        titre: 'Payment received, thank you',
+        intro: 'Hey {name}, we received **{amount}** for **{event}**. That\'s payment {n} of {count} done. Thank you!'
     },
     fp_echec: {
-        sujet: 'Your payment for {event} was declined',
+        sujet: 'Your payment for {event} didn\'t go through',
         titre: 'Your payment didn\'t go through',
-        intro: 'Hey {name}, your card was declined for **{amount}** ({event}). We\'ll try again on **{retry}**. To use another card, tap the button below.',
+        intro: 'Hey {name}, your card was declined for **{amount}** ({event}). We\'ll try again on **{retry}**.\nTo use another card, tap the button below.',
         bouton: 'Update my card'
     },
     fp_annulation: {
-        sujet: 'Your {event} tickets are cancelled',
+        sujet: 'Your tickets for {event} are cancelled',
         titre: 'Your tickets are cancelled',
-        intro: 'Hey {name}, your card was declined several times, so your payment plan and your tickets for {event} are cancelled. Questions? Contact {contact}.'
+        intro: 'Hey {name}, we\'re sorry to send this one. Your card was declined several times, so your payment plan and your tickets for **{event}** have been cancelled.\nIf you think this is a mistake, or you need help, write to us at {contact}. We\'ll look into it with you.'
     },
     invitation_cadeau: {
         sujet: 'Your next Makena night is on us, {name}',
         titre: 'You earned {nights}',
-        intro: 'Your friends booked **{count} nights** with your invite link. Thank you! Type this code in your cart at checkout to get {nights} on us.',
+        intro: 'Your friends booked **{count} nights** with your invite link. Thank you for bringing them! Enter this code in your cart at checkout to get {nights} on us.',
         code_titre: 'Your code (one use)',
-        validite: 'Use it by {until}.',
+        validite: 'Valid until {until}.',
         bouton: 'Pick my free night',
-        ambassadeur: 'Bring friends often? Become a Makena ambassador',
-        fin: 'Questions? Contact {contact}.'
+        ambassadeur: 'Always bringing friends? Become a Makena ambassador',
+        fin: 'Questions? Write to {contact}.'
     },
     invitation_progres: {
         sujet: '{done} of {count}: {left} more for {nights}',
         titre: 'A friend just booked with your link',
-        intro: 'Hey {name}, your friends have booked **{done} of {count} nights** with your invite link. **{left} more** and {nights} is on us.',
+        intro: 'Hey {name}, nice! Your friends have booked **{done} of {count} nights** with your invite link. **{left} more** to get {nights} on us.',
         bouton: 'Share my link again',
-        fin: 'Questions? Contact {contact}.'
+        fin: 'Questions? Write to {contact}.'
     },
     retrouver: {
-        sujet: 'Your Makena tickets',
+        sujet: 'Here are your Makena tickets',
         titre: 'Here are your tickets',
-        intro: 'You asked for your tickets. Show the QR code at the door.',
+        intro: 'You asked for your tickets, so here they are. Show the QR code at the door and you\'re in.',
         code: 'Ticket code',
-        bouton: 'Open ticket',
-        fin: 'You did not ask for this? You can ignore this email. Questions? Contact {contact}.'
+        bouton: 'Open my ticket',
+        fin: 'Didn\'t ask for this? You can safely ignore this email. Questions? Write to {contact}.'
     },
     attente: {
         sujet: 'A spot just opened for {event}',
         titre: 'Good news: {event} has tickets again',
-        intro: 'You joined the waitlist for {event}. A spot just came back on sale. It goes to whoever books first.',
+        intro: 'You joined the waitlist for **{event}**, and a spot just came back on sale. It goes to whoever books first.',
         bouton: 'Get my ticket →'
     },
     soiree_veille: {
         actif: true,
         sujet: 'See you tomorrow at {event}',
         titre: '{event} is tomorrow',
-        intro: 'Hey {name}, your ticket is ready in your inbox. Keep it handy: we scan the QR code at the door.',
+        intro: 'Hey {name}, it\'s almost time! Your ticket is in your inbox. We scan the QR code at the door, so keep it handy on your phone.',
         bouton: 'See the event'
     },
     soiree_jour: {
         actif: true,
-        sujet: '{event} is tonight',
-        titre: 'Tonight: {event}',
-        intro: 'Hey {name}, see you tonight. Have your QR code ready at the door, and bring a photo ID.',
+        sujet: 'Today: {event}',
+        titre: 'See you today, {name}',
+        intro: 'Today\'s the day! Have your QR code ready at the door, and come ready to dance 🤍',
         bouton: 'See the event'
     },
     soiree_lendemain: {
         actif: true,
         sujet: 'How was {event}?',
         titre: 'How was {event}?',
-        intro: 'Thanks for coming, {name}. Tap a star to rate the night: it takes 10 seconds and helps the next guests.',
+        intro: 'Thank you for coming, {name}. We hope you had the best time.\nTap a star to rate the party: it takes 10 seconds and helps us make the next one even better.',
         bouton: 'Leave my review',
         seuil_avis: 4,
         mots_interdits: ''

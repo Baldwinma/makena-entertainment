@@ -3,6 +3,7 @@ const { delai } = require('./delais');
 // remise des codes promo créés à l'approbation et commissions. Valeurs du code par défaut.
 const { lireReglage, oublierReglages } = require('./reglages-site');
 const mails = require('./emails-site');
+const gab = require('./gabarit-mail');
 
 const CLE = 'site:ambassadeurs';
 const DEFAUTS_AMBASSADEURS = { pourcentage: 10, coupon: '', commission_scout: 5, commission_elite: 8, seuil_elite: 25 };
@@ -84,16 +85,10 @@ async function envoyerBienvenue({ email, prenom, code }) {
     const m = mails.emails().ambassadeur;
     const v = { name: prenom || 'there', code, percent: actuel.pourcentage };
     const G = 'color:inherit';
-    const html = `
-        <div style="font-family:Arial,sans-serif;color:#111827;line-height:1.6;max-width:600px;margin:0 auto">
-            <h1 style="margin-bottom:8px">${mails.html(m.titre, v, G)}</h1>
-            <p style="margin-top:0">${mails.html(m.intro, v, G)}</p>
-            <div style="margin:24px 0;padding:18px;border:1px solid #e5e7eb;border-radius:12px;text-align:center">
-                <div style="font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:#6b7280">${mails.html(m.code_titre, v, G)}</div>
-                <div style="font-size:28px;font-weight:700;letter-spacing:.06em;font-family:monospace">${mails.echapper(code)}</div>
-            </div>
-            <p style="font-size:13px;color:#6b7280">${mails.html(m.fin, v, G)}</p>
-        </div>`;
+    const html = gab.page({ titre: mails.html(m.titre, v, G), rangees: [
+        gab.texte(mails.html(m.intro, v, G)),
+        gab.blocCode(mails.html(m.code_titre, v, G), code),
+    ], pied: mails.html(m.fin, v, G) });
     const r = await fetch('https://api.resend.com/emails', {
         signal: delai(),
         method: 'POST',

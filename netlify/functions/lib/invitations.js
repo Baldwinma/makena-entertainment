@@ -10,6 +10,7 @@
 // Jamais bloquant pour le paiement : l'appelant attrape toute erreur.
 const crypto = require('crypto');
 const mails = require('./emails-site');
+const gab = require('./gabarit-mail');
 
 const CLE = 'site:invitations';
 const PREFIXE = 'site:invit:';
@@ -107,17 +108,13 @@ function messageCadeau({ nom, cadeau, seuil, offertes = 1, lien, fin = '', ambas
     const m = mails.emails().invitation_cadeau;
     const v = { name: nom || 'there', code: cadeau, count: seuil, free: offertes, nights: nuits(offertes), until: fin ? dateLisible(fin) : '', contact: mails.emails().contact, year: new Date().getFullYear() };
     const G = 'color:inherit';
-    const html = `
-        <div style="font-family:Arial,sans-serif;color:#111827;line-height:1.6;max-width:600px;margin:0 auto">
-            <h1 style="margin-bottom:8px;font-size:22px">${mails.html(m.titre, v, G)}</h1>
-            <p style="margin-top:0">${mails.html(m.intro, v, G)}</p>
-            <p style="margin:20px 0 4px;font-size:13px;color:#6b7280">${mails.html(m.code_titre, v, G)}</p>
-            <p style="margin:0 0 20px;font-size:26px;font-weight:700;letter-spacing:.08em">${mails.echapper(cadeau)}</p>
-            ${fin ? `<p style="margin:0 0 20px;font-size:14px">${mails.html(m.validite, v, G)}</p>` : ''}
-            ${lien ? `<p style="margin:24px 0"><a href="${mails.echapper(lien)}" style="display:inline-block;background:#111827;color:#fff;padding:12px 20px;border-radius:10px;text-decoration:none;font-weight:600">${mails.html(m.bouton, v, G)}</a></p>` : ''}
-            ${ambassadeur ? `<p style="margin:0 0 16px;font-size:14px"><a href="${mails.echapper(ambassadeur)}" style="color:#111827;font-weight:600">${mails.html(m.ambassadeur, v, G)}</a></p>` : ''}
-            <p style="font-size:12px;color:#6b7280">${mails.html(m.fin, v, G)}</p>
-        </div>`;
+    const html = gab.page({ titre: mails.html(m.titre, v, G), rangees: [
+        gab.texte(mails.html(m.intro, v, G)),
+        gab.blocCode(mails.html(m.code_titre, v, G), cadeau),
+        fin && gab.texte(mails.html(m.validite, v, G)),
+        lien && gab.rangee(gab.bouton(lien, mails.html(m.bouton, v, G))),
+        ambassadeur && gab.rangee(`<a href="${mails.echapper(ambassadeur)}" style="color:${gab.C.encre};font-size:16px;font-weight:700">${mails.html(m.ambassadeur, v, G)}</a>`),
+    ], pied: mails.html(m.fin, v, G) });
     return { subject: mails.texte(m.sujet, v), html };
 }
 
@@ -126,16 +123,13 @@ function messageProgres({ nom, faites, seuil, offertes = 1, lien }) {
     const m = mails.emails().invitation_progres;
     const v = { name: nom || 'there', done: faites, count: seuil, left: seuil - faites, free: offertes, nights: nuits(offertes), contact: mails.emails().contact, year: new Date().getFullYear() };
     const G = 'color:inherit';
-    const pts = Array.from({ length: seuil }, (_, i) => `<span style="display:inline-block;width:14px;height:14px;border-radius:50%;margin:0 4px 0 0;background:${i < faites ? '#16a34a' : '#e5e7eb'}"></span>`).join('');
-    const html = `
-        <div style="font-family:Arial,sans-serif;color:#111827;line-height:1.6;max-width:600px;margin:0 auto">
-            <h1 style="margin-bottom:8px;font-size:22px">${mails.html(m.titre, v, G)}</h1>
-            <p style="margin:0 0 16px" role="img" aria-label="${mails.echapper(mails.texte(m.sujet, v))}">${pts}</p>
-            <p style="margin-top:0">${mails.html(m.intro, v, G)}</p>
-            ${lien ? `<p style="margin:24px 0 8px"><a href="${mails.echapper(lien)}" style="display:inline-block;background:#111827;color:#fff;padding:12px 20px;border-radius:10px;text-decoration:none;font-weight:600">${mails.html(m.bouton, v, G)}</a></p>
-            <p style="margin:0 0 20px;font-size:13px;color:#6b7280;word-break:break-all">${mails.echapper(lien)}</p>` : ''}
-            <p style="font-size:12px;color:#6b7280">${mails.html(m.fin, v, G)}</p>
-        </div>`;
+    const pts = Array.from({ length: seuil }, (_, i) => `<span style="display:inline-block;width:14px;height:14px;border-radius:50%;margin:0 4px 0 0;background:${i < faites ? gab.C.orange : gab.C.trait}"></span>`).join('');
+    const html = gab.page({ titre: mails.html(m.titre, v, G), rangees: [
+        gab.rangee(`<p style="margin:0" role="img" aria-label="${mails.echapper(mails.texte(m.sujet, v))}">${pts}</p>`),
+        gab.texte(mails.html(m.intro, v, G)),
+        lien && gab.rangee(gab.bouton(lien, mails.html(m.bouton, v, G))),
+        lien && gab.rangee(`<p style="margin:0;font-size:14px;color:${gab.C.doux};word-break:break-all">${mails.echapper(lien)}</p>`),
+    ], pied: mails.html(m.fin, v, G) });
     return { subject: mails.texte(m.sujet, v), html };
 }
 
@@ -243,4 +237,4 @@ async function bilan(supabase) {
     return [...liens.values()].filter(f => f.ventes > 0).sort((a, b) => b.soirees - a.soirees);
 }
 
-module.exports = { CLE, PREFIXE, PREFIXE_VENTE, PREFIXE_CADEAU, SEUIL_DEFAUT, SEUIL_MIN, SEUIL_MAX, OFFERTES_DEFAUT, OFFERTES_MIN, OFFERTES_MAX, VALIDITE_MAX, PORTEES, FORMAT, FORMAT_CADEAU, codeDe, cadeauDe, normaliser, lireReglages, apresPaiement, pourCommande, trouverCadeau, messageCadeau, bilan };
+module.exports = { messageProgres, CLE, PREFIXE, PREFIXE_VENTE, PREFIXE_CADEAU, SEUIL_DEFAUT, SEUIL_MIN, SEUIL_MAX, OFFERTES_DEFAUT, OFFERTES_MIN, OFFERTES_MAX, VALIDITE_MAX, PORTEES, FORMAT, FORMAT_CADEAU, codeDe, cadeauDe, normaliser, lireReglages, apresPaiement, pourCommande, trouverCadeau, messageCadeau, bilan };

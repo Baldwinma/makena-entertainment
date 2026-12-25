@@ -51,17 +51,18 @@ html[data-ad-theme=clair] .le-tag{color:#8A4B00}
 .vz .rg-apres{margin-top:12px;max-width:62ch}
 
 /* aperçu d'un e-mail : toujours clair, comme dans la boîte du client */
-.ma{padding:18px;border-radius:14px;background:#fff;color:#1A1410;font-size:15px;line-height:1.5;overflow-wrap:anywhere;box-shadow:0 0 0 1px var(--vz-ligne)}
+.ma{padding:18px;border-radius:14px;background:#F4EDE2;color:#1A1410;font-size:15px;line-height:1.5;overflow-wrap:anywhere;box-shadow:0 0 0 1px var(--vz-ligne)}
 .ma>[data-ma-champ]{margin:0 -6px 10px;padding:2px 6px;border-radius:6px;cursor:pointer;transition:background-color .2s}
 .ma>.ma-vise{background:rgba(13,165,181,.14)}
-.vz .ma>.ma-sujet{margin-bottom:14px;padding-bottom:12px;border-bottom:1px solid #ddd;border-radius:0;font-weight:600}
+.vz .ma>.ma-sujet{margin-bottom:14px;padding-bottom:12px;border-radius:0;font-weight:600}
+.ma-bandeau{display:flex;justify-content:center;margin:0 -18px 18px;padding:14px;background:#1A1410}
 .ma-titre{font:600 20px/1.25 Unbounded,'DM Sans',sans-serif;letter-spacing:-.02em}
 .ma-sous-titre{font-weight:600}.ma-petit{font-size:14px;color:#5A524C}
 .ma-mot{display:inline-block;padding:0 7px;border-radius:6px;background:#D6F1F4;color:#064F58;font-weight:500;line-height:1.45}
-.ma-bouton{display:inline-block;padding:10px 20px;border-radius:22px;background:#B81D5C;color:#fff;font-weight:600}.ma-bouton--second{background:#EFEAE4;color:#1A1410}
-.ma-qr{display:block;width:92px;height:92px;margin:16px auto}
+.ma-bouton{display:block;padding:11px 20px;border-radius:24px;background:#FF7A3D;color:#1A1410;font-weight:700;text-align:center}.ma-bouton--second{padding:4px;background:none;text-decoration:underline}
+.ma-qr{display:block;box-sizing:content-box;width:100px;height:100px;margin:16px auto;padding:12px;border:solid #1A1410;border-width:18px 60px;border-radius:18px;background:#fff}
 .ma-code{text-align:center}.vz .ma-code small{display:block;color:#5A524C}
-.vz .ma :is(.ma-liste,.ma-inclus){list-style:none}.ma-liste li{display:flex;flex-wrap:wrap;gap:0 8px;padding:6px 0;border-bottom:1px solid #eee}
+.vz .ma :is(.ma-liste,.ma-inclus){list-style:none}.ma-liste li{display:flex;flex-wrap:wrap;gap:0 8px;padding:6px 0;border-bottom:1px solid #E3D7C5}
 .rg-mots>div{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
 .rg-mots button{min-height:44px;padding:0 14px;border:1px solid var(--vz-tq);border-radius:22px;background:none;color:var(--encre);font-size:14px;cursor:pointer;transition:background-color .15s}
 .rg-mots button:active{background:var(--vz-tq);color:#fff;opacity:1}

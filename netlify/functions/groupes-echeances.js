@@ -31,7 +31,7 @@ async function traiterGroupes(supabase, { envoyer = envoyerResend, maintenant = 
                 await G.ecrire(supabase, { ...g, rappel: true });
             } else if (!avantDelai && !etats.includes('pending')) {
                 const payes = etats.filter(e => e === 'paid').length;
-                const liste = `<ul style="padding-left:18px">${g.parts.map((p, k) => `<li>${mails.echapper(p.nom)} : ${etats[k] === 'paid' ? 'paid ✓' : 'not paid, spot back on sale'}</li>`).join('')}</ul>`;
+                const liste = `<ul style="margin:0;padding-left:20px;font-size:16px;line-height:1.7">${g.parts.map((p, k) => `<li>${mails.echapper(p.nom)} : ${etats[k] === 'paid' ? 'paid ✓' : 'not paid, spot back on sale'}</li>`).join('')}</ul>`;
                 const v = { ...G.valeurs(g, 0), paid: String(payes) };
                 await envoyer({ to: g.parts[0].email, ...G.message('groupe_fin', v, G.lienPart(base, g, 0), liste), cle: `groupe-fin-${g.id}` });
                 await G.ecrire(supabase, { ...g, clos: true });

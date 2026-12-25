@@ -1,5 +1,5 @@
 # Ventes : visiteurs et parcours d'achat
-En cours : entonnoir « Get notified » codé dans `DEV/vente-billets`, à fusionner (migrate puis main, sur accord).
+En cours : entonnoir « Get notified » codé dans `DEV/vente-billets` et `migrate-new-site` (`282c88e`), à fusionner dans main sur accord.
 
 - 2026-12-26 : accord du propriétaire (« fais tout ») : deuxième entonnoir dans Visiteurs, « Get notified : de la visite à l'e-mail » (visites des pages où la fenêtre a été ouverte, ouvertures, e-mails laissés), colonne E-mail par page, provenance « E-mails Makena ». Étapes `notif_open` et `notif_sent`, sans aucune adresse.
 - 2026-12-23 : jour des visites compté en temps universel, comme les ventes (avant : heure de Paris, visites du jour absentes juste après minuit).

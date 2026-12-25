@@ -12,6 +12,7 @@ const { listTicketDefinitions } = require('./lib/ticket-catalog');
 const { nomsSoirees, liensSoirees } = require('./lib/noms-soirees');
 const mails = require('./lib/emails-site');
 const avis = require('./lib/avis');
+const gab = require('./lib/gabarit-mail');
 
 const MARQUE = 'site:rappel:';
 const JOUR = 864e5;
@@ -28,17 +29,15 @@ function jourDe(date) {
 
 const G = 'color:inherit';
 function corps(m, v, lien, etoiles) {
-    const details = [v.date, v.time, v.venue].filter(Boolean).map(mails.echapper).join(' · ');
-    const notes = etoiles ? `<p style="margin:20px 0 4px;font-size:26px;letter-spacing:6px">${[1, 2, 3, 4, 5].map(n =>
-        `<a href="${mails.echapper(etoiles(n))}" style="color:#f59e0b;text-decoration:none" aria-label="${n} star${n > 1 ? 's' : ''}">★</a>`).join('')}</p>` : '';
-    const html = `
-        <div style="font-family:Arial,sans-serif;color:#111827;line-height:1.6;max-width:600px;margin:0 auto">
-            <h1 style="margin-bottom:8px">${mails.html(m.titre, v, G)}</h1>
-            ${details ? `<p style="margin:0 0 8px;font-weight:700">${details}</p>` : ''}
-            <p style="margin-top:0">${mails.html(m.intro, v, G)}</p>${notes}
-            <p style="margin:24px 0"><a href="${mails.echapper(lien)}" style="display:inline-block;padding:14px 22px;border-radius:999px;background:#111827;color:#fff;text-decoration:none;font-weight:700">${mails.html(m.bouton, v, G)}</a></p>
-        </div>`;
-    return { subject: mails.texte(m.sujet, v), html };
+    const details = [v.date, v.time, v.venue].filter(Boolean).map(mails.echapper).join('<br>');
+    const notes = etoiles ? `<p style="margin:0;font-size:38px;line-height:1.2;text-align:center">${[1, 2, 3, 4, 5].map(n =>
+        `<a href="${mails.echapper(etoiles(n))}" style="display:inline-block;padding:0 6px;color:#E05A1B;text-decoration:none" aria-label="${n} star${n > 1 ? 's' : ''}">★</a>`).join('')}</p>` : '';
+    return { subject: mails.texte(m.sujet, v), html: gab.page({ titre: mails.html(m.titre, v, G), rangees: [
+        gab.texte(mails.html(m.intro, v, G)),
+        details && gab.rangee(gab.carte(`<p style="margin:0;${gab.TITRE};font-weight:700;font-size:19px;line-height:1.25">${mails.echapper(v.event)}</p><p style="margin:10px 0 0;font-size:16px;line-height:1.5">${details}</p>`)),
+        notes && gab.rangee(notes),
+        gab.rangee(gab.bouton(lien, mails.html(m.bouton, v, G))),
+    ], pied: mails.html(mails.emails().pied, v, G) }) };
 }
 
 async function traiterRappels(supabase, {
@@ -127,3 +126,4 @@ exports.handler = async function () {
 };
 
 exports.traiterRappels = traiterRappels;
+exports.corps = corps;

@@ -7,6 +7,7 @@ const crypto = require('crypto');
 const { getBaseUrl } = require('./url-site');
 const fp = require('./paiement-fois');
 const mails = require('./emails-site');
+const gab = require('./gabarit-mail');
 const { delai } = require('./delais');
 const { annulerBilletsRembourses } = require('./remboursement');
 
@@ -40,12 +41,12 @@ async function envoyerResend({ to, subject, html, cle }) {
 /** Tableau de l'échéancier (payé / à venir) en HTML. */
 function tableau(plan, devise) {
     const lignes = [{ date: null, montant: plan.acompte, etat: 'paye' }, ...plan.echeances];
-    return `<table style="width:100%;border-collapse:collapse;margin:20px 0;font-size:14px">${lignes.map((e, i) => `
-        <tr style="border-top:1px solid #e5e7eb">
-            <td style="padding:10px 0;color:#6b7280">${i + 1}/${lignes.length}</td>
+    return `<table role="presentation" style="width:100%;border-collapse:collapse;font-size:15px">${lignes.map((e, i) => `
+        <tr style="border-top:1px solid #E3D7C5">
+            <td style="padding:10px 0;color:#6B5B4E">${i + 1}/${lignes.length}</td>
             <td style="padding:10px 8px">${e.date ? mails.echapper(dateLisible(e.date)) : 'Today'}</td>
             <td style="padding:10px 8px;text-align:right;font-weight:600">${mails.echapper(montant(e.montant, devise))}</td>
-            <td style="padding:10px 0;text-align:right;color:${e.etat === 'paye' ? '#047857' : '#6b7280'}">${e.etat === 'paye' ? 'Paid' : 'Scheduled'}</td>
+            <td style="padding:10px 0;text-align:right;color:${e.etat === 'paye' ? '#07663F' : '#6B5B4E'}">${e.etat === 'paye' ? 'Paid' : 'Scheduled'}</td>
         </tr>`).join('')}</table>`;
 }
 
@@ -53,14 +54,11 @@ function tableau(plan, devise) {
 function message(type, v, { plan, devise, bouton } = {}) {
     const m = mails.emails()['fp_' + type];
     const G = 'color:inherit';
-    const html = `
-        <div style="font-family:Arial,sans-serif;color:#111827;line-height:1.6;max-width:600px;margin:0 auto">
-            <h1 style="margin-bottom:8px;font-size:22px">${mails.html(m.titre, v, G)}</h1>
-            <p style="margin-top:0">${mails.html(m.intro, v, G)}</p>
-            ${plan ? tableau(plan, devise) : ''}
-            ${bouton ? `<p style="margin:24px 0"><a href="${mails.echapper(bouton)}" style="display:inline-block;background:#111827;color:#fff;padding:12px 20px;border-radius:10px;text-decoration:none;font-weight:600">${mails.html(m.bouton, v, G)}</a></p>` : ''}
-            <p style="font-size:12px;color:#6b7280">${mails.html(mails.emails().pied, v, G)}</p>
-        </div>`;
+    const html = gab.page({ titre: mails.html(m.titre, v, G), rangees: [
+        gab.texte(mails.html(m.intro, v, G)),
+        plan && gab.rangee(tableau(plan, devise)),
+        bouton && gab.rangee(gab.bouton(bouton, mails.html(m.bouton, v, G))),
+    ], pied: mails.html(mails.emails().pied, v, G) });
     return { subject: mails.texte(m.sujet, v), html };
 }
 
@@ -220,4 +218,4 @@ async function traiterEcheances({ stripe, supabase = null, aujourdhui = aujourdh
     return somme;
 }
 
-module.exports = { apresAcompte, carteMiseAJour, arreterPlan, traiterEcheances, lienCarte, lienValide, envoyerResend };
+module.exports = { message, apresAcompte, carteMiseAJour, arreterPlan, traiterEcheances, lienCarte, lienValide, envoyerResend };

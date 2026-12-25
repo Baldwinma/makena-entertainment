@@ -3,6 +3,7 @@
 // a laissé son e-mail et n'a rien payé depuis. Le lien rouvre le panier du site (gardé sur l'appareil) : jamais le lien
 // de reprise Stripe, qui créerait un paiement sans réservation des places.
 const mails = require('./emails-site');
+const gab = require('./gabarit-mail');
 const { envoyerResend } = require('./echeances');
 const { getBaseUrl } = require('./url-site');
 
@@ -28,13 +29,10 @@ async function relancerPanier(supabase, s, envoyer = envoyerResend) {
     const v = { name: prenom };
     const lien = `${getBaseUrl(null)}/#panier`;
     const G = 'color:inherit';
-    const html = `
-        <div style="font-family:Arial,sans-serif;color:#111827;line-height:1.6;max-width:600px;margin:0 auto">
-            <h1 style="margin-bottom:8px">${mails.html(m.titre, v, G)}</h1>
-            <p style="margin-top:0">${mails.html(m.intro, v, G)}</p>
-            <p style="margin:24px 0"><a href="${mails.echapper(lien)}" style="display:inline-block;padding:14px 22px;border-radius:999px;background:#111827;color:#fff;text-decoration:none;font-weight:700">${mails.html(m.bouton, v, G)}</a></p>
-            <p style="font-size:13px;color:#6b7280">${mails.html(m.pied, v, G)}</p>
-        </div>`;
+    const html = gab.page({ titre: mails.html(m.titre, v, G), rangees: [
+        gab.texte(mails.html(m.intro, v, G)),
+        gab.rangee(gab.bouton(lien, mails.html(m.bouton, v, G))),
+    ], pied: mails.html(m.pied, v, G) });
     await envoyer({ to: email, subject: mails.texte(m.sujet, v), html, cle: `panier-${s.id}` });
     return true;
 }

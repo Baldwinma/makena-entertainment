@@ -4,6 +4,7 @@ const QRCode = require('qrcode');
 const { getSupabase } = require('./lib/supabase');
 const mails = require('./lib/emails-site');
 const codePass = require('./lib/code-pass');
+const gab = require('./lib/gabarit-mail');
 
 const G = 'color:inherit';
 
@@ -25,31 +26,22 @@ const { getBaseUrl } = require('./lib/url-site');
 
 const { echapper: escapeHtml } = require('./lib/html');
 
-function buildEmailHtml({ ticket, ticketPageUrl, qrImageUrl }) {
-    const details = [
-        ticket.ticket_tier_name ? `<p style="margin: 0 0 6px;"><strong>Tier:</strong> ${escapeHtml(ticket.ticket_tier_name)}</p>` : '',
-        ticket.event_date ? `<p style="margin: 0 0 6px;"><strong>Date:</strong> ${escapeHtml(ticket.event_date)}</p>` : '',
-        ticket.event_time ? `<p style="margin: 0 0 6px;"><strong>Time:</strong> ${escapeHtml(ticket.event_time)}</p>` : '',
-        ticket.event_location ? `<p style="margin: 0 0 6px;"><strong>Location:</strong> ${escapeHtml(ticket.event_location)}</p>` : ''
-    ].join('');
+const quand = t => [t.event_date, t.event_time, t.event_location].filter(Boolean).map(escapeHtml).join('<br>');
+const nomCarte = html => `<p style="margin:0;${gab.TITRE};font-weight:700;font-size:19px;line-height:1.25">${html}</p>`;
 
-    return `
-        <div style="font-family: Arial, sans-serif; color: #111827; line-height: 1.5;">
-            <h1 style="margin-bottom: 8px;">${mails.html(mails.emails().billet.titre, { event: ticket.event_name, name: ticket.holder_name || 'Guest' }, G)}</h1>
-            <p style="margin-top: 0;">${mails.html(mails.emails().billet.intro, { event: ticket.event_name, name: ticket.holder_name || 'Guest' }, G)}</p>
-            <div style="border: 1px solid #e5e7eb; border-radius: 12px; padding: 18px; max-width: 520px;">
-                <p style="margin: 0 0 6px;"><strong>Event:</strong> ${escapeHtml(ticket.event_name)}</p>
-                ${details}
-                <p style="margin: 0 0 6px;"><strong>Name:</strong> ${escapeHtml(ticket.holder_name || 'Guest')}</p>
-                <p style="margin: 0 0 14px;"><strong>Ticket Code:</strong> ${escapeHtml(ticket.ticket_code)}</p>
-                <img src="${qrImageUrl}" alt="Ticket QR Code" width="220" height="220" style="display: block; width: 220px; height: 220px; border: 1px solid #e5e7eb; border-radius: 10px;">
-                <p style="font-size: 13px; color: #6b7280;">Open your ticket page here: <a href="${ticketPageUrl}">${ticketPageUrl}</a></p>
-                <p style="font-size: 13px; color: #6b7280;">If the QR code does not display, open the ticket page above or use the attached <strong>${escapeHtml(ticket.ticket_code)}.png</strong>.</p>
-                <p style="font-size: 13px; color: #6b7280;">${mails.html(mails.emails().billet.aide, {}, G)}</p>
-                <p style="font-size: 13px; color: #6b7280;">You can also use this ticket code at the door: ${escapeHtml(ticket.ticket_code)}</p>
-            </div>
-        </div>
-    `;
+function buildEmailHtml({ ticket, ticketPageUrl, qrImageUrl }) {
+    const m = mails.emails().billet, v = { event: ticket.event_name, name: gab.prenom(ticket.holder_name) };
+    const qui = [ticket.ticket_tier_name, gab.nomConnu(ticket.holder_name)].filter(Boolean).map(escapeHtml).join(' · ');
+    const dates = quand(ticket);
+    return gab.page({ titre: mails.html(m.titre, v, G), rangees: [
+        gab.texte(mails.html(m.intro, v, G)),
+        gab.rangee(gab.carte(nomCarte(escapeHtml(ticket.event_name))
+            + (dates ? `<p style="margin:10px 0 0;font-size:16px;line-height:1.5">${dates}</p>` : '')
+            + (qui ? `<p style="margin:10px 0 0;font-size:14px;line-height:1.5;color:${gab.C.clair}">${qui}</p>` : '')
+            + gab.qr(qrImageUrl, 'QR code ' + ticket.ticket_code, ticket.ticket_code))),
+        gab.rangee(gab.bouton(ticketPageUrl, mails.html(m.bouton, v, G))),
+        gab.petit(mails.html(m.aide, v, G)),
+    ], pied: mails.html(mails.emails().pied, v, G) });
 }
 
 /* Carte du pass (maquette QR B) : toute la carte à la couleur du pass, QR foncé de la même couleur sur fond blanc. */
@@ -60,37 +52,24 @@ const FONDS = {
 };
 
 function buildBundleEmailHtml({ ticketData, holderName }) {
-    const ticketBlocks = ticketData.map(({ ticket, ticketPageUrl, qrImageUrl }, i) => {
+    const m = mails.emails().pass, v = { name: gab.prenom(holderName), count: ticketData.length };
+    const cartes = ticketData.map((d) => {
+        const { ticket, ticketPageUrl, qrImageUrl } = d;
         const f = FONDS[ticket.genre];
-        const carte = f ? `background-color: ${f.fond}; background-image: ${f.image}; color: #1A1410; border: 0;` : 'border: 1px solid #e5e7eb;';
-        const meme = ticketData.filter(d => d.ticket.genre === ticket.genre && ticket.genre && ticket.genre !== 'vip');
-        const rang = meme.length > 1 ? `<span style="float: right; font-size: 13px;">${meme.indexOf(ticketData[i]) + 1}/${meme.length}</span>` : '';
+        const meme = ticketData.filter(x => x.ticket.genre === ticket.genre && ticket.genre && ticket.genre !== 'vip');
+        const rang = meme.length > 1 ? ` ${meme.indexOf(d) + 1}/${meme.length}` : '';
+        const etiquette = f && f.pastille ? `<p style="margin:0 0 10px;font-size:14px;font-weight:700">${escapeHtml(f.pastille)}${rang}</p>` : '';
+        const dates = quand(ticket);
         const soirees = Array.isArray(ticket.soirees) && ticket.soirees.length
-            ? `<p style="margin: 0 0 4px; font-size: 14px;"><strong>${ticket.soirees.length} parties · 1 QR code</strong><br>scanned once at each party</p><p style="margin: 0 0 12px; font-size: 13px;">${ticket.soirees.map(x => escapeHtml(x.event_name)).join(' · ')}</p>`
+            ? `<p style="margin:10px 0 0;font-size:16px;line-height:1.5"><strong>${ticket.soirees.length} parties · 1 QR code</strong><br>scanned once at each party</p><p style="margin:8px 0 0;font-size:14px;line-height:1.5">${ticket.soirees.map(x => escapeHtml(x.event_name)).join(' · ')}</p>`
             : '';
-        return `
-        <div style="${carte} border-radius: 18px; padding: 18px; max-width: 520px; margin-bottom: 24px;">
-            ${f && ticket.genre !== 'vip' ? `<p style="margin: 0 0 10px; font-size: 13px;">${rang}<span style="display: inline-block; border: 1.5px solid #1A1410; border-radius: 999px; padding: 2px 10px;">${escapeHtml(f.pastille)}</span></p>` : ''}
-            <h3 style="margin: 0 0 6px; font-size: 20px;">${escapeHtml(ticket.event_name)}</h3>
-            ${ticket.event_date ? `<p style="margin: 0 0 4px; font-size: 14px;"><strong>Date:</strong> ${escapeHtml(ticket.event_date)}</p>` : ''}
-            ${ticket.event_time ? `<p style="margin: 0 0 4px; font-size: 14px;"><strong>Time:</strong> ${escapeHtml(ticket.event_time)}</p>` : ''}
-            ${ticket.event_location ? `<p style="margin: 0 0 4px; font-size: 14px;"><strong>Location:</strong> ${escapeHtml(ticket.event_location)}</p>` : ''}
-            ${soirees}
-            <div style="background: #ffffff; border-radius: 14px; padding: 10px; width: 180px; margin: 10px auto;"><img src="${qrImageUrl}" alt="QR Code for ${escapeHtml(ticket.event_name)}" width="180" height="180" style="display: block; width: 180px; height: 180px;"></div>
-            <p style="margin: 0 0 8px; font-size: 14px; text-align: center; font-family: monospace;"><strong>${escapeHtml(ticket.ticket_code)}</strong></p>
-            <p style="font-size: 12px; margin: 0;">View ticket: <a href="${ticketPageUrl}" style="color: inherit;">${ticketPageUrl}</a></p>
-        </div>
-    `;
-    }).join('');
-
-    return `
-        <div style="font-family: Arial, sans-serif; color: #111827; line-height: 1.5;">
-            <h1 style="margin-bottom: 4px;">${mails.html(mails.emails().pass.titre, { name: holderName || 'there', count: ticketData.length }, G)}</h1>
-            <p style="margin-top: 0; margin-bottom: 24px;">${mails.html(mails.emails().pass.intro, { name: holderName || 'there', count: ticketData.length }, G)}</p>
-            ${ticketBlocks}
-            <p style="font-size: 13px; color: #6b7280;">${mails.html(mails.emails().pass.fin, {}, G)}</p>
-        </div>
-    `;
+        const interieur = etiquette + nomCarte(escapeHtml(ticket.event_name))
+            + (dates ? `<p style="margin:10px 0 0;font-size:16px;line-height:1.5">${dates}</p>` : '') + soirees
+            + gab.qr(qrImageUrl, 'QR code ' + ticket.ticket_code, ticket.ticket_code);
+        return gab.rangee(gab.carte(interieur, f ? { fond: f.fond, image: f.image, encre: gab.C.encre } : {}), '0 22px 12px')
+            + gab.rangee(gab.bouton(ticketPageUrl, mails.html(m.bouton, v, G)), '0 22px 28px');
+    });
+    return gab.page({ titre: mails.html(m.titre, v, G), rangees: [gab.texte(mails.html(m.intro, v, G)), ...cartes, gab.petit(mails.html(m.fin, v, G))], pied: mails.html(mails.emails().pied, v, G) });
 }
 
 async function sendTicketEmail({ event, ticket, to, cle = null }) {
@@ -117,7 +96,7 @@ async function sendTicketEmail({ event, ticket, to, cle = null }) {
         body: JSON.stringify({
             from: process.env.TICKET_FROM_EMAIL,
             to,
-            subject: mails.texte(mails.emails().billet.sujet, { event: ticket.event_name, name: ticket.holder_name || 'Guest' }),
+            subject: mails.texte(mails.emails().billet.sujet, { event: ticket.event_name, name: gab.prenom(ticket.holder_name) }),
             html: buildEmailHtml({ ticket, ticketPageUrl, qrImageUrl }),
             attachments: [
                 {
@@ -172,7 +151,7 @@ async function sendBundleTicketEmail({ event, tickets: lignes, to, cle = null, n
         body: JSON.stringify({
             from: process.env.TICKET_FROM_EMAIL,
             to,
-            subject: mails.texte(mails.emails().pass.sujet, { count: ticketData.length, name: (tickets[0] && tickets[0].holder_name) || 'there' }),
+            subject: mails.texte(mails.emails().pass.sujet, { count: ticketData.length, name: gab.prenom(holderName) }),
             html: buildBundleEmailHtml({ ticketData, holderName }),
             attachments
         })

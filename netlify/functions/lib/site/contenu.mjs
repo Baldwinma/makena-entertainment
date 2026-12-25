@@ -54,9 +54,13 @@ export function avecCodeVip(contenu, depot) {
   const juste = p => { const a = String(p?.avantages || ''); return (a.trim() === VIP_ORIGINE && neuf(p)) || a.replace(VIP_FAUX, VIP_JUSTE); };
   return { ...contenu, packages: { ...contenu.packages, liste: l.map(p => ({ ...p, avantages: juste(p) })) } };
 }
+/** FAQ enregistrée qui promet encore les 10% du bloc du pied de page, masqué par défaut : la réponse du dépôt. */
+const DIX = 'Join the guest list at the bottom of any page to get 10% off your first party. Ambassadors also share their own code.';
+const SANS_DIX = 'Passes cost less per party than single tickets. Ambassadors also share their own code.';
+const sansDix = contenu => { const t = JSON.stringify(contenu); return t && t.includes(DIX) ? JSON.parse(t.replaceAll(DIX, SANS_DIX)) : contenu; };
 export function avecNotif(page, contenu) {
   const depot = page.modele === 'festival' && DEFAUTS[page.id];
-  if (!depot) return contenu;
+  if (!depot) return sansDix(contenu);
   const manque = ['notif_photo', 'notif_choix'].filter(k => contenu[k] === undefined && depot[k]);
   const juste = avecCodeVip(contenu, depot);
   return manque.length ? { ...juste, ...Object.fromEntries(manque.map(k => [k, depot[k]])) } : juste;

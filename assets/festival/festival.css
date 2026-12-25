@@ -270,8 +270,23 @@ html.mk[data-theme=dark] :is(.pk-bleu,.pk-orange){--c1s:var(--c1d)}
 /* ligne pointillée du talon, arrêtée avant les encoches */
 .pk-stub::after{content:"";position:absolute;left:16px;right:16px;top:-1px;height:2px;background:repeating-linear-gradient(90deg,var(--pk-bc) 0 6px,transparent 6px 11px);opacity:.7}
 .pk-stub .mk-btn{width:100%;min-height:54px}
-/* le bouton se presse tout seul de temps en temps : seulement celui de la carte à l'écran (.pk-vue, posé par passes.js) */
-@media(prefers-reduced-motion:no-preference){.pk-vue .pk-stub .mk-btn:not(:disabled){animation:pk-presse 5s ease-in-out 1.5s infinite}@keyframes pk-presse{0%,84%,100%{transform:none}88%{transform:translateY(2px) scale(.95)}93%{transform:scale(1.02)}97%{transform:none}}}
+/* bouton animé : seulement le bouton principal de la carte à l'écran (.pk-vue, posé par passes.js).
+   3X et Elite : l'onde (petite pression, puis une vague de la couleur du pass). VIP : l'or liquide, trois étincelles autour. */
+.pk-et{position:absolute;left:18px;right:18px;bottom:18px;height:54px;z-index:2;pointer-events:none}
+.pk-et svg{position:absolute;width:26px;height:26px;fill:#FFFBE6;filter:drop-shadow(0 0 2px #B8901C) drop-shadow(0 0 6px #FFE27A);opacity:0}
+.pk-et svg:nth-child(1){left:7%;top:-10px}.pk-et svg:nth-child(2){right:12%;top:4px;width:20px;height:20px}.pk-et svg:nth-child(3){right:24%;bottom:-10px}
+@media(prefers-reduced-motion:no-preference){
+.pk-vue:not(.pk-or) .pk-stub .mk-btn:not(.pk-ton,:disabled,[aria-busy],:active){position:relative;isolation:isolate;animation:pk-pression 3.6s ease-out 1.2s infinite}
+.pk-vue:not(.pk-or) .pk-stub .mk-btn:not(.pk-ton,:disabled,[aria-busy],:active)::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;background:inherit;opacity:0;pointer-events:none;animation:pk-onde 3.6s ease-out 1.2s infinite}
+.pk-vue.pk-or .pk-stub .mk-btn:not(.pk-ton,:disabled,[aria-busy],:active){position:relative;isolation:isolate;overflow:hidden}
+.pk-vue.pk-or .pk-stub .mk-btn:not(.pk-ton,:disabled,[aria-busy],:active)::before{content:"";position:absolute;inset:0 auto 0 0;z-index:-1;width:300%;pointer-events:none;background:linear-gradient(90deg,#B8901C 0,#E8C75A 14%,#FFF3BF 20%,#E8C75A 26%,#B8901C 33.33%,#E8C75A 47.33%,#FFF3BF 53.33%,#E8C75A 59.33%,#B8901C 66.66%,#E8C75A 80.66%,#FFF3BF 86.66%,#E8C75A 92.66%,#B8901C 100%);animation:pk-or-coule 7s linear infinite,pk-or-vient .6s ease-out}
+.pk-vue .pk-et svg{animation:pk-etincelle 4.2s ease-in-out infinite}.pk-vue .pk-et svg:nth-child(2){animation-delay:.5s}.pk-vue .pk-et svg:nth-child(3){animation-delay:1s}
+@keyframes pk-pression{0%,48%,64%,100%{transform:none}55%{transform:scale(.97)}}
+@keyframes pk-onde{0%,55%{transform:none;opacity:.55}90%,100%{transform:scale(1.07,1.42);opacity:0}}
+@keyframes pk-or-coule{from{transform:translateX(-33.333%)}to{transform:none}}
+@keyframes pk-or-vient{from{opacity:0}}
+@keyframes pk-etincelle{0%,62%,100%{transform:scale(0);opacity:0}76%{transform:scale(1) rotate(60deg);opacity:1}90%{transform:scale(0) rotate(120deg);opacity:0}}
+}
 .pk-cnt{display:flex;justify-content:space-between;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--mut)}
 .pk-cnt b{color:var(--ink)}
 .pk-sl{display:flex;gap:6px;margin-top:8px}

@@ -1,7 +1,7 @@
 # Animations (accueil, site, Admin)
-En cours : animations des boutons de pass, branche DEV ; reste : coder les deux animations choisies par le propriétaire
+En cours : rien
 
-- 2026-12-25 : pass : un seul bouton animé à la fois, celui de la carte à l'écran (favori par défaut ; PC : carte survolée). Classe `.pk-vue` posée par `passes.js`. À venir : une animation commune 3X/Elite, une autre premium pour le VIP (maquettes proposées, choix attendu).
+- 2026-12-25 : pass : un seul bouton animé à la fois, celui de la carte à l'écran (favori par défaut ; PC : carte survolée). Classe `.pk-vue` posée par `passes.js`. Choix du propriétaire : l'onde (3X et Elite), l'or liquide avec étincelles (VIP, carte dorée).
 - 2026-12-24 : toucher le vide ferme ce qui est ouvert (bulle, demi-écran, panneau), site et Admin. Admin : `auVide(noeud, fermer, sauf)` dans `ouverture.js` pour tout panneau sans `<dialog>` ; `sortieDouce` pour les dialogues. Un texte sélectionné jusque dehors ne ferme rien (site : garde unique dans `socle.js`).
   Voulu : « Créer une page » garde la saisie, un envoi de photo en cours n'est pas coupé, un bouton de la page ne replie pas la barre d'achat ; bandeau cookies et questions dépliées restent. Test : `clic-vide`.
 - 2026-12-24 : tout ce qui s'ouvre ou se ferme est animé, site et Admin (Billetterie et Ventes comprises), sans ralentir le site : aucune bibliothèque, rien au chargement, immédiat en mouvement réduit.

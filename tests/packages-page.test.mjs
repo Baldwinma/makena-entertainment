@@ -259,7 +259,7 @@ test('cases de release des pass (y compris le doré) : ni contour ni halo, en cl
 });
 
 test('bouton animé : seulement celui de la carte à l’écran (favori d’abord), sur PC celui de la carte survolée', async () => {
-  const animes = p => p.evaluate(() => [...document.querySelectorAll('#passes .pk-c')].filter(c => [...c.querySelectorAll('.pk-stub .mk-btn')].some(b => getComputedStyle(b).animationName !== 'none')).map(c => c.dataset.pass));
+  const animes = p => p.evaluate(() => [...document.querySelectorAll('#passes .pk-c')].filter(c => [...c.querySelectorAll('.pk-stub .mk-btn')].some(b => ['', '::before'].some(x => getComputedStyle(b, x || null).animationName !== 'none'))).map(c => c.dataset.pass));
   const attendre = (p, id) => p.waitForFunction(id => { const v = [...document.querySelectorAll('#passes .pk-vue')]; return id ? v.length === 1 && v[0].dataset.pass === id : !v.length; }, id, { timeout: 5000 });
   const tel = await page({ w: 390, h: 844, reducedMotion: 'no-preference' });
   await tel.evaluate(() => scrollTo(0, 0)); await attendre(tel, null); /* carte hors de l'écran : rien ne bouge */
@@ -273,4 +273,14 @@ test('bouton animé : seulement celui de la carte à l’écran (favori d’abor
   await attendre(pc, 'pt27_pass_5');
   await pc.locator('[data-pass="pt27_pass_all"] .pk-nm').hover(); await attendre(pc, 'pt27_pass_all');
   await pc.mouse.move(2, 2); await attendre(pc, 'pt27_pass_5'); assert.deepEqual(await animes(pc), ['pt27_pass_5']);
+});
+
+test('bouton animé : l’onde pour 3X et Elite, l’or liquide et ses étincelles pour le VIP ; rien en mouvement réduit', async () => {
+  const lire = (p, id) => p.evaluate(id => { const c = document.querySelector(`[data-pass="${id}"]`), b = c.querySelector('.pk-stub .mk-btn:not([hidden])'); c.classList.add('pk-vue');
+    const r = { bouton: getComputedStyle(b).animationName, fond: getComputedStyle(b, '::before').animationName, et: [...c.querySelectorAll('.pk-et svg')].map(s => getComputedStyle(s).animationName) }; return r; }, id);
+  const p = await page({ reducedMotion: 'no-preference' });
+  for (const id of ['pt27_pass_3', 'pt27_pass_5']) assert.deepEqual(await lire(p, id), { bouton: 'pk-pression', fond: 'pk-onde', et: [] });
+  assert.deepEqual(await lire(p, 'pt27_pass_all'), { bouton: 'none', fond: 'pk-or-coule, pk-or-vient', et: ['pk-etincelle', 'pk-etincelle', 'pk-etincelle'] });
+  const calme = await page({ reducedMotion: 'reduce' });
+  for (const id of ['pt27_pass_3', 'pt27_pass_all']) { const r = await lire(calme, id); assert.equal(r.bouton, 'none'); assert.equal(r.fond, 'none'); assert.ok(r.et.every(x => x === 'none')); }
 });

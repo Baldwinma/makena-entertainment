@@ -294,6 +294,9 @@ const parEntree = (montant, n) => Math.round(montant / n / 100) * 100;
 const COULEUR_QR = { X: 'bleu', E: 'orange', V: 'or' };
 const couleurPass = (p, b) => (['bleu', 'orange', 'or', 'nuit'].includes(p.palette) ? p.palette : COULEUR_QR[codePass.lettrePass(b)] || '');
 
+/* étincelles autour du bouton VIP (carte dorée), animées seulement quand la carte est à l'écran */
+const ETINCELLES = `<span class="pk-et" aria-hidden="true">${'<svg viewBox="0 0 24 24"><path d="M12 0c1 8 4 11 12 12-8 1-11 4-12 12-1-8-4-11-12-12 8-1 11-4 12-12z"/></svg>'.repeat(3)}</span>`;
+
 function cartePass({ p, b }, d, top) {
   const couleur = couleurPass(p, b);
   const apercu = d.statut === 'annonce';
@@ -322,7 +325,7 @@ function cartePass({ p, b }, d, top) {
   <div class="pk-prix"><p class="pk-px"><b>${e(prixBillet(t1.amount, cur))}</b><span class="pk-cmp"${valeur - t1.amount >= 100 ? '' : ' hidden'}><s>${e(prixBillet(valeur, cur))}</s> ${th('passes.seuls')}</span>${n ? `<span class="pk-pe">${th('passes.par_entree', { price: prixBillet(parEntree(t1.amount, n), cur) })}</span>` : ''}</p>${tiers.length > 1 ? `<ol class="pk-ph" aria-label="${e(tt('passes.phases'))}">${tiers.map((t, k) => `<li data-t="${e(t.id)}"${k === 0 ? ' class="now"' : ''}${k > 2 ? ' hidden' : ''}><span>${e(String(t.name).replace(/ Release$/, ''))}</span><b>${e(prixBillet(t.amount, cur))}</b></li>`).join('')}<li class="pk-mtc"${tiers.length > 3 ? '' : ' hidden'}><span>${th('passes.suite')}</span></li></ol>` : ''}<p class="pk-rel" aria-live="polite"></p></div>
   <ul class="pk-in">${inclus}</ul>
   ${av.length ? `<ul class="pk-li">${av.map(x => `<li>${e(x)}</li>`).join('')}</ul>` : ''}
-  <div class="pk-stub">${top && !apercu ? pick.replace('<button', `<p class="pk-fomo"><i aria-hidden="true"></i>${th('passes.fomo')}</p><button`) : pick}</div>
+  <div class="pk-stub">${top && !apercu ? pick.replace('<button', `<p class="pk-fomo"><i aria-hidden="true"></i>${th('passes.fomo')}</p><button`) : pick}${couleur === 'or' && !apercu && !choix ? ETINCELLES : ''}</div>
 </article>`;
 }
 

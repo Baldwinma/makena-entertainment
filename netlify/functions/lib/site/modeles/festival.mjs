@@ -5,6 +5,7 @@ import { tt, th, compte } from '../textes.mjs';
 import { discussion } from './questions.mjs';
 import { periode, horaire, jour, MOIS, MOIS_LONG, JOURS, JOURS_LONG, prixBillet, instant } from '../format.mjs';
 import catalogue from '../../ticket-catalog.js';
+import codePass from '../../code-pass.js';
 import { resoudre } from './repertoire.mjs';
 import { tailles } from '../tailles.mjs';
 import { grande, prechargerFond } from '../reduite.mjs';
@@ -86,7 +87,7 @@ export const schema = [
       TL('avantages', 'Avantages (un par ligne)', 'Perks (one per line)', { max: 400 }),
       T('etiquette', 'Étiquette (ex. « Most chosen », vide : aucune)', 'Tag (e.g. “Most chosen”, empty: none)', { max: 24 }),
       { cle: 'vedette', type: 'booleen', libelle: L('Mettre en avant (un seul pass : carte agrandie + message d’urgence)', 'Highlight (one pass only: larger card + urgency line)') },
-      { cle: 'palette', type: 'choix', valeurs: ['standard', 'or', 'nuit'], libelle: L('Palette de la carte', 'Card palette'), aide: L('Or : cadre et fond dorés. Nuit : carte sombre.', 'Gold: golden frame and background. Night: dark card.') },
+      { cle: 'palette', type: 'choix', valeurs: ['standard', 'bleu', 'orange', 'or', 'nuit'], libelle: L('Palette de la carte', 'Card palette'), aide: L('Standard : la couleur du QR du pass (3 soirées bleu, 5 soirées orange, toutes les soirées or), la même en thème clair et sombre. Sinon, la couleur choisie ici. Nuit : carte sombre.', 'Standard: the pass QR colour (3 parties blue, 5 parties orange, all parties gold), the same in light and dark theme. Otherwise the colour picked here. Night: dark card.') },
     ] },
   ] },
   { cle: 'evenements', type: 'liste', unique: 'id', libelle: L('Programme de cette édition', 'This edition’s programme'), aide: L('Rempli tout seul par les pages soirée publiées dont la « Destination parente » mène ici et dont la date tombe dans cette édition : leurs infos remplacent celles d’une ligne liée (même page ou même billet). Ici, gardez seulement ce que la page soirée n’a pas (autres billets, ouverture des ventes).', 'Filled automatically from published party pages whose “Parent destination” links here and whose date falls in this edition: their details replace those of a linked row (same page or same ticket). Keep here only what the party page lacks (other tickets, sales opening).'), champs: EVENEMENT },
@@ -289,7 +290,12 @@ const NON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 
 /** Prix par entrée d'un pass, sans frais, arrondi à l'unité (le script fait le même calcul). */
 const parEntree = (montant, n) => Math.round(montant / n / 100) * 100;
 
+/** Couleur de la carte : celle choisie dans l'admin, sinon celle du QR du pass (même règle que la confirmation et l'e-mail). */
+const COULEUR_QR = { X: 'bleu', E: 'orange', V: 'or' };
+const couleurPass = (p, b) => (['bleu', 'orange', 'or', 'nuit'].includes(p.palette) ? p.palette : COULEUR_QR[codePass.lettrePass(b)] || '');
+
 function cartePass({ p, b }, d, top) {
+  const couleur = couleurPass(p, b);
   const apercu = d.statut === 'annonce';
   const choix = catalogue.choixDuPass(p.billet_id, d.evenements);
   const soirees = choix ? choix.soirees : catalogue.soireesIncluses(p.billet_id, d.evenements);
@@ -309,7 +315,7 @@ function cartePass({ p, b }, d, top) {
   <button type="button" class="mk-btn mk-btn--org pk-bk" hidden>${th('passes.reserver')}</button>
   <button type="button" class="mk-btn mk-btn--org pk-ch" aria-haspopup="dialog" aria-controls="pk-sheet">${th('passes.choisir', { n })}</button>`
     : `<button type="button" class="mk-btn mk-btn--org pk-add">${th('passes.prendre', { name: p.nom })}</button>`);
-  return `<article class="pk-c${['or', 'nuit'].includes(p.palette) ? ' pk-' + p.palette : ''}${top ? ' pk-top' : ''}" data-pass="${e(p.billet_id)}" data-nombre="${choix ? n : 0}" data-nom="${e(b.name)}" data-titre="${e(p.nom)}" data-prix="${e(t1.amount)}" data-devise="${e(cur)}" data-soirees="${e(soirees.join(' '))}">
+  return `<article class="pk-c${couleur ? ' pk-' + couleur : ''}${top ? ' pk-top' : ''}" data-pass="${e(p.billet_id)}" data-nombre="${choix ? n : 0}" data-nom="${e(b.name)}" data-titre="${e(p.nom)}" data-prix="${e(t1.amount)}" data-devise="${e(cur)}" data-soirees="${e(soirees.join(' '))}">
   ${p.etiquette ? `<p class="pk-tag mk-mono">${e(p.etiquette)}</p>` : ''}
   <div class="pk-hd1"><h3 class="pk-nm" data-1l="libre">${e(p.nom)}</h3>${p.accroche ? `<p class="pk-al">${e(p.accroche)}</p>` : ''}</div>
   <p class="pk-ct mk-mono">${th(choix ? 'passes.nombre' : 'passes.tout', { n })}</p>

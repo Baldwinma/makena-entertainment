@@ -73,7 +73,7 @@ test('PC, panier rempli : rappel du panier avec le nombre de billets et un bouto
 });
 
 test('mobile : remontée rapide après lecture → s’ouvre en bas d’écran, sans débordement', async () => {
-  const p = await ouvrir({ w: 375 });
+  const p = await ouvrir({ w: 375, chemin: '/trips' });
   await p.clock.fastForward(8000);
   await p.evaluate(() => { scrollTo(0, document.documentElement.scrollHeight); });
   await p.waitForTimeout(800); /* le site défile en douceur : on attend la fin, en temps réel */

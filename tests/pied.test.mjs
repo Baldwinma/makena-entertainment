@@ -2,30 +2,40 @@
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { chromium, serveur, horsLigne } from './aide.mjs';
+import { chromium, serveur, horsLigne, rendu, enVente } from './aide.mjs';
 import { pied, schema } from '../netlify/functions/lib/site/modeles/commun.mjs';
 
 const C = JSON.parse(readFileSync(new URL('../donnees/pages/commun.json', import.meta.url)));
 let srv, b;
-before(async () => { srv = await serveur(); b = await chromium.launch(); });
+/* ces mises en page sont vérifiées bloc affiché (coché dans l'admin) */
+const AVEC = { ...C, liste: { ...C.liste, affiche: true } };
+before(async () => { srv = await serveur(async k => (k === 'site:page:en:commun' ? JSON.stringify(AVEC) : enVente(k))); b = await chromium.launch(); });
 after(async () => { await b.close(); srv.close(); });
 
 test('admin : case « Afficher le bloc 10% OFF » dans la liste d’invités', () => {
   const l = schema.find(c => c.cle === 'liste');
-  const a = l.champs.find(c => c.cle === 'actif');
-  assert.ok(a && a.type === 'booleen' && a.defaut === true);
+  const a = l.champs.find(c => c.cle === 'affiche');
+  assert.ok(a && a.type === 'booleen' && a.defaut === false);
 });
 
 test('bloc 10% OFF désactivé : il disparaît, le reste du pied de page reste', () => {
-  const avec = pied(C), sans = pied({ ...C, liste: { ...C.liste, actif: false } });
+  const avec = pied(AVEC), sans = pied(C);
   assert.match(avec, /id="vyglform"/);
   assert.doesNotMatch(sans, /id="vyglform"/);
   assert.match(sans, /class="vy vy-nogl"/);
   assert.match(sans, /id="vytrk"/);
 });
 
+test('10% OFF masqué par défaut sur tout le site, même si l’ancienne page commune l’avait affiché', async () => {
+  const vieux = async k => (k === 'site:page:en:commun' ? JSON.stringify({ ...C, liste: { ...C.liste, actif: true } }) : enVente(k));
+  for (const u of ['/', '/portimao', '/paris', '/trips', '/contact', '/sign-up', '/events/portimao-2027-welcome-party', '/afronation-portimao-faq']) {
+    const h = await rendu(u, vieux);
+    assert.doesNotMatch(h, /10% ?off|vyglform/i, u);
+  }
+});
+
 test('bloc 10% OFF : présenté comme un bon de réduction', () => {
-  assert.match(pied(C), /class="vy-gl3 vy-cp"/);
+  assert.match(pied(AVEC), /class="vy-gl3 vy-cp"/);
 });
 
 const ouvrir = async w => {

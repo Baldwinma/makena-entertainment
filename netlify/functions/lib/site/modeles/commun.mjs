@@ -31,7 +31,7 @@ export const schema = [
     T('titre', 'Titre', 'Title', { requis: true }), T('sous', 'Sous-titre', 'Subtitle'), LIEN('href', 'Lien', 'Link', { requis: true })] },
   { cle: 'face_b', type: 'liste', libelle: L('Pied de page : face B', 'Footer: side B'), champs: BOUTON },
   { cle: 'liste', type: 'groupe', requis: true, libelle: L('Bloc 10% OFF : liste d\'invités (pied de page)', '10% OFF block: guest list (footer)'), champs: [
-    { cle: 'actif', type: 'booleen', defaut: true, libelle: L('Afficher le bloc 10% OFF', 'Show the 10% OFF block') },
+    { cle: 'affiche', type: 'booleen', defaut: false, libelle: L('Afficher le bloc 10% OFF', 'Show the 10% OFF block'), aide: L('Décoché : masqué sur tout le site.', 'Unticked: hidden across the whole site.') },
     T('titre', 'Début du titre', 'Title start', { requis: true }), T('accent', 'Mot en couleur', 'Coloured words'), T('fin', 'Fin du titre', 'Title end'), T('bouton', 'Bouton', 'Button', { requis: true })] },
   { cle: 'lieux', type: 'liste', unique: 'id', masquable: false, libelle: L('Répertoire : lieux', 'Directory: venues'),
     aide: L('Saisis une fois, choisis ensuite dans chaque event (champ « Lieu (répertoire) »). Modifier un lieu ici le met à jour partout.', 'Entered once, then picked in every event (“Venue (directory)” field). Editing a venue here updates it everywhere.'), champs: [
@@ -121,7 +121,7 @@ ${c.menu.map((m, i) => lienMenu(m, i)).join('\n')}
 const RESEAUX = [['instagram', () => 'Instagram'], ['tiktok', () => 'TikTok'], ['whatsapp', () => tt('commun.whatsapp')], ['eventbrite', () => 'Eventbrite']];
 
 export function pied(c, sansListe = false) {
-  sansListe = sansListe || (c.liste && c.liste.actif === false);
+  sansListe = sansListe || !(c.liste && c.liste.affiche === true); /* 10% OFF : masqué tant que l'admin ne le coche pas */
   const a = c.face_a.slice(0, 4);
   const sub = (i, x) => `${tt('commun.face_a')} · ${num(i)}${x.sous ? ' · ' + x.sous : ''}`;
   const pistes = a.map((x, i) => `<li><a href="${href(x.href)}" data-k="${e(x.titre.toLowerCase())}" data-a="${ANGLES[i]}" data-sub="${e(sub(i, x))}"><span class="vy-tn">${num(i)}</span><b>${e(x.titre)}</b>${x.sous ? `<small>${e(x.sous)}</small>` : ''}</a></li>`).join('');

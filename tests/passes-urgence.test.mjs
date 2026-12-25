@@ -91,7 +91,9 @@ test('prix : plus de prix par soirée, comparaison aux billets seuls sur la lign
 test('boutons : au même endroit sur toutes les cartes, et qui se pressent seuls (sauf mouvement réduit)', async () => {
   for (const w of [375, 1280]) {
     const p = await page({ w });
-    const r = await p.evaluate(() => { const bs = [...document.querySelectorAll('.pk-c .pk-stub .mk-btn:not([hidden])')].map(x => x.getBoundingClientRect()); return { bas: bs.map(x => Math.round(x.bottom)), h: bs.map(x => Math.round(x.height)), anim: getComputedStyle(document.querySelector('.pk-c .pk-stub .mk-btn:not([hidden])')).animationName }; });
+    await p.evaluate(() => document.querySelector('.pk-top .pk-stub').scrollIntoView({ block: 'center', behavior: 'instant' }));
+    await p.waitForSelector('.pk-vue'); /* seul le bouton de la carte à l'écran est animé */
+    const r = await p.evaluate(() => { const bs = [...document.querySelectorAll('.pk-c .pk-stub .mk-btn:not([hidden])')].map(x => x.getBoundingClientRect()); return { bas: bs.map(x => Math.round(x.bottom)), h: bs.map(x => Math.round(x.height)), anim: getComputedStyle(document.querySelector('.pk-vue .pk-stub .mk-btn:not([hidden])')).animationName }; });
     assert.ok(Math.max(...r.bas) - Math.min(...r.bas) <= 1, `${w} : boutons alignés ${r.bas}`);
     assert.equal(new Set(r.h).size, 1, `${w} : même hauteur ${r.h}`);
     assert.notEqual(r.anim, 'none', 'animation de pression');

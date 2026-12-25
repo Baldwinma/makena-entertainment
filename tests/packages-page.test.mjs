@@ -131,7 +131,7 @@ test('feuille épurée : au repos un seul « + » par soirée ; une fois choisie
 test('Elite Pass mis en avant : une seule carte vedette, étiquette, ligne FOMO', async () => {
   const h = await rendu('/portimao');
   assert.equal((h.match(/pk-top/g) || []).length, 1, 'une seule vedette');
-  assert.match(h, /class="pk-c pk-top"[^>]*data-pass="pt27_pass_5"/);
+  assert.match(h, /class="pk-c pk-orange pk-top"[^>]*data-pass="pt27_pass_5"/);
   assert.match(h, /Most chosen/);
   assert.match(h, /class="pk-fomo[^"]*"[^>]*>[^<]*<i[^>]*><\/i>[^<]*Prices rise/);
 });
@@ -217,7 +217,7 @@ test('cartes : chaque avantage et le message d’urgence sur une ligne, sous-tit
 
 test('palette de carte réglable (admin) : VIP en or, cadre doré', async () => {
   const ch = MODELES.festival.schema.find(c => c.cle === 'packages').champs.find(c => c.cle === 'liste').champs.find(c => c.cle === 'palette');
-  assert.ok(ch && ch.type === 'choix' && ch.valeurs.includes('or') && ch.valeurs.includes('standard'), 'champ palette');
+  assert.ok(ch && ch.type === 'choix' && ch.valeurs.includes('or') && ch.valeurs.includes('standard') && ch.valeurs.includes('bleu') && ch.valeurs.includes('orange'), 'champ palette');
   const h = await rendu('/portimao');
   assert.match(h, /class="pk-c pk-or"[^>]*data-pass="pt27_pass_all"/);
   const p = await page({ w: 1280, h: 900 });
@@ -229,23 +229,22 @@ test('palette de carte réglable (admin) : VIP en or, cadre doré', async () => 
   assert.deepEqual(p.errs, []);
 });
 
-test('releases des pass : même couleur que sur la page événement (orange, teal en sombre), sauf le pass doré', async () => {
+test('releases des pass : la release en cours prend la couleur du pass (bleu, orange), dans les deux thèmes ; le pass doré garde la sienne', async () => {
   for (const scheme of ['light', 'dark']) {
     const p = await page({ w: 1280, h: 900, colorScheme: scheme });
     await p.locator('[data-pass="pt27_pass_3"] .pk-ph li.now').waitFor();
     const r = await p.evaluate(() => {
-      const cs = getComputedStyle(document.documentElement), v = n => { const d = document.createElement('i'); d.style.color = cs.getPropertyValue(n); document.body.append(d); const c = getComputedStyle(d).color; d.remove(); return c; };
-      return { org: v('--org'), teal: v('--teal'), cartes: [...document.querySelectorAll('.pk-c')].map(c => ({ or: c.classList.contains('pk-or'), now: c.querySelector('.pk-ph li.now') && getComputedStyle(c.querySelector('.pk-ph li.now')).backgroundColor,
+      return { cartes: [...document.querySelectorAll('.pk-c')].map(c => ({ id: c.dataset.pass, or: c.classList.contains('pk-or'), now: c.querySelector('.pk-ph li.now') && getComputedStyle(c.querySelector('.pk-ph li.now')).backgroundColor,
         autres: [...c.querySelectorAll('.pk-ph li[data-t]:not(.now)')].filter(e => e.offsetParent).map(e => getComputedStyle(e).backgroundColor) })) };
     });
-    const attendu = scheme === 'light' ? r.org : r.teal;
+    const attendu = { pt27_pass_3: 'rgb(16, 181, 176)', pt27_pass_5: 'rgb(255, 138, 31)' };
     const normales = r.cartes.filter(c => !c.or && c.now);
     assert.ok(normales.length >= 2);
-    for (const c of normales) assert.equal(c.now, attendu, `${scheme} : release en cours ${c.now}`);
+    for (const c of normales) assert.equal(c.now, attendu[c.id], `${scheme} : release en cours ${c.now}`);
     for (const c of r.cartes.filter(c => !c.or)) assert.equal(new Set(c.autres).size <= 1, true, 'autres phases d’une même teinte');
     assert.ok(new Set(r.cartes.filter(c => !c.or).flatMap(c => c.autres)).size <= 1, 'mêmes phases d’un pass à l’autre');
     const or = r.cartes.find(c => c.or && c.now);
-    if (or) assert.notEqual(or.now, attendu, 'le pass doré garde son or');
+    if (or) assert.ok(!Object.values(attendu).includes(or.now), 'le pass doré garde son or');
   }
 });
 
@@ -257,4 +256,21 @@ test('cases de release des pass (y compris le doré) : ni contour ni halo, en cl
     assert.ok(r.length >= 4);
     for (const c of r) { assert.equal(c.sh, 'none', `${scheme} ${c.t}`); assert.equal(c.bw, '0px', `${scheme} ${c.t}`); }
   }
+});
+
+test('bouton animé : seulement celui de la carte à l’écran (favori d’abord), sur PC celui de la carte survolée', async () => {
+  const animes = p => p.evaluate(() => [...document.querySelectorAll('#passes .pk-c')].filter(c => [...c.querySelectorAll('.pk-stub .mk-btn')].some(b => getComputedStyle(b).animationName !== 'none')).map(c => c.dataset.pass));
+  const attendre = (p, id) => p.waitForFunction(id => { const v = [...document.querySelectorAll('#passes .pk-vue')]; return id ? v.length === 1 && v[0].dataset.pass === id : !v.length; }, id, { timeout: 5000 });
+  const tel = await page({ w: 390, h: 844, reducedMotion: 'no-preference' });
+  await tel.evaluate(() => scrollTo(0, 0)); await attendre(tel, null); /* carte hors de l'écran : rien ne bouge */
+  for (const id of ['pt27_pass_5', 'pt27_pass_all', 'pt27_pass_3']) {
+    if (id === 'pt27_pass_5') await tel.evaluate(() => document.querySelector('#passes .pk-g').scrollIntoView({ block: 'center', behavior: 'instant' }));
+    else await tel.locator(`[data-pass="${id}"]`).evaluate(c => { const g = c.parentElement; g.scrollTo({ left: c.offsetLeft - (g.clientWidth - c.offsetWidth) / 2, behavior: 'instant' }); });
+    await attendre(tel, id); assert.deepEqual(await animes(tel), [id]);
+  }
+  const pc = await page({ w: 1280, h: 900, reducedMotion: 'no-preference' });
+  await pc.evaluate(() => document.querySelector('#passes .pk-g').scrollIntoView({ block: 'center', behavior: 'instant' }));
+  await attendre(pc, 'pt27_pass_5');
+  await pc.locator('[data-pass="pt27_pass_all"] .pk-nm').hover(); await attendre(pc, 'pt27_pass_all');
+  await pc.mouse.move(2, 2); await attendre(pc, 'pt27_pass_5'); assert.deepEqual(await animes(pc), ['pt27_pass_5']);
 });

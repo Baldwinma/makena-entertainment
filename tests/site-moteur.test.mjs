@@ -1,5 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { echappe, lienSur, imageSure } from '../netlify/functions/lib/site/echappe.mjs';
 import { valider, completer } from '../netlify/functions/lib/site/champs.mjs';
 import { chargerPage } from '../netlify/functions/lib/site/contenu.mjs';
@@ -155,6 +156,7 @@ test('barre collante dans un repère de page (aside étiqueté), comme le reste 
 });
 
 test('pied de page : le titre de la liste d’invités est un h2 (pas de saut de niveau après le h1)', async () => {
-  const { rendu } = await import('./aide.mjs');
-  assert.match(await rendu('/privacy'), /<h2 id="vyglt">/);
+  const { pied } = await import('../netlify/functions/lib/site/modeles/commun.mjs');
+  const c = JSON.parse(readFileSync(new URL('../donnees/pages/commun.json', import.meta.url)));
+  assert.match(pied({ ...c, liste: { ...c.liste, affiche: true } }), /<h2 id="vyglt">/);
 });

@@ -408,6 +408,10 @@ export const ANCIENS = {
  ],
  "portimao": [
   [
+   "All 13 parties, zero exceptions\nOne QR code per party, sent by email\nNo picking: just show up",
+   "All 13 parties, zero exceptions\nOne QR code for the week, sent by email\nNo picking: just show up"
+  ],
+  [
    "The most iconic parties of festival week: 13 day and night parties in Portimão, Algarve.",
    "The most iconic parties of Afro Nation week: 13 day and night parties in Portimão, Algarve."
   ],

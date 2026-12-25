@@ -34,6 +34,17 @@ async function liensSoirees({ lire = lireTexte } = {}) {
     }
 }
 
+/** Pages en vente (destinations, soirées, séjours) parmi `slugs` ; lève si les pages ne se lisent pas (aucun envoi sans certitude). */
+async function pagesEnVente(slugs, aujourdhui, { lire = lireTexte } = {}) {
+    if (lire === lireTexte) await prechargerPrefixe('site:page:en:');
+    return (await import('./site/contenu.mjs')).pagesEnVente(lire, slugs, aujourdhui);
+}
+
+/** Map slug → titre des séjours publiés ; lève si les pages ne se lisent pas. */
+async function sejoursPublies({ lire = lireTexte } = {}) {
+    return (await import('./site/contenu.mjs')).sejours(lire);
+}
+
 /** Nom actuel d'une release (renommée dans Billets et prix) ; release inconnue (ex. pass) : le nom gardé. */
 function nomRelease(billetId, releaseId, repli) {
     if (!billetId || !releaseId) return repli;
@@ -53,4 +64,4 @@ function avecNomsAffiches(billets, noms) {
         ticket_tier_name: nomRelease(b.ticket_id, b.ticket_tier_id, b.ticket_tier_name) }));
 }
 
-module.exports = { nomsSoirees, liensSoirees, nomAffiche, nomRelease, avecNomsAffiches };
+module.exports = { nomsSoirees, liensSoirees, pagesEnVente, sejoursPublies, nomAffiche, nomRelease, avecNomsAffiches };

@@ -9,7 +9,7 @@ import { motNombre, motChoix, changements } from './reglages-phrase.js';
 import { panneauChamps } from './reglages-panneau.js';
 
 etendre({
-  rr_amb: ['Ambassadeurs', 'Ambassadors'], rr_inv: ['Invitations', 'Invites'], rr_avis: ['Avis', 'Reviews'], rr_qui: ['Qui reçoit quoi', 'Who receives what'],
+  rr_amb: ['Ambassadeurs', 'Ambassadors'], rr_inv: ['Invitations', 'Invites'], rr_avis: ['Avis', 'Reviews'], rr_paiement: ['Fenêtre de paiement', 'Payment window'], rr_qui: ['Qui reçoit quoi', 'Who receives what'],
   rr_amb_phrase: ['Leur code enlève {pourcentage} % au client. Ils gagnent {commission_scout} % des ventes, puis {commission_elite} % à partir de {seuil_elite} billets.', 'Their code gives the customer {pourcentage}% off. They earn {commission_scout}% of sales, then {commission_elite}% from {seuil_elite} tickets.'],
   rr_pourcentage: ['Remise du code, en %', 'Code discount, in %'], rr_commission_scout: ['Commission de départ (Scout), en %', 'Starting commission (Scout), in %'],
   rr_commission_elite: ['Commission suivante (Elite), en %', 'Next commission (Elite), in %'], rr_seuil_elite: ['Billets vendus pour passer Elite', 'Tickets sold to become Elite'],
@@ -26,6 +26,9 @@ etendre({
   rr_seuil_avis: ['Étoiles pour publier tout seul', 'Stars to publish on its own'],
   rr_mots: ['Mots interdits', 'Banned words'], rr_mots_non: ['Aucun pour l’instant', 'None yet'],
   rr_candidature: ['Candidatures d’ambassadeurs', 'Ambassador applications'], rr_messages: ['Messages de la page Contact', 'Contact page messages'], rr_contact: ['Adresse montrée aux clients', 'Address shown to customers'],
+  rr_couleurs: ['Formulaire aux couleurs du thème', 'Form in the theme colours'], rr_couleurs_s: ['Éteint : le formulaire de carte reste clair, même en thème sombre', 'Off: the card form stays light, even in dark theme'],
+  rr_affiches: ['Affiches des soirées', 'Party posters'], rr_affiches_s: ['En haut du billet, avant le formulaire', 'At the top of the ticket, before the form'],
+  rr_liasse: ['Autres billets derrière', 'Other tickets behind'], rr_liasse_s: ['Des billets de couleur dépassent du billet principal', 'Coloured tickets stick out behind the main one'],
   rr_avant: ['Pas encore enregistré', 'Not saved yet'],
 });
 
@@ -80,7 +83,7 @@ function phraseLiee(R, nom, prefixe, cle, mots, { extra = {}, options = {} } = {
 /** Contenu de l'onglet. Rend { noeuds, maj(nom, anime), juger(), refuser(nom, chemin, message) }. */
 export async function ongletRegles(R) {
   const { magasin } = R;
-  await Promise.all(['ambassadeurs', 'invitations', 'emails'].map(n => magasin.lire(n)));
+  await Promise.all(['ambassadeurs', 'invitations', 'fenetre_paiement', 'emails'].map(n => magasin.lire(n)));
   const v = (n, c) => magasin.valeur(n, c);
   const schemaDe = (nom, cle, groupe) => { const s = magasin.doc(nom).schema; return (groupe ? s.find(x => x.cle === groupe).champs : s).find(x => x.cle === cle); };
   /* un seul champ dans un panneau ; `groupe` obligatoire pour qu'une valeur vidée n'efface pas ses voisines */
@@ -113,6 +116,9 @@ export async function ongletRegles(R) {
     if (!matchMedia('(prefers-reduced-motion:reduce)').matches) zoneCases.animate?.([{ opacity: 0, transform: 'translateY(-10px)' }, { opacity: 1, transform: 'none' }], { duration: 260, easing: 'cubic-bezier(.2,.8,.2,1)' });
   }
 
+  /* fenêtre de paiement : ses textes sont dans Textes › Panier */
+  const pai = Object.fromEntries(['couleurs', 'affiches', 'liasse'].map(k => [k, bascule({ nom: t('rr_' + k), sous: t('rr_' + k + '_s'), actif: v('fenetre_paiement', k) !== false, attrs: { 'data-chemin': k }, surChange: oui => magasin.changer('fenetre_paiement', k, oui) })]));
+
   const avis = phraseLiee(R, 'emails', AVIS, 'avis', ['seuil_avis']);
   const mots = ligne({ nom: t('rr_mots'), faire: simple('emails', t('rr_mots'), 'mots_interdits', 'soiree_lendemain'), attrs: { 'data-rg-ouvrir': 'mots' } });
   const qui = { candidature: ['destinataire', 'candidature'], messages: ['destinataire', 'messages'], contact: ['contact', null] };
@@ -121,6 +127,7 @@ export async function ongletRegles(R) {
   const sous = (l, texte) => { const s = l.querySelector('[data-le-sous]'); if (s.textContent !== texte) s.textContent = texte; };
   function maj(nom, anime) {
     amb.maj(); inv.maj(); avis.maj();
+    for (const k of Object.keys(pai)) pai[k].poser(v('fenetre_paiement', k) !== false);
     const c = v('ambassadeurs', 'coupon'); sous(coupon, c ? t('rr_coupon_oui', { c }) : t('rr_coupon_non'));
     soirees.textContent = t(Number(v('invitations', 'offertes')) > 1 ? 'rr_offerte_n' : 'rr_offerte_1');
     sansFin.textContent = Number(v('invitations', 'validite_mois')) ? '' : t('rr_sans_fin');
@@ -138,6 +145,7 @@ export async function ongletRegles(R) {
     noeuds: [
       s('ambassadeurs', t('rr_amb'), ...amb.noeuds, coupon),
       s('invitations', t('rr_inv'), actif.element, blocInv, zoneCases, coupe, progres.element, devenir.element),
+      s('paiement', t('rr_paiement'), ...Object.values(pai).map(x => x.element)),
       s('avis', t('rr_avis'), ...avis.noeuds, mots),
       s('qui', t('rr_qui'), ...Object.values(lignesQui)),
     ],

@@ -103,10 +103,14 @@
 
   function compte() { var c = cfg.chambres[chambre]; return c && c.fixe ? c.max : nombre; }
 
+  /* thème affiché : le formulaire Stripe prend ses couleurs */
+  function theme() { var t = document.documentElement.getAttribute('data-theme'); return t === 'dark' || t === 'light' ? t : window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'; }
   function etape(n) {
+    dlg.classList.toggle('sj-dlg--billet', n === 4); /* au paiement, la fenêtre devient le billet */
     $$('[data-sj-etape]', dlg).forEach(function (s) { s.hidden = Number(s.getAttribute('data-sj-etape')) !== n; if (!s.hidden && window.mkEntre) window.mkEntre(s); });
     $$('.sj-pts li', dlg).forEach(function (p, i) { p.classList.toggle('is-on', i + 1 === Math.min(n, 4)); });
-    var t = $('[data-sj-etape="' + n + '"] h3', dlg); if (t) { t.setAttribute('tabindex', '-1'); t.focus(); }
+    var t = $('[data-sj-etape="' + n + '"] h3', dlg); if (t) { t.setAttribute('tabindex', '-1'); t.focus({ preventScroll: n === 4 }); }
+    if (n === 4) dlg.scrollTop = 0; /* le billet se voit depuis le haut, croix comprise */
   }
 
   function resume() {
@@ -198,7 +202,7 @@
     $('[data-sj-paie-sous]').textContent = type === 'deposit'
       ? T('reservation.paie_acompte', 'Paying {amount} deposit + {fee} processing fee', { amount: usd(m.sejour + m.ski), fee: usd(m.frais) })
       : T('reservation.paie_complet', 'Paying {amount} in full + {fee} processing fee', { amount: usd(m.sejour + m.ski), fee: usd(m.frais) });
-    var envoi = { tripId: cfg.trip, roomType: chambre, guestCount: n, guests: r.invites, paymentType: type, needsRoommate: false, currency: window.MakenaCurrency ? window.MakenaCurrency.get() : 'USD' };
+    var envoi = { tripId: cfg.trip, roomType: chambre, guestCount: n, guests: r.invites, paymentType: type, needsRoommate: false, currency: window.MakenaCurrency ? window.MakenaCurrency.get() : 'USD', theme: theme() };
     if (m.k) envoi.skiPasses = m.k;
     /* pixel Meta accepté : le serveur enverra la réservation payée à Meta */
     try { var corpsMeta = window.mkMetaCorps && window.mkMetaCorps(); if (corpsMeta) envoi.meta = corpsMeta; } catch (e) { /* sans accord lisible : rien */ }
@@ -213,6 +217,10 @@
       b.disabled = false; b.textContent = T('reservation.payer', 'Proceed to payment'); fin(!d.error);
       if (d.error) return erreur3(d.error);
       mesurer('trip_checkout_start', { trip: cfg.trip });
+      $('[data-sj-corps]').setAttribute('data-forme', d.formulaire === 'clair' || d.formulaire === 'sombre' ? d.formulaire : 'blanc');
+      $('[data-sj-liasse]').hidden = d.liasse === false;
+      $('[data-sj-b-chambre]').textContent = cfg.chambres[chambre].label;
+      $('[data-sj-b-n]').textContent = n === 1 ? T('reservation.billet_un', '{n} guest', { n: n }) : T('reservation.billet_plus', '{n} guests', { n: n });
       etape(4); stripe(d.publishableKey, d.clientSecret);
     }).catch(function (e) {
       b.disabled = false; b.textContent = T('reservation.payer', 'Proceed to payment'); fin(false);

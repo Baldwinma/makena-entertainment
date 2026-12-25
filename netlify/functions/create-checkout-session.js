@@ -25,6 +25,7 @@ const { versMeta } = require('./lib/source-pub');
 const metaCapi = require('./lib/meta-capi');
 const invitations = require('./lib/invitations');
 
+const fenetre = require('./lib/fenetre-paiement');
 const { REFUS_CODE, FORMAT_STRIPE, codeAdmin, promoStripe, parrainConnu } = require('./lib/verifier-code');
 
 /** Soirées choisies pour un pass « au choix » → métadonnées Stripe (500 caractères par valeur).
@@ -226,6 +227,7 @@ exports.handler = async function(event) {
             : `${nom} is sold out. Pick another party for your pass.` });
     }
 
+    const reglageFenetre = fenetre.lire(supabase); /* lu pendant la suite : aucune attente de plus */
     const hasPackage = validatedItems.some(({ ticketId }) => isPackageTicket(ticketId));
 
     /* Code promo créé dans l'admin : prioritaire sur les codes d'ambassadeur. Tapé par le client → refus expliqué ;
@@ -368,7 +370,7 @@ exports.handler = async function(event) {
 
     const expiration = (Math.floor(Date.now() / 1000) + 31 * 60) * 1000;
     try {
-        const session = await stripe.checkout.sessions.create({
+        const { session, formulaire } = await fenetre.creerSession(stripe, {
             mode: 'payment',
             ui_mode: 'embedded',
             line_items: lineItems,
@@ -381,7 +383,7 @@ exports.handler = async function(event) {
             // Expire avec la réservation des places (31 min : Stripe exige au moins 30) : jamais de paiement après leur libération.
             expires_at: Math.floor(expiration / 1000),
             metadata: sessionMetadata
-        });
+        }, { theme: payload.theme, reglage: await reglageFenetre });
 
         const reservationExpiresAt = new Date(expiration).toISOString();
         const reservationPayloads = validatedItems.map(({ ticketId, ticket, tier, quantity }) => ({
@@ -432,7 +434,8 @@ exports.handler = async function(event) {
 
         return json(200, {
             clientSecret: session.client_secret,
-            publishableKey: process.env.STRIPE_PUBLISHABLE_KEY
+            publishableKey: process.env.STRIPE_PUBLISHABLE_KEY,
+            formulaire
         });
     } catch (error) {
         console.error('Stripe checkout error:', error);

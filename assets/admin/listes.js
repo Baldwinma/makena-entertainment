@@ -15,6 +15,13 @@ etendre({
 
 const date = s => { const d = new Date(s); return Number.isNaN(d.getTime()) ? '' : d.toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' }); };
 
+/* ce que les inscrits veulent, du plus demandé au moins demandé ; rien si personne n'a choisi */
+function gouts(inscrits) {
+  const n = new Map();
+  for (const i of inscrits) for (const c of i.choix || []) n.set(c, (n.get(c) || 0) + 1);
+  return n.size ? el('p', { class: 'mka-sous', 'data-ls-gouts': true, texte: [...n].sort((a, b) => b[1] - a[1]).map(([c, x]) => `${c} : ${x}`).join(' · ') }) : null;
+}
+
 function bloc(l, { annoncer }) {
   const n = l.inscrits.length;
   const emails = l.inscrits.map(i => i.email);
@@ -25,14 +32,16 @@ function bloc(l, { annoncer }) {
   const csv = el('button', { type: 'button', class: 'mka-bt mka-bt--petit', 'data-ls-csv': true, texte: t('ls_csv'),
     onclick: () => telechargerCsv(`liste-${l.liste.replace(/[^a-z0-9_-]+/gi, '-')}.csv`, membres
       ? [['first_name', 'last_name', 'email', 'phone', 'date'], ...l.inscrits.map(i => [i.prenom || '', i.nom || '', i.email, i.tel || '', i.t])]
+      : l.type === 'notif' ? [['email', 'first_name', 'phone', 'choices', 'date', 'alerted'], ...l.inscrits.map(i => [i.email, i.prenom || '', i.tel || '', (i.choix || []).join(', '), i.t, i.alerte || ''])]
       : [['email', 'date', 'alerted'], ...l.inscrits.map(i => [i.email, i.t, i.alerte || ''])]) });
   return el('details', { class: 'mka-ls', 'data-ls-liste': l.liste },
     el('summary', { class: 'mka-ls-tete' },
       el('span', { class: 'mka-ls-type', texte: t(l.type === 'attente' ? 'ls_attente' : membres ? 'ls_membres' : 'ls_notif') }),
       el('b', { class: 'mka-ls-nom', texte: l.nom }),
       el('span', { class: 'mka-ls-n', texte: n === 1 ? t('ls_1') : t('ls_n', { n }) })),
+    gouts(l.inscrits),
     el('div', { class: 'mka-ls-actions' }, copier, csv),
-    el('ul', { class: 'mka-ls-emails' }, ...l.inscrits.map(i => el('li', {}, el('span', { texte: membres ? `${i.prenom || ''} ${i.nom || ''} · ${i.email}${i.tel ? ' · ' + i.tel : ''}`.trim() : i.email }), el('small', { texte: i.alerte ? `${date(i.t)} · ${t('ls_prevenu', { d: date(i.alerte) })}` : date(i.t) })))));
+    el('ul', { class: 'mka-ls-emails' }, ...l.inscrits.map(i => el('li', {}, el('span', { texte: membres ? `${i.prenom || ''} ${i.nom || ''} · ${i.email}${i.tel ? ' · ' + i.tel : ''}`.trim() : [i.email, i.prenom, i.tel, (i.choix || []).join(', ')].filter(Boolean).join(' · ') }), el('small', { texte: i.alerte ? `${date(i.t)} · ${t('ls_prevenu', { d: date(i.alerte) })}` : date(i.t) })))));
 }
 
 export async function afficherListes(zone, { fonction, annoncer, signaler }) {

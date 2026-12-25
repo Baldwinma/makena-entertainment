@@ -178,6 +178,15 @@ const DEFAUTS_EMAILS = {
         intro: 'You joined the waitlist for {event}. A spot just came back on sale. It goes to whoever books first.',
         bouton: 'Get my ticket →'
     },
+    ouverture: {
+        actif: true,
+        heure: 9,
+        sujet: '{city} is open: get your tickets',
+        titre: '{city} tickets are on sale',
+        intro: 'Hey {name}, you asked to be the first to know. Tickets for {city}, **{dates}**, are on sale now. Prices go up with each release.',
+        bouton: 'Get my tickets →',
+        pied: 'You get this email because you tapped “Get notified” for {city} on makenaevents.com.'
+    },
     soiree_veille: {
         actif: true,
         sujet: 'See you tomorrow at {event}',

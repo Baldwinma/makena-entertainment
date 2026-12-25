@@ -74,7 +74,7 @@ export const schema = [
   { cle: 'photo_haut', type: 'image', libelle: L('Photo du haut', 'Top photo'), requis: true },
   { cle: 'image_partage', type: 'image', libelle: L('Image de partage 1200×630', 'Share image 1200×630'), requis: true },
   { cle: 'inscription', type: 'lien', libelle: L('Lien « Get notified »', '“Get notified” link'), requis: true },
-  { cle: 'inscription_courte', type: 'booleen', libelle: L('Get notified : e-mail seul', 'Get notified: email only'), aide: L('Coché : Get notified ouvre un billet avec le seul champ e-mail, sans quitter la page. Les inscrits sont dans Ventes → Listes. Décoché : le formulaire Sign up.', 'Ticked: Get notified opens a ticket with just an email field, on the page. Sign-ups are in Sales → Lists. Unticked: the Sign up form.') },
+  { cle: 'inscription_courte', type: 'booleen', libelle: L('Get notified : e-mail seul', 'Get notified: email only'), aide: L('Coché : Get notified ouvre un billet avec le seul champ e-mail, sans quitter la page. Les inscrits sont dans Ventes → Listes et reçoivent un e-mail automatique à l’ouverture des ventes (Réglages → E-mails). Décoché : le formulaire Sign up.', 'Ticked: Get notified opens a ticket with just an email field, on the page. Sign-ups are in Sales → Lists and get an automatic email when tickets open (Settings → Emails). Unticked: the Sign up form.') },
   { cle: 'notif_photo', type: 'image', libelle: L('Get notified : photo du billet', 'Get notified: ticket photo'), aide: L('Vide : la photo du haut. Cadrage : bouton Centrer.', 'Empty: the top photo. Framing: Frame button.') },
   T('notif_choix', 'Get notified : choix proposés', 'Get notified: choices offered', { max: 200, aide: L('Séparés par des virgules (ex. Afrobeats, Boat party). Vide : ceux de Réglages › Textes. Un tiret (-) : aucun choix.', 'Separated by commas (e.g. Afrobeats, Boat party). Empty: those in Settings › Texts. A dash (-): no choices.') }),
   { cle: 'packages', type: 'groupe', libelle: L('Packages (avant les billets à l’unité)', 'Passes (before single tickets)'),
@@ -197,6 +197,8 @@ const annonceDe = d => d.statut === 'annonce' || d.statut === 'annonce_cache';
 const venteDe = d => (d.statut === 'annonce' ? 'apercu' : d.statut === 'annonce_cache' ? 'cache' : 'ouvert');
 /** Annonce et date d'ouverture atteinte : la page est en vente. */
 const avecOuverture = d => (annonceDe(d) && ouv(d.ouverture) && !bientot(ouv(d.ouverture)) ? { ...d, statut: 'en_vente' } : d);
+/** La destination vend aujourd'hui : statut « en vente », ou annonce dont la date d'ouverture est atteinte. */
+export const enVenteAujourdhui = d => avecOuverture(d).statut === 'en_vente';
 
 /* partage discret (maquette S3) : copie le lien qui ouvre le programme sur ce jour et cette soirée */
 const LIEN_ICONE = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1.2 1.2M14 10a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1.2-1.2"/></svg>';

@@ -34,6 +34,12 @@ async function liensSoirees({ lire = lireTexte } = {}) {
     }
 }
 
+/** Destinations en vente parmi `slugs` ; lève si les pages ne se lisent pas (aucun envoi sans certitude). */
+async function destinationsEnVente(slugs, aujourdhui, { lire = lireTexte } = {}) {
+    const { destinationsEnVente: ouvertes } = await import('./site/contenu.mjs');
+    return ouvertes(lire, slugs, aujourdhui);
+}
+
 /** Nom actuel d'une release (renommée dans Billets et prix) ; release inconnue (ex. pass) : le nom gardé. */
 function nomRelease(billetId, releaseId, repli) {
     if (!billetId || !releaseId) return repli;
@@ -53,4 +59,4 @@ function avecNomsAffiches(billets, noms) {
         ticket_tier_name: nomRelease(b.ticket_id, b.ticket_tier_id, b.ticket_tier_name) }));
 }
 
-module.exports = { nomsSoirees, liensSoirees, nomAffiche, nomRelease, avecNomsAffiches };
+module.exports = { nomsSoirees, liensSoirees, destinationsEnVente, nomAffiche, nomRelease, avecNomsAffiches };

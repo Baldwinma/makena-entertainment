@@ -8,6 +8,7 @@ const { champTropLong } = require('./lib/champs');
 const { tropDEnvois, REPONSE_429 } = require('./lib/limite');
 const { getTicketDefinition } = require('./lib/ticket-catalog');
 
+const REINSCRIPTION_MS = 30 * 864e5;
 const PREFIXE = 'site:liste:';
 const LISTE = /^(notif|attente|membres):([a-z0-9_-]{1,60})$/;
 const TEL = /^\+[0-9]{7,19}$/;
@@ -76,6 +77,8 @@ exports.handler = async function (event) {
             return json(500, { error: 'We could not save your email. Please try again.' });
         }
     }
+    /* déjà prévenu d'une ouverture passée et de nouveau inscrit : il attend la prochaine */
+    if (avant.alerte && Date.now() - Date.parse(avant.alerte) > REINSCRIPTION_MS) { avant = { ...avant }; delete avant.alerte; delete avant.t; }
     const ligne = { key, value: JSON.stringify({ ...avant, email, liste, ...extra, t: avant.t || new Date().toISOString() }) };
     const { error } = await supabase.from('app_settings').upsert(ligne, { onConflict: 'key' });
     if (error) {

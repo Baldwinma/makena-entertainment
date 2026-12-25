@@ -32,7 +32,7 @@ function bloc(l, { annoncer }) {
   const csv = el('button', { type: 'button', class: 'mka-bt mka-bt--petit', 'data-ls-csv': true, texte: t('ls_csv'),
     onclick: () => telechargerCsv(`liste-${l.liste.replace(/[^a-z0-9_-]+/gi, '-')}.csv`, membres
       ? [['first_name', 'last_name', 'email', 'phone', 'date'], ...l.inscrits.map(i => [i.prenom || '', i.nom || '', i.email, i.tel || '', i.t])]
-      : l.type === 'notif' ? [['email', 'first_name', 'phone', 'choices', 'date'], ...l.inscrits.map(i => [i.email, i.prenom || '', i.tel || '', (i.choix || []).join(', '), i.t])]
+      : l.type === 'notif' ? [['email', 'first_name', 'phone', 'choices', 'date', 'alerted'], ...l.inscrits.map(i => [i.email, i.prenom || '', i.tel || '', (i.choix || []).join(', '), i.t, i.alerte || ''])]
       : [['email', 'date', 'alerted'], ...l.inscrits.map(i => [i.email, i.t, i.alerte || ''])]) });
   return el('details', { class: 'mka-ls', 'data-ls-liste': l.liste },
     el('summary', { class: 'mka-ls-tete' },

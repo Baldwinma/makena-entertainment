@@ -16,6 +16,10 @@
 [functions."attente-alerte"]
   schedule = "41 * * * *"
 
+# Get notified : e-mail aux inscrits d'une destination dont les ventes viennent d'ouvrir, chaque heure.
+[functions."ouverture-alerte"]
+  schedule = "11 * * * *"
+
 [functions."rappels-soirees"]
   schedule = "17 10 * * *"
 

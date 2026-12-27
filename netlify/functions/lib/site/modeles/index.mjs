@@ -22,9 +22,9 @@ export const SEO = [
 /* Champs techniques, réglés une fois : l'éditeur les range dans « Avancé », après le contenu. */
 const AVANCE = {
   accueil: ['image_partage', 'image_partage_alt', 'galerie_etiquette'],
-  festival: ['slug', 'pays', 'code_pays', 'region', 'image_partage', 'inscription', 'inscription_courte', 'galerie_etiquette'],
-  evenement: ['slug', 'pays', 'code_pays', 'ville_google', 'region', 'billet_id', 'billets', 'inscription'],
-  voyage: ['slug', 'pays', 'code_pays', 'galerie_etiquette'],
+  festival: ['slug', 'pays', 'code_pays', 'region', 'image_partage', 'inscription', 'inscription_formulaire', 'notif_choix', 'galerie_etiquette'],
+  evenement: ['slug', 'pays', 'code_pays', 'ville_google', 'region', 'billet_id', 'billets', 'inscription', 'inscription_formulaire', 'notif_choix'],
+  voyage: ['slug', 'pays', 'code_pays', 'inscription_formulaire', 'notif_choix', 'galerie_etiquette'],
   guide: ['slug'], formulaire: ['type', 'slug', 'ancre'], reservation: ['slug', 'sejour', 'groupe'], simple: ['indexer'], liens: ['indexer'],
 };
 const avecSeo = (m, id) => ({ ...m, schema: [...m.schema.map(c => (AVANCE[id]?.includes(c.cle) ? { ...c, avance: true } : c)), ...SEO] });

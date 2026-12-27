@@ -45,7 +45,7 @@ exports.handler = async function (event) {
     }
 
     await mails.chargerEmails();
-    const to = mails.emails().messages.destinataire;
+    const qui = mails.destinataires('messages'), to = qui.length === 1 ? qui[0] : qui;
     const x = mails.echapper;
     const html = `<div style="font-family:Arial,sans-serif;color:#111827;line-height:1.6;max-width:600px">
         <h2 style="margin:0 0 4px">New message from the website</h2>

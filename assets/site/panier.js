@@ -785,17 +785,101 @@ document.addEventListener('keydown', (e) => {
         modal.className = 'checkout-modal';
         modal.innerHTML =
             '<div class="checkout-modal__backdrop"></div>' +
-            '<div class="checkout-modal__dialog">' +
-                '<button class="checkout-modal__close" aria-label="Close checkout">×</button>' +
-                '<div id="makena-checkout-container" class="checkout-modal__container"></div>' +
-            '</div>';
+            '<div class="checkout-modal__dialog"><div class="bp">' +
+                '<div data-bp-sous></div>' +
+                '<button type="button" class="checkout-modal__close bp-x" aria-label="' + escapeHtml(T('billet_fermer', 'Close checkout')) + '">×</button>' +
+                '<div class="bp-tout"><div class="bp-haut"></div>' +
+                    '<div class="bp-corps"><div id="makena-checkout-container" class="checkout-modal__container"></div></div>' +
+                    '<div class="bp-bas"></div></div>' +
+            '</div></div>';
         document.body.appendChild(modal);
         /* le second clic d'un double-clic sur « Buy Now » tombe sur le fond : on l'ignore juste après l'ouverture */
-        modal.querySelector('.checkout-modal__backdrop').addEventListener('click', function () {
-            if (Date.now() - checkoutOpenedAt < 600) return;
+        modal.addEventListener('click', function (e) {
+            if (!e.target.matches('.checkout-modal__backdrop, .checkout-modal__dialog, .bp') || Date.now() - checkoutOpenedAt < 600) return;
             closeCheckoutModal();
         });
         modal.querySelector('.checkout-modal__close').addEventListener('click', closeCheckoutModal);
+    }
+
+    /* ── Le billet : la fenêtre entière (affiches, formulaire, talon) dit ce qu'on achète ──
+       Tout vient du panier et des offres du site ; offres injoignables : billet sans affiche, le paiement s'ouvre pareil. */
+    function themeActuel() {
+        var t = document.documentElement.getAttribute('data-theme');
+        return t === 'dark' || t === 'light' ? t : window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    }
+    function lireSession(cle) { try { return JSON.parse(sessionStorage.getItem(cle) || 'null'); } catch (e) { return null; } }
+    function groupeDuPass(item) { var g = lireSession('makena_pkg_group_' + item.ticketId); return g && g.group_mode ? g : null; }
+    function soireesDuPass(item) {
+        var l = Array.isArray(item.events) && item.events.length ? item.events : lireSession('makena_pkg_events_' + item.ticketId);
+        return Array.isArray(l) ? l : [];
+    }
+    function resumeBillet(lignes) {
+        var o = offres || {}, sDe = {}, pDe = {};
+        (o.soirees || []).forEach(function (x) { sDe[x.id] = x; });
+        (o.passes || []).forEach(function (x) { pDe[x.id] = x; });
+        var ids = [], entrees = 0, codes = 0, passes = [], or = false, inconnu = false;
+        lignes.forEach(function (l) {
+            var n = Math.max(1, Number(l.quantity) || 1), p = pDe[l.ticketId];
+            if (!p && !PACKAGE_IDS.has(l.ticketId)) { ids.push(l.ticketId); entrees += n; codes += n; return; }
+            var g = groupeDuPass(l), tout = p && !p.choix, liste = g && g.group_event_id ? [g.group_event_id] : tout ? p.soirees : soireesDuPass(l);
+            passes.push((TICKETS[l.ticketId] || l).name || (p && p.nom) || '');
+            ids = ids.concat(liste);
+            codes += tout ? n : 2;
+            if (tout) or = true;
+            if (!liste.length) inconnu = true;
+        });
+        ids = ids.filter(function (x, i) { return ids.indexOf(x) === i; });
+        var soirees = ids.map(function (id) { return sDe[id]; }).filter(Boolean).sort(function (a, b) { return a.date < b.date ? -1 : a.date > b.date ? 1 : 0; });
+        var groupes = soirees.map(function (x) { return x.groupe; }).filter(function (x, i, t) { return t.indexOf(x) === i; });
+        var lieux = groupes.map(function (g) { return (o.lieux || []).find(function (x) { return x.groupe === g; }); }).filter(Boolean);
+        return { soirees: soirees, passes: passes, or: or, codes: codes, distinctes: ids.length,
+            nombre: passes.length ? (inconnu ? '' : T(ids.length === 1 ? 'n_billet' : 'billet_soirees', ids.length === 1 ? '{n} ticket' : '{n} parties', { n: ids.length })) : T(entrees === 1 ? 'n_billet' : 'n_billets', entrees === 1 ? '{n} ticket' : '{n} tickets', { n: entrees }),
+            nom: (passes.length ? passes : lignes.map(function (l) { return (TICKETS[l.ticketId] || l).name || ''; })).filter(Boolean).slice(0, 3).join(' + '),
+            quand: !soirees.length ? '' : soirees[0].quand === soirees[soirees.length - 1].quand ? soirees[0].quand : soirees[0].quand + ' ' + T('billet_au', 'to') + ' ' + soirees[soirees.length - 1].quand,
+            ou: lieux.map(function (x) { return lieux.length === 1 && x.pays ? x.ville + ', ' + x.pays : x.ville; }).join(' + ') || (soirees[0] && soirees[0].ville) || '',
+            photo: lieux[0] && lieux[0].photo || '',
+            garde: passes.length ? T('billet_garde_pass', 'Your spots are held for 30 minutes.') : entrees === 1 ? T('billet_garde', 'Your ticket is held for 30 minutes.') : T('billet_gardes', 'Your {n} tickets are held for 30 minutes.', { n: entrees }) };
+    }
+    /* affiche chargée dans l'admin : servie à 800 px ; service d'images absent : l'original */
+    function imageAffiche(s) {
+        var i = document.createElement('img');
+        i.alt = s.nom; i.width = 900; i.height = 300; i.decoding = 'async';
+        i.onerror = function () { if (i.src !== s.image && /\.netlify\/images/.test(i.src)) i.src = s.image; else i.remove(); };
+        i.src = /^https:\/\//.test(s.image) && !/\.(svg|gif)$/i.test(s.image) ? '/.netlify/images?url=' + encodeURIComponent(s.image) + '&w=800' : s.image;
+        return i;
+    }
+    function balise(nom, classe, texte) { var e = document.createElement(nom); if (classe) e.className = classe; if (texte) e.textContent = texte; return e; }
+    function dessinerBillet(lignes, attente) {
+        var modal = document.getElementById('makena-checkout-modal'), bp = modal.querySelector('.bp'), r = resumeBillet(lignes), reg = (offres && offres.fenetre) || {};
+        bp.classList.toggle('bp--or', r.or);
+        var sous = modal.querySelector('[data-bp-sous]'), nb = reg.liasse === false ? 0 : Math.min(3, Math.max(1, r.distinctes - 1));
+        sous.replaceChildren.apply(sous, Array.from({ length: nb }, function (_, i) { var e = balise('i', 'bp-sous'); e.style.setProperty('--i', i + 1); return e; }));
+        var affiches = reg.affiches === false ? [] : r.soirees.filter(function (s) { return s.image; }), haut = modal.querySelector('.bp-haut'), morceaux = [];
+        if (r.passes.length || (!affiches.length && !attente)) {
+            var tete = balise('div', 'bp-tete'); tete.append(balise('span', '', r.quand), balise('b', 'bp-titre', r.nom)); morceaux.push(tete);
+        }
+        if (affiches.length || attente) {
+            var rail = balise('div', 'bp-rail' + (affiches.length > 4 ? ' bp-rail--deux' : '') + (affiches.length === 1 || attente ? ' bp-rail--une' : ''));
+            if (attente) rail.append(balise('span', 'bp-att'));
+            else { rail.setAttribute('role', 'group'); rail.setAttribute('aria-label', T('billet_affiches', 'Your parties')); rail.append.apply(rail, affiches.map(imageAffiche)); }
+            morceaux.push(rail);
+        }
+        var photo = balise('div', 'bp-photo' + (affiches.length || attente ? '' : ' bp-photo--seule'));
+        if (r.photo) photo.style.backgroundImage = 'url("' + encodeURI(decodeURI(r.photo)).replace(/"/g, '%22') + '")'; else photo.classList.add('bp-photo--vide');
+        var infos = balise('div', 'bp-infos'), g = balise('div'), seule = !r.passes.length && r.distinctes === 1;
+        g.append(balise('b', '', seule && affiches.length ? r.nom : r.ou || r.nom));
+        [r.passes.length || !affiches.length ? '' : r.quand, seule && affiches.length ? r.ou : '', r.codes > 1 ? T('billet_qrs', 'QR codes sent by email') : T('billet_qr', 'QR code sent by email')].filter(Boolean).forEach(function (x) { g.append(balise('span', '', x)); });
+        infos.append(g);
+        morceaux.push(photo, infos);
+        haut.replaceChildren.apply(haut, morceaux);
+        var bas = modal.querySelector('.bp-bas'), pret = !!bas.querySelector('.bp-garde--oui'), cb = balise('span', 'bp-cb'); cb.setAttribute('aria-hidden', 'true');
+        bas.replaceChildren(cb, balise('b', 'bp-n', r.nombre || r.nom), balise('p', 'bp-garde' + (pret ? ' bp-garde--oui' : ''), r.garde));
+    }
+    function ouvrirBillet(lignes) {
+        var garde = document.querySelector('.bp-garde'); if (garde) garde.classList.remove('bp-garde--oui');
+        document.querySelector('.bp-corps').removeAttribute('data-forme');
+        dessinerBillet(lignes, !offres);
+        if (!offres) chargerOffres().then(function () { dessinerBillet(lignes, false); });
     }
 
     var sortie = 0;
@@ -916,14 +1000,17 @@ document.addEventListener('keydown', (e) => {
         if (sortie) { clearTimeout(sortie); sortie = 0; modalEl.classList.remove('checkout-modal--open', 'checkout-modal--sort'); }
         if (!modalEl.classList.contains('checkout-modal--open')) {
             modalEl.classList.add('checkout-modal--open');
-            ouvrirCouche(modalEl.querySelector('.checkout-modal__dialog'), 'Secure checkout', modalEl.querySelector('.checkout-modal__close'));
+            ouvrirCouche(modalEl.querySelector('.checkout-modal__dialog'), T('billet_fenetre', 'Secure checkout'), modalEl.querySelector('.checkout-modal__close'));
         }
         document.body.classList.add('checkout-modal-open');
         var container = document.getElementById('makena-checkout-container');
+        var lignes = items || [{ ticketId: ticketId, quantity: quantity }];
+        try { ouvrirBillet(lignes); } catch (e) { console.error('billet de paiement', e); /* l'habillage n'empêche jamais de payer */ }
         container.innerHTML = '<p class="checkout-modal__loading" role="status">' + (window.mkChargeVisuel ? window.mkChargeVisuel() : '') + escapeHtml(T('paiement_chargement', 'Loading secure checkout…')) + '</p>';
 
         try {
             var body = items ? { items: items } : { ticketId: ticketId, quantity: quantity };
+            body.theme = themeActuel(); /* le formulaire Stripe prend les couleurs du thème */
             try { var _tz = Intl && Intl.DateTimeFormat && Intl.DateTimeFormat().resolvedOptions().timeZone; if (_tz && _tz.startsWith('America/')) body.pays_client = 'US'; } catch (e) {}
             if (items && foisChoisi()) body.plusieursFois = true;
             /* case « pas d'actus » : envoyée seulement si cochée (décochée par défaut) */
@@ -946,14 +1033,9 @@ document.addEventListener('keydown', (e) => {
                 var packageMeta = {};
                 var packageEvents = {};
                 items.forEach(function (item) {
-                    try {
-                        var groupData = JSON.parse(sessionStorage.getItem('makena_pkg_group_' + item.ticketId) || 'null');
-                        if (groupData && groupData.group_mode) packageMeta[item.ticketId] = groupData;
-                    } catch (e) {}
-                    try {
-                        var eventsData = Array.isArray(item.events) && item.events.length ? item.events : JSON.parse(sessionStorage.getItem('makena_pkg_events_' + item.ticketId) || 'null');
-                        if (Array.isArray(eventsData) && eventsData.length > 0) packageEvents[item.ticketId] = eventsData;
-                    } catch (e) {}
+                    var groupData = groupeDuPass(item), eventsData = soireesDuPass(item);
+                    if (groupData) packageMeta[item.ticketId] = groupData;
+                    if (eventsData.length) packageEvents[item.ticketId] = eventsData;
                 });
                 if (Object.keys(packageMeta).length) body.packageMeta = packageMeta;
                 if (Object.keys(packageEvents).length) body.packageEvents = packageEvents;
@@ -985,7 +1067,6 @@ document.addEventListener('keydown', (e) => {
             /* refus explicite (4xx : soirée complète, code expiré…) : le message du serveur ; panne (5xx, réponse vide) : message générique */
             if (response.status >= 400 && response.status < 500 && data.error) { var refus = new Error(data.error); refus.refus = true; throw refus; }
             if (!response.ok || !data.clientSecret) throw new Error('panne');
-            var lignes = items || [{ ticketId: ticketId, quantity: quantity }];
             mesurer('checkout_start', {
                 tickets: lignes.reduce(function (t, l) { return t + (Number(l.quantity) || 1); }, 0),
                 value: Math.round(lignes.reduce(function (t, l) { var x = TICKETS[l.ticketId] || l; return t + (Number(x.price) || 0) * (Number(l.quantity) || 1); }, 0)) / 100,
@@ -1000,9 +1081,14 @@ document.addEventListener('keydown', (e) => {
             /* fenêtre refermée pendant le chargement : ne rien monter dans une fenêtre cachée */
             if (!document.getElementById('makena-checkout-modal').classList.contains('checkout-modal--open')) return;
             container.innerHTML = '';
+            /* le tour du formulaire prend sa couleur ; les places sont gardées à partir d'ici */
+            document.querySelector('.bp-corps').setAttribute('data-forme', data.formulaire === 'clair' || data.formulaire === 'sombre' ? data.formulaire : 'blanc');
+            var garde = document.querySelector('.bp-garde'); if (garde) garde.classList.add('bp-garde--oui');
             embeddedCheckout = await stripeInstance.initEmbeddedCheckout({ clientSecret: data.clientSecret });
             embeddedCheckout.mount('#makena-checkout-container');
         } catch (error) {
+            document.querySelector('.bp-corps').removeAttribute('data-forme');
+            var gardeNon = document.querySelector('.bp-garde'); if (gardeNon) gardeNon.classList.remove('bp-garde--oui');
             montrerEchecPaiement(container, error && error.refus ? error.message : '', function () { openCheckout(ticketId, quantity, items); });
         }
     }

@@ -986,6 +986,7 @@ html.mk[data-theme=dark] .ac .band .bi:nth-child(2n) svg{color:#FF4FA3}
 .ac .join p.t{margin-top:8px;font-size:16px;color:#6B5B4E}
 .ac .join .wb{margin-top:18px;padding:16px 16px 0}
 .ac .join .wb label{margin-top:10px}
+.ac .join .wb fieldset+.btn{margin-top:14px}
 .ac .join .wb input{min-height:48px;margin:4px 0 10px}
 .ac .join .wb .msg{min-height:0;margin-top:4px}
 .ac .join .wb .bar{height:34px;margin:8px -16px 0}

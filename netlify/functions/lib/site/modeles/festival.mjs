@@ -1,9 +1,11 @@
 // Modèle « festival » : une ville, une semaine d'événements (Portimão, D.C., Paris…).
+import { CHAMPS_NOTIF, billetCourt, attrBillet, aBillet, billet, choixDe, CSS_BILLET } from './billet-notif.mjs';
 import { echappe as e, lienSur, imageSure, absolue, videoMuette } from '../echappe.mjs';
 import { tt, th, compte } from '../textes.mjs';
 import { discussion } from './questions.mjs';
 import { periode, horaire, jour, MOIS, MOIS_LONG, JOURS, JOURS_LONG, prixBillet, instant } from '../format.mjs';
 import catalogue from '../../ticket-catalog.js';
+import codePass from '../../code-pass.js';
 import { resoudre } from './repertoire.mjs';
 import { tailles } from '../tailles.mjs';
 import { grande, prechargerFond } from '../reduite.mjs';
@@ -74,7 +76,7 @@ export const schema = [
   { cle: 'photo_haut', type: 'image', libelle: L('Photo du haut', 'Top photo'), requis: true },
   { cle: 'image_partage', type: 'image', libelle: L('Image de partage 1200×630', 'Share image 1200×630'), requis: true },
   { cle: 'inscription', type: 'lien', libelle: L('Lien « Get notified »', '“Get notified” link'), requis: true },
-  { cle: 'inscription_courte', type: 'booleen', libelle: L('Get notified : e-mail seul', 'Get notified: email only'), aide: L('Coché : Get notified ouvre une feuille avec le seul champ e-mail, sans quitter la page. Les inscrits sont dans Ventes → Listes. Décoché : le formulaire Sign up.', 'Ticked: Get notified opens a sheet with just an email field, on the page. Sign-ups are in Sales → Lists. Unticked: the Sign up form.') },
+  ...CHAMPS_NOTIF,
   { cle: 'packages', type: 'groupe', libelle: L('Packages (avant les billets à l’unité)', 'Passes (before single tickets)'),
     aide: L('Prix, releases et soirées incluses viennent de Billets. Affichés seulement quand la page est « en vente ». Vide : pas de section.', 'Prices, releases and included parties come from Tickets. Shown only when the page is on sale. Empty: no section.'), champs: [
     TL('accroche', 'Phrase sous le titre', 'Line under the title', { max: 240 }),
@@ -85,7 +87,7 @@ export const schema = [
       TL('avantages', 'Avantages (un par ligne)', 'Perks (one per line)', { max: 400 }),
       T('etiquette', 'Étiquette (ex. « Most chosen », vide : aucune)', 'Tag (e.g. “Most chosen”, empty: none)', { max: 24 }),
       { cle: 'vedette', type: 'booleen', libelle: L('Mettre en avant (un seul pass : carte agrandie + message d’urgence)', 'Highlight (one pass only: larger card + urgency line)') },
-      { cle: 'palette', type: 'choix', valeurs: ['standard', 'or', 'nuit'], libelle: L('Palette de la carte', 'Card palette'), aide: L('Or : cadre et fond dorés. Nuit : carte sombre.', 'Gold: golden frame and background. Night: dark card.') },
+      { cle: 'palette', type: 'choix', valeurs: ['standard', 'bleu', 'orange', 'or', 'nuit'], libelle: L('Palette de la carte', 'Card palette'), aide: L('Standard : la couleur du QR du pass (3 soirées bleu, 5 soirées orange, toutes les soirées or), la même en thème clair et sombre. Sinon, la couleur choisie ici. Nuit : carte sombre.', 'Standard: the pass QR colour (3 parties blue, 5 parties orange, all parties gold), the same in light and dark theme. Otherwise the colour picked here. Night: dark card.') },
     ] },
   ] },
   { cle: 'evenements', type: 'liste', unique: 'id', libelle: L('Programme de cette édition', 'This edition’s programme'), aide: L('Rempli tout seul par les pages soirée publiées dont la « Destination parente » mène ici et dont la date tombe dans cette édition : leurs infos remplacent celles d’une ligne liée (même page ou même billet). Ici, gardez seulement ce que la page soirée n’a pas (autres billets, ouverture des ventes).', 'Filled automatically from published party pages whose “Parent destination” links here and whose date falls in this edition: their details replace those of a linked row (same page or same ticket). Keep here only what the party page lacks (other tickets, sales opening).'), champs: EVENEMENT },
@@ -195,6 +197,8 @@ const annonceDe = d => d.statut === 'annonce' || d.statut === 'annonce_cache';
 const venteDe = d => (d.statut === 'annonce' ? 'apercu' : d.statut === 'annonce_cache' ? 'cache' : 'ouvert');
 /** Annonce et date d'ouverture atteinte : la page est en vente. */
 const avecOuverture = d => (annonceDe(d) && ouv(d.ouverture) && !bientot(ouv(d.ouverture)) ? { ...d, statut: 'en_vente' } : d);
+/** La destination vend aujourd'hui : statut « en vente », ou annonce dont la date d'ouverture est atteinte. */
+export const enVenteAujourdhui = d => avecOuverture(d).statut === 'en_vente';
 
 /* partage discret (maquette S3) : copie le lien qui ouvre le programme sur ce jour et cette soirée */
 const LIEN_ICONE = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1.2 1.2M14 10a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1.2-1.2"/></svg>';
@@ -226,8 +230,11 @@ const montant = (a, c) => new Intl.NumberFormat('en-US', { style: 'currency', cu
 const court = n => String(n || '').replace(/ Release$/, '');
 /** Tiroir toujours ouvert (maquette W4) : entrée et âge, 4 releases (l'en-cours d'abord), − quantité +, Add to cart.
  *  Jamais de quantité en stock. La barre de paiement est posée par programme.js au premier ajout. */
-/** Get notified : feuille e-mail seul (liste.js) quand la page le demande, sinon le formulaire Sign up (notif.js). */
-const attrNotif = d => (d.inscription_courte ? `data-liste="notif:${e(d.slug)}"` : 'data-nt');
+/** Adresse qui ouvre le billet d'une destination depuis une autre page, ou '' (déjà en vente, ancien formulaire). */
+export const lienNotif = (d, chemin) => (chemin && billetCourt(d) && !enVenteAujourdhui(d) ? `${chemin}#get-notified` : '');
+/** Get notified : billet e-mail seul (liste.js), sinon le formulaire Sign up (notif.js). */
+const attrNotif = d => attrBillet(d) || 'data-nt';
+const billetNotif = d => billet({ nom: d.ville, dates: periode(d.debut, d.fin), photo: imageSure(d.notif_photo) || photoHaut(d), choix: choixDe(d.notif_choix || tt('liste.billet_choix')) });
 
 function tiroir(ev, { b, billet_id, nom, note, principal }, apercu = false) {
   const cur = b.currency || 'eur', tiers = catalogue.getTicketTiers(b);
@@ -283,7 +290,15 @@ const NON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 
 /** Prix par entrée d'un pass, sans frais, arrondi à l'unité (le script fait le même calcul). */
 const parEntree = (montant, n) => Math.round(montant / n / 100) * 100;
 
+/** Couleur de la carte : celle choisie dans l'admin, sinon celle du QR du pass (même règle que la confirmation et l'e-mail). */
+const COULEUR_QR = { X: 'bleu', E: 'orange', V: 'or' };
+const couleurPass = (p, b) => (['bleu', 'orange', 'or', 'nuit'].includes(p.palette) ? p.palette : COULEUR_QR[codePass.lettrePass(b)] || '');
+
+/* étincelles autour du bouton VIP (carte dorée), animées seulement quand la carte est à l'écran */
+const ETINCELLES = `<span class="pk-et" aria-hidden="true">${'<svg viewBox="0 0 24 24"><path d="M12 0c1 8 4 11 12 12-8 1-11 4-12 12-1-8-4-11-12-12 8-1 11-4 12-12z"/></svg>'.repeat(3)}</span>`;
+
 function cartePass({ p, b }, d, top) {
+  const couleur = couleurPass(p, b);
   const apercu = d.statut === 'annonce';
   const choix = catalogue.choixDuPass(p.billet_id, d.evenements);
   const soirees = choix ? choix.soirees : catalogue.soireesIncluses(p.billet_id, d.evenements);
@@ -303,14 +318,14 @@ function cartePass({ p, b }, d, top) {
   <button type="button" class="mk-btn mk-btn--org pk-bk" hidden>${th('passes.reserver')}</button>
   <button type="button" class="mk-btn mk-btn--org pk-ch" aria-haspopup="dialog" aria-controls="pk-sheet">${th('passes.choisir', { n })}</button>`
     : `<button type="button" class="mk-btn mk-btn--org pk-add">${th('passes.prendre', { name: p.nom })}</button>`);
-  return `<article class="pk-c${['or', 'nuit'].includes(p.palette) ? ' pk-' + p.palette : ''}${top ? ' pk-top' : ''}" data-pass="${e(p.billet_id)}" data-nombre="${choix ? n : 0}" data-nom="${e(b.name)}" data-titre="${e(p.nom)}" data-prix="${e(t1.amount)}" data-devise="${e(cur)}" data-soirees="${e(soirees.join(' '))}">
+  return `<article class="pk-c${couleur ? ' pk-' + couleur : ''}${top ? ' pk-top' : ''}" data-pass="${e(p.billet_id)}" data-nombre="${choix ? n : 0}" data-nom="${e(b.name)}" data-titre="${e(p.nom)}" data-prix="${e(t1.amount)}" data-devise="${e(cur)}" data-soirees="${e(soirees.join(' '))}">
   ${p.etiquette ? `<p class="pk-tag mk-mono">${e(p.etiquette)}</p>` : ''}
   <div class="pk-hd1"><h3 class="pk-nm" data-1l="libre">${e(p.nom)}</h3>${p.accroche ? `<p class="pk-al">${e(p.accroche)}</p>` : ''}</div>
   <p class="pk-ct mk-mono">${th(choix ? 'passes.nombre' : 'passes.tout', { n })}</p>
   <div class="pk-prix"><p class="pk-px"><b>${e(prixBillet(t1.amount, cur))}</b><span class="pk-cmp"${valeur - t1.amount >= 100 ? '' : ' hidden'}><s>${e(prixBillet(valeur, cur))}</s> ${th('passes.seuls')}</span>${n ? `<span class="pk-pe">${th('passes.par_entree', { price: prixBillet(parEntree(t1.amount, n), cur) })}</span>` : ''}</p>${tiers.length > 1 ? `<ol class="pk-ph" aria-label="${e(tt('passes.phases'))}">${tiers.map((t, k) => `<li data-t="${e(t.id)}"${k === 0 ? ' class="now"' : ''}${k > 2 ? ' hidden' : ''}><span>${e(String(t.name).replace(/ Release$/, ''))}</span><b>${e(prixBillet(t.amount, cur))}</b></li>`).join('')}<li class="pk-mtc"${tiers.length > 3 ? '' : ' hidden'}><span>${th('passes.suite')}</span></li></ol>` : ''}<p class="pk-rel" aria-live="polite"></p></div>
   <ul class="pk-in">${inclus}</ul>
   ${av.length ? `<ul class="pk-li">${av.map(x => `<li>${e(x)}</li>`).join('')}</ul>` : ''}
-  <div class="pk-stub">${top && !apercu ? pick.replace('<button', `<p class="pk-fomo"><i aria-hidden="true"></i>${th('passes.fomo')}</p><button`) : pick}</div>
+  <div class="pk-stub">${top && !apercu ? pick.replace('<button', `<p class="pk-fomo"><i aria-hidden="true"></i>${th('passes.fomo')}</p><button`) : pick}${couleur === 'or' && !apercu && !choix ? ETINCELLES : ''}</div>
 </article>`;
 }
 
@@ -482,6 +497,10 @@ export function rendre(d0, ctx) {
   const apercu = annonceDe(d);
   const ps = lesPasses(d);
   const soirees = soireesLd(d, ctx, { '@type': 'Organization', name: ctx.marque.nom_long, url: ctx.base + '/' });
+  const corps = [haut, passes, programme, galerie, plan, avisSoirees, faq].map(f => f(d)).filter(Boolean).join('\n');
+  const barre = !apercu && ps.length
+      ? `<div class="mk-sb"><span class="mk-sb-l"><span class="mk-mono">${e(quand)}</span><b>${th('passes.barre', { price: desPass(ps) })}</b></span><a class="mk-btn mk-btn--org" href="#passes" data-mk-ev="fest_passes" data-s="${e(d.slug)}">${th('passes.cta')}</a></div>`
+      : `<div class="mk-sb"><span class="mk-sb-l"><span class="mk-mono">${e(quand)}</span><b>${e(d.ville)}</b></span><a class="mk-btn mk-btn--org" href="${href(d.inscription)}" ${attrNotif(d)} data-mk-ev="fest_notify" data-s="${e(d.slug)}">${th('partage.inscrire')}</a></div>`;
   return {
     titre: `${d.titre} · ${quand} | ${ctx.marque.nom}`,
     description: `${d.accroche} ${quand}.`,
@@ -497,11 +516,9 @@ export function rendre(d0, ctx) {
       subEvent: soirees,
       ...(offreDestination(soirees, d, ctx.url) ? { offers: offreDestination(soirees, d, ctx.url) } : {}),
     },
-    tete: `${prechargerFond(photoHaut(d))}\n<link rel="stylesheet" href="/assets/festival/festival.css">\n<script src="/assets/festival/festival.js" defer></script>\n<script src="/assets/festival/programme.js" defer></script>${!apercu && ps.length ? '\n<script src="/assets/festival/passes.js" defer></script>' : '\n<script src="/assets/festival/notif.js" defer></script>'}\n<script src="/assets/festival/liste.js" defer></script>${d.avis_actif === false ? '' : '\n<script src="/assets/festival/avis.js" defer></script>'}`,
+    tete: `${prechargerFond(photoHaut(d))}\n<link rel="stylesheet" href="/assets/festival/festival.css">\n<script src="/assets/festival/festival.js" defer></script>\n<script src="/assets/festival/programme.js" defer></script>${!apercu && ps.length ? '\n<script src="/assets/festival/passes.js" defer></script>' : '\n<script src="/assets/festival/notif.js" defer></script>'}\n<script src="/assets/festival/liste.js" defer></script>${aBillet(corps + barre) ? CSS_BILLET : ''}${d.avis_actif === false ? '' : '\n<script src="/assets/festival/avis.js" defer></script>'}`,
     classe: 'fs',
-    corps: [haut, passes, programme, galerie, plan, avisSoirees, faq].map(f => f(d)).filter(Boolean).join('\n'),
-    barre: !apercu && ps.length
-      ? `<div class="mk-sb"><span class="mk-sb-l"><span class="mk-mono">${e(quand)}</span><b>${th('passes.barre', { price: desPass(ps) })}</b></span><a class="mk-btn mk-btn--org" href="#passes" data-mk-ev="fest_passes" data-s="${e(d.slug)}">${th('passes.cta')}</a></div>`
-      : `<div class="mk-sb"><span class="mk-sb-l"><span class="mk-mono">${e(quand)}</span><b>${e(d.ville)}</b></span><a class="mk-btn mk-btn--org" href="${href(d.inscription)}" ${attrNotif(d)} data-mk-ev="fest_notify" data-s="${e(d.slug)}">${th('partage.inscrire')}</a></div>`,
+    corps: corps + (aBillet(corps + barre) ? '\n' + billetNotif(d) : ''),
+    barre,
   };
 }

@@ -11,11 +11,11 @@ const JOURS_MAX = 366;
 export const PERIODES = [1, 7, 30, 90];
 const CLICS = new Set(['liens_billets', 'liens_groupe', 'liens_soiree', 'liens_pass', 'liens_plus', 'liens_ouvrir', 'liens_site', 'liens_externe', 'liens_reseau']);
 /* événements du site → étape du parcours d'achat (billets, part de groupe, séjour) */
-const ETAPES = { add_to_cart: 'ajout', checkout_start: 'paiement', group_checkout_start: 'paiement', trip_checkout_start: 'paiement', purchase: 'achat', trip_purchase: 'achat', signup_sent: 'inscription', trip_interest_sent: 'inscription' };
+const ETAPES = { add_to_cart: 'ajout', checkout_start: 'paiement', group_checkout_start: 'paiement', trip_checkout_start: 'paiement', purchase: 'achat', trip_purchase: 'achat', signup_sent: 'inscription', trip_interest_sent: 'inscription', notif_open: 'notif', notif_sent: 'mail' };
 const PAGE = /^\/[a-z0-9/_-]{0,80}$/;
 const JOUR = /^\d{4}-\d{2}-\d{2}$/;
 const ROBOT = /bot|crawl|spider|slurp|preview|headless|lighthouse|facebookexternalhit|whatsapp\//i;
-const SOURCES = [['instagram', /instagram/i], ['tiktok', /tiktok|musical_ly|bytedance/i], ['whatsapp', /whatsapp|wa\.me/i], ['facebook', /facebook|fban|fbav|fb\.me/i], ['google', /google/i]];
+const SOURCES = [['email', /get_notified|e-?mail|newsletter/i], ['instagram', /instagram/i], ['tiktok', /tiktok|musical_ly|bytedance/i], ['whatsapp', /whatsapp|wa\.me/i], ['facebook', /facebook|fban|fbav|fb\.me/i], ['google', /google/i]];
 
 /** Jour (AAAA-MM-JJ) en temps universel, comme les ventes et les périodes de l'Admin : visites et achats tombent le même jour. */
 const jourDe = d => d.toISOString().slice(0, 10);
@@ -86,9 +86,13 @@ export async function lirePassages(base, { du, au }, date = new Date()) {
   const etape = (nom, page) => Number(t.etapes[`${nom}|${page}`]) || 0;
   const total = nom => Object.entries(t.etapes).reduce((s, [k, n]) => (couper(k)[0] === nom ? s + n : s), 0);
   const adresses = [...new Set([...Object.keys(t.pages), ...Object.keys(t.etapes).map(k => couper(k)[1])])];
+  /* Get notified : visites des seules pages où le billet a été ouvert, sinon la part ne voudrait rien dire */
+  const avecNotif = adresses.filter(p => etape('notif', p));
+  const surNotif = f => avecNotif.reduce((s, p) => s + f(p), 0);
   return {
     parcours: { visites: somme(t.pages), ajout: total('ajout'), paiement: total('paiement'), achat: total('achat'), inscription: total('inscription') },
-    pages: adresses.map(p => ({ page: p, titre: titres.get(p) || p, visites: t.pages[p] || 0, ajouts: etape('ajout', p), paiements: etape('paiement', p) })).sort((a, b) => b.visites - a.visites),
+    notif: { visites: surNotif(p => t.pages[p] || 0), notif: surNotif(p => etape('notif', p)), mail: surNotif(p => etape('mail', p)) },
+    pages: adresses.map(p => ({ page: p, titre: titres.get(p) || p, visites: t.pages[p] || 0, ajouts: etape('ajout', p), paiements: etape('paiement', p), notifs: etape('notif', p), mails: etape('mail', p) })).sort((a, b) => b.visites - a.visites),
     sources: sourcesDe(t.sources), ajouts: trier(t.ajouts).map(([billet, n]) => ({ billet, n })),
     parJour: Object.entries(t.parJour).sort().map(([jour, n]) => ({ jour, n })),
   };

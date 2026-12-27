@@ -292,8 +292,8 @@
    fin(true) : petit saut + éclat, sans changer de couleur ; fin(false) : le bouton dit non (secousse). */
 (() => {
  const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
- const DECOR = '<i class="mkc-e mkc-g" aria-hidden="true"></i><i class="mkc-e mkc-d" aria-hidden="true"></i><i class="mkc-b" aria-hidden="true"></i><i class="mkc-s" aria-hidden="true"></i>';
- const ote = b => b.querySelectorAll(':scope>.mkc-e,:scope>.mkc-b,:scope>.mkc-s').forEach(i => i.remove());
+ const DECOR = '<i class="mkc-b" aria-hidden="true"></i><i class="mkc-s" aria-hidden="true"></i>';
+ const ote = b => b.querySelectorAll(':scope>.mkc-b,:scope>.mkc-s').forEach(i => i.remove());
  /* Le même billet, seul, pour une zone qui charge (fenêtre de paiement) : à placer avant le texte d'attente. */
  window.mkChargeVisuel = () => (RM ? '' : '<span class="mkc-seul" aria-hidden="true">' + DECOR.replace(/ aria-hidden="true"/g, '') + '</span>');
  window.mkCharge = (b, attente) => {
@@ -308,9 +308,7 @@
    if (attente) b.textContent = attente;
    if (RM) { b.classList.add('mkc-rm'); return; }
    const cs = getComputedStyle(b);
-   let p = b.parentElement, fond = '';
-   while (p && !fond) { const c = getComputedStyle(p).backgroundColor; if (c && c !== 'transparent' && !/,\s*0\)$/.test(c)) fond = c; p = p.parentElement; }
-   b.style.setProperty('--mkc-t', cs.color); b.style.setProperty('--mkc-f', cs.backgroundColor); if (fond) b.style.setProperty('--mkc-p', fond);
+   b.style.setProperty('--mkc-t', cs.color); b.style.setProperty('--mkc-f', cs.backgroundColor);
    /* largeur et marges d'avant : le billet se resserre au centre de la même place (les marges comblent), rien autour ne bouge */
    const x = Math.max(0, (w - 88) / 2);
    b.style.setProperty('--mkc-ml', (parseFloat(cs.marginLeft) || 0) + x + 'px'); b.style.setProperty('--mkc-mr', (parseFloat(cs.marginRight) || 0) + x + 'px');

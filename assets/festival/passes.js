@@ -124,6 +124,7 @@
   function ouvrir(c) {
     C = c; const id = c.dataset.pass, n = +c.dataset.nombre, ok = new Set(c.dataset.soirees.split(' '));
     SEL[id] = SEL[id] || [];
+    ['pk-bleu', 'pk-orange'].forEach(k => sh.classList.toggle(k, c.classList.contains(k))); /* la feuille prend la couleur du pass */
     opts().forEach(o => { o.hidden = !ok.has(o.dataset.e); });
     sh.querySelectorAll('.pk-j').forEach(j => { j.hidden = !j.querySelector('.pk-o:not([hidden])'); });
     sh.querySelector('.pk-k2').textContent = c.dataset.titre + ' · ' + fmt(PRIX[id] || +c.dataset.prix, c.dataset.devise);
@@ -185,6 +186,20 @@
     const mk = window.MK && window.MK.chargerPanier;
     if (!mk) return Promise.resolve(false);
     return mk().then(cart => cart.addPass ? cart.addPass(p) : false, () => false);
+  }
+
+  /* un seul bouton animé : téléphone, celui de la carte au centre ; PC, celui de la carte survolée ou au clavier, sinon le favori.
+     Carte hors de l'écran : aucun. */
+  if (g && 'IntersectionObserver' in window) {
+    const vus = new Set(); let main = null, prevu = 0;
+    const auCentre = () => { const m = g.scrollLeft + g.clientWidth / 2; return cartes.reduce((a, c) => { const x = Math.abs(c.offsetLeft + c.offsetWidth / 2 - m); return !a || x < a.x ? { c, x } : a; }, null).c; };
+    const maj = () => { prevu = 0; const c = g.scrollWidth > g.clientWidth + 1 ? auCentre() : main || top || cartes[0]; cartes.forEach(x => x.classList.toggle('pk-vue', x === c && vus.has(x))); };
+    const plusTard = () => { if (!prevu) prevu = requestAnimationFrame(maj); };
+    const io = new IntersectionObserver(l => { l.forEach(x => vus[x.isIntersecting ? 'add' : 'delete'](x.target.closest('.pk-c'))); plusTard(); }, { threshold: .5 });
+    cartes.forEach(c => { const st = c.querySelector('.pk-stub'); if (st) io.observe(st); });
+    g.addEventListener('scroll', plusTard, { passive: true });
+    ['pointerover', 'focusin'].forEach(t => g.addEventListener(t, ev => { const c = ev.target.closest('.pk-c'); if (c) { main = c; plusTard(); } }));
+    ['pointerleave', 'focusout'].forEach(t => g.addEventListener(t, () => { main = null; plusTard(); }));
   }
 
   /* encoches du talon : à la hauteur de la ligne pointillée, recalculées quand la carte change de taille */

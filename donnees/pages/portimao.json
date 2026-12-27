@@ -20,6 +20,7 @@
  "photo_haut": "images/accueil/boat.webp",
  "image_partage": "images/partage-portimao.jpg",
  "inscription": "/sign-up",
+ "notif_choix": "Afrobeats, Amapiano, R&B, Day party",
  "packages": {
   "accroche": "13 parties, one summer. Every release is limited, and the next one always costs more.",
   "liste": [
@@ -42,7 +43,7 @@
     "billet_id": "pt27_pass_all",
     "nom": "VIP Infinite Pass",
     "accroche": "The God Mode",
-    "avantages": "All 13 parties, zero exceptions\nOne QR code per party, sent by email\nNo picking: just show up",
+    "avantages": "All 13 parties, day and night\nYour spot is held, even if a party sells out\nOne QR code for the whole week\nParties added later are included too\nPriority entry at every party\nWelcome drinks\nVIP Infinite wristband\nA Makena gift",
     "etiquette": "Golden tier",
     "palette": "or"
    }

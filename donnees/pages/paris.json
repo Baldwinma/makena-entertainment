@@ -14,7 +14,8 @@
  "photo_haut": "images/accueil/roof.webp",
  "image_partage": "images/accueil/roof.webp",
  "inscription": "/sign-up",
- "inscription_courte": true,
+ "notif_photo": "images/accueil/paris-seine.webp",
+ "notif_choix": "Afrobeats, Amapiano, Boat party",
  "edition_passee": {
   "annee": 2026,
   "debut": "2026-06-19",

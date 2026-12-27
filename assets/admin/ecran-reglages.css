@@ -37,6 +37,9 @@ html[data-ad-theme=clair] .le-tag{color:#8A4B00}
 .rg-lie{border-bottom:1px solid var(--vz-ligne);transition:opacity .3s}
 .rg-lie--eteint :is(input,select){border-bottom-color:var(--mut)!important}
 .vz .rg-coupe{padding:12px 0;border-bottom:1px solid var(--vz-ligne)}
+.vz .rg-secours{padding:12px 0}.vz .rg-secours:empty{display:none}.vz .rg-notif-ajout{margin:4px 0 16px}
+/* état du site, sous l’alerte de panne */
+.vz .rg-sante{border-bottom:1px solid var(--vz-ligne)}.rg-sante:empty{display:none}.rg-sante p{margin:0;padding:12px 0;overflow-wrap:anywhere}.rg-sante :is(b,span){display:block}
 [data-rg=ambassadeurs] .ph,[data-rg=avis] .ph{border-bottom:0}
 [data-rg=ambassadeurs]>.vz-rang,[data-rg=avis]>.vz-rang{border-top:1px solid var(--vz-ligne)}
 .rg-cases:not(:empty){padding:16px 0 4px;border-bottom:1px solid var(--vz-ligne)}

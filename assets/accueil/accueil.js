@@ -75,7 +75,7 @@
  const barre = row => { const sb = d.querySelector('.mk-sb[data-mk-manual]'), a = row && $('a.bk2', row); if (!sb || !a) return;
   const m = $('.mk-mono', sb), t = $('b', sb), k = $('a', sb), ville = $('.ev-ct', row).textContent.replace('Washington D.C.', 'D.C.');
   if (m) m.textContent = $('.ev-dt', row).textContent; if (t) t.textContent = ville + ' · ' + $('.ev-sb', row).textContent.trim();
-  if (k) { k.setAttribute('href', a.getAttribute('href')); k.textContent = $('.go', a).textContent.replace('→', '').trim(); } };
+  if (k) { k.setAttribute('href', a.getAttribute('href')); ['data-liste', 'data-lb-choisi'].forEach(n => (a.hasAttribute(n) ? k.setAttribute(n, a.getAttribute(n)) : k.removeAttribute(n))); k.textContent = $('.go', a).textContent.replace('→', '').trim(); } };
 
  /* Coming up : hauteur de la liste (une carte et le haut de la suivante), fondu au défilement */
  const board = $('#ac-board'), cscr = $('#ac-cscr');
@@ -85,7 +85,7 @@
   const fondu = () => { const reste = cscr.scrollHeight - cscr.clientHeight - cscr.scrollTop; cscr.style.setProperty('--ft', Math.max(0, Math.min(34, cscr.scrollTop)) + 'px'); cscr.style.setProperty('--fb', Math.max(0, Math.min(34, reste)) + 'px'); };
   const size = () => { if (!rows.length) return; const cs = getComputedStyle(cscr); let h = parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom) + rows[0].offsetHeight; if (rows[1]) h += parseFloat(getComputedStyle(rows[0]).marginBottom) + Math.round(rows[1].offsetHeight * .45); cscr.style.setProperty('--ch', Math.ceil(h) + 'px'); fondu(); };
   /* un clic ouvre la page : la carte se presse un court instant, puis on part (sans attente si mouvements réduits) */
-  board.addEventListener('click', e => { const a = e.target.closest('a.bk2'); if (!a || RM || e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+  board.addEventListener('click', e => { const a = e.target.closest('a.bk2'); if (!a || a.dataset.liste || RM || e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
    e.preventDefault(); a.closest('.rowb').classList.add('part'); setTimeout(() => { location.href = a.href; }, 190); });
   addEventListener('pageshow', () => rows.forEach(r => r.classList.remove('part')));
   cscr.addEventListener('scroll', fondu, { passive: true });

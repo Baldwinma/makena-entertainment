@@ -170,7 +170,6 @@ const DEFAUTS_EMAILS = {
         sujet: 'Here are your Makena tickets',
         titre: 'Here are your tickets',
         intro: 'You asked for your tickets, so here they are. Show the QR code at the door and you\'re in.',
-        code: 'Ticket code',
         bouton: 'Open my ticket',
         fin: 'Didn\'t ask for this? You can safely ignore this email. Questions? Write to {contact}.'
     },
@@ -179,6 +178,34 @@ const DEFAUTS_EMAILS = {
         titre: 'Good news: {event} has tickets again',
         intro: 'You joined the waitlist for **{event}**, and a spot just came back on sale. It goes to whoever books first.',
         bouton: 'Get my ticket →'
+    },
+    ouverture: {
+        actif: true,
+        heure: 9,
+        sujet: '{city} is open: get your tickets',
+        titre: '{city} tickets are on sale',
+        intro: 'Hey {name}, you asked to be the first to know. Tickets for {city}, **{dates}**, are on sale now. Prices go up with each release.',
+        bouton: 'Get my tickets →',
+        pied: 'You get this email because you tapped “Get notified” for {city} on makenaevents.com.'
+    },
+    ouverture_sejour: {
+        actif: true,
+        heure: 9,
+        sujet: '{city}: bookings are open',
+        titre: '{city} is open for booking',
+        intro: 'Hey {name}, you asked to be the first to know. Bookings for {city}, **{dates}**, are open now.',
+        bouton: 'See the trip →',
+        pied: 'You get this email because you joined the {city} list on makenaevents.com.'
+    },
+    ouverture_rappel: {
+        actif: true,
+        jours: 3,
+        heure: 9,
+        sujet: 'Still thinking about {city}?',
+        titre: 'Your {city} plans are waiting',
+        intro: 'Hey {name}, you asked us to tell you when {city} opened, and it did. It\'s on **{dates}**, and you can still book.\nIf it\'s a yes, pick your spot now and it\'s done.',
+        bouton: 'See what\'s open →',
+        pied: 'You get this one reminder because you tapped “Get notified” for {city} on makenaevents.com.'
     },
     soiree_veille: {
         actif: true,
@@ -205,6 +232,8 @@ const DEFAUTS_EMAILS = {
     },
     candidature: { destinataire: 'admin@makenaevents.com' },
     messages: { destinataire: 'admin@makenaevents.com' },
+    surveillance: { actif: true },
+    notifications: [], /* [{ email, ventes, problemes, messages, candidatures }] : qui dans l'équipe reçoit quoi */
     pied: '© {year} Makena Entertainment · makenaevents.com'
 };
 
@@ -249,4 +278,11 @@ function html(modele, valeurs = {}, gras = 'color:#fff') {
         .replace(/\r?\n/g, '<br>');
 }
 
-module.exports = { CLE, DEFAUTS_EMAILS, appliquerEmails, chargerEmails, emails, oublierEmails, texte, html, echapper };
+/** Adresses de l'équipe qui ont coché cette notification ; personne : l'adresse de secours (aucune pour les ventes). */
+const SECOURS = { problemes: 'messages', messages: 'messages', candidatures: 'candidature' };
+function destinataires(quoi) {
+    const choisis = [...new Set(emails().notifications.filter(p => p && p[quoi] === true).map(p => String(p.email || '').trim().toLowerCase()).filter(Boolean))];
+    return choisis.length || !SECOURS[quoi] ? choisis : [emails()[SECOURS[quoi]].destinataire];
+}
+
+module.exports = { fusion, destinataires, CLE, DEFAUTS_EMAILS, appliquerEmails, chargerEmails, emails, oublierEmails, texte, html, echapper };

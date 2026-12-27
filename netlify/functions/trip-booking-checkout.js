@@ -18,8 +18,9 @@ const { getBaseUrl } = require('./lib/url-site');
 const { TRIP_CONFIGS, chargerSejours, sejourTermine } = require('./lib/trips');
 const { getTicketDefinition } = require('./lib/ticket-catalog');
 const metaCapi = require('./lib/meta-capi');
+const fenetre = require('./lib/fenetre-paiement');
 
-exports.handler = async function (event) {
+async function repondre(event) {
     if (event.httpMethod !== 'POST') return json(405, { error: 'Method not allowed' });
     if (tropDEnvois(event, 'sejour', 10)) return REPONSE_429;
     if (!process.env.STRIPE_SECRET_KEY) return json(500, { error: 'Stripe not configured.' });
@@ -41,7 +42,10 @@ exports.handler = async function (event) {
         console.error('Unhandled trip-booking-checkout error:', err);
         return json(500, { error: 'Something went wrong. Please try again.' });
     }
-};
+}
+
+/* une panne ici empêche de payer : le propriétaire est prévenu (surveillance) */
+exports.handler = require('./lib/incidents').suivre('caisse', repondre);
 
 async function handleBooking(event, supabase, payload) {
 
@@ -158,7 +162,7 @@ async function handleBooking(event, supabase, payload) {
         return json(500, { error: 'Unable to create booking. Please try again.' });
     }
 
-    const stripe = creerStripe();
+    const stripe = creerStripe(), reglage = await fenetre.lire(supabase);
     const baseUrl = getBaseUrl(event);
 
     try {
@@ -248,7 +252,7 @@ async function handleBooking(event, supabase, payload) {
             });
         }
 
-        const session = await stripe.checkout.sessions.create({
+        const { session, formulaire } = await fenetre.creerSession(stripe, {
             mode: 'payment',
             ui_mode: 'embedded',
             line_items: lineItems,
@@ -266,7 +270,7 @@ async function handleBooking(event, supabase, payload) {
                 /* pixel Meta accepté : la réservation payée partira aussi par le serveur (API Conversions) */
                 ...metaCapi.versMeta(payload.meta, event.headers || {})
             }
-        });
+        }, { theme: payload.theme, reglage });
 
         const { error: lienSession } = await supabase
             .from('trip_bookings')
@@ -278,6 +282,8 @@ async function handleBooking(event, supabase, payload) {
         return json(200, {
             clientSecret: session.client_secret,
             publishableKey: process.env.STRIPE_PUBLISHABLE_KEY,
+            formulaire,
+            liasse: reglage.liasse,
             bookingRef,
             bookingId: booking.id
         });

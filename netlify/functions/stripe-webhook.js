@@ -8,6 +8,8 @@ const {
 const { sendTripConfirmationEmail, sendBalanceConfirmationEmail } = require('./lib/trip-emails');
 const echeances = require('./lib/echeances');
 
+const { prevenirVente } = require('./lib/notif-vente');
+
 exports.handler = async function(event) {
     if (event.httpMethod !== 'POST') {
         return { statusCode: 405, body: 'Method not allowed' };
@@ -146,6 +148,7 @@ exports.handler = async function(event) {
             return { statusCode: 500, body: 'Failed to record balance payment' };
         }
         console.log('stripe-webhook: trip balance payment recorded:', session.metadata.booking_ref, `$${(amountPaid / 100).toFixed(2)}`);
+        await prevenirVente(session, lineItems);
         if (isFullyPaid) {
             try { await sendBalanceConfirmationEmail(supabase, session.metadata.booking_id); }
             catch (err) { console.error('stripe-webhook: balance confirmation email error:', err); }
@@ -196,6 +199,7 @@ exports.handler = async function(event) {
             console.log('stripe-webhook: trip booking confirmed:', session.metadata.booking_ref);
             try { await sendTripConfirmationEmail(supabase, session.metadata.booking_id, { amount_total: session.amount_total, currency: session.currency }); }
             catch (err) { console.error('stripe-webhook: trip confirmation email error:', err); }
+            await prevenirVente(session, lineItems);
         }
         // Billets payés avec le séjour (forfait ski) : émis comme une commande de billets, écritures sans doublon.
         const options = lineItems.filter(li => li.price && li.price.product && typeof li.price.product === 'object' && li.price.product.metadata && li.price.product.metadata.ticket_id);
@@ -229,6 +233,8 @@ exports.handler = async function(event) {
         console.error('stripe-webhook: order not stored —', storage && storage.reason, '— session', session.id);
         return { statusCode: 500, body: 'Failed to save tickets' };
     }
+
+    await prevenirVente(session, lineItems); /* équipe prévenue ; ne lève jamais, une seule fois par commande */
 
     // Vente d'ambassadeur : un échec n'empêche pas l'envoi des billets, mais Stripe réessaiera (écriture sans doublon).
     let venteRatee = false;

@@ -10,7 +10,7 @@ import { ouvrirPanneau, fermerPanneau } from './ventes-panneau.js';
 etendre({
   rg_cache: ['Cache du site', 'Site cache'],
   rg_versions_x: ['Choisissez un réglage : ses dernières versions s’ouvrent. Rien ne change tant que vous n’enregistrez pas.', 'Pick a setting: its last versions open. Nothing changes until you save.'],
-  rg_d_ambassadeurs: ['Ambassadeurs', 'Ambassadors'], rg_d_invitations: ['Invitations', 'Invites'], rg_d_emails: ['E-mails et avis', 'Emails and reviews'], rg_d_sejours: ['Séjours', 'Trips'], rg_d_textes: ['Textes du site', 'Site texts'], rg_d_meta: ['Pixel Meta', 'Meta Pixel'],
+  rg_d_ambassadeurs: ['Ambassadeurs', 'Ambassadors'], rg_d_invitations: ['Invitations', 'Invites'], rg_d_fenetre_paiement: ['Fenêtre de paiement', 'Payment window'], rg_d_emails: ['E-mails et avis', 'Emails and reviews'], rg_d_sejours: ['Séjours', 'Trips'], rg_d_textes: ['Textes du site', 'Site texts'], rg_d_meta: ['Pixel Meta', 'Meta Pixel'],
 });
 
 /* Vider le cache du site (étiquette « site ») : après un changement fait directement dans Supabase. */

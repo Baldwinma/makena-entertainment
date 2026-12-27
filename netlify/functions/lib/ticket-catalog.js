@@ -651,7 +651,7 @@ const ticketCatalog = {
     },
     pt27_pass_all: {
         name: 'VIP Infinite Pass · Portimao 2027',
-        description: 'Every Makena party of the week: day, night and boat. One ticket per party.',
+        description: 'Every Makena party of the week, day and night. One QR code, one entry per party.',
         amount: 14900,
         currency: 'eur',
         date: 'June 5 - June 13, 2027',

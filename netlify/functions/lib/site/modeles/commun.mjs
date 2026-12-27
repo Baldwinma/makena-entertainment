@@ -31,7 +31,7 @@ export const schema = [
     T('titre', 'Titre', 'Title', { requis: true }), T('sous', 'Sous-titre', 'Subtitle'), LIEN('href', 'Lien', 'Link', { requis: true })] },
   { cle: 'face_b', type: 'liste', libelle: L('Pied de page : face B', 'Footer: side B'), champs: BOUTON },
   { cle: 'liste', type: 'groupe', requis: true, libelle: L('Bloc 10% OFF : liste d\'invités (pied de page)', '10% OFF block: guest list (footer)'), champs: [
-    { cle: 'actif', type: 'booleen', defaut: true, libelle: L('Afficher le bloc 10% OFF', 'Show the 10% OFF block') },
+    { cle: 'affiche', type: 'booleen', defaut: false, libelle: L('Afficher le bloc 10% OFF', 'Show the 10% OFF block'), aide: L('Décoché : masqué sur tout le site.', 'Unticked: hidden across the whole site.') },
     T('titre', 'Début du titre', 'Title start', { requis: true }), T('accent', 'Mot en couleur', 'Coloured words'), T('fin', 'Fin du titre', 'Title end'), T('bouton', 'Bouton', 'Button', { requis: true })] },
   { cle: 'lieux', type: 'liste', unique: 'id', masquable: false, libelle: L('Répertoire : lieux', 'Directory: venues'),
     aide: L('Saisis une fois, choisis ensuite dans chaque event (champ « Lieu (répertoire) »). Modifier un lieu ici le met à jour partout.', 'Entered once, then picked in every event (“Venue (directory)” field). Editing a venue here updates it everywhere.'), champs: [
@@ -65,7 +65,7 @@ export const schema = [
     T('pixel', 'Numéro du pixel (ID de l’ensemble de données)', 'Pixel ID (dataset ID)', { defaut: '1231363645790523', max: 20, motif: '^[0-9]{6,20}$' }),
     T('verification', 'Code de vérification du domaine (facultatif)', 'Domain verification code (optional)', { max: 60, motif: '^[A-Za-z0-9]{10,60}$', aide: L('Le code de la balise facebook-domain-verification donnée par Meta (Paramètres de l’entreprise › Domaines).', 'The facebook-domain-verification code given by Meta (Business settings › Domains).') }),
     T('code_test', 'Code d’événement test (facultatif)', 'Test event code (optional)', { max: 20, motif: '^TEST[0-9A-Za-z]{1,16}$', aide: L('Onglet « Tester les événements » de Meta : les achats envoyés par le serveur y apparaissent. Videz-le après le test.', 'Meta “Test events” tab: purchases sent by the server show there. Empty it after testing.') }),
-    T('bandeau_texte', 'Texte du bandeau cookies', 'Cookie banner text', { max: 220, defaut: 'We use the Meta Pixel to measure our ads and show you our events on Facebook and Instagram. It only runs if you accept.' }),
+    T('bandeau_court', 'Texte du bandeau cookies (court : une ou deux lignes)', 'Cookie banner text (short: one or two lines)', { max: 90, defaut: 'Meta cookies for our ads, only if you accept.' }),
     T('accepter', 'Bouton Accepter', 'Accept button', { max: 24, defaut: 'Accept' }),
     T('refuser', 'Bouton Refuser', 'Decline button', { max: 24, defaut: 'Decline' }),
     T('lien', 'Lien vers la page cookies', 'Link to the cookie page', { max: 40, defaut: 'Cookie policy' })] },
@@ -121,7 +121,7 @@ ${c.menu.map((m, i) => lienMenu(m, i)).join('\n')}
 const RESEAUX = [['instagram', () => 'Instagram'], ['tiktok', () => 'TikTok'], ['whatsapp', () => tt('commun.whatsapp')], ['eventbrite', () => 'Eventbrite']];
 
 export function pied(c, sansListe = false) {
-  sansListe = sansListe || (c.liste && c.liste.actif === false);
+  sansListe = sansListe || !(c.liste && c.liste.affiche === true); /* 10% OFF : masqué tant que l'admin ne le coche pas */
   const a = c.face_a.slice(0, 4);
   const sub = (i, x) => `${tt('commun.face_a')} · ${num(i)}${x.sous ? ' · ' + x.sous : ''}`;
   const pistes = a.map((x, i) => `<li><a href="${href(x.href)}" data-k="${e(x.titre.toLowerCase())}" data-a="${ANGLES[i]}" data-sub="${e(sub(i, x))}"><span class="vy-tn">${num(i)}</span><b>${e(x.titre)}</b>${x.sous ? `<small>${e(x.sous)}</small>` : ''}</a></li>`).join('');

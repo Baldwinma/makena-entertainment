@@ -44,7 +44,7 @@ const metaScript = (c, page, titre) => {
   return `    <script src="/assets/socle/meta.js" defer data-pixel="${c.meta.pixel}"${vue}></script>\n`;
 };
 const bandeauCookies = c => (metaActif(c) ? `<div class="mk-ck" id="mk-cookies" role="region" aria-label="${e(c.meta.lien || 'Cookies')}" hidden>
- <p class="mk-ck-t">${e(c.meta.bandeau_texte || '')} <a href="/cookies">${e(c.meta.lien || 'Cookie policy')}</a></p>
+ <p class="mk-ck-t">${e(c.meta.bandeau_court || '')} <a href="/cookies">${e(c.meta.lien || 'Cookie policy')}</a></p>
  <div class="mk-ck-a"><button type="button" class="mk-pill mk-ck-b" data-mk-ck="non">${e(c.meta.refuser || 'Decline')}</button><button type="button" class="mk-pill mk-ck-b" data-mk-ck="oui">${e(c.meta.accepter || 'Accept')}</button></div>
 </div>
 ` : '');

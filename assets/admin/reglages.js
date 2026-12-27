@@ -23,7 +23,7 @@ etendre({
 export const ONGLETS = ['regles', 'emails', 'sejours', 'textes', 'meta', 'outils'];
 const FAIRE = { regles: ongletRegles, emails: ongletEmails, sejours: ongletSejours, textes: ongletTextes, meta: ongletMeta, outils: ongletOutils };
 /* anciennes adresses : #/reglages/ambassadeurs et /invitations ouvrent Règles au bon endroit */
-const SECTIONS = ['ambassadeurs', 'invitations', 'avis', 'qui'];
+const SECTIONS = ['ambassadeurs', 'invitations', 'paiement', 'avis', 'qui'];
 const OU = { ambassadeurs: 'regles', invitations: 'regles', sejours: 'sejours', textes: 'textes', meta: 'meta' };
 const demande = nom => (/^#\/reglages\/?$/.test(location.hash) ? ['regles'] : SECTIONS.includes(nom) ? ['regles', nom] : [ONGLETS.includes(nom) ? nom : 'regles']);
 

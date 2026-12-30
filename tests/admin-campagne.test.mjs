@@ -37,7 +37,7 @@ test('aperçu : vrai e-mail avec couleurs, photo, prix en cours et soirées ; ja
   const r = await post({ action: 'apercu', contenu: contenu({ titre: 'Hi <script>x</script>' }) });
   assert.equal(r.statut, 200);
   assert.equal(r.sujet, 'Paris is open: get your tickets');
-  assert.match(r.html, /linear-gradient\(120deg,#5B2BBF/); assert.match(r.html, /fm=jpg/); assert.match(r.html, /€39/); assert.match(r.html, /Release 1, on sale now/);
+  assert.match(r.html, /linear-gradient\(120deg,#FF9A3D/); assert.match(r.html, /fm=jpg/); assert.match(r.html, /€39/); assert.match(r.html, /Release 1, on sale now/);
   assert.match(r.html, /https:\/\/makenaevents\.com\/paris\?utm_source=email&amp;utm_medium=email&amp;utm_campaign=ouverture-paris#soiree-boat/);
   assert.match(r.html, /Boat &lt;b&gt;/); assert.doesNotMatch(r.html, /<script>/);
   assert.doesNotMatch(r.html, /remaining|spots? left|capacity/i); assert.doesNotMatch(r.html + r.sujet, /\{\w+\}|undefined|NaN/);
@@ -106,7 +106,7 @@ test('refus : sans droit, mot inconnu, mot de page sans page, lien étrange, san
 test('accueil : modèles, pages, thèmes, prêt ou non', async () => {
   const { deps } = outils(base()), r = JSON.parse((await traiter({ httpMethod: 'GET', headers: {} }, deps)).body);
   assert.deepEqual(r.modeles.map(m => m.cle), ['ouverture', 'release', 'derniere', 'voyage', 'libre']);
-  assert.equal(r.pages[0].slug, 'paris'); assert.equal(r.pages[0].passes, undefined); assert.ok(r.themes.length >= 8); assert.equal(r.pret, true);
+  assert.equal(r.pages[0].slug, 'paris'); assert.equal(r.pages[0].passes, undefined); assert.ok(r.themes.length === 7); assert.equal(r.pret, true);
 });
 
 test('fiche d’une personne : note et contact gardés, reçus par la liste', async () => {
@@ -120,4 +120,11 @@ test('fiche d’une personne : note et contact gardés, reçus par la liste', as
   assert.deepEqual(Object.keys(l.suivi), ['ana@x.co']); assert.equal(l.suivi['ana@x.co'].envois, undefined);
   assert.equal((await post({ email: 'pas une adresse', note: 'x' })).statusCode, 400); assert.equal((await post({ email: 'a@x.co' })).statusCode, 400);
   assert.equal((await suivi.handler({ httpMethod: 'POST', headers: {}, body: '{}' })).statusCode, 401);
+});
+
+test('thèmes : aucune couleur violette ou rose-violette (pas la marque)', () => {
+  const { THEMES, themeDe } = require('../netlify/functions/lib/affiche-mail.js');
+  const teinte = h => { const [r, g, b] = [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255), M = Math.max(r, g, b), d = M - Math.min(r, g, b); return d < 0.12 ? null : (M === r ? ((g - b) / d + 6) % 6 : M === g ? (b - r) / d + 2 : (r - g) / d + 4) * 60; };
+  for (const [nom, t] of Object.entries(THEMES)) for (const c of Object.values(t).flat().filter(x => /^#[0-9A-F]{6}$/i.test(x))) { const h = teinte(c); assert.ok(h === null || h < 235 || h > 345, `${nom} : ${c}`); }
+  assert.equal(themeDe('auto', { nom: 'R&B Day Party' }), 'nuit'); assert.equal(themeDe('rose', { nom: 'Paris' }), 'nuit');
 });

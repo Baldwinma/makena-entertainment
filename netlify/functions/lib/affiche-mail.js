@@ -8,12 +8,12 @@ const SITE = 'https://makenaevents.com';
 const TITRE = "font-family:Unbounded,'Arial Black',Arial,sans-serif";
 const TEXTE = "font-family:'DM Sans',Arial,Helvetica,sans-serif";
 
-/* fond : autour ; papier : la carte ; bande : haut et billet (deux couleurs, la première seule si le dégradé n'est pas lu) */
+/* couleurs du logo et du site (orange, turquoise, noir chaud, sable, or) : jamais de violet ni de rose-violet, demande du propriétaire.
+   fond : autour ; papier : la carte ; bande : haut et billet (deux couleurs, la première seule si le dégradé n'est pas lu) */
 const THEMES = {
-    nuit: { nom: ['Nuit', 'Night'], fond: '#0B0A14', halo: '#3B1D6E', papier: '#17132A', encre: '#F7F1E8', doux: '#C9C0DA', trait: '#3A3358', bande: ['#5B2BBF', '#C2257A'], surBande: '#FFFFFF', accent: '#2FD0E3', surAccent: '#06222A' },
+    nuit: { nom: ['Nuit', 'Night'], fond: '#0C0A08', halo: '#0B4A55', papier: '#1A1410', encre: '#F7F1E8', doux: '#D5C8B8', trait: '#3A3029', bande: ['#FF9A3D', '#F4622F'], surBande: '#1A1410', accent: '#2FD0E3', surAccent: '#06222A' },
     soleil: { nom: ['Soleil', 'Sunshine'], fond: '#FFE3BF', halo: '#FFB35C', papier: '#FFF8EE', encre: '#2A1508', doux: '#6B4A33', trait: '#F1D6B4', bande: ['#FFA23A', '#FF7A3D'], surBande: '#2A1508', accent: '#FF7A3D', surAccent: '#2A1508' },
     ocean: { nom: ['Océan', 'Ocean'], fond: '#BFE9EE', halo: '#5CC8D6', papier: '#F5FDFD', encre: '#05262C', doux: '#36595F', trait: '#C7E5E9', bande: ['#0B6F80', '#075264'], surBande: '#FFFFFF', accent: '#FF7A3D', surAccent: '#2A1508' },
-    rose: { nom: ['Rose', 'Pink'], fond: '#FFD3E4', halo: '#FF8FBC', papier: '#FFF7FA', encre: '#3A0A22', doux: '#74445A', trait: '#F6CFDF', bande: ['#C4175F', '#8E1A7A'], surBande: '#FFFFFF', accent: '#C4175F', surAccent: '#FFFFFF' },
     rouge: { nom: ['Rouge', 'Red'], fond: '#17070A', halo: '#6B0F1C', papier: '#260C11', encre: '#FFF1EC', doux: '#E2BDB6', trait: '#55222A', bande: ['#C4162F', '#7A0D1E'], surBande: '#FFFFFF', accent: '#FFB35C', surAccent: '#2A1508' },
     or: { nom: ['Or', 'Gold'], fond: '#0A0806', halo: '#4A3710', papier: '#17120A', encre: '#FBF1DA', doux: '#D2C19A', trait: '#43361C', bande: ['#F0CF7A', '#C99A2E'], surBande: '#1E1604', accent: '#E7BC52', surAccent: '#1E1604' },
     blanc: { nom: ['Tout blanc', 'All white'], fond: '#ECEAE6', halo: '#FFFFFF', papier: '#FFFFFF', encre: '#16130F', doux: '#5E574E', trait: '#E4DFD6', bande: ['#FFFFFF', '#F1ECE2'], surBande: '#16130F', accent: '#16130F', surAccent: '#FFFFFF', logo: '' },
@@ -31,7 +31,6 @@ function themeDe(choix, { nom = '', genre = '' } = {}) {
     if (/orange|sun|brunch/.test(n)) return 'soleil';
     if (/boat|pool|beach|wet/.test(n) || genre === 'voyage') return 'ocean';
     if (/red flag|\bred\b/.test(n)) return 'rouge';
-    if (/pink|r&b|rnb/.test(n)) return 'rose';
     if (/vip|gold/.test(n)) return 'or';
     return 'nuit';
 }

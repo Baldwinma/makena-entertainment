@@ -9,7 +9,7 @@ const TITRE = "font-family:Unbounded,'Arial Black',Arial,sans-serif";
 const TEXTE = "font-family:'DM Sans',Arial,Helvetica,sans-serif";
 const SITE = 'https://makenaevents.com';
 /* haut d'e-mail : nuit et lumières de scène ; sans dégradé, le fond foncé seul */
-const HAUT = `background-color:${C.encre};background-image:radial-gradient(circle at 8% 0%,#8A2C5E,transparent 52%),radial-gradient(circle at 96% 100%,#A8480F,transparent 55%)`;
+const HAUT = `background-color:${C.encre};background-image:radial-gradient(circle at 8% 0%,#0B5A66,transparent 52%),radial-gradient(circle at 96% 100%,#A8480F,transparent 55%)`;
 
 const prenom = nom => { const p = String(nom || '').trim().split(/\s+/)[0]; return p && !/^guest$/i.test(p) ? p : 'there'; };
 /** Nom complet à montrer sur le billet ; rien si l'acheteur n'en a pas laissé. */

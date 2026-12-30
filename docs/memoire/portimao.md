@@ -1,5 +1,5 @@
 # Portimão 2027
-En cours : line-ups à compléter quand le propriétaire donne les noms (ne rien inventer, TBA d'ici là).
+En cours : line-ups à compléter quand le propriétaire donne les noms (ne rien inventer, TBA d'ici là). Phrase d’urgence par soirée : à fusionner, dans DEV et `migrate-new-site` (`4dd6fb1`).
 
 - 2026-12-30 : phrase d'urgence par soirée (demande du propriétaire) : champs `fomo` et `fomo_fin` de la page soirée, une seule saisie, montrée dans The Programme et en haut de la landing ; disparaît toute seule après sa date (`modeles/fomo.mjs`, `tests/phrase-fomo.test.mjs`). Dans `DEV/vente-billets`, pas encore dans `migrate-new-site` ni en ligne. Ne change pas le prix : la hausse d'une release se fait dans Billets.
 - 2026-12-30 (DEV et migrate) : « Fais ce que tu as proposé » : fiche d'une destination, « Tout ouvrir » / « Tout fermer » les pages des soirées à venir (`pages-ouvrir.js`, action `soirees`) ; seul l'interrupteur « Page ouverte » change, jamais un brouillon publié. Le bloc nomme les soirées renommées dont les textes citent encore l'ancien nom. Une adresse avec date suit le nouveau nom (`…-rnb-day-party-june-6`), l'ancienne redirige. Contrôle du site en ligne : les 13 soirées ont photo et texte.

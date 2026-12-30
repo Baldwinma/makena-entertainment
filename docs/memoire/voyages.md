@@ -1,5 +1,5 @@
 # Group trips (création, réservation, prix)
-En cours : dans DEV et `migrate-new-site` (`80c8bad`), à fusionner dans `main` (accord du propriétaire attendu). Reste : la liste des voyages à venir (noms, dates, chambres, prix), puis un essai réel dans l'Admin.
+En cours : dans DEV et `migrate-new-site` (`4dd6fb1`), à fusionner dans `main` (accord du propriétaire attendu). Reste : la liste des voyages à venir (noms, dates, chambres, prix), puis un essai réel dans l'Admin.
 
 - 2026-12-30 : « Oui, mets DEV dans migrate » : fait, aperçu contrôlé. À vérifier dans Netlify : si l'aperçu utilise la même base Supabase que le site en ligne (le code ne les sépare pas).
 - 2026-12-30 : « il faudrait qu'on mette en place les groupes trip, parce qu'il y a des groupes trip qui vont arriver » :

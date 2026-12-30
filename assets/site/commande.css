@@ -76,7 +76,9 @@
 .cmd .cmd-iv-pt{width:12px;height:12px;flex:none;border-radius:50%;border:1.5px solid var(--mut,currentColor);box-sizing:border-box}
 .cmd .cmd-iv-pt.on{background:var(--h-act,#FF8A1F);border-color:var(--h-act,#FF8A1F)}
 .cmd .cmd-pl{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 18px;border-radius:999px;border:0;background:var(--h-act,#FF8A1F);color:var(--h-act-t,#1A1410);font:600 15px/1 var(--txt,inherit);cursor:pointer;white-space:nowrap;max-width:100%}
-.cmd .cmd-tal-t .cmd-pl{width:100%}
+.cmd .cmd-tal-t :is(.cmd-pl,.cmd-bo){width:100%}
+.cmd-st-pv{margin:0;font-size:12px;line-height:1.3;color:var(--mut,inherit)}
+:is(.cmd-tal,.cmd-dlg) [aria-busy=true]{opacity:.55;pointer-events:none}
 .cmd .cmd-bo{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--bord,rgba(0,0,0,.2));background:none;color:inherit;font:500 15px/1 var(--txt,inherit);cursor:pointer;white-space:nowrap}
 .cmd .cmd-iv-ln{display:flex;align-items:center;gap:4px;min-height:48px;margin:8px 12px 12px;padding:0 2px 0 12px;border-radius:12px;border:1px dashed var(--bord,rgba(0,0,0,.2))}
 .cmd .cmd-iv-ln span{flex:1 1 0;width:0;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:13px/1 var(--mono,ui-monospace,monospace)}
@@ -86,11 +88,16 @@
 /* Fenêtre de la carte : feuille qui monte du bas */
 .cmd-dlg{padding:0;border:0;margin:auto auto 0;width:100%;max-width:440px;max-height:100dvh;background:transparent;color:var(--ink,#1a1410)}
 .cmd-dlg::backdrop{background:rgba(0,0,0,.6)}
-.cmd-dlg-s{background:var(--paper,#fff);border-radius:22px 22px 0 0;padding:6px 16px calc(16px + env(safe-area-inset-bottom,0px));max-height:100dvh;overflow:auto;box-sizing:border-box}
+.cmd-dlg-s{background:var(--paper,#fff);border-radius:22px 22px 0 0;padding:6px 16px 0;max-height:100dvh;overflow:auto;box-sizing:border-box}
 .cmd-dlg-h{display:flex;align-items:center;gap:8px;min-height:48px}
 .cmd-dlg-tt{flex:1;margin:0;font:700 18px/1.2 var(--dsp,inherit);white-space:nowrap}
 .cmd-dlg-x,.cmd-dlg-ph{flex:none;width:44px;height:44px;border-radius:50%;border:1px solid var(--bord,rgba(0,0,0,.2));background:none;color:inherit;display:grid;place-items:center;cursor:pointer}
-.cmd-dlg-c{display:block;width:min(100%,calc((100dvh - 290px) * .5625));height:auto;aspect-ratio:9/16;margin:0 auto;border-radius:12px}
+.cmd-dlg-c{display:block;width:max(180px,min(100%,calc((100dvh - 360px) * .5625)));height:auto;aspect-ratio:9/16;margin:0 auto;border-radius:12px}
+.cmd-dlg-c[hidden]{display:none}
+.cmd-dlg.perso canvas{touch-action:none;cursor:grab}.cmd-dlg.perso canvas:active{cursor:grabbing}.cmd-dlg.perso .cmd-dlg-c{width:max(180px,min(100%,calc((100dvh - 400px)*.5625)))}
+.cmd-dlg-e{margin:8px 0 0;font-size:13px;text-align:center}.cmd-dlg-e:empty{display:none}
+.cmd-dlg-z[hidden]{display:none}.cmd-dlg-z>span{flex:none!important}.cmd-dlg-z input{flex:1;min-width:0;height:44px;margin:0 0 0 10px;accent-color:var(--h-act,#FF8A1F);cursor:pointer}
+.cmd-dlg-p{display:grid;gap:4px;margin-top:8px;text-align:center}
 .cmd-dlg-r{display:grid;gap:4px;margin-top:8px}
 .cmd-dlg-l{display:flex;align-items:center;gap:6px;min-height:48px;font-size:15px}
 .cmd-dlg-l>span{flex:1}
@@ -102,10 +109,12 @@
 .cmd-pt::before{content:"";position:absolute;inset:6px;border-radius:50%;background:var(--c);box-shadow:inset 0 0 0 1px color-mix(in srgb,currentColor 25%,transparent)}
 .cmd-pt[aria-pressed=true]::after{content:"";position:absolute;inset:2px;border-radius:50%;border:2px solid currentColor}
 .cmd-dlg-l .cmd-dlg-ph{margin-left:auto}
-.cmd-dlg-b{display:flex;gap:8px;margin-top:4px}.cmd-dlg-b button{flex:1;min-width:0}
+.cmd-dlg-b{display:flex;gap:8px;position:sticky;bottom:0;padding:8px 0 calc(16px + env(safe-area-inset-bottom,0px));background:var(--paper,#fff)}.cmd-dlg-b button{flex:1;min-width:0}
 .cmd-dlg :is(.cmd-pl,.cmd-bo){min-height:48px}
 .cmd-dlg .cmd-pl{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:0 14px;border-radius:999px;border:0;background:var(--h-act,#FF8A1F);color:var(--h-act-t,#1A1410);font:600 15px/1 var(--txt,inherit);cursor:pointer;white-space:nowrap}
 .cmd-dlg .cmd-bo{border-radius:999px;border:1px solid var(--bord,rgba(0,0,0,.2));background:none;color:inherit;font:500 15px/1 var(--txt,inherit);cursor:pointer;white-space:nowrap;padding:0 12px}
+/* téléphone couché : la carte à gauche, les réglages à droite */
+@media (max-height:500px) and (min-width:600px){.cmd-dlg{max-width:720px}.cmd-dlg-s{display:grid;grid-template-columns:auto 1fr;column-gap:20px;align-content:start}.cmd-dlg-s>*{grid-column:2;min-width:0}.cmd-dlg-s>.cmd-dlg-c,.cmd-dlg.perso .cmd-dlg-s>.cmd-dlg-c{grid-column:1;grid-row:1/span 9;position:sticky;top:0;align-self:start;margin:6px 0;width:calc((100dvh - 24px)*.5625)}}
 @media (prefers-reduced-motion:reduce){.cmd-sw::before,.cmd-sw::after{transition:none}}
 @media (hover:hover) and (pointer:fine){.cmd .cmd-iv-ln button:hover,.cmd .cmd-tk-b:hover{background:color-mix(in srgb,currentColor 8%,transparent)}}
 .cmd [data-commande=merci] .cmd-g{margin-top:0}

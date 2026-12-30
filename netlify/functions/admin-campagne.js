@@ -4,6 +4,7 @@
 // - essai : à une adresse, autant de fois que voulu ; envoi : refusé tant que CE contenu n'a pas eu son essai (409 essai_requis).
 // - programmer : même essai exigé, part à l'heure dite (heure de Paris, fonction envois-auto) ; annuler : retire un envoi programmé.
 // Jamais à un désinscrit, jamais deux fois la même annonce à la même personne. Un envoi long rend « reste » : l'écran relance la suite.
+const { noterApercu } = require('./lib/url-site');
 const { requireRole } = require('./lib/admin-auth');
 const mails = require('./lib/emails-site');
 const { envoyerParLots, adresseValide, idEnvoi } = require('./lib/envoi-lots');
@@ -120,4 +121,4 @@ async function traiter(event, {
 }
 
 exports.traiter = traiter;
-exports.handler = event => traiter(event);
+exports.handler = event => { noterApercu(event); return traiter(event); };

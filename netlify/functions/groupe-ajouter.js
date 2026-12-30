@@ -2,6 +2,7 @@
 // POST { g, t, ami: { nom, email } } : une place de plus au même prix et jusqu'au même délai que le groupe,
 // et la nouvelle personne reçoit son lien. Refusé si le groupe est annulé, clos, expiré ou plein, ou s'il n'y a plus de place.
 const { chargerBilletsSite } = require('./lib/site-tickets');
+const { soireeMail } = require('./lib/soiree-mail');
 const { getTicketDefinition } = require('./lib/ticket-catalog');
 const { getSupabase } = require('./lib/supabase');
 const { getAvailabilityForTicket } = require('./lib/tier-availability');
@@ -61,7 +62,7 @@ exports.handler = async function (event) {
         const nouveau = { ...g, parts: [...g.parts, { nom, email, t: G.nouveauJeton() }] };
         await G.ecrire(supabase, nouveau);
         await mails.chargerEmails().catch(() => false);
-        try { await exports.envoyer({ to: email, ...G.message('groupe_invite', G.valeurs(nouveau, k), G.lienPart(getBaseUrl(event), nouveau, k)), cle: `groupe-${g.id}-${k}` }); }
+        try { await exports.envoyer({ to: email, ...G.message('groupe_invite', G.valeurs(nouveau, k), G.lienPart(getBaseUrl(event), nouveau, k), '', '', await soireeMail(g.ticketId)), cle: `groupe-${g.id}-${k}` }); }
         catch (e) { console.error('groupe-ajouter: invitation not sent', g.id, k, e && e.message); }
         return json(200, G.vuePublique(nouveau, p.t, await G.statuts(supabase, nouveau)));
     } catch (e) {

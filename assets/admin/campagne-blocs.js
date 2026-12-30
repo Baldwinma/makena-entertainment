@@ -4,9 +4,10 @@ import { t, etendre } from './i18n.js';
 import { el, remplir } from './dom.js';
 import { choisirImage, srcImage } from './images.js';
 import { bouton, locale } from './listes-pieces.js';
+import { cadrerPhoto } from './cadrer.js';
 
 etendre({
-  cb_aucune: ['Sans photo', 'No photo'], cb_autre: ['Autre photo', 'Another photo'], cb_choisie: ['Photo choisie', 'Chosen photo'],
+  cb_aucune: ['Sans photo', 'No photo'], cb_autre: ['Autre photo', 'Another photo'], cb_choisie: ['Photo choisie', 'Chosen photo'], cb_cadrer: ['Cadrer la photo', 'Frame the photo'], cb_cadrer_n: ['Cadrer la photo {n}', 'Frame photo {n}'], cb_entiere: ['Une image large se montre entière. Une photo debout est coupée en haut et en bas : cadrez-la pour choisir ce qui se voit.', 'A wide image shows in full. An upright photo is cut at the top and bottom: frame it to choose what shows.'],
   cb_bas: ['Photos plus bas dans l’e-mail', 'Photos lower in the email'], cb_bas_aide: ['Jusqu’à {n} photos, prises dans Médias ou sur votre téléphone.', 'Up to {n} photos, from Media or your phone.'], cb_ajouter: ['Ajouter une photo', 'Add a photo'], cb_retirer: ['Retirer la photo {n}', 'Remove photo {n}'],
   cb_perso: ['À vous', 'Your own'], cb_fond: ['Fond', 'Background'], cb_papier: ['Carte', 'Card'], cb_bande: ['Bande du haut', 'Top band'], cb_accent: ['Boutons', 'Buttons'], cb_lisible: ['La couleur des textes suit toute seule pour rester lisible.', 'Text colors follow on their own to stay readable.'],
   cb_lesquelles: ['Soirées montrées', 'Parties shown'],
@@ -38,7 +39,9 @@ export function blocPhoto({ c, photos, change, redessiner }) {
   return el('div', { class: 'mka-champ' }, titreBloc('ca-phot', t('ca_photo')), el('div', { class: 'an-photos', role: 'group', 'aria-labelledby': 'ca-phot' },
     ...toutes.map((src, i) => presse({ 'data-ca-photo': i, 'aria-pressed': String(choisie === src), 'aria-label': photos.includes(src) ? t('ca_photo_n', { n: i + 1 }) : t('cb_choisie') }, () => poser(src, `[data-ca-photo="${i}"]`), vue(src))),
     presse({ class: 'an-mot', 'data-ca-photo': 'aucune', 'aria-pressed': String(choisie === 'aucune') }, () => poser(photos.length ? 'aucune' : '', '[data-ca-photo="aucune"]'), t('cb_aucune')),
-    presse({ class: 'an-mot', 'data-ca-photo-autre': true }, async () => { const u = await photoDeMedias(() => document.querySelector('[data-ca-photo-autre]')); if (u) poser(u, '[data-ca-photo-autre]'); }, t('cb_autre'))));
+    presse({ class: 'an-mot', 'data-ca-photo-autre': true }, async () => { const u = await photoDeMedias(() => document.querySelector('[data-ca-photo-autre]')); if (u) poser(u, '[data-ca-photo-autre]'); }, t('cb_autre'))),
+    choisie === 'aucune' ? null : el('p', { class: 'mka-aide', texte: t('cb_entiere') }),
+    choisie === 'aucune' ? null : bouton(t('cb_cadrer'), async () => { const u = await cadrerPhoto(choisie); if (u) poser(u, '[data-ca-cadrer]'); }, { 'data-ca-cadrer': true }));
 }
 
 const COULEURS = ['fond', 'papier', 'bande', 'accent'];
@@ -63,7 +66,8 @@ export function blocSoirees({ c, soirees, change }) {
 export function blocPhotosBas({ c, max, change, redessiner }) {
   const l = c.photos || [];
   return el('div', {}, el('p', { class: 'mka-aide', texte: t('cb_bas_aide', { n: max }) }),
-    l.length ? el('div', { class: 'an-photos' }, ...l.map((src, i) => presse({ class: 'an-retrait', 'data-ca-bas': i, 'aria-label': t('cb_retirer', { n: i + 1 }) }, () => { c.photos = l.filter((_, j) => j !== i); redessiner('[data-ca-bas-ajout]'); change(); }, vue(src), el('i', { 'aria-hidden': 'true', texte: '×' })))) : null,
+    l.length ? el('div', { class: 'an-photos' }, ...l.map((src, i) => el('div', { class: 'an-bas' }, presse({ class: 'an-retrait', 'data-ca-bas': i, 'aria-label': t('cb_retirer', { n: i + 1 }) }, () => { c.photos = l.filter((_, j) => j !== i); redessiner('[data-ca-bas-ajout]'); change(); }, vue(src), el('i', { 'aria-hidden': 'true', texte: '×' })),
+      presse({ class: 'an-mot', 'data-ca-bas-cadrer': i, 'aria-label': t('cb_cadrer_n', { n: i + 1 }) }, async () => { const u = await cadrerPhoto(src); if (u) { c.photos = l.map((x, j) => (j === i ? u : x)); redessiner(`[data-ca-bas-cadrer="${i}"]`); change(); } }, t('cb_cadrer'))))) : null,
     bouton(t('cb_ajouter'), async () => { const u = await photoDeMedias(() => document.querySelector('[data-ca-bas-ajout]')); if (u && !l.includes(u)) { c.photos = [...l, u]; redessiner('[data-ca-bas-ajout]'); change(); } }, { 'data-ca-bas-ajout': true, disabled: l.length >= max }));
 }
 

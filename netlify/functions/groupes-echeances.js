@@ -3,6 +3,7 @@
 // - au délai, le bilan à l'organisateur (qui a payé, qui n'a pas payé), une fois.
 // Les places non payées sont remises en vente d'elles-mêmes (leur réservation expire au délai). Rien n'est remboursé.
 const { getSupabase } = require('./lib/supabase');
+const { soireeMail } = require('./lib/soiree-mail');
 const { toutesLignes } = require('./lib/lignes');
 const { envoyerResend } = require('./lib/echeances');
 const { getBaseUrl } = require('./lib/url-site');
@@ -22,10 +23,11 @@ async function traiterGroupes(supabase, { envoyer = envoyerResend, maintenant = 
         try {
             const etats = await G.statuts(supabase, g, iso);
             const avantDelai = iso < g.expire;
-            if (avantDelai && !g.rappel && maintenant.getTime() >= Date.parse(g.expire) - G.RAPPEL_H * 3600e3) {
+            if (avantDelai && !g.rappel && mails.emails().groupe_rappel.actif !== false && maintenant.getTime() >= Date.parse(g.expire) - G.RAPPEL_H * 3600e3) {
+                const visuel = await soireeMail(g.ticketId);
                 for (let k = 0; k < g.parts.length; k++) {
                     if (etats[k] !== 'pending') continue;
-                    await envoyer({ to: g.parts[k].email, ...G.message('groupe_rappel', G.valeurs(g, k), G.lienPart(base, g, k)), cle: `groupe-rappel-${g.id}-${k}-${Date.parse(g.expire)}` });
+                    await envoyer({ to: g.parts[k].email, ...G.message('groupe_rappel', G.valeurs(g, k), G.lienPart(base, g, k), '', '', visuel), cle: `groupe-rappel-${g.id}-${k}-${Date.parse(g.expire)}` });
                     r.rappels++;
                 }
                 await G.ecrire(supabase, { ...g, rappel: true });
@@ -33,7 +35,7 @@ async function traiterGroupes(supabase, { envoyer = envoyerResend, maintenant = 
                 const payes = etats.filter(e => e === 'paid').length;
                 const liste = `<ul style="margin:0;padding-left:20px;font-size:16px;line-height:1.7">${g.parts.map((p, k) => `<li>${mails.echapper(p.nom)} : ${etats[k] === 'paid' ? 'paid ✓' : 'not paid, spot back on sale'}</li>`).join('')}</ul>`;
                 const v = { ...G.valeurs(g, 0), paid: String(payes) };
-                await envoyer({ to: g.parts[0].email, ...G.message('groupe_fin', v, G.lienPart(base, g, 0), liste), cle: `groupe-fin-${g.id}` });
+                await envoyer({ to: g.parts[0].email, ...G.message('groupe_fin', v, G.lienPart(base, g, 0), liste, '', await soireeMail(g.ticketId)), cle: `groupe-fin-${g.id}` });
                 await G.ecrire(supabase, { ...g, clos: true });
                 r.bilans++;
             }

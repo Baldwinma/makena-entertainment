@@ -56,6 +56,7 @@ async function traiterAttente(supabase, {
     }
     if (!ouverts.length) return r;
     await mails.chargerEmails().catch(() => false);
+    if (mails.emails().attente.actif === false) return r; /* coupé dans l'Admin : personne n'est noté prévenu */
     const [carteLiens, carteNoms] = await Promise.all([liens(), noms()]);
     const base = getBaseUrl(null).replace(/\/$/, '');
     /* photo et prix de la soirée ; pages illisibles : l'e-mail part sans eux */

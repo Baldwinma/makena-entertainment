@@ -3,6 +3,7 @@
 const crypto = require('crypto');
 const mails = require('./emails-site');
 const { affiche, themeDe, themePerso, photoMail, rang } = require('./affiche-mail');
+const { photoEntiere } = require('./forme-photo');
 
 const DOUX = 'color:inherit';
 const OFFRES_MAX = 4, SOIREES_MAX = 6, SOIREES_CHOISIES = 20;
@@ -38,13 +39,18 @@ async function offresPage(f, dispo) {
 
 /** Tout ce que la page apporte à l'affiche. f : fiche (site/mail-pages.mjs) ou null.
  *  photo : '' (celle de la page), 'aucune' ou une adresse ; photos : celles du bas ; seulement : identifiants des soirées à montrer (null : toutes). */
-async function visuelPage(f, { theme = 'auto', couleurs = null, photo = '', photos = [], prix = true, soirees = true, seulement = null, dispo, base, campagne = '', source }) {
+async function visuelPage(f, { theme = 'auto', couleurs = null, photo = '', photos = [], prix = true, soirees = true, seulement = null, dispo, base, campagne = '', source, lire }) {
     const e = mails.echapper;
-    const cartes = f && soirees && f.genre === 'festival' ? f.soirees.filter(s => !seulement || seulement.includes(s.id)).map(s => ({ nom: e(s.nom), note: e(s.date), photo: photoMail(s.photo, 528, 264, base), lien: lienSuivi(base, s.lien, campagne, source) })).filter(c => c.photo).slice(0, seulement ? SOIREES_CHOISIES : SOIREES_MAX) : [];
+    const choisies = f && soirees && f.genre === 'festival' ? f.soirees.filter(s => (!seulement || seulement.includes(s.id)) && photoMail(s.photo, 1104, 0, base)).slice(0, seulement ? SOIREES_CHOISIES : SOIREES_MAX) : [];
+    const [haut, bas, cartes] = await Promise.all([
+        photo === 'aucune' ? { src: '' } : photoEntiere(photo || f?.photos[0], 1200, base, lire),
+        Promise.all(photos.map(p => photoEntiere(p, 1104, base, lire))),
+        Promise.all(choisies.map(async s => { const p = await photoEntiere(s.photo, 1104, base, lire); return { nom: e(s.nom), note: e(s.date), photo: p.src, bandeau: p.bandeau, lien: lienSuivi(base, s.lien, campagne, source) }; })),
+    ]);
     return {
         theme: (theme === 'perso' && themePerso(couleurs)) || themeDe(theme, { nom: f?.nom, genre: f?.genre }),
-        photo: photo === 'aucune' ? '' : photoMail(photo || f?.photos[0], 1200, 600, base),
-        photos: photos.map(p => photoMail(p, 1104, 552, base)).filter(Boolean),
+        photo: haut.src,
+        photos: bas.map(p => p.src).filter(Boolean),
         infos: f ? [['Dates', e(f.dates)], ['Where', e(f.lieu)]] : [],
         offres: prix ? await offresPage(f, dispo) : [],
         cartesTitre: 'The parties', cartes,

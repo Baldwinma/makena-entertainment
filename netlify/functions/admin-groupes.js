@@ -1,6 +1,7 @@
 // Admin Ventes → Groupes : paiements groupés (un lien par ami), plus récents d'abord, avec le statut de chaque part
 // lu sur sa réservation (payée, en attente, remise en vente). Les jetons des liens ne sortent jamais d'ici.
 const { requireRole } = require('./lib/admin-auth');
+const { soireeMail } = require('./lib/soiree-mail');
 const { getSupabase } = require('./lib/supabase');
 const { toutesLignes } = require('./lib/lignes');
 const G = require('./lib/groupes');
@@ -29,9 +30,9 @@ const encoreEnAttente = (g, etats) => g.parts.map((_, k) => k).filter(k => etats
 /** Envoie à chacun son propre lien de paiement (modèle « rappel »). Rend les parts servies ; un refus est journalisé et compté. */
 async function ecrireAux(g, ks, base, cle) {
     await mails.chargerEmails().catch(() => false);
-    const partis = [];
+    const partis = [], visuel = await soireeMail(g.ticketId);
     for (const k of ks) {
-        try { await exports.envoyer({ to: g.parts[k].email, ...G.message('groupe_rappel', G.valeurs(g, k), G.lienPart(base, g, k)), cle: `${cle}-${g.id}-${k}-${Math.floor(Date.now() / (PAUSE_MIN * 60e3))}` }); partis.push(k); }
+        try { await exports.envoyer({ to: g.parts[k].email, ...G.message('groupe_rappel', G.valeurs(g, k), G.lienPart(base, g, k), '', '', visuel), cle: `${cle}-${g.id}-${k}-${Math.floor(Date.now() / (PAUSE_MIN * 60e3))}` }); partis.push(k); }
         catch (e) { console.error('admin-groupes : e-mail refusé', g.id, k, e && e.message); }
     }
     return partis;

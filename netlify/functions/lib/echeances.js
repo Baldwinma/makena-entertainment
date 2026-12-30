@@ -42,11 +42,11 @@ async function envoyerResend({ to, subject, html, cle }) {
 function tableau(plan, devise) {
     const lignes = [{ date: null, montant: plan.acompte, etat: 'paye' }, ...plan.echeances];
     return `<table role="presentation" style="width:100%;border-collapse:collapse;font-size:15px">${lignes.map((e, i) => `
-        <tr style="border-top:1px solid #E3D7C5">
-            <td style="padding:10px 0;color:#6B5B4E">${i + 1}/${lignes.length}</td>
+        <tr class="m-trait" style="border-top:1px solid #E3D7C5">
+            <td class="m-doux" style="padding:10px 0;color:#6B5B4E">${i + 1}/${lignes.length}</td>
             <td style="padding:10px 8px">${e.date ? mails.echapper(dateLisible(e.date)) : 'Today'}</td>
             <td style="padding:10px 8px;text-align:right;font-weight:600">${mails.echapper(montant(e.montant, devise))}</td>
-            <td style="padding:10px 0;text-align:right;color:${e.etat === 'paye' ? '#07663F' : '#6B5B4E'}">${e.etat === 'paye' ? 'Paid' : 'Scheduled'}</td>
+            <td class="${e.etat === 'paye' ? 'm-paye' : 'm-doux'}" style="padding:10px 0;text-align:right;color:${e.etat === 'paye' ? '#07663F' : '#6B5B4E'}">${e.etat === 'paye' ? 'Paid' : 'Scheduled'}</td>
         </tr>`).join('')}</table>`;
 }
 
@@ -149,7 +149,7 @@ async function traiterPlan({ stripe, supabase, pi, jour, envoyer }) {
     const email = pi.metadata.fp_email;
     const echeances = plan.echeances.map(e => ({ ...e }));
     let etat = 'actif';
-    const mail = async (type, v, cle, extra) => { if (email && plan.emails[type === 'annulation' ? 'echec' : type]) await envoyer({ to: email, ...message(type, { ...base, ...v }, { devise, ...extra }), cle }); };
+    const mail = async (type, v, cle, extra) => { if (email && plan.emails[type === 'annulation' ? 'echec' : type] && mails.emails()['fp_' + type].actif !== false) await envoyer({ to: email, ...message(type, { ...base, ...v }, { devise, ...extra }), cle }); };
 
     for (let i = 0; i < echeances.length; i++) {
         const e = echeances[i];

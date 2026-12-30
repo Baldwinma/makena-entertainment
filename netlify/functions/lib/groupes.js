@@ -6,6 +6,7 @@
 const crypto = require('crypto');
 const mails = require('./emails-site');
 const gab = require('./gabarit-mail');
+const { soireeMail } = require('./soiree-mail');
 const { envoyerResend } = require('./echeances');
 const { nomsSoirees, nomAffiche } = require('./noms-soirees');
 
@@ -142,8 +143,9 @@ function message(type, v, lien, extra = '', pied = '', visuel = {}) {
     const m = mails.emails()[type];
     if (m.theme) return require('./annonce-mail').rediger(m, v, { lien, extra, pied, visuel });
     const G = 'color:inherit';
-    const html = gab.page({ titre: mails.html(m.titre, v, G), rangees: [
+    const html = gab.page({ titre: mails.html(m.titre, v, G), photo: m.photo ? visuel.photo : '', lien, rangees: [
         gab.texte(mails.html(m.intro, v, G)),
+        visuel.details?.length && gab.tableau(mails.echapper(v.event), visuel.details),
         extra && gab.rangee(gab.carte(extra)),
         lien && gab.rangee(gab.bouton(lien, mails.html(m.bouton, v, G))),
     ], pied: pied || mails.html(mails.emails().pied, v, G) });
@@ -155,9 +157,10 @@ const valeurs = (g, k) => ({ name: g.parts[k].nom, organizer: g.parts[0].nom, ev
 /** Invitations : chaque ami reçoit son lien, l'organisateur le sien. Rend le nombre d'e-mails refusés (jamais d'exception). */
 async function inviter(g, base, envoyer = envoyerResend) {
     await mails.chargerEmails().catch(() => false);
+    const visuel = await soireeMail(g.ticketId);
     let rates = 0;
     for (let k = 0; k < g.parts.length; k++) {
-        const m = message(k ? 'groupe_invite' : 'groupe_orga', valeurs(g, k), lienPart(base, g, k));
+        const m = message(k ? 'groupe_invite' : 'groupe_orga', valeurs(g, k), lienPart(base, g, k), '', '', visuel);
         try { await envoyer({ to: g.parts[k].email, ...m, cle: `groupe-${g.id}-${k}` }); }
         catch (e) { rates++; console.error('groupe: invitation not sent', g.id, k, e && e.message); }
     }

@@ -1,6 +1,6 @@
 // Ce qu'un e-mail d'annonce montre d'une page publiée : nom, dates, lieu, photos, soirées, prix affichés. Lecture seule.
 import { lireIndex, chargerPage, VENTE } from './contenu.mjs';
-import { jour, JOURS, MOIS, periode } from './format.mjs';
+import { dateLongue, horaire, jour, JOURS, MOIS, periode } from './format.mjs';
 
 const GENRES = ['festival', 'evenement', 'voyage'];
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
@@ -31,4 +31,22 @@ export async function pagesMail(lireReglage, { slugs = null, aujourdhui = new Da
   const index = (await lireIndex(lireReglage)).filter(p => GENRES.includes(p.modele) && p.statut === 'publie');
   const lues = await Promise.all(index.map(p => chargerPage({ id: p.id, lireReglage }).catch(e => { console.error('page illisible', p.id, e.message); return null; })));
   return lues.filter(Boolean).map(x => ficheMail(x, aujourdhui)).filter(f => f && (!slugs || slugs.has(f.slug))).sort((a, b) => a.debut.localeCompare(b.debut) || GENRES.indexOf(a.genre) - GENRES.indexOf(b.genre));
+}
+
+const texte = v => (typeof v === 'string' ? v.trim() : '');
+const artistes = l => (Array.isArray(l) ? l : []).map(x => texte(x && (x.nom || x.texte))).filter(Boolean);
+const fiche = (ev, chemin) => ({ photo: texte(ev.photo), date: DATE.test(ev.date || '') ? dateLongue(ev.date) : '', heure: horaire(ev), lieu: texte(ev.lieu), adresse: texte(ev.adresse), tenue: texte(ev.tenue), artistes: artistes(ev.lineup), accroche: texte(ev.description || ev.accroche), chemin });
+
+/** Map billet_id → ce qu'un e-mail de soirée montre (photo, date, heure, lieu, tenue, artistes), soirées passées comprises.
+ *  La page de la soirée complète ce que le programme de la destination laisse vide. */
+export async function fichesSoirees(lireReglage) {
+  const index = (await lireIndex(lireReglage)).filter(p => ['evenement', 'festival'].includes(p.modele) && p.statut === 'publie');
+  const pages = (await Promise.all(index.map(p => chargerPage({ id: p.id, lireReglage, sansLiens: p.modele === 'evenement' }).catch(e => { console.error('page illisible', p.id, e.message); return null; })))).filter(Boolean);
+  const cartes = new Map(), propres = new Map();
+  for (const { page, contenu: d } of pages) {
+    if (page.modele === 'evenement') { if (d.billet_id) propres.set(d.billet_id, fiche(d, page.chemin)); continue; }
+    for (const ev of d.evenements || []) for (const id of [ev.billet_id, ...(ev.autres_billets || []).map(b => b && b.billet_id)]) if (id && !cartes.has(id)) cartes.set(id, fiche(ev, `${page.chemin}#soiree-${ev.id}`));
+  }
+  for (const [id, p] of propres) { const c = cartes.get(id); cartes.set(id, c ? Object.fromEntries(Object.keys(c).map(k => [k, c[k].length ? c[k] : p[k]])) : p); }
+  return cartes;
 }

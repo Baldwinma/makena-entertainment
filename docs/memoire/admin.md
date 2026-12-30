@@ -1,6 +1,7 @@
 # Admin (vitesse, remboursements, accès)
-En cours : à fusionner : session de l'Admin prolongée (30 déc. 2026) dans DEV et `migrate-new-site` (`09acd26`), pas dans `main`. Reste : essai du scan avec un vrai téléphone et un vrai billet ; un petit remboursement réel d'essai.
+En cours : en ligne (`main` = `94528b9`, 30 déc. 2026, accord du propriétaire). Reste : le propriétaire vérifie qu'il reste connecté ; essai du scan avec un vrai téléphone et un vrai billet ; un petit remboursement réel d'essai.
 
+- 2026-12-30 : `migrate-new-site` (`09acd26`) mis dans `main` en un commit (« Commit en squash dans main »). Contrôlé en ligne : 11 pages en clair et sombre, panier, fichiers de l'Admin identiques. Retour arrière : `fda7ab5`.
 - 2026-12-30 (DEV) : « ça me déconnecte à chaque fois ». Cause : jeton fixe de 12 h jamais prolongé, et un seul 401 vidait la session. Maintenant : « Rester connecté » (coché d'avance) = 30 jours sans venir, prolongés à l'usage, 90 jours au plus après la connexion ; sinon 12 h glissantes. Un 401 est vérifié (`action=moi`, `assets/admin/session.js`) avant de fermer. Changer le mot de passe (Comptes ou Netlify) coupe les sessions ; changer la double vérification ne les coupe pas. L'aperçu et le site en ligne gardent chacun leur connexion.
 - 2026-12-30 (DEV et migrate) : téléphone, « Ajouter une soirée » s'ouvrait sous le panneau : `quitterPanneau()` attend sa fermeture avant d'ouvrir un formulaire.
 - 2026-12-24 : `migrate-new-site` mis dans `main` (« Oui, mets migrate dans main »), un seul commit au contenu identique. Avant : 2156 tests verts, 90 adresses comparées. Après, sur le vrai site : 24 pages sans défaut, panier juste jusqu'à Stripe, caméra autorisée. Retour arrière : `d81bb7a`.

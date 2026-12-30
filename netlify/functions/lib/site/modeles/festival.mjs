@@ -82,6 +82,7 @@ export const schema = [
   { cle: 'packages', type: 'groupe', libelle: L('Packages (avant les billets à l’unité)', 'Passes (before single tickets)'),
     aide: L('Prix, releases et soirées incluses viennent de Billets. Affichés seulement quand la page est « en vente ». Vide : pas de section.', 'Prices, releases and included parties come from Tickets. Shown only when the page is on sale. Empty: no section.'), champs: [
     TL('accroche', 'Phrase sous le titre', 'Line under the title', { max: 240 }),
+    { cle: 'reste_visible', type: 'booleen', defaut: false, libelle: L('Montrer la part restante sous les prix (« 80% left at this price »)', 'Show the share left under the prices (“80% left at this price”)'), aide: L('Décoché : masqué sur tous les pass de cette page.', 'Unticked: hidden on every pass of this page.') },
     { cle: 'liste', type: 'liste', unique: 'billet_id', libelle: L('Pass', 'Passes'), champs: [
       T('billet_id', 'Identifiant du pass (Billets)', 'Pass id (Tickets)', { requis: true, max: 60, motif: '^[a-z0-9_]+$' }),
       T('nom', 'Nom affiché', 'Display name', { requis: true, max: 40 }),
@@ -361,7 +362,7 @@ function passes(d) {
   if (!ps.length) return '';
   const apercu = d.statut === 'annonce';
   const acc = (d.packages || {}).accroche;
-  return `<section class="pk" id="passes"><div class="mk-wrap">
+  return `<section class="pk" id="passes"${(d.packages || {}).reste_visible === true ? ' data-reste' : ''}><div class="mk-wrap">
  <h2 class="fs-h2 fs-rv">${th('passes.titre')}</h2>
  ${acc ? `<p class="pk-in0">${e(acc)}</p>` : ''}
  <div class="pk-g">${ps.map(x => cartePass(x, d, x === ps.find(y => y.p.vedette))).join('\n')}</div>

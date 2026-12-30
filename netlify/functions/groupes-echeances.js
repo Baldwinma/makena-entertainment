@@ -25,7 +25,7 @@ async function traiterGroupes(supabase, { envoyer = envoyerResend, maintenant = 
             if (avantDelai && !g.rappel && maintenant.getTime() >= Date.parse(g.expire) - G.RAPPEL_H * 3600e3) {
                 for (let k = 0; k < g.parts.length; k++) {
                     if (etats[k] !== 'pending') continue;
-                    await envoyer({ to: g.parts[k].email, ...G.message('groupe_rappel', G.valeurs(g, k), G.lienPart(base, g, k)), cle: `groupe-rappel-${g.id}-${k}` });
+                    await envoyer({ to: g.parts[k].email, ...G.message('groupe_rappel', G.valeurs(g, k), G.lienPart(base, g, k)), cle: `groupe-rappel-${g.id}-${k}-${Date.parse(g.expire)}` });
                     r.rappels++;
                 }
                 await G.ecrire(supabase, { ...g, rappel: true });

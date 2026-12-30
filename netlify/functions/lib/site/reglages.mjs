@@ -2,6 +2,7 @@
 // (même format que les pages, d'où le formulaire généré) et ses valeurs par défaut (celles du code).
 import trips from '../trips.js';
 import mails from '../emails-site.js';
+import { THEMES } from '../affiche-mail.js';
 import amb from '../ambassadeurs-site.js';
 import * as textes from './textes.mjs';
 import promo from '../codes-promo.js';
@@ -41,6 +42,7 @@ const SCHEMA_SEJOURS = [{
       N('personnes', 'Personnes par chambre (vide : au choix)', 'People per room (empty: customer picks)'),
       N('prix', 'Prix par personne ($)', 'Price per person ($)', { requis: true }),
     ] },
+    T('solde_limite', 'Solde à payer avant le (AAAA-MM-JJ)', 'Balance due by (YYYY-MM-DD)', { max: 10, motif: '^\\d{4}-\\d{2}-\\d{2}$', aide: L('Sert au rappel automatique du solde. Vide : aucun rappel.', 'Used by the automatic balance reminder. Empty: no reminder.') }),
     T('solde_produit', 'Nom du produit du solde chez Stripe', 'Balance product name in Stripe', { max: 160, aide: L('{room} est remplacé par le nom de la chambre.', '{room} is replaced by the room name.') }),
     T('solde_page', 'Page après paiement du solde', 'Page after the balance is paid', { max: 120, motif: PAGE }),
     { cle: 'whatsapp', type: 'lien', libelle: L('Lien du groupe WhatsApp (vide : aucun)', 'WhatsApp group link (empty: none)') },
@@ -59,6 +61,15 @@ const SUJET = T('sujet', 'Sujet', 'Subject', { requis: true, max: 200 });
 const TITRE = T('titre', 'Titre', 'Heading', { max: 160 });
 const INTRO = TL('intro', 'Texte principal', 'Main text', { max: 1500 });
 
+const THEME = { cle: 'theme', type: 'choix', requis: true, defaut: 'auto', valeurs: ['auto', ...Object.keys(THEMES)],
+  couleurs: Object.fromEntries(Object.entries(THEMES).map(([k, { papier, encre, bande, surBande, accent, surAccent }]) => [k, { papier, encre, bande, surBande, accent, surAccent }])), libelle: L('Couleurs', 'Colors'),
+  aide: L('auto : selon la page (All White en blanc, Boat Party en océan, le reste en nuit).', 'auto: follows the page (All White in white, Boat Party in ocean, the rest in night).') };
+const BOUTON = T('bouton', 'Bouton', 'Button', { max: 60 });
+const ETIQUETTE = T('etiquette', 'Pastille au-dessus du titre', 'Tag above the heading', { max: 40 });
+const RAISON = T('pied', 'Raison de l’envoi (bas de l’e-mail)', 'Why they get it (bottom of the email)', { max: 200 });
+const HEURE = N('heure', 'Pas avant (heure de Paris, 0 à 21)', 'Not before (Paris time, 0 to 21)');
+const ALLUMER = L('S’allume dans Ventes › Clients › Inscrits › Envois automatiques, après un essai.', 'Turned on in Sales › Customers › Sign-ups › Automatic emails, after a test.');
+
 const SCHEMA_EMAILS = [
   T('contact', 'Adresse de contact affichée', 'Contact address shown', { requis: true, max: 120, motif: MAIL, aide: L('Remplace {contact} dans les e-mails.', 'Replaces {contact} in emails.') }),
   T('pied', 'Pied des e-mails de voyage', 'Footer of the trip emails', { max: 200 }),
@@ -66,10 +77,11 @@ const SCHEMA_EMAILS = [
   groupeMail('pass', 'Pass (plusieurs soirées)', 'Pass (several parties)', '{name}, {count}, {contact}', [SUJET, TITRE, INTRO, T('bouton', 'Bouton', 'Button', { max: 60 }), T('fin', 'Dernière ligne', 'Last line', { max: 300 })]),
   groupeMail('acompte', 'Séjour : acompte payé', 'Trip: deposit paid', '{trip}, {ref}, {name}', [SUJET, TITRE, INTRO]),
   groupeMail('colocation', 'Séjour : acompte en colocation', 'Trip: deposit with roommate matching', '{trip}, {ref}, {name}', [SUJET, TITRE, INTRO]),
-  groupeMail('relance', 'Séjour : réservation non terminée', 'Trip: unfinished booking', '{name}, {trip}', [SUJET, TITRE, INTRO, T('urgence', 'Encadré « attention »', '“Heads up” box', { max: 300 }), T('bouton', 'Bouton', 'Button', { max: 60 })]),
+  groupeMail('relance', 'Séjour : réservation non terminée', 'Trip: unfinished booking', '{name}, {trip}', [SUJET, TITRE, INTRO, T('urgence', 'Encadré « attention »', '“Heads up” box', { max: 300 }), T('bouton', 'Bouton', 'Button', { max: 60 }),
+    N('heures', 'Envoi automatique : heures après la réservation (2 à 120)', 'Automatic sending: hours after the booking (2 to 120)', { aide: ALLUMER }), HEURE]),
   groupeMail('solde', 'Séjour : solde payé', 'Trip: balance paid', '{trip}, {ref}, {name}', [SUJET, TITRE, INTRO]),
   groupeMail('annonce', 'Annonce « réservations ouvertes » (liste d’intérêt)', '“Bookings are open” announcement (interest list)', '{name}', [
-    SUJET, T('etiquette', 'Petit texte au-dessus du titre', 'Small line above the heading', { max: 80 }), TITRE, INTRO,
+    THEME, SUJET, T('etiquette', 'Petit texte au-dessus du titre', 'Small line above the heading', { max: 80 }), TITRE, INTRO,
     T('bouton', 'Bouton principal', 'Main button', { max: 60 }), T('lien', 'Lien du bouton (/page ou https://)', 'Button link (/page or https://)', { max: 300 }),
     T('programme_titre', 'Titre du programme', 'Programme heading', { max: 60 }),
     { cle: 'programme', type: 'liste', libelle: L('Programme', 'Programme'), champs: [T('jour', 'Jour', 'Day', { requis: true, max: 12 }), T('titre', 'Titre', 'Title', { requis: true, max: 120 }), T('texte', 'Détail', 'Detail', { max: 300 })] },
@@ -81,18 +93,27 @@ const SCHEMA_EMAILS = [
     T('whatsapp_bouton', 'Bouton WhatsApp', 'WhatsApp button', { max: 60 }), { cle: 'whatsapp', type: 'lien', libelle: L('Lien WhatsApp', 'WhatsApp link') },
     T('pied', 'Raison de l’envoi (bas de l’e-mail)', 'Why they get it (bottom of the email)', { max: 200 }),
   ]),
-  groupeMail('panier', 'Panier abandonné (relance)', 'Abandoned cart (reminder)', '{name}, {contact}', [SUJET, TITRE, INTRO, T('bouton', 'Bouton', 'Button', { max: 60 }), T('pied', 'Raison de l’envoi (bas de l’e-mail)', 'Why they get it (bottom of the email)', { max: 200 })]),
+  groupeMail('panier', 'Panier abandonné (relance)', 'Abandoned cart (reminder)', '{name}, {contact}', [THEME, SUJET, TITRE, INTRO, T('bouton', 'Bouton', 'Button', { max: 60 }), T('pied', 'Raison de l’envoi (bas de l’e-mail)', 'Why they get it (bottom of the email)', { max: 200 })]),
   groupeMail('groupe_orga', 'Paiement groupé : organisateur', 'Group payment: organizer', '{name}, {event}, {amount}, {deadline}, {count}', [SUJET, TITRE, INTRO, T('bouton', 'Bouton', 'Button', { max: 60 })]),
-  groupeMail('attente', 'Liste d’attente : une place est revenue', 'Waitlist: a spot is back', '{event}', [SUJET, TITRE, INTRO, T('bouton', 'Bouton', 'Button', { max: 60 })]),
+  groupeMail('attente', 'Liste d’attente : une place est revenue', 'Waitlist: a spot is back', '{event}', [THEME, SUJET, TITRE, INTRO, T('bouton', 'Bouton', 'Button', { max: 60 })]),
   ...[['ouverture', 'Get notified : les ventes ouvrent (automatique)', 'Get notified: tickets are on sale (automatic)'], ['ouverture_sejour', 'Get notified : un séjour ouvre (automatique)', 'Get notified: a trip opens (automatic)']].map(([cle, fr, en]) => groupeMail(cle, fr, en, '{city}, {dates}, {name}, {contact}', [
-    B('actif', 'Envoyer cet e-mail', 'Send this email'),
+    B('actif', 'Envoyer cet e-mail', 'Send this email'), THEME,
     N('heure', 'Pas avant (heure de Paris, 0 à 23)', 'Not before (Paris time, 0 to 23)', { aide: L('Un seul e-mail par inscrit, dans l’heure qui suit l’ouverture des ventes de la page. Ouverture la nuit : l’e-mail attend cette heure.', 'One email per sign-up, within an hour of the page going on sale. If it opens at night, the email waits for this hour.') }),
     SUJET, TITRE, INTRO, T('bouton', 'Bouton', 'Button', { max: 60 }), T('pied', 'Raison de l’envoi (bas de l’e-mail)', 'Why they get it (bottom of the email)', { max: 200 })])),
   groupeMail('ouverture_rappel', 'Get notified : un seul rappel (automatique)', 'Get notified: one reminder (automatic)', '{city}, {dates}, {name}, {contact}', [
-    B('actif', 'Envoyer cet e-mail', 'Send this email'),
+    B('actif', 'Envoyer cet e-mail', 'Send this email'), THEME,
     N('jours', 'Jours après l’e-mail d’ouverture (1 à 30)', 'Days after the opening email (1 to 30)', { aide: L('Un seul rappel par inscrit, seulement s’il n’a rien acheté depuis son inscription. Il part si la page vend encore.', 'One reminder per sign-up, only if they bought nothing since signing up. It goes out if the page is still selling.') }),
     N('heure', 'Pas avant (heure de Paris, 0 à 23)', 'Not before (Paris time, 0 to 23)'),
     SUJET, TITRE, INTRO, T('bouton', 'Bouton', 'Button', { max: 60 }), T('pied', 'Raison de l’envoi (bas de l’e-mail)', 'Why they get it (bottom of the email)', { max: 200 })]),
+  ...[['ouverture', 'Annonce : ventes ouvertes', 'Announcement: on sale'], ['release', 'Annonce : nouvelle release', 'Announcement: new release'], ['derniere', 'Annonce : dernière chance', 'Announcement: last call'], ['voyage', 'Annonce : group trip', 'Announcement: group trip'], ['libre', 'Annonce : message libre', 'Announcement: free message']]
+    .map(([k, fr, en]) => groupeMail('camp_' + k, fr, en, '{name}, {city}, {dates}, {contact}', [THEME, T('etiquette', 'Pastille au-dessus du titre', 'Tag above the heading', { max: 40 }), SUJET, TITRE, INTRO, BOUTON])),
+  groupeMail('auto_release', 'Automatique : nouvelle release', 'Automatic: new release', '{name}, {city}, {dates}, {release}, {contact}', [THEME, HEURE, ETIQUETTE, SUJET, TITRE, INTRO, BOUTON, RAISON]),
+  groupeMail('auto_derniere', 'Automatique : dernière chance', 'Automatic: last call', '{name}, {city}, {dates}, {contact}', [THEME,
+    N('jours', 'Jours avant le début (1 à 60)', 'Days before it starts (1 to 60)', { aide: ALLUMER }), HEURE, ETIQUETTE, SUJET, TITRE, INTRO, BOUTON, RAISON]),
+  groupeMail('auto_solde', 'Séjour : solde à payer (automatique)', 'Trip: balance due (automatic)', '{name}, {trip}, {amount}, {date}, {ref}, {contact}', [THEME,
+    N('jours', 'Premier rappel : jours avant la date limite (1 à 90)', 'First reminder: days before the due date (1 to 90)', { aide: ALLUMER }), N('jours2', 'Second rappel : jours avant (0 à 89)', 'Second reminder: days before (0 to 89)'), HEURE, SUJET, TITRE, INTRO, BOUTON, T('pied', 'Bas de l’e-mail', 'Bottom of the email', { max: 200 })]),
+  N('auto_pause', 'Annonces automatiques : jours minimum entre deux e-mails à la même personne (1 à 30)', 'Automatic announcements: minimum days between two emails to the same person (1 to 30)'),
+  T('camp_pied', 'Annonces : raison de l’envoi (bas de l’e-mail)', 'Announcements: why they get it (bottom of the email)', { max: 200 }),
   groupeMail('groupe_invite', 'Paiement groupé : invitation d’un ami', 'Group payment: friend invite', '{name}, {organizer}, {event}, {amount}, {deadline}', [SUJET, TITRE, INTRO, T('bouton', 'Bouton', 'Button', { max: 60 })]),
   groupeMail('groupe_rappel', 'Paiement groupé : rappel 24 h avant', 'Group payment: reminder 24 h before', '{name}, {organizer}, {event}, {amount}, {deadline}', [SUJET, TITRE, INTRO, T('bouton', 'Bouton', 'Button', { max: 60 })]),
   groupeMail('groupe_fin', 'Paiement groupé : bilan à l’organisateur', 'Group payment: final list to organizer', '{name}, {event}, {paid}, {count}', [SUJET, TITRE, INTRO, T('bouton', 'Bouton', 'Button', { max: 60 })]),
@@ -219,7 +240,8 @@ const SCHEMA_FENETRE = [
 export const REGLAGES = {
   sejours: { cle: trips.CLE, schema: SCHEMA_SEJOURS, defauts: () => ({ sejours: structuredClone(trips.DEFAUTS_SEJOURS) }), erreurs: erreursSejours, purge: ['site'] },
   emails: { cle: mails.CLE, schema: SCHEMA_EMAILS, fusionner: v => structuredClone(mails.fusion(mails.DEFAUTS_EMAILS, v)), defauts: () => structuredClone(mails.DEFAUTS_EMAILS),
-    erreurs: c => bornes(c.ouverture_rappel || {}, [['jours', 1, 30], ['heure', 0, 23]]).map(e => ({ ...e, champ: 'ouverture_rappel.' + e.champ })) },
+    erreurs: c => [...bornes(c, [['auto_pause', 1, 30]]), ...Object.entries({ ouverture_rappel: [['jours', 1, 30], ['heure', 0, 23]], relance: [['heures', 2, 120], ['heure', 0, 21]], auto_release: [['heure', 0, 21]], auto_derniere: [['jours', 1, 60], ['heure', 0, 21]], auto_solde: [['jours', 1, 90], ['jours2', 0, 89], ['heure', 0, 21]] })
+      .flatMap(([k, r]) => bornes(c[k] || {}, r).map(e => ({ ...e, champ: `${k}.${e.champ}` })))] },
   ambassadeurs: { cle: amb.CLE, schema: SCHEMA_AMBASSADEURS, defauts: () => ({ ...amb.DEFAUTS_AMBASSADEURS }),
     erreurs: c => bornes(c, [['pourcentage', 1, amb.REMISE_MAX], ['commission_scout', 0, 100], ['commission_elite', 0, 100], ['seuil_elite', 1, 100000]]) },
   codes_promo: { cle: promo.CLE, schema: SCHEMA_CODES_PROMO, defauts: () => ({ codes: [] }), erreurs: erreursCodes, usages: promo.PREFIXE_USAGE },

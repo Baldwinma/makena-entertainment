@@ -12,10 +12,11 @@ function json(statusCode, body) {
 }
 
 const mails = require('./lib/emails-site');
-const gab = require('./lib/gabarit-mail');
+const { affiche, rang, themeDe } = require('./lib/affiche-mail');
+const { visuelPage } = require('./lib/annonce-mail');
 const { ensembleDesinscrits, cle, lien, entetes } = require('./lib/desinscription');
 const { toutesLignes } = require('./lib/lignes');
-const { sejoursPublies } = require('./lib/noms-soirees');
+const { sejoursPublies, pagesMail } = require('./lib/noms-soirees');
 const { TRIP_CONFIGS, chargerSejours, sejourTermine } = require('./lib/trips');
 
 /** Lien de l'annonce : adresse du site (/page) complétée, ou lien https tel quel. */
@@ -26,33 +27,28 @@ function lienAnnonce(lien, siteUrl) {
     return '';
 }
 
-/** E-mail d'annonce : textes de Réglages › E-mails › Annonce ; mise en page commune (lib/gabarit-mail). */
-function buildEmail(firstName, siteUrl, desinscription) {
-    const a = mails.emails().annonce;
-    const v = { name: firstName };
+/** E-mail d'annonce : textes de Réglages › E-mails › Annonce, posés sur l'affiche (photo, dates : page visée par le bouton). */
+function buildEmail(firstName, siteUrl, desinscription, visuel = {}) {
+    const a = mails.emails().annonce, v = { name: firstName };
     const h = t => mails.html(t, v, 'color:inherit');
-    const bouton = (texte, lien) => {
-        const href = lienAnnonce(lien, siteUrl);
-        return texte && href ? gab.rangee(gab.bouton(href, h(texte))) : '';
-    };
-    const second = (texte, lien) => {
-        const href = lienAnnonce(lien, siteUrl);
-        return texte && href ? gab.rangee(`<p style="margin:0;text-align:center"><a href="${mails.echapper(href)}" style="color:${gab.C.encre};font-size:16px;font-weight:700">${h(texte)}</a></p>`) : '';
-    };
-    const programme = (a.programme || []).map(p => `<p style="margin:14px 0 0;font-size:16px;line-height:1.4"><strong>${h(p.jour)} · ${h(p.titre)}</strong><br><span style="font-size:15px;color:${gab.C.clair}">${h(p.texte)}</span></p>`).join('');
-    const prix = (a.prix || []).map(p => [h(p.nom) + (p.note ? `<br><strong style="color:${gab.C.orange}">${h(p.note)}</strong>` : ''), h(p.prix)]);
-    const inclus = String(a.inclus || '').split(/\r?\n/).map(x => x.trim()).filter(Boolean).map(item => `<p style="margin:8px 0 0;font-size:16px;line-height:1.4">✓ ${h(item)}</p>`).join('');
-    return gab.page({ titre: h(a.titre), etiquette: h(a.etiquette || ''), rangees: [
-        gab.texte(h(a.intro)),
-        bouton(a.bouton, a.lien),
-        programme && gab.rangee(gab.carte(gab.surtitre(h(a.programme_titre)) + programme)),
-        prix.length ? gab.tableau(h(a.prix_titre), prix) : '',
-        prix.length && a.prix_note ? gab.petit(h(a.prix_note)) : '',
-        inclus && gab.rangee(gab.carte(gab.surtitre(h(a.inclus_titre)) + inclus)),
-        bouton(a.bouton, a.lien),
-        second(a.second_bouton, a.second_lien),
-        second(a.whatsapp_bouton, a.whatsapp),
-    ], pied: `${h(mails.emails().pied)}<br>${h(a.pied)}<br><a href="${mails.echapper(desinscription)}" style="color:inherit">Unsubscribe</a>` });
+    const titre = t => (t ? `<p style="margin:0 0 10px;font-size:18px;line-height:1.3;font-weight:700">${h(t)}</p>` : '');
+    const bloc = (nom, dedans) => (dedans ? rang(titre(nom) + dedans) : '');
+    const programme = (a.programme || []).map(p => `<p style="margin:12px 0 0;font-size:16px;line-height:1.45"><strong>${h(p.jour)}: ${h(p.titre)}</strong><br>${h(p.texte)}</p>`).join('');
+    const inclus = String(a.inclus || '').split(/\r?\n/).map(x => x.trim()).filter(Boolean).map(x => `<p style="margin:8px 0 0;font-size:16px;line-height:1.4">✓ ${h(x)}</p>`).join('');
+    const second = (texte, lien) => { const href = lienAnnonce(lien, siteUrl); return texte && href ? rang(`<p style="margin:0;text-align:center"><a href="${mails.echapper(href)}" style="color:inherit;font-size:16px;font-weight:700">${h(texte)}</a></p>`) : ''; };
+    return affiche({ ...visuel, theme: visuel.theme || themeDe(a.theme, { genre: 'voyage' }), etiquette: h(a.etiquette || ''), titre: h(a.titre), texte: h(a.intro),
+        plus: bloc(a.programme_titre, programme) + ((a.prix || []).length ? rang(titre(a.prix_titre), '0 24px 0') : ''),
+        offres: (a.prix || []).map(p => ({ nom: h(p.nom), note: h(p.note || ''), prix: h(p.prix) })),
+        bouton: h(a.bouton || ''), lien: lienAnnonce(a.lien, siteUrl),
+        apresBouton: (a.prix_note ? rang(`<p style="margin:0;font-size:14px;line-height:1.5">${h(a.prix_note)}</p>`) : '') + bloc(a.inclus_titre, inclus) + second(a.second_bouton, a.second_lien) + second(a.whatsapp_bouton, a.whatsapp),
+        pied: `${h(mails.emails().pied)}<br>${h(a.pied)}<br><a href="${mails.echapper(desinscription)}" style="color:inherit">Unsubscribe</a>` });
+}
+
+/** Photo, dates et lieu du séjour visé par le bouton ; introuvable : l'affiche garde ses couleurs. */
+async function visuelAnnonce(lirePages, base) {
+    const a = mails.emails().annonce, chemin = String(a.lien || '').split(/[?#]/)[0].replace(/\/$/, '');
+    const f = (await lirePages().catch(e => { console.error('admin-trip-blast : pages', e.message); return []; })).find(p => p.chemin === chemin);
+    return f ? { ...(await visuelPage(f, { theme: a.theme, prix: false, base })), offres: [] } : {};
 }
 
 /** Inscrits par le billet Get notified d'un séjour (« notif:<séjour> »), au format de trip_interests. Lève si la lecture échoue. */
@@ -72,7 +68,7 @@ const recentsDabord = (a, b) => String(b.submitted_at || '').localeCompare(Strin
 /** Requête → réponse. deps (tests) : env, charger(), requireRole, getSupabase, envoyer = envoyerParLots, lireDesinscrits = ensembleDesinscrits. */
 async function traiter(event, {
     env = process.env, requireRole: exigerRole = requireRole, getSupabase: base = getSupabase,
-    envoyer = envoyerParLots, lireDesinscrits = ensembleDesinscrits, lireSejours = sejoursPublies,
+    envoyer = envoyerParLots, lireDesinscrits = ensembleDesinscrits, lireSejours = sejoursPublies, lirePages = () => pagesMail(),
     charger = async () => { await mails.chargerEmails(); await chargerSejours(); }
 } = {}) {
     const admin = await exigerRole(event, 'gestion');
@@ -156,13 +152,14 @@ async function traiter(event, {
         const excluded = contacts.length - destinataires.length;
         if (!destinataires.length) return json(200, { sent: 0, failed: [], total: 0, excluded });
 
+        const visuel = await visuelAnnonce(lirePages, siteUrl);
         const results = await envoyer(destinataires.map(contact => {
             const firstName = contact.first_name || 'Hey';
             return {
                 from: env.TICKET_FROM_EMAIL,
                 to: contact.email,
                 subject: (essai !== null ? '[TEST] ' : '') + mails.texte(mails.emails().annonce.sujet, { name: firstName }),
-                html: buildEmail(contact.first_name || 'there', siteUrl, lien(contact.email, env)),
+                html: buildEmail(contact.first_name || 'there', siteUrl, lien(contact.email, env), visuel),
                 headers: entetes(contact.email, env)
             };
         }), { idempotence: essai === null && (envoi || true) });

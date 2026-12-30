@@ -10,6 +10,7 @@ import { tailles, prechargerImage } from '../tailles.mjs';
 import { reduite } from '../reduite.mjs';
 import { pastilles } from './pastilles.mjs';
 import { landing, TAILLES_HAUT } from './landing.mjs';
+import { CHAMPS_FOMO } from './fomo.mjs';
 import { CHAMPS_NOTIF, attrBillet, aBillet, billet, choixDe, CSS_BILLET, JS_BILLET } from './billet-notif.mjs';
 
 const L = (fr, en) => ({ fr, en });
@@ -21,6 +22,7 @@ export const schema = [
   T('slug', 'Code statistiques', 'Analytics code', { requis: true, max: 60 }),
   T('nom', 'Nom de la soirée', 'Party name', { requis: true, max: 80 }),
   TL('accroche', 'Description courte', 'Short description', { requis: true, max: 300, aide: L('Une ou deux phrases. Affichée dans The Programme et sous le nom sur la landing.', 'One or two sentences. Shown in The Programme and under the name on the landing.') }),
+  ...CHAMPS_FOMO,
   { cle: 'statut', type: 'choix', libelle: L('Statut', 'Status'), requis: true, valeurs: ['annonce', 'annonce_cache', 'en_vente', 'passe'],
     aide: L('annonce : billets affichés sans achat et bouton « Get notified » ; annonce billets cachés : aucun billet ; en vente : bouton billets ; passé : renvoi vers la prochaine édition.', 'announced: tickets shown without checkout and “Get notified” button; announced, tickets hidden: no tickets; on sale: tickets button; past: points to the next edition.') },
   { cle: 'type', type: 'choix', libelle: L('Type', 'Kind'), requis: true, valeurs: ['jour', 'nuit', 'bateau'] },

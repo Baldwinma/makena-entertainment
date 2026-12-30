@@ -87,6 +87,7 @@ const DIRE = {
     billet: ['Un billet n’est pas parti par e-mail', 'Le client peut le retrouver seul sur la page Find my tickets. Regardez aussi Resend : limite d’envoi ou clé.'],
     caisse: ['Des clients n’arrivent pas à payer', 'Essayez d’ouvrir un paiement sur le site. Si ça bloque, regardez si Stripe a une panne : status.stripe.com.'],
     stripe: ['Stripe ne répond pas au site', 'Les paiements sont peut-être coupés. Regardez status.stripe.com, puis la clé Stripe dans Netlify.'],
+    annonce: ['Une annonce programmée n’est pas partie', 'Ouvrez Admin, Ventes, Clients, « Écrire une annonce » : la raison est écrite à côté. Vous pouvez la refaire partir.'],
     base: ['La base de données ne répond pas', 'Le site ne peut plus lire ni enregistrer. Regardez Supabase : projet en pause ou en panne.']
 };
 const heure = iso => new Date(iso).toLocaleString('fr-FR', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Paris' });
@@ -132,6 +133,8 @@ async function surveiller(supabase, o = {}) {
     /* caisse : notée par les fonctions de paiement, close après un jour sans nouvelle erreur */
     const caisse = avant.problemes.find(p => p.type === 'caisse');
     if (caisse && maintenant - Date.parse(caisse.dernier) > JOUR) await incidents.clore(supabase, 'caisse');
+    const annonce = avant.problemes.find(p => p.type === 'annonce');
+    if (annonce && annonce.envoye && maintenant - Date.parse(annonce.dernier) > JOUR) await incidents.clore(supabase, 'annonce');
     await incidents.passage(supabase, maintenant);
 
     const { problemes } = await incidents.etat(supabase);

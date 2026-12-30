@@ -72,3 +72,15 @@ export function tempsRestant(expire, maintenant = new Date()) {
   const n = instant(expire), minutes = n == null ? 0 : Math.floor((n - maintenant.getTime()) / 60000);
   return minutes > 0 ? { j: Math.floor(minutes / 1440), h: Math.floor(minutes % 1440 / 60), m: minutes % 60, minutes } : null;
 }
+
+/** Groupes en cours dont le délai finit dans moins de 24 h : la pastille de l'onglet Groupes. */
+export const groupesPresses = (groupes, maintenant = new Date()) => groupes.filter(g => { const r = etatGroupe(g) === 'cours' && tempsRestant(g.expire, maintenant); return r && r.minutes < 1440; }).length;
+
+/** Ce que chaque liste rapporte : inscrits, et ceux qui ont acheté APRÈS leur inscription ; la plus grande d'abord. null si les achats sont illisibles. */
+export function rendement(listes, achats) {
+  if (!achats) return null;
+  return listes.map(l => {
+    const p = personnes([l]), apres = x => (Object.hasOwn(achats, x.email) ? achats[x.email] : []).some(a => { const d = instant(x.t), v = instant(a.t); return d == null || v == null || v >= d; });
+    return { liste: l.liste, type: l.type, total: p.length, acheteurs: p.filter(apres).length };
+  }).filter(l => l.total).sort((a, b) => b.total - a.total);
+}

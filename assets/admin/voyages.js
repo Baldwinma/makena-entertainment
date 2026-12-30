@@ -203,7 +203,7 @@ function blocInteret(ctx, contacts) {
   essai.bouton.className = 'vz-bt';
   return bloc(t('vo_interet'), { 'data-vo-interet': true }, el('p', { class: 'vz-s', texte: t('vo_interet_aide', { n: contacts.length }) }),
     el('details', { class: 'vz-pli' }, el('summary', {}, el('span', { texte: t('vo_voir_contacts') })), el('div', { class: 'vz-pli-corps' }, deux(...contacts.map(x => rang({ nom: [x.first_name, x.last_name].filter(Boolean).join(' ') || '—', sous: x.email }))))),
-    essai.champ, err, el('div', { class: 'vz-actes' }, essai.bouton, bouton(t('vo_interet_envoyer', { n: adresses }), () => envoyer(null), 'vz-bt--plein')), resEssai, resultat);
+    essai.champ, err, el('div', { class: 'vz-actes' }, essai.bouton, bouton(t('vo_interet_envoyer', { n: adresses }), () => { if (essai.fait()) envoyer(null); }, 'vz-bt--plein')), resEssai, resultat);
 }
 
 /** main : bloc replié de Ventes (son résumé porte le titre), ou section simple quand le tableau des ventes manque. */

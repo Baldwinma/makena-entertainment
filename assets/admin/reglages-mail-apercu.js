@@ -7,9 +7,10 @@ const MOTS = {
   event: ['la soirée', 'the party'], name: ['le prénom', 'first name'], count: ['le nombre', 'the number'], contact: ['adresse de contact', 'contact address'], trip: ['le séjour', 'the trip'], ref: ['la référence', 'the reference'],
   amount: ['le montant', 'the amount'], date: ['la date', 'the date'], deadline: ['la date limite', 'the deadline'], organizer: ['l’organisateur', 'the organizer'], paid: ['les payés', 'the paid ones'], code: ['le code', 'the code'], percent: ['la remise', 'the discount'],
   n: ['le numéro', 'the number'], retry: ['le prochain essai', 'the next try'], done: ['déjà prises', 'already booked'], left: ['ce qui manque', 'what is left'], free: ['soirées offertes', 'free nights'], nights: ['la soirée offerte', 'the free night'], until: ['la date de fin', 'the end date'],
-  time: ['l’heure', 'the time'], venue: ['le lieu', 'the venue'], year: ['l’année', 'the year'], city: ['la page', 'the page'], dates: ['les dates', 'the dates'], room: ['la chambre', 'the room'],
+  time: ['l’heure', 'the time'], venue: ['le lieu', 'the venue'], year: ['l’année', 'the year'], city: ['la page', 'the page'], dates: ['les dates', 'the dates'], room: ['la chambre', 'the room'], release: ['la release', 'the release'],
 };
-etendre({ ...Object.fromEntries(Object.entries(MOTS).map(([k, v]) => ['mo_' + k, v])), ma_qr: ['QR code du billet', 'Ticket QR code'], ma_vide: ['Sans texte', 'No text'] });
+etendre({ ...Object.fromEntries(Object.entries(MOTS).map(([k, v]) => ['mo_' + k, v])), ma_qr: ['QR code du billet', 'Ticket QR code'], ma_vide: ['Sans texte', 'No text'],
+  'choix.auto': ['Selon la page', 'Follow the page'], 'choix.nuit': ['Nuit', 'Night'], 'choix.soleil': ['Soleil', 'Sunshine'], 'choix.ocean': ['Océan', 'Ocean'], 'choix.rouge': ['Rouge', 'Red'], 'choix.or': ['Or', 'Gold'], 'choix.blanc': ['Tout blanc', 'All white'], 'choix.makena': ['Makena', 'Makena'] });
 export const nomMot = k => (k in MOTS ? t('mo_' + k) : k);
 
 /** Texte de l'e-mail → nœuds : étiquettes, gras, sauts de ligne. */
@@ -21,7 +22,7 @@ function lire(texte) {
     return document.createTextNode(x);
   });
 }
-const BOUTONS = new Set(['bouton', 'second_bouton', 'whatsapp_bouton']), SANS = new Set(['actif', 'heure', 'jours', 'lien', 'second_lien', 'whatsapp', 'seuil_avis', 'mots_interdits', 'code_titre']);
+const BOUTONS = new Set(['bouton', 'second_bouton', 'whatsapp_bouton']), SANS = new Set(['theme', 'actif', 'heure', 'heures', 'jours', 'jours2', 'lien', 'second_lien', 'whatsapp', 'seuil_avis', 'mots_interdits', 'code_titre']);
 const NS = 'http://www.w3.org/2000/svg';
 function qr() {
   const s = document.createElementNS(NS, 'svg'); s.setAttribute('viewBox', '0 0 21 21'); s.setAttribute('role', 'img'); s.setAttribute('aria-label', t('ma_qr')); s.setAttribute('class', 'ma-qr');
@@ -40,7 +41,10 @@ export function apercuMail({ cle, champs, valeurs, viser }) {
   let vise = null;
   const morceau = (c, tag, attrs, ...x) => el(tag, { ...attrs, 'data-ma-champ': c }, ...x);
   function maj(v) {
-    const g = v || {}, dedans = [];
+    const g = v || {}, dedans = [], tous = champs.find(c => c.cle === 'theme')?.couleurs, th = tous && (tous[g.theme] || tous.nuit);
+    /* e-mail à thème : ses vraies couleurs */
+    carte.classList.toggle('ma--theme', !!th);
+    if (th) for (const [k, x] of Object.entries({ papier: th.papier, encre: th.encre, b1: th.bande[0], b2: th.bande[1], sb: th.surBande, accent: th.accent, sa: th.surAccent })) carte.style.setProperty('--m-' + k, x);
     for (const c of champs) {
       const x = g[c.cle];
       if (SANS.has(c.cle) || x == null || x === '' || (Array.isArray(x) && !x.length)) continue;

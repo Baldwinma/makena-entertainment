@@ -18,7 +18,7 @@ etendre({
 });
 
 const prix = v => enDollars(v);
-const D_ABORD = ['nom', 'dates', 'acompte', 'personnes_max', 'chambres', 'colocation', 'nombre_choisi', 'destination', 'hebergement', 'code', 'produit'];
+const D_ABORD = ['nom', 'dates', 'acompte', 'solde_limite', 'personnes_max', 'chambres', 'colocation', 'nombre_choisi', 'destination', 'hebergement', 'code', 'produit'];
 const rang = cle => (D_ABORD.includes(cle) ? D_ABORD.indexOf(cle) : D_ABORD.length);
 /** Séjour vide : mêmes valeurs de départ que le schéma. */
 const neuf = champs => Object.fromEntries(champs.map(c => [c.cle, 'defaut' in c ? structuredClone(c.defaut) : c.type === 'liste' ? [] : c.type === 'booleen' ? false : c.type === 'nombre' ? null : '']));

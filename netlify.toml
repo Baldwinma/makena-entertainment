@@ -28,6 +28,10 @@
 [functions."surveillance"]
   schedule = "4,19,34,49 * * * *"
 
+# Annonces programmées dans Admin (toutes les 10 minutes) et envois automatiques allumés (une fois par heure).
+[functions."envois-auto"]
+  schedule = "6,16,26,36,46,56 * * * *"
+
 [functions."rappels-soirees"]
   schedule = "17 10 * * *"
 

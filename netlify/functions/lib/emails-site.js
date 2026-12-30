@@ -36,7 +36,9 @@ const DEFAUTS_EMAILS = {
         titre: 'Almost there, {name}',
         intro: 'You started booking **{trip}**, but the deposit wasn\'t completed, so your spot is **not reserved yet**.\nPick up right where you left off.',
         urgence: '**Good to know:** a spot is only held once your deposit is paid.',
-        bouton: 'Finish my booking →'
+        bouton: 'Finish my booking →',
+        heures: 24,
+        heure: 10
     },
     solde: {
         sujet: 'You\'re fully paid for {trip} · {ref}',
@@ -44,6 +46,7 @@ const DEFAUTS_EMAILS = {
         intro: 'Hey {name}, your final payment is in: you\'re **100% confirmed** for **{trip}**.\nWe can\'t wait to see you there.'
     },
     annonce: {
+        theme: 'ocean',
         sujet: '{name}, Punta Cana 2026 is open 🌴',
         etiquette: '✈ Makena Group Travel · 2026',
         titre: 'Hey {name}, bookings are open',
@@ -74,6 +77,7 @@ const DEFAUTS_EMAILS = {
         pied: 'You\'re getting this because you told us you were interested in a Makena group trip.'
     },
     panier: {
+        theme: 'makena',
         sujet: '{name}, your Makena tickets are still waiting',
         titre: 'Still coming, {name}?',
         intro: 'You started an order but didn\'t get to the end. Nothing is held until payment, and the price moves up with each release.',
@@ -174,6 +178,7 @@ const DEFAUTS_EMAILS = {
         fin: 'Didn\'t ask for this? You can safely ignore this email. Questions? Write to {contact}.'
     },
     attente: {
+        theme: 'auto',
         sujet: 'A spot just opened for {event}',
         titre: 'Good news: {event} has tickets again',
         intro: 'You joined the waitlist for **{event}**, and a spot just came back on sale. It goes to whoever books first.',
@@ -181,6 +186,7 @@ const DEFAUTS_EMAILS = {
     },
     ouverture: {
         actif: true,
+        theme: 'auto',
         heure: 9,
         sujet: '{city} is open: get your tickets',
         titre: '{city} tickets are on sale',
@@ -190,6 +196,7 @@ const DEFAUTS_EMAILS = {
     },
     ouverture_sejour: {
         actif: true,
+        theme: 'auto',
         heure: 9,
         sujet: '{city}: bookings are open',
         titre: '{city} is open for booking',
@@ -199,6 +206,7 @@ const DEFAUTS_EMAILS = {
     },
     ouverture_rappel: {
         actif: true,
+        theme: 'auto',
         jours: 3,
         heure: 9,
         sujet: 'Still thinking about {city}?',
@@ -207,6 +215,82 @@ const DEFAUTS_EMAILS = {
         bouton: 'See what\'s open →',
         pied: 'You get this one reminder because you tapped “Get notified” for {city} on makenaevents.com.'
     },
+    /* annonces écrites depuis Ventes › Inscrits › Écrire : point de départ de chaque modèle */
+    camp_ouverture: {
+        theme: 'auto',
+        etiquette: 'On sale now',
+        sujet: '{city} is open: get your tickets',
+        titre: '{city} is on sale',
+        intro: 'Hey {name}, tickets for {city} are on sale now. **{dates}**.\nPrices go up with each release, so the first ones pay less.',
+        bouton: 'Get my tickets'
+    },
+    camp_release: {
+        theme: 'auto',
+        etiquette: 'New release',
+        sujet: 'A new release just opened for {city}',
+        titre: 'New release, new chance',
+        intro: 'Hey {name}, a new release is open for {city}. Prices go up with each release, so book now if you want this one.',
+        bouton: 'Book at this price'
+    },
+    camp_derniere: {
+        theme: 'auto',
+        etiquette: 'Last call',
+        sujet: 'Last call for {city}',
+        titre: 'Last call for {city}',
+        intro: 'Hey {name}, {city} is getting close: **{dates}**. If you have been waiting to book, now is the time.',
+        bouton: 'Get my spot'
+    },
+    camp_voyage: {
+        theme: 'auto',
+        etiquette: 'Group trip',
+        sujet: '{city}: come with us',
+        titre: '{city}, with the crew',
+        intro: 'Hey {name}, our next group trip is here: {city}, **{dates}**. Come alone or bring your people, we plan the week.',
+        bouton: 'See the trip'
+    },
+    camp_libre: {
+        theme: 'makena',
+        etiquette: '',
+        sujet: 'News from Makena',
+        titre: 'Hey {name}',
+        intro: 'Write your message here.',
+        bouton: 'See more'
+    },
+    /* envois automatiques, coupés tant que l'Admin ne les a pas essayés puis allumés (lib/envois-auto.js) */
+    auto_release: {
+        theme: 'auto',
+        heure: 10,
+        etiquette: 'New release',
+        sujet: '{release} is open for {city}',
+        titre: '{release} just opened',
+        intro: 'Hey {name}, **{release}** is now on sale for {city}, **{dates}**. Prices go up with each release, so book now if you want this one.',
+        bouton: 'Book at this price',
+        pied: 'You get this email because you asked us to tell you about {city}.'
+    },
+    auto_derniere: {
+        theme: 'auto',
+        jours: 7,
+        heure: 10,
+        etiquette: 'Last call',
+        sujet: 'Last call for {city}',
+        titre: 'Last call for {city}',
+        intro: 'Hey {name}, {city} is getting close: **{dates}**. If you have been waiting to book, now is the time.',
+        bouton: 'Get my spot',
+        pied: 'You get this email because you asked us to tell you about {city}.'
+    },
+    auto_solde: {
+        theme: 'makena',
+        jours: 14,
+        jours2: 3,
+        heure: 10,
+        sujet: '{name}, your {trip} balance is due {date}',
+        titre: 'Your balance is due soon',
+        intro: 'Hey {name}, your spot on **{trip}** is booked and your deposit is in. The rest, **{amount}**, is due by **{date}**.\nYou can pay it now in one minute.',
+        bouton: 'Pay my balance',
+        pied: 'Booking {ref}. A question about your trip? Write to {contact}.'
+    },
+    auto_pause: 3,
+    camp_pied: 'You get this email because you signed up on makenaevents.com.',
     soiree_veille: {
         actif: true,
         sujet: 'See you tomorrow at {event}',

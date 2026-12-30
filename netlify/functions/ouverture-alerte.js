@@ -5,18 +5,18 @@ const { getSupabase } = require('./lib/supabase');
 const { toutesLignes } = require('./lib/lignes');
 const { getBaseUrl } = require('./lib/url-site');
 const { getAvailabilityForTicket } = require('./lib/tier-availability');
-const { pagesEnVente } = require('./lib/noms-soirees');
+const { pagesEnVente, pagesMail } = require('./lib/noms-soirees');
+const { visuelPage, lienSuivi } = require('./lib/annonce-mail');
 const { chargerBilletsSite } = require('./lib/site-tickets');
 const { venteFermee } = require('./lib/ticket-catalog');
 const { envoyerParLots } = require('./lib/envoi-lots');
 const { ensembleDesinscrits, cle, lien, entetes } = require('./lib/desinscription');
 const mails = require('./lib/emails-site');
 const { message } = require('./lib/groupes');
+const { heureParis } = require('./lib/heure-paris');
 
 const PREFIXE = 'site:liste:notif:';
 const HEURE_DEFAUT = 9;
-
-const heureParis = d => Number(new Intl.DateTimeFormat('en-GB', { hour: '2-digit', hourCycle: 'h23', timeZone: 'Europe/Paris' }).format(d));
 
 const pasPrevenu = v => !v.alerte;
 
@@ -54,12 +54,18 @@ function permis(type, maintenant) {
     return g.actif !== false && heureParis(maintenant) >= heure;
 }
 
-function rediger(type, v, d, slug, { base, env, periode, campagne = slug }) {
+function rediger(type, v, d, slug, { base, env, periode, campagne = slug, visuel }) {
     const valeurs = { city: d.ville, dates: periode(d.debut, d.fin), name: v.prenom || 'there' };
     const doux = 'color:inherit';
     const pied = `${mails.html(mails.emails()[type].pied, valeurs, doux)} <a href="${mails.echapper(lien(v.email, env))}" style="${doux}">Unsubscribe</a>`;
-    const m = message(type, valeurs, `${base}${d.chemin}?utm_source=get_notified&utm_medium=email&utm_campaign=${encodeURIComponent(campagne)}`, '', pied);
+    const m = message(type, valeurs, lienSuivi(base, d.chemin, campagne, 'get_notified'), '', pied, visuel);
     return { from: env.TICKET_FROM_EMAIL, to: v.email, subject: m.subject, html: m.html, headers: entetes(v.email, env) };
+}
+
+/** Photo, dates, prix et soirées de la page, pour l'affiche. Illisible : l'e-mail part avec ses couleurs, sans ces blocs. */
+async function visuelDe(type, slug, { fiches, dispo, base, campagne = slug }) {
+    const [f = null] = await fiches(new Set([slug])).catch(e => { console.error('e-mail : page illisible', slug, e.message); return []; });
+    return visuelPage(f, { theme: mails.emails()[type].theme, dispo, base, campagne, source: 'get_notified' });
 }
 
 /** Ce dont un envoi a besoin ; tout se remplace dans les tests. */
@@ -68,6 +74,7 @@ const outils = (supabase, o = {}) => ({
     envoyer: envoyerParLots,
     lireDesinscrits: ensembleDesinscrits,
     ouvertes: pagesEnVente,
+    fiches: o.ouvertes ? async () => [] : slugs => pagesMail({ slugs }),
     dispo: id => getAvailabilityForTicket(supabase, id),
     fermee: venteFermee,
     charger: async () => { await chargerBilletsSite(); if (!await mails.chargerEmails()) throw new Error('emails settings unavailable'); },
@@ -88,7 +95,7 @@ async function marquer(supabase, lignes, plus, quoi) {
 }
 
 async function traiterOuvertures(supabase, o) {
-    const { env, envoyer, lireDesinscrits, ouvertes, dispo, fermee, charger, maintenant } = outils(supabase, o);
+    const { env, envoyer, lireDesinscrits, ouvertes, fiches, dispo, fermee, charger, maintenant } = outils(supabase, o);
     const r = { envoyes: 0, erreurs: 0, exclus: 0 };
     const par = enAttente(await lireInscrits(supabase));
     if (!par.size) return r;
@@ -114,7 +121,8 @@ async function traiterOuvertures(supabase, o) {
         const cibles = abonnes.filter(x => !deja.has(x.v.email));
         if (!cibles.length) continue;
         /* identifiant fixe : le même lot rejoué après une coupure ne part pas deux fois */
-        const resultats = await envoyer(cibles.map(x => rediger(typeDe(d), x.v, d, slug, { base, env, periode })), { idempotence: `ouverture-${slug}-${d.debut}` });
+        const visuel = await visuelDe(typeDe(d), slug, { fiches, dispo, base });
+        const resultats = await envoyer(cibles.map(x => rediger(typeDe(d), x.v, d, slug, { base, env, periode, visuel })), { idempotence: `ouverture-${slug}-${d.debut}` });
         const partis = cibles.filter((_, i) => resultats[i] && resultats[i].ok);
         r.envoyes += partis.length;
         r.erreurs += cibles.length - partis.length;
@@ -137,4 +145,4 @@ exports.handler = async function () {
     }
 };
 
-Object.assign(exports, { traiterOuvertures, outils, lireInscrits, enAttente, unBilletLibre, permis, rediger, verifierEnvoi, marquer });
+Object.assign(exports, { traiterOuvertures, outils, lireInscrits, enAttente, unBilletLibre, permis, rediger, visuelDe, verifierEnvoi, marquer });

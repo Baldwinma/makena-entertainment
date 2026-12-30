@@ -12,7 +12,8 @@ function json(statusCode, body) {
 
 const { getBaseUrl } = require('./lib/url-site');
 
-const { TRIP_CONFIGS, chargerSejours } = require('./lib/trips');
+const { chargerSejours } = require('./lib/trips');
+const { restant, creerSession } = require('./lib/solde-sejour');
 
 exports.handler = async function (event) {
     if (event.httpMethod !== 'POST') return json(405, { error: 'Method not allowed' });
@@ -46,7 +47,7 @@ exports.handler = async function (event) {
 
     if (booking.balance_payment_status === 'paid') return json(400, { error: 'This booking is already fully paid.' });
     // Reste à payer : prix total − acompte − soldes déjà versés.
-    const fullBalance = (booking.price_per_person * booking.guest_count) - (booking.deposit_total || 0) - (booking.balance_paid_total || 0);
+    const fullBalance = restant(booking);
     if (fullBalance <= 0) return json(400, { error: 'This booking is already fully paid.' });
     const customAmountDollars = parseFloat(payload.customAmount);
     const balanceTotal = (!isNaN(customAmountDollars) && customAmountDollars > 0)
@@ -59,53 +60,15 @@ exports.handler = async function (event) {
     const stripe = creerStripe();
     const baseUrl = getBaseUrl(event);
     await chargerSejours();
-    const sejour = TRIP_CONFIGS[booking.trip_id] || TRIP_CONFIGS.PC2026;
-    const roomLabel = sejour?.rooms[booking.room_type]?.label || booking.room_type;
-    const produit = String(sejour?.balanceProductName || '{room} (Balance)').split('{room}').join(roomLabel);
-    const pageSolde = sejour?.balancePage || 'trips.html';
     const guestName = [booking.primary_first_name, booking.primary_last_name].filter(Boolean).join(' ');
 
     let session;
     try {
-        session = await stripe.checkout.sessions.create({
-            mode: 'payment',
-            customer_email: booking.primary_email,
-            line_items: [
-                {
-                    price_data: {
-                        currency: 'usd',
-                        product_data: {
-                            name: produit,
-                            description: `Remaining balance for booking ${booking.booking_ref}. $${(booking.deposit_total / 100).toFixed(0)} deposit already paid.`
-                        },
-                        unit_amount: balanceTotal
-                    },
-                    quantity: 1
-                }
-            ],
-            success_url: `${baseUrl}/${pageSolde}?balance=success&ref=${booking.booking_ref}`,
-            cancel_url: `${baseUrl}/${pageSolde}`,
-            metadata: {
-                booking_type: 'trip_balance',
-                booking_id: booking.id,
-                booking_ref: booking.booking_ref
-            }
-        });
+        session = await creerSession({ stripe, supabase, booking, montant: balanceTotal, base: baseUrl });
     } catch (err) {
         console.error('admin-trip-balance-request: Stripe error:', err);
         return json(500, { error: 'Unable to create payment link. Please try again.' });
     }
-
-    const { error: majErreur } = await supabase
-        .from('trip_bookings')
-        .update({
-            balance_total: balanceTotal,
-            balance_stripe_session_id: session.id,
-            updated_at: new Date().toISOString()
-        })
-        .eq('id', booking.id);
-    // Le lien reste valable (le paiement est rattaché par booking_id) : on le renvoie, mais l'écart est journalisé.
-    if (majErreur) console.error('admin-trip-balance-request: booking not updated for', booking.booking_ref, majErreur);
 
     console.log('admin-trip-balance-request: link generated for', booking.booking_ref, 'by admin', admin.username);
 

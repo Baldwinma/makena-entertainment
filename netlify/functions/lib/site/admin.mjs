@@ -18,6 +18,7 @@ import billetsSite from '../site-tickets.js';
 import catalogue from '../ticket-catalog.js';
 import promo from '../codes-promo.js';
 import incidents from '../incidents.js';
+import { creerVoyage, ouvrirReservations, ouvrirSoirees } from './admin-lots.mjs';
 
 const CLE_BILLETS = 'site:billets';
 
@@ -79,7 +80,7 @@ function parents(index, enLigne) {
     const date = p.modele === 'evenement' && /^\d{4}-\d{2}-\d{2}$/.test(c.date || '') ? c.date : null;
     /* soirée : la liste affiche le nom publié (une page renommée garde sinon son nom de création) */
     const nom = p.modele === 'evenement' && enLigne.has(p.id) && typeof c.nom === 'string' && c.nom.trim() ? { titre: c.nom.trim() } : {};
-    return [p.id, { parent: parent === p.id ? null : parent, date, ...nom }];
+    return [p.id, { parent: parent === p.id ? null : parent, date, ...(p.modele === 'evenement' ? { ouverte: c.landing === true, ancienNom: nomRestant(c, DEFAUTS[p.id]?.nom) } : {}), ...nom }];
   });
   return new Map(paires);
 }
@@ -94,7 +95,7 @@ async function rattraperAdresses(base, purger, qui, index, enLigne) {
     for (const p of soirees) {
       const nouveauNom = String(valeur(enLigne.get(p.id))?.nom || '').trim();
       const ancienNom = String(DEFAUTS[p.id].nom).trim(), seg = p.chemin.split('/').pop();
-      if (!nouveauNom || nouveauNom === ancienNom || !vers(ancienNom) || !seg.endsWith(vers(ancienNom)) || seg.endsWith(vers(nouveauNom))) continue;
+      if (!nouveauNom || nouveauNom === ancienNom || !porte(seg, ancienNom) || porte(seg, nouveauNom)) continue;
       const avant = p.chemin;
       bouge = ((await majIndex(base, qui, p.id, null, { ancienNom, nouveauNom })) || avant) !== avant || bouge;
     }
@@ -178,6 +179,8 @@ async function enregistrer(base, purger, qui, corps) {
   if (!v.ok) return json(400, { erreur: 'validation', erreurs: v.erreurs });
   const k = garde(action === 'publier' ? cle.page(langue, id) : cle.brouillon(langue, id));
   if (action === 'publier') { const autre = await brouillonChange(base, langue, id, corps); if (autre) return conflit(autre); }
+  /* voyage en vente : sa page de réservation passe en ligne d'abord, sinon « Book » mènerait dans le vide */
+  if (action === 'publier') { const refus = await publierReservation(base, purger, qui, p, contenu, langue); if (refus) return refus; }
   const avant = action === 'publier' ? await base.lire(k) : null;
   const texte = JSON.stringify(completer(schema, contenu));
   const r = await base.ecrire(k, texte, { version: version ?? null, qui });
@@ -194,13 +197,24 @@ async function enregistrer(base, purger, qui, corps) {
   const nouveauNom = typeof contenu.nom === 'string' ? contenu.nom.trim() : '';
   const seg = typeof p.chemin === 'string' ? p.chemin.split('/').pop() : '';
   const ancienNom = [avant ? valeur(avant)?.nom : null, DEFAUTS[id]?.nom].map(x => String(x || '').trim())
-    .find(x => x && x !== nouveauNom && vers(x) && seg.endsWith(vers(x)) && !seg.endsWith(vers(nouveauNom))) || '';
+    .find(x => x && x !== nouveauNom && porte(seg, x) && !porte(seg, nouveauNom)) || '';
   const renomme = p.modele === 'evenement' && langue === 'en' && !enLigne && ancienNom && nouveauNom ? { ancienNom, nouveauNom } : null;
   let chemin = p.chemin;
   if (enLigne || titre || renomme) chemin = (await majIndex(base, qui, id, titre, renomme)) || chemin;
   /* page reprise ailleurs (destination, voyage, soirée, commun) ou nouvelle page : tout le site ; sinon la page seule */
   const purge = await purgerSansEchec(purger, [id === 'commun' || enLigne || ['festival', 'voyage', 'evenement'].includes(p.modele) ? 'site' : `page-${id}`]);
   return json(200, { ok: true, version: r.version, purge, chemin });
+}
+
+async function publierReservation(base, purger, qui, p, contenu, langue) {
+  const lien = p.modele === 'voyage' && contenu.statut === 'en_vente' ? contenu.tarifs?.reservation?.page : null;
+  if (typeof lien !== 'string' || !lien) return null;
+  const { index } = await indexAvecVersion(base), r = index.find(x => x.modele === 'reservation' && x.statut === 'brouillon' && normaliser(x.chemin) === normaliser(lien));
+  if (!r) return null;
+  const b = await base.lire(cle.brouillon(langue, r.id));
+  const rep = b && await enregistrer(base, purger, qui, { action: 'publier', id: r.id, langue, contenu: valeur(b), version: null, versionBrouillon: b.updated_at });
+  if (rep && rep.status === 200) return null;
+  return json(400, { erreur: 'validation', erreurs: [{ champ: 'tarifs.reservation.page', code: 'reservation', message: { fr: 'la page de réservation a un champ à corriger : ouvrez-la d’abord', en: 'the booking page has a field to fix: open it first' } }] });
 }
 
 /** Ajoute la version remplacée en tête de l'historique (10 au plus). Un échec n'empêche pas la publication. */
@@ -278,14 +292,21 @@ function nomPublie(p, langue, contenu) {
 /** Adresse tirée d'un titre (comme à la création d'une page). */
 const vers = t => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60).replace(/-+$/, '');
 
+/** Deux soirées du même nom ont leur date dans l'adresse (« …-brunch-day-party-june-6 ») : « -june-6 », sinon ''. */
+const DATE_ADRESSE = /-(?:january|february|march|april|may|june|july|august|september|october|november|december)-\d{1,2}$/;
+const suffixeDate = (seg, nom) => { const d = DATE_ADRESSE.exec(seg)?.[0] || ''; return d && nom && seg.slice(0, -d.length).endsWith(nom) ? d : ''; };
+/** L'adresse porte ce nom (avec ou sans sa date). */
+const porte = (seg, nom) => { const v = vers(nom); return !!v && (seg.endsWith(v) || !!suffixeDate(seg, v)); };
+
 /** Nouvelle adresse d'une soirée renommée : le nom remplace l'ancien à la fin de l'adresse (sinon après le préfixe
  *  de la ville, ex. « dc- »), avec -2, -3… si elle est prise ; null si l'adresse n'est pas une adresse de soirée. */
 function adresseRenommee(p, { ancienNom, nouveauNom }, index) {
   if (typeof p.chemin !== 'string' || !p.chemin.startsWith('/events/')) return null;
   const seg = p.chemin.slice('/events/'.length), a = vers(ancienNom), n = vers(nouveauNom);
   if (!n) return null;
-  const prefixe = a && seg.endsWith(a) ? seg.slice(0, seg.length - a.length) : (seg.includes('-') ? seg.slice(0, seg.indexOf('-') + 1) : '');
-  const racine = '/events/' + prefixe + n;
+  const suffixe = suffixeDate(seg, a), corps = suffixe ? seg.slice(0, -suffixe.length) : seg;
+  const prefixe = a && corps.endsWith(a) ? corps.slice(0, corps.length - a.length) : (seg.includes('-') ? seg.slice(0, seg.indexOf('-') + 1) : '');
+  const racine = '/events/' + prefixe + n + suffixe;
   const autres = index.filter(x => x.id !== p.id);
   for (let i = 1; i < 50; i++) {
     const c = i === 1 ? racine : `${racine}-${i}`;
@@ -653,12 +674,22 @@ export async function pagesPubliees(base) {
   return pages.filter(Boolean);
 }
 
+/* pièces prêtées aux gestes en lot (admin-lots.mjs) */
+const outils = { json, conflit, valeur, garde, vers, cheminRefuse, indexAvecVersion, garderVersion, purgerSansEchec, enregistrerReglage };
+
+/** Soirée renommée dont les textes citent encore l'ancien nom (page, Google, partage) : cet ancien nom, sinon undefined. */
+function nomRestant(c, ancien) {
+  if (!ancien || !c.nom || c.nom === ancien) return undefined;
+  const textes = ['accroche', 'description', 'texte', 'photo_alt', 'seo_titre', 'seo_description'].map(k => String(c[k] || '')).join('\n').replaceAll(c.nom, '');
+  return textes.includes(ancien) ? ancien : undefined;
+}
+
 /** Permission demandée par une requête de l'admin du site. */
 function permission(methode, action) {
   if (action === 'moi') return null;
   if (action === 'billets') return 'billets';
   if (action === 'passages') return 'ventes'; /* chiffres de vente : propriétaire */
-  if (action === 'reglage' || action === 'incidents' || action === 'meta-jeton' || action === 'vider-cache') return 'reglages';
+  if (action === 'reglage' || action === 'voyage-vente' || action === 'incidents' || action === 'meta-jeton' || action === 'vider-cache') return 'reglages';
   if (action === 'comptes' || action === 'compte' || action === 'compte-supprimer') return 'comptes';
   return 'pages';
 }
@@ -711,7 +742,7 @@ export async function traiter(req, { base, purger }) {
     if (corps.action === 'reprise') return await reprise(base, purger, admin.username, true);
     /* Réglages › Vider le cache : tout le site relu depuis Supabase à la prochaine visite (après un SQL lancé à la main). */
     if (corps.action === 'vider-cache') return json(200, { ok: true, purge: await purgerSansEchec(purger, ['site']) });
-    if (!LANGUES.includes(langue) || (corps.action !== 'creer' && typeof corps.id !== 'string')) return json(400, { erreur: 'requete' });
+    if (!LANGUES.includes(langue) || (!['creer', 'voyage', 'voyage-vente'].includes(corps.action) && typeof corps.id !== 'string')) return json(400, { erreur: 'requete' });
     const args = { ...corps, langue };
     if (corps.action === 'brouillon' || corps.action === 'publier') return await enregistrer(base, purger, admin.username, args);
     if (corps.action === 'retablir') {
@@ -723,6 +754,12 @@ export async function traiter(req, { base, purger }) {
     }
     if (corps.action === 'archiver') return await archiver(base, purger, admin.username, args);
     if (corps.action === 'restaurer') return await restaurer(base, admin.username, args);
+    /* group trip : la page seule (liste d'intérêt), ou avec sa réservation et son séjour (droit « reglages » : des prix sont fixés) */
+    if (corps.action === 'voyage' || corps.action === 'voyage-vente') {
+      const o = { base, purger, qui: admin.username, langue, outils };
+      return corps.action === 'voyage' ? await creerVoyage(o, { ...corps, vente: false }) : typeof corps.id === 'string' ? await ouvrirReservations(o, corps) : await creerVoyage(o, { ...corps, vente: true });
+    }
+    if (corps.action === 'soirees') return await ouvrirSoirees({ base, purger, qui: admin.username, langue, outils }, corps);
     if (corps.action === 'creer') return await creer(base, admin.username, corps, langue);
     if (corps.action === 'adresse') return await changerAdresse(base, purger, admin.username, corps);
     return json(400, { erreur: 'action' });

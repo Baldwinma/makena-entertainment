@@ -154,7 +154,7 @@ const montantsChambres = ch => Object.fromEntries(ch.map(c => [c.type, { label: 
 /** Sous les forfaits de la page d'un séjour : mêmes étapes, « Reserve » mène à la page de réservation avec les choix faits. */
 export function blocSejour(r, liste) {
   const t = r && trips.TRIP_CONFIGS[r.sejour], vers = r && lienSur(r.page);
-  if (!t || !vers) return '';
+  if (!t || t.masque || !vers) return '';
   const forfaits = (liste || []).filter(c => t.rooms[c.valeur]);
   const ch = chambres({ sejour: r.sejour, chambres: forfaits.map(c => ({ type: c.valeur, nom: c.nom, personnes_max: 2 })) });
   if (!ch.length) return '';

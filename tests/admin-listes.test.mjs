@@ -48,3 +48,16 @@ test('sign-up : liste membres:site nommée « Sign up », prénom, nom et télé
   assert.equal(listes[0].nom, 'Sign up');
   assert.deepEqual(listes[0].inscrits[0], { email: 'k@x.co', t: '2026-12-04T10:00:00Z', prenom: 'Keisha', nom: 'B', tel: '+447123456789' });
 });
+
+test('achats des inscrits : soirées et séjours payés, sans montant ; remboursé ou autre personne : absent ; lecture ratée : null', async () => {
+  const tables = { app_settings: [ligne('notif:paris', 'Ana@x.co', '2026-12-01T10:00:00Z'), ligne('notif:paris', 'bobby@x.co', '2026-12-01T10:00:00Z')],
+    event_orders: [{ id: 1, customer_email: 'ana@X.co', event_name: 'Welcome Party', purchased_at: '2026-12-02T10:00:00Z', payment_status: 'paid', amount_total: 1500 }, { id: 2, customer_email: 'bobby@x.co', event_name: 'Welcome Party', purchased_at: '2026-12-02T10:00:00Z', payment_status: 'paid' }, { id: 3, customer_email: 'autre@x.co', event_name: 'X', purchased_at: '2026-12-02T10:00:00Z', payment_status: 'paid' }],
+    event_tickets: [{ id: 1, order_id: 1, status: 'refunded' }, { id: 2, order_id: 1, status: 'valid' }, { id: 3, order_id: 2, status: 'refunded' }],
+    trip_bookings: [{ id: 'b', primary_email: 'ana@x.co', trip_id: 'PC2026', paid_at: '2026-12-05T10:00:00Z', payment_status: 'paid' }, { id: 'c', primary_email: 'bobby@x.co', trip_id: 'PC2026', payment_status: 'pending' }] };
+  utiliserBase(fausseBase(tables));
+  const { achats } = JSON.parse((await appel()).body);
+  assert.deepEqual(achats, { 'ana@x.co': [{ nom: 'Punta Cana 2026', t: '2026-12-05T10:00:00Z' }, { nom: 'Welcome Party', t: '2026-12-02T10:00:00Z' }] });
+  utiliserBase(fausseBase(tables, { erreurs: { 'event_orders:select': { message: 'panne' } } }));
+  const e = console.error; console.error = () => {};
+  try { const r = JSON.parse((await appel()).body); assert.equal(r.achats, null); assert.equal(r.listes.length, 1, 'les inscrits restent lisibles'); } finally { console.error = e; }
+});

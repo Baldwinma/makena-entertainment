@@ -148,6 +148,19 @@ html[data-ad-theme=clair]{--pg-or:#8A4B00}
 #mka-creer [type=submit]{width:100%;background:var(--vz-lien);color:var(--sable);font-size:15px;font-weight:600}
 #mka-creer .mka-creer-form{padding:0;border:0;background:none;box-shadow:none}
 
+/* group trip : un seul formulaire */
+.vf{display:grid;gap:28px}.vf .mka-champ{margin-bottom:14px}.vf .vf-h{margin:0 0 12px;padding:0;font:600 17px/1.3 'DM Sans',sans-serif}.vf .mka-err:empty{display:none}
+.vf-deux{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px}
+.vf-chs{display:grid;gap:12px;margin:10px 0 12px}.vf-ch{display:grid;grid-template-columns:minmax(0,1fr) 92px;gap:8px 12px;padding:14px;border-radius:14px;background:var(--vz-haut);position:relative}
+.vf .vf-ch .mka-champ{margin:0}.vf-ch-nom{grid-column:1/-1;padding-right:40px}.vf-ch-personnes{order:2}.vf-ch-prix{order:1}
+.vf .vf-moins{position:absolute;top:0;right:0;width:44px;height:44px;padding:0;font-size:22px;line-height:1;text-decoration:none}
+.vf-vente{display:grid;gap:10px;margin:0 0 16px;padding:0;border:0}
+.vf-choix{display:grid;grid-template-columns:24px minmax(0,1fr);gap:12px;align-items:start;padding:14px;border:1px solid var(--vz-ligne);border-radius:14px;cursor:pointer}.vf-choix:has(:checked){border-color:var(--vz-lien);box-shadow:inset 0 0 0 1px var(--vz-lien)}
+.vf-choix input{width:22px;height:22px;margin:0;accent-color:var(--vz-lien)}.vf-choix b{display:block;font-weight:600}.vf-choix small{display:block;margin-top:2px;color:var(--mut);font-size:14px;line-height:1.45}
+.vf-plus>summary{min-height:44px;display:flex;align-items:center;font-weight:600;cursor:pointer}.vf-plus>summary::after{content:"";flex:none;width:9px;height:9px;margin:-4px 6px 0 auto;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg)}.vf-plus[open]>summary::after{margin-top:4px;transform:rotate(-135deg)}.vf-plus>div{padding-top:12px}.vf .vz-lien{justify-self:center;min-height:44px}
+/* fiche : ouvrir les pages des soirées, ouvrir les réservations */
+.pg-ouvrir{margin:20px 0 28px}.vz-pan .pg-ouvrir{margin:8px 0}.pg-ouvrir p{margin:4px 0}.pg-relire:empty{display:none}.pg-relire{margin-top:12px}.pg-relire ul{margin:0;padding:0;list-style:none}.pg-relire a{display:flex;align-items:center;min-height:44px;color:var(--vz-lien)}.pg-ouvrir .vz-actes{margin-top:12px}
+
 /* ───────── Éditeur ───────── */
 .pe-tete{display:flex;align-items:center;gap:10px;min-height:48px;margin-bottom:12px}
 .vz .pe-tete h1{flex:1;min-width:0;font-size:19px}

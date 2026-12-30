@@ -376,3 +376,21 @@ test('période choisie gardée : rouverte telle quelle jusqu’au prochain chang
     await p.context().close();
   }
 });
+
+test('inscrits : « A acheté » se voit, « Pas encore acheté » filtre la liste ; achats illisibles : rien n’est affirmé', async () => {
+  const quand = new Date().toISOString(), listes = [{ liste: 'notif:paris', type: 'notif', id: 'paris', nom: 'paris', inscrits: [{ email: 'ana@x.io', prenom: 'Ana', t: quand }, { email: 'bo@x.io', prenom: 'Bo', t: quand }] }];
+  for (const [largeur, achats] of [[375, { 'ana@x.io': [{ nom: 'Welcome Party', t: quand }] }], [1280, { 'ana@x.io': [{ nom: 'Welcome Party', t: quand }] }], [375, null]]) {
+    const p = await ouvrir(b, largeur);
+    await p.route('**/.netlify/functions/admin-listes', r => r.fulfill(json(200, { listes, achats })));
+    await onglet(p, 'clients'); await p.locator('[data-ve-listes]').scrollIntoViewIfNeeded(); await p.waitForSelector('[data-ls-inscrit]');
+    if (!achats) { assert.equal(await p.locator('[data-ls-achete]').count(), 0); assert.equal(await p.isVisible('[data-ls-pas]'), false); await p.context().close(); continue; }
+    assert.equal(await p.locator('[data-ls-achete]').count(), 1);
+    await controles(p, largeur);
+    if (process.env.CAPTURES) await p.screenshot({ path: `${process.env.CAPTURES}/inscrits-${largeur}.png` });
+    await p.click('[data-ls-pas]');
+    assert.deepEqual(await ids(p, '[data-ls-inscrit]', 'data-ls-inscrit'), ['bo@x.io']);
+    await p.click('[data-ls-pas]'); await p.click('[data-ls-inscrit="ana@x.io"]');
+    assert.match(await p.textContent('[data-ls-achats]'), /Welcome Party/);
+    await p.context().close();
+  }
+});

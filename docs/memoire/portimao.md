@@ -1,6 +1,7 @@
 # Portimão 2027
 En cours : line-ups à compléter quand le propriétaire donne les noms (ne rien inventer, TBA d'ici là).
 
+- 2026-12-30 (DEV) : « Fais ce que tu as proposé » : fiche d'une destination, « Tout ouvrir » / « Tout fermer » les pages des soirées à venir (`pages-ouvrir.js`, action `soirees`) ; seul l'interrupteur « Page ouverte » change, jamais un brouillon publié. Le bloc nomme les soirées renommées dont les textes citent encore l'ancien nom. Une adresse avec date suit le nouveau nom (`…-rnb-day-party-june-6`), l'ancienne redirige. Contrôle du site en ligne : les 13 soirées ont photo et texte.
 - 2026-12-25 : couleur d'un pass = couleur de son QR code (3X bleu, Elite orange, VIP or), la même en thème clair et sombre. Automatique (`couleurPass` dans `festival.mjs`) ; un choix fait dans l'Admin passe devant.
 - 2026-12-25 : bloc 10% OFF masqué par défaut sur tout le site (case « Afficher le bloc 10% OFF » du contenu commun, champ `liste.affiche`). L'ancien champ `actif` est ignoré.
 - 2026-12-26 : VIP : un seul QR code pour la semaine, valable une fois par soirée (« One QR code per party » était faux ; pages enregistrées corrigées par `avecCodeVip`). Demande du propriétaire : enrichir les arguments du VIP ; les 8 avantages sont validés par lui et en place (entrée prioritaire, « Welcome drinks » sans quantité, bracelet, cadeau).

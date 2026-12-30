@@ -155,3 +155,12 @@ test('Stripe en panne au moment de payer : la réservation en attente et ses inv
     assert.equal(derniereBase.tables.trip_booking_guests.length, 0);
   } finally { stripeEnPanne = false; }
 });
+
+test('séjour masqué dans l’admin : plus réservable, ses e-mails et son solde restent lisibles', async () => {
+  const r = await reserver({ tripId: 'LA2027', roomType: 'villa', guests: [{ firstName: 'A', email: 'a@x.co', phone: '1', country: 'US' }, { firstName: 'B', email: 'b@x.co' }] }, { sejours: [{ ...NOUVEAU, masque: true }] });
+  assert.equal(r.statusCode ?? r.statut ?? r.r?.statusCode, 410);
+  assert.equal(sessions.length, 0);
+  trips.appliquerSejours({ sejours: [{ ...NOUVEAU, masque: true }] });
+  assert.equal(trips.configEmail('LA2027').tripName, 'Los Angeles 2027');
+  trips.oublierSejours();
+});

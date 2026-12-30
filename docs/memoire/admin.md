@@ -1,6 +1,7 @@
 # Admin (vitesse, remboursements, accès)
 En cours : en ligne (`main` = `e01b6ad`, 24 déc. 2026, accord du propriétaire). Reste : essai du scan avec un vrai téléphone et un vrai billet ; un petit remboursement réel d'essai.
 
+- 2026-12-30 (DEV) : téléphone, « Ajouter une soirée » s'ouvrait sous le panneau : `quitterPanneau()` attend sa fermeture avant d'ouvrir un formulaire.
 - 2026-12-24 : `migrate-new-site` mis dans `main` (« Oui, mets migrate dans main »), un seul commit au contenu identique. Avant : 2156 tests verts, 90 adresses comparées. Après, sur le vrai site : 24 pages sans défaut, panier juste jusqu'à Stripe, caméra autorisée. Retour arrière : `d81bb7a`.
 - 2026-12-24 : suite des optimisations (« Oui, fais tout dans Dev »), dans DEV et `migrate-new-site` (accord du propriétaire) :
   - Nom d'un séjour : toujours celui de Réglages › Séjours (`nomsSejours` dans `lib/trips.js`), dans les réservations et dans Ventes ; jamais écrit dans le code de l'écran.

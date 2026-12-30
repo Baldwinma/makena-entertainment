@@ -19,6 +19,9 @@ export function personnes(listes) {
   }).sort((a, b) => plusRecent(a, b) || a.email.localeCompare(b.email));
 }
 
+/** Ajoute à chacun ses achats payés ; `achats` null (lecture ratée) : personne n'est dit acheteur ni non-acheteur. */
+export const avecAchats = (liste, achats) => liste.map(p => ({ ...p, achats: achats ? (Object.hasOwn(achats, p.email) ? achats[p.email] : []) : null }));
+
 /** Nom, e-mail, envies ; un téléphone se cherche sans ses espaces. */
 export function chercher(liste, texte) {
   const q = simple(texte).trim(), chiffres = q.replace(/[\s().+-]/g, '');

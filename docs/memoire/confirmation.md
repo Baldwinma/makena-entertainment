@@ -1,5 +1,5 @@
 # Confirmation : carte « I'm going » à partager
-En cours : photo du client sur la carte, faite dans `DEV/vente-billets` ; à fusionner (migrate puis main) sur accord du propriétaire. Reste : l'essayer sur un vrai Samsung, un iPhone et dans le navigateur d'Instagram.
+En cours : à fusionner dans `main` sur accord du propriétaire. Photo du client sur la carte : dans `DEV/vente-billets` et `migrate-new-site` (`bc85834`, 30 déc. 2026). Reste : l'essayer sur un vrai Samsung, un iPhone et dans le navigateur d'Instagram.
 
 - 30 déc. 2026 : le propriétaire veut que le client puisse mettre une photo de sa galerie, puis demande 1 000 scénarios pour trouver et corriger ce qui casse.
 - Fichiers : `assets/site/carte-story.js` (dessin, lecture et cadrage de la photo, gestes), `assets/site/commande.js` (`story`), `commande.mjs` (interrupteur `carte_perso`), textes `commande.story_*`. Essais : `tests/confirmation-photo.test.mjs`.

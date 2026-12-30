@@ -5,6 +5,7 @@ import { t, etendre } from './i18n.js';
 import { el, remplir } from './dom.js';
 import { svg, mouvementReduit } from './ventes-graphes.js';
 import { tableau, periode, convertir } from './ventes-calc.js';
+import { listesEtGroupes } from './listes-pieces.js';
 import { periodePrecedente, remplissage } from './ventes-dash-calc.js';
 import { couleurDe } from './ventes-pieces.js';
 import { filtresVentes } from './ventes-filtres.js';
@@ -19,7 +20,7 @@ etendre({
   vt_onglets: ['Vues des ventes', 'Sales views'], vt_o_resume: ['Résumé', 'Summary'], vt_o_visiteurs: ['Visiteurs', 'Visitors'], vt_o_soirees: ['Soirées', 'Events'], vt_o_commandes: ['Commandes', 'Orders'], vt_o_clients: ['Clients', 'Customers'],
   vt_filtrer: ['Filtrer', 'Filter'], vt_filtrer_n: ['Filtrer, {n} filtre(s) actif(s)', 'Filter, {n} active'], vt_retirer: ['Retirer le filtre {n}', 'Remove filter {n}'],
   vt_tests: ['{n} achats de test retirés des chiffres.', '{n} test purchases left out of the figures.'], vt_test: ['1 achat de test retiré des chiffres.', '1 test purchase left out of the figures.'],
-  vk_p_listes: ['Listes d’inscrits', 'Sign-up lists'], vk_p_groupes: ['Paiements en groupe', 'Group payments'],
+  vk_listes: ['Listes et groupes', 'Lists and groups'],
 });
 
 const VUES = { resume: vueResume, visiteurs: vueVisiteurs, soirees: vueSoirees, commandes: vueCommandes, clients: vueClients };
@@ -39,7 +40,7 @@ export function tableauVentes(donnees, { titre, catalogue = [], fonction = null,
   /* contenus lus à la demande, gardés d'une vue à l'autre */
   const plis = {
     voyages: pli('voyages', t('vs_resas_t'), lectures.voyages, { attrs: { id: 've-voyages', 'data-ve-voyages': true } }), afriskii: pli('afriskii', t('vs_afriskii'), lectures.afriskii, { attrs: { 'data-ve-afriskii': true } }),
-    listes: pli('listes', t('vk_p_listes'), lectures.listes, { attrs: { 'data-ve-listes': true } }), groupes: pli('groupes', t('vk_p_groupes'), lectures.groupes, { attrs: { 'data-ve-groupes': true } }),
+    listes: listesEtGroupes(t('vk_listes'), lectures),
   };
 
   /* visites : une lecture par période, partagée par toutes les vues ; une lecture ratée se retente */

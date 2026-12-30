@@ -2,6 +2,7 @@
 // détails d'une soirée et d'une commande dans le panneau, personnalisation.
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { serveur, chromium } from './aide.mjs';
 import { ouvrirAdmin } from './aide-admin.mjs';
 
@@ -40,11 +41,14 @@ const routes = {
   '**/.netlify/functions/admin-listes': r => r.fulfill(json(200, { listes: [
     { liste: 'notif:paris', type: 'notif', id: 'paris', nom: 'paris', inscrits: [{ email: 'ana@x.io', t: '2026-12-02T10:00:00Z' }, { email: 'bo@x.io', t: '2026-12-01T10:00:00Z' }] },
     { liste: 'attente:dc_boat', type: 'attente', id: 'dc_boat', nom: 'All White Boat', inscrits: [{ email: 'cy@x.io', t: '2026-12-03T10:00:00Z' }] },
+    { liste: 'membres:site', type: 'membres', id: 'site', nom: 'Sign up', inscrits: [{ email: 'ana@x.io', t: '2026-11-20T10:00:00Z', prenom: 'Ana', nom: 'Lima', tel: '+33612345678' }] },
   ] })),
 };
 routes['**/.netlify/functions/admin-groupes'] = r => r.fulfill(json(200, { groupes: [
   { id: 'aaaaaaaaaaaa', ticketId: 'pt_welcome', nomSoiree: 'Welcome Party', tierName: 'Early', montant: 1500, devise: 'eur', cree: '2026-12-01T10:00:00Z', expire: '2026-12-03T10:00:00Z', clos: false, payees: 1,
-    parts: [{ nom: 'Lio', email: 'lio@x.io', statut: 'attente' }, { nom: 'Ana', email: 'ana@x.io', statut: 'paye' }, { nom: 'Bob', email: 'bob@x.io', statut: 'libere' }] },
+    parts: [{ nom: 'Lio', email: 'lio@x.io', statut: 'libere' }, { nom: 'Ana', email: 'ana@x.io', statut: 'paye' }, { nom: 'Bob', email: 'bob@x.io', statut: 'libere' }] },
+  { id: 'bbbbbbbbbbbb', ticketId: 'pt_vip', nomSoiree: 'VIP Infinite', tierName: 'VIP', montant: 30000, devise: 'eur', cree: ilYa(1), expire: new Date(Date.now() + 5.5 * 3600000).toISOString(), clos: false, payees: 1,
+    parts: [{ nom: 'Lio', email: 'lio@x.io', statut: 'attente' }, { nom: 'Ana', email: 'ana@x.io', statut: 'paye' }, { nom: 'Bob', email: 'bob@x.io', statut: 'attente' }] },
 ] }));
 const ids = (p, sel, attr) => p.$$eval(sel, (l, a) => l.filter(x => x.getClientRects().length).map(x => x.getAttribute(a)), attr);
 const ouvrir = async (b, largeur) => {
@@ -263,37 +267,84 @@ test('personnaliser : renommer une colonne, un bloc et un chiffre, masquer ; gar
   }
 });
 
-test('Clients › Listes : Get notified et listes d’attente, nombre d’inscrits, e-mails, export CSV ; 375 et 1280', async () => {
+const textes = (p, sel) => p.$$eval(sel, l => l.map(x => x.textContent.replace(/\s+/g, ' ')));
+
+test('Clients › Inscrits : une ligne par personne, par jour, filtre par liste, recherche, panneau, CSV ; 375 et 1280', async () => {
   for (const largeur of [1280, 375]) {
     const p = await ouvrir(b, largeur);
-    await onglet(p, 'clients'); await p.click('[data-ve-listes] > summary');
-    await p.waitForSelector('[data-ls-liste="notif:paris"]');
-    const t = await p.$eval('[data-ls-liste="notif:paris"]', x => x.textContent);
-    assert.match(t, /paris/); assert.match(t, /2/);
-    assert.match(await p.$eval('[data-ls-liste="attente:dc_boat"]', x => x.textContent), /All White Boat/);
-    await p.click('[data-ls-liste="notif:paris"] summary');
-    assert.match(await p.$eval('[data-ls-liste="notif:paris"]', x => x.textContent), /ana@x\.io[\s\S]*bo@x\.io/);
-    const [dl] = await Promise.all([p.waitForEvent('download'), p.click('[data-ls-liste="notif:paris"] [data-ls-csv]')]);
-    assert.match(dl.suggestedFilename(), /\.csv$/);
+    await onglet(p, 'clients');
+    await p.locator('[data-vz-bloc="listes"]').scrollIntoViewIfNeeded();
+    await p.waitForSelector('[data-ls-inscrit]');
+    assert.deepEqual(await ids(p, '[data-ls-inscrit]', 'data-ls-inscrit'), ['cy@x.io', 'ana@x.io', 'bo@x.io'], 'dernier inscrit en haut, Ana une seule fois');
+    assert.match((await textes(p, '[data-ls-inscrit="ana@x.io"]'))[0], /Ana Lima.*ana@x\.io.*Paris, (Page Sign up|Sign up page)/);
+    assert.ok(await p.locator('[data-ls-jour] h3').count() >= 1, 'rangés par jour');
+    const compte = await textes(p, '[data-ls-compte] dd');
+    assert.deepEqual([compte[0], compte[2]], ['3', '1'], 'personnes, en attente');
+    await p.click('[data-ls-liste="attente:dc_boat"]');
+    assert.deepEqual(await ids(p, '[data-ls-inscrit]', 'data-ls-inscrit'), ['cy@x.io']);
+    await p.click('[data-ls-liste="notif:paris"]');
+    assert.equal(await p.getAttribute('[data-ls-liste="notif:paris"]', 'aria-pressed'), 'true');
+    assert.deepEqual(await ids(p, '[data-ls-inscrit]', 'data-ls-inscrit'), ['ana@x.io', 'bo@x.io']);
+    const [dl] = await Promise.all([p.waitForEvent('download'), p.click('[data-ls-csv]')]);
+    assert.equal(dl.suggestedFilename(), 'liste-notif-paris.csv');
+    const csv = readFileSync(await dl.path(), 'utf8');
+    assert.match(csv, /"email","first_name","phone","choices","date","alerted"/); assert.match(csv, /ana@x\.io[\s\S]*bo@x\.io/); assert.doesNotMatch(csv, /cy@x\.io/);
+    await p.fill('#ls-q', 'personne');
+    assert.equal(await p.locator('[data-ls-inscrit]').count(), 0); assert.ok(await p.isDisabled('[data-ls-copier]'));
+    await p.click('[data-ls-effacer]');
+    assert.equal(await p.inputValue('#ls-q'), '');
+    await p.click('[data-ls-inscrit="ana@x.io"]');
+    await p.waitForSelector('.vz-pan[open] [data-ls-ses]');
+    assert.equal(await p.locator('[data-ls-ses] .vz-rang').count(), 2, 'toutes ses listes, même depuis un filtre');
+    assert.equal(await p.getAttribute('[data-ls-whatsapp]', 'href'), 'https://wa.me/33612345678');
     await controles(p, largeur);
+    await fermer(p);
+    await p.click('[data-lg-onglet="groupes"]'); await p.waitForSelector('[data-gr-groupe]');
+    await p.click('[data-lg-onglet="listes"]');
+    assert.equal(await p.getAttribute('[data-ls-liste="notif:paris"]', 'aria-pressed'), 'true', 'choix gardé en changeant de côté');
+    assert.deepEqual(p.errs, []);
     await p.context().close();
   }
 });
 
-test('Clients › Groupes : chaque paiement groupé, parts payées, personnes avec e-mail et statut ; 375 et 1280', async () => {
+test('Clients › Inscrits : longue liste par 25, lecture ratée dite sur place avec Réessayer, liste vide', async () => {
+  const p = await ouvrir(b, 375);
+  let n = 0;
+  await p.route('**/.netlify/functions/admin-listes', r => (++n === 1 ? r.fulfill(json(500, { error: 'x' })) : r.fulfill(json(200, { listes: n > 2 ? [] : [{ liste: 'notif:site', type: 'notif', id: 'site', nom: 'Home page', inscrits: Array.from({ length: 60 }, (_, i) => ({ email: `p${i}@x.io`, t: ilYa(i) })) }] }))));
+  await onglet(p, 'clients'); await p.locator('[data-vz-bloc="listes"]').scrollIntoViewIfNeeded();
+  await p.click('[data-lg-reessayer]'); await p.waitForSelector('[data-ls-inscrit]');
+  assert.equal(await p.locator('[data-ls-inscrit]').count(), 25);
+  await p.click('[data-ls-plus]'); assert.equal(await p.locator('[data-ls-inscrit]').count(), 50);
+  await p.click('[data-ls-plus]'); assert.equal(await p.locator('[data-ls-inscrit]').count(), 60); assert.equal(await p.locator('[data-ls-plus]').count(), 0);
+  await controles(p, 375); await p.context().close();
+});
+
+test('Clients › Groupes : en cours d’abord, parts payées, qui manque, reste à encaisser, panneau, annulation ; 375 et 1280', async () => {
   for (const largeur of [1280, 375]) {
     const p = await ouvrir(b, largeur);
-    await onglet(p, 'clients'); await p.click('[data-ve-groupes] > summary');
-    await p.waitForSelector('[data-gr-groupe="aaaaaaaaaaaa"]');
-    const tete = await p.$eval('[data-gr-groupe="aaaaaaaaaaaa"] summary', x => x.textContent);
-    assert.match(tete, /Welcome Party/); assert.match(tete, /1\s*\/\s*3/);
-    await p.click('[data-gr-groupe="aaaaaaaaaaaa"] summary');
-    const lignes = await p.$$eval('[data-gr-groupe="aaaaaaaaaaaa"] li', l => l.map(x => x.textContent));
-    assert.equal(lignes.length, 3);
-    assert.match(lignes[0], /Lio[\s\S]*lio@x\.io[\s\S]*(En attente|Waiting)/);
-    assert.match(lignes[1], /Ana[\s\S]*(Payé|Paid)/);
-    assert.match(lignes[2], /Bob[\s\S]*(Remise en vente|Back on sale)/);
+    await onglet(p, 'clients'); await p.click('[data-lg-onglet="groupes"]');
+    await p.waitForSelector('[data-gr-groupe]');
+    assert.ok(await p.isHidden('[data-ve-listes]'));
+    assert.deepEqual(await ids(p, '[data-gr-groupe]', 'data-gr-groupe'), ['bbbbbbbbbbbb', 'aaaaaaaaaaaa'], 'celui qui attend en premier');
+    const t = (await textes(p, '[data-gr-groupe="bbbbbbbbbbbb"]'))[0];
+    assert.match(t, /VIP Infinite.*(1 sur 3 payées|1 of 3 paid).*(Manque : Lio, Bob|Missing: Lio, Bob).*(reste 5 h|5h \d+m left|reste 4 h|4h)/);
+    assert.match((await textes(p, '[data-gr-compte] dd'))[2], /600/);
+    await p.click('[data-gr-filtre="fini"]');
+    assert.deepEqual(await ids(p, '[data-gr-groupe]', 'data-gr-groupe'), ['aaaaaaaaaaaa']);
+    await p.click('[data-gr-filtre="tous"]'); await p.fill('#gr-q', 'bob@');
+    await p.click('[data-gr-groupe="bbbbbbbbbbbb"]');
+    await p.waitForSelector('.vz-pan[open] [data-gr-parts]');
+    const l = await textes(p, '[data-gr-parts] li');
+    assert.equal(l.length, 3); assert.match(l[0], /Lio.*(En attente|Waiting).*lio@x\.io/); assert.match(l[1], /Ana.*(Payé|Paid)/);
+    assert.equal(await p.getAttribute('[data-gr-relancer]', 'href'), 'mailto:?bcc=lio%40x.io,bob%40x.io');
     await controles(p, largeur);
+    const envois = [];
+    await p.route('**/.netlify/functions/admin-groupes', r => { if (r.request().method() === 'POST') { envois.push(r.request().postDataJSON()); return r.fulfill(json(200, { id: 'bbbbbbbbbbbb' })); } return r.fallback(); });
+    p.once('dialog', d => d.accept());
+    await p.click('[data-gr-annuler]');
+    await p.waitForFunction(() => !document.querySelector('.vz-pan[open]'));
+    assert.deepEqual(envois, [{ id: 'bbbbbbbbbbbb' }]);
+    assert.deepEqual(p.errs, []);
     await p.context().close();
   }
 });

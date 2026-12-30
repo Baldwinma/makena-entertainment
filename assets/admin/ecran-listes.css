@@ -1,0 +1,43 @@
+/* Ventes › Clients › Listes et groupes : inscrits rangés par jour, paiements en groupe avec une case par part */
+.vz .vz.lg{padding:0}
+.lg{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;padding-top:20px!important}.vz-pan .lg{padding-top:0!important}
+.lg-liste{list-style:none}.mka .vz.lg input.vz-cherche{min-height:44px;height:44px}
+/* filtres : une ligne qui défile vers la droite, bord fondu tant qu'il en reste */
+.lg-puces{display:flex;gap:8px;margin:0 -8px;padding:2px 8px;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;-webkit-mask:linear-gradient(90deg,#000 calc(100% - 32px),transparent);mask:linear-gradient(90deg,#000 calc(100% - 32px),transparent)}
+.lg-puces::-webkit-scrollbar{display:none}.lg-puces::after{content:"";flex:0 0 20px}
+.lg-puces button{flex:none;display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 14px;border:1px solid var(--vz-ligne);border-radius:22px;background:none;color:var(--encre);font-size:14px;font-weight:500;white-space:nowrap;cursor:pointer}
+.lg-puces b{font-weight:500;color:var(--mut)}.lg-puces .vz-pt{width:8px;height:8px;margin:0}
+.lg-puces [aria-pressed=true]{background:var(--encre);border-color:var(--encre);color:var(--sable)}.lg-puces [aria-pressed=true] b{color:inherit}
+/* inscrits */
+.lg-corps{display:grid;grid-template-columns:minmax(0,1fr);gap:20px}
+.vz .lg-jour{margin:0;padding-bottom:6px;border-bottom:1px solid var(--vz-ligne);font-size:14px;font-weight:600;color:var(--mut)}
+.lg-ligne,.lg-groupe{display:grid;width:100%;padding:12px 0;border:0;border-bottom:1px solid var(--vz-ligne);background:none;color:var(--encre);font-size:15px;line-height:1.4;text-align:left;cursor:pointer}
+.lg-ligne{grid-template-columns:40px minmax(0,1fr) auto;grid-template-areas:"i n q" "i m m" "i o o";column-gap:12px;align-items:center}
+.lg-ligne--seul{grid-template-areas:"i n q" "i o o"}
+.lg-ini{grid-area:i;align-self:start;display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:color-mix(in srgb,var(--c) 24%,var(--sable));color:var(--encre);font-size:14px;font-weight:600}
+.lg-nom{grid-area:n;min-width:0;font-weight:600;overflow-wrap:anywhere}
+.lg-mail{grid-area:m;min-width:0;font-size:14px;overflow-wrap:anywhere}
+.lg-tel{display:none;grid-area:t;font-size:14px}
+.lg-ou{grid-area:o;min-width:0}.lg-quand{grid-area:q;white-space:nowrap}
+.lg-actions{display:grid;gap:10px}
+/* groupes */
+.lg-groupe{grid-template-columns:minmax(0,1fr) auto;gap:6px 16px;align-items:baseline;padding:16px 0}
+.lg-groupe .lg-nom{grid-area:auto;font-size:16px}.lg-compte{font-size:14px;font-weight:500;white-space:nowrap}
+.lg-parts{grid-column:1/-1;display:flex;gap:3px;height:10px}
+.lg-parts i{flex:1 1 0;min-width:2px;border-radius:3px;background:var(--vz-haut)}
+.lg-parts [data-p=paye]{background:var(--vz-tq)}.lg-parts [data-p=attente]{background:none;box-shadow:inset 0 0 0 2px var(--vz-or)}
+.lg-qui{min-width:0;overflow-wrap:anywhere}
+.lg-etat{justify-self:end;font-size:13px;color:var(--mut);white-space:nowrap}.lg-etat[data-gr-etat=urgent]{color:var(--vz-or);font-weight:600}.lg-etat[data-gr-etat=complet],[data-gr-statut=paye] .lg-st{color:var(--ok)}
+.lg-st{font-size:14px;font-weight:500}[data-gr-statut=attente] .lg-st{color:var(--vz-or)}[data-gr-statut=libere] .lg-st{color:var(--mut)}
+html[data-ad-theme=clair] :is(.lg-etat[data-gr-etat=urgent],[data-gr-statut=attente] .lg-st){color:#8A4B00}
+@media (min-width:900px){
+  .lg-puces{flex-wrap:wrap;overflow:visible;-webkit-mask:none;mask:none}.lg-puces::after{content:none}
+  .lg .vz-cherche{max-width:460px}.lg .vz-trio{max-width:640px}
+  .lg-ligne{grid-template-columns:40px minmax(0,1.1fr) minmax(0,1.5fr) 140px minmax(0,1.3fr) 72px;grid-template-areas:"i n m t o q";column-gap:20px}
+  .lg-ligne--seul{grid-template-areas:"i n n t o q"}
+  .lg-ini{align-self:center}.lg-tel{display:block}.lg-quand{justify-self:end}
+  .lg-liste--groupes{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 56px}
+  .lg-actions{display:flex}.lg .vz-bt{width:auto;justify-self:start}
+}
+@media (hover:hover) and (pointer:fine){.lg-ligne:hover,.lg-groupe:hover{background:var(--vz-bloc)}.lg-puces button:not([aria-pressed=true]):hover{background:var(--vz-bloc)}}
+@media (prefers-reduced-motion:no-preference){.lg-puces button{transition:background-color .2s,color .2s,border-color .2s}}

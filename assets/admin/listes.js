@@ -1,57 +1,118 @@
-// Ventes → Listes : inscrits des listes courtes du site (Get notified avec l'e-mail seul, listes d'attente des soirées complètes).
-// Lit admin-listes ; chaque liste se déplie (e-mails, plus récents d'abord), se copie ou s'exporte en CSV.
+// Ventes › Clients › Inscrits : une ligne par personne (Get notified, page Sign up, listes d'attente), rangée par jour, la plus récente en haut.
+// Une liste se choisit dans la rangée de filtres ; une personne touchée s'ouvre dans le panneau. Lit admin-listes.
 import { t, etendre } from './i18n.js';
 import { el, remplir, telechargerCsv, squelette } from './dom.js';
+import { feuille } from './mouvement.js';
+import { ouvrirPanneau } from './ventes-panneau.js';
+import { nombre, rang, vide } from './ventes-pieces.js';
+import { personnes, chercher, quand, nomListe } from './listes-calc.js';
+import { bouton, copier, dateCourte, dateHeure, erreur, locale, puces, recherche, trio } from './listes-pieces.js';
 
 etendre({
-  ls_titre: ['Listes', 'Lists'],
-  ls_intro: ['Inscrits de la page Sign up, de Get notified (e-mail seul) et des listes d’attente des soirées complètes.', 'Sign up page, Get notified (email only) and waitlist sign-ups for sold-out parties.'],
-  ls_notif: ['Get notified', 'Get notified'], ls_attente: ['Liste d’attente', 'Waitlist'], ls_membres: ['Page Sign up', 'Sign up page'],
-  ls_n: ['{n} inscrits', '{n} sign-ups'], ls_1: ['1 inscrit', '1 sign-up'],
-  ls_prevenu: ['prévenu le {d}', 'alerted {d}'],
-  ls_copier: ['Copier les e-mails', 'Copy emails'], ls_copie: ['E-mails copiés', 'Emails copied'], ls_csv: ['Exporter CSV', 'Export CSV'],
+  ls_note: ['Tous les inscrits du site, quelle que soit la période choisie en haut.', 'Everyone who signed up on the site, whatever period is picked above.'],
+  ls_accueil: ['Accueil', 'Home page'], ls_membres: ['Page Sign up', 'Sign up page'], ls_attente_de: ['Attente : {n}', 'Waitlist: {n}'],
+  ls_personnes: ['personnes', 'people'], ls_semaine: ['cette semaine', 'this week'], ls_attendent: ['en liste d’attente', 'on a waitlist'],
+  ls_chercher: ['Chercher un inscrit', 'Find a sign-up'], ls_chercher_ex: ['Nom, e-mail, téléphone', 'Name, email, phone'],
+  ls_filtre: ['Choisir une liste', 'Pick a list'], ls_toutes: ['Tous', 'All'], ls_envies: ['Leurs envies : {l}', 'What they want: {l}'],
+  ls_auj: ['Aujourd’hui', 'Today'], ls_hier: ['Hier', 'Yesterday'], ls_sem: ['Cette semaine', 'This week'], ls_inconnue: ['Date inconnue', 'Unknown date'],
+  ls_plus: ['Voir la suite ({n})', 'Show more ({n})'],
+  ls_copier: ['Copier les {n} e-mails', 'Copy the {n} emails'], ls_copier1: ['Copier l’e-mail', 'Copy the email'], ls_copie: ['E-mails copiés', 'Emails copied'], ls_copie1: ['E-mail copié', 'Email copied'], ls_csv: ['Exporter en CSV', 'Export CSV'],
   ls_vide: ['Aucun inscrit pour l’instant. Les e-mails laissés sur le site apparaîtront ici.', 'No sign-ups yet. Emails left on the site will show here.'],
+  ls_rien: ['Personne ne correspond.', 'Nobody matches.'], ls_effacer: ['Effacer la recherche', 'Clear search'],
+  ls_email: ['E-mail', 'Email'], ls_tel: ['Téléphone', 'Phone'], ls_choix: ['Envies', 'Wants'], ls_ses: ['Ses inscriptions', 'Their sign-ups'], ls_prevenu: ['prévenu le {d}', 'alerted {d}'],
+  ls_ecrire: ['Écrire un e-mail', 'Send an email'], ls_whatsapp: ['Ouvrir WhatsApp', 'Open WhatsApp'],
 });
 
-const date = s => { const d = new Date(s); return Number.isNaN(d.getTime()) ? '' : d.toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' }); };
+const PAR_PAGE = 25, TOUTES = 'toutes', SEMAINE = ['auj', 'hier', 'semaine'];
+const COULEUR = { notif: 'var(--vz-tq)', membres: 'var(--vz-vi)', attente: 'var(--vz-or)' };
+const ORDRE = ['notif', 'membres', 'attente'];
+const nomDe = p => [p.prenom, p.nom].filter(Boolean).join(' ');
+const initiales = p => (p.prenom || p.nom ? [p.prenom, p.nom].filter(Boolean).map(x => [...x][0]).join('') : [...p.email][0] || '?').toUpperCase();
+const titreJour = c => ({ auj: t('ls_auj'), hier: t('ls_hier'), semaine: t('ls_sem'), inconnue: t('ls_inconnue') }[c] || (s => s.charAt(0).toUpperCase() + s.slice(1))(new Date(c + '-15T12:00:00').toLocaleDateString(locale(), { month: 'long', year: 'numeric' })));
+const heure = s => new Date(s).toLocaleTimeString(locale(), { hour: '2-digit', minute: '2-digit' });
 
-/* ce que les inscrits veulent, du plus demandé au moins demandé ; rien si personne n'a choisi */
-function gouts(inscrits) {
+function panneauInscrit(p, noms, annoncer) {
+  const ligne = (nom, valeur) => (valeur ? rang({ nom, valeur }) : null), nom = nomDe(p), numero = p.tel.replace(/\D/g, '');
+  ouvrirPanneau({ titre: nom || p.email, sous: nom ? p.email : '', cle: 'inscrit:' + p.email },
+    p.tel || p.choix.length ? el('section', {}, ligne(t('ls_tel'), p.tel), ligne(t('ls_choix'), p.choix.join(', '))) : null,
+    el('section', { 'data-ls-ses': true }, el('h3', { texte: t('ls_ses') }), ...p.listes.map(l => rang({ nom: noms.get(l.liste), valeur: dateHeure(l.t), point: COULEUR[l.type], sous: l.alerte ? t('ls_prevenu', { d: dateCourte(l.alerte) }) : '' }))),
+    el('div', { class: 'vz-actes' },
+      el('a', { class: 'vz-bt vz-bt--plein', href: 'mailto:' + encodeURIComponent(p.email).replace('%40', '@'), texte: t('ls_ecrire') }),
+      p.tel.startsWith('+') && numero.length > 6 ? el('a', { class: 'vz-bt', href: 'https://wa.me/' + numero, target: '_blank', rel: 'noopener noreferrer', 'data-ls-whatsapp': true, texte: t('ls_whatsapp') }) : null,
+      bouton(t('ls_copier1'), () => copier(p.email, t('ls_copie1'), annoncer))));
+}
+
+function ligneInscrit(p, noms, tranche, ouvrir) {
+  const nom = nomDe(p);
+  return el('button', { type: 'button', class: `lg-ligne${nom ? '' : ' lg-ligne--seul'}`, 'data-ls-inscrit': p.email, onclick: ouvrir },
+    el('span', { class: 'lg-ini', style: `--c:${COULEUR[p.listes[0].type] || 'var(--mut)'}`, 'aria-hidden': 'true', texte: initiales(p) }),
+    el('b', { class: 'lg-nom', texte: nom || p.email }), nom ? el('span', { class: 'lg-mail', texte: p.email }) : null, el('span', { class: 'lg-tel', texte: p.tel }),
+    el('small', { class: 'lg-ou', texte: p.listes.map(l => noms.get(l.liste)).join(', ') }),
+    el('small', { class: 'lg-quand', texte: tranche === 'auj' || tranche === 'hier' ? heure(p.t) : dateCourte(p.t) }));
+}
+
+/* une liste seule garde ses colonnes d'avant ; « Tous » réunit tout, une personne par ligne */
+function lignesCsv(liste, vus, noms) {
+  if (!liste) return [['email', 'first_name', 'last_name', 'phone', 'choices', 'lists', 'date'], ...vus.map(p => [p.email, p.prenom, p.nom, p.tel, p.choix.join(', '), p.listes.map(l => noms.get(l.liste)).join(' / '), p.t])];
+  if (liste.type === 'membres') return [['first_name', 'last_name', 'email', 'phone', 'date'], ...vus.map(p => [p.prenom, p.nom, p.email, p.tel, p.t])];
+  const alerte = p => p.listes[0].alerte;
+  if (liste.type === 'notif') return [['email', 'first_name', 'phone', 'choices', 'date', 'alerted'], ...vus.map(p => [p.email, p.prenom, p.tel, p.choix.join(', '), p.t, alerte(p)])];
+  return [['email', 'date', 'alerted'], ...vus.map(p => [p.email, p.t, alerte(p)])];
+}
+
+function envies(l) {
   const n = new Map();
-  for (const i of inscrits) for (const c of i.choix || []) n.set(c, (n.get(c) || 0) + 1);
-  return n.size ? el('p', { class: 'mka-sous', 'data-ls-gouts': true, texte: [...n].sort((a, b) => b[1] - a[1]).map(([c, x]) => `${c} : ${x}`).join(' · ') }) : null;
+  for (const p of l) for (const c of p.choix) n.set(c, (n.get(c) || 0) + 1);
+  return n.size ? t('ls_envies', { l: [...n].sort((a, b) => b[1] - a[1]).map(([c, x]) => `${c} (${nombre(x)})`).join(', ') }) : '';
 }
 
-function bloc(l, { annoncer }) {
-  const n = l.inscrits.length;
-  const emails = l.inscrits.map(i => i.email);
-  const membres = l.type === 'membres';
-  const copier = el('button', { type: 'button', class: 'mka-bt mka-bt--petit', texte: t('ls_copier'), onclick: async () => {
-    try { await navigator.clipboard.writeText(emails.join(', ')); annoncer(t('ls_copie'), { ton: 'ok' }); } catch { /* presse-papiers refusé : le CSV reste possible */ }
-  } });
-  const csv = el('button', { type: 'button', class: 'mka-bt mka-bt--petit', 'data-ls-csv': true, texte: t('ls_csv'),
-    onclick: () => telechargerCsv(`liste-${l.liste.replace(/[^a-z0-9_-]+/gi, '-')}.csv`, membres
-      ? [['first_name', 'last_name', 'email', 'phone', 'date'], ...l.inscrits.map(i => [i.prenom || '', i.nom || '', i.email, i.tel || '', i.t])]
-      : l.type === 'notif' ? [['email', 'first_name', 'phone', 'choices', 'date', 'alerted'], ...l.inscrits.map(i => [i.email, i.prenom || '', i.tel || '', (i.choix || []).join(', '), i.t, i.alerte || ''])]
-      : [['email', 'date', 'alerted'], ...l.inscrits.map(i => [i.email, i.t, i.alerte || ''])]) });
-  return el('details', { class: 'mka-ls', 'data-ls-liste': l.liste },
-    el('summary', { class: 'mka-ls-tete' },
-      el('span', { class: 'mka-ls-type', texte: t(l.type === 'attente' ? 'ls_attente' : membres ? 'ls_membres' : 'ls_notif') }),
-      el('b', { class: 'mka-ls-nom', texte: l.nom }),
-      el('span', { class: 'mka-ls-n', texte: n === 1 ? t('ls_1') : t('ls_n', { n }) })),
-    gouts(l.inscrits),
-    el('div', { class: 'mka-ls-actions' }, copier, csv),
-    el('ul', { class: 'mka-ls-emails' }, ...l.inscrits.map(i => el('li', {}, el('span', { texte: membres ? `${i.prenom || ''} ${i.nom || ''} · ${i.email}${i.tel ? ' · ' + i.tel : ''}`.trim() : [i.email, i.prenom, i.tel, (i.choix || []).join(', ')].filter(Boolean).join(' · ') }), el('small', { texte: i.alerte ? `${date(i.t)} · ${t('ls_prevenu', { d: date(i.alerte) })}` : date(i.t) })))));
+function ecran(listes, { annoncer, destinations }) {
+  const noms = new Map(listes.map(l => [l.liste, l.type === 'membres' ? t('ls_membres') : l.type === 'attente' ? t('ls_attente_de', { n: l.nom }) : l.id === 'site' ? t('ls_accueil') : nomListe(l, destinations)]));
+  const tous = personnes(listes), e = { liste: TOUTES, q: '', max: PAR_PAGE };
+  const parListe = new Map([[TOUTES, tous], ...listes.map(l => [l.liste, personnes([l])])]);
+  const complet = new Map(tous.map(p => [p.email, p]));
+  const triees = [...listes].sort((a, b) => ORDRE.indexOf(a.type) - ORDRE.indexOf(b.type) || b.inscrits.length - a.inscrits.length);
+  const gouts = el('p', { class: 'vz-s', 'data-ls-gouts': true }), corps = el('div', { class: 'lg-corps', 'data-ls-corps-liste': true });
+  const btCopier = bouton('', null, { 'data-ls-copier': true }), btCsv = bouton(t('ls_csv'), null, { 'data-ls-csv': true });
+  let vus = [];
+  btCopier.addEventListener('click', () => copier(vus.map(p => p.email).join(', '), t('ls_copie'), annoncer));
+  btCsv.addEventListener('click', () => telechargerCsv(`liste-${e.liste.replace(/[^a-z0-9_-]+/gi, '-')}.csv`, lignesCsv(listes.find(l => l.liste === e.liste), vus, noms)));
+  const champ = recherche({ id: 'ls-q', libelle: t('ls_chercher'), exemple: t('ls_chercher_ex'), surSaisie: v => { e.q = v; e.max = PAR_PAGE; dessiner(); } });
+
+  function dessiner() {
+    vus = chercher(parListe.get(e.liste), e.q);
+    const m = new Date(), blocs = [];
+    for (const p of vus.slice(0, e.max)) {
+      const c = quand(p.t, m);
+      if (blocs.at(-1)?.c !== c) blocs.push({ c, l: [] });
+      blocs.at(-1).l.push(el('li', {}, ligneInscrit(p, noms, c, () => panneauInscrit(complet.get(p.email), noms, annoncer))));
+    }
+    gouts.textContent = envies(vus); gouts.hidden = !gouts.textContent;
+    const reste = vus.length - e.max;
+    remplir(corps, ...blocs.map(b => el('section', { 'data-ls-jour': b.c }, el('h3', { class: 'lg-jour', texte: titreJour(b.c) }), el('ul', { class: 'lg-liste', role: 'list' }, ...b.l))),
+      reste > 0 ? bouton(t('ls_plus', { n: nombre(reste) }), () => { const i = e.max; e.max += PAR_PAGE; dessiner(); corps.querySelectorAll('[data-ls-inscrit]')[i]?.focus({ preventScroll: true }); }, { 'data-ls-plus': true }) : null,
+      vus.length ? null : vide(t('ls_rien')), !vus.length && e.q ? bouton(t('ls_effacer'), () => { champ.value = e.q = ''; dessiner(); champ.focus(); }, { 'data-ls-effacer': true }) : null);
+    btCopier.textContent = vus.length === 1 ? t('ls_copier1') : t('ls_copier', { n: nombre(vus.length) });
+    btCopier.disabled = btCsv.disabled = !vus.length;
+  }
+  dessiner();
+  const m = new Date();
+  return [
+    trio([[nombre(tous.length), t('ls_personnes')], [nombre(tous.filter(p => SEMAINE.includes(quand(p.t, m))).length), t('ls_semaine')], [nombre(tous.filter(p => p.listes.some(l => l.type === 'attente')).length), t('ls_attendent')]], { 'data-ls-compte': true }),
+    champ,
+    listes.length > 1 ? puces({ titre: t('ls_filtre'), attr: 'data-ls-liste', actif: TOUTES, surChoix: c => { e.liste = c; e.max = PAR_PAGE; dessiner(); },
+      liste: [{ cle: TOUTES, nom: t('ls_toutes'), n: tous.length }, ...triees.map(l => ({ cle: l.liste, nom: noms.get(l.liste), n: parListe.get(l.liste).length, couleur: COULEUR[l.type] }))] }) : null,
+    gouts, corps, el('div', { class: 'lg-actions' }, btCopier, btCsv), el('p', { class: 'vz-s', texte: t('ls_note') }),
+  ];
 }
 
-export async function afficherListes(zone, { fonction, annoncer, signaler }) {
-  const recharger = () => afficherListes(zone, { fonction, annoncer, signaler });
+export async function afficherListes(zone, outils) {
+  const { fonction, signaler } = outils, recharger = () => { outils.annoncer?.(''); return afficherListes(zone, outils); };
   zone.setAttribute('aria-busy', 'true');
-  remplir(zone, el('h2', { texte: t('ls_titre') }), squelette(t('chargement'), 'court'));
+  remplir(zone, squelette(t('chargement'), 'court'));
   let r;
-  try { r = await fonction('admin-listes'); } catch (e) { zone.removeAttribute('aria-busy'); return signaler(e, recharger); }
+  try { [r] = await Promise.all([fonction('admin-listes'), feuille('listes')]); } catch (e) { zone.removeAttribute('aria-busy'); erreur(zone, recharger); return signaler(e, recharger); }
   zone.removeAttribute('aria-busy');
-  const listes = r.listes || [];
-  remplir(zone, el('h2', { texte: t('ls_titre') }), el('p', { class: 'mka-sous', texte: t('ls_intro') }),
-    el('div', { class: 'mka-cadre mka-ls-cadre' }, ...(listes.length ? listes.map(l => bloc(l, { annoncer })) : [el('p', { class: 'mka-vide', texte: t('ls_vide') })])));
+  const listes = (r.listes || []).filter(l => l.inscrits?.length);
+  remplir(zone, el('div', { class: 'vz lg' }, ...(listes.length ? ecran(listes, { annoncer: outils.annoncer, destinations: outils.destinations || [] }) : [vide(t('ls_vide'))])));
 }

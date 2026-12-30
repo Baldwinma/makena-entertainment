@@ -59,7 +59,6 @@ button,input,select,textarea{font:inherit;color:inherit}
 .mka-bt--discret{background:none;border-color:transparent;color:var(--accent2)}
 .mka-bt--danger{color:var(--danger)}
 .mka-bt--rouge{background:#B42318;border-color:#B42318;color:#fff}
-.mka-gr-actions{display:flex;justify-content:flex-end;padding:12px 16px 16px}
 @media (hover:hover) and (pointer:fine){
   .mka-bt:hover:not(:disabled){background:var(--papier2)}
   .mka-bt--principal:hover:not(:disabled){background:var(--accent2)}
@@ -793,24 +792,6 @@ button.mka-classement-bt,button.mka-recentes-bt{cursor:pointer}
 }
 /* Détail commande : soirées choisies d'un pass (nom + date à gauche, billets · scannés à droite) */
 
-/* Ventes → Listes (Get notified e-mail seul, listes d'attente) */
-.mka-ls-cadre{padding:4px 0}
-.mka-ls{border-top:1px solid var(--ligne)}.mka-ls:first-child{border-top:0}
-.mka-ls-tete{display:flex;align-items:center;gap:10px;min-height:48px;padding:6px 14px;cursor:pointer;list-style:none;white-space:nowrap}
-.mka-ls-tete::-webkit-details-marker{display:none}
-.mka-ls-type{font-size:12px;color:var(--mut);flex:none}
-.mka-ls-nom{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;font-size:15px}
-.mka-ls-n{font-size:14px;color:var(--mut);flex:none}
-.mka-ls-actions{display:flex;flex-wrap:wrap;gap:8px;padding:0 14px 8px}
-.mka-ls-emails{list-style:none;margin:0;padding:0 14px 12px;display:grid;gap:4px}
-.mka-ls-emails li{display:flex;justify-content:space-between;gap:12px;font-size:14px;min-width:0}
-.mka-ls-emails li span{overflow:hidden;text-overflow:ellipsis}
-.mka-ls-emails small{font-size:12px;color:var(--mut);flex:none}
-/* Ventes → Groupes (paiements groupés) : même liste dépliable que Listes, statut de chaque part */
-.mka-gr-parts li>span{display:flex;flex-wrap:wrap;gap:0 8px;min-width:0}
-.mka-gr-mail{color:var(--mut);overflow:hidden;text-overflow:ellipsis}
-.mka-gr-parts [data-gr-statut="paye"] small{color:var(--ok,#2e9e5b)}
-
 /* Écran Sécurité (double vérification) */
 .mka-main--securite { max-width: 40rem; }
 
@@ -1030,6 +1011,10 @@ html[data-ad-theme=clair]{--vz-lien:#066D79;--vz-bloc:#fff;--vz-haut:#E7E5E2;--v
 .vz-onglets button{flex:1 1 auto;min-height:48px;padding:0 4px;border:0;background:none;color:var(--mut);font-size:14px;font-weight:500;cursor:pointer}
 .vz-onglets button[aria-selected=true]{color:var(--encre)}
 .vz-trait-o{position:absolute;bottom:-1px;left:0;height:3px;border-radius:2px;background:var(--vz-mg);transition:transform .28s cubic-bezier(.2,.8,.2,1),width .28s cubic-bezier(.2,.8,.2,1)}
+/* bascule Inscrits / Groupes : la bulle glisse sous le choix */
+.vz .lg-bascule{position:relative;top:auto;z-index:auto;max-width:460px;margin:0;padding:0;gap:0;border:0;border-radius:26px;background:var(--vz-haut)}
+.vz .lg-bascule button{position:relative;z-index:1;flex:1 1 0;min-height:52px;font-size:15px}.vz .lg-bascule [aria-selected=true]{color:var(--sable)}
+.lg-bascule .vz-trait-o{top:4px;bottom:4px;height:auto;border-radius:22px;background:var(--encre)}
 .vz-actifs{display:flex;flex-wrap:wrap;gap:8px;padding-top:12px}
 .vz-actifs button{min-height:44px;padding:0 14px;border:1px solid var(--vz-ligne);border-radius:22px;background:none;color:var(--encre);font-size:14px;display:inline-flex;align-items:center;gap:8px;cursor:pointer}
 .vz-actifs span{font-size:18px;line-height:1;color:var(--mut)}

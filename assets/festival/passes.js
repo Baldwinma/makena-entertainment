@@ -29,9 +29,9 @@
     const a = v && v.activeTier ? v.activeTier : null;
     const p = a ? a.amount : +c.dataset.prix;
     PRIX[id] = p; c.dataset.prixVif = p; /* lu par le bandeau pass de la barre de paiement */
-    /* urgence sous les releases : « a few left » ou part restante arrondie (≤ 80 %), jamais de quantités */
+    /* urgence sous les releases : « a few left » à la fin ; part restante arrondie (≤ 80 %) seulement si la case est cochée dans l'Admin ; jamais de quantités */
     const part = a && a.reste != null ? a.reste : 100; /* arrondie à 5 % par le serveur */
-    rel.textContent = a && a.lowInventory ? T('peu', 'A few tickets left at this price') : part <= 80 ? T('pct', '{pct}% left at this price', { pct: Math.max(5, Math.round(part / 5) * 5) }) : '';
+    rel.textContent = a && a.lowInventory ? T('peu', 'A few tickets left at this price') : 'reste' in sec.dataset && part <= 80 ? T('pct', '{pct}% left at this price', { pct: Math.max(5, Math.round(part / 5) * 5) }) : '';
     c.querySelector('.pk-px b').textContent = fmt(p, cur);
     /* prix par entrée (sans frais), arrondi à l'unité comme le serveur */
     const pe = c.querySelector('.pk-pe'), ne = n || ids.length;

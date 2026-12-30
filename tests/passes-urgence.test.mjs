@@ -1,8 +1,10 @@
-// Pass de la page destination : texte d'urgence court, release en cours mise en avant (part restante en %, jamais de
+// Pass de la page destination : texte d'urgence court, release en cours mise en avant (jamais de part restante ni de
 // quantités), phases passées visibles + « More to come », prix comparé aux billets seuls, boutons alignés et animés.
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
-import { chromium, serveur, horsLigne, rendu } from './aide.mjs';
+import fs from 'node:fs';
+import path from 'node:path';
+import { chromium, serveur, horsLigne, rendu, enVente, RACINE } from './aide.mjs';
 
 let srv, b;
 before(async () => { srv = await serveur(); b = await chromium.launch(); });
@@ -17,11 +19,11 @@ const DISPO = { events: [
   ...['welcome_party', 'red_flag_party', 'closing_night', 'sunday_funday'].map(s => ({ ticketId: 'pt27_' + s, soldOut: false, tiers: [palier('tier_1', 'Community Release', 2500, { active: true })] })),
 ].map(v => ({ ...v, activeTier: v.tiers.find(t => t.active) || null })) };
 
-const page = async ({ w = 375, h = 900, ...o } = {}) => {
+const page = async ({ w = 375, h = 900, srv: s = srv, ...o } = {}) => {
   const ctx = await b.newContext({ viewport: { width: w, height: h }, ...o }); await horsLigne(ctx);
   await ctx.route('**/.netlify/functions/ticket-availability', r => r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(DISPO) }));
   const p = await ctx.newPage(); p.errs = []; p.on('pageerror', e => p.errs.push(e.message));
-  await p.goto(srv.url + '/portimao', { waitUntil: 'load' });
+  await p.goto(s.url + '/portimao', { waitUntil: 'load' });
   await p.locator('[data-pass="pt27_pass_3"] .pk-ph li.now').waitFor();
   return p;
 };
@@ -38,18 +40,33 @@ test('texte d’urgence : plus de « Passes go on sale », deux lignes au plus',
   }
 });
 
-test('release en cours : part restante en %, ou « a few tickets left », jamais de quantités', async () => {
+test('release en cours : jamais de part restante en % ni de quantités ; « a few tickets left » seulement à la fin', async () => {
   const p = await page();
   const t = id => p.locator(`[data-pass="${id}"] .pk-rel`).textContent();
-  assert.match(await t('pt27_pass_3'), /^80% left at this price$/i, '78 % arrondi à 80 % par le serveur');
+  assert.equal((await t('pt27_pass_3')).trim(), '', '80 % restants : rien n’est dit');
   assert.match(await t('pt27_pass_5'), /few tickets left at this price/i);
   assert.equal((await t('pt27_pass_all')).trim(), '', '97 % restants : rien à dire');
   const txt = await p.locator('#passes').textContent();
   assert.doesNotMatch(txt, /\b(78|4|97) (left|tickets|spots)/i);
-  const r = await p.evaluate(() => { const c = document.querySelector('[data-pass="pt27_pass_3"]'); return { rel: c.querySelector('.pk-rel').getBoundingClientRect().top, ph: c.querySelector('.pk-ph').getBoundingClientRect().bottom, now: getComputedStyle(c.querySelector('.pk-ph li.now')).fontWeight }; });
+  assert.doesNotMatch(txt, /% left/i);
+  const r = await p.evaluate(() => { const c = document.querySelector('[data-pass="pt27_pass_5"]'); return { rel: c.querySelector('.pk-rel').getBoundingClientRect().top, ph: c.querySelector('.pk-ph').getBoundingClientRect().bottom, now: getComputedStyle(c.querySelector('.pk-ph li.now')).fontWeight }; });
   assert.ok(r.rel >= r.ph - 1, 'juste sous les releases');
-  for (const id of ['pt27_pass_3', 'pt27_pass_5']) assert.ok(await p.locator(`[data-pass="${id}"] .pk-rel`).evaluate(e => e.getBoundingClientRect().height < parseFloat(getComputedStyle(e).fontSize) * 2 && e.scrollWidth <= e.clientWidth + 1), `${id} : une ligne`);
+  for (const id of ['pt27_pass_5']) assert.ok(await p.locator(`[data-pass="${id}"] .pk-rel`).evaluate(e => e.getBoundingClientRect().height < parseFloat(getComputedStyle(e).fontSize) * 2 && e.scrollWidth <= e.clientWidth + 1), `${id} : une ligne`);
   await p.context().close();
+});
+
+test('part restante : la case de la page destination (Admin) la remontre, sans quantités', async () => {
+  const cle = 'site:page:en:portimao', c = JSON.parse((await enVente(cle)) || fs.readFileSync(path.join(RACINE, 'donnees/pages/portimao.json'), 'utf8'));
+  const { schema } = await import('../netlify/functions/lib/site/modeles/festival.mjs');
+  const champ = schema.find(x => x.cle === 'packages').champs.find(x => x.cle === 'reste_visible');
+  assert.equal(champ.type, 'booleen'); assert.equal(champ.defaut, false, 'masquée au départ');
+  const v = JSON.stringify({ ...c, packages: { ...c.packages, reste_visible: true } });
+  const s = await serveur(async k => (k === cle ? v : enVente(k)));
+  try {
+    const p = await page({ srv: s });
+    assert.match(await p.locator('[data-pass="pt27_pass_3"] .pk-rel').textContent(), /^80% left at this price$/i);
+    await p.context().close();
+  } finally { s.close(); }
 });
 
 test('phases : releases passées visibles, « More to come » quand plus de deux restent, défilement sans barre', async () => {

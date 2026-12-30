@@ -80,4 +80,4 @@ exports.handler = async function () {
     }
 };
 
-exports.traiterRappels = traiterRappels;
+Object.assign(exports, { traiterRappels, achats });

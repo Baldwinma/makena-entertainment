@@ -13,11 +13,10 @@ const { envoyerParLots } = require('./lib/envoi-lots');
 const { ensembleDesinscrits, cle, lien, entetes } = require('./lib/desinscription');
 const mails = require('./lib/emails-site');
 const { message } = require('./lib/groupes');
+const { heureParis } = require('./lib/heure-paris');
 
 const PREFIXE = 'site:liste:notif:';
 const HEURE_DEFAUT = 9;
-
-const heureParis = d => Number(new Intl.DateTimeFormat('en-GB', { hour: '2-digit', hourCycle: 'h23', timeZone: 'Europe/Paris' }).format(d));
 
 const pasPrevenu = v => !v.alerte;
 

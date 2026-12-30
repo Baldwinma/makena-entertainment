@@ -10,12 +10,13 @@ import { fausseBase } from './aide-fonctions.mjs';
 const require = createRequire(import.meta.url);
 process.env.SITE_URL = 'https://makenaevents.com';
 const { traiter } = require('../netlify/functions/admin-campagne.js');
+const { traiter: traiterAuto } = require('../netlify/functions/admin-envois-auto.js');
 let srv, b;
 before(async () => { srv = await serveur(); b = await chromium.launch(); });
 after(async () => { await b.close(); srv.close(); });
 const json = (status, corps) => ({ status, contentType: 'application/json', body: JSON.stringify(corps) });
 const T = '2026-12-02T10:00:00Z', PHOTO = 'images/accueil/paris.webp';
-const PAGE = { slug: 'paris', genre: 'festival', chemin: '/paris', nom: 'Paris', debut: '2027-06-18', dates: 'Jun 18–22, 2027', lieu: 'Paris, France', vend: true, billets: ['p1'], photos: [PHOTO, 'images/accueil/boat.webp'], soirees: [{ nom: 'Boat Party', date: 'Fri, Jun 18', photo: 'images/accueil/boat.webp', lien: '/paris#soiree-boat' }], passes: [{ id: 'p1', nom: '3X Pass' }], tarifs: [] };
+const PAGE = { slug: 'paris', genre: 'festival', chemin: '/paris', nom: 'Paris', debut: '2027-06-18', dates: 'Jun 18–22, 2027', lieu: 'Paris, France', vend: true, billets: ['p1'], photos: [PHOTO, 'images/accueil/boat.webp'], soirees: [{ id: 'boat', nom: 'Boat Party', date: 'Fri, Jun 18', photo: 'images/accueil/boat.webp', lien: '/paris#soiree-boat' }], passes: [{ id: 'p1', nom: '3X Pass' }], tarifs: [] };
 const inscrits = [['ana@x.io', { prenom: 'Ana', tel: '+33612345678' }], ['bo@x.io', {}], ['cy@x.io', {}]];
 const LISTES = [{ liste: 'notif:paris', type: 'notif', id: 'paris', nom: 'paris', inscrits: inscrits.map(([email, x]) => ({ email, t: T, ...x })) }];
 
@@ -30,6 +31,8 @@ async function ouvrir(largeur) {
     '**/.netlify/functions/admin-listes': r => r.fulfill(json(200, { listes: LISTES, achats: { 'cy@x.io': [{ nom: 'Boat Party', t: '2026-12-05T10:00:00Z' }] }, suivi: {} })),
     '**/.netlify/functions/admin-suivi': r => { const c = r.request().postDataJSON(); suivis.push(c); return r.fulfill(json(200, { suivi: { note: c.note || '', contacte: c.contacte ? new Date().toISOString() : '', par: c.contacte ? 'lea' : '' } })); },
     '**/.netlify/functions/admin-campagne': async r => { const q = r.request(), x = await traiter({ httpMethod: q.method(), headers: {}, body: q.postData() }, deps); return r.fulfill({ status: x.statusCode, contentType: 'application/json', body: x.body }); },
+    '**/.netlify/functions/admin-envois-auto': async r => { const q = r.request(), x = await traiterAuto({ httpMethod: q.method(), headers: {}, body: q.postData() }, { ...deps, fiches: async () => [PAGE], ouvertes: async () => new Map(), achats: async () => new Map() }); return r.fulfill({ status: x.statusCode, contentType: 'application/json', body: x.body }); },
+    '**/.netlify/functions/admin-images': r => r.fulfill(json(200, { images: [] })),
     'https://makenaevents.com/**': r => { const u = new URL(r.request().url()), f = decodeURIComponent(u.pathname === '/.netlify/images' ? u.searchParams.get('url') : u.pathname).slice(1); return existsSync(f) ? r.fulfill({ body: readFileSync(f), contentType: f.endsWith('png') ? 'image/png' : 'image/webp' }) : r.abort(); },
   } });
   await p.emulateMedia({ reducedMotion: 'reduce' });
@@ -93,5 +96,61 @@ test('personne : note, contacté tout seul quand on lui écrit ; ce que rapporte
     await mesures(p, largeur);
     if (process.env.CAPTURES) await p.screenshot({ path: `${process.env.CAPTURES}/suivi-${largeur}.png` });
     await p.context().close();
+  }
+});
+
+const pret = p => p.waitForFunction(() => !document.querySelector('.an-vieux')), srcdoc = p => p.getAttribute('[data-ca-apercu]', 'srcdoc');
+test('mise en page : photo de Médias ou aucune, photos du bas, couleurs à soi, soirées, second bouton, ordre ; 375 et 1280', async () => {
+  for (const largeur of [375, 1280]) {
+    const { p } = await ouvrir(largeur);
+    await p.click('[data-ls-annonce]'); await p.waitForSelector('[data-ca-apercu][srcdoc]');
+    await p.click('[data-ca-photo="aucune"]'); await pret(p); await p.waitForFunction(() => !document.querySelector('[data-ca-apercu]').srcdoc.includes('w=1200'));
+    await p.click('[data-ca-photo-autre]'); await p.waitForSelector('dialog.an-medias [data-image-url], dialog.an-medias [data-image-choix], dialog.an-medias .mka-img', { timeout: 8000 });
+    if (process.env.CAPTURES) await p.screenshot({ path: `${process.env.CAPTURES}/medias-${largeur}.png` });
+    await p.click('dialog.an-medias [data-images-fermer]'); await p.waitForSelector('dialog.an-medias', { state: 'detached' });
+    assert.equal(await p.evaluate(() => document.getElementById('mka-images').closest('dialog')), null, 'Médias rendu à la page');
+    await p.click('[data-ca-theme="perso"]'); await p.$eval('#ca-teinte-papier', i => { i.value = '#0b6f80'; i.dispatchEvent(new Event('input', { bubbles: true })); });
+    await pret(p); await p.waitForFunction(() => document.querySelector('[data-ca-apercu]').srcdoc.includes('#0B6F80'));
+    await p.uncheck('#ca-soiree-0'); await p.waitForFunction(() => !document.querySelector('[data-ca-apercu]').srcdoc.includes('Boat Party'));
+    await p.click('[data-ca-pli="second"] summary'); await p.fill('#ca-bouton2', 'See the parties'); await p.waitForFunction(() => /lien|link/.test(document.querySelector('[data-ca-err]').textContent));
+    await p.fill('#ca-lien2', '/paris#week'); await pret(p); await p.waitForFunction(() => document.querySelector('[data-ca-apercu]').srcdoc.includes('See the parties'));
+    await p.click('[data-ca-pli="ordre"] summary'); await p.click('[data-ca-bouge="titre"][data-sens="1"]');
+    assert.match(await p.getAttribute('[data-ca-ordre]', 'data-ca-ordre'), /^photo infos titre/); assert.equal(await p.evaluate(() => document.activeElement.dataset.caBouge), 'titre');
+    await p.click('[data-ca-pli="bas"] summary'); await pret(p); await mesures(p, largeur);
+    if (process.env.CAPTURES) { for (const [n, q] of [['couleurs', '#ca-coul'], ['plis', '[data-ca-pli="second"]']]) { await p.$eval(q, x => x.scrollIntoView({ block: 'start' })); await p.waitForTimeout(400); await p.screenshot({ path: `${process.env.CAPTURES}/mep-${n}-${largeur}.png` }); } }
+    await p.context().close();
+  }
+});
+
+test('programmer une annonce : bloqué sans essai, rangée dans la liste, annulable ; 375 et 1280', async () => {
+  for (const largeur of [375, 1280]) {
+    const { p, envois } = await ouvrir(largeur);
+    await p.click('[data-ls-annonce]'); await p.waitForSelector('[data-ca-apercu][srcdoc]');
+    const demain = new Date(Date.now() + 864e5).toISOString().slice(0, 11) + '18:00';
+    await p.fill('#ca-quand', demain); assert.ok(await p.isDisabled('[data-ca-programmer]'));
+    await p.fill('#ca-essai', 'moi@x.io'); await p.click('[data-ca-essai]'); await p.waitForFunction(() => !document.querySelector('[data-ca-programmer]').disabled);
+    await p.click('[data-ca-programmer]'); await p.waitForSelector('[data-ca-prevue="prevue"]'); assert.match(await p.textContent('[data-ca-prevue]'), /Paris is open.*(18:00|6:00)/); assert.equal(envois.length, 1, 'rien d’autre que l’essai');
+    await mesures(p, largeur);
+    if (process.env.CAPTURES) { await p.$eval('.an-prog', x => x.scrollIntoView({ block: 'center' })); await p.screenshot({ path: `${process.env.CAPTURES}/programmer-${largeur}.png` }); }
+    p.once('dialog', d => d.accept()); await p.click('[data-ca-annuler]'); await p.waitForSelector('[data-ca-prevue]', { state: 'detached' });
+    assert.deepEqual(p.errs, []); await p.context().close();
+  }
+});
+
+test('envois automatiques : tout coupé au départ, essai puis allumé, coupé ; ceux déjà en place visibles ; 375 et 1280', async () => {
+  for (const largeur of [375, 1280]) {
+    const { p, envois } = await ouvrir(largeur);
+    await p.click('[data-ls-auto]'); await p.waitForSelector('[data-ea]');
+    assert.deepEqual(await p.$$eval('[data-ea]', l => l.map(x => [x.dataset.ea, x.dataset.eaEtat])), [['auto_release', 'off'], ['auto_derniere', 'off'], ['relance', 'off'], ['auto_solde', 'off']]);
+    assert.match(await p.textContent('[data-ea-deja]'), /Panier abandonné/); await mesures(p, largeur);
+    if (process.env.CAPTURES) await p.screenshot({ path: `${process.env.CAPTURES}/auto-${largeur}.png` });
+    await p.click('[data-ea="auto_release"]'); await p.waitForSelector('[data-ea-apercu][srcdoc]'); assert.ok(await p.isDisabled('[data-ea-bascule]'));
+    await p.fill('#ea-essai', 'moi@x.io'); await p.click('[data-ea-essai]'); await p.waitForFunction(() => !document.querySelector('[data-ea-bascule]').disabled); assert.equal(envois.length, 1);
+    await p.click('[data-ea-bascule]'); await p.waitForFunction(() => /Allumé/.test(document.querySelector('[data-ea-dit]').textContent)); await p.waitForTimeout(300); await mesures(p, largeur);
+    if (process.env.CAPTURES) { await p.waitForTimeout(500); await p.screenshot({ path: `${process.env.CAPTURES}/auto-detail-${largeur}.png` }); await p.locator('[data-ea-apercu]').scrollIntoViewIfNeeded(); await p.waitForTimeout(500); await p.screenshot({ path: `${process.env.CAPTURES}/auto-mail-${largeur}.png` }); }
+    await p.click('[data-ea-retour]'); assert.equal(await p.getAttribute('[data-ea="auto_release"]', 'data-ea-etat'), 'on');
+    await p.click('[data-ea="auto_release"]'); await p.click('[data-ea-bascule]'); await p.waitForFunction(() => /Essai envoyé/.test(document.querySelector('[data-ea-dit]').textContent));
+    await p.click('[data-ea-retour]'); await p.click('[data-ea="auto_solde"]'); await p.waitForSelector('[data-ea-sans-date]'); assert.ok(await p.isDisabled('[data-ea-bascule]'));
+    assert.deepEqual(p.errs, []); await p.context().close();
   }
 });

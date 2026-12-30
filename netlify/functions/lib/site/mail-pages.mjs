@@ -16,7 +16,7 @@ export function ficheMail({ page, contenu: d }, aujourdhui) {
   if (!debut || fin < aujourdhui) return null;
   const genre = page.modele, vente = VENTE[genre](d) || null;
   const soirees = (d.evenements || []).filter(ev => DATE.test(ev.date || '') && ev.date >= aujourdhui)
-    .map(ev => ({ nom: String(ev.nom || ''), date: jourCourt(ev.date), photo: ev.photo || '', billet: ev.billet_id || '', lien: `${page.chemin}#soiree-${ev.id}` }));
+    .map(ev => ({ id: String(ev.id || ''), nom: String(ev.nom || ''), date: jourCourt(ev.date), photo: ev.photo || '', billet: ev.billet_id || '', lien: `${page.chemin}#soiree-${ev.id}` }));
   return {
     slug: d.slug, genre, chemin: page.chemin, nom: String(d.ville && genre === 'festival' ? d.ville : d.nom || d.titre || ''), debut, fin, dates: periode(debut, fin),
     lieu: lieuPays(String((genre === 'festival' ? d.ville : d.lieu || d.ville) || ''), String(d.pays || '')), vend: !!vente, billets: unique(vente?.billets || []),

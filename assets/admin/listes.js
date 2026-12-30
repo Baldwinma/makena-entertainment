@@ -22,7 +22,7 @@ etendre({
   ls_email: ['E-mail', 'Email'], ls_tel: ['Téléphone', 'Phone'], ls_choix: ['Envies', 'Wants'], ls_ses: ['Ses inscriptions', 'Their sign-ups'], ls_prevenu: ['prévenu le {d}', 'alerted {d}'],
   ls_achete: ['A acheté', 'Bought'], ls_pas: ['Pas encore acheté', 'Not bought yet'], ls_achats: ['Ses achats', 'Their purchases'],
   ls_rend: ['Ce que chaque liste rapporte', 'What each list brings'], ls_rend_n: ['{a} sur {n} ont acheté', '{a} of {n} bought'], ls_rend_note: ['Achats faits après l’inscription.', 'Purchases made after signing up.'], ls_rend_plus: ['Voir toutes les listes', 'Show all lists'],
-  ls_annonce: ['Écrire une annonce', 'Write an announcement'], ls_suivi: ['Suivi', 'Follow-up'], ls_contacte: ['Contacté le {d}', 'Contacted {d}'], ls_contacte_par: ['Contacté le {d} par {q}', 'Contacted {d} by {q}'], ls_jamais: ['Pas encore contacté', 'Not contacted yet'],
+  ls_auto: ['Envois automatiques', 'Automatic emails'], ls_annonce: ['Écrire une annonce', 'Write an announcement'], ls_suivi: ['Suivi', 'Follow-up'], ls_contacte: ['Contacté le {d}', 'Contacted {d}'], ls_contacte_par: ['Contacté le {d} par {q}', 'Contacted {d} by {q}'], ls_jamais: ['Pas encore contacté', 'Not contacted yet'],
   ls_marquer: ['Marquer comme contacté', 'Mark as contacted'], ls_demarquer: ['Retirer « contacté »', 'Remove “contacted”'], ls_note_l: ['Note de l’équipe', 'Team note'], ls_noter: ['Enregistrer la note', 'Save the note'], ls_note_ok: ['Note enregistrée.', 'Note saved.'], ls_suivi_err: ['Suivi illisible pour l’instant : rouvrez cet écran.', 'Follow-up can’t be read right now: reopen this screen.'],
   ls_ecrire: ['Écrire un e-mail', 'Send an email'], ls_whatsapp: ['Ouvrir WhatsApp', 'Open WhatsApp'],
 });
@@ -113,6 +113,10 @@ function ecran(listes, achats, suivi, outils) {
     catch (x) { outils.signaler(x); } finally { btAnnonce.disabled = false; }
   }, { 'data-ls-annonce': true });
   btAnnonce.classList.add('vz-bt--plein');
+  const btAuto = bouton(t('ls_auto'), async () => {
+    btAuto.disabled = true;
+    try { (await import('./envois-auto.js')).ouvrirEnvoisAuto(outils); } catch (x) { outils.signaler(x); } finally { btAuto.disabled = false; }
+  }, { 'data-ls-auto': true });
   let vus = [];
   btCopier.addEventListener('click', () => copier(vus.map(p => p.email).join(', '), t('ls_copie'), annoncer));
   btCsv.addEventListener('click', () => telechargerCsv(`liste-${e.liste.replace(/[^a-z0-9_-]+/gi, '-')}.csv`, lignesCsv(listes.find(l => l.liste === e.liste), vus, noms)));
@@ -143,7 +147,7 @@ function ecran(listes, achats, suivi, outils) {
   const m = new Date();
   return [
     trio([[nombre(tous.length), t('ls_personnes')], [nombre(tous.filter(p => SEMAINE.includes(quand(p.t, m))).length), t('ls_semaine')], [nombre(tous.filter(p => p.listes.some(l => l.type === 'attente')).length), t('ls_attendent')]], { 'data-ls-compte': true }),
-    btAnnonce, blocRendement(rendement(listes, achats), noms), champ,
+    el('div', { class: 'lg-ecrire' }, btAnnonce, btAuto), blocRendement(rendement(listes, achats), noms), champ,
     listes.length > 1 ? puces({ titre: t('ls_filtre'), attr: 'data-ls-liste', actif: TOUTES, surChoix: c => { e.liste = c; e.max = PAR_PAGE; dessiner(); },
       liste: [{ cle: TOUTES, nom: t('ls_toutes'), n: tous.length }, ...triees.map(l => ({ cle: l.liste, nom: noms.get(l.liste), n: parListe.get(l.liste).length, couleur: COULEUR[l.type] }))] }) : null,
     el('div', { class: 'lg-puces', hidden: btPas.hidden }, btPas), gouts, corps, el('div', { class: 'lg-actions' }, btCopier, btCsv), el('p', { class: 'vz-s', texte: t('ls_note') }),

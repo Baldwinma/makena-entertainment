@@ -2,10 +2,10 @@
 // en cours et les soirées de la page. Sert aux e-mails automatiques (ventes ouvertes, rappel, liste d'attente) et à Ventes › Inscrits › Écrire.
 const crypto = require('crypto');
 const mails = require('./emails-site');
-const { affiche, themeDe, photoMail, rang } = require('./affiche-mail');
+const { affiche, themeDe, themePerso, photoMail, rang } = require('./affiche-mail');
 
 const DOUX = 'color:inherit';
-const OFFRES_MAX = 4, SOIREES_MAX = 6;
+const OFFRES_MAX = 4, SOIREES_MAX = 6, SOIREES_CHOISIES = 20;
 const argent = (cents, devise) => new Intl.NumberFormat('en-US', { style: 'currency', currency: String(devise || 'usd').toUpperCase(), minimumFractionDigits: cents % 100 ? 2 : 0 }).format(cents / 100);
 
 /** Adresse suivie : les paramètres passent avant l'ancre. */
@@ -36,13 +36,15 @@ async function offresPage(f, dispo) {
     return l.filter(Boolean);
 }
 
-/** Tout ce que la page apporte à l'affiche. f : fiche (site/mail-pages.mjs) ou null. */
-async function visuelPage(f, { theme = 'auto', photo = '', prix = true, soirees = true, dispo, base, campagne = '', source }) {
+/** Tout ce que la page apporte à l'affiche. f : fiche (site/mail-pages.mjs) ou null.
+ *  photo : '' (celle de la page), 'aucune' ou une adresse ; photos : celles du bas ; seulement : identifiants des soirées à montrer (null : toutes). */
+async function visuelPage(f, { theme = 'auto', couleurs = null, photo = '', photos = [], prix = true, soirees = true, seulement = null, dispo, base, campagne = '', source }) {
     const e = mails.echapper;
-    const cartes = f && soirees && f.genre === 'festival' ? f.soirees.map(s => ({ nom: e(s.nom), note: e(s.date), photo: photoMail(s.photo, 528, 264, base), lien: lienSuivi(base, s.lien, campagne, source) })).filter(c => c.photo).slice(0, SOIREES_MAX) : [];
+    const cartes = f && soirees && f.genre === 'festival' ? f.soirees.filter(s => !seulement || seulement.includes(s.id)).map(s => ({ nom: e(s.nom), note: e(s.date), photo: photoMail(s.photo, 528, 264, base), lien: lienSuivi(base, s.lien, campagne, source) })).filter(c => c.photo).slice(0, seulement ? SOIREES_CHOISIES : SOIREES_MAX) : [];
     return {
-        theme: themeDe(theme, { nom: f?.nom, genre: f?.genre }),
-        photo: photoMail(photo || f?.photos[0], 1200, 600, base),
+        theme: (theme === 'perso' && themePerso(couleurs)) || themeDe(theme, { nom: f?.nom, genre: f?.genre }),
+        photo: photo === 'aucune' ? '' : photoMail(photo || f?.photos[0], 1200, 600, base),
+        photos: photos.map(p => photoMail(p, 1104, 552, base)).filter(Boolean),
         infos: f ? [['Dates', e(f.dates)], ['Where', e(f.lieu)]] : [],
         offres: prix ? await offresPage(f, dispo) : [],
         cartesTitre: 'The parties', cartes,

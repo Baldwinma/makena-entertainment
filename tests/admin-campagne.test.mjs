@@ -128,3 +128,27 @@ test('thèmes : aucune couleur violette ou rose-violette (pas la marque)', () =>
   for (const [nom, t] of Object.entries(THEMES)) for (const c of Object.values(t).flat().filter(x => /^#[0-9A-F]{6}$/i.test(x))) { const h = teinte(c); assert.ok(h === null || h < 235 || h > 345, `${nom} : ${c}`); }
   assert.equal(themeDe('auto', { nom: 'R&B Day Party' }), 'nuit'); assert.equal(themeDe('rose', { nom: 'Paris' }), 'nuit');
 });
+
+test('photos libres, soirées choisies, ordre, second bouton : dans l’e-mail et dans l’empreinte', async () => {
+  const { post } = outils(base()), html = async plus => { const r = await post({ action: 'apercu', contenu: contenu(plus) }); assert.equal(r.statut, 200, JSON.stringify(plus)); return r.html; };
+  const SUPA = 'https://abc.supabase.co/storage/v1/object/public/site/envois/2027-01-fete-0123456789.webp';
+  assert.match(await html({ photo: SUPA }), /fete-0123456789\.webp&amp;w=1200/);
+  assert.doesNotMatch(await html({ photo: 'aucune', soirees: false }), /fm=jpg/);
+  const libre = await html({ modele: 'libre', page: '', titre: 'Hi', intro: 'x', sujet: 's', photo: SUPA, photos: [SUPA, 'images/accueil/boat.webp', 'images/accueil/paris.webp'] });
+  assert.equal(libre.match(/fm=jpg/g).length, 4, 'photo du haut et trois en bas, sans page');
+  assert.doesNotMatch(await html({ seulement: [] }), /The parties/);
+  const h = await html({ bouton2: 'See the parties', lien2: '/paris#week', ordre: ['titre', 'bouton', 'photo'] });
+  assert.ok(h.indexOf('<h1') < h.indexOf('Get my tickets') && h.indexOf('Get my tickets') < h.indexOf('w=1200') && h.indexOf('w=1200') < h.indexOf('See the parties')); assert.match(h, /\/paris\?utm_source=email[^"]*#week/);
+  const envoi = 'clic-12345678'; await post({ action: 'essai', contenu: contenu(), test: 'moi@x.co' });
+  for (const plus of [{ photos: ['images/accueil/boat.webp'] }, { ordre: ['titre'] }, { seulement: [] }, { bouton2: 'Go', lien2: '/x' }, { photo: 'aucune' }]) assert.equal((await post({ action: 'envoi', contenu: contenu(plus), cible: TOUTES, envoi })).code, 'essai_requis', JSON.stringify(plus));
+  for (const [plus, code] of [[{ photo: 'https://evil.co/a.jpg' }, 'photo'], [{ photos: ['javascript:x'] }, 'photo'], [{ photo: SUPA.replace('webp', 'mp4') }, 'photo'], [{ bouton2: 'Go' }, 'lien2_manquant'], [{ bouton2: 'Go', lien2: 'javascript:x' }, 'lien'], [{ theme: 'perso' }, 'couleurs'], [{ theme: 'perso', couleurs: { fond: '#000000', papier: 'red', bande: '#FFFFFF', accent: '#FF0000' } }, 'couleurs']]) assert.equal((await post({ action: 'apercu', contenu: contenu(plus) })).code, code);
+});
+
+test('ses propres couleurs : les textes restent lisibles, quel que soit le choix', () => {
+  const { themePerso, contraste } = require('../netlify/functions/lib/affiche-mail.js');
+  for (const c of ['#000000', '#FFFFFF', '#777777', '#808080', '#FF7A3D', '#0B6F80', '#C4162F', '#2FD0E3', '#6B6B6B']) {
+    const t = themePerso({ fond: c, papier: c, bande: c, accent: c });
+    for (const [a, b] of [[t.encre, t.papier], [t.doux, t.papier], [t.surBande, t.bande[0]], [t.surBande, t.bande[1]], [t.surAccent, t.accent]]) assert.ok(contraste(a, b) >= 4.5, `${c} ${a} ${b} ${contraste(a, b)}`);
+  }
+  assert.equal(themePerso({ fond: '#000000' }), null);
+});

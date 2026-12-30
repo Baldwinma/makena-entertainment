@@ -17,8 +17,9 @@ const valide = a => a.length <= 200 && /^[^\s@,;<>]+@[^\s@,;<>]+\.[^\s@,;<>]+$/.
 
 /** prefixe : 've' ou 'vo' (ids #<p>-essai, bouton [data-<p>-essai]) ; erreur : élément d'erreur du formulaire ;
  *  contenu() : ce qui part ; un mot changé après l'essai en redemande un. fait() : vrai quand ce contenu exact a été essayé, sinon le dit.
+ *  ok : clé du message après un essai parti ; aide : clé de l'aide sous l'adresse.
  *  avant() : faux pour bloquer (champs du message manquants) ; envoyer(adresse) → réponse de la fonction. */
-export function champEssai({ prefixe, erreur, avant = () => true, contenu = () => '', envoyer, resultat, annoncer }) {
+export function champEssai({ prefixe, erreur, avant = () => true, contenu = () => '', envoyer, resultat, annoncer, ok: dit = 'es_ok', aide = 'es_aide' }) {
   let essaye = null;
   const input = el('input', { id: prefixe + '-essai', type: 'email', autocomplete: 'email', inputmode: 'email', autocapitalize: 'none', spellcheck: 'false', maxlength: 200, 'aria-describedby': `${prefixe}-essai-aide ${erreur.id}` });
   try { input.value = localStorage.getItem(CLE) || ''; } catch { /* stockage bloqué */ }
@@ -34,12 +35,12 @@ export function champEssai({ prefixe, erreur, avant = () => true, contenu = () =
       const r = await envoyer(a);
       const ok = r?.sent === 1;
       if (ok) { essaye = fige; erreur.textContent = ''; }
-      const texte = t(ok ? 'es_ok' : 'es_echec', { a });
+      const texte = t(ok ? dit : 'es_echec', { a });
       resultat.replaceChildren(el('p', { class: ok ? 'mka-note' : 'mka-err', texte }));
       annoncer(texte, { ton: ok ? 'ok' : 'erreur' });
     } catch (e) { erreur.textContent = e.statut === 400 ? t('es_err') : e.corps?.error || t('err_reseau'); } finally { bouton.disabled = false; }
   } });
-  const champ = el('div', { class: 'mka-champ' }, el('label', { for: input.id, texte: t('es_libelle') }), el('p', { class: 'mka-aide', id: prefixe + '-essai-aide', texte: t('es_aide') }), input);
+  const champ = el('div', { class: 'mka-champ' }, el('label', { for: input.id, texte: t('es_libelle') }), el('p', { class: 'mka-aide', id: prefixe + '-essai-aide', texte: t(aide) }), input);
   const fait = () => { if (essaye !== null && essaye === contenu()) return true; erreur.textContent = t('es_requis'); input.focus(); return false; };
   return { champ, bouton, fait };
 }

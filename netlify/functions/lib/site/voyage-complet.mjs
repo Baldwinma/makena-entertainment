@@ -134,5 +134,5 @@ export function sejourDe(s, voyage, { code, chemin }) {
   return { code, nom, produit: `Makena ${nom}`, destination: lieuDe(voyage), hebergement: s.hebergement, dates: `${periode(voyage.debut, voyage.fin)} · ${nuits(voyage.debut, voyage.fin) + 1} Days`, fin: voyage.fin,
     acompte: s.acompte, page_retour: page, colocation: false, nombre_choisi: true, personnes_max: Math.max(4, ...s.chambres.map(c => c.personnes)),
     chambres: s.chambres.map(c => ({ id: c.id, libelle: `${nom} — ${c.nom}`, libelle_email: c.nom, libelle_colocation: '', personnes: c.personnes === 1 ? 1 : null, prix: c.prix })),
-    solde_produit: `Makena ${nom} — {room} (Balance)`, solde_page: page, whatsapp: s.whatsapp, whatsapp_confirmation: groupe, whatsapp_colocation: groupe, whatsapp_solde: groupe, fin_texte: `See you in ${voyage.titre}.`, fin_emoji: '' };
+    solde_limite: /^\d{4}-\d{2}-\d{2}$/.test(s.solde_avant || '') ? s.solde_avant : '', solde_produit: `Makena ${nom} — {room} (Balance)`, solde_page: page, whatsapp: s.whatsapp, whatsapp_confirmation: groupe, whatsapp_colocation: groupe, whatsapp_solde: groupe, fin_texte: `See you in ${voyage.titre}.`, fin_emoji: '' };
 }

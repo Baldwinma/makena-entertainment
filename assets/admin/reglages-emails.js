@@ -13,6 +13,7 @@ const GROUPES = [
   ['fois', ['fp_confirmation', 'fp_rappel', 'fp_recu', 'fp_echec', 'fp_annulation']],
   ['groupe', ['groupe_orga', 'groupe_invite', 'groupe_rappel', 'groupe_fin', 'groupe_retire', 'groupe_annule']],
   ['sejours', ['ouverture_sejour', 'acompte', 'colocation', 'relance', 'solde', 'annonce']],
+  ['auto', ['auto_release', 'auto_derniere', 'auto_solde', 'auto_pause']],
   ['invitations', ['ambassadeur', 'invitation_cadeau', 'invitation_progres']],
 ];
 const AILLEURS = { soiree_lendemain: ['seuil_avis', 'mots_interdits'] }; /* écrits dans Règles › Avis */
@@ -27,6 +28,7 @@ etendre({
   rm_groupe_orga: ['À l’organisateur', 'To the organizer'], rm_groupe_invite: ['Invitation d’un ami', 'Friend invite'], rm_groupe_rappel: ['Rappel 24 h avant', 'Reminder 24 h before'], rm_groupe_fin: ['Bilan à l’organisateur', 'Final list to the organizer'], rm_groupe_retire: ['Ami retiré du groupe', 'Friend removed from the group'], rm_groupe_annule: ['Groupe annulé', 'Group cancelled'],
   rm_acompte: ['Acompte payé', 'Deposit paid'], rm_colocation: ['Acompte avec colocation', 'Deposit with roommate matching'], rm_relance: ['Réservation pas terminée', 'Unfinished booking'], rm_solde: ['Solde payé', 'Balance paid'], rm_annonce: ['Annonce : réservations ouvertes', 'Announcement: bookings are open'],
   rm_ambassadeur: ['Bienvenue ambassadeur', 'Ambassador welcome'], rm_invitation_cadeau: ['Soirée offerte gagnée', 'Free night earned'], rm_invitation_progres: ['Un ami a réservé', 'A friend booked'],
+  rm_g_auto: ['Envois automatiques', 'Automatic emails'], rm_auto_release: ['Nouvelle release', 'New release'], rm_auto_derniere: ['Dernière chance', 'Last call'], rm_auto_solde: ['Séjour : solde à payer', 'Trip: balance due'], rm_auto_pause: ['Jours entre deux annonces', 'Days between two announcements'],
   rm_pied: ['Dernière ligne des e-mails de séjour', 'Last line of the trip emails'],
   rm_coupe: ['Coupé', 'Off'], rm_sous: ['L’e-mail se dessine pendant que vous écrivez', 'The email is drawn as you type'],
   rm_mots: ['Mots remplis à l’envoi : touchez pour en glisser un dans le texte.', 'Words filled in when sending: tap to drop one in the text.'], rm_glisser: ['Glisser « {n} » dans le texte', 'Drop “{n}” in the text'],
@@ -83,7 +85,7 @@ export async function ongletEmails(R) {
   const maj = () => {
     for (const [cle, l] of lignes) {
       const v = magasin.valeur('emails', cle), sous = l.querySelector('[data-le-sous]'), coupe = v?.actif === false;
-      sous.textContent = typeof v === 'string' ? v : v?.sujet || '';
+      sous.textContent = ['string', 'number'].includes(typeof v) ? String(v) : v?.sujet || '';
       l.querySelector('.le-tag')?.remove();
       if (coupe) l.querySelector('.le-bout').prepend(el('span', { class: 'le-tag', texte: t('rm_coupe') }));
     }

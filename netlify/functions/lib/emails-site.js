@@ -36,7 +36,9 @@ const DEFAUTS_EMAILS = {
         titre: 'Almost there, {name}',
         intro: 'You started booking **{trip}**, but the deposit wasn\'t completed, so your spot is **not reserved yet**.\nPick up right where you left off.',
         urgence: '**Good to know:** a spot is only held once your deposit is paid.',
-        bouton: 'Finish my booking →'
+        bouton: 'Finish my booking →',
+        heures: 24,
+        heure: 10
     },
     solde: {
         sujet: 'You\'re fully paid for {trip} · {ref}',
@@ -254,6 +256,40 @@ const DEFAUTS_EMAILS = {
         intro: 'Write your message here.',
         bouton: 'See more'
     },
+    /* envois automatiques, coupés tant que l'Admin ne les a pas essayés puis allumés (lib/envois-auto.js) */
+    auto_release: {
+        theme: 'auto',
+        heure: 10,
+        etiquette: 'New release',
+        sujet: '{release} is open for {city}',
+        titre: '{release} just opened',
+        intro: 'Hey {name}, **{release}** is now on sale for {city}, **{dates}**. Prices go up with each release, so book now if you want this one.',
+        bouton: 'Book at this price',
+        pied: 'You get this email because you asked us to tell you about {city}.'
+    },
+    auto_derniere: {
+        theme: 'auto',
+        jours: 7,
+        heure: 10,
+        etiquette: 'Last call',
+        sujet: 'Last call for {city}',
+        titre: 'Last call for {city}',
+        intro: 'Hey {name}, {city} is getting close: **{dates}**. If you have been waiting to book, now is the time.',
+        bouton: 'Get my spot',
+        pied: 'You get this email because you asked us to tell you about {city}.'
+    },
+    auto_solde: {
+        theme: 'makena',
+        jours: 14,
+        jours2: 3,
+        heure: 10,
+        sujet: '{name}, your {trip} balance is due {date}',
+        titre: 'Your balance is due soon',
+        intro: 'Hey {name}, your spot on **{trip}** is booked and your deposit is in. The rest, **{amount}**, is due by **{date}**.\nYou can pay it now in one minute.',
+        bouton: 'Pay my balance',
+        pied: 'Booking {ref}. A question about your trip? Write to {contact}.'
+    },
+    auto_pause: 3,
     camp_pied: 'You get this email because you signed up on makenaevents.com.',
     soiree_veille: {
         actif: true,

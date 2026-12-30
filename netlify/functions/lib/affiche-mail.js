@@ -23,6 +23,23 @@ const THEMES = {
 /* logo tout blanc ou tout noir selon la bande ; en couleurs sur le blanc et le noir, où il se lit */
 const logo = t => `logo-mail${t.logo ?? (t.surBande === '#FFFFFF' ? '-blanc' : '-noir')}.png`;
 
+/* couleurs choisies par l'équipe : on ne choisit que quatre fonds, les textes posés dessus sont calculés pour rester lisibles */
+const COULEUR = /^#[0-9a-f]{6}$/i, CHOIX_COULEURS = ['fond', 'papier', 'bande', 'accent'];
+const canaux = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+const clarte = h => { const [r, g, b] = canaux(h).map(v => { const x = v / 255; return x <= 0.04045 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4; }); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
+const contraste = (a, b) => { const [x, y] = [clarte(a), clarte(b)].sort((m, n) => n - m); return (x + 0.05) / (y + 0.05); };
+const melange = (a, b, p) => { const [x, y] = [canaux(a), canaux(b)]; return '#' + x.map((v, i) => Math.round(v + (y[i] - v) * p).toString(16).padStart(2, '0')).join('').toUpperCase(); };
+/* le noir chaud ou le blanc de la marque, sinon le noir pur (un des trois passe toujours 4,5) */
+const lisible = fond => ['#1A1410', '#FFFFFF', '#000000'].find(c => contraste(c, fond) >= 4.5);
+
+/** Quatre couleurs → thème complet, ou null si l'une manque. */
+function themePerso(c) {
+    if (!c || CHOIX_COULEURS.some(k => !COULEUR.test(String(c[k] || '')))) return null;
+    const { fond, papier, bande, accent } = Object.fromEntries(CHOIX_COULEURS.map(k => [k, c[k].toUpperCase()])), encre = lisible(papier), surBande = lisible(bande), doux = melange(encre, papier, 0.25);
+    return { fond, papier, accent, encre, surBande, surAccent: lisible(accent), halo: melange(fond, accent, 0.35), doux: contraste(doux, papier) >= 4.5 ? doux : encre, trait: melange(papier, encre, 0.16),
+        bande: [bande, melange(bande, surBande === '#FFFFFF' ? '#000000' : '#FFFFFF', 0.16)] };
+}
+
 /** Thème choisi, ou celui que le nom de la page appelle (All White → blanc, Boat Party → océan…). */
 function themeDe(choix, { nom = '', genre = '' } = {}) {
     if (Object.hasOwn(THEMES, String(choix))) return choix;
@@ -74,23 +91,43 @@ function vignettes(t, titre, cartes) {
     return rang(`<p style="margin:0;${TITRE};font-size:18px;line-height:1.3;font-weight:800;color:${t.encre}">${titre}</p>`, '4px 24px 14px') + rang(table(lignes.join('')), '0 18px 4px');
 }
 
+/* photos du bas : une seule en grand, sinon deux par ligne (la première en grand si leur nombre est impair) */
+function photosBas(t, photos, lien) {
+    if (!photos.length) return '';
+    const img = (src, l) => { const i = `<img src="${echapper(src)}" width="${l}" alt="" style="display:block;width:100%;height:auto;border:0;border-radius:14px">`; return lien ? `<a href="${echapper(lien)}">${i}</a>` : i; };
+    const seule = photos.length % 2, paires = photos.slice(seule), lignes = seule ? [`<tr><td colspan="2" style="padding:0 6px 12px">${img(photos[0], 552)}</td></tr>`] : [];
+    for (let i = 0; i < paires.length; i += 2) lignes.push(`<tr>${paires.slice(i, i + 2).map(p => `<td width="50%" style="padding:0 6px 12px;vertical-align:top">${img(p, 264)}</td>`).join('')}</tr>`);
+    return rang(table(lignes.join('')), '0 18px 12px');
+}
+
+/** Morceaux de l'e-mail que l'équipe peut ranger ; le logo reste en haut, la désinscription en bas. */
+const BLOCS = ['photo', 'titre', 'infos', 'texte', 'prix', 'bouton', 'bouton2', 'photos', 'soirees'];
+/** Ordre reçu → chaque bloc une fois ; ceux qui manquent suivent à la fin. */
+const ordrePropre = o => { const l = Array.isArray(o) ? [...new Set(o.filter(x => BLOCS.includes(x)))] : []; return [...l, ...BLOCS.filter(b => !l.includes(b))]; };
+
+/* un bloc sans marge haute respire quand il suit la bande du logo ou la photo collée aux bords */
+const COLLES = new Set([undefined, 'photo']), MARGE_HAUTE = new Set(['photo', 'titre']);
+const ranger = (blocs, ordre) => ordrePropre(ordre).filter(b => blocs[b]).map((b, i, l) => (COLLES.has(l[i - 1]) && !MARGE_HAUTE.has(b) ? '<tr><td height="24" style="height:24px;font-size:0;line-height:0">&nbsp;</td></tr>' : '') + blocs[b]).join('\n');
+
 /** E-mail entier. titre, etiquette, texte, infos, offres, bouton, pied : HTML déjà échappé ; photo, lien : adresses.
+ *  theme : nom d'un thème ou thème complet (themePerso) ; ordre : BLOCS rangés autrement ; photos : adresses des photos du bas.
  *  plus : rangées <tr> ajoutées après le texte ; apresBouton : après le bouton. */
-function affiche({ theme = 'nuit', etiquette = '', titre, photo = '', texte = '', infos = [], offres = [], plus = '', bouton = '', lien = '', apresBouton = '', cartesTitre = '', cartes = [], pied = '', accroche = '' }) {
-    const t = THEMES[theme] || THEMES.nuit, base = (getBaseUrl(null) || SITE).replace(/\/$/, '');
+function affiche({ theme = 'nuit', etiquette = '', titre, photo = '', texte = '', infos = [], offres = [], plus = '', bouton = '', lien = '', apresBouton = '', cartesTitre = '', cartes = [], pied = '', accroche = '', photos = [], bouton2 = '', lien2 = '', ordre = BLOCS }) {
+    const t = (typeof theme === 'object' && theme) || THEMES[theme] || THEMES.nuit, base = (getBaseUrl(null) || SITE).replace(/\/$/, '');
     const visuel = photo ? `<tr><td style="padding:0">${lien ? `<a href="${echapper(lien)}">` : ''}<img src="${echapper(photo)}" width="600" alt="" style="display:block;width:100%;height:auto;border:0">${lien ? '</a>' : ''}</td></tr>` : '';
+    const blocs = {
+        photo: visuel, infos: talon(t, infos), prix: prix(t, offres), photos: photosBas(t, photos, lien), soirees: vignettes(t, cartesTitre, cartes),
+        titre: rang(`${etiquette ? `<p style="margin:0 0 14px"><span style="display:inline-block;${degrade(t)};border:1px solid ${t.trait};color:${t.surBande};border-radius:999px;padding:7px 14px;font-size:14px;line-height:1.2;font-weight:700">${etiquette}</span></p>` : ''}<h1 style="margin:0;${TITRE};font-weight:800;font-size:32px;line-height:1.12;letter-spacing:-.01em;color:${t.encre}">${titre}</h1>`, '26px 24px 18px'),
+        texte: (texte ? rang(`<p style="margin:0;font-size:17px;line-height:1.55;color:${t.encre}">${texte}</p>`) : '') + plus,
+        bouton: (lien && bouton ? rang(boutonAffiche(t, lien, bouton), bouton2 && lien2 ? '2px 24px 14px' : '2px 24px 26px') : '') + apresBouton,
+        bouton2: bouton2 && lien2 ? rang(`<a href="${echapper(lien2)}" style="display:block;border:2px solid ${t.encre};color:${t.encre};border-radius:999px;padding:15px 22px;text-align:center;font-size:17px;line-height:1.2;font-weight:700;text-decoration:none">${bouton2}</a>`, '2px 24px 26px') : '',
+    };
     return `<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light only"></head><body style="margin:0;padding:0;background-color:${t.fond}">
 ${accroche ? `<div style="display:none;max-height:0;overflow:hidden;mso-hide:all">${accroche}</div>` : ''}${table(`<tr><td align="center" style="padding:20px 10px 28px">${table(`<tr><td align="center" style="${degrade(t)};padding:18px"><img src="${echapper(base)}/images/${logo(t)}" width="72" height="70" alt="Makena" style="display:block;border:0;color:${t.surBande}"></td></tr>
-${visuel}
-${rang(`${etiquette ? `<p style="margin:0 0 14px"><span style="display:inline-block;${degrade(t)};border:1px solid ${t.trait};color:${t.surBande};border-radius:999px;padding:7px 14px;font-size:14px;line-height:1.2;font-weight:700">${etiquette}</span></p>` : ''}<h1 style="margin:0;${TITRE};font-weight:800;font-size:32px;line-height:1.12;letter-spacing:-.01em;color:${t.encre}">${titre}</h1>`, '26px 24px 18px')}
-${talon(t, infos)}
-${texte ? rang(`<p style="margin:0;font-size:17px;line-height:1.55;color:${t.encre}">${texte}</p>`) : ''}
-${plus}${prix(t, offres)}
-${lien && bouton ? rang(boutonAffiche(t, lien, bouton), '2px 24px 26px') : ''}
-${apresBouton}${vignettes(t, cartesTitre, cartes)}
+${ranger(blocs, ordre)}
 ${pied ? rang(`<p style="margin:0;padding-top:16px;border-top:1px solid ${t.trait};font-size:13px;line-height:1.5;color:${t.doux}">${pied}</p>`, '4px 24px 26px') : ''}`,
         `max-width:600px;margin:0 auto;background-color:${t.papier};color:${t.encre};border-radius:26px;overflow:hidden;${TEXTE}`)}</td></tr>`,
         `background-color:${t.fond};background-image:radial-gradient(circle at 12% 4%,${t.halo},transparent 46%),radial-gradient(circle at 92% 62%,${t.halo},transparent 42%);${TEXTE}`)}</body></html>`;
 }
 
-module.exports = { THEMES, themeDe, photoMail, affiche, boutonAffiche, rang };
+module.exports = { THEMES, BLOCS, CHOIX_COULEURS, contraste, themePerso, ordrePropre, themeDe, photoMail, affiche, boutonAffiche, rang };

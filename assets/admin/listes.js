@@ -5,7 +5,7 @@ import { el, remplir, telechargerCsv, squelette } from './dom.js';
 import { feuille } from './mouvement.js';
 import { ouvrirPanneau } from './ventes-panneau.js';
 import { nombre, rang, vide } from './ventes-pieces.js';
-import { personnes, chercher, quand, nomListe } from './listes-calc.js';
+import { avecAchats, personnes, chercher, quand, nomListe } from './listes-calc.js';
 import { bouton, copier, dateCourte, dateHeure, erreur, locale, puces, recherche, trio } from './listes-pieces.js';
 
 etendre({
@@ -20,6 +20,7 @@ etendre({
   ls_vide: ['Aucun inscrit pour l’instant. Les e-mails laissés sur le site apparaîtront ici.', 'No sign-ups yet. Emails left on the site will show here.'],
   ls_rien: ['Personne ne correspond.', 'Nobody matches.'], ls_effacer: ['Effacer la recherche', 'Clear search'],
   ls_email: ['E-mail', 'Email'], ls_tel: ['Téléphone', 'Phone'], ls_choix: ['Envies', 'Wants'], ls_ses: ['Ses inscriptions', 'Their sign-ups'], ls_prevenu: ['prévenu le {d}', 'alerted {d}'],
+  ls_achete: ['A acheté', 'Bought'], ls_pas: ['Pas encore acheté', 'Not bought yet'], ls_achats: ['Ses achats', 'Their purchases'],
   ls_ecrire: ['Écrire un e-mail', 'Send an email'], ls_whatsapp: ['Ouvrir WhatsApp', 'Open WhatsApp'],
 });
 
@@ -36,6 +37,7 @@ function panneauInscrit(p, noms, annoncer) {
   ouvrirPanneau({ titre: nom || p.email, sous: nom ? p.email : '', cle: 'inscrit:' + p.email },
     p.tel || p.choix.length ? el('section', {}, ligne(t('ls_tel'), p.tel), ligne(t('ls_choix'), p.choix.join(', '))) : null,
     el('section', { 'data-ls-ses': true }, el('h3', { texte: t('ls_ses') }), ...p.listes.map(l => rang({ nom: noms.get(l.liste), valeur: dateHeure(l.t), point: COULEUR[l.type], sous: l.alerte ? t('ls_prevenu', { d: dateCourte(l.alerte) }) : '' }))),
+    p.achats?.length ? el('section', { 'data-ls-achats': true }, el('h3', { texte: t('ls_achats') }), ...p.achats.map(a => rang({ nom: a.nom, valeur: dateCourte(a.t) }))) : null,
     el('div', { class: 'vz-actes' },
       el('a', { class: 'vz-bt vz-bt--plein', href: 'mailto:' + encodeURIComponent(p.email).replace('%40', '@'), texte: t('ls_ecrire') }),
       p.tel.startsWith('+') && numero.length > 6 ? el('a', { class: 'vz-bt', href: 'https://wa.me/' + numero, target: '_blank', rel: 'noopener noreferrer', 'data-ls-whatsapp': true, texte: t('ls_whatsapp') }) : null,
@@ -47,13 +49,13 @@ function ligneInscrit(p, noms, tranche, ouvrir) {
   return el('button', { type: 'button', class: `lg-ligne${nom ? '' : ' lg-ligne--seul'}`, 'data-ls-inscrit': p.email, onclick: ouvrir },
     el('span', { class: 'lg-ini', style: `--c:${COULEUR[p.listes[0].type] || 'var(--mut)'}`, 'aria-hidden': 'true', texte: initiales(p) }),
     el('b', { class: 'lg-nom', texte: nom || p.email }), nom ? el('span', { class: 'lg-mail', texte: p.email }) : null, el('span', { class: 'lg-tel', texte: p.tel }),
-    el('small', { class: 'lg-ou', texte: p.listes.map(l => noms.get(l.liste)).join(', ') }),
+    el('small', { class: 'lg-ou' }, p.listes.map(l => noms.get(l.liste)).join(', '), p.achats?.length ? el('b', { class: 'lg-achete', 'data-ls-achete': true, texte: t('ls_achete') }) : null),
     el('small', { class: 'lg-quand', texte: tranche === 'auj' || tranche === 'hier' ? heure(p.t) : dateCourte(p.t) }));
 }
 
 /* une liste seule garde ses colonnes d'avant ; « Tous » réunit tout, une personne par ligne */
 function lignesCsv(liste, vus, noms) {
-  if (!liste) return [['email', 'first_name', 'last_name', 'phone', 'choices', 'lists', 'date'], ...vus.map(p => [p.email, p.prenom, p.nom, p.tel, p.choix.join(', '), p.listes.map(l => noms.get(l.liste)).join(' / '), p.t])];
+  if (!liste) return [['email', 'first_name', 'last_name', 'phone', 'choices', 'lists', 'date', 'purchases'], ...vus.map(p => [p.email, p.prenom, p.nom, p.tel, p.choix.join(', '), p.listes.map(l => noms.get(l.liste)).join(' / '), p.t, (p.achats || []).map(a => a.nom).join(' / ')])];
   if (liste.type === 'membres') return [['first_name', 'last_name', 'email', 'phone', 'date'], ...vus.map(p => [p.prenom, p.nom, p.email, p.tel, p.t])];
   const alerte = p => p.listes[0].alerte;
   if (liste.type === 'notif') return [['email', 'first_name', 'phone', 'choices', 'date', 'alerted'], ...vus.map(p => [p.email, p.prenom, p.tel, p.choix.join(', '), p.t, alerte(p)])];
@@ -66,10 +68,10 @@ function envies(l) {
   return n.size ? t('ls_envies', { l: [...n].sort((a, b) => b[1] - a[1]).map(([c, x]) => `${c} (${nombre(x)})`).join(', ') }) : '';
 }
 
-function ecran(listes, { annoncer, destinations }) {
+function ecran(listes, achats, { annoncer, destinations }) {
   const noms = new Map(listes.map(l => [l.liste, l.type === 'membres' ? t('ls_membres') : l.type === 'attente' ? t('ls_attente_de', { n: l.nom }) : l.id === 'site' ? t('ls_accueil') : nomListe(l, destinations)]));
-  const tous = personnes(listes), e = { liste: TOUTES, q: '', max: PAR_PAGE };
-  const parListe = new Map([[TOUTES, tous], ...listes.map(l => [l.liste, personnes([l])])]);
+  const tous = avecAchats(personnes(listes), achats), e = { liste: TOUTES, q: '', max: PAR_PAGE, pas: false };
+  const parListe = new Map([[TOUTES, tous], ...listes.map(l => [l.liste, avecAchats(personnes([l]), achats)])]);
   const complet = new Map(tous.map(p => [p.email, p]));
   const triees = [...listes].sort((a, b) => ORDRE.indexOf(a.type) - ORDRE.indexOf(b.type) || b.inscrits.length - a.inscrits.length);
   const gouts = el('p', { class: 'vz-s', 'data-ls-gouts': true }), corps = el('div', { class: 'lg-corps', 'data-ls-corps-liste': true });
@@ -79,8 +81,13 @@ function ecran(listes, { annoncer, destinations }) {
   btCsv.addEventListener('click', () => telechargerCsv(`liste-${e.liste.replace(/[^a-z0-9_-]+/gi, '-')}.csv`, lignesCsv(listes.find(l => l.liste === e.liste), vus, noms)));
   const champ = recherche({ id: 'ls-q', libelle: t('ls_chercher'), exemple: t('ls_chercher_ex'), surSaisie: v => { e.q = v; e.max = PAR_PAGE; dessiner(); } });
 
+  /* ceux qui restent à convaincre : la copie des e-mails et le CSV suivent ce filtre */
+  const sans = l => l.filter(p => !p.achats.length), btPas = el('button', { type: 'button', 'data-ls-pas': true, onclick: () => { e.pas = !e.pas; e.max = PAR_PAGE; dessiner(); } });
+  btPas.hidden = !tous.some(p => p.achats?.length);
+
   function dessiner() {
     vus = chercher(parListe.get(e.liste), e.q);
+    if (!btPas.hidden) { btPas.replaceChildren(t('ls_pas') + ' ', el('b', { texte: nombre(sans(vus).length) })); btPas.setAttribute('aria-pressed', String(e.pas)); if (e.pas) vus = sans(vus); }
     const m = new Date(), blocs = [];
     for (const p of vus.slice(0, e.max)) {
       const c = quand(p.t, m);
@@ -102,7 +109,7 @@ function ecran(listes, { annoncer, destinations }) {
     champ,
     listes.length > 1 ? puces({ titre: t('ls_filtre'), attr: 'data-ls-liste', actif: TOUTES, surChoix: c => { e.liste = c; e.max = PAR_PAGE; dessiner(); },
       liste: [{ cle: TOUTES, nom: t('ls_toutes'), n: tous.length }, ...triees.map(l => ({ cle: l.liste, nom: noms.get(l.liste), n: parListe.get(l.liste).length, couleur: COULEUR[l.type] }))] }) : null,
-    gouts, corps, el('div', { class: 'lg-actions' }, btCopier, btCsv), el('p', { class: 'vz-s', texte: t('ls_note') }),
+    el('div', { class: 'lg-puces', hidden: btPas.hidden }, btPas), gouts, corps, el('div', { class: 'lg-actions' }, btCopier, btCsv), el('p', { class: 'vz-s', texte: t('ls_note') }),
   ];
 }
 
@@ -114,5 +121,5 @@ export async function afficherListes(zone, outils) {
   try { [r] = await Promise.all([fonction('admin-listes'), feuille('listes')]); } catch (e) { zone.removeAttribute('aria-busy'); erreur(zone, recharger); return signaler(e, recharger); }
   zone.removeAttribute('aria-busy');
   const listes = (r.listes || []).filter(l => l.inscrits?.length);
-  remplir(zone, el('div', { class: 'vz lg' }, ...(listes.length ? ecran(listes, { annoncer: outils.annoncer, destinations: outils.destinations || [] }) : [vide(t('ls_vide'))])));
+  remplir(zone, el('div', { class: 'vz lg' }, ...(listes.length ? ecran(listes, r.achats || null, { annoncer: outils.annoncer, destinations: outils.destinations || [] }) : [vide(t('ls_vide'))])));
 }

@@ -45,7 +45,7 @@ const dessin = p => el('span', { class: 'pg-vi-d', 'aria-hidden': 'true' }, p.ph
 export const squeletteVitrine = () => el('div', { class: 'pg-vi-sq', role: 'status', 'aria-busy': 'true', 'aria-label': t('chargement') }, ...['a', 'b', 'c'].map(c => el('span', { class: 'mka-sq-b pg-vi-sq-' + c })));
 
 /** etat : gardé entre deux visites ({ rayon, page }) ; publier(page, bouton) ; surChoisir(id) ouvre la fiche. Porte .placer() et .maj(). */
-export function vitrine({ pages, etat, jeton, publier, surCreer, surChoisir }) {
+export function vitrine({ pages, etat, jeton, publier, surCreer, surChoisir, ouvrir = () => null }) {
   const liste = rayons(ranger(pages)), html = new Map(); /* pages déjà lues, le temps de l'écran */
   const auj = new Date().toISOString().slice(0, 10);
   let rayon = liste.find(r => r.cle === etat.rayon) || liste[0], ici = null, attente = 0;
@@ -98,6 +98,7 @@ export function vitrine({ pages, etat, jeton, publier, surCreer, surChoisir }) {
     const plus = passes && el('button', { type: 'button', class: 'vz-lien', 'data-pg-passes': true, 'aria-expanded': 'false', texte: `${passes.page.titre} (${passes.enfants.length})`, onclick: () => { const v = plus.getAttribute('aria-expanded') !== 'true'; plus.setAttribute('aria-expanded', String(v)); deplier(suite, v); } });
     ouvrirPanneau({ titre: p.titre, sous: compteEnfants(n), cle: 'enfants-' + p.id },
       p.modele === 'festival' ? el('button', { type: 'button', class: 'vz-bt', 'data-ad-ajout-soiree': p.id, texte: t('ar_ajout_soiree'), onclick: () => surCreer({ modele: 'evenement', parent: p.id, depuis: n.enfants.find(e => e.page.modele === 'evenement')?.page.id }) }) : null,
+      p.modele === 'voyages' ? el('button', { type: 'button', class: 'vz-bt', 'data-ad-ajout-groupe': 'voyage', texte: t('ar_ajout_voyage'), onclick: () => surCreer({ modele: 'voyage' }) }) : null, ouvrir(p),
       el('ul', { class: 'pg-vi-e', role: 'list' }, ...n.enfants.filter(e => !e.page.virtuel).map(rang)), plus, suite);
   }
   function peindre(sens = null) {

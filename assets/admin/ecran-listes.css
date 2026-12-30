@@ -20,6 +20,7 @@
 .lg-tel{display:none;grid-area:t;font-size:14px}
 .lg-ou{grid-area:o;min-width:0}.lg-quand{grid-area:q;white-space:nowrap}
 .lg-actions{display:grid;gap:10px}
+.lg-achete{display:inline-block;margin-left:8px;padding:1px 8px;border-radius:10px;background:color-mix(in srgb,var(--ok) 18%,transparent);color:var(--ok);font-size:12px;font-weight:600;white-space:nowrap}.lg-puces[hidden]{display:none}
 /* groupes */
 .lg-groupe{grid-template-columns:minmax(0,1fr) auto;gap:6px 16px;align-items:baseline;padding:16px 0}
 .lg-groupe .lg-nom{grid-area:auto;font-size:16px}.lg-compte{font-size:14px;font-weight:500;white-space:nowrap}

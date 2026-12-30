@@ -60,6 +60,7 @@ async function handleBooking(event, supabase, payload) {
     const tripKey = tripId ? String(tripId) : 'PC2026';
     const tripConfig = Object.prototype.hasOwnProperty.call(TRIP_CONFIGS, tripKey) ? TRIP_CONFIGS[tripKey] : null;
     if (!tripConfig) return json(400, { error: 'Unknown trip.' });
+    if (tripConfig.masque) return json(410, { error: 'Bookings are closed for this trip right now.' });
     if (sejourTermine(tripConfig)) return json(410, { error: 'This trip has ended and can no longer be booked.' });
 
     const roomConfig = Object.prototype.hasOwnProperty.call(tripConfig.rooms, roomType) ? tripConfig.rooms[roomType] : null;

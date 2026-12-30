@@ -14,11 +14,11 @@ etendre({
   rs_supprimer: ['Supprimer le séjour', 'Delete the trip'], rs_confirmer: ['Supprimer {n} ? Le séjour ne sera plus réservable dès que vous aurez enregistré.', 'Delete {n}? The trip can no longer be booked once you save.'],
   rs_passes: ['Passés', 'Past'],
   rs_vide: ['Aucun séjour pour l’instant.', 'No trip yet.'],
-  rs_aide: ['Pour vendre un nouveau séjour, ajoutez-le ici, puis créez sa page voyage et sa page de réservation dans Pages.', 'To sell a new trip, add it here, then create its trip page and its booking page in Pages.'],
+  rs_aide: ['Pour vendre un nouveau voyage, passez par Pages › Voyages › Ajouter un voyage : la page, la réservation et ces prix se créent ensemble. Un séjour masqué n’est plus réservable.', 'To sell a new trip, go to Pages › Trips › Add a trip: the page, the booking page and these prices are created together. A hidden trip can no longer be booked.'],
 });
 
 const prix = v => enDollars(v);
-const D_ABORD = ['nom', 'dates', 'acompte', 'personnes_max', 'chambres', 'colocation', 'nombre_choisi', 'destination', 'hebergement', 'code', 'produit'];
+const D_ABORD = ['nom', 'dates', 'acompte', 'solde_limite', 'personnes_max', 'chambres', 'colocation', 'nombre_choisi', 'destination', 'hebergement', 'code', 'produit'];
 const rang = cle => (D_ABORD.includes(cle) ? D_ABORD.indexOf(cle) : D_ABORD.length);
 /** Séjour vide : mêmes valeurs de départ que le schéma. */
 const neuf = champs => Object.fromEntries(champs.map(c => [c.cle, 'defaut' in c ? structuredClone(c.defaut) : c.type === 'liste' ? [] : c.type === 'booleen' ? false : c.type === 'nombre' ? null : '']));

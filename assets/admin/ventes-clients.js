@@ -13,7 +13,6 @@ etendre({
   vk_actif: ['actif', 'active'], vk_expire: ['expiré', 'expired'], vk_epuise: ['plafond atteint', 'cap reached'], vk_inactif: ['désactivé', 'off'],
   vk_sources: ['Ventes par provenance', 'Sales by source'], vk_direct: ['Direct', 'Direct'], vk_vide: ['Aucune vente pour ces filtres.', 'No sales for these filters.'],
   vk_invits: ['Liens d’invitation', 'Invite links'], vk_invit: ['{n} soirées, {c} codes gagnés', '{n} nights, {c} codes earned'], vk_invits_vide: ['Aucune soirée achetée avec un lien d’invitation.', 'No night bought with an invite link yet.'],
-  vk_listes: ['Listes et groupes', 'Lists and groups'],
 });
 
 const HEURES = 3; // une case = 3 heures
@@ -82,10 +81,11 @@ function blocInvits(ctx) {
 
 export function vueClients(ctx) {
   const { vu } = ctx;
+  ctx.plis.listes.renommer(ctx.nom('bloc.listes', t('vk_listes'))); /* gardé d'un filtre à l'autre : seul son titre peut changer */
   return [
     trioClients(ctx),
     vu('bloc.chaleur') ? blocChaleur(ctx) : null,
-    deux(...[vu('bloc.codes') ? blocCodes(ctx) : null, vu('bloc.sources') ? blocSources(ctx) : null, vu('bloc.invits') ? blocInvits(ctx) : null,
-      vu('bloc.listes') ? section('listes', ctx.nom('bloc.listes', t('vk_listes')), {}, ctx.plis.listes, ctx.plis.groupes) : null].filter(Boolean)),
+    deux(...[vu('bloc.codes') ? blocCodes(ctx) : null, vu('bloc.sources') ? blocSources(ctx) : null, vu('bloc.invits') ? blocInvits(ctx) : null].filter(Boolean)),
+    vu('bloc.listes') ? ctx.plis.listes : null,
   ];
 }

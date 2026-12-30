@@ -1,4 +1,5 @@
 const { delai } = require('./lib/delais');
+const { fichesSoirees, photoSoiree } = require('./lib/soiree-mail');
 const { nomsSoirees, avecNomsAffiches } = require('./lib/noms-soirees');
 const QRCode = require('qrcode');
 const { getSupabase } = require('./lib/supabase');
@@ -29,11 +30,11 @@ const { echapper: escapeHtml } = require('./lib/html');
 const quand = t => [t.event_date, t.event_time, t.event_location].filter(Boolean).map(escapeHtml).join('<br>');
 const nomCarte = html => `<p style="margin:0;${gab.TITRE};font-weight:700;font-size:19px;line-height:1.25">${html}</p>`;
 
-function buildEmailHtml({ ticket, ticketPageUrl, qrImageUrl }) {
+function buildEmailHtml({ ticket, ticketPageUrl, qrImageUrl, photo = '' }) {
     const m = mails.emails().billet, v = { event: ticket.event_name, name: gab.prenom(ticket.holder_name) };
     const qui = [ticket.ticket_tier_name, gab.nomConnu(ticket.holder_name)].filter(Boolean).map(escapeHtml).join(' · ');
     const dates = quand(ticket);
-    return gab.page({ titre: mails.html(m.titre, v, G), rangees: [
+    return gab.page({ titre: mails.html(m.titre, v, G), photo: m.photo ? photo : '', lien: ticketPageUrl, rangees: [
         gab.texte(mails.html(m.intro, v, G)),
         gab.rangee(gab.carte(nomCarte(escapeHtml(ticket.event_name))
             + (dates ? `<p style="margin:10px 0 0;font-size:16px;line-height:1.5">${dates}</p>` : '')
@@ -54,7 +55,7 @@ const FONDS = {
 function buildBundleEmailHtml({ ticketData, holderName }) {
     const m = mails.emails().pass, v = { name: gab.prenom(holderName), count: ticketData.length };
     const cartes = ticketData.map((d) => {
-        const { ticket, ticketPageUrl, qrImageUrl } = d;
+        const { ticket, ticketPageUrl, qrImageUrl, photo } = d;
         const f = FONDS[ticket.genre];
         const meme = ticketData.filter(x => x.ticket.genre === ticket.genre && ticket.genre && ticket.genre !== 'vip');
         const rang = meme.length > 1 ? ` ${meme.indexOf(d) + 1}/${meme.length}` : '';
@@ -63,7 +64,7 @@ function buildBundleEmailHtml({ ticketData, holderName }) {
         const soirees = Array.isArray(ticket.soirees) && ticket.soirees.length
             ? `<p style="margin:10px 0 0;font-size:16px;line-height:1.5"><strong>${ticket.soirees.length} parties · 1 QR code</strong><br>scanned once at each party</p><p style="margin:8px 0 0;font-size:14px;line-height:1.5">${ticket.soirees.map(x => escapeHtml(x.event_name)).join(' · ')}</p>`
             : '';
-        const interieur = etiquette + nomCarte(escapeHtml(ticket.event_name))
+        const interieur = (photo && m.photo ? gab.image(photo, true) : '') + etiquette + nomCarte(escapeHtml(ticket.event_name))
             + (dates ? `<p style="margin:10px 0 0;font-size:16px;line-height:1.5">${dates}</p>` : '') + soirees
             + gab.qr(qrImageUrl, 'QR code ' + ticket.ticket_code, ticket.ticket_code);
         return gab.rangee(gab.carte(interieur, f ? { fond: f.fond, image: f.image, encre: gab.C.encre } : {}), '0 22px 12px')
@@ -84,6 +85,7 @@ async function sendTicketEmail({ event, ticket, to, cle = null }) {
         color: { dark: codePass.couleurQr(ticket.ticket_code), light: '#FFFFFF' }
     });
 
+    const photo = await photoSoiree((await fichesSoirees()).get(ticket.ticket_id));
     const response = await fetch('https://api.resend.com/emails', {
         signal: delai(),
         method: 'POST',
@@ -97,7 +99,7 @@ async function sendTicketEmail({ event, ticket, to, cle = null }) {
             from: process.env.TICKET_FROM_EMAIL,
             to,
             subject: mails.texte(mails.emails().billet.sujet, { event: ticket.event_name, name: gab.prenom(ticket.holder_name) }),
-            html: buildEmailHtml({ ticket, ticketPageUrl, qrImageUrl }),
+            html: buildEmailHtml({ ticket, ticketPageUrl, qrImageUrl, photo }),
             attachments: [
                 {
                     filename: `${ticket.ticket_code}.png`,
@@ -125,13 +127,13 @@ async function sendBundleTicketEmail({ event, tickets: lignes, to, cle = null, n
     /* VIP : ses soirées ne font qu'un billet et un QR (or) ; Elite / 3X : un QR par soirée (orange / cyan) */
     const tickets = codePass.regrouper(lignes, codePass.nomVip(noms));
 
-    const ticketData = [];
+    const ticketData = [], fiches = await fichesSoirees();
     for (const ticket of tickets) { /* dans l'ordre : pièces jointes et cartes suivent le billet */
         const checkInUrl = `${baseUrl}/admin?ticket=${encodeURIComponent(ticket.ticket_code)}`;
         const ticketPageUrl = `${baseUrl}/ticket?ticket=${encodeURIComponent(ticket.ticket_code)}`;
         const qrImageUrl = `${baseUrl}/.netlify/functions/ticket-qr?ticket=${encodeURIComponent(ticket.ticket_code)}`;
         const qrPng = await QRCode.toBuffer(checkInUrl, { margin: 1, width: 280, color: { dark: codePass.couleurQr(ticket.ticket_code), light: '#FFFFFF' } });
-        ticketData.push({ ticket, ticketPageUrl, qrImageUrl, qrPng });
+        ticketData.push({ ticket, ticketPageUrl, qrImageUrl, qrPng, photo: ticket.soirees ? '' : await photoSoiree(fiches.get(ticket.ticket_id)) });
     }
 
     const holderName = tickets[0] && tickets[0].holder_name;

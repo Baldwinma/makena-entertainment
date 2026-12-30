@@ -64,6 +64,7 @@ html[data-ad-theme=clair] .le-tag{color:#8A4B00}
 .ma-mot{display:inline-block;padding:0 7px;border-radius:6px;background:#D6F1F4;color:#064F58;font-weight:500;line-height:1.45}
 .ma-bouton{display:block;padding:11px 20px;border-radius:24px;background:#FF7A3D;color:#1A1410;font-weight:700;text-align:center}.ma-bouton--second{padding:4px;background:none;text-decoration:underline}
 .ma-qr{display:block;box-sizing:content-box;width:100px;height:100px;margin:16px auto;padding:12px;border:solid #1A1410;border-width:18px 60px;border-radius:18px;background:#fff}
+.ma--theme{background:var(--m-papier);color:var(--m-encre)}.ma--theme .ma-bandeau{background:linear-gradient(120deg,var(--m-b1),var(--m-b2))}.ma--theme .ma-bouton:not(.ma-bouton--second){background:var(--m-accent);color:var(--m-sa)}.ma--theme .ma-petit{color:inherit}
 .ma-code{text-align:center}.vz .ma-code small{display:block;color:#5A524C}
 .vz .ma :is(.ma-liste,.ma-inclus){list-style:none}.ma-liste li{display:flex;flex-wrap:wrap;gap:0 8px;padding:6px 0;border-bottom:1px solid #E3D7C5}
 .rg-mots>div{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
@@ -136,3 +137,5 @@ html[data-ad-theme=clair] .le-tag{color:#8A4B00}
 /* panneau d'un séjour : nombres deux par deux, prix de chaque chambre visible */
 .rg-champs[data-rg=sejours] :is(.mka-section,.mka-el-champs){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 12px;align-items:end}
 .rg-champs[data-rg=sejours] :is(.mka-section,.mka-el-champs)>:not(.mka-champ--court){grid-column:1/-1}
+.ma-photo{position:relative;margin:0 -18px 16px}.ma-photo img{display:block;width:100%;height:auto;aspect-ratio:2;object-fit:cover}.ma-photo figcaption{position:absolute;left:14px;bottom:12px}
+.vz .ma>.ma-details{margin:0 0 16px;padding:6px 16px 12px;border-radius:16px;background:#1A1410;color:#F4EDE2}.ma-details div{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid #3A3029}.ma-details dt{color:#D5C8B8}.ma-details dd{margin:0}.vz .ma .ma-details p{margin:10px 0 0;font-size:13px;line-height:1.4;color:#D5C8B8}

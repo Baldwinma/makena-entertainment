@@ -29,6 +29,11 @@
 .ld-f>div{font-size:14px;font-weight:600;white-space:nowrap}
 .ld-f small{display:block;font:500 12px var(--mono,monospace);letter-spacing:.06em;text-transform:uppercase;color:var(--mut,inherit);opacity:.9}
 .ld-c{padding:0 16px 16px}
+/* phrase d'urgence (Admin › page de la soirée) : même bandeau que dans The Programme (.fs-fm) */
+.ld-fomo{display:flex;align-items:center;gap:9px;margin:0 0 14px!important;padding:11px 13px;border-radius:12px;background:color-mix(in srgb,var(--sun) 13%,transparent);font-size:16px;font-weight:700;line-height:1.3;text-wrap:balance}
+.ld-fomo i{flex:none;width:9px;height:9px;border-radius:50%;background:var(--sun)}
+.ld-fomo span{min-width:0;overflow-wrap:anywhere}
+@media(prefers-reduced-motion:no-preference){.ld-fomo i{animation:ld-fomo 1.8s ease-out infinite}@keyframes ld-fomo{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--sun) 60%,transparent)}70%,100%{box-shadow:0 0 0 8px transparent}}}
 .ld-from{display:flex;align-items:baseline;gap:6px;margin:0 0 12px!important}
 .ld-from small{font-size:14px;color:var(--mut,inherit)}.ld-from b{font:700 28px var(--dsp,inherit);letter-spacing:-.02em}
 .ld .ld-cta{display:flex;justify-content:center;align-items:center;gap:8px;width:100%;min-height:52px;border-radius:999px;background:var(--a);color:var(--at);font-weight:600;font-size:17px;text-decoration:none;border:0}

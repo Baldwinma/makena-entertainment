@@ -3,7 +3,7 @@
 // a laissé son e-mail et n'a rien payé depuis. Le lien rouvre le panier du site (gardé sur l'appareil) : jamais le lien
 // de reprise Stripe, qui créerait un paiement sans réservation des places.
 const mails = require('./emails-site');
-const gab = require('./gabarit-mail');
+const { rediger } = require('./annonce-mail');
 const { envoyerResend } = require('./echeances');
 const { getBaseUrl } = require('./url-site');
 
@@ -25,15 +25,12 @@ async function relancerPanier(supabase, s, envoyer = envoyerResend) {
     if ((data || []).length) return false;
     await mails.chargerEmails();
     const m = mails.emails().panier;
+    if (m.actif === false) return false; /* coupé dans l'Admin */
     const prenom = String(s.customer_details.name || '').trim().split(/\s+/)[0] || 'there';
     const v = { name: prenom };
     const lien = `${getBaseUrl(null)}/#panier`;
-    const G = 'color:inherit';
-    const html = gab.page({ titre: mails.html(m.titre, v, G), rangees: [
-        gab.texte(mails.html(m.intro, v, G)),
-        gab.rangee(gab.bouton(lien, mails.html(m.bouton, v, G))),
-    ], pied: mails.html(m.pied, v, G) });
-    await envoyer({ to: email, subject: mails.texte(m.sujet, v), html, cle: `panier-${s.id}` });
+    const { subject, html } = rediger(m, v, { lien, pied: mails.html(m.pied, v, 'color:inherit') });
+    await envoyer({ to: email, subject, html, cle: `panier-${s.id}` });
     return true;
 }
 

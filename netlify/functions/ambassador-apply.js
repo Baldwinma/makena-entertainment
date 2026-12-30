@@ -1,3 +1,4 @@
+const { simple, CODE } = require('./lib/polices-mail');
 const { delai } = require('./lib/delais');
 const { getSupabase } = require('./lib/supabase');
 const { champTropLong } = require('./lib/champs');
@@ -35,22 +36,19 @@ async function sendAdminNotification({ firstName, lastName, email, instagram, ci
         other: 'Other'
     }[howHeard] || howHeard || '—';
 
-    const html = `
-        <div style="font-family:Arial,sans-serif;color:#111827;line-height:1.6;max-width:600px">
-            <h2 style="margin:0 0 4px">New Ambassador Application</h2>
-            <p style="margin:0 0 20px;color:#6b7280">Submitted via makenaevents.com/ambassador</p>
+    const html = simple('New Ambassador Application', `
+            <p class="m-doux" style="margin:0 0 20px;color:#6b7280">Submitted via makenaevents.com/ambassador</p>
             <table style="width:100%;border-collapse:collapse">
-                <tr style="background:#f9fafb"><td style="padding:10px 12px;font-weight:600;width:140px;border:1px solid #e5e7eb">Name</td><td style="padding:10px 12px;border:1px solid #e5e7eb">${escapeHtml(firstName)} ${escapeHtml(lastName)}</td></tr>
-                <tr><td style="padding:10px 12px;font-weight:600;border:1px solid #e5e7eb">Email</td><td style="padding:10px 12px;border:1px solid #e5e7eb"><a href="mailto:${escapeHtml(email)}">${escapeHtml(email)}</a></td></tr>
-                <tr style="background:#f9fafb"><td style="padding:10px 12px;font-weight:600;border:1px solid #e5e7eb">Instagram</td><td style="padding:10px 12px;border:1px solid #e5e7eb">${instagram ? '@' + escapeHtml(instagram) : '—'}</td></tr>
-                <tr><td style="padding:10px 12px;font-weight:600;border:1px solid #e5e7eb">City</td><td style="padding:10px 12px;border:1px solid #e5e7eb">${escapeHtml(city)}</td></tr>
-                <tr style="background:#f9fafb"><td style="padding:10px 12px;font-weight:600;border:1px solid #e5e7eb">How they heard</td><td style="padding:10px 12px;border:1px solid #e5e7eb">${escapeHtml(howHeardLabel)}</td></tr>
-                <tr><td style="padding:10px 12px;font-weight:600;border:1px solid #e5e7eb;vertical-align:top">Why they want in</td><td style="padding:10px 12px;border:1px solid #e5e7eb">${escapeHtml(why)}</td></tr>
-                <tr style="background:#f9fafb"><td style="padding:10px 12px;font-weight:600;border:1px solid #e5e7eb">Referral code</td><td style="padding:10px 12px;border:1px solid #e5e7eb;font-family:monospace">${escapeHtml(referralCode)}</td></tr>
+                <tr class="m-carte" style="background-color:#f9fafb"><td class="m-trait" style="padding:10px 12px;font-weight:600;width:140px;border:1px solid #e5e7eb">Name</td><td class="m-trait" style="padding:10px 12px;border:1px solid #e5e7eb">${escapeHtml(firstName)} ${escapeHtml(lastName)}</td></tr>
+                <tr><td class="m-trait" style="padding:10px 12px;font-weight:600;border:1px solid #e5e7eb">Email</td><td class="m-trait" style="padding:10px 12px;border:1px solid #e5e7eb"><a href="mailto:${escapeHtml(email)}">${escapeHtml(email)}</a></td></tr>
+                <tr class="m-carte" style="background-color:#f9fafb"><td class="m-trait" style="padding:10px 12px;font-weight:600;border:1px solid #e5e7eb">Instagram</td><td class="m-trait" style="padding:10px 12px;border:1px solid #e5e7eb">${instagram ? '@' + escapeHtml(instagram) : '—'}</td></tr>
+                <tr><td class="m-trait" style="padding:10px 12px;font-weight:600;border:1px solid #e5e7eb">City</td><td class="m-trait" style="padding:10px 12px;border:1px solid #e5e7eb">${escapeHtml(city)}</td></tr>
+                <tr class="m-carte" style="background-color:#f9fafb"><td class="m-trait" style="padding:10px 12px;font-weight:600;border:1px solid #e5e7eb">How they heard</td><td class="m-trait" style="padding:10px 12px;border:1px solid #e5e7eb">${escapeHtml(howHeardLabel)}</td></tr>
+                <tr><td class="m-trait" style="padding:10px 12px;font-weight:600;border:1px solid #e5e7eb;vertical-align:top">Why they want in</td><td class="m-trait" style="padding:10px 12px;border:1px solid #e5e7eb">${escapeHtml(why)}</td></tr>
+                <tr class="m-carte" style="background-color:#f9fafb"><td class="m-trait" style="padding:10px 12px;font-weight:600;border:1px solid #e5e7eb">Referral code</td><td class="m-trait" style="padding:10px 12px;border:1px solid #e5e7eb;${CODE}">${escapeHtml(referralCode)}</td></tr>
             </table>
-            <p style="margin:20px 0 4px;font-size:13px;color:#6b7280">Review and approve at <a href="https://makenaevents.com/admin">makenaevents.com/admin</a> → Ambassadors tab.</p>
-        </div>
-    `;
+            <p class="m-doux" style="margin:20px 0 4px;font-size:13px;color:#6b7280">Review and approve at <a href="https://makenaevents.com/admin">makenaevents.com/admin</a> → Ambassadors tab.</p>
+    `);
 
     const res = await fetch('https://api.resend.com/emails', {
         signal: delai(),

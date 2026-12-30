@@ -1,3 +1,4 @@
+const { simple } = require('./lib/polices-mail');
 const { delai } = require('./lib/delais');
 // Page Contact : le message du visiteur part par e-mail vers l'adresse réglée dans l'admin (jamais affichée sur le site).
 // « Répondre » dans la boîte de réception écrit directement au visiteur.
@@ -47,12 +48,10 @@ exports.handler = async function (event) {
     await mails.chargerEmails();
     const qui = mails.destinataires('messages'), to = qui.length === 1 ? qui[0] : qui;
     const x = mails.echapper;
-    const html = `<div style="font-family:Arial,sans-serif;color:#111827;line-height:1.6;max-width:600px">
-        <h2 style="margin:0 0 4px">New message from the website</h2>
-        <p style="margin:0 0 16px;color:#6b7280">Topic: ${x(SUJETS[v.topic])} · Reply to this email to answer ${x(v.name)}.</p>
+    const html = simple('New message from the website', `
+        <p class="m-doux" style="margin:0 0 16px;color:#6b7280">Topic: ${x(SUJETS[v.topic])} · Reply to this email to answer ${x(v.name)}.</p>
         <p style="margin:0 0 4px"><strong>${x(v.name)}</strong> &lt;${x(v.email)}&gt;</p>
-        <div style="padding:14px 16px;border:1px solid #e5e7eb;border-radius:10px;background:#f9fafb">${x(v.message).replace(/\r?\n/g, '<br>')}</div>
-    </div>`;
+        <div class="m-carte m-trait" style="padding:14px 16px;border:1px solid #e5e7eb;border-radius:10px;background-color:#f9fafb">${x(v.message).replace(/\r?\n/g, '<br>')}</div>`);
     try {
         const r = await fetch('https://api.resend.com/emails', {
         signal: delai(),

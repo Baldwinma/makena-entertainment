@@ -3,9 +3,11 @@
 import { t, etendre } from './i18n.js';
 import { el, remplir, squelette } from './dom.js';
 import { tete, echanger } from './mouvement.js';
-import { ouvrirPanneau, fermerPanneau } from './ventes-panneau.js';
+import { ouvrirPanneau, fermerPanneau, quitterPanneau } from './ventes-panneau.js';
 import { nombre } from './ventes-pieces.js';
 import { ouvrirCreation } from './creer.js';
+import { ouvrirVoyage } from './voyage-form.js';
+import { blocOuvrir } from './pages-ouvrir.js';
 import { apercuPages } from './pages-apercu.js';
 import { arbrePages, comptesDe, FILTRES } from './pages-arbre.js';
 import { plur } from './pages-ranger.js';
@@ -41,7 +43,10 @@ export async function afficherListe(ctx) {
   let fiche = null;
 
   const creer = async (choix = {}) => {
-    const id = await ouvrirCreation({ pages, versionIndex: d.versionIndex, api, ...choix });
+    await quitterPanneau(); /* téléphone : le formulaire s'ouvrait sous le panneau */
+    /* un voyage a son formulaire complet ; la copie d'une page reste possible depuis lui */
+    const id = choix.modele === 'voyage' && !choix.copie ? await ouvrirVoyage({ api, versionIndex: d.versionIndex, surCopier: () => setTimeout(() => creer({ modele: 'voyage', copie: true }), 0) })
+      : await ouvrirCreation({ pages, versionIndex: d.versionIndex, api, ...choix });
     if (id) location.hash = '#/page/' + encodeURIComponent(id);
   };
   /* une page publiée : sa ligne part, le nombre descend, l'arbre et la fiche suivent */
@@ -60,7 +65,7 @@ export async function afficherListe(ctx) {
     const page = parId.get(id);
     if (!page) return;
     filtre.choisie = id; arbre.marquer(id);
-    fiche = fichePage(page, { ctx, index: d, publier, titre: !panneau, recharger: async () => { fermerPanneau(); await recharger(); } });
+    fiche = fichePage(page, { ctx, index: Object.assign(d, { pages }), publier, titre: !panneau, recharger: async () => { fermerPanneau(); await recharger(); } });
     if (panneau) ouvrirPanneau({ titre: page.titre, sous: t('modeles.' + page.modele), cle: 'page', surFermeture: () => { fiche = null; } }, fiche);
     else echanger(colonne, 0, fiche);
   }
@@ -88,7 +93,7 @@ export async function afficherListe(ctx) {
   const reprise = el('button', { type: 'button', class: 'pg-reprise', 'data-ad-reprise': true, onclick: () => reprendreTextes(reprise, { ...ctx, recharger }) },
     el('span', {}, el('b', { texte: t('rp_bouton') }), el('small', { texte: t('pl_reprise_x') })), picto('droite'));
   /* téléphone : les vraies pages d'abord ; la loupe ouvre la liste complète (recherche, filtre, arbre) */
-  const vit = large() ? null : vitrine({ pages, etat: filtre, jeton: ctx.jeton, publier, surCreer: creer, surChoisir: id => choisir(id, { panneau: true }) });
+  const vit = large() ? null : vitrine({ pages, etat: filtre, jeton: ctx.jeton, publier, surCreer: creer, surChoisir: id => choisir(id, { panneau: true }), ouvrir: page => blocOuvrir({ page, pages, api, annoncer, signaler }) });
   if (vit) {
     const zone = el('div', { class: 'pg-zone' });
     const loupe = el('button', { type: 'button', class: 'vz-rond', 'data-pg-liste': true, onclick: () => { filtre.liste = !filtre.liste; if (!filtre.liste) { filtre.q = ''; filtre.statut = 'tout'; arbre.cherche.value = ''; surFiltre(); arbre.dessiner(); } poser(filtre.liste ? 1 : -1); if (filtre.liste) arbre.cherche.focus({ preventScroll: true }); } });

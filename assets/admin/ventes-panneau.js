@@ -48,3 +48,9 @@ export function ouvrirPanneau({ titre, sous, cle, surFermeture }, ...contenu) {
   h.focus({ preventScroll: true });
 }
 export const fermerPanneau = () => fermerDoux(dialogue);
+/** Ferme le panneau et attend qu'il soit parti : ce qui s'ouvre ensuite n'est pas dessous. */
+export const quitterPanneau = () => new Promise(ok => {
+  if (!dialogue?.open) return ok();
+  dialogue.addEventListener('close', () => setTimeout(ok), { once: true });
+  fermerPanneau();
+});

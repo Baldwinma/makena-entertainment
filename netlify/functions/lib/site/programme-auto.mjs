@@ -12,7 +12,8 @@ function depuisPage(p) {
     lineup: p.lineup, description: p.accroche, tenue: p.tenue, photo: p.photo, page: p._chemin, billets: p.billets,
     billet_id: p.billet_id, billet_nom: p.billet_nom, billet_note: p.billet_texte,
     landing: p.landing === true }; /* page ouverte en landing : le nom y mène dans The Programme */
-  return Object.fromEntries(Object.entries(l).filter(([, v]) => plein(v)));
+  /* phrase d'urgence : la date de fin va avec sa phrase, jamais avec celle d'une ancienne ligne */
+  return { ...Object.fromEntries(Object.entries(l).filter(([, v]) => plein(v))), ...(plein(p.fomo) ? { fomo: p.fomo, fomo_fin: p.fomo_fin || '' } : {}) };
 }
 
 /**

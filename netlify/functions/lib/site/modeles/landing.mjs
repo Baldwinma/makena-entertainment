@@ -7,6 +7,7 @@ import { tt, th } from '../textes.mjs';
 import { horaire, heure, jour, JOURS, MOIS } from '../format.mjs';
 import catalogue from '../../ticket-catalog.js';
 import { tailles } from '../tailles.mjs';
+import { phraseFomo } from './fomo.mjs';
 
 const montant = (a, c) => new Intl.NumberFormat('en-US', { style: 'currency', currency: (c || 'eur').toUpperCase(), maximumFractionDigits: a % 100 ? 2 : 0 }).format(a / 100);
 const court = n => String(n || '').replace(/ Release$/, '');
@@ -45,13 +46,13 @@ function haut(d, b, vente, attr) {
   const annee = String(d.date || '').slice(0, 4);
   const f = [[tt('evenement.ld_date'), dateCourte(d.date)], [tt('evenement.ld_portes'), d.debut ? heure(d.debut) : ''], [tt('evenement.ld_ville'), d.ville], [tt('evenement.ld_entree'), d.age_affiche ? `${d.age_min}+` : '']]
     .filter(([, v]) => v).map(([k, v]) => `<div><small>${e(k)}</small>${e(v)}</div>`).join('');
-  const src = imageSure(d.photo) || '/images/accueil/boat.webp';
+  const src = imageSure(d.photo) || '/images/accueil/boat.webp', fomo = phraseFomo(d);
   return `<section class="ld-hero" id="top"><div class="ld-tk">
  <div class="ld-ph"><img src="${e(src)}"${tailles(src, TAILLES_HAUT)} alt="${e(d.photo_alt)}" width="900" height="300" fetchpriority="high" decoding="async"></div>
  <div class="ld-in"><div class="ld-a"><p class="ld-k">${e(tt('evenement.ld_kicker', { city: d.ville, year: annee }))}</p><h1>${e(d.nom)}</h1><p class="ld-hk">${e(d.accroche)}</p></div>
  <div class="ld-cut" aria-hidden="true"></div>
  <div class="ld-f">${f}</div>
- <div class="ld-c">${b ? `<p class="ld-from"><small>${th('evenement.ld_des')}</small><b class="ev-tp">${e(montant(b.amount, cur))}</b><span class="ld-fee">${th('evenement.ld_frais')}</span></p>` : ''}
+ <div class="ld-c">${fomo ? `<p class="ld-fomo"><i aria-hidden="true"></i><span>${e(fomo)}</span></p>` : ''}${b ? `<p class="ld-from"><small>${th('evenement.ld_des')}</small><b class="ev-tp">${e(montant(b.amount, cur))}</b><span class="ld-fee">${th('evenement.ld_frais')}</span></p>` : ''}
   <a class="mk-btn ld-cta" href="${vente ? '#tickets' : e(d._notif || lienSur(d.inscription) || '/sign-up')}"${attr && !vente ? ` ${attr}` : ''} data-mk-ev="${vente ? 'event_tickets' : 'event_notify'}" data-s="${e(d.slug)}">${vente ? `${th('evenement.billets')}${IC.bas}` : th('partage.inscrire')}</a>
   <p class="ld-trust">${confiance()}</p></div>
  </div></div></section>`;

@@ -28,6 +28,10 @@
 /assets/socle/*
   Cache-Control: public, max-age=31536000, immutable
 
+# Polices : lues aussi par les e-mails (lib/polices-mail.js), donc depuis une autre adresse que le site.
+/assets/socle/polices/*
+  Access-Control-Allow-Origin: *
+
 /assets/accueil/*
   Cache-Control: public, max-age=31536000, immutable
 

@@ -72,13 +72,14 @@ export async function afficherVentes(main, ctx, { aJour = false } = {}) {
   // Liste des soirées indisponible : on le signale, le reste de l'écran (ventes, voyages) s'affiche quand même
   if (rSoirees.status === 'rejected') signaler(rSoirees.reason, () => afficherVentes(main, { fonction, annoncer, signaler }));
   const soirees = rSoirees.status === 'fulfilled' ? rSoirees.value.events || [] : [];
-  const outils = { fonction, annoncer, signaler };
+  const outils = { fonction, annoncer, signaler, destinations: (rResume.status === 'fulfilled' && rResume.value?.tableau?.destinations) || [] };
   const detail = detailSoiree({ ...outils, surChangement: () => { garde = null; } });
   /* voyages, Afriskii, listes et groupes : chargés quand leur bloc s'ouvre */
   const charge = (module, montrer) => zone => { remplir(zone, squelette(t('chargement'), 'court')); return module().then(m => montrer(m, zone)).catch(e => { console.error('ventes : bloc non chargé', e); remplir(zone, el('p', { class: 'mka-err', role: 'alert', texte: t('ecran_err') })); }); };
   const lectures = {
     voyages: charge(() => import('./voyages.js'), (m, z) => m.afficherVoyages(z, outils)), afriskii: charge(() => import('./partenaire.js'), (m, z) => m.afficherAfriskii(z, outils)),
     listes: charge(() => import('./listes.js'), (m, z) => m.afficherListes(z, outils)), groupes: charge(() => import('./groupes.js'), (m, z) => m.afficherGroupes(z, outils)),
+    alerte: () => Promise.all([fonction('admin-groupes'), import('./listes-calc.js')]).then(([r, c]) => c.groupesPresses(r.groupes || [])),
   };
   const surVoyages = location.hash.startsWith('#/voyages');
   let principal = null;
@@ -106,9 +107,10 @@ export async function afficherVentes(main, ctx, { aJour = false } = {}) {
     choix.addEventListener('change', charger);
     const bloc = el('section', { class: 'mka-ve-detail', id: 've-detail', 'aria-labelledby': 've-detail-t' }, el('h2', { id: 've-detail-t', texte: t('ve_detail') }),
       el('div', { class: 'mka-champ mka-champ--court' }, el('label', { for: 've-soiree', texte: t('ve_soiree') }), choix), commandes, email);
-    const zones = { voyages: el('section', { id: 've-voyages', 'data-ve-voyages': true }), afriskii: el('section', { 'data-ve-afriskii': true }), listes: el('section', { 'data-ve-listes': true }), groupes: el('section', { 'data-ve-groupes': true }) };
+    const zones = { voyages: el('section', { id: 've-voyages', 'data-ve-voyages': true }), afriskii: el('section', { 'data-ve-afriskii': true }), listes: el('div', { 'data-ve-listes': true }), groupes: el('div', { 'data-ve-groupes': true }) };
+    const titres = { listes: 'lg_inscrits', groupes: 'lg_groupes' };
     const vers = n => n.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
-    return { blocs: [bloc, ...Object.values(zones)],
+    return { blocs: [bloc, ...Object.entries(zones).map(([k, z]) => (titres[k] ? el('section', {}, el('h2', { texte: t(titres[k]) }), z) : z))],
       ouvrir: id => { if (![...choix.options].some(x => x.value === id)) return; choix.value = id; charger(); vers(bloc); choix.focus({ preventScroll: true }); },
       lire: () => { const l = Object.entries(zones).map(([k, z]) => lectures[k](z)); if (surVoyages) l[0].then(() => vers(zones.voyages)); } };
   }

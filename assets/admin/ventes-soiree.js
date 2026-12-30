@@ -190,7 +190,7 @@ export function detailSoiree({ fonction, annoncer, signaler, surChangement = () 
     const objet = el('input', { id: 've-objet', maxlength: 200, 'aria-describedby': 've-email-err' });
     const message = el('textarea', { id: 've-message', rows: 8, 'aria-describedby': 've-message-aide ve-email-err' });
     for (const x of [objet, message]) x.addEventListener('input', () => { err.textContent = ''; });
-    const essai = champEssai({ prefixe: 've', erreur: err, resultat: res, annoncer,
+    const essai = champEssai({ prefixe: 've', erreur: err, resultat: res, annoncer, contenu: () => objet.value.trim() + '\n' + message.value,
       avant: () => { if (objet.value.trim() && message.value.trim()) return true; err.textContent = t('ve_err_email'); (objet.value.trim() ? message : objet).focus(); return false; },
       envoyer: a => fonction('admin-event-blast', { methode: 'POST', query: '?eventId=' + encodeURIComponent(id), corps: { eventId: id, subject: objet.value.trim(), body: message.value, test: a } }) });
     const liste = el('details', { class: 'mka-details' }, el('summary', { texte: t('ve_voir') }),
@@ -198,6 +198,7 @@ export function detailSoiree({ fonction, annoncer, signaler, surChangement = () 
       el('button', { type: 'button', class: 'mka-bt mka-bt--petit', texte: t('ve_copier'), onclick: async () => { try { await navigator.clipboard.writeText(acheteurs.map(a => a.email).join(', ')); annoncer(t('ve_copie'), { ton: 'ok' }); } catch { annoncer(t('err_reseau'), { ton: 'erreur' }); } } }));
     const envoyer = el('button', { type: 'button', class: 'mka-bt mka-bt--principal', 'data-ve-envoyer': true, disabled: !acheteurs.length, texte: t('ve_envoyer'), onclick: async () => {
       if (!objet.value.trim() || !message.value.trim()) { err.textContent = t('ve_err_email'); (objet.value.trim() ? message : objet).focus(); return; }
+      if (!essai.fait()) return;
       if (!window.confirm(t('ve_confirmer_envoi', { n: acheteurs.length }))) return;
       envoyer.disabled = true;
       try {

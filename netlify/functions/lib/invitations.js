@@ -113,7 +113,7 @@ function messageCadeau({ nom, cadeau, seuil, offertes = 1, lien, fin = '', ambas
         gab.blocCode(mails.html(m.code_titre, v, G), cadeau),
         fin && gab.texte(mails.html(m.validite, v, G)),
         lien && gab.rangee(gab.bouton(lien, mails.html(m.bouton, v, G))),
-        ambassadeur && gab.rangee(`<a href="${mails.echapper(ambassadeur)}" style="color:${gab.C.encre};font-size:16px;font-weight:700">${mails.html(m.ambassadeur, v, G)}</a>`),
+        ambassadeur && gab.rangee(`<a href="${mails.echapper(ambassadeur)}" class="m-encre" style="color:${gab.C.encre};font-size:16px;font-weight:700">${mails.html(m.ambassadeur, v, G)}</a>`),
     ], pied: mails.html(m.fin, v, G) });
     return { subject: mails.texte(m.sujet, v), html };
 }
@@ -128,7 +128,7 @@ function messageProgres({ nom, faites, seuil, offertes = 1, lien }) {
         gab.rangee(`<p style="margin:0" role="img" aria-label="${mails.echapper(mails.texte(m.sujet, v))}">${pts}</p>`),
         gab.texte(mails.html(m.intro, v, G)),
         lien && gab.rangee(gab.bouton(lien, mails.html(m.bouton, v, G))),
-        lien && gab.rangee(`<p style="margin:0;font-size:14px;color:${gab.C.doux};word-break:break-all">${mails.echapper(lien)}</p>`),
+        lien && gab.rangee(`<p class="m-doux" style="margin:0;font-size:14px;color:${gab.C.doux};word-break:break-all">${mails.echapper(lien)}</p>`),
     ], pied: mails.html(m.fin, v, G) });
     return { subject: mails.texte(m.sujet, v), html };
 }

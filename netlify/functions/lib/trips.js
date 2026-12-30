@@ -74,6 +74,8 @@ function convertir(s) {
             nom: txt(s.nom), refPrefix: s.code, depositPerPerson: acompte, returnPage: retour, productName: txt(s.produit) || txt(s.nom),
             balanceProductName: txt(s.solde_produit) || `${txt(s.produit) || txt(s.nom)} — {room} (Balance)`, balancePage: page(s.solde_page) || retour,
             endsOn: typeof s.fin === 'string' && JOUR.test(s.fin) ? s.fin : null,
+            balanceDue: typeof s.solde_limite === 'string' && JOUR.test(s.solde_limite) ? s.solde_limite : null, /* rappels du solde (envois-auto) */
+            masque: s.masque === true, /* masqué dans l'admin : plus réservable, mais solde et e-mails des réservations faites marchent */
             roommate: s.colocation === true, guestChoice: s.nombre_choisi === true, maxGuests: max, rooms,
             addOnTicket: OPTIONS_BILLET[s.code] || null
         },

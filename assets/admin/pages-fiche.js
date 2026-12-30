@@ -7,9 +7,13 @@ import { creerFormulaire } from './formulaire.js';
 import { blocHistorique } from './historique.js';
 import { blocAdresse } from './pages-adresse.js';
 import { telephone } from './pages-telephone.js';
+import { blocOuvrir } from './pages-ouvrir.js';
+import { quitterPanneau } from './ventes-panneau.js';
+import { ouvrirVoyage } from './voyage-form.js';
 import { confirmer, etatClair, parQuand, picto, statutDe } from './pages-pieces.js';
 
 etendre({
+  pg_reserver_t: ['Réservations', 'Bookings'], pg_reserver_x: ['Ce voyage prend des inscriptions, pas encore de paiement.', 'This trip takes sign-ups, no payment yet.'], pg_reserver: ['Ouvrir les réservations', 'Open bookings'],
   pg_sections: ['Sections de la page', 'Page sections'], pg_modifier: ['Modifier', 'Edit'], pg_modifier_aria: ['Modifier la section {x}', 'Edit the {x} section'],
   pg_publier: ['Publier', 'Publish'], pg_voir: ['Voir en ligne', 'View live'], pg_changee: ['Dernière publication : {x}', 'Last published: {x}'],
   pg_err: ['Impossible de charger cette page.', 'Could not load this page.'], pg_reessayer: ['Réessayer', 'Try again'],
@@ -58,7 +62,10 @@ export function fichePage(page, { ctx, index, publier, recharger, titre = true }
         signaler(e, recharger);
       }
     } });
-    echanger(sections, 0, el('h3', { class: 'pg-secs-t', texte: t('pg_sections') }),
+    /* voyage en liste d'intérêt : le même formulaire que la création fixe ses prix et prépare sa réservation */
+    const vendre = page.modele === 'voyage' && page.statut === 'publie' && d.contenu.statut === 'interet' && d.contenu.fin >= new Date().toISOString().slice(0, 10) && el('section', { class: 'pg-ouvrir' }, el('h3', { class: 'pg-secs-t', texte: t('pg_reserver_t') }), el('p', { texte: t('pg_reserver_x') }),
+      el('div', { class: 'vz-actes' }, el('button', { type: 'button', class: 'vz-bt vz-bt--plein', 'data-pg-reserver': true, texte: t('pg_reserver'), onclick: async () => { await quitterPanneau(); const id = await ouvrirVoyage({ api, versionIndex: index.versionIndex, voyage: { id: page.id, titre: page.titre, contenu: d.contenu } }); if (id) location.hash = '#/page/' + encodeURIComponent(id); } })));
+    echanger(sections, 0, vendre || null, el('h3', { class: 'pg-secs-t', texte: t('pg_sections') }),
       el('ol', { class: 'pg-secs', role: 'list' }, ...sectionsDe(d.schema, d.contenu).map((x, i) => el('li', {},
         el('a', { href: `${lien}/${i + 1}`, 'data-pg-section': String(i + 1), 'aria-label': t('pg_modifier_aria', { x }) }, el('span', { 'data-pg-section-nom': true, texte: x }), picto('droite'))))),
       versions);
@@ -66,6 +73,6 @@ export function fichePage(page, { ctx, index, publier, recharger, titre = true }
   lire(); tel.montrer(page);
   const fiche = el('div', { class: 'pg-fiche', 'data-pg-fiche': page.id }, titre ? el('h2', { class: 'pg-fiche-t', texte: page.titre }) : null,
     el('div', { class: 'pg-etat-z' }, etat, page.chemin ? blocAdresse({ page, index, api, annoncer, surChange: () => { peindre(); tel.montrer(page); } }) : null, quand),
-    actes, tel.element, voir, sections);
+    actes, tel.element, voir, blocOuvrir({ page, pages: index.pages || [], api, annoncer, signaler }), sections);
   return Object.assign(fiche, { maj: peindre });
 }

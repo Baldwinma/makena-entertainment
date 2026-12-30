@@ -6,7 +6,8 @@ const { toutesLignes } = require('./lib/lignes');
 const { envoyerResend } = require('./lib/echeances');
 const { getBaseUrl } = require('./lib/url-site');
 const { getAvailabilityForTicket } = require('./lib/tier-availability');
-const { nomsSoirees, liensSoirees } = require('./lib/noms-soirees');
+const { nomsSoirees, liensSoirees, pagesMail } = require('./lib/noms-soirees');
+const { visuelPage } = require('./lib/annonce-mail');
 const { getTicketDefinition } = require('./lib/ticket-catalog');
 const mails = require('./lib/emails-site');
 const { message } = require('./lib/groupes');
@@ -40,6 +41,7 @@ async function traiterAttente(supabase, {
     dispo = id => getAvailabilityForTicket(supabase, id),
     liens = () => liensSoirees(),
     noms = () => nomsSoirees(),
+    fiches = () => pagesMail(),
     maintenant = new Date()
 } = {}) {
     const r = { envoyes: 0, erreurs: 0 };
@@ -54,15 +56,21 @@ async function traiterAttente(supabase, {
     }
     if (!ouverts.length) return r;
     await mails.chargerEmails().catch(() => false);
+    if (mails.emails().attente.actif === false) return r; /* coupé dans l'Admin : personne n'est noté prévenu */
     const [carteLiens, carteNoms] = await Promise.all([liens(), noms()]);
     const base = getBaseUrl(null).replace(/\/$/, '');
+    /* photo et prix de la soirée ; pages illisibles : l'e-mail part sans eux */
+    const pages = await Promise.resolve().then(fiches).catch(e => { console.error('attente-alerte: pages', e.message); return []; });
     const iso = maintenant.toISOString();
     for (const billet of ouverts) {
         const lien = base + (carteLiens.get(billet) || '/');
         const event = carteNoms.get(billet) || getTicketDefinition(billet)?.name || 'your event';
+        const f = pages.find(p => p.genre === 'evenement' && p.billets.includes(billet)) || null;
+        const soiree = f ? null : pages.flatMap(p => p.soirees).find(x => x.billet === billet);
+        const visuel = await visuelPage(f || { nom: event, genre: 'evenement', dates: soiree?.date || '', lieu: '', photos: [soiree?.photo], soirees: [], vend: true, billets: [billet] }, { theme: mails.emails().attente.theme, dispo, base });
         for (const { key, v } of par.get(billet)) {
             try {
-                await envoyer({ to: v.email, ...message('attente', { event }, lien), cle: `attente-${billet}-${key.split(':').pop()}` });
+                await envoyer({ to: v.email, ...message('attente', { event }, lien, '', '', visuel), cle: `attente-${billet}-${key.split(':').pop()}` });
             } catch (e) {
                 r.erreurs++;
                 console.error('attente-alerte: not sent', billet, e && e.message);

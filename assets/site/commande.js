@@ -238,7 +238,7 @@
   const lien = url.href, court = url.host + url.pathname.replace(/\/$/, '') + url.search;
   const titreT = inv ? T('commande.invit_titre', 'Bring {n}, party free', { n: seuil, free: Number(v.offertes) > 1 ? Number(v.offertes) : 1 }) : T('commande.story_titre', 'Show you’re going');
   const pts = inv ? `<span class="cmd-iv-pts" role="img" aria-label="${x(T('commande.invit_progres', '{done} of {n} nights booked by friends', { done: faites, n: seuil }))}">${Array.from({ length: seuil }, (_, i) => `<i class="cmd-iv-pt${i < faites ? ' on' : ''}"></i>`).join('')}<span aria-hidden="true">${x(T('commande.invit_progres_c', '{done} of {n} nights booked', { done: faites, n: seuil }))}</span></span>` : '';
-  const bouton = carte ? `<button class="cmd-pl" type="button" data-cmd-story-partage>${PART}<span>${x(T('commande.story_partager', 'Share to story'))}</span></button>`
+  const bouton = carte ? `<button class="cmd-pl" type="button" data-cmd-story-partage>${PART}<span>${x(T('commande.story_partager', 'Share to story'))}</span></button>${zone.hasAttribute('data-cmd-carte-perso') ? `<button class="cmd-bo" type="button" data-cmd-story-ajouter>${x(T('commande.story_ajouter', 'Add my photo'))}</button><input type="file" accept="image/*" hidden tabindex="-1" aria-hidden="true"><p class="cmd-st-pv">${x(T('commande.story_prive', 'Your photo stays on your phone.'))}</p>` : ''}`
    : `<button class="cmd-pl" type="button" data-cmd-invit-partage aria-label="${x(T('commande.invit_envoyer', 'Send my link'))}">${PART}<span>${x(T('commande.invit_envoyer', 'Send my link'))}</span></button>`;
   tal.innerHTML = `<div class="cmd-cut" aria-hidden="true"></div><section class="cmd-tal-in"${inv ? ' data-cmd-invit' : ''} aria-labelledby="cmd-iv-t">
    ${carte ? `<button class="cmd-st-mini" type="button" data-cmd-story-mini aria-label="${x(T('commande.story_modifier', 'Edit my story card'))}"><canvas width="1080" height="1920"></canvas><span class="cmd-st-zm">${ZOOM}</span></button>` : ''}
@@ -256,27 +256,29 @@
    if (!navigator.share) return copier();
    try { await navigator.share({ title: titreT, url: lien }); } catch (e) { /* partage annulé */ }
   });
-  if (carte) story(tal, o, soiree, lien, etat, copier);
+  if (carte) story(tal, o, soiree, lien, etat);
  }
 
  /* Carte « I'm going » : une image (canvas) pour la miniature, la fenêtre de réglages et le partage ; fichier préparé
     d'avance pour que le partage parte dans le geste de l'utilisateur (Safari). */
- function story(tal, o, soiree, lien, etat, copier) {
+ function story(tal, o, soiree, lien, etat) {
   const S = window.MKStory, zone = $('[data-cmd-ticket]');
   let photos = []; try { photos = JSON.parse(zone.getAttribute('data-cmd-carte') || '[]').filter(p => typeof p === 'string'); } catch (e) { photos = []; }
   if (!photos.length) photos = ['/images/background-picture.jpg'];
   const t0 = (o.tickets || [])[0] || {};
   const tk = racine.__tickets || [];
   const t = tk[0] || t0;
-  const etatC = { nom: true, couleur: '#e02c69', photo: Math.floor(Math.random() * photos.length) };
+  /* perso : photo du client (canvas réduit, gardé dans la page), cadre : sa position ; nomVu : prénom réglé à la main */
+  const etatC = { nom: true, nomVu: false, couleur: '#e02c69', photo: Math.floor(Math.random() * photos.length), perso: null, cadre: null };
   const evNom = soiree.nom || t.eventName || ((o.itemsPurchased || [])[0] || {}).name || '';
-  const donnees = () => ({ couverture: soiree.image || '', photo: photos[etatC.photo], logo: '/images/logo-makena-2026.png', event: evNom,
+  const donnees = () => ({ couverture: soiree.image || '', photo: photos[etatC.photo], perso: etatC.perso, cadre: etatC.cadre, logo: '/images/logo-makena-2026.png', event: evNom,
    infos: [t.eventDate, t.eventTime, t.eventLocation || soiree.ville].filter(Boolean).join(' · '),
    prenom: String(o.customerName || '').trim().split(/\s+/)[0], nom: etatC.nom, couleur: etatC.couleur,
    suite: T('commande.story_va', 'is going'), seul: T('commande.story_seul', 'I’m going') });
   const mini = tal.querySelector('[data-cmd-story-mini] canvas');
   let fichier = null, dlg = null, tour = 0, enCours = null;
-  const rendre = () => (enCours = dessinerTout());
+  /* l'image prête n'est plus à jour dès qu'un réglage change : jamais d'ancienne carte partagée */
+  const rendre = () => { fichier = null; return (enCours = dessinerTout().catch(() => { fichier = null; })); };
   const dessinerTout = async () => {
    const n = ++tour, cibles = [mini, dlg && dlg.querySelector('canvas')].filter(Boolean);
    cibles.forEach(c => { c.dataset.pret = '0'; });
@@ -284,43 +286,108 @@
    for (const c of cibles) await S.dessiner(c, d);
    if (n !== tour) return;
    cibles.forEach(c => { c.dataset.pret = '1'; });
-   try { fichier = await S.fichier(mini); } catch (e) { fichier = null; }
+   let f = null; try { f = await S.fichier(mini, !!d.perso); } catch (e) { /* mémoire pleine : le lien seul est partagé */ }
+   if (n === tour) fichier = f;
+  };
+  /* pendant le geste, seule la grande carte est redessinée, une fois par image */
+  let trame = 0;
+  const apercu = () => { if (!trame) trame = requestAnimationFrame(() => { trame = 0; if (dlg) S.dessiner(dlg.querySelector('canvas'), donnees()).catch(() => {}); }); };
+  const nomPhoto = () => (etatC.perso ? T('commande.story_changer', 'Change my photo') : T('commande.story_ajouter', 'Add my photo'));
+  const maj = () => {
+   const at = tal.querySelector('[data-cmd-story-ajouter]'); if (at) at.textContent = nomPhoto();
+   if (!dlg) return;
+   const p = !!etatC.perso, z = dlg.querySelector('[data-cmd-story-zoom]'), a = dlg.querySelector('[data-cmd-story-ajouter]'), g = dlg.querySelector('canvas');
+   dlg.querySelector('[data-cmd-story-nom]').setAttribute('aria-checked', String(etatC.nom));
+   dlg.classList.toggle('perso', p);
+   if (z) { z.closest('.cmd-dlg-z').hidden = !p; z.value = p ? etatC.cadre.z : 1; }
+   if (a) a.textContent = nomPhoto();
+   if (p) { g.tabIndex = 0; g.setAttribute('aria-label', T('commande.story_cadrer', 'Drag to move, pinch to zoom')); } else { g.removeAttribute('tabindex'); g.setAttribute('aria-label', T('commande.story_fenetre', 'Your story card')); }
+   const im = dlg.querySelector('[data-cmd-story-image]'); if (im) { URL.revokeObjectURL(im.src); im.remove(); g.hidden = false; }
+   dlg.querySelector('[data-cmd-story-etat]').textContent = '';
+  };
+  let choix = 0;
+  const brancherPhoto = bloc => {
+   const bt = bloc.querySelector('[data-cmd-story-ajouter]'), ch = bloc.querySelector('input[type=file]'); if (!bt || !ch) return;
+   bt.addEventListener('click', () => { ch.value = ''; ch.click(); });
+   ch.addEventListener('change', async () => {
+    const f = ch.files && ch.files[0]; if (!f) return;
+    const n = ++choix, dire = t => { etat.textContent = dlg && dlg.open ? '' : t; if (dlg) dlg.querySelector('[data-cmd-story-etat]').textContent = t; };
+    dire(''); bt.setAttribute('aria-busy', 'true');
+    try {
+     const img = await S.lirePhoto(f); if (n !== choix) return;
+     etatC.perso = img; etatC.cadre = S.cadrer(img, { cx: .5, cy: .45, z: 1 }); if (!etatC.nomVu) etatC.nom = false;
+     if (window.mkMesure) window.mkMesure('story_photo', {});
+     if (dlg && dlg.open && !dlg.classList.contains('mk-sort')) { maj(); rendre(); } else ouvrir();
+    } catch (e) { if (n === choix) dire(T('commande.story_illisible', 'We can’t open this photo. Try another one, or take a screenshot of it.')); }
+    finally { bt.removeAttribute('aria-busy'); }
+   });
   };
   const texte = `${evNom} · ${lien}`;
-  const partager = async () => {
-   if (window.mkMesure) window.mkMesure('story_share', {});
-   if (!fichier && enCours) { try { await enCours; } catch (e) { /* image pas prête : lien seul */ } }
-   const f = fichier;
-   if (f && navigator.canShare && navigator.share && navigator.canShare({ files: [f] })) {
-    try { await navigator.share({ files: [f], text: texte, title: evNom }); return; } catch (e) { if (e && e.name === 'AbortError') return; /* geste expiré : on enregistre l'image */ }
-   }
-   if (f) { const a = document.createElement('a'), u = URL.createObjectURL(f); a.href = u; a.download = f.name; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 4000); }
-   try { await navigator.clipboard.writeText(lien); etat.textContent = T('commande.story_enregistree', 'Image saved. Link copied: paste it on your story.'); } catch (e) { etat.textContent = lien; }
+  /* navigateur intégré d'une appli (Instagram, TikTok…) : pas d'enregistrement direct, l'image s'affiche pour être gardée en appuyant dessus */
+  const integre = () => /Instagram|FBAN|FBAV|FB_IAB|TikTok|musical_ly|BytedanceWebview|Snapchat|; wv\)/i.test(navigator.userAgent);
+  const montrer = f => {
+   if (!dlg || !dlg.open) ouvrir(true); else maj();
+   const g = dlg.querySelector('canvas'), im = new Image(); im.className = 'cmd-dlg-c'; im.alt = T('commande.story_fenetre', 'Your story card'); im.setAttribute('data-cmd-story-image', ''); im.src = URL.createObjectURL(f);
+   g.hidden = true; g.before(im); dlg.querySelector('[data-cmd-story-etat]').textContent = T('commande.story_appuyer', 'Press and hold your card to save it.');
   };
+  /* un seul partage à la fois ; un téléphone qui ne répond jamais ne bloque pas le bouton plus de 4 s */
+  let partage = 0;
+  const partager = async () => { if (Date.now() - partage < 4000) return; const t = partage = Date.now(); try { await envoyer(); } finally { if (partage === t) partage = 0; } };
+  const envoyer = async () => {
+   if (window.mkMesure) window.mkMesure('story_share', { photo: etatC.perso ? 'own' : 'site' });
+   if (!fichier && enCours) {
+    const bts = [tal, dlg].filter(Boolean).map(z => z.querySelector('[data-cmd-story-partage]')); bts.forEach(z => z.setAttribute('aria-busy', 'true'));
+    await enCours; bts.forEach(z => z.removeAttribute('aria-busy'));
+   }
+   const f = fichier;
+   let possible = false; try { possible = !!(f && navigator.share && navigator.canShare && navigator.canShare({ files: [f] })); } catch (e) { /* partage de fichier refusé : on enregistre l'image */ }
+   if (possible) {
+    try { await navigator.share({ files: [f], text: texte, title: evNom }); return; } catch (e) { if (e && (e.name === 'AbortError' || e.name === 'InvalidStateError')) return; /* geste expiré : on enregistre l'image */ }
+   }
+   if (f && integre()) { montrer(f); return; }
+   if (f) { const a = document.createElement('a'), u = URL.createObjectURL(f); a.href = u; a.download = f.name; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 4000); }
+   const n = tour; copie(f ? T('commande.story_enregistree', 'Image saved. Link copied: paste it on your story.') : T('commande.copie', 'Link copied.'), () => n === tour);
+  };
+  /* la copie du lien n'est pas attendue (certains téléphones ne répondent pas) ; un message arrivé après un autre réglage est oublié */
+  const copie = (t, utile = () => true) => { let p; try { p = navigator.clipboard.writeText(lien); } catch (e) { p = Promise.reject(e); } p.then(() => { if (utile()) dit(t); }, () => { if (utile()) dit(lien); }); };
+  const dit = t => { const o = dlg && dlg.open; etat.textContent = o ? '' : t; if (dlg) dlg.querySelector('[data-cmd-story-etat]').textContent = o ? t : ''; };
   tal.querySelector('[data-cmd-story-partage]').addEventListener('click', partager);
-  const ouvrir = () => {
+  const ouvrir = garder => {
    if (!dlg) {
     dlg = document.createElement('dialog'); dlg.className = 'cmd-dlg mk-glisse'; dlg.setAttribute('data-cmd-story', ''); dlg.setAttribute('aria-labelledby', 'cmd-dlg-t');
     dlg.innerHTML = `<div class="cmd-dlg-s"><div class="cmd-dlg-h"><p class="cmd-dlg-tt" id="cmd-dlg-t">${x(T('commande.story_fenetre', 'Your story card'))}</p><button class="cmd-dlg-x" type="button" data-cmd-story-fermer aria-label="${x(T('commande.fermer', 'Close'))}">${FERME}</button></div>
-     <canvas class="cmd-dlg-c" width="1080" height="1920"></canvas>
+     <canvas class="cmd-dlg-c" width="1080" height="1920" role="img"></canvas>
+     <p class="cmd-dlg-e" data-cmd-story-etat role="status" aria-live="polite"></p>
+     ${zone.hasAttribute('data-cmd-carte-perso') ? `<label class="cmd-dlg-l cmd-dlg-z" hidden><span>${x(T('commande.story_zoom', 'Zoom'))}</span><input type="range" min="1" max="3" step="0.05" value="1" data-cmd-story-zoom></label>
+     <div class="cmd-dlg-p"><button class="cmd-bo" type="button" data-cmd-story-ajouter></button><input type="file" accept="image/*" hidden tabindex="-1" aria-hidden="true"><p class="cmd-st-pv">${x(T('commande.story_prive', 'Your photo stays on your phone.'))}</p></div>` : ''}
      <div class="cmd-dlg-r"><div class="cmd-dlg-l"><span id="cmd-dlg-nom">${x(T('commande.story_nom', 'Show my name'))}</span><button class="cmd-sw" type="button" role="switch" aria-checked="true" aria-labelledby="cmd-dlg-nom" data-cmd-story-nom></button></div>
      <div class="cmd-dlg-l" role="group" aria-label="${x(T('commande.story_couleur', 'Colour'))}">${S.COULEURS.map(c => `<button class="cmd-pt" type="button" data-couleur="${c}" aria-pressed="${c === etatC.couleur}" aria-label="${x(NOMS_C[c] || c)}" style="--c:${c}"></button>`).join('')}<button class="cmd-dlg-ph" type="button" data-cmd-story-photo aria-label="${x(T('commande.story_photo', 'New photo'))}">${MELANGE}</button></div>
-     <div class="cmd-dlg-b"><button class="cmd-bo" type="button" data-cmd-story-lien>${x(T('commande.story_lien', 'Copy event link'))}</button><button class="cmd-pl" type="button" data-cmd-story-partage>${PART}<span>${x(T('commande.story_partager', 'Share to story'))}</span></button></div></div></div>`;
+     </div><div class="cmd-dlg-b"><button class="cmd-bo" type="button" data-cmd-story-lien>${x(T('commande.story_lien', 'Copy event link'))}</button><button class="cmd-pl" type="button" data-cmd-story-partage>${PART}<span>${x(T('commande.story_partager', 'Share to story'))}</span></button></div></div>`;
     document.body.append(dlg);
     const sw = dlg.querySelector('[data-cmd-story-nom]');
-    sw.addEventListener('click', () => { etatC.nom = !etatC.nom; sw.setAttribute('aria-checked', String(etatC.nom)); rendre(); });
+    sw.addEventListener('click', () => { etatC.nom = !etatC.nom; etatC.nomVu = true; maj(); rendre(); });
     dlg.querySelectorAll('[data-couleur]').forEach(b => b.addEventListener('click', () => {
-     etatC.couleur = b.dataset.couleur; dlg.querySelectorAll('[data-couleur]').forEach(z => z.setAttribute('aria-pressed', String(z === b))); rendre();
+     etatC.couleur = b.dataset.couleur; dlg.querySelectorAll('[data-couleur]').forEach(z => z.setAttribute('aria-pressed', String(z === b))); maj(); rendre();
     }));
-    dlg.querySelector('[data-cmd-story-photo]').addEventListener('click', () => { etatC.photo = (etatC.photo + 1) % photos.length; rendre(); });
-    dlg.querySelector('[data-cmd-story-lien]').addEventListener('click', copier);
+    dlg.querySelector('[data-cmd-story-photo]').addEventListener('click', () => {
+     choix++; if (etatC.perso) { etatC.perso = etatC.cadre = null; if (!etatC.nomVu) etatC.nom = true; } else etatC.photo = (etatC.photo + 1) % photos.length;
+     maj(); rendre();
+    });
+    brancherPhoto(dlg);
+    const zm = dlg.querySelector('[data-cmd-story-zoom]'), voir = c => { etatC.cadre = c; fichier = null; if (zm) zm.value = c.z; apercu(); };
+    if (zm) { zm.addEventListener('input', () => { if (etatC.perso) voir(S.cadrer(etatC.perso, etatC.cadre, 0, 0, zm.value)); }); zm.addEventListener('change', rendre); }
+    S.gestes(dlg.querySelector('canvas'), { lire: () => (etatC.perso ? { img: etatC.perso, cadre: etatC.cadre } : null), ecrire: voir, fin: rendre });
+    dlg.querySelector('[data-cmd-story-lien]').addEventListener('click', () => { const n = tour; copie(T('commande.copie', 'Link copied.'), () => n === tour); });
     dlg.querySelector('[data-cmd-story-partage]').addEventListener('click', partager);
     dlg.querySelector('[data-cmd-story-fermer]').addEventListener('click', () => window.MK.fermer(dlg));
     dlg.addEventListener('click', ev => { if (ev.target === dlg) window.MK.fermer(dlg); });
    }
-   dlg.showModal(); rendre();
+   /* fenêtre en train de descendre : elle remonte dès qu'elle est fermée */
+   if (dlg.open && dlg.classList.contains('mk-sort')) { dlg.addEventListener('close', () => ouvrir(garder), { once: true }); return; }
+   maj(); if (!dlg.open) dlg.showModal(); if (garder !== true) rendre();
   };
-  tal.querySelector('[data-cmd-story-mini]').addEventListener('click', ouvrir);
+  tal.querySelector('[data-cmd-story-mini]').addEventListener('click', () => ouvrir());
+  brancherPhoto(tal);
   rendre();
  }
 

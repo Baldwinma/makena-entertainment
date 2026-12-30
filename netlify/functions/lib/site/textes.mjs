@@ -213,6 +213,8 @@ export const GROUPES = [
     ['story_titre', 'Show you’re going', 1], ['story_partager', 'Share to story', 1], ['story_modifier', 'Edit my story card', 1], ['story_fenetre', 'Your story card', 1],
     ['story_nom', 'Show my name', 1], ['story_couleur', 'Colour', 1], ['story_photo', 'New photo', 1], ['story_lien', 'Copy event link', 1],
     ['story_va', 'is going', 1], ['story_seul', 'I’m going', 1], ['story_enregistree', 'Image saved. Link copied: paste it on your story.', 1], ['fermer', 'Close', 1],
+    ['story_ajouter', 'Add my photo', 1], ['story_changer', 'Change my photo', 1], ['story_prive', 'Your photo stays on your phone.', 1], ['story_zoom', 'Zoom', 1], ['story_cadrer', 'Drag to move, pinch to zoom', 1],
+    ['story_illisible', 'We can’t open this photo. Try another one, or take a screenshot of it.', 1], ['story_appuyer', 'Press and hold your card to save it.', 1],
     ['groupe', 'Coming with friends?', 1], ['groupe_d', 'Book together: each friend pays their part', 1],
   ] },
 ];

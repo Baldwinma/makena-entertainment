@@ -137,3 +137,5 @@ html[data-ad-theme=clair] .le-tag{color:#8A4B00}
 /* panneau d'un séjour : nombres deux par deux, prix de chaque chambre visible */
 .rg-champs[data-rg=sejours] :is(.mka-section,.mka-el-champs){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 12px;align-items:end}
 .rg-champs[data-rg=sejours] :is(.mka-section,.mka-el-champs)>:not(.mka-champ--court){grid-column:1/-1}
+.ma-photo{position:relative;margin:0 -18px 16px}.ma-photo img{display:block;width:100%;height:auto;aspect-ratio:2;object-fit:cover}.ma-photo figcaption{position:absolute;left:14px;bottom:12px}
+.vz .ma>.ma-details{margin:0 0 16px;padding:6px 16px 12px;border-radius:16px;background:#1A1410;color:#F4EDE2}.ma-details div{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid #3A3029}.ma-details dt{color:#D5C8B8}.ma-details dd{margin:0}.vz .ma .ma-details p{margin:10px 0 0;font-size:13px;line-height:1.4;color:#D5C8B8}

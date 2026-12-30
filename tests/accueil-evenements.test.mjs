@@ -60,6 +60,8 @@ test('villes : l\'adresse /#ev-paris amène à la carte de Paris et y pose le fo
   await ouvrir(p, '/#ev-paris');
   const dansVue = () => { const q = document.getElementById('ev-paris').getBoundingClientRect(); return q.top < innerHeight && q.bottom > 0; };
   assert.ok(await p.waitForFunction(dansVue, null, { timeout: 3000 }).then(() => true, () => false), 'Paris dans la vue');
+  /* la carte est dans la vue un instant avant de recevoir le focus : machine chargée, on l'attend */
+  await p.waitForFunction(() => document.getElementById('ev-paris').contains(document.activeElement), null, { timeout: 3000 }).catch(() => {});
   assert.deepEqual(await ouvert(p, 'ev-paris'), { vue: true, focus: true, cache: false });
   const q = await page({ javaScriptEnabled: false });
   await q.goto(srv.url + '/#ev-paris', { waitUntil: 'load' }); /* sans JS, le navigateur saute à l'ancre une fois la page chargée */

@@ -25,6 +25,7 @@ async function relancerPanier(supabase, s, envoyer = envoyerResend) {
     if ((data || []).length) return false;
     await mails.chargerEmails();
     const m = mails.emails().panier;
+    if (m.actif === false) return false; /* coupé dans l'Admin */
     const prenom = String(s.customer_details.name || '').trim().split(/\s+/)[0] || 'there';
     const v = { name: prenom };
     const lien = `${getBaseUrl(null)}/#panier`;

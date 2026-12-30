@@ -6,6 +6,7 @@ import { champEssai } from './essai.js';
 import { ouvrirPanneau } from './ventes-panneau.js';
 import { nombre, rang } from './ventes-pieces.js';
 import { bouton, dateHeure } from './listes-pieces.js';
+import { vueMail } from './vue-mail.js';
 import { blocCouleurs, blocOrdre, blocPhoto, blocPhotosBas, blocProgrammer, blocSoirees, couleursDe } from './campagne-blocs.js';
 
 etendre({
@@ -61,6 +62,7 @@ export async function ouvrirCampagne({ listes, depart, achatsLus }, { fonction, 
   let compte = null, essaye = null, valide = false, envoi = crypto.randomUUID(), occupe = false, numero = 0, minuterie, programme;
 
   const cadre = el('iframe', { class: 'an-cadre', sandbox: '', title: t('ca_apercu'), 'data-ca-apercu': true }), sujet = el('p', { class: 'an-sujet', 'data-ca-sujet': true });
+  const vue = vueMail(cadre);
   const err = el('p', { class: 'mka-err', id: 'ca-err', role: 'alert', 'data-ca-err': true }), dit = el('div', { 'aria-live': 'polite' }), etatEssai = el('p', { class: 'an-etat', 'data-ca-essaye': true }), nb = el('p', { class: 'an-nb', 'data-ca-compte': true, 'aria-live': 'polite' });
   const btEnvoi = bouton(t('ca_envoyer0'), envoyer, { 'data-ca-envoyer': true }); btEnvoi.classList.add('vz-bt--mal');
 
@@ -78,7 +80,7 @@ export async function ouvrirCampagne({ listes, depart, achatsLus }, { fonction, 
     const [v, q] = await Promise.allSettled([appeler({ action: 'apercu', contenu: contenu() }), appeler({ action: 'compte', contenu: contenu(), cible })]);
     if (moi !== numero) return;
     valide = v.status === 'fulfilled'; essaye = valide ? v.value.essaye : null; compte = q.status === 'fulfilled' ? q.value : null;
-    if (valide) { cadre.srcdoc = v.value.html; sujet.textContent = v.value.sujet; }
+    if (valide) { vue.montrer(v.value.html); sujet.textContent = v.value.sujet; }
     err.textContent = valide ? (compte ? '' : codeErreur(q.reason)) : codeErreur(v.reason);
     cadre.classList.remove('an-vieux'); peindre();
   }
@@ -144,7 +146,7 @@ export async function ouvrirCampagne({ listes, depart, achatsLus }, { fonction, 
   const surCible = () => { numero++; relire(); };
   remplir(zone,
     a.pret ? null : el('p', { class: 'mka-err', role: 'alert', 'data-ca-pret': 'non', texte: t('ca_pret') }),
-    el('div', { class: 'an-deux' }, reglages, el('div', { class: 'an-vue' }, el('h3', { texte: t('ca_apercu') }), sujet, cadre)),
+    el('div', { class: 'an-deux' }, reglages, el('div', { class: 'an-vue' }, el('h3', { texte: t('ca_apercu') }), sujet, vue.boutons, cadre)),
     el('section', {}, el('h3', { texte: t('ca_a') }), choix('liste', [['toutes', t('ca_toutes')], ...listes.map(l => [l.cle, l.nom])], cible.liste, v => { cible.liste = v; surCible(); }),
       achatsLus ? coche('pas', cible, 'pas', surCible) : null, coche('recents', cible, 'recents', surCible), nb),
     el('section', { class: 'an-fin' }, el('h3', { texte: t('ca_essai') }), etatEssai, essai.champ, err, dit, el('div', { class: 'vz-actes' }, essai.bouton, btEnvoi)),

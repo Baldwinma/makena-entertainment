@@ -8,6 +8,7 @@ const CLE = 'site:emails';
 const DEFAUTS_EMAILS = {
     contact: 'admin@makenaevents.com',
     billet: {
+        photo: true,
         sujet: 'You\'re in! Your ticket for {event}',
         titre: 'Your ticket is ready',
         bouton: 'Open my ticket',
@@ -15,6 +16,7 @@ const DEFAUTS_EMAILS = {
         aide: 'Can\'t see your QR code, or something looks off? Write to us at {contact} and we\'ll sort it out.'
     },
     pass: {
+        photo: true,
         sujet: 'You\'re in! Your {count} Makena tickets',
         titre: 'Your Makena Pass is ready',
         bouton: 'Open this ticket',
@@ -77,6 +79,7 @@ const DEFAUTS_EMAILS = {
         pied: 'You\'re getting this because you told us you were interested in a Makena group trip.'
     },
     panier: {
+        actif: true,
         theme: 'makena',
         sujet: '{name}, your Makena tickets are still waiting',
         titre: 'Still coming, {name}?',
@@ -85,24 +88,29 @@ const DEFAUTS_EMAILS = {
         pied: 'You\'re getting this because you agreed to hear from Makena at checkout. To stop these emails, just write to {contact}.'
     },
     groupe_orga: {
+        photo: true,
         sujet: 'Your group for {event} is set',
         titre: '{count} spots saved, {name}',
         intro: 'Nice one! Each friend got their own link to pay their share ({amount}). Pay yours now, then follow who has paid on your group page.\nSpots not paid by **{deadline}** go back on sale.',
         bouton: 'Open my group →'
     },
     groupe_invite: {
+        photo: true,
         sujet: '{organizer} saved you a spot at {event}',
         titre: 'Your spot is saved, {name}',
         intro: '{organizer} is getting the group together for **{event}** and saved a spot for you.\nPay your share of **{amount}** before **{deadline}** to get your ticket. After that, the spot goes back on sale.',
         bouton: 'Pay my share →'
     },
     groupe_rappel: {
+        actif: true,
+        photo: true,
         sujet: '{name}, your spot at {event} is still waiting',
         titre: 'Pay your share before {deadline}',
         intro: 'Quick reminder: {organizer} saved you a spot at **{event}**. Pay your share (**{amount}**) by **{deadline}** to keep it. After that, it goes back on sale.',
         bouton: 'Pay my share →'
     },
     groupe_fin: {
+        photo: true,
         sujet: 'Your group for {event}: the final list',
         titre: '{paid} of {count} spots paid',
         intro: 'Hey {name}, the payment window is now closed. Every paid ticket is confirmed and sent to each person. Unpaid spots went back on sale.',
@@ -133,6 +141,7 @@ const DEFAUTS_EMAILS = {
         intro: 'Hey {name}, your first payment of **{amount}** is done, and your tickets for **{event}** are on their way in a separate email.\nThe next payments will be taken from the same card on the dates below. Nothing else to do.'
     },
     fp_rappel: {
+        actif: true,
         sujet: 'Heads-up: {amount} for {event} on {date}',
         titre: 'Your next payment is coming up',
         intro: 'Hey {name}, payment {n} of {count} (**{amount}**) for **{event}** will be taken from your card on **{date}**.'
@@ -171,6 +180,7 @@ const DEFAUTS_EMAILS = {
         fin: 'Questions? Write to {contact}.'
     },
     retrouver: {
+        photo: true,
         sujet: 'Here are your Makena tickets',
         titre: 'Here are your tickets',
         intro: 'You asked for your tickets, so here they are. Show the QR code at the door and you\'re in.',
@@ -178,6 +188,7 @@ const DEFAUTS_EMAILS = {
         fin: 'Didn\'t ask for this? You can safely ignore this email. Questions? Write to {contact}.'
     },
     attente: {
+        actif: true,
         theme: 'auto',
         sujet: 'A spot just opened for {event}',
         titre: 'Good news: {event} has tickets again',
@@ -292,20 +303,29 @@ const DEFAUTS_EMAILS = {
     auto_pause: 3,
     camp_pied: 'You get this email because you signed up on makenaevents.com.',
     soiree_veille: {
+        photo: true,
         actif: true,
         sujet: 'See you tomorrow at {event}',
         titre: '{event} is tomorrow',
         intro: 'Hey {name}, it\'s almost time! Your ticket is in your inbox. We scan the QR code at the door, so keep it handy on your phone.',
+        conseils_voir: true,
+        conseils_titre: 'Before you go',
+        conseils: 'Charge your phone: your QR code is on it.\nCheck the details just above.\nComing with friends? Each person shows their own QR code.',
         bouton: 'See the event'
     },
     soiree_jour: {
+        photo: true,
         actif: true,
         sujet: 'Today: {event}',
         titre: 'See you today, {name}',
         intro: 'Today\'s the day! Have your QR code ready at the door, and come ready to dance 🤍',
+        conseils_voir: true,
+        conseils_titre: 'Today, in short',
+        conseils: 'Your QR code open on your phone.\nCheck the details just above.\nComing with friends? Each person shows their own QR code.',
         bouton: 'See the event'
     },
     soiree_lendemain: {
+        photo: true,
         actif: true,
         sujet: 'How was {event}?',
         titre: 'How was {event}?',

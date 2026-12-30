@@ -190,3 +190,10 @@ test('webhook : acompte remboursé → le plan s’arrête, plus aucun prélève
   assert.equal(r.statusCode, 200);
   assert.equal(PIS.pi_r.metadata.fp_etat, 'annule');
 });
+
+test('rappel 3 jours avant coupé dans Ventes › Envois automatiques : rien ne part', async () => {
+  const mails = createRequire(import.meta.url)('../netlify/functions/lib/emails-site.js'), vrai = mails.emails, charge = mails.chargerEmails, env = envois();
+  mails.emails = () => ({ ...vrai(), fp_rappel: { ...vrai().fp_rappel, actif: false } }); mails.chargerEmails = async () => true;
+  try { await ech.traiterEcheances({ stripe: fauxStripe(), aujourdhui: '2027-04-02', envoyer: env }); } finally { mails.emails = vrai; mails.chargerEmails = charge; }
+  assert.equal(env.liste.length, 0);
+});

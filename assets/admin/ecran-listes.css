@@ -78,3 +78,14 @@ html[data-ad-theme=clair] :is(.lg-etat[data-gr-etat=urgent],[data-gr-statut=atte
 }
 @media (max-width:899px){.an-deux{display:grid;grid-template-columns:minmax(0,1fr);gap:20px}}
 @media (prefers-reduced-motion:reduce){.an-cadre{transition:none}}
+/* cadrer une photo d'e-mail */
+.cd{box-sizing:border-box;width:min(640px,calc(100vw - 24px));max-width:none;max-height:calc(100dvh - 24px);margin:auto;padding:18px;border:1px solid var(--ligne);border-radius:22px;background:var(--papier);color:var(--encre);overflow:auto}.cd::backdrop{background:rgb(0 0 0/.72)}
+.cd-tete{display:flex;align-items:center;justify-content:space-between;gap:12px}.cd h2{margin:0;font-size:20px}.cd>.mka-aide{margin:10px 0 14px;font-size:15px}
+.cd-cadre{position:relative;overflow:hidden;width:100%;aspect-ratio:2;border-radius:14px;background:#14110F;cursor:grab;touch-action:none;user-select:none}.cd-cadre:active{cursor:grabbing}.cd-cadre img{position:absolute;max-width:none;height:auto;pointer-events:none}
+.cd-cadre:focus-visible{outline:3px solid var(--vz-lien,#2FD0E3);outline-offset:3px}
+.cd-reglages{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 14px;align-items:center;margin:14px 0;font-size:15px}.cd-reglages input{width:100%;height:44px;margin:0;accent-color:#2FD0E3}
+.cd-formes{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:10px}.cd .mka-bt{min-height:44px}.cd-formes [aria-pressed=true]{outline:3px solid #2FD0E3;outline-offset:-3px}
+.cd-actes{display:grid;gap:10px}@media (min-width:600px){.cd-actes{grid-template-columns:1fr 1fr}}
+.an-bas{flex:none;display:grid;gap:6px;width:120px}.an-bas .an-mot{width:120px;min-width:0;height:44px;padding:0 6px;font-size:13px}.an .mka-champ>.vz-bt[data-ca-cadrer]{width:auto}
+.an-modes{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border-radius:16px;background:var(--vz-haut)}.an-modes button{min-height:44px;border:0;border-radius:12px;background:none;color:var(--encre);font:inherit;font-size:15px;cursor:pointer}.an-modes [aria-pressed=true]{background:var(--encre);color:var(--papier);font-weight:600}
+.ea-ligne{display:flex;align-items:center;gap:16px;border-bottom:1px solid var(--vz-ligne)}.ea-nom{flex:1;min-width:0;display:grid;gap:4px;align-content:center;min-height:60px;padding:14px 0;border:0;background:none;color:var(--encre);font:inherit;font-size:16px;text-align:left}button.ea-nom{cursor:pointer}.ea-nom b{font-weight:600}.ea-nom small{font-size:14px;line-height:1.45;color:var(--mut)}

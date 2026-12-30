@@ -2,6 +2,7 @@
 // Réponse toujours identique, que l'e-mail ait acheté ou non : la page ne révèle jamais qui a un billet.
 // L'e-mail part seulement à l'adresse des billets, donc un tiers ne peut rien lire.
 const { getSupabase } = require('./lib/supabase');
+const { fichesSoirees, photoSoiree } = require('./lib/soiree-mail');
 const { champTropLong } = require('./lib/champs');
 const { tropDEnvois, REPONSE_429 } = require('./lib/limite');
 const { delai } = require('./lib/delais');
@@ -31,7 +32,7 @@ function message(billets, base) {
         const lien = `${base}/ticket?ticket=${encodeURIComponent(b.ticket_code)}`;
         const qr = `${base}/.netlify/functions/ticket-qr?ticket=${encodeURIComponent(b.ticket_code)}`;
         const quand = [b.event_date, b.event_time].filter(Boolean).map(mails.echapper).join('<br>');
-        return gab.rangee(gab.carte(`<p style="margin:0;${gab.TITRE};font-weight:700;font-size:19px;line-height:1.25">${mails.echapper(b.nom)}</p>`
+        return gab.rangee(gab.carte((b.photo && m.photo ? gab.image(b.photo, true) : '') + `<p style="margin:0;${gab.TITRE};font-weight:700;font-size:19px;line-height:1.25">${mails.echapper(b.nom)}</p>`
             + (quand ? `<p style="margin:10px 0 0;font-size:16px;line-height:1.5">${quand}</p>` : '')
             + (b.ticket_tier_name ? `<p style="margin:10px 0 0;font-size:14px;color:${gab.C.clair}">${mails.echapper(b.ticket_tier_name)}</p>` : '')
             + gab.qr(qr, 'QR code ' + b.ticket_code, b.ticket_code)), '0 22px 12px')
@@ -85,7 +86,8 @@ exports.handler = async function (event) {
         const montres = codePass.regrouper(billets, codePass.nomVip(noms)).map(b => b.soirees
             ? { ...b, nom: b.event_name, ticket_tier_name: b.soirees.length + ' parties' }
             : { ...b, nom: nomAffiche(noms, b.ticket_id, b.event_name), ticket_tier_name: nomRelease(b.ticket_id, b.ticket_tier_id, b.ticket_tier_name) });
-        const m = message(montres, base);
+        const fiches = await fichesSoirees();
+        const m = message(await Promise.all(montres.map(async b => ({ ...b, photo: b.soirees ? '' : await photoSoiree(fiches.get(b.ticket_id)) }))), base);
         const attachments = await piecesJointes(montres, base);
         const r = await fetch('https://api.resend.com/emails', {
             method: 'POST',

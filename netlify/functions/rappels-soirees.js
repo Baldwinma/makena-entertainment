@@ -13,6 +13,7 @@ const { nomsSoirees, liensSoirees } = require('./lib/noms-soirees');
 const mails = require('./lib/emails-site');
 const avis = require('./lib/avis');
 const gab = require('./lib/gabarit-mail');
+const { fichesSoirees, photoSoiree, lignesSoiree } = require('./lib/soiree-mail');
 
 const MARQUE = 'site:rappel:';
 const JOUR = 864e5;
@@ -28,13 +29,15 @@ function jourDe(date) {
 }
 
 const G = 'color:inherit';
-function corps(m, v, lien, etoiles) {
-    const details = [v.date, v.time, v.venue].filter(Boolean).map(mails.echapper).join('<br>');
+/** soiree : { photo, fiche } ; sans elle, les détails du billet suffisent. */
+function corps(m, v, lien, etoiles, { photo = '', fiche = null } = {}) {
+    const details = etoiles ? [] : lignesSoiree(fiche, v), conseils = etoiles || !m.conseils_voir ? [] : String(m.conseils || '').split('\n').map(x => x.trim()).filter(Boolean);
     const notes = etoiles ? `<p style="margin:0;font-size:38px;line-height:1.2;text-align:center">${[1, 2, 3, 4, 5].map(n =>
         `<a href="${mails.echapper(etoiles(n))}" style="display:inline-block;padding:0 6px;color:#E05A1B;text-decoration:none" aria-label="${n} star${n > 1 ? 's' : ''}">★</a>`).join('')}</p>` : '';
-    return { subject: mails.texte(m.sujet, v), html: gab.page({ titre: mails.html(m.titre, v, G), rangees: [
+    return { subject: mails.texte(m.sujet, v), html: gab.page({ titre: mails.html(m.titre, v, G), photo: m.photo ? photo : '', lien, rangees: [
         gab.texte(mails.html(m.intro, v, G)),
-        details && gab.rangee(gab.carte(`<p style="margin:0;${gab.TITRE};font-weight:700;font-size:19px;line-height:1.25">${mails.echapper(v.event)}</p><p style="margin:10px 0 0;font-size:16px;line-height:1.5">${details}</p>`)),
+        details.length && gab.tableau(mails.echapper(v.event), details),
+        conseils.length && gab.liste(mails.html(m.conseils_titre, v, G), conseils.map(x => mails.html(x, v, G))),
         notes && gab.rangee(notes),
         gab.rangee(gab.bouton(lien, mails.html(m.bouton, v, G))),
     ], pied: mails.html(mails.emails().pied, v, G) }) };
@@ -45,6 +48,8 @@ async function traiterRappels(supabase, {
     definitions = listTicketDefinitions,
     liens = () => liensSoirees(),
     noms = () => nomsSoirees(),
+    fiches = () => fichesSoirees(),
+    lireImage = undefined,
     charger = () => mails.chargerEmails(),
     maintenant = new Date()
 } = {}) {
@@ -82,7 +87,8 @@ async function traiterRappels(supabase, {
         if (error) throw error;
         for (const l of data || []) deja.add(l.key);
     }
-    const [carteLiens, carteNoms] = await Promise.all([liens(), noms()]);
+    const [carteLiens, carteNoms, carteFiches] = await Promise.all([liens(), noms(), fiches()]);
+    const photos = new Map(await Promise.all(ids.map(async id => [id, await photoSoiree(carteFiches.get(id), lireImage)])));
     const base = getBaseUrl(null).replace(/\/$/, '');
     for (const e of envois.values()) {
         if (deja.has(e.cle)) continue;
@@ -94,9 +100,9 @@ async function traiterRappels(supabase, {
             const page = base + chemin.split('#')[0];
             const c = encodeURIComponent(avis.jeton(e.billet, e.email));
             const etoiles = n => `${page}?avis=${c}&n=${n}#avis`;
-            m = corps(modeles[e.type], { ...v, date: '', time: '', venue: '' }, etoiles(5), etoiles);
+            m = corps(modeles[e.type], { ...v, date: '', time: '', venue: '' }, etoiles(5), etoiles, { photo: photos.get(e.billet) });
         } else {
-            m = corps(modeles[e.type], v, base + chemin);
+            m = corps(modeles[e.type], v, base + chemin, null, { photo: photos.get(e.billet), fiche: carteFiches.get(e.billet) });
         }
         try {
             await envoyer({ to: e.email, ...m, cle: e.cle.slice(MARQUE.length).replace(/:/g, '-') });

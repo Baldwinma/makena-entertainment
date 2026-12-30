@@ -36,3 +36,11 @@ test('production : l\'adresse principale reste, même si DEPLOY_PRIME_URL existe
   const env = { URL: 'https://makenaevents.com', CONTEXT: 'production', DEPLOY_PRIME_URL: 'https://main--makenaentertainments.netlify.app' };
   assert.equal(getBaseUrl({}, env), 'https://makenaevents.com');
 });
+
+test('aperçu reconnu à son hôte quand Netlify ne donne pas CONTEXT ; tout autre hôte est refusé', () => {
+  const { noterApercu } = require('../netlify/functions/lib/url-site.js'), env = { URL: 'https://makenaevents.com', SITE_NAME: 'makenaentertainments' };
+  const note = host => { noterApercu({ headers: { host } }, env); return getBaseUrl(null, env); };
+  assert.equal(note('deploy-preview-2--makenaentertainments.netlify.app'), 'https://deploy-preview-2--makenaentertainments.netlify.app');
+  for (const h of ['makenaevents.com', 'pirate.example', 'deploy-preview-2--pirate.netlify.app', 'deploy-preview-2--makenaentertainments.netlify.app.evil.test']) assert.equal(note(h), 'https://makenaevents.com', h);
+  assert.equal(getBaseUrl(null, { ...env, SITE_URL: 'https://autre.test' }), 'https://autre.test');
+});

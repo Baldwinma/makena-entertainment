@@ -1,5 +1,6 @@
 // Admin › Ventes › Clients › Inscrits › Envois automatiques. GET : chaque envoi, allumé ou non, son dernier départ.
 // POST { action, cle } : apercu ; essai (à une adresse) ; activer (refusé tant que ce texte n'a pas eu son essai) ; couper.
+const { noterApercu } = require('./lib/url-site');
 const { requireRole } = require('./lib/admin-auth');
 const mails = require('./lib/emails-site');
 const { adresseValide } = require('./lib/envoi-lots');
@@ -8,7 +9,7 @@ const { Refus, lireLigne, ecrireLigne } = require('./lib/campagne');
 const { TYPES, CLE_ACTIFS, CLE_JOURNAL, marqueDe, allume, exemple, sejoursDates } = require('./lib/envois-auto');
 const { outils } = require('./envois-auto');
 
-/* déjà en place avant ; leur interrupteur, quand ils en ont un, est dans Réglages › E-mails */
+/* déjà en place avant ; leur interrupteur est celui de Réglages › E-mails (même réglage enregistré) */
 const ANCIENS = ['ouverture', 'ouverture_sejour', 'ouverture_rappel', 'attente', 'panier', 'groupe_rappel', 'fp_rappel', 'soiree_veille', 'soiree_jour', 'soiree_lendemain'];
 const json = (statusCode, body) => ({ statusCode, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }, body: JSON.stringify(body) });
 
@@ -77,4 +78,4 @@ async function traiter(event, { requireRole: exiger = requireRole, getSupabase =
     }
 }
 exports.traiter = traiter;
-exports.handler = event => traiter(event);
+exports.handler = event => { noterApercu(event); return traiter(event); };

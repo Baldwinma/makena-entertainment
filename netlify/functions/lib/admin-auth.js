@@ -12,16 +12,47 @@ function sign(value) {
         .digest('base64url');
 }
 
-/** Jeton signé de 12 h. Sans rôle précisé : propriétaire d'un compte de l'environnement (comme avant les comptes nommés). */
-function createAdminToken(username, { role = 'proprietaire', src = 'env' } = {}) {
+const HEURE = 60 * 60;
+const JOUR = 24 * HEURE;
+/* Durée sans se servir de l'admin : « Rester connecté » ou non. Elle repart à chaque prolongation, jusqu'à DUREE_MAX après la connexion. */
+const DUREE = 12 * HEURE;
+const DUREE_RESTER = 30 * JOUR;
+const DUREE_MAX = 90 * JOUR;
+
+/** Marque du mot de passe d'un compte de l'environnement (illisible sans le secret) : le changer coupe ses sessions. */
+const marque = (nom, mdp) => sign(`mdp:${String(nom).toLowerCase()}:${mdp}`).slice(0, 22);
+
+/** Jeton signé. Sans rôle précisé : propriétaire d'un compte de l'environnement (comme avant les comptes nommés). */
+function createAdminToken(username, { role = 'proprietaire', src = 'env', rester = false, mdp = '' } = {}) {
     const iat = Math.floor(Date.now() / 1000);
-    const payload = {
+    return signer({
         username,
         role,
         src,
         iat,
-        exp: iat + 60 * 60 * 12
-    };
+        conn: iat,
+        exp: iat + (rester ? DUREE_RESTER : DUREE),
+        ...(rester ? { rester: true } : {}),
+        ...(src === 'env' && mdp ? { marque: marque(username, String(mdp).trim()) } : {})
+    });
+}
+
+/** Session valable et déjà un peu ancienne : nouveau jeton, même heure de connexion. Sinon null (rien à prolonger). */
+function prolonger(p) {
+    const iat = Math.floor(Date.now() / 1000);
+    if (!p.conn || iat - p.iat < (p.rester ? JOUR : HEURE)) return null;
+    const exp = Math.min(iat + (p.rester ? DUREE_RESTER : DUREE), p.conn + DUREE_MAX);
+    return exp > p.exp ? signer({ ...p, iat, exp }) : null;
+}
+
+/** Compte de l'environnement : son mot de passe est toujours celui de la connexion. Sans marque : session courte seulement. */
+function motDePasseInchange(p) {
+    if (p.src !== 'env') return true;
+    if (!p.marque) return !p.rester;
+    return comptes.comptesEnv().some(c => comptes.memeNom(c.nom, p.username) && marque(p.username, c.mdp) === p.marque);
+}
+
+function signer(payload) {
     const encodedPayload = base64url(JSON.stringify(payload));
     return `${encodedPayload}.${sign(encodedPayload)}`;
 }
@@ -46,7 +77,7 @@ function verifyAdminToken(token) {
             return null;
         }
         if (!payload.role) payload.role = 'proprietaire';
-        if (!comptes.ROLES.includes(payload.role)) return null;
+        if (!comptes.ROLES.includes(payload.role) || !motDePasseInchange(payload)) return null;
         return payload;
     } catch (error) {
         return null;
@@ -72,6 +103,7 @@ async function requireRole(event, permission, lire) {
 
 module.exports = {
     createAdminToken,
+    prolonger,
     requireAdmin,
     requireRole,
     aLeDroit

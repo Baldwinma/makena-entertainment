@@ -18,6 +18,7 @@ const T = {
   connexion_texte: ['Modifiez les pages du site sans toucher au code.', 'Edit the site pages without touching code.'],
   identifiant: ['Identifiant', 'Username'],
   mot_de_passe: ['Mot de passe', 'Password'],
+  connexion_rester: ['Rester connecté sur cet appareil', 'Stay logged in on this device'],
   se_connecter: ['Se connecter', 'Log in'],
   connexion_echec: ['Identifiant ou mot de passe incorrect. Vérifiez-les et réessayez.', 'Wrong username or password. Check them and try again.'],
   connexion_reseau: ['Connexion impossible pour le moment. Réessayez dans un instant.', 'Cannot log in right now. Try again in a moment.'],

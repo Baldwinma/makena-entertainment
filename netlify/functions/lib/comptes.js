@@ -100,19 +100,23 @@ function viderCache() { cache = { t: 0, v: null }; }
 /** Un jeton de compte stocké reste valable tant que le compte existe, est actif, garde son rôle et son mot de passe. */
 async function jetonToujoursValable(p, lire = k => lireSupabase(k)) {
     if (p.src !== 'compte') return true;
+    /* refus d'après une liste gardée en mémoire : relue avant de conclure (compte tout juste créé, rouvert ou modifié) */
+    if (Date.now() - cache.t < CACHE_MS && cache.v && compteValable(cache.v, p)) return true;
     let l;
-    if (Date.now() - cache.t < CACHE_MS && cache.v) l = cache.v;
-    else {
-        try { l = await lireComptes(lire); cache = { t: Date.now(), v: l }; } catch (err) {
-            // Panne passagère : la dernière liste connue sert encore ; sans elle, l'erreur remonte (503), jamais une déconnexion.
-            console.error('comptes :', err.message);
-            if (!cache.v) throw err;
-            l = cache.v;
-        }
+    try { l = await lireComptes(lire); cache = { t: Date.now(), v: l }; } catch (err) {
+        // Panne passagère : la dernière liste connue sert encore ; sans elle, l'erreur remonte (503), jamais une déconnexion.
+        console.error('comptes :', err.message);
+        if (!cache.v) throw err;
+        l = cache.v;
     }
+    return compteValable(l, p);
+}
+
+/** Compte présent, actif, même rôle, et inchangé depuis la connexion (l'heure de connexion survit aux prolongations). */
+function compteValable(l, p) {
     const c = l.find(x => memeNom(x.nom, p.username));
     if (!c || c.actif === false || c.role !== p.role) return false;
-    return !c.depuis || Math.floor(Date.parse(c.depuis) / 1000) <= (p.iat || 0);
+    return !c.depuis || Math.floor(Date.parse(c.depuis) / 1000) <= (p.conn || p.iat || 0);
 }
 
 module.exports = { CLE, ROLES, PERMISSIONS, FORMAT_NOM, MDP_MIN, MDP_MAX, autorise, hacher, verifierMdp, comptesEnv, lireSupabase, analyser, lireComptes, authentifier, jetonToujoursValable, viderCache, memeNom };

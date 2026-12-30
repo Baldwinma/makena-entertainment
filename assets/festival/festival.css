@@ -59,6 +59,11 @@ html.fs-js .fs .fs-rv:not(.in){opacity:0;transform:translateY(26px)}
 /* lieu juste après l'horaire, en texte courant, coupé proprement s'il est long (adresse complète au survol) */
 .fs-m .fs-lieu{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:500 14px var(--body,inherit);letter-spacing:0;text-transform:none;color:var(--ink)}
 .fs-m .fs-lieu::before{content:"·";margin-right:6px;color:var(--mut)}
+/* phrase d'urgence (Admin › page de la soirée) : même bandeau que sur la landing (.ld-fomo) */
+.fs-fm{display:flex;align-items:center;gap:9px;margin:10px 0 8px;padding:10px 12px;border-radius:12px;background:color-mix(in srgb,var(--sun) 13%,transparent);color:var(--ink);font-size:15px;font-weight:700;line-height:1.3;text-wrap:balance}
+.fs-fm i{flex:none;width:9px;height:9px;border-radius:50%;background:var(--sun)}
+.fs-fm span{min-width:0;overflow-wrap:anywhere}
+@media(prefers-reduced-motion:no-preference){.fs-fm i{animation:fs-fm 1.8s ease-out infinite}@keyframes fs-fm{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--sun) 60%,transparent)}70%,100%{box-shadow:0 0 0 8px transparent}}}
 .fs-tag{display:inline-flex;margin-top:6px;padding:2px 8px;border-radius:8px;background:color-mix(in srgb,var(--tide,#06717F) 14%,transparent);color:var(--tide,#065F6D);font-weight:600;font-size:14px}
 .fs-ds{margin-top:4px;font-size:15px;line-height:1.45;color:var(--mut);display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow:hidden}
 /* prix et bouton pour commander, sur une ligne */

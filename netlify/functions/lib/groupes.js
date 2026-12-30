@@ -12,6 +12,7 @@ const { nomsSoirees, nomAffiche } = require('./noms-soirees');
 const PREFIXE = 'site:groupe:';
 const DELAI_H = 48;
 const RAPPEL_H = 24;
+const PROLONGE_H = 24, PROLONGE_MAX_H = 168; // « + 24 h » de l'équipe, 7 jours au plus après la création
 const MAX_PERSONNES = 10;
 const ID = /^[a-f0-9]{12}$/;
 const JETON = /^[A-Za-z0-9_-]{16,40}$/;
@@ -115,12 +116,31 @@ async function relier(supabase, src, g) {
     }
 }
 
+/** Nouveau délai (+ 24 h), ou null : 7 jours au plus après la création, et jamais après le jour de la soirée. */
+function delaiProlonge(g, jourSoiree) {
+    const n = Date.parse(g.expire) + PROLONGE_H * 3600e3, cree = Date.parse(g.cree);
+    if (!Number.isFinite(n) || (Number.isFinite(cree) && n > cree + PROLONGE_MAX_H * 3600e3)) return null;
+    const soiree = Date.parse(jourSoiree || '');
+    return Number.isFinite(soiree) && n > soiree ? null : new Date(n).toISOString();
+}
+
+/** Pousse le délai : les places encore bloquées d'abord, puis le groupe (le rappel automatique repart pour le nouveau délai). */
+async function prolonger(supabase, g, expire, maintenant = new Date().toISOString()) {
+    const { error } = await supabase.from('event_ticket_reservations').update({ expires_at: expire, updated_at: maintenant })
+        .in('stripe_session_id', g.parts.map((_, k) => resaId(g.id, k))).eq('status', 'pending').gt('expires_at', maintenant);
+    if (error) throw new Error('event_ticket_reservations: ' + error.message);
+    const n = { ...g, expire, rappel: false };
+    await ecrire(supabase, n);
+    return n;
+}
+
 const prix = (cents, devise) => new Intl.NumberFormat('en-US', { style: 'currency', currency: String(devise || 'usd').toUpperCase(), minimumFractionDigits: cents % 100 ? 2 : 0 }).format(cents / 100);
 const dateLimite = iso => new Date(iso).toLocaleString('en-US', { weekday: 'short', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit', timeZone: 'UTC', timeZoneName: 'short' });
 
-/** E-mail du modèle `type` (Réglages › E-mails) avec un bouton vers `lien`. */
-function message(type, v, lien, extra = '', pied = '') {
+/** E-mail du modèle `type` (Réglages › E-mails) avec un bouton vers `lien`. Un modèle avec un thème passe en affiche (visuel : photo, prix, dates). */
+function message(type, v, lien, extra = '', pied = '', visuel = {}) {
     const m = mails.emails()[type];
+    if (m.theme) return require('./annonce-mail').rediger(m, v, { lien, extra, pied, visuel });
     const G = 'color:inherit';
     const html = gab.page({ titre: mails.html(m.titre, v, G), rangees: [
         gab.texte(mails.html(m.intro, v, G)),
@@ -144,4 +164,4 @@ async function inviter(g, base, envoyer = envoyerResend) {
     return rates;
 }
 
-module.exports = { liberer, PREFIXE, DELAI_H, RAPPEL_H, MAX_PERSONNES, ID, JETON, nouvelId, nouveauJeton, resaId, lienPart, lire, avecNomActuel, ecrire, equipe, relier, statuts, vuePublique, message, valeurs, inviter, prix, dateLimite };
+module.exports = { liberer, delaiProlonge, prolonger, PREFIXE, DELAI_H, RAPPEL_H, MAX_PERSONNES, ID, JETON, nouvelId, nouveauJeton, resaId, lienPart, lire, avecNomActuel, ecrire, equipe, relier, statuts, vuePublique, message, valeurs, inviter, prix, dateLimite };

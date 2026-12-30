@@ -336,10 +336,15 @@ test('Clients › Groupes : en cours d’abord, parts payées, qui manque, reste
     await p.waitForSelector('.vz-pan[open] [data-gr-parts]');
     const l = await textes(p, '[data-gr-parts] li');
     assert.equal(l.length, 3); assert.match(l[0], /Lio.*(En attente|Waiting).*lio@x\.io/); assert.match(l[1], /Ana.*(Payé|Paid)/);
-    assert.equal(await p.getAttribute('[data-gr-relancer]', 'href'), 'mailto:?bcc=lio%40x.io,bob%40x.io');
+    assert.match(await p.textContent('[data-gr-relancer]'), /Relancer les 2|Remind the 2/); assert.equal(await p.locator('[data-gr-lien]').count(), 2, 'un bouton par ami qui manque, pas pour celui qui a payé');
+    assert.equal(await p.locator('[data-lg-alerte="1"]').count(), 1, 'pastille : un délai finit dans moins de 24 h');
     await controles(p, largeur);
     const envois = [];
-    await p.route('**/.netlify/functions/admin-groupes', r => { if (r.request().method() === 'POST') { envois.push(r.request().postDataJSON()); return r.fulfill(json(200, { id: 'bbbbbbbbbbbb' })); } return r.fallback(); });
+    await p.route('**/.netlify/functions/admin-groupes', r => { if (r.request().method() === 'POST') { envois.push(r.request().postDataJSON()); return r.fulfill(json(200, { id: 'bbbbbbbbbbbb', envoyes: 1, refuses: 0, expire: ilYa(-2) })); } return r.fallback(); });
+    await p.click('[data-gr-lien="2"]'); await p.waitForFunction(() => /Bob/.test(document.querySelector('[data-ad-etat]')?.textContent || ''));
+    p.once('dialog', d => { assert.match(d.message(), /24 h/); d.accept(); });
+    await p.click('[data-gr-plus24]'); await p.waitForFunction(() => /Nouveau délai|New deadline/.test(document.querySelector('[data-ad-etat]')?.textContent || ''));
+    assert.deepEqual(envois.splice(0), [{ id: 'bbbbbbbbbbbb', action: 'relancer', k: 2 }, { id: 'bbbbbbbbbbbb', action: 'prolonger' }]);
     p.once('dialog', d => d.accept());
     await p.click('[data-gr-annuler]');
     await p.waitForFunction(() => !document.querySelector('.vz-pan[open]'));

@@ -25,7 +25,7 @@ test('24 h avant le délai : rappel aux seuls non-payés, une seule fois', async
   await traiterGroupes(b, { envoyer, maintenant: new Date('2026-06-02T10:30:00Z') });
   assert.deepEqual(mails.map(m => m.to).sort(), ['ines@x.co', 'sam@x.co']);
   assert.ok(mails[0].html.includes('https://makenaevents.com/groupe?g=a1b2c3d4e5f6&amp;t=tok'));
-  assert.ok(mails.every(m => /^groupe-rappel-a1b2c3d4e5f6-\d$/.test(m.cle)));
+  assert.ok(mails.every(m => /^groupe-rappel-a1b2c3d4e5f6-\d-\d+$/.test(m.cle)));
   assert.equal(lireG(b).rappel, true);
   await traiterGroupes(b, { envoyer, maintenant: new Date('2026-06-02T11:30:00Z') });
   assert.equal(mails.length, 2, 'pas de second rappel');

@@ -79,6 +79,7 @@ export async function afficherVentes(main, ctx, { aJour = false } = {}) {
   const lectures = {
     voyages: charge(() => import('./voyages.js'), (m, z) => m.afficherVoyages(z, outils)), afriskii: charge(() => import('./partenaire.js'), (m, z) => m.afficherAfriskii(z, outils)),
     listes: charge(() => import('./listes.js'), (m, z) => m.afficherListes(z, outils)), groupes: charge(() => import('./groupes.js'), (m, z) => m.afficherGroupes(z, outils)),
+    alerte: () => Promise.all([fonction('admin-groupes'), import('./listes-calc.js')]).then(([r, c]) => c.groupesPresses(r.groupes || [])),
   };
   const surVoyages = location.hash.startsWith('#/voyages');
   let principal = null;

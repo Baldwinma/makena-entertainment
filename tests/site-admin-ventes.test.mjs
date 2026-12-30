@@ -80,6 +80,7 @@ test('remboursement : montant prévu, confirmation qui nomme l’acheteur, requ�
       '**/.netlify/functions/admin-event-blast*': r => {
         if (r.request().method() === 'GET') return r.fulfill(json(200, { buyers: [{ name: 'Ama', email: 'ama@x.com' }, { name: 'Kojo', email: 'k@x.com' }] }));
         envois.blast.push({ url: r.request().url(), corps: JSON.parse(r.request().postData()) });
+        if (envois.blast.at(-1).corps.test) return r.fulfill(json(200, { sent: 1, failed: [], total: 1, test: true }));
         return r.fulfill(json(200, { sent: 2, failed: [], total: 2 }));
       },
       '**/.netlify/functions/admin-issue-refund': r => { envois.remb.push(JSON.parse(r.request().postData())); r.fulfill(json(200, { ok: true, refundId: 're_1', status: 'succeeded', amount: JSON.parse(r.request().postData()).amount })); },
@@ -125,9 +126,15 @@ test('remboursement : montant prévu, confirmation qui nomme l’acheteur, requ�
     assert.match(await p.textContent('#ve-email-err'), /objet|subject/i);
     await p.fill('#ve-objet', 'Change of venue');
     await p.fill('#ve-message', 'Hi {name},\nNew venue.');
-    p.once('dialog', d => { assert.match(d.message(), /2/); d.accept(); });
     await p.click('[data-ve-envoyer]');
-    await p.waitForSelector('[data-ve-resultat] .mka-note');
+    assert.match(await p.textContent('#ve-email-err'), /essai|test/i, 'rien ne part sans essai'); assert.equal(envois.blast.length, 0);
+    await p.fill('#ve-essai', 'moi@makenaevents.com'); await p.click('[data-ve-essai]'); await p.waitForSelector('[data-ve-resultat] .mka-note');
+    await p.fill('#ve-message', 'Hi {name},\nNew venue!'); await p.click('[data-ve-envoyer]');
+    assert.match(await p.textContent('#ve-email-err'), /essai|test/i, 'message changé : nouvel essai'); assert.equal(envois.blast.length, 1);
+    await p.fill('#ve-message', 'Hi {name},\nNew venue.');
+    p.once('dialog', d => { assert.match(d.message(), /2/); d.accept(); });
+    await Promise.all([p.waitForResponse(r => /admin-event-blast/.test(r.url())), p.click('[data-ve-envoyer]')]);
+    assert.equal(envois.blast.shift().corps.test, 'moi@makenaevents.com');
     const { envoi, ...reste } = envois.blast[0].corps;
     assert.deepEqual(reste, { eventId: 'dc_all_white_boat_party', subject: 'Change of venue', body: 'Hi {name},\nNew venue.' });
     assert.match(envoi, /^[\w-]{8,64}$/, 'un identifiant par clic : renvoyer le même jour repart');

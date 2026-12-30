@@ -72,3 +72,44 @@ test('POST annuler : places non payées remises en vente, parts payées gardées
     assert.ok(liste[0].annule);
   } finally { annuler.envoyer = avant; }
 });
+
+const poster = corps => handler({ httpMethod: 'POST', headers: { authorization: 'Bearer ' + createAdminToken('lea') }, body: JSON.stringify(corps) });
+const fonction = require('../netlify/functions/admin-groupes.js');
+async function avecEnvois(faire, refus = () => false) {
+  const envois = [], avant = fonction.envoyer;
+  fonction.envoyer = async m => { if (refus(m)) throw new Error('refusé'); envois.push(m); };
+  try { await faire(envois); } finally { fonction.envoyer = avant; }
+}
+const ouvert = (expire = futur, cree = new Date().toISOString()) => {
+  const b = fausseBase({ app_settings: [groupe('eeeeeeeeeeee', cree, expire, ['Lio', 'Ana', 'Bob'])],
+    event_ticket_reservations: [resa('eeeeeeeeeeee', 0, 'paid', expire), resa('eeeeeeeeeeee', 1, 'pending', expire), resa('eeeeeeeeeeee', 2, 'pending', expire)] }, { reel: true });
+  utiliserBase(b); return b;
+};
+const ligne = b => JSON.parse(b.tables.app_settings[0].value);
+
+test('POST relancer : chaque ami reçoit SON lien, jamais celui qui a payé, pas deux fois en 10 minutes', () => avecEnvois(async envois => {
+  const b = ouvert(), id = 'eeeeeeeeeeee';
+  assert.equal((await poster({ id, action: 'relancer', k: 1 })).statusCode, 200);
+  assert.deepEqual(envois.map(m => m.to), ['ana@x.co']); assert.match(envois[0].html, new RegExp(`g=${id}&amp;t=${'j'.repeat(20)}Ana"`));
+  assert.ok(ligne(b).relances['1']);
+  assert.equal((await poster({ id, action: 'relancer', k: 1 })).statusCode, 429);
+  assert.equal((await poster({ id, action: 'relancer', k: 0 })).statusCode, 409, 'déjà payé');
+  assert.equal(JSON.parse((await poster({ id, action: 'relancer' })).body).envoyes, 1, 'seulement celui pas relancé');
+  assert.deepEqual(envois.map(m => m.to), ['ana@x.co', 'bob@x.co']);
+  const vu = JSON.parse((await appel()).body).groupes[0]; assert.ok(vu.parts[1].relance); assert.ok(!vu.parts[0].relance);
+  assert.equal((await poster({ id, action: 'autre' })).statusCode, 400); assert.ok(!ligne(b).annule, 'une action inconnue n’annule rien');
+}));
+
+test('POST prolonger : + 24 h pour le groupe et les places bloquées, rappel remis, nouveau délai écrit ; 7 jours au plus', () => avecEnvois(async envois => {
+  const b = ouvert(), r = JSON.parse((await poster({ id: 'eeeeeeeeeeee', action: 'prolonger' })).body), attendu = new Date(Date.parse(futur) + 86400e3).toISOString();
+  assert.equal(r.expire, attendu); assert.deepEqual([ligne(b).expire, ligne(b).rappel], [attendu, false]);
+  assert.deepEqual(b.tables.event_ticket_reservations.map(x => x.expires_at), [futur, attendu, attendu]);
+  assert.deepEqual(envois.map(m => m.to), ['ana@x.co', 'bob@x.co']); assert.match(envois[0].html, new RegExp(require('../netlify/functions/lib/groupes.js').dateLimite(attendu)));
+  ouvert(futur, new Date(Date.now() - 6 * 86400e3).toISOString());
+  assert.deepEqual((x => [x.statusCode, JSON.parse(x.body).code])(await poster({ id: 'eeeeeeeeeeee', action: 'prolonger' })), [409, 'maximum']);
+  ouvert(passe); assert.equal((await poster({ id: 'eeeeeeeeeeee', action: 'prolonger' })).statusCode, 409);
+}));
+
+test('POST relancer : e-mail refusé → dit, rien n’est noté', () => avecEnvois(async () => {
+  const b = ouvert(); assert.equal((await poster({ id: 'eeeeeeeeeeee', action: 'relancer' })).statusCode, 502); assert.ok(!ligne(b).relances);
+}, () => true));

@@ -32,6 +32,7 @@ function routes(envois, extra = {}) {
     },
     '**/.netlify/functions/admin-trip-blast': r => {
       const x = req(r); if (x.m === 'GET') return r.fulfill(json(200, { contacts: [{ first_name: 'Yaw', email: 'yaw@x.com' }, { first_name: 'Abena', email: 'abena@x.com' }] }));
+      if (x.corps.test && envois.essais) { envois.essais.push(x.corps); return r.fulfill(json(200, { sent: 1, failed: [], total: 1, test: true })); }
       envois.blast.push(x.corps);
       return r.fulfill(json(200, envois.blast.length === 1 ? { sent: 1, failed: [{ email: 'abena@x.com', error: 'x' }], total: 2 } : { sent: 1, failed: [], total: 1 }));
     },
@@ -103,6 +104,10 @@ test('réservations : filtres, lien de solde, relance, suppression confirmée, l
     assert.match(await p.textContent('[data-vo-colocs]'), /Owusu/);
 
     // Liste d'intérêt : envoi confirmé puis nouvel essai des seuls échecs.
+    envois.essais = [];
+    await p.getByRole('button', { name: /Send the email \(2\)|Envoyer l’e-mail \(2\)/ }).click();
+    assert.match(await p.textContent('#vo-essai-err'), /essai|test/i); assert.equal(envois.blast.length, 0, 'rien ne part sans essai');
+    await p.fill('#vo-essai', 'moi@makenaevents.com'); await p.click('[data-vo-essai]'); await p.waitForFunction(() => /moi@/.test(document.querySelector('[data-vo-essai-resultat]').textContent));
     p.once('dialog', d => { assert.match(d.message(), /2/); d.accept(); });
     await p.getByRole('button', { name: /Send the email \(2\)|Envoyer l’e-mail \(2\)/ }).click();
     await p.getByRole('button', { name: /Retry the failures \(1\)|Réessayer les échecs \(1\)/ }).waitFor();

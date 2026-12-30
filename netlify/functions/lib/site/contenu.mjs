@@ -348,7 +348,7 @@ export async function chargerOffres(lireReglage, { maintenant = new Date() } = {
 }
 
 /** Ce qu'une page met en vente aujourd'hui, ou null. libre : achat par un lien, sans billet du catalogue à vérifier. */
-const VENTE = {
+export const VENTE = {
   festival: d => enVenteAujourdhui(d) && { ville: d.ville, debut: d.debut, fin: d.fin,
     billets: [...(d.evenements || []).flatMap(ev => [ev.billet_id, ...(Array.isArray(ev.billets) ? ev.billets.map(b => b && b.billet_id) : [])]), ...((d.packages && d.packages.liste) || []).map(p => p.billet_id)] },
   evenement: d => d.statut === 'en_vente' && { ville: d.nom, debut: d.date, fin: d.date, billets: [d.billet_id], libre: Boolean(d.billets), parent: String(d.festival?.lien || '').split('#')[0] },

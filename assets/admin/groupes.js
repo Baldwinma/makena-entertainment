@@ -5,7 +5,7 @@ import { el, remplir, squelette } from './dom.js';
 import { feuille } from './mouvement.js';
 import { ouvrirPanneau, fermerPanneau } from './ventes-panneau.js';
 import { argent, nombre, rang, sommes, vide } from './ventes-pieces.js';
-import { etatGroupe, rangerGroupes, resteEncaisser, tempsRestant } from './listes-calc.js';
+import { etatGroupe, groupesPresses, rangerGroupes, resteEncaisser, tempsRestant } from './listes-calc.js';
 import { bouton, dateCourte, dateHeure, erreur, puces, recherche, trio } from './listes-pieces.js';
 
 etendre({
@@ -18,7 +18,13 @@ etendre({
   gr_complet: ['Tout payé', 'Fully paid'], gr_fini: ['Terminé', 'Closed'], gr_annule: ['Annulé', 'Cancelled'],
   gr_paye: ['Payé', 'Paid'], gr_attente: ['En attente', 'Waiting'], gr_libere: ['Remise en vente', 'Back on sale'],
   gr_part: ['par personne', 'per person'], gr_encaisse: ['encaissés', 'collected'], gr_delai: ['délai', 'deadline'], gr_personnes: ['Les personnes', 'People'],
-  gr_relancer: ['Écrire à ceux qui manquent', 'Email the missing ones'],
+  gr_relancer: ['Relancer les {n} qui manquent', 'Remind the {n} missing'], gr_lien: ['Renvoyer son lien', 'Resend their link'],
+  gr_relance_ok: ['Lien renvoyé à {q}.', 'Link sent to {q}.'], gr_relances_ok: ['Liens renvoyés : {n}.', 'Links sent: {n}.'], gr_relance_le: ['relancé le {d}', 'reminded {d}'], gr_refuses: ['E-mails refusés : {n}.', 'Emails refused: {n}.'],
+  gr_plus24: ['Donner 24 h de plus', 'Give 24 more hours'], gr_plus24_conf: ['Donner 24 h de plus au groupe « {n} » ? Les places restent bloquées, et ceux qui n’ont pas payé reçoivent un e-mail avec le nouveau délai.', 'Give the group “{n}” 24 more hours? Spots stay held, and those who haven’t paid get an email with the new deadline.'],
+  gr_plus24_ok: ['Nouveau délai : {d}.', 'New deadline: {d}.'],
+  gr_e_recent: ['Déjà relancé il y a moins de 10 minutes. Réessayez un peu plus tard.', 'Reminded less than 10 minutes ago. Try again a bit later.'], gr_e_personne: ['Plus personne à relancer : la liste a changé.', 'Nobody left to remind: the list changed.'],
+  gr_e_refuse: ['L’e-mail n’est pas parti. Vérifiez l’adresse, puis réessayez.', 'The email was not sent. Check the address, then try again.'], gr_e_ferme: ['Ce groupe est fini : son délai est passé.', 'This group is closed: its deadline passed.'],
+  gr_e_maximum: ['Impossible d’aller plus loin : 7 jours au plus, et jamais après la soirée.', 'Can’t go further: 7 days at most, and never past the party.'],
   gr_annuler: ['Annuler le groupe', 'Cancel the group'],
   gr_annuler_conf: ['Annuler le groupe « {n} » ? Les places non payées repartent en vente tout de suite, les billets déjà payés restent valables, et les amis qui n’ont pas payé reçoivent un e-mail. Action définitive.', 'Cancel the group “{n}”? Unpaid spots go back on sale right away, paid tickets stay valid, and friends who haven’t paid get an email. This can’t be undone.'],
   gr_annule_ok: ['Groupe annulé, places remises en vente.', 'Group cancelled, spots back on sale.'],
@@ -61,13 +67,37 @@ function boutonAnnuler(g, { fonction, annoncer, signaler, recharger }) {
   return b;
 }
 
+/** Agit sur le groupe, relit la liste, puis rouvre la fiche à jour. */
+async function agir(b, g, corps, dire, outils) {
+  b.disabled = true; b.setAttribute('aria-busy', 'true');
+  try {
+    const r = await outils.fonction('admin-groupes', { methode: 'POST', corps: { id: g.id, ...corps } }), groupes = await outils.recharger(), neuf = (groupes || []).find(x => x.id === g.id);
+    if (neuf) panneauGroupe(neuf, outils);
+    outils.annoncer?.([dire(r), r.refuses ? t('gr_refuses', { n: r.refuses }) : ''].filter(Boolean).join(' '), { ton: r.refuses ? 'erreur' : 'ok' });
+  } catch (e) {
+    b.disabled = false; b.removeAttribute('aria-busy');
+    const code = 'gr_e_' + e.corps?.code, texte = e.corps?.code ? t(code) : code;
+    if (texte !== code) outils.annoncer?.(texte, { ton: 'erreur' }); else outils.signaler(e);
+  }
+}
+const agirSur = (texte, attrs, g, corps, dire, outils) => { const b = bouton(texte, () => agir(b, g, corps, dire, outils), attrs); return b; };
+
+function lignePart(p, k, g, cours, outils) {
+  const qui = p.nom || p.email;
+  return el('li', { 'data-gr-statut': p.statut }, rang({ nom: qui, valeur: el('span', { class: 'lg-st', texte: t(statut(p)) }), sous: [p.email, p.relance ? t('gr_relance_le', { d: dateHeure(p.relance) }) : ''].filter(Boolean).join(', ') }),
+    cours && p.statut === 'attente' ? agirSur(t('gr_lien'), { 'data-gr-lien': k, 'aria-label': `${t('gr_lien')} : ${qui}` }, g, { action: 'relancer', k }, () => t('gr_relance_ok', { q: qui }), outils) : null);
+}
+
 function panneauGroupe(g, outils) {
-  const cours = etatGroupe(g) === 'cours', mails = attendus(g).map(p => p.email).filter(Boolean);
+  const cours = etatGroupe(g) === 'cours', l = attendus(g);
+  const plus = bouton(t('gr_plus24'), () => { if (window.confirm(t('gr_plus24_conf', { n: g.nomSoiree }))) agir(plus, g, { action: 'prolonger' }, r => t('gr_plus24_ok', { d: dateHeure(r.expire) }), outils); }, { 'data-gr-plus24': true });
+  const tous = l.length > 1 ? agirSur(t('gr_relancer', { n: l.length }), { 'data-gr-relancer': true }, g, { action: 'relancer' }, r => t('gr_relances_ok', { n: r.envoyes }), outils) : null;
+  tous?.classList.add('vz-bt--plein');
   ouvrirPanneau({ titre: g.nomSoiree, sous: [g.tierName, t('gr_de', { n: g.parts[0]?.nom || '', d: dateCourte(g.cree) })].filter(Boolean).join(', '), cle: 'groupe:' + g.id },
     trio([[argent(g.montant, g.devise), t('gr_part')], [argent(g.montant * g.payees, g.devise), t('gr_encaisse')], [dateHeure(g.expire) || '—', t('gr_delai')]]),
     el('div', { class: 'lg' }, cases(g)),
-    el('section', { 'data-gr-parts': g.id }, el('h3', { texte: t('gr_personnes') }), el('ul', { class: 'vz-liste', role: 'list' }, ...g.parts.map(p => el('li', { 'data-gr-statut': p.statut }, rang({ nom: p.nom || p.email, valeur: el('span', { class: 'lg-st', texte: t(statut(p)) }), sous: p.email }))))),
-    cours ? el('div', { class: 'vz-actes' }, mails.length ? el('a', { class: 'vz-bt', href: 'mailto:?bcc=' + mails.map(encodeURIComponent).join(','), 'data-gr-relancer': true, texte: t('gr_relancer') }) : null, boutonAnnuler(g, outils)) : null);
+    el('section', { 'data-gr-parts': g.id }, el('h3', { texte: t('gr_personnes') }), el('ul', { class: 'vz-liste lg-gens', role: 'list' }, ...g.parts.map((p, k) => lignePart(p, k, g, cours, outils)))),
+    cours ? el('div', { class: 'vz-actes' }, tous, plus, boutonAnnuler(g, outils)) : null);
 }
 
 function ecran(groupes, outils) {
@@ -99,5 +129,7 @@ export async function afficherGroupes(zone, outils) {
   try { [r] = await Promise.all([fonction('admin-groupes'), feuille('listes')]); } catch (e) { zone.removeAttribute('aria-busy'); erreur(zone, recharger); return signaler(e, recharger); }
   zone.removeAttribute('aria-busy');
   const groupes = r.groupes || [];
+  zone.dispatchEvent(new CustomEvent('lg-presses', { detail: groupesPresses(groupes), bubbles: true }));
   remplir(zone, el('div', { class: 'vz lg' }, ...(groupes.length ? ecran(groupes, { ...outils, recharger }) : [vide(t('gr_vide'))])));
+  return groupes;
 }

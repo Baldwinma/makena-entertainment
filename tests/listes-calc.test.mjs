@@ -60,3 +60,12 @@ test('tempsRestant : jours et heures, puis heures, puis minutes ; passé ou date
   assert.deepEqual(tempsRestant('2026-12-22T13:30:00Z', m), { j: 2, h: 3, m: 30, minutes: 3090 });
   assert.equal(tempsRestant('2026-12-20T09:59:00Z', m), null); assert.equal(tempsRestant('', m), null);
 });
+
+test('rendement : par liste, ceux qui ont acheté après leur inscription ; achats illisibles : rien', async () => {
+  const { rendement, groupesPresses } = await import('../assets/admin/listes-calc.js');
+  const achats = { 'ana@x.io': [{ nom: 'Paris', t: '2026-12-04T10:00:00Z' }], 'cy@x.io': [{ nom: 'Boat', t: '2025-01-01T10:00:00Z' }] };
+  assert.deepEqual(rendement(LISTES, achats).map(l => [l.liste, l.acheteurs, l.total]), [['notif:paris', 1, 2], ['attente:dc_boat', 0, 2], ['membres:site', 0, 1]]);
+  assert.equal(rendement(LISTES, null), null);
+  const m = new Date('2026-12-20T10:00:00Z');
+  assert.equal(groupesPresses([g('a', '2026-12-20T18:00:00Z', ['attente']), g('b', '2026-12-22T18:00:00Z', ['attente']), g('c', '2026-12-20T18:00:00Z', ['paye'])], m), 1);
+});

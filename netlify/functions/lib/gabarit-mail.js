@@ -8,6 +8,8 @@ const C = { encre: '#1A1410', sable: '#F4EDE2', papier: '#FBF7EF', orange: '#FF7
 const TITRE = "font-family:Unbounded,'Arial Black',Arial,sans-serif";
 const TEXTE = "font-family:'DM Sans',Arial,Helvetica,sans-serif";
 const SITE = 'https://makenaevents.com';
+/* haut d'e-mail : nuit et lumières de scène ; sans dégradé, le fond foncé seul */
+const HAUT = `background-color:${C.encre};background-image:radial-gradient(circle at 8% 0%,#8A2C5E,transparent 52%),radial-gradient(circle at 96% 100%,#A8480F,transparent 55%)`;
 
 const prenom = nom => { const p = String(nom || '').trim().split(/\s+/)[0]; return p && !/^guest$/i.test(p) ? p : 'there'; };
 /** Nom complet à montrer sur le billet ; rien si l'acheteur n'en a pas laissé. */
@@ -38,9 +40,9 @@ const tableau = (titre, lignes) => rangee(carte(surtitre(titre) + `<table role="
 /** E-mail entier. titre : HTML déjà échappé ; rangees : <tr> dans l'ordre ; pied : HTML déjà échappé. */
 function page({ titre, rangees = [], pied = '', etiquette = '' }) {
     const base = getBaseUrl(null) || SITE;
-    return `<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head><body style="margin:0;padding:0;background-color:${C.sable}"><div style="background-color:${C.sable};${TEXTE}"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:600px;margin:0 auto;background-color:${C.sable};color:${C.encre};${TEXTE}">
-<tr><td align="center" style="background-color:${C.encre};padding:20px"><img src="${echapper(base)}/images/logo-mail.png" width="72" height="70" alt="Makena" style="display:block;border:0;color:${C.sable}"></td></tr>
-${rangee(`${etiquette ? `<p style="margin:0 0 8px;font-size:14px;font-weight:700;color:#A8400F">${etiquette}</p>` : ''}<h1 style="margin:0;${TITRE};font-weight:800;font-size:25px;line-height:1.2;color:${C.encre}">${titre}</h1>`, '28px 22px 14px')}
+    return `<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head><body style="margin:0;padding:0;background-color:${C.sable}"><div style="background-color:${C.sable};${TEXTE}"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:600px;margin:0 auto;background-color:${C.papier};color:${C.encre};${TEXTE}">
+<tr><td align="center" style="${HAUT};padding:26px 22px 30px"><img src="${echapper(base)}/images/logo-mail.png" width="72" height="70" alt="Makena" style="display:block;border:0;color:${C.sable}">${etiquette ? `<p style="margin:16px 0 0;font-size:14px;font-weight:700;color:#FFB48C">${etiquette}</p>` : ''}<h1 style="margin:${etiquette ? 6 : 18}px 0 0;${TITRE};font-weight:800;font-size:27px;line-height:1.2;color:${C.sable}">${titre}</h1></td></tr>
+${rangee('', '24px 0 0')}
 ${rangees.filter(Boolean).join('\n')}
 ${pied ? rangee(`<p style="margin:0;padding-top:16px;border-top:1px solid ${C.trait};font-size:13px;line-height:1.5;color:${C.doux}">${pied}</p>`, '4px 22px 28px') : rangee('', '0 0 8px')}
 </table></div></body></html>`;

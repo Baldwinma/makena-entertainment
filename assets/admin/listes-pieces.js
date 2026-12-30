@@ -6,6 +6,7 @@ import { enAnglais, nombre, section } from './ventes-pieces.js';
 
 etendre({
   lg_inscrits: ['Inscrits', 'Sign-ups'], lg_groupes: ['Groupes', 'Groups'], lg_choix: ['Inscrits ou paiements en groupe', 'Sign-ups or group payments'],
+  lg_presse: ['{n} délais finissent dans moins de 24 h', '{n} deadlines end within 24 h'], lg_presse1: ['1 délai finit dans moins de 24 h', '1 deadline ends within 24 h'],
   lg_erreur: ['Lecture impossible.', 'Could not load this list.'], lg_reessayer: ['Réessayer', 'Try again'],
   lg_copie_err: ['Copie refusée par l’appareil. Utilisez l’export CSV.', 'This device blocked the copy. Use the CSV export.'],
 });
@@ -28,8 +29,14 @@ export function listesEtGroupes(titre, lectures) {
   barre.classList.add('lg-bascule');
   for (const b of barre.querySelectorAll('[role=tab]')) { b.id = 'lg-o-' + b.dataset.lgOnglet; b.setAttribute('aria-controls', 'lg-' + b.dataset.lgOnglet); cotes[b.dataset.lgOnglet].setAttribute('aria-labelledby', b.id); }
   const bloc = section('listes', titre, {}, barre, cotes.listes, cotes.groupes);
+  /* pastille : un délai de groupe finit bientôt ; remise à jour quand l'écran Groupes se relit */
+  const alerter = n => {
+    const b = barre.querySelector('[data-lg-onglet=groupes]'); b.querySelector('.lg-alerte')?.remove();
+    if (n) b.append(el('span', { class: 'lg-alerte', 'data-lg-alerte': n }, el('span', { 'aria-hidden': 'true', texte: String(n) }), el('span', { class: 'mka-cache', texte: ' ' + t(n > 1 ? 'lg_presse' : 'lg_presse1', { n }) })));
+  };
+  bloc.addEventListener('lg-presses', e => alerter(e.detail));
   /* rien n'est lu tant que le bloc est loin sous l'écran */
-  const vue = new IntersectionObserver(l => { if (l.some(x => x.isIntersecting)) { vue.disconnect(); lire('listes'); } }, { rootMargin: '500px' });
+  const vue = new IntersectionObserver(l => { if (l.some(x => x.isIntersecting)) { vue.disconnect(); lire('listes'); lectures.alerte?.().then(alerter).catch(e => console.error('groupes : pastille non lue', e?.message)); } }, { rootMargin: '500px' });
   vue.observe(bloc);
   const h = bloc.querySelector('h2');
   return Object.assign(bloc, { renommer: nom => { h.replaceChildren(enAffiche(nom) || nom); } });

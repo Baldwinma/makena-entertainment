@@ -5,7 +5,7 @@ const { toutesLignes } = require('./lib/lignes');
 const { getBaseUrl } = require('./lib/url-site');
 const { cle, normaliser } = require('./lib/desinscription');
 const mails = require('./lib/emails-site');
-const { outils, lireInscrits, enAttente, unBilletLibre, permis, rediger, verifierEnvoi, marquer } = require('./ouverture-alerte');
+const { outils, lireInscrits, enAttente, unBilletLibre, permis, rediger, visuelDe, verifierEnvoi, marquer } = require('./ouverture-alerte');
 
 const TYPE = 'ouverture_rappel';
 const JOUR_MS = 864e5;
@@ -27,7 +27,7 @@ async function achats(supabase) {
 }
 
 async function traiterRappels(supabase, o) {
-    const { env, envoyer, lireDesinscrits, ouvertes, dispo, fermee, charger, maintenant } = outils(supabase, o);
+    const { env, envoyer, lireDesinscrits, ouvertes, fiches, dispo, fermee, charger, maintenant } = outils(supabase, o);
     const r = { envoyes: 0, erreurs: 0, acheteurs: 0 };
     const prevenus = enAttente(await lireInscrits(supabase), v => v.alerte && !v.rappel);
     if (!prevenus.size) return r;
@@ -56,7 +56,8 @@ async function traiterRappels(supabase, o) {
         await noter(restants.filter(x => servis.has(normaliser(x.v.email))));
         const cibles = restants.filter(x => !servis.has(normaliser(x.v.email)));
         if (!cibles.length) continue;
-        const resultats = await envoyer(cibles.map(x => rediger(TYPE, x.v, d, slug, { ...contexte, campagne: slug + '-rappel' })), { idempotence: `rappel-${slug}-${d.debut}` });
+        const campagne = slug + '-rappel', visuel = await visuelDe(TYPE, slug, { fiches, dispo, base: contexte.base, campagne });
+        const resultats = await envoyer(cibles.map(x => rediger(TYPE, x.v, d, slug, { ...contexte, campagne, visuel })), { idempotence: `rappel-${slug}-${d.debut}` });
         const partis = cibles.filter((_, i) => resultats[i] && resultats[i].ok);
         r.envoyes += partis.length;
         r.erreurs += cibles.length - partis.length;

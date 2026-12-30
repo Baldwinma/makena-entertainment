@@ -20,7 +20,7 @@ async function envoi(f) {
 }
 const event = { headers: {} };
 const habille = (html, quoi) => {
-  assert.match(html, /images\/logo-mail\.png/, quoi + ' : logo');
+  assert.match(html, /images\/logo-mail(-blanc|-noir)?\.png/, quoi + ' : logo');
   assert.doesNotMatch(html, /#111827|font-family: ?Arial, ?sans-serif/, quoi + ' : ancien habillage');
   assert.doesNotMatch(html, /undefined|null|NaN|\{\w+\}/, quoi + ' : mot non rempli');
   for (const b of ['table', 'tr', 'td', 'div', 'a']) assert.equal((html.match(new RegExp(`<${b}[ >]`, 'g')) || []).length, (html.match(new RegExp(`</${b}>`, 'g')) || []).length, `${quoi} : <${b}> fermées`);

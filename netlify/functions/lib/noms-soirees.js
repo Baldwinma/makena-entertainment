@@ -40,6 +40,12 @@ async function pagesEnVente(slugs, aujourdhui, { lire = lireTexte } = {}) {
     return (await import('./site/contenu.mjs')).pagesEnVente(lire, slugs, aujourdhui);
 }
 
+/** Pages publiées à venir, telles qu'un e-mail d'annonce les montre (lib/site/mail-pages.mjs). */
+async function pagesMail(options, { lire = lireTexte } = {}) {
+    if (lire === lireTexte) await prechargerPrefixe('site:page:en:');
+    return (await import('./site/mail-pages.mjs')).pagesMail(lire, options);
+}
+
 /** Map slug → titre des séjours publiés ; lève si les pages ne se lisent pas. */
 async function sejoursPublies({ lire = lireTexte } = {}) {
     return (await import('./site/contenu.mjs')).sejours(lire);
@@ -64,4 +70,4 @@ function avecNomsAffiches(billets, noms) {
         ticket_tier_name: nomRelease(b.ticket_id, b.ticket_tier_id, b.ticket_tier_name) }));
 }
 
-module.exports = { lireTexte, nomsSoirees, liensSoirees, pagesEnVente, sejoursPublies, nomAffiche, nomRelease, avecNomsAffiches };
+module.exports = { lireTexte, nomsSoirees, liensSoirees, pagesEnVente, pagesMail, sejoursPublies, nomAffiche, nomRelease, avecNomsAffiches };

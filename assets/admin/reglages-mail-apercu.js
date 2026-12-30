@@ -10,7 +10,7 @@ const MOTS = {
   time: ['l’heure', 'the time'], venue: ['le lieu', 'the venue'], year: ['l’année', 'the year'], city: ['la page', 'the page'], dates: ['les dates', 'the dates'], room: ['la chambre', 'the room'], release: ['la release', 'the release'],
 };
 etendre({ ...Object.fromEntries(Object.entries(MOTS).map(([k, v]) => ['mo_' + k, v])), ma_qr: ['QR code du billet', 'Ticket QR code'], ma_photo: ['la photo de la soirée', 'the party photo'], ma_d_date: ['Date', 'Date'], ma_d_heure: ['Time', 'Time'], ma_d_lieu: ['Where', 'Where'], ma_d_plus: ['Plan, tenue et artistes s’ajoutent s’ils sont sur la page de la soirée.', 'Map, dress code and line-up are added when they are on the party page.'], ma_vide: ['Sans texte', 'No text'],
-  'choix.auto': ['Selon la page', 'Follow the page'], 'choix.nuit': ['Nuit', 'Night'], 'choix.soleil': ['Soleil', 'Sunshine'], 'choix.ocean': ['Océan', 'Ocean'], 'choix.rouge': ['Rouge', 'Red'], 'choix.or': ['Or', 'Gold'], 'choix.blanc': ['Tout blanc', 'All white'], 'choix.makena': ['Makena', 'Makena'] });
+  'choix.auto': ['Selon la page', 'Follow the page'], 'choix.nuit': ['Nuit', 'Night'], 'choix.soleil': ['Soleil', 'Sunshine'], 'choix.ocean': ['Océan', 'Ocean'], 'choix.rouge': ['Rouge', 'Red'], 'choix.or': ['Or', 'Gold'], 'choix.blanc': ['Tout blanc', 'All white'], 'choix.noir': ['Tout noir', 'All black'], 'choix.makena': ['Makena', 'Makena'] });
 export const nomMot = k => (k in MOTS ? t('mo_' + k) : k);
 
 /** Texte de l'e-mail → nœuds : étiquettes, gras, sauts de ligne. */

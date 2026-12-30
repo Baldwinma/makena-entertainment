@@ -17,6 +17,8 @@ const THEMES = {
     rouge: { nom: ['Rouge', 'Red'], fond: '#17070A', halo: '#6B0F1C', papier: '#260C11', encre: '#FFF1EC', doux: '#E2BDB6', trait: '#55222A', bande: ['#C4162F', '#7A0D1E'], surBande: '#FFFFFF', accent: '#FFB35C', surAccent: '#2A1508' },
     or: { nom: ['Or', 'Gold'], fond: '#0A0806', halo: '#4A3710', papier: '#17120A', encre: '#FBF1DA', doux: '#D2C19A', trait: '#43361C', bande: ['#F0CF7A', '#C99A2E'], surBande: '#1E1604', accent: '#E7BC52', surAccent: '#1E1604' },
     blanc: { nom: ['Tout blanc', 'All white'], fond: '#ECEAE6', halo: '#FFFFFF', papier: '#FFFFFF', encre: '#16130F', doux: '#5E574E', trait: '#E4DFD6', bande: ['#FFFFFF', '#F1ECE2'], surBande: '#16130F', accent: '#16130F', surAccent: '#FFFFFF', logo: '' },
+    /* les couleurs du thème sombre du site (socle.css, --h-*), sans son rose */
+    noir: { nom: ['Tout noir', 'All black'], fond: '#000000', halo: '#0C2B2A', papier: '#121212', encre: '#F3EBDD', doux: '#B6A798', trait: '#33302C', bande: ['#1C1C1C', '#0A0A0A'], surBande: '#F3EBDD', accent: '#2FC6C0', surAccent: '#041214', logo: '' },
     makena: { nom: ['Makena', 'Makena'], fond: '#F4EDE2', halo: '#FFD0AE', papier: '#FBF7EF', encre: '#1A1410', doux: '#6B5B4E', trait: '#E3D7C5', bande: ['#1A1410', '#4A2413'], surBande: '#F4EDE2', accent: '#FF7A3D', surAccent: '#1A1410', logo: '' },
 };
 
@@ -62,6 +64,7 @@ function themeDe(choix, { nom = '', genre = '' } = {}) {
     if (Object.hasOwn(THEMES, String(choix))) return choix;
     const n = String(nom).toLowerCase();
     if (/white/.test(n)) return 'blanc';
+    if (/all black|black (party|night)/.test(n)) return 'noir';
     if (/orange|sun|brunch/.test(n)) return 'soleil';
     if (/boat|pool|beach|wet/.test(n) || genre === 'voyage') return 'ocean';
     if (/red flag|\bred\b/.test(n)) return 'rouge';

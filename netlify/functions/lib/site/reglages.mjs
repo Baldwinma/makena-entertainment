@@ -63,7 +63,7 @@ const INTRO = TL('intro', 'Texte principal', 'Main text', { max: 1500 });
 
 const THEME = { cle: 'theme', type: 'choix', requis: true, defaut: 'auto', valeurs: ['auto', ...Object.keys(THEMES)],
   couleurs: Object.fromEntries(Object.entries(THEMES).map(([k, { papier, encre, bande, surBande, accent, surAccent }]) => [k, { papier, encre, bande, surBande, accent, surAccent }])), libelle: L('Couleurs', 'Colors'),
-  aide: L('auto : selon la page (All White en blanc, Boat Party en océan, le reste en nuit).', 'auto: follows the page (All White in white, Boat Party in ocean, the rest in night).') };
+  aide: L('auto : selon la page (All White en blanc, All Black en noir, Boat Party en océan, le reste en nuit).', 'auto: follows the page (All White in white, All Black in black, Boat Party in ocean, the rest in night).') };
 const BOUTON = T('bouton', 'Bouton', 'Button', { max: 60 });
 /* la photo vient de la page de la soirée : rien à charger ici */
 const PHOTO = B('photo', 'Montrer la photo de la soirée', 'Show the party photo', { aide: L('Prise sur la page de la soirée. Changez-la là-bas, l’e-mail suit.', 'Taken from the party page. Change it there and the email follows.') });

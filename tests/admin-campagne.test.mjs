@@ -106,7 +106,7 @@ test('refus : sans droit, mot inconnu, mot de page sans page, lien étrange, san
 test('accueil : modèles, pages, thèmes, prêt ou non', async () => {
   const { deps } = outils(base()), r = JSON.parse((await traiter({ httpMethod: 'GET', headers: {} }, deps)).body);
   assert.deepEqual(r.modeles.map(m => m.cle), ['ouverture', 'release', 'derniere', 'voyage', 'libre']);
-  assert.equal(r.pages[0].slug, 'paris'); assert.equal(r.pages[0].passes, undefined); assert.ok(r.themes.length === 7); assert.equal(r.pret, true);
+  assert.equal(r.pages[0].slug, 'paris'); assert.equal(r.pages[0].passes, undefined); assert.deepEqual(r.themes.map(t => t.cle), ['nuit', 'soleil', 'ocean', 'rouge', 'or', 'blanc', 'noir', 'makena']); assert.equal(r.pret, true);
 });
 
 test('fiche d’une personne : note et contact gardés, reçus par la liste', async () => {
@@ -126,7 +126,7 @@ test('thèmes : aucune couleur violette ou rose-violette (pas la marque)', () =>
   const { THEMES, themeDe } = require('../netlify/functions/lib/affiche-mail.js');
   const teinte = h => { const [r, g, b] = [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255), M = Math.max(r, g, b), d = M - Math.min(r, g, b); return d < 0.12 ? null : (M === r ? ((g - b) / d + 6) % 6 : M === g ? (b - r) / d + 2 : (r - g) / d + 4) * 60; };
   for (const [nom, t] of Object.entries(THEMES)) for (const c of Object.values(t).flat().filter(x => /^#[0-9A-F]{6}$/i.test(x))) { const h = teinte(c); assert.ok(h === null || h < 235 || h > 345, `${nom} : ${c}`); }
-  assert.equal(themeDe('auto', { nom: 'R&B Day Party' }), 'nuit'); assert.equal(themeDe('rose', { nom: 'Paris' }), 'nuit');
+  assert.equal(themeDe('auto', { nom: 'All Black Night' }), 'noir'); assert.equal(themeDe('noir', { nom: 'All White' }), 'noir'); assert.equal(themeDe('auto', { nom: 'R&B Day Party' }), 'nuit'); assert.equal(themeDe('rose', { nom: 'Paris' }), 'nuit');
 });
 
 test('photos libres, soirées choisies, ordre, second bouton : dans l’e-mail et dans l’empreinte', async () => {

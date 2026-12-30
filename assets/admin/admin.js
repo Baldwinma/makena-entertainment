@@ -4,6 +4,7 @@ import { feuille } from './mouvement.js';
 import { animerVolets } from './ouverture.js';
 import { creerMemoire, enMemoire, LECTURES, lecturesDe } from './memoire.js';
 import { icone } from './nav.js';
+import { creerSession, memeConnexion } from './session.js';
 import { t, langue, changerLangue } from './i18n.js';
 import { demarrerInstallation, blocInstaller } from './installer.js';
 
@@ -25,8 +26,18 @@ const reprises = {
   lire: cle => { try { return JSON.parse(localStorage.getItem(REPRISE + cle) || 'null'); } catch { return null; } },
   oublier: cle => { try { localStorage.removeItem(REPRISE + cle); } catch { /* rien */ } },
 };
-/** Session expirée : la saisie non enregistrée est gardée dans ce navigateur, puis proposée à la réouverture de la page. */
-function sessionExpiree() {
+/** Un écran a reçu un refus : la session est vérifiée ; si elle est bonne, l'échec est dit (jamais un clic sans réponse). */
+async function sessionExpiree() { if (await verifierSession() === 'valable') annoncer(t('err_reseau'), { ton: 'erreur' }); }
+/** Vérifie la session auprès du serveur avant de la fermer. Rend 'valable', 'refusee' ou 'inconnue'. */
+async function verifierSession() {
+  if ($('#mka-login')) return 'refusee';
+  const e = await session.etat();
+  if (e === 'refusee' && !$('#mka-login')) fermerSession();
+  else if (e === 'inconnue') signaler({ statut: 503 });
+  return e;
+}
+/** Session refusée : la saisie non enregistrée est gardée dans ce navigateur, puis proposée à la réouverture de la page. */
+function fermerSession() {
   garderSaisie();
   try { localStorage.removeItem(JETON); } catch { /* rien */ }
   sale = false; afficherConnexion();
@@ -37,6 +48,7 @@ const peutQuitter = () => !sale || window.confirm(t('quitter'));
 let filtre = { q: '', statut: 'tout', choisie: null };
 
 const jeton = () => { try { return localStorage.getItem(JETON); } catch { return null; } };
+const session = creerSession({ jeton, garder: j => { try { localStorage.setItem(JETON, j); } catch { /* stockage bloqué : l'ancienne session sert encore */ } } });
 /** Identité lue dans le jeton (le serveur vérifie chaque droit ; ceci ne sert qu'à montrer les bons écrans). */
 function moi() {
   try { const p = JSON.parse(atob(jeton().split('.')[0].replace(/-/g, '+').replace(/_/g, '/'))); return { nom: p.username, role: p.role || 'proprietaire' }; } catch { return { nom: '', role: '' }; }
@@ -64,7 +76,7 @@ class Erreur extends Error { constructor(statut, corps) { super(corps?.erreur ||
 
 /* ───────── Appels au serveur ───────── */
 /** Un appel à une fonction Netlify. Erreur : statut + corps. */
-async function appeler(cle, { methode = 'GET', corps } = {}) {
+async function appeler(cle, { methode = 'GET', corps, dejaRefait = false } = {}) {
   const envoye = jeton();
   let r;
   try {
@@ -72,7 +84,13 @@ async function appeler(cle, { methode = 'GET', corps } = {}) {
   } catch { throw new Erreur(0, { erreur: 'reseau' }); }
   const d = await r.json().catch(() => ({}));
   /* refus d'une ancienne session, ou connexion déjà affichée : ne pas effacer ce qui se tape */
-  if (r.status === 401) { if (envoye === jeton() && !$('#mka-login')) sessionExpiree(); throw new Erreur(401, d); }
+  if (r.status === 401) {
+    /* session prolongée entre-temps (même connexion) : la demande repart avec la nouvelle */
+    const e = envoye === jeton() ? await verifierSession() : memeConnexion(envoye, jeton()) ? 'valable' : 'refusee';
+    /* refus isolé, session bonne : rien n'a été fait côté serveur, la demande repart une fois */
+    if (e === 'valable' && !dejaRefait) return appeler(cle, { methode, corps, dejaRefait: true });
+    throw new Erreur({ valable: 403, inconnue: 503 }[e] || 401, d);
+  }
   if (!r.ok) throw new Erreur(r.status, d);
   return d;
 }
@@ -277,6 +295,7 @@ function afficherConnexion() {
         const i = form.code; i.setAttribute('inputmode', 'text'); i.removeAttribute('pattern'); i.setAttribute('autocomplete', 'off'); i.maxLength = 11;
         form.querySelector('#mka-code-aide').textContent = t('connexion_secours_aide'); ev.currentTarget.hidden = true; i.value = ''; i.focus();
       } })),
+    el('label', { class: 'mka-case' }, el('input', { type: 'checkbox', id: 'mka-rester', name: 'rester', checked: true }), el('span', { class: 'mka-case-nom', texte: t('connexion_rester') })),
     err,
     el('button', { type: 'submit', class: 'mka-bt mka-bt--principal mka-bt--plein', texte: t('se_connecter') }),
     boutonsVue(),
@@ -289,7 +308,7 @@ function afficherConnexion() {
       const zoneCode = form.querySelector('[data-ad-code]');
       const brut = zoneCode.hidden ? '' : form.code.value.trim();
       const code = /^[\d\s]+$/.test(brut) ? brut.replace(/\s+/g, '') : brut;
-      const r = await fetch('/.netlify/functions/admin-login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ username: form.username.value, password: form.password.value, ...(code ? { code } : {}) }) });
+      const r = await fetch('/.netlify/functions/admin-login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ username: form.username.value, password: form.password.value, rester: form.rester.checked, ...(code ? { code } : {}) }) });
       const d = await r.json().catch(() => ({}));
       if (d.deuxFacteurs) {
         if (!zoneCode.hidden) err.textContent = t('connexion_code_faux');
@@ -306,7 +325,7 @@ function afficherConnexion() {
 }
 
 /* ───────── Pages : liste (#/) et éditeur d'une page (#/page/<id>/<section>) ───────── */
-const contextePages = () => ({ main, api, jeton, heure, annoncer, signaler, reprises, filtre, refus: afficherConnexion, ouvrirApercu, actif: gardien(),
+const contextePages = () => ({ main, api, jeton, heure, annoncer, signaler, reprises, filtre, refus: sessionExpiree, ouvrirApercu, actif: gardien(),
   saisie: { get sale() { return sale; }, set sale(v) { sale = v; } } });
 const chargerListe = () => { annoncerModules('pages-liste.js'); return avecStyle('pages', import('./pages-liste.js')); };
 const chargerEditeur = () => { annoncerModules('pages-editeur.js'); return avecStyle('pages', import('./pages-editeur.js')); };
@@ -319,7 +338,7 @@ async function ouvrirApercu(chemin) {
   let html;
   try {
     const r = await fetch(chemin + '?apercu=1', { headers: { Authorization: `Bearer ${jeton()}` } });
-    if (r.status === 401) { afficherConnexion(); return; }
+    if (r.status === 401) { sessionExpiree(); return; }
     html = await r.text();
   } catch { annoncer(t('err_reseau'), { ton: 'erreur' }); return; }
   const cadre = el('iframe', { title: t('apercu_titre'), class: 'mka-apercu-cadre', sandbox: 'allow-scripts' });
@@ -466,4 +485,7 @@ document.addEventListener('keydown', ev => {
 });
 /* liste des pages, écran d'accueil de l'admin : son module part tout de suite */
 if (jeton() && !location.hash.replace(/^#\/?/, '')) chargerListe().catch(() => { /* repris à l'ouverture de l'écran */ });
-if (demarrerInstallation()) { route(); if (jeton()) preparerEcrans(); }
+if (demarrerInstallation()) { route(); if (jeton()) { preparerEcrans(); session.prolonger(); } }
+/* appli rouverte ou laissée ouverte : la session suit */
+document.addEventListener('visibilitychange', () => { if (!document.hidden && jeton()) session.prolonger(); });
+setInterval(() => { if (!document.hidden && jeton()) session.prolonger(); }, 10 * 60_000);

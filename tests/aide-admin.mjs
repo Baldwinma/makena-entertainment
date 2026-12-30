@@ -24,6 +24,13 @@ export function baseMemoire() {
 }
 
 
+/** Réponses d'une session vraiment coupée : le premier envoi est refusé, et la vérification qui suit aussi. */
+export function sessionCoupee() {
+  let etape = 0;
+  const refus = { status: 401, contentType: 'application/json', body: '{"erreur":"connexion"}' };
+  return async q => { if (etape === 0 && q.method() === 'POST') { etape = 1; return refus; } if (etape === 1 && /action=moi/.test(q.url())) { etape = 2; return refus; } return null; };
+}
+
 /** Ouvre /admin (navigateur `b`, serveur `srv`) ; `routes` ajoute des réponses simulées ; `connecte` pose un jeton valide ; `api` remplace la réponse de admin-site si fournie. */
 /* contexte : options du contexte navigateur (userAgent…) ; avant : script lancé avant la page. */
 /* sections : 'toutes' (par défaut, l'éditeur montre toutes ses sections comme avant) ou 'une' (une section à la fois). */
@@ -45,7 +52,7 @@ export async function ouvrirAdmin(b, srv, { largeur = 1280, connecte = true, jet
     r.fulfill({ status: rep.status, contentType: 'application/json', body: await rep.text() });
   });
   for (const [motif, f] of Object.entries(routes)) await p.route(motif, f);
-  await p.addInitScript(([j, l, s]) => { try { if (j) localStorage.setItem('makena_admin_token', j); if (l) localStorage.setItem('mk-admin-langue', l); if (s && localStorage.getItem('mk-admin-sections') === null) localStorage.setItem('mk-admin-sections', s); } catch { /* iframe sandbox (aperçu) */ } }, [connecte ? (jeton || createAdminToken('lea')) : '', langue || '', sections]);
+  await p.addInitScript(([j, l, s]) => { if (self !== top) return; /* pas depuis les vignettes : elles remettraient l'ancien jeton */ try { if (j) localStorage.setItem('makena_admin_token', j); if (l) localStorage.setItem('mk-admin-langue', l); if (s && localStorage.getItem('mk-admin-sections') === null) localStorage.setItem('mk-admin-sections', s); } catch { /* iframe sandbox (aperçu) */ } }, [connecte ? (jeton || createAdminToken('lea')) : '', langue || '', sections]);
   if (avant) await p.addInitScript(avant);
   await p.goto(srv.url + '/admin');
   return p;

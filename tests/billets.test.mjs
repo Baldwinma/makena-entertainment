@@ -93,7 +93,7 @@ test('les fonctions de paiement chargent les billets du site avant de lire le ca
 /* ───────── Admin : billets ajoutés (site:billets) ───────── */
 import { SCHEMA_BILLETS } from '../netlify/functions/lib/site/billets.mjs';
 import { traiter } from '../netlify/functions/lib/site/admin.mjs';
-import { baseMemoire, createAdminToken, ouvrirAdmin, ouvrirSoiree } from './aide-admin.mjs';
+import { baseMemoire, createAdminToken, ouvrirAdmin, ouvrirSoiree, sessionCoupee } from './aide-admin.mjs';
 import { before, after } from 'node:test';
 import { serveur, chromium } from './aide.mjs';
 
@@ -202,9 +202,8 @@ test('billet du site : nom d’un billet du code refusé (compteur de ventes par
 });
 
 test('session expirée dans Billets : après reconnexion, les billets saisis peuvent être restaurés', async () => {
-  let expire = true;
   const p = await ouvrirAdmin(nav, srv, {
-    api: async q => (expire && q.method() === 'POST' ? (expire = false, { status: 401, contentType: 'application/json', body: '{"erreur":"session"}' }) : null),
+    api: sessionCoupee(),
     routes: { '**/.netlify/functions/admin-ticket-config': r => r.fulfill({ contentType: 'application/json', body: JSON.stringify(CONFIG) }) },
   });
   await p.goto(srv.url + '/admin#/billets');

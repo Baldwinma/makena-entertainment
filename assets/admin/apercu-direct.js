@@ -66,7 +66,7 @@ export function apercuDirect({ chemin, corps, jeton, surTouche = null, refus = (
     let html;
     try {
       const r = await fetch(chemin() + '?apercu=1', { method: 'POST', headers: { 'content-type': 'application/json', Authorization: `Bearer ${jeton()}` }, body: JSON.stringify(corps()) });
-      if (r.status === 401) { refus(); return; }
+      if (r.status === 401) { refus(); throw new Error('401'); } /* session vérifiée par refus() ; l'aperçu dit qu'il n'est pas à jour */
       if (!r.ok) throw new Error(String(r.status));
       html = await r.text();
     } catch { if (n === numero) { etat.textContent = t('di_err'); panneau.classList.remove('pe-direct--maj'); if (!cadre.srcdoc) scene.dataset.vide = t('di_err'); } return; }

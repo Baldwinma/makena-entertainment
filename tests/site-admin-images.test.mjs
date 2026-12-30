@@ -109,8 +109,8 @@ let srv, nav;
 before(async () => { srv = await serveur(); nav = await chromium.launch(); });
 after(async () => { await nav.close(); srv.close(); });
 const liste = corps => r => (r.request().method() === 'GET' ? r.fulfill({ contentType: 'application/json', body: JSON.stringify(corps) }) : r.fallback());
-async function editeur(routes, largeur) {
-  const p = await ouvrirAdmin(nav, srv, { routes, largeur });
+async function editeur(routes, largeur, api) {
+  const p = await ouvrirAdmin(nav, srv, { routes, largeur, api });
   await p.goto(srv.url + '/admin#/page/dc-welcome-party');
   await p.waitForSelector('[data-chemin="photo"]');
   return p;
@@ -205,7 +205,7 @@ test('envoi d’image avec une session expirée : fenêtre fermée, écran de co
   const p = await editeur({ '**/.netlify/functions/admin-images*': r => {
     if (r.request().method() === 'GET') return r.fulfill({ contentType: 'application/json', body: '{"espace":true,"images":[]}' });
     r.fulfill({ status: 401, contentType: 'application/json', body: '{"erreur":"connexion"}' });
-  } });
+  } }, undefined, async q => (/action=moi/.test(q.url()) ? { status: 401, contentType: 'application/json', body: '{"erreur":"connexion"}' } : null));
   await p.fill('[data-chemin="photo_alt"]', 'Texte en cours');
   await p.click('[data-image-choisir="photo"]');
   await p.waitForSelector('#mka-images:not([hidden])');

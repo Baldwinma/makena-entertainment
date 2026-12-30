@@ -2,7 +2,7 @@
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { serveur, chromium } from './aide.mjs';
-import { ouvrirAdmin } from './aide-admin.mjs';
+import { ouvrirAdmin, sessionCoupee } from './aide-admin.mjs';
 
 let srv, b;
 before(async () => { srv = await serveur(); b = await chromium.launch(); });
@@ -37,8 +37,7 @@ test('se déconnecter avec une modification en cours demande confirmation ; refu
 });
 
 test('session expirée pendant l\'édition : après reconnexion, la saisie peut être restaurée', async () => {
-  let expire = true;
-  const p = await editer({ api: async q => (expire && q.method() === 'POST' ? (expire = false, { status: 401, contentType: 'application/json', body: '{"erreur":"session"}' }) : null) });
+  const p = await editer({ api: sessionCoupee() });
   await p.click('[data-ad-action="publier"]');
   await p.waitForSelector('#mka-login');
   await p.fill('#mka-user', 'lea'); await p.fill('#mka-pass', 'bon');
@@ -180,8 +179,7 @@ test('en-tête, menu et pied : bouton Aperçu qui ouvre l’accueil avec le brou
 });
 
 test('session expirée dans les Réglages : après reconnexion, la saisie peut être restaurée', async () => {
-  let expire = true;
-  const p = await ouvrirAdmin(b, srv, { api: async q => (expire && q.method() === 'POST' ? (expire = false, { status: 401, contentType: 'application/json', body: '{"erreur":"session"}' }) : null) });
+  const p = await ouvrirAdmin(b, srv, { api: sessionCoupee() });
   await p.goto(srv.url + '/admin#/reglages/emails');
   const champ = '.vz-pan [data-rg] textarea';
   await p.click('[data-rg-mail="billet"]');

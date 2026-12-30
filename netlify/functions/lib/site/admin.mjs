@@ -707,7 +707,11 @@ export async function traiter(req, { base, purger }) {
       if (!LANGUES.includes(langue)) return json(400, { erreur: 'langue' });
       const action = u.searchParams.get('action');
       if (!peut(action === 'historique' && u.searchParams.has('reglage') ? 'reglage' : action)) return json(403, { erreur: 'droits' });
-      if (action === 'moi') return json(200, { nom: admin.username, role: admin.role });
+      if (action === 'moi') {
+        /* session qui sert encore : prolongée (compte déjà revérifié plus haut) */
+        const jeton = auth.prolonger(admin);
+        return json(200, { nom: admin.username, role: admin.role, ...(jeton ? { jeton } : {}) });
+      }
       if (action === 'comptes') return await listeComptes(base);
       if (action === 'liste') {
         /* soirées renommées avant que l'adresse suive le nom : rattrapées à l'ouverture de la liste (même droit « pages » que publier) */

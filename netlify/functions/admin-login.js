@@ -85,7 +85,7 @@ exports.handler = async function(event) {
     parAdresse.effacer(cle.adresse);
     await enBase.effacer(cle.adresse);
     return json(200, {
-        token: createAdminToken(compte.username, { role: compte.role, src: compte.src }),
+        token: createAdminToken(compte.username, { role: compte.role, src: compte.src, rester: payload.rester === true, mdp: normalizeCredential(payload.password) }),
         username: compte.username,
         role: compte.role
     });

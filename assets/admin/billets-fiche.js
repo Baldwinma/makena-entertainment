@@ -5,9 +5,11 @@ import { el, remplir } from './dom.js';
 import { echanger, interrupteur } from './mouvement.js';
 import { nombre, jour } from './ventes-pieces.js';
 import { ouvrirPanneau, fermerPanneau } from './ventes-panneau.js';
-import { champ, confirmer, icone, ligne, pied, refus } from './billets-pieces.js';
+import { champ, confirmer, icone, ligne, pied } from './billets-pieces.js';
 import { grandEscalier } from './billets-marches.js';
 import { ajouterPhase, blocPhase, brouillonDe, changements, direChangement, rangEnCours } from './billets-phase.js';
+import { avecPropres, dateCommune, reglageDe } from './billets-fin-calc.js';
+import { confirmerPassee, messageFin } from './billets-fin.js';
 import { blocFois } from './billets-fois.js';
 import { montrer } from './ouverture.js';
 
@@ -36,7 +38,12 @@ export function ouvrirFiche(ctx, id) {
   const bas = pied(recap, err, el('div', { class: 'bl-cote' }, el('button', { type: 'button', class: 'vz-bt', 'data-bl-annuler': true, texte: t('bl_annuler'), onclick: () => { repartir(); peindre(); } }), btOk));
   let escalier = null;
 
-  function lire() { b = ctx.lu(id); tk = ctx.tk(id); }
+  /* chaque phase porte son réglage de date limite : même brouillon, même bouton Enregistrer que le prix */
+  function lire() {
+    b = ctx.lu(id); tk = ctx.tk(id);
+    if (b && ctx.fins) b = { ...b, phases: b.phases.map(p => ({ ...p, fin: reglageDe(ctx.fins.contenu, id, p.id) })) };
+  }
+  const fins = ctx.fins ? { dest: dest?.id ? dest.titre : '', commune: p => dateCommune(ctx.fins.contenu, dest?.id, id, p) } : null;
   function repartir() { d = brouillonDe(b); if (!d.phases.some(p => p.id === choisie)) choisie = d.phases[Math.max(0, rangEnCours(d))]?.id; }
   function salir() {
     const l = changements(b, d); sale = l.length > 0 || d.phases.some(p => Object.keys(p.fautes || {}).length);
@@ -47,7 +54,7 @@ export function ouvrirFiche(ctx, id) {
   function bouger() { escalier.maj(d.phases, choisie, b.etat === 'ferme' || b.etat === 'passe' ? -1 : rangEnCours(d)); salir(); }
   function montrerPhase(sens = 0) {
     const p = d.phases.find(x => x.id === choisie);
-    bloc = p ? blocPhase({ b, tk, d, id: choisie, bouge: bouger, retirer }) : null;
+    bloc = p ? blocPhase({ b, tk, d, id: choisie, bouge: bouger, retirer, fins }) : null;
     echanger(blocZone, sens, bloc);
   }
   function choisir(x) {
@@ -63,14 +70,17 @@ export function ouvrirFiche(ctx, id) {
     escalier.querySelector(`[data-bi-marche="${CSS.escape(choisie)}"]`)?.focus({ preventScroll: true });
   }
 
-  /* envois : d'abord les prix et places (rejouables sans risque), la liste des phases en dernier */
+  /* envois : d'abord les dates (refusées si modifiées ailleurs : rien d'autre ne part), puis les prix et places (rejouables sans risque), la liste des phases en dernier */
   async function enregistrer() {
     const faute = d.phases.find(p => Object.keys(p.fautes || {}).length);
     if (faute) { if (faute.id !== choisie) choisir(faute.id); bloc.focusFaute(); return; }
     const l = changements(b, d), nets = new Map(l.filter(c => c.type === 'prix' || c.type === 'places').map(c => [c.phase.id, c.phase]));
     if (envoi) return;
+    const dates = l.filter(c => c.type === 'fin' && !c.phase.neuve), passee = dates.find(c => c.apres.mode === 'date' && c.apres.date < ctx.auj && !c.phase.epuisee);
+    if (passee && !await confirmerPassee(passee.phase.nom)) return;
     envoi = true; btOk.disabled = true; btOk.setAttribute('aria-busy', 'true'); err.textContent = '';
     try {
+      if (dates.length) await ctx.fins.enregistrer(avecPropres(ctx.fins.contenu, id, dates.map(c => ({ palier: c.phase.id, ...c.apres }))));
       for (const p of nets.values()) await ctx.config({ ticketId: id, tierId: p.id, priceCents: p.prix, capacity: p.cap });
       if (l.some(c => c.type === 'nom' || c.type === 'neuve' || c.type === 'retiree')) await ctx.config({ action: 'releases', ticketId: id, releases: listeReleases() });
       await relire(); ctx.annoncer(t('bl_ok_phases', { x: b.nom }), { ton: 'ok' });
@@ -84,7 +94,7 @@ export function ouvrirFiche(ctx, id) {
   function echec(e, dire = m => ctx.annoncer(m, { ton: 'erreur' })) {
     if (e?.statut === 401) { sale = false; fini = true; return fermerPanneau(); }
     if (!('statut' in Object(e))) console.error('billetterie', e);
-    dire(refus(e));
+    dire(messageFin(e));
   }
   /* brouillon rendu, données relues, puis le panneau repart des vraies valeurs (les marches glissent vers elles) */
   async function relire() { sale = false; ctx.salir(false); await ctx.recharger(); }

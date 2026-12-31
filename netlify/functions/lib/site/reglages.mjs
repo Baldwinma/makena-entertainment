@@ -7,6 +7,7 @@ import amb from '../ambassadeurs-site.js';
 import * as textes from './textes.mjs';
 import promo from '../codes-promo.js';
 import fp from '../paiement-fois.js';
+import fins from '../fin-releases.js';
 import inv from '../invitations.js';
 import fenetre from '../fenetre-paiement.js';
 
@@ -219,6 +220,28 @@ function erreursPaiementFois(c) {
   ]);
 }
 
+/* Date limite des releases (écran Billetterie) : date commune par destination et par release, et réglage propre à un billet. */
+const RELEASE = { max: 80, requis: true };
+const SCHEMA_FIN_RELEASES = [
+  { cle: 'communs', type: 'liste', libelle: L('Dates communes', 'Shared dates'), champs: [
+    { ...ID, cle: 'destination', libelle: L('Destination', 'Destination') }, T('release', 'Release', 'Release', RELEASE), B('actif', 'Active', 'On'),
+    { cle: 'date', type: 'date', libelle: L('Dernier jour', 'Last day') }, { cle: 'billets', type: 'cases', source: 'soirees', libelle: L('Billets', 'Tickets') }, { cle: 'paliers', type: 'cases', source: 'soirees', libelle: L('Releases', 'Releases') }] },
+  { cle: 'propres', type: 'liste', libelle: L('Dates propres à un billet', 'Dates of one ticket'), champs: [
+    { ...ID, cle: 'billet', libelle: L('Billet', 'Ticket') }, { ...ID, cle: 'palier', libelle: L('Release', 'Release') },
+    { cle: 'mode', type: 'choix', requis: true, valeurs: fins.MODES, libelle: L('Réglage', 'Setting') }, { cle: 'date', type: 'date', libelle: L('Dernier jour', 'Last day') }] },
+];
+function erreursFinReleases(c) {
+  const e = (champ, fr, en) => ({ champ, code: 'fin_releases', message: L(fr, en) });
+  const doubles = (l, cle) => l.map((x, i) => (l.findIndex(y => cle(y) === cle(x)) < i ? i : -1)).filter(i => i >= 0);
+  const communs = c.communs || [], propres = c.propres || [];
+  return [
+    ...communs.flatMap((x, i) => (x.actif && !fins.dateOk(x.date) ? [e(`communs[${i}].date`, 'choisissez une date', 'pick a date')] : [])),
+    ...propres.flatMap((x, i) => (x.mode === 'date' && !fins.dateOk(x.date) ? [e(`propres[${i}].date`, 'choisissez une date', 'pick a date')] : [])),
+    ...doubles(communs, x => `${x.destination}:${String(x.release).trim().toLowerCase()}`).map(i => e(`communs[${i}].release`, 'release en double', 'duplicate release')),
+    ...doubles(propres, x => `${x.billet}:${x.palier}`).map(i => e(`propres[${i}].palier`, 'réglage en double', 'duplicate setting')),
+  ];
+}
+
 /* Lien d'invitation : chaque acheteur a un lien ; N soirées achetées par ses amis avec ce lien = 1 soirée offerte. */
 const SCHEMA_INVITATIONS = [
   B('actif', 'Lien d’invitation actif', 'Invite link on', { aide: L('Affiche le lien personnel sur la page de confirmation et compte les soirées achetées avec. Coupé : plus aucun lien affiché ni compté ; les codes déjà gagnés restent valables.', 'Shows the personal link on the confirmation page and counts the nights bought with it. Off: no link shown or counted; codes already earned stay valid.') }),
@@ -249,6 +272,7 @@ export const REGLAGES = {
     erreurs: c => bornes(c, [['pourcentage', 1, amb.REMISE_MAX], ['commission_scout', 0, 100], ['commission_elite', 0, 100], ['seuil_elite', 1, 100000]]) },
   codes_promo: { cle: promo.CLE, schema: SCHEMA_CODES_PROMO, defauts: () => ({ codes: [] }), erreurs: erreursCodes, usages: promo.PREFIXE_USAGE },
   paiement_fois: { cle: fp.CLE, schema: SCHEMA_PAIEMENT_FOIS, defauts: () => ({ regles: [] }), erreurs: erreursPaiementFois },
+  fin_releases: { cle: fins.CLE, schema: SCHEMA_FIN_RELEASES, defauts: () => ({ communs: [], propres: [] }), erreurs: erreursFinReleases, purge: ['site'] },
   invitations: { cle: inv.CLE, schema: SCHEMA_INVITATIONS, fusionner: true, defauts: () => ({ actif: false, seuil: inv.SEUIL_DEFAUT, offertes: inv.OFFERTES_DEFAUT, validite_mois: 0, portee: 'tout', destinations: [], billets: [], ambassadeur: true, progres: true }),
     erreurs: c => [...bornes(c, [['seuil', inv.SEUIL_MIN, inv.SEUIL_MAX], ['offertes', inv.OFFERTES_MIN, inv.OFFERTES_MAX], ['validite_mois', 0, inv.VALIDITE_MAX]]),
       ...(c.portee === 'destinations' && !(c.destinations || []).length ? [{ champ: 'destinations', code: 'bornes', message: L('choisissez au moins une destination', 'pick at least one destination') }] : []),

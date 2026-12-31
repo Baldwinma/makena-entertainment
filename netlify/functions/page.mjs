@@ -6,6 +6,7 @@ import { createHash } from 'node:crypto';
 import { rendrePage, THEME_INIT } from './lib/site/rendu.mjs';
 import { lienSur } from './lib/site/echappe.mjs';
 import trips from './lib/trips.js';
+import fins from './lib/fin-releases.js';
 import { CLE as CLE_TEXTES } from './lib/site/textes.mjs';
 
 const DELAI_BASE_MS = 2500;
@@ -32,8 +33,8 @@ const CDN = {
 };
 /** Dates d'ouverture des billets à venir (« ouverture » à toute profondeur du contenu) : le cache durable expire
  *  à la prochaine, pour qu'une vente s'ouvre à sa date sans nouvelle publication. */
-export function cacheCdn(contenu, maintenant = Date.now()) {
-  const dates = [];
+export function cacheCdn(contenu, maintenant = Date.now(), prixFin = Infinity) {
+  const dates = [prixFin]; /* date limite d'une release : le prix de départ change à cet instant */
   /* « ouverture » : la vente s'ouvre ce jour-là ; « debut », « fin », « date » : la page change le lendemain (passé, terminé) */
   const JOUR = 86400000, SEUIL = { ouverture: 0, debut: JOUR, fin: JOUR, date: JOUR, fomo_fin: JOUR };
   const voir = x => { if (Array.isArray(x)) x.forEach(voir); else if (x && typeof x === 'object') for (const [k, v] of Object.entries(x)) { if (Object.hasOwn(SEUIL, k) && typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v)) dates.push(Date.parse(v + 'T00:00:00Z') + SEUIL[k]); else voir(v); } };
@@ -113,6 +114,7 @@ export default async function page(req, _context, lireReglage = lecteurSupabase(
     if (!(objet(contenuForce) || (contenuForce === null && objet(textesForces))) || (textesForces !== null && !objet(textesForces))) return new Response('Bad Request', { status: 400, headers: { 'cache-control': 'private, no-store' } });
   }
   const base = surveiller(lireReglage);
+  base.lire(fins.CLE).catch(() => {}); /* lu en même temps que la page, repris par chargerPage */
   const [trouve, commun, textes] = await Promise.all([chargerPage({ chemin: normaliser(u.pathname), apercu, lireReglage: base.lire, contenuForce }), chargerCommun(base.lire, 'en', { apercu }), textesForces || lireTextes(base.lire)]);
   const mode = ok => (apercu ? 'prive' : ok && !base.echec ? 'durable' : 'court');
   if (trouve) {
@@ -128,7 +130,7 @@ export default async function page(req, _context, lireReglage = lecteurSupabase(
       // Prix et chambres du séjour : écran « Séjours » de l'admin (la même source que le paiement).
       try { trips.appliquerSejours(JSON.parse((await base.lire(trips.CLE)) || 'null')); } catch { /* base en panne : derniers séjours connus */ }
     }
-    return new Response(rendrePage(trouve.page, trouve.contenu, { apercu, commun, textes }), { status: 200, headers: enTetes(`site,page-${trouve.page.id}`, mode(true) === 'durable' ? cacheCdn([trouve.contenu, commun]) : mode(true)) });
+    return new Response(rendrePage(trouve.page, trouve.contenu, { apercu, commun, textes }), { status: 200, headers: enTetes(`site,page-${trouve.page.id}`, mode(true) === 'durable' ? cacheCdn([trouve.contenu, commun], Date.now(), fins.prochaineFin()) : mode(true)) });
   }
   const nouvelle = await ancienneAdresse(u.pathname, base.lire);
   if (nouvelle) return new Response(null, { status: 301, headers: { location: nouvelle, 'cache-control': 'public, max-age=3600', 'netlify-vary': 'query=apercu', 'netlify-cdn-cache-control': CDN[base.echec ? 'court' : 'durable'], 'netlify-cache-tag': 'site' } });

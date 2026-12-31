@@ -6,6 +6,7 @@ import { completer, sansMasques } from './champs.mjs';
 import { periodeCourte, prixBillet } from './format.mjs';
 import { imageSure } from './echappe.mjs';
 import catalogue from '../ticket-catalog.js';
+import fins from '../fin-releases.js';
 import { reduite } from './reduite.mjs';
 import fenetre from '../fenetre-paiement.js';
 import { programmeAuto } from './programme-auto.mjs';
@@ -84,6 +85,7 @@ export async function chargerPage({ chemin, id, langue = 'en', apercu = false, l
   if (!contenu || typeof contenu !== 'object') return null;
   const complet = sansMasques(MODELES[page.modele].schema, completer(MODELES[page.modele].schema, avecNotif(page, contenu))); /* masqué dans l'admin : absent du site */
   if (sansLiens) return { page, contenu: complet };
+  await chargerFins(lireReglage); /* prix encore ouverts (« From … », release en cours) */
   if (page.modele === 'accueil') {
     const auto = accueilAuto(complet, await pagesLiees(lireReglage, ['festival'], { index })); /* Coming up : une carte par destination publiée */
     if (auto.voyages_afficher) Object.assign(auto, voyagesAccueil(auto, await pagesLiees(lireReglage, ['voyage'], { index }).catch(() => ({})))); /* Group trips, si allumé */
@@ -153,6 +155,12 @@ async function festivalLie(contenu, lireReglage) {
   return { ...guideAuto(contenu, f), _festival: f }; /* FAQ automatique : soirées et chiffres tirés du programme */
 }
 
+/** Dates limites des releases (écran Billetterie) lues pour cette page ; illisibles : les dernières connues restent. */
+export async function chargerFins(lireReglage) {
+  if (fins.luDirectement()) return;
+  try { fins.definir(await lireReglage(fins.CLE)); } catch { /* le lecteur note l'échec : page gardée peu de temps */ }
+}
+
 /** Une seule saisie des dates : une carte de l'accueil dont le bouton mène à une page destination ou voyage
  *  publiée reprend les dates de cette page (une page illisible laisse les dates de l'accueil). */
 /** Adresse complète du site (avec ou sans www) ramenée à son chemin. */
@@ -175,9 +183,9 @@ export function prixDes(page) {
   const ids = (page.evenements || []).flatMap(ev => [ev.billet_id, ...(ev.autres_billets || []).map(x => x.billet_id)]).filter(Boolean);
   let min = null;
   for (const id of ids) {
-    const b = catalogue.getTicketDefinition(id);
+    const b = fins.billetCourant(id);
     if (!b) continue;
-    for (const t of catalogue.getTicketTiers(b)) if (Number.isFinite(t.amount) && (!min || t.amount < min.a)) min = { a: t.amount, c: b.currency || 'eur' };
+    for (const t of fins.paliersOuverts(b)) if (Number.isFinite(t.amount) && (!min || t.amount < min.a)) min = { a: t.amount, c: b.currency || 'eur' };
   }
   return min ? { prix_des: prixBillet(min.a, min.c) } : {};
 }
@@ -317,14 +325,14 @@ export async function chargerOffres(lireReglage, { maintenant = new Date() } = {
   const soirees = [], passes = [], lieux = [];
   for (const { page, contenu: d } of pages) {
     if (page.modele === 'evenement') {
-      const b = d.statut === 'en_vente' && !d.billets && d.billet_id && catalogue.getTicketDefinition(d.billet_id);
+      const b = d.statut === 'en_vente' && !d.billets && d.billet_id && fins.billetCourant(d.billet_id);
       if (!b || !jour.test(d.date || '') || d.date < auj) continue;
       soirees.push({ id: d.billet_id, nom: String(d.nom || b.name), date: d.date, quand: periodeCourte(d.date), href: page.chemin, image: imageSure(d.photo) || '',
         groupe: (d.festival && d.festival.lien) || '', ville: String(d.ville || ''), prix: b.amount, devise: b.currency || 'eur' });
     } else if (d.statut === 'en_vente' && jour.test(d.debut || '') && (d.fin || d.debut) >= auj) {
       lieux.push({ groupe: page.chemin, ville: String(d.ville || ''), pays: String(d.pays || ''), photo: reduite(imageSure(d.photo_haut)) || '' });
       for (const p of (d.packages && d.packages.liste) || []) {
-        const b = catalogue.getTicketDefinition(p.billet_id), choix = catalogue.choixDuPass(p.billet_id, d.evenements);
+        const b = fins.billetCourant(p.billet_id), choix = catalogue.choixDuPass(p.billet_id, d.evenements);
         const couvertes = choix ? choix.soirees || [] : b && catalogue.soireesIncluses(p.billet_id, d.evenements) || [];
         if (!b || !couvertes.length) continue;
         passes.push({ id: p.billet_id, nom: String(p.nom || b.name), href: page.chemin + '#passes', groupe: page.chemin, prix: b.amount, devise: b.currency || 'eur',
@@ -332,7 +340,7 @@ export async function chargerOffres(lireReglage, { maintenant = new Date() } = {
       }
       /* soirées vendues par le programme de la destination (leurs pages peuvent rester en annonce), une fois les ventes ouvertes */
       for (const ev of d.evenements || []) {
-        const b = !ev.billets && ev.billet_id && catalogue.getTicketDefinition(ev.billet_id);
+        const b = !ev.billets && ev.billet_id && fins.billetCourant(ev.billet_id);
         const o = [ev.ouverture, d.ouverture].find(x => jour.test(x || ''));
         if (!b || !jour.test(ev.date || '') || ev.date < auj || (o && o > auj)) continue;
         soirees.push({ id: ev.billet_id, nom: String(ev.nom || b.name), date: ev.date, quand: periodeCourte(ev.date), href: ev.page || page.chemin + '#programme',

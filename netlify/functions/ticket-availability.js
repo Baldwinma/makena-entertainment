@@ -10,8 +10,9 @@ const CACHE_OK = {
 };
 
 /** Réponse publique : jamais de chiffres de vente ni de stock (concurrents, clients).
- *  Part restante de la release en cours arrondie à 5 % (affichée par les pass) et rang de popularité (1 = le plus vendu). */
-const palier = t => ({ id: t.id, name: t.name, amount: t.amount, currency: t.currency, soldOut: t.soldOut, active: t.active, lowInventory: t.lowInventory });
+ *  Part restante de la release en cours arrondie à 5 % (affichée par les pass) et rang de popularité (1 = le plus vendu).
+ *  Date limite de la release en cours (fin, finAuj) seulement si une release suivante l'attend ; termine : fermée par sa date. */
+const palier = t => ({ id: t.id, name: t.name, amount: t.amount, currency: t.currency, soldOut: t.soldOut, active: t.active, lowInventory: t.lowInventory, ...(t.termine ? { termine: true } : {}) });
 function publique(evs) {
     const ventes = evs.map(v => ({ v, n: (v.tiers || []).reduce((s, t) => s + (Number(t.sold) || 0), 0) }))
         .filter(x => !x.v.soldOut && x.n > 0).sort((a, b) => b.n - a.n);
@@ -24,7 +25,7 @@ function publique(evs) {
             name: v.name,
             soldOut: v.soldOut,
             tiers: (v.tiers || []).map(palier),
-            activeTier: a ? { ...palier(a), reste } : null,
+            activeTier: a ? { ...palier(a), reste, ...(a.fin ? { fin: a.fin, finAuj: a.finAuj } : {}) } : null,
             ...(rang.has(v.ticketId) ? { rang: rang.get(v.ticketId) } : {})
         };
     });

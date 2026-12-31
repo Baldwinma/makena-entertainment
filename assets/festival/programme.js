@@ -7,6 +7,8 @@
   let X = {};
   try { X = JSON.parse(d.getElementById('mk-textes').textContent); } catch (e) { /* textes par défaut */ }
   const T = (k, def, v) => String(X[k] || def).replace(/\{([a-z]+)\}/g, (m, x) => (v && Object.hasOwn(v, x) ? v[x] : m));
+  /* date limite d'une release (AAAA-MM-JJ) → « Jan 31 » */
+  const jourFin = iso => new Date(iso + 'T12:00:00Z').toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' });
   const RM = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   /* ── partage (maquette S3) : le lien #soiree-… ouvre le programme sur le jour de la soirée et la montre ── */
@@ -285,7 +287,7 @@
         if (x) li.querySelector('b').textContent = fmt(x.amount);
         li.hidden = k < debut || k > debut + 3;
         li.className = k === j0 ? 'now' : k < j0 || (x && x.soldOut) ? 'done' : '';
-        li.querySelector('small').textContent = k === j0 ? T('evenement.r_vente', 'On sale') : k < j0 ? T('evenement.r_fini', 'Sold out') : k === lis.length - 1 ? T('evenement.r_der', 'Last') : T('evenement.r_suite', 'Next');
+        li.querySelector('small').textContent = k === j0 ? (x && x.fin ? T(x.finAuj ? 'evenement.r_fin_auj' : 'evenement.r_fin', x.finAuj ? 'Ends today' : 'Ends {date}', { date: jourFin(x.fin) }) : T('evenement.r_vente', 'On sale')) : k < j0 ? (x && x.termine ? T('evenement.r_termine', 'Ended') : T('evenement.r_fini', 'Sold out')) : k === lis.length - 1 ? T('evenement.r_der', 'Last') : T('evenement.r_suite', 'Next');
       });
     });
     suivre(); /* releases à jour : l'urgence de la barre suit */

@@ -1,5 +1,7 @@
 const { toutesLignes } = require('./lignes');
 const { getTicketDefinition, getTicketTiers, listTicketDefinitions, isSiteTicketActive, memeSoiree } = require('./ticket-catalog');
+const { fuseauDuLieu, getEasternOffsetMinutes } = require('./fuseau');
+const fins = require('./fin-releases');
 
 const ACTIVE_TICKET_IDS = new Set([
     'dc_trio_pass',
@@ -84,29 +86,6 @@ function parseTimeToMinutes(timeStr) {
     return hours * 60 + minutes;
 }
 
-/** Fuseau du lieu de la soirée : Portugal, France, sinon côte Est des États-Unis. */
-function fuseauDuLieu(lieu) {
-    if (/portug|portim|algarve|lisbo|carvoeiro/i.test(lieu || '')) return 'Europe/Lisbon';
-    if (/paris|france/i.test(lieu || '')) return 'Europe/Paris';
-    return 'America/New_York';
-}
-
-// Returns UTC offset in minutes for the given time zone at the given date
-function getEasternOffsetMinutes(date, fuseau = 'America/New_York') {
-    const parts = new Intl.DateTimeFormat('en-US', {
-        timeZone: fuseau,
-        timeZoneName: 'shortOffset'
-    }).formatToParts(date);
-    const tzPart = parts.find(p => p.type === 'timeZoneName');
-    if (!tzPart) return -300;
-    const match = tzPart.value.match(/GMT([+-])(\d{1,2})(?::(\d{2}))?/);
-    if (!match) return -300;
-    const sign = match[1] === '+' ? 1 : -1;
-    const h = parseInt(match[2], 10);
-    const mins = parseInt(match[3] || '0', 10);
-    return sign * (h * 60 + mins);
-}
-
 // Returns a UTC Date representing when the event ends, parsed from the ticket's date and time fields.
 // Handles overnight events (e.g. "11 PM - 3:30 AM") by adding a day when end < start.
 function getEventEndDatetime(dateText, timeText, lieu) {
@@ -146,16 +125,15 @@ function getEventEndDatetime(dateText, timeText, lieu) {
     return new Date(utcMs);
 }
 
-function buildAvailability(ticketId, ticket, soldTickets = [], reservations = [], overrideMap = new Map(), soldOutDelayHours = 24) {
+function buildAvailability(ticketId, ticket, soldTickets = [], reservations = [], overrideMap = new Map(), soldOutDelayHours = 24, now = new Date()) {
     const tiers = getTicketTiers(ticket);
     /* Portimão 2027 (soirées et pass) : en vente */
     const isWhitelistedEvent = ACTIVE_TICKET_IDS.has(ticketId) || /^pt27_/.test(ticketId) || isSiteTicketActive(ticketId);
 
-    const now = new Date();
     const eventEnd = getEventEndDatetime(ticket.date, ticket.time, ticket.location);
     const isPastEvent = eventEnd
         ? now > new Date(eventEnd.getTime() + soldOutDelayHours * 60 * 60 * 1000)
-        : (getTicketDateKey(ticket.date) ? getTicketDateKey(ticket.date) < getLisbonDateKey() : false);
+        : (getTicketDateKey(ticket.date) ? getTicketDateKey(ticket.date) < getLisbonDateKey(now) : false);
 
     if (!isWhitelistedEvent || isPastEvent) {
         return {
@@ -198,8 +176,7 @@ function buildAvailability(ticketId, ticket, soldTickets = [], reservations = []
         reservedByTier.set(tierId, (reservedByTier.get(tierId) || 0) + Number(reservation.quantity || 0));
     });
 
-    let activeTierId = null;
-    const tierAvailability = tiers.map(tier => {
+    const comptes = tiers.map(tier => {
         const override = overrideMap.get(tier.id);
         const effectiveCapacity = override ? override.capacity : tier.capacity;
         const effectiveAmount = override && override.price_cents !== null ? override.price_cents : tier.amount;
@@ -210,10 +187,6 @@ function buildAvailability(ticketId, ticket, soldTickets = [], reservations = []
         const remaining = Number.isInteger(effectiveCapacity) ? Math.max(effectiveCapacity - used, 0) : null;
         const soldOut = remaining === 0;
         const lowInventory = remaining !== null && remaining > 0 && remaining <= tier.lowInventoryThreshold;
-
-        if (!activeTierId && !soldOut) {
-            activeTierId = tier.id;
-        }
 
         return {
             id: tier.id,
@@ -229,6 +202,8 @@ function buildAvailability(ticketId, ticket, soldTickets = [], reservations = []
             active: false
         };
     });
+    /* dates limites de l'admin : une release terminée laisse la place à la suivante (affichage et paiement) */
+    const { tiers: tierAvailability, actif: activeTierId } = fins.appliquer(ticketId, ticket.location, comptes, now);
 
     return {
         ticketId,

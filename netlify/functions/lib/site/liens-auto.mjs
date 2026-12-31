@@ -1,7 +1,7 @@
 /* Page Liens (/links) : chaque destination et voyage publié donne sa ligne ; la première en vente passe en vedette.
    Les réglages saisis dans l'Admin ne changent que l'affichage sur /links (champ vide = valeur de la page). */
 import { periodeCourte, horaire, jour, MOIS, JOURS } from './format.mjs';
-import catalogue from '../ticket-catalog.js';
+import fins from '../fin-releases.js';
 import { programmeAuto } from './programme-auto.mjs';
 import { lienSur } from './echappe.mjs';
 import { NOMBRE_SOIREES, MAX_SOIREES } from './liens-reglages.mjs';
@@ -28,8 +28,8 @@ function venteDe(d, auj, ouverture = d.ouverture) {
 
 /** Plus petit prix des releases du billet (catalogue du serveur), ou null. */
 function prixDe(id) {
-  const b = plein(id) && catalogue.getTicketDefinition(id);
-  const montants = b ? catalogue.getTicketTiers(b).map(t => t.amount).filter(Number.isFinite) : [];
+  const b = plein(id) && fins.billetCourant(id);
+  const montants = b ? fins.paliersOuverts(b).map(t => t.amount).filter(Number.isFinite) : [];
   return montants.length ? { prix: Math.min(...montants), devise: b.currency || 'eur' } : null;
 }
 
@@ -45,7 +45,7 @@ function soiree(ev, d, auj) {
 /** Pass de la destination : nombre de soirées (0 = toutes) et prix, lus dans le catalogue du serveur. */
 function passesDe(d, total) {
   return ((d.packages && d.packages.liste) || []).filter(p => plein(p?.nom)).map(p => {
-    const def = plein(p.billet_id) ? catalogue.getTicketDefinition(p.billet_id) : null, prix = prixDe(p.billet_id);
+    const def = plein(p.billet_id) ? fins.billetCourant(p.billet_id) : null, prix = prixDe(p.billet_id);
     const toutes = !!def?.toutes;
     return { id: p.billet_id || p.nom, nom: p.nom.replace(/\s+pass$/i, ''), toutes, nombre: toutes ? total : def?.choix?.nombre || 0,
       billet: prix ? p.billet_id : '', prix: prix ? prix.prix : null, devise: prix ? prix.devise : '', or: p.palette === 'or', vedette: p.vedette === true };

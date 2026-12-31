@@ -28,6 +28,7 @@ export const GROUPES = [
     ['palier_bas', ' · almost gone at this price', 1], ['lieu_annonce', 'Venue to be announced'], ['artiste', 'Artist'], ['palier_puis', ' · then {price}', 1],
     ['choisir', 'Pick your *tickets.*'], ['entree', 'General admission'], ['releases', 'Ticket releases'],
     ['r_fini', 'Sold out', 1], ['r_vente', 'On sale', 1], ['r_ouv', 'Opening', 1], ['r_suite', 'Next', 1], ['r_der', 'Last', 1],
+    ['r_fin', 'Ends {date}', 1], ['r_fin_auj', 'Ends today', 1], ['r_termine', 'Ended', 1],
     ['vendu', '{pct}% sold', 1], ['ensuite', ' · {name} next', 1], ['peu', 'A few left at this price', 1], ['max', '{max} max per order', 1],
     ['total', 'Total'], ['vide', 'Add a ticket to start', 1], ['billet_1', '1 ticket', 1], ['billets_n', '{n} tickets', 1],
     ['ajouter', 'Add to cart'], ['payer', 'Checkout', 1], ['plus', 'Add one, {name}'], ['moins', 'Remove one, {name}'],
@@ -59,7 +60,7 @@ export const GROUPES = [
     ['feuille', 'Choose {n} parties', 1], ['aide', 'One party or several: all different, the same night with your crew, or a mix.'],
     ['reste', '{n} left to place', 1], ['plein', 'All {n} placed. Remove one to swap it.', 1], ['pret', 'All set', 1],
     ['valider', 'Add to cart', 1], ['reserver', 'Book your spot', 1], ['vos_n', 'Your {n} parties', 1], ['pret_c', 'Ready', 1], ['moins', 'Remove one ticket, {name}', 1], ['plus', 'Add one ticket, {name}', 1],
-    ['puis', 'Next release: {price}', 1], ['epargne', 'Save {price} vs single tickets', 1], ['peu', 'A few tickets left at this price', 1], ['pct', '{pct}% left at this price', 1], ['seuls', 'in single tickets'], ['par_entree', '{price} per party', 1], ['suite', 'More to come'],
+    ['puis', 'Next release: {price}', 1], ['epargne', 'Save {price} vs single tickets', 1], ['peu', 'A few tickets left at this price', 1], ['pct', '{pct}% left at this price', 1], ['fin', '{release} ends {date}', 1], ['fin_auj', '{release} ends today', 1], ['termine', 'Ended', 1], ['seuls', 'in single tickets'], ['par_entree', '{price} per party', 1], ['suite', 'More to come'],
     ['complet', 'Sold out', 1], ['barre', 'Passes from {price}'], ['cta', 'Get a pass'], ['fomo', 'Prices rise each release. Lock yours now.'], ['nt_k', 'Early access'], ['nt_t', 'Hear first, before tickets go public.'], ['phases', 'Price releases'], ['devise', 'Please checkout tickets in one currency at a time.', 1],
   ] },
   { cle: 'liste', fr: 'Get notified (e-mail seul) et liste d’attente', en: 'Get notified (email only) and waitlist', champs: [

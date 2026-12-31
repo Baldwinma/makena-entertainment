@@ -5,6 +5,8 @@
   let X = {}; try { X = JSON.parse(d.getElementById('mk-textes').textContent); } catch (e) { /* textes d'origine */ }
   const T = (k, def, v) => String(X['passes.' + k] || def).replace(/\{([a-z]+)\}/g, (m, x) => (v && Object.hasOwn(v, x) ? v[x] : m));
   const fmt = (a, c) => new Intl.NumberFormat('en-US', { style: 'currency', currency: (c || 'eur').toUpperCase(), maximumFractionDigits: 0 }).format(a / 100);
+  /* date limite de la release en cours, écrite en entier : « January 31 » */
+  const jourFin = iso => new Date(iso + 'T12:00:00Z').toLocaleDateString('en-US', { month: 'long', day: 'numeric', timeZone: 'UTC' });
   const cartes = [...sec.querySelectorAll('.pk-c')];
   const sh = d.getElementById('pk-sheet');
   const fermer = () => (window.MK && window.MK.fermer ? window.MK.fermer(sh) : sh.close());
@@ -29,9 +31,9 @@
     const a = v && v.activeTier ? v.activeTier : null;
     const p = a ? a.amount : +c.dataset.prix;
     PRIX[id] = p; c.dataset.prixVif = p; /* lu par le bandeau pass de la barre de paiement */
-    /* urgence sous les releases : « a few left » à la fin ; part restante arrondie (≤ 80 %) seulement si la case est cochée dans l'Admin ; jamais de quantités */
+    /* urgence sous les releases : « a few left » à la fin ; sinon la date limite de la release (Admin › Billetterie) ; part restante arrondie (≤ 80 %) seulement si la case est cochée dans l'Admin ; jamais de quantités */
     const part = a && a.reste != null ? a.reste : 100; /* arrondie à 5 % par le serveur */
-    rel.textContent = a && a.lowInventory ? T('peu', 'A few tickets left at this price') : 'reste' in sec.dataset && part <= 80 ? T('pct', '{pct}% left at this price', { pct: Math.max(5, Math.round(part / 5) * 5) }) : '';
+    rel.textContent = a && a.lowInventory ? T('peu', 'A few tickets left at this price') : a && a.fin ? T(a.finAuj ? 'fin_auj' : 'fin', a.finAuj ? '{release} ends today' : '{release} ends {date}', { release: a.name, date: jourFin(a.fin) }) : 'reste' in sec.dataset && part <= 80 ? T('pct', '{pct}% left at this price', { pct: Math.max(5, Math.round(part / 5) * 5) }) : '';
     c.querySelector('.pk-px b').textContent = fmt(p, cur);
     /* prix par entrée (sans frais), arrondi à l'unité comme le serveur */
     const pe = c.querySelector('.pk-pe'), ne = n || ids.length;
@@ -46,7 +48,7 @@
       /* sans release active connue, on garde le marquage du serveur (la première release, celle du prix affiché) */
       if (i >= 0) li.className = m === j ? 'now' : (m < j || (x && x.soldOut)) ? 'done' : '';
       if (x) li.querySelector('b').textContent = fmt(x.amount, x.currency || cur);
-      li.dataset.so = T('complet', 'Sold out');
+      li.dataset.so = x && x.termine ? T('termine', 'Ended') : T('complet', 'Sold out');
     });
     if (mtc) mtc.hidden = lis.length - 1 - j <= 2;
     /* la release en cours visible, la précédente juste avant elle */

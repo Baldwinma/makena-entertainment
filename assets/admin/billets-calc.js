@@ -19,7 +19,7 @@ const estPass = tk => !!tk.pass || /(^|_)pass(_|$)/.test(String(tk.id)) || /\bpa
 /** Places restantes d'une phase ; null = sans limite. Ventes inconnues : toutes les places. */
 export const resteDe = p => (p.epuisee ? 0 : p.cap == null ? null : Math.max(0, p.cap - (p.vendus || 0)));
 /** Part vendue d'une phase, en pour cent. */
-export const partDe = p => (p.epuisee ? 100 : p.cap ? Math.min(100, 100 * (p.vendus || 0) / p.cap) : 0);
+export const partDe = p => (p.epuisee && !p.terminee ? 100 : p.cap ? Math.min(100, 100 * (p.vendus || 0) / p.cap) : 0);
 
 /**
  * Billet d'admin-ticket-config → ce que l'écran montre.
@@ -27,7 +27,7 @@ export const partDe = p => (p.epuisee ? 100 : p.cap ? Math.min(100, 100 * (p.ven
  * ici : rang de la phase en cours (-1 si tout est vendu) ; reste : places connues ; sansLimite : une phase restante n'a pas de limite.
  */
 export function lireBillet(tk, auj) {
-  const phases = (tk.tiers || []).map(x => ({ id: x.id, nom: x.name, prix: x.effectivePrice ?? null, cap: x.effectiveCapacity ?? null, vendus: Number.isFinite(x.vendues) ? x.vendues : null, epuisee: !!x.epuisee, active: !!x.active }));
+  const phases = (tk.tiers || []).map(x => ({ id: x.id, nom: x.name, prix: x.effectivePrice ?? null, cap: x.effectiveCapacity ?? null, vendus: Number.isFinite(x.vendues) ? x.vendues : null, epuisee: !!x.epuisee, active: !!x.active, ...(x.terminee ? { terminee: true } : {}) }));
   const active = phases.findIndex(p => p.active), ici = active >= 0 ? active : phases.findIndex(p => !p.epuisee);
   const passe = estArchive(tk, auj), p = phases[ici], suite = phases[ici + 1] || null, n = p ? resteDe(p) : 0;
   const complet = ici < 0 || (tk.enVente === false && active < 0);

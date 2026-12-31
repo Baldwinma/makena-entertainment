@@ -42,6 +42,8 @@ exports.handler = async function (event) {
         const ticket = getTicketDefinition(g.ticketId);
         const palier = (await getAvailabilityForTicket(supabase, g.ticketId) || { tiers: [] }).tiers.find(x => x.id === g.tierId);
         const plein = x => !x || (Number.isInteger(x.capacity) && x.sold + x.reserved >= x.capacity);
+        /* prix fermé par sa date limite : comme pour un achat seul, il ne se vend plus */
+        if (palier && palier.termine) return json(409, { error: 'The group’s price has ended. Your friend can book at today’s price.' });
         if (plein(palier)) return json(409, { error: 'No spots left at the group’s price.' });
         if (await soireeManquante(supabase, placesParSoiree([{ ticketId: g.ticketId, quantity: 1 }], { packageEvents: { [g.ticketId]: g.packageEvents || [] } })))
             return json(409, { error: 'One of the parties doesn’t have a spot left.' });

@@ -5,6 +5,7 @@ import { tt, th, compte } from '../textes.mjs';
 import { discussion } from './questions.mjs';
 import { periode, horaire, jour, MOIS, MOIS_LONG, JOURS, JOURS_LONG, prixBillet, instant } from '../format.mjs';
 import catalogue from '../../ticket-catalog.js';
+import fins from '../../fin-releases.js';
 import codePass from '../../code-pass.js';
 import { resoudre } from './repertoire.mjs';
 import { tailles } from '../tailles.mjs';
@@ -226,7 +227,7 @@ function achat(ev) {
   if (!ev._prog) return `<p class="fs-px">${e(px)}</p>`;
   /* maquette B1 : l'entrée générale, puis chaque autre billet de la soirée, chacun avec ses releases */
   const billets = [{ billet_id: ev.billet_id, nom: ev.billet_nom || tt('evenement.entree'), note: ev.billet_note, principal: true }, ...(ev.autres_billets || [])]
-    .map(x => ({ ...x, b: x.billet_id && catalogue.getTicketDefinition(x.billet_id) })).filter(x => x.b);
+    .map(x => ({ ...x, b: x.billet_id && fins.billetCourant(x.billet_id) })).filter(x => x.b);
   return billets.length ? billets.map(x => tiroir(ev, x, ev._vente === 'apercu')).join('') : `<p class="fs-px">${e(px)}</p>`;
 }
 
@@ -256,9 +257,9 @@ function tiroir(ev, { b, billet_id, nom, note, principal }, apercu = false) {
 
 /** « From €15 » : le plus petit prix des paliers du billet (catalogue du serveur). */
 function prixDes(ev) {
-  const b = ev.billet_id && catalogue.getTicketDefinition(ev.billet_id);
+  const b = ev.billet_id && fins.billetCourant(ev.billet_id);
   if (!b) return '';
-  const min = Math.min(...catalogue.getTicketTiers(b).map(t => t.amount));
+  const min = Math.min(...fins.paliersOuverts(b).map(t => t.amount));
   return Number.isFinite(min) ? tt('festival.des', { price: prixBillet(min, b.currency) }) : '';
 }
 
@@ -282,7 +283,7 @@ function parJour(liste, annee) {
 function lesPasses(d) {
   if (d.statut !== 'en_vente' && d.statut !== 'annonce') return []; // annonce_cache : aucun pass
   if (d.statut === 'annonce' && !((d.packages || {}).liste || []).length) return [];
-  return ((d.packages || {}).liste || []).map(p => ({ p, b: catalogue.getTicketDefinition(p.billet_id) }))
+  return ((d.packages || {}).liste || []).map(p => ({ p, b: fins.billetCourant(p.billet_id) }))
     .filter(x => x.b && (catalogue.choixDuPass(x.p.billet_id) || (x.b.includedEventIds || []).length));
 }
 
@@ -308,12 +309,12 @@ function cartePass({ p, b }, d, top) {
   const soirees = choix ? choix.soirees : catalogue.soireesIncluses(p.billet_id, d.evenements);
   const evs = (d.evenements || []).filter(ev => soirees.includes(ev.billet_id));
   const n = choix ? choix.nombre : soirees.length;
-  const tiers = catalogue.getTicketTiers(b), t1 = tiers[0];
+  const tiers = catalogue.getTicketTiers(b), t1 = fins.paliersOuverts(b)[0], ici = tiers.findIndex(t => t.id === t1.id);
   const cur = b.currency || 'eur';
   const types = ['jour', 'nuit', ...((d.evenements || []).some(ev => ev.type === 'bateau') ? ['bateau'] : [])];
   const inclus = types.map(ty => { const oui = evs.some(ev => ev.type === ty); return `<li class="${oui ? 'oui' : 'non'}">${oui ? OK : NON}<span>${th('passes.' + ty)}</span><span class="mk-vh">: ${th(oui ? 'passes.inclus' : 'passes.non_inclus')}</span></li>`; }).join('');
   /* valeur des mêmes soirées en billets seuls (premier palier de chacune), comme le script la recalcule */
-  const seuls = soirees.map(id => { const bd = catalogue.getTicketDefinition(id); const t = bd && catalogue.getTicketTiers(bd)[0]; return t ? t.amount : 0; }).filter(x => x > 0);
+  const seuls = soirees.map(id => { const bd = fins.billetCourant(id); const t = bd && fins.paliersOuverts(bd)[0]; return t ? t.amount : 0; }).filter(x => x > 0);
   const valeur = choix ? Math.round(seuls.reduce((a, x) => a + x, 0) / Math.max(seuls.length, 1)) * n : seuls.reduce((a, x) => a + x, 0);
   const av = String(p.avantages || '').split('\n').map(x => x.trim()).filter(Boolean);
   const pick = apercu
@@ -326,7 +327,7 @@ function cartePass({ p, b }, d, top) {
   ${p.etiquette ? `<p class="pk-tag mk-mono">${e(p.etiquette)}</p>` : ''}
   <div class="pk-hd1"><h3 class="pk-nm" data-1l="libre">${e(p.nom)}</h3>${p.accroche ? `<p class="pk-al">${e(p.accroche)}</p>` : ''}</div>
   <p class="pk-ct mk-mono">${th(choix ? 'passes.nombre' : 'passes.tout', { n })}</p>
-  <div class="pk-prix"><p class="pk-px"><b>${e(prixBillet(t1.amount, cur))}</b><span class="pk-cmp"${valeur - t1.amount >= 100 ? '' : ' hidden'}><s>${e(prixBillet(valeur, cur))}</s> ${th('passes.seuls')}</span>${n ? `<span class="pk-pe">${th('passes.par_entree', { price: prixBillet(parEntree(t1.amount, n), cur) })}</span>` : ''}</p>${tiers.length > 1 ? `<ol class="pk-ph" aria-label="${e(tt('passes.phases'))}">${tiers.map((t, k) => `<li data-t="${e(t.id)}"${k === 0 ? ' class="now"' : ''}${k > 2 ? ' hidden' : ''}><span>${e(String(t.name).replace(/ Release$/, ''))}</span><b>${e(prixBillet(t.amount, cur))}</b></li>`).join('')}<li class="pk-mtc"${tiers.length > 3 ? '' : ' hidden'}><span>${th('passes.suite')}</span></li></ol>` : ''}<p class="pk-rel" aria-live="polite"></p></div>
+  <div class="pk-prix"><p class="pk-px"><b>${e(prixBillet(t1.amount, cur))}</b><span class="pk-cmp"${valeur - t1.amount >= 100 ? '' : ' hidden'}><s>${e(prixBillet(valeur, cur))}</s> ${th('passes.seuls')}</span>${n ? `<span class="pk-pe">${th('passes.par_entree', { price: prixBillet(parEntree(t1.amount, n), cur) })}</span>` : ''}</p>${tiers.length > 1 ? `<ol class="pk-ph" aria-label="${e(tt('passes.phases'))}">${tiers.map((t, k) => `<li data-t="${e(t.id)}"${k === ici ? ' class="now"' : k < ici ? ' class="done"' : ''}${k > ici + 2 ? ' hidden' : ''}><span>${e(String(t.name).replace(/ Release$/, ''))}</span><b>${e(prixBillet(t.amount, cur))}</b></li>`).join('')}<li class="pk-mtc"${tiers.length - ici > 3 ? '' : ' hidden'}><span>${th('passes.suite')}</span></li></ol>` : ''}<p class="pk-rel" aria-live="polite"></p></div>
   <ul class="pk-in">${inclus}</ul>
   ${av.length ? `<ul class="pk-li">${av.map(x => `<li>${e(x)}</li>`).join('')}</ul>` : ''}
   <div class="pk-stub">${top && !apercu ? pick.replace('<button', `<p class="pk-fomo"><i aria-hidden="true"></i>${th('passes.fomo')}</p><button`) : pick}${couleur === 'or' && !apercu && !choix ? ETINCELLES : ''}</div>
@@ -347,7 +348,7 @@ function feuille(d, ps) {
   if (!evs.length) return '';
   const jours = [];
   for (const ev of evs) { if (!jours.length || jours.at(-1)[0] !== ev.date) jours.push([ev.date, []]); jours.at(-1)[1].push(ev); }
-  const opt = ev => { const bd = catalogue.getTicketDefinition(ev.billet_id); const t = bd && catalogue.getTicketTiers(bd)[0];
+  const opt = ev => { const bd = fins.billetCourant(ev.billet_id); const t = bd && fins.paliersOuverts(bd)[0];
     return `<div class="pk-o" data-e="${e(ev.billet_id)}" data-type="${e(ev.type)}" data-prix="${e(t ? t.amount : 0)}" data-nom="${e(ev.nom)}"><span class="pk-oi" aria-hidden="true">${ICONE_TYPE[ev.type] || ICONE_TYPE.nuit}</span><span class="pk-ot"><b>${e(ev.nom)}</b><small>${e(NOM_TYPE[ev.type] ? NOM_TYPE[ev.type]() : '')} · ${e(horaire(ev))}</small></span><span class="pk-stp"><button type="button" class="pk-mi" aria-label="${e(tt('passes.moins', { name: ev.nom }))}" disabled>−</button><output aria-live="off">0</output><button type="button" class="pk-pl" aria-label="${e(tt('passes.plus', { name: ev.nom }))}">+</button></span></div>`; };
   const corps = jours.map(([j, l]) => { const t = jour(j); return `<div class="pk-j"><h4>${JOURS[t.js]} · ${MOIS[t.m - 1]} ${t.j}</h4>${l.map(opt).join('')}</div>`; }).join('');
   return `<dialog id="pk-sheet" class="pk-sh mk-glisse" aria-labelledby="pk-t">
@@ -373,7 +374,7 @@ ${apercu ? '' : feuille(d, ps)}
 }
 
 /** Plus petit prix de départ des pass (barre du bas). */
-const desPass = ps => { const l = ps.map(({ b }) => ({ a: catalogue.getTicketTiers(b)[0].amount, c: b.currency || 'eur' })).sort((x, y) => x.a - y.a)[0]; return l ? prixBillet(l.a, l.c) : ''; };
+const desPass = ps => { const l = ps.map(({ b }) => ({ a: fins.paliersOuverts(b)[0].amount, c: b.currency || 'eur' })).sort((x, y) => x.a - y.a)[0]; return l ? prixBillet(l.a, l.c) : ''; };
 
 /** Programme de l'édition à venir. */
 function programme(d) {
@@ -450,8 +451,8 @@ function avisSoirees(d) {
 const lendemainDe = j => { const t = new Date(j + 'T12:00:00Z'); t.setUTCDate(t.getUTCDate() + 1); return t.toISOString().slice(0, 10); };
 function offreDe(ev, d, url) {
   if (d.statut === 'annonce_cache') return null;
-  const b = ev.billet_id && catalogue.getTicketDefinition(ev.billet_id);
-  const prix = b ? catalogue.getTicketTiers(b).map(t => t.amount).filter(Number.isFinite) : [];
+  const b = ev.billet_id && fins.billetCourant(ev.billet_id);
+  const prix = b ? fins.paliersOuverts(b).map(t => t.amount).filter(Number.isFinite) : [];
   if (!prix.length) return null;
   return { '@type': 'AggregateOffer', url, priceCurrency: (b.currency || 'eur').toUpperCase(),
     lowPrice: (Math.min(...prix) / 100).toFixed(2), highPrice: (Math.max(...prix) / 100).toFixed(2),

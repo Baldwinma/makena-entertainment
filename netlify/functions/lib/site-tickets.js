@@ -3,6 +3,7 @@
 // Format enregistré par l'admin : { id, nom, description, devise usd|eur (usd par défaut), date AAAA-MM-JJ, heure, lieu, actif, paliers: [{ id tier_N, nom, prix, capacite, seuil }] }.
 // L'identifiant de palier est stable (attribué par l'admin, jamais réutilisé) : prix modifiés et ventes y sont rattachés.
 const { setSiteTickets, setGroupesPass, setVentePages, setPaliersSite, tiersDuCode } = require('./ticket-catalog');
+const fins = require('./fin-releases');
 
 const CACHE_MS = 60 * 1000;
 const ECHEC_MS = 10 * 1000; // base en panne : pas de nouvel essai avant 10 s (pas d'attente à chaque requête)
@@ -131,16 +132,27 @@ function venteDesPages(pages) {
     }).filter(p => p.billets.length);
 }
 
+/** Pages destination publiées → billet : identifiant de sa destination (dates limites communes). */
+function destinationsDesPages(lignes, pages) {
+    const map = new Map();
+    lignes.forEach((l, i) => {
+        if (!pages[i] || !Array.isArray(pages[i].evenements) || !l.key) return;
+        for (const p of venteDesPages([pages[i]])) for (const b of p.billets) if (!map.has(b.id)) map.set(b.id, String(l.key).slice('site:page:en:'.length));
+    });
+    return map;
+}
+
 /** Programme des destinations publiées (pass du groupe) ; en cas d'échec, les groupes connus restent. */
 async function chargerGroupes(lire) {
     try {
         const index = JSON.parse((await lire(['site:index']))[0]?.value || 'null');
         const ids = (Array.isArray(index) ? index : []).filter(p => p && (p.modele === 'festival' || p.modele === 'evenement') && p.statut === 'publie' && /^[a-z0-9_-]{1,80}$/.test(p.id)).map(p => p.id);
-        if (!ids.length) { setVentePages([]); return setGroupesPass({}); }
+        if (!ids.length) { setVentePages([]); fins.definirDestinations(null); return setGroupesPass({}); }
         const lignes = await lire(ids.map(id => `site:page:en:${id}`));
         const pages = lignes.map(l => { try { return JSON.parse(l.value); } catch { return null; } });
         setGroupesPass(groupesDesPages(pages.filter(d => d && Array.isArray(d.evenements))));
         setVentePages(venteDesPages(pages));
+        fins.definirDestinations(destinationsDesPages(lignes, pages));
     } catch (error) {
         console.error('programme des destinations non chargé :', error.message);
     }
@@ -159,7 +171,7 @@ async function chargerBilletsSite({ env = process.env, f = fetch, maintenant = D
         if (!r.ok) throw new Error('app_settings ' + r.status);
         const lignes = await r.json();
         appliquer(lignes[0] ? JSON.parse(lignes[0].value) : []);
-        await chargerPaliers(url, cle, f);
+        await Promise.all([chargerPaliers(url, cle, f), chargerFins({ env, f })]);
         await chargerGroupes(async cles => {
             const q = cles.length === 1 ? `key=eq.${encodeURIComponent(cles[0])}` : `key=in.(${encodeURIComponent(cles.map(k => `"${k}"`).join(','))})`;
             const rr = await f(`${url}/rest/v1/app_settings?select=key,value&${q}`, { headers: { apikey: cle, Authorization: `Bearer ${cle}` }, signal: AbortSignal.timeout(DELAI_MS) });
@@ -188,6 +200,23 @@ async function chargerPaliers(url, cle, f) {
     }
 }
 
-function oublierCache() { chargeA = -Infinity; echecA = -Infinity; }
+/** Dates limites des releases (écran Billetterie) ; en cas d'échec, les dernières connues restent. */
+async function chargerFins({ env = process.env, f = fetch } = {}) {
+    const url = env.SUPABASE_URL, cle = env.SUPABASE_SERVICE_ROLE_KEY;
+    if (!url || !cle) return;
+    try {
+        const r = await f(`${url}/rest/v1/app_settings?select=key,value&key=eq.${encodeURIComponent(fins.CLE)}`, { headers: { apikey: cle, Authorization: `Bearer ${cle}` }, signal: AbortSignal.timeout(DELAI_MS) });
+        if (!r.ok) throw new Error('app_settings ' + r.status);
+        const lignes = await r.json();
+        const ligne = Array.isArray(lignes) ? lignes.find(l => l && l.key === fins.CLE) : null;
+        fins.definir(ligne ? ligne.value : null);
+        fins.noterDirecte();
+    } catch (error) {
+        console.error('site:fin-releases non chargé :', error.message);
+    }
+}
 
-module.exports = { appliquer, chargerBilletsSite, groupesDesPages, oublierCache, venteDesPages, versCatalogue, CLE_PALIERS, paliersValides, lirePaliers };
+function oublierCache() {
+    fins.noterDirecte(-Infinity); chargeA = -Infinity; echecA = -Infinity; }
+
+module.exports = { appliquer, chargerBilletsSite, chargerFins, groupesDesPages, oublierCache, venteDesPages, versCatalogue, CLE_PALIERS, paliersValides, lirePaliers };

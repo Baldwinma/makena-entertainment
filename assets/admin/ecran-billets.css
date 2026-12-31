@@ -138,3 +138,6 @@ button.bl-dire{min-height:44px;padding:0;border:0;background:none;cursor:pointer
   .bl-barre:not([hidden]){animation:vz-monte .28s cubic-bezier(.2,.8,.2,1)}
 }
 @media (prefers-reduced-motion:reduce){.bl-conf[open],.bl-conf[open]::backdrop{animation:none}}
+/* dates limites des releases : une release par bloc, sa date dessous */
+.bf-rels{display:grid;gap:16px}.bf-rel{display:grid;gap:8px;padding-bottom:16px;border-bottom:1px solid var(--vz-ligne)}
+.bl-f[type=date]{min-height:44px;-webkit-appearance:none;appearance:none}

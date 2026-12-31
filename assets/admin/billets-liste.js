@@ -7,6 +7,7 @@ import { argent, nombre, jour, enAnglais } from './ventes-pieces.js';
 import { coche, ligne } from './billets-pieces.js';
 import { escalier } from './billets-marches.js';
 import { prochain, trier } from './billets-calc.js';
+import { ligneFin } from './billets-fin.js';
 import { pastilleFois } from './billets-fois.js';
 
 etendre({
@@ -18,6 +19,7 @@ etendre({
   bl_choisir: ['Choisir', 'Select'], bl_terminer: ['Terminer', 'Done'], bl_pass: ['Pass', 'Passes'], bl_soirees: ['Soirées', 'Events'], bl_passees: ['Soirées passées', 'Past events'],
   bl_complet: ['Complet', 'Sold out'], bl_des: ['dès {p}', 'from {p}'], bl_n_phases: ['{n} phases', '{n} phases'], bl_n_phases_1: ['1 phase', '1 phase'],
   bl_plus_que: ['plus que {n}', 'only {n} left'], bl_encore: ['encore {n}', '{n} left'], bl_n_plc: ['{n} places', '{n} spots'], bl_n_vendus: ['{n} vendus', '{n} sold'], bl_terminee: ['Terminée', 'Ended'],
+  bl_jusque: ['{x}, jusqu’au {d}', '{x}, until {d}'],
   bl_rien: ['Aucun billet ne correspond.', 'No ticket matches.'], bl_effacer: ['Effacer les filtres', 'Clear filters'], bl_aussi: ['{n} dans {d}', '{n} in {d}'], bl_vide: ['Aucun billet ici pour l’instant. Ajoutez le premier avec le bouton +.', 'No tickets here yet. Add the first one with the + button.'],
   bl_note_arch: ['Une soirée passe ici toute seule le lendemain. Ses billets restent valables.', 'An event moves here on its own the next day. Its tickets stay valid.'],
   bl_ouverture: ['Ouverture des ventes', 'Sales opening'], bl_ouvertes: ['Ouvertes', 'Open'], bl_ouvertes_le: ['Ouvertes depuis le {d}', 'Open since {d}'], bl_fermees: ['Pas ouvertes. La date se règle dans la page.', 'Not open. The date is set in the page.'], bl_prevue: ['Prévue le {d}', 'Planned for {d}'], bl_partie: ['Ouvertes pour {n} billets sur {k}', 'Open for {n} of {k} tickets'],
@@ -35,17 +37,17 @@ function periode(l) {
 
 const droite = b => (b.etat === 'complet' ? t('bl_complet') : b.etat === 'passe' ? (b.vendus == null ? t('bl_terminee') : t('bl_n_vendus', { n: nombre(b.vendus) }))
   : b.etat === 'ferme' ? t('bl_des', { p: argent(b.phases[0]?.prix, b.devise) }) : argent(b.phases[b.ici]?.prix, b.devise));
-function dessous(b) {
+function dessous(ctx, b) {
   const n = b.phases.length;
   if (b.etat === 'passe') return [b.debut ? jour(b.debut) : '', ''];
   if (b.etat === 'complet') return [b.phases.at(-1)?.nom || '', ''];
   if (b.etat === 'ferme') return [n === 1 ? t('bl_n_phases_1') : t('bl_n_phases', { n }), b.reste ? t('bl_n_plc', { n: nombre(b.reste) }) : t('bl_libre')];
-  const p = b.phases[b.ici];
-  return [p?.nom || '', b.resteIci == null ? t('bl_libre') : p.vendus == null ? t('bl_n_plc', { n: nombre(p.cap) }) : t(b.etat === 'vite' ? 'bl_plus_que' : 'bl_encore', { n: nombre(b.resteIci) })];
+  const p = b.phases[b.ici], fin = p && b.suite && ctx.fins?.de(b, p);
+  return [fin && fin >= ctx.auj ? t('bl_jusque', { x: p.nom, d: jour(fin, { day: 'numeric', month: 'short' }) }) : p?.nom || '', b.resteIci == null ? t('bl_libre') : p.vendus == null ? t('bl_n_plc', { n: nombre(p.cap) }) : t(b.etat === 'vite' ? 'bl_plus_que' : 'bl_encore', { n: nombre(b.resteIci) })];
 }
 
 function rangee(ctx, b, avant, i) {
-  const { etat } = ctx, choisi = etat.choisis.has(b.id), [gauche, bas] = dessous(b), rang = Math.min(i, 8) * 45;
+  const { etat } = ctx, choisi = etat.choisis.has(b.id), [gauche, bas] = dessous(ctx, b), rang = Math.min(i, 8) * 45;
   const date = b.debut && !b.pass ? [el('b', { class: 'vz-num', texte: String(Number(b.debut.slice(8))) }), el('small', { texte: midi(b.debut).toLocaleDateString(lang(), { weekday: 'short', timeZone: 'UTC' }) })] : [el('i', { class: 'vz-pt', style: `--c:${ctx.couleur(b.id)}` })];
   const prix = el('b', { class: b.etat === 'complet' || b.etat === 'passe' ? 'bl-dr' : 'bl-dr vz-num', texte: droite(b) });
   /* prix en cours : compte de l'ancien au nouveau, avec sa flèche */
@@ -72,7 +74,7 @@ function haut(ctx, tous) {
     return el('button', { type: 'button', 'data-bi-etat': e, 'aria-pressed': String(etat.etat === e), onclick: () => ctx.filtrer({ etat: etat.etat === e ? '' : e }) }, c, el('span', { texte: t('bl_f_' + e) }));
   };
   return el('section', { class: 'bl-haut' }, el('div', {}, el('h2', { class: 'vz-quoi', texte: t(ferme ? 'bl_a_vendre' : inconnu ? 'bl_total_places' : 'bl_restantes') }), gros, dire),
-    el('div', {}, el('div', { class: 'bl-mesures', role: 'group', 'aria-label': t('bl_etats') }, ...['vente', 'vite', 'complet', ...(n('ferme') ? ['ferme'] : [])].map(mesure)), ouverture(ctx, tous)));
+    el('div', {}, el('div', { class: 'bl-mesures', role: 'group', 'aria-label': t('bl_etats') }, ...['vente', 'vite', 'complet', ...(n('ferme') ? ['ferme'] : [])].map(mesure)), ouverture(ctx, tous), ligneFin(ctx, tous)));
 }
 
 /** Ventes de la destination : l'état vient des billets, la date de la page (lue une fois) ; elle se change dans Pages. */

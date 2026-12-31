@@ -1,4 +1,4 @@
-const { chargerBilletsSite, oublierCache, CLE_PALIERS, paliersValides, lirePaliers } = require('./lib/site-tickets'); // billets ajoutés dans l'admin du site
+const { chargerBilletsSite, chargerFins, oublierCache, CLE_PALIERS, paliersValides, lirePaliers } = require('./lib/site-tickets'); // billets ajoutés dans l'admin du site
 const { requireRole } = require('./lib/admin-auth');
 const { getSupabase } = require('./lib/supabase');
 const dispo = require('./lib/tier-availability');
@@ -62,14 +62,17 @@ async function avecVentes(supabase, tickets, lecture = dispo.listAvailability(su
             enVente: !a.fermee && !a.soldOut,
             tiers: t.tiers.map(x => {
                 const v = parRelease.get(x.id);
-                return v ? { ...x, vendues: a.fermee ? null : v.sold, active: !!v.active, epuisee: !a.fermee && !!v.soldOut } : x;
+                return v ? { ...x, vendues: a.fermee ? null : v.sold, active: !!v.active, epuisee: !a.fermee && !!v.soldOut, ...(v.termine ? { terminee: true } : {}) } : x;
             })
         };
     });
 }
 
 exports.handler = async function(event) {
+    /* dates limites relues à chaque ouverture : l'écran montre tout de suite celle qu'on vient d'enregistrer */
+    const finsLues = event.httpMethod === 'GET' ? chargerFins() : null;
     await chargerBilletsSite();
+    await finsLues;
     const admin = await requireRole(event, 'billets');
     if (!admin) {
         return json(401, { error: 'Unauthorized' });

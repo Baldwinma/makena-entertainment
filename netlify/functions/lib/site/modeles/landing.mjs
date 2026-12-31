@@ -5,7 +5,7 @@
 import { echappe as e, lienSur, imageSure, videoMuette } from '../echappe.mjs';
 import { tt, th } from '../textes.mjs';
 import { horaire, heure, jour, JOURS, MOIS } from '../format.mjs';
-import catalogue from '../../ticket-catalog.js';
+import fins from '../../fin-releases.js';
 import { tailles } from '../tailles.mjs';
 import { phraseFomo } from './fomo.mjs';
 
@@ -132,7 +132,7 @@ function semaine(d) {
   if (!on(d, 'ld_semaine') || d._dest_statut !== 'en_vente') return '';
   const auj = new Date().toISOString().slice(0, 10);
   const autres = (d._programme || []).filter(x => x && x.billet_id && x.billet_id !== d.billet_id && (x.date || '') >= auj && !x.billets)
-    .map(x => ({ x, b: catalogue.getTicketDefinition(x.billet_id) })).filter(o => o.b).slice(0, 14);
+    .map(x => ({ x, b: fins.billetCourant(x.billet_id) })).filter(o => o.b).slice(0, 14);
   if (!autres.length) return '';
   const fin = d.festival && lienSur(d.festival.lien) ? `<p class="ld-wkf"><a href="${e(lienSur(d.festival.lien).split('#')[0])}#programme">${th('evenement.ld_programme')} →</a></p>` : '';
   return bloc('semaine', th('evenement.ld_semaine'), th('evenement.ld_semaine_texte'), `<ul class="ld-wk">${autres.map(({ x, b }) => {
@@ -150,7 +150,7 @@ function amis(d, vente) {
 
 /** Corps de la landing et sa bande du bas. b = billet du catalogue (ou null), vente = achat sur la page. */
 export function landing(d, { vente, attr = '' }) {
-  const b = d.billet_id ? catalogue.getTicketDefinition(d.billet_id) || null : null;
+  const b = d.billet_id ? fins.billetCourant(d.billet_id) || null : null;
   const corps = `<article class="ld">${[haut(d, b, vente, attr), soiree(d), vibe(d), releases(d, b, vente), qui(d), infos(d), semaine(d), amis(d, vente)].filter(Boolean).join('\n')}</article>`;
   const cur = b ? b.currency || 'eur' : 'eur', nom = d.billet_nom || tt('evenement.entree');
   const barre = vente

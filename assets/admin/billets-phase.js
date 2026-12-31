@@ -6,6 +6,7 @@ import { interrupteur } from './mouvement.js';
 import { argent, nombre } from './ventes-pieces.js';
 import { compteur, champ } from './billets-pieces.js';
 import { resteDe } from './billets-calc.js';
+import { choixFin, direFin } from './billets-fin.js';
 
 etendre({
   bl_e_epuisee: ['Épuisée', 'Sold out'], bl_e_cours: ['En cours', 'On sale now'], bl_e_premier: ['Ouvre en premier', 'Opens first'], bl_e_avenir: ['À venir', 'Upcoming'], bl_e_neuve: ['Nouvelle', 'New'], bl_e_finie: ['Terminée', 'Ended'],
@@ -33,6 +34,7 @@ export function changements(b, d) {
     if (o.nom !== p.nom) l.push({ type: 'nom', phase: p, avant: o.nom, apres: p.nom });
     if (o.prix !== p.prix) l.push({ type: 'prix', phase: p, avant: o.prix, apres: p.prix });
     if (o.cap !== p.cap) l.push({ type: 'places', phase: p, avant: o.cap, apres: p.cap });
+    if (o.fin && (o.fin.mode !== p.fin.mode || o.fin.date !== p.fin.date)) l.push({ type: 'fin', phase: p, avant: o.fin, apres: p.fin });
   }
   for (const o of b.phases) if (!d.phases.some(p => p.id === o.id)) l.push({ type: 'retiree', phase: o });
   return l;
@@ -40,7 +42,7 @@ export function changements(b, d) {
 
 /** Résumé d'un changement : « Early Bird : 20 € → 25 € », avec le sens (monte, descend). */
 export function direChangement(b, c) {
-  const val = x => (c.type === 'prix' ? argent(x, b.devise) : c.type === 'places' ? (x == null ? t('bl_r_libre') : t('bl_info_places', { n: nombre(x) })) : x);
+  const val = x => (c.type === 'prix' ? argent(x, b.devise) : c.type === 'places' ? (x == null ? t('bl_r_libre') : t('bl_info_places', { n: nombre(x) })) : c.type === 'fin' ? direFin(x) : x);
   const fin = c.type === 'neuve' ? `${argent(c.phase.prix, b.devise)}, ${places(c.phase.cap)}` : c.type === 'retiree' ? t('bl_r_retiree') : val(c.apres);
   const chiffre = c.type === 'prix' || c.type === 'places', sens = !chiffre ? '' : (c.apres ?? Infinity) > (c.avant ?? Infinity) ? 'monte' : 'descend';
   return el('p', { class: 'bl-chg', 'data-sens': sens || null }, el('span', { texte: c.type === 'nom' ? t('bl_r_nom') : c.phase.nom }), 'avant' in c ? el('s', { texte: val(c.avant) }) : null, el('b', { texte: fin }));
@@ -62,6 +64,7 @@ function etatPhase(b, d, i) {
   const p = d.phases[i], ici = rangEnCours(d);
   if (b.etat === 'passe') return 'finie';
   if (p.neuve) return 'neuve';
+  if (p.terminee) return 'finie';
   return p.epuisee || ici < 0 || i < ici ? 'epuisee' : i > ici ? 'avenir' : b.etat === 'ferme' ? 'premier' : 'cours';
 }
 
@@ -69,15 +72,17 @@ function info(b, d, i) {
   const p = d.phases[i], suite = d.phases[i + 1], n = resteDe(p);
   if (b.inconnu) return `${places(p.cap)}. ${t('bl_info_inconnu')}`;
   if (p.vendus == null) return places(p.cap);
+  if (p.terminee) return t('bl_info_vendus', { v: nombre(p.vendus) });
   const reste = n == null ? t('bl_info_libre') : n === 1 ? t('bl_info_reste_1') : t('bl_info_reste', { n: nombre(n) });
   return [t('bl_info_vendus', { v: nombre(p.vendus) }), reste, i === rangEnCours(d) && suite ? t('bl_info_puis', { p: argent(suite.prix, b.devise) }) : ''].filter(Boolean).join(', ');
 }
 
 /**
  * Bloc d'édition de la phase `id`. tk : billet du serveur (prix de départ, catalogue) ; bouge() : une valeur a changé ; retirer(p).
+ * fins : { dest, commune(p) } pour la date limite (absent : pas ce réglage).
  * Le nom et le retrait n'existent que pour un billet du catalogue (les autres se règlent dans « Billets créés ici »).
  */
-export function blocPhase({ b, tk, d, id, bouge, retirer }) {
+export function blocPhase({ b, tk, d, id, bouge, retirer, fins = null }) {
   const i = d.phases.findIndex(p => p.id === id), p = d.phases[i], net = String(`${b.id}-${id}`).replace(/[^a-z0-9_-]/gi, ''), modifiable = !!tk.catalogue;
   const err = el('p', { class: 'mka-err', id: 'err-' + net, role: 'alert' });
   const titre = el('h3', { class: 'bl-phn', texte: p.nom }), ligneInfo = el('p', { class: 'vz-s', 'data-vendues': true }), alerte = el('p', { class: 'bl-alerte', role: 'status' });
@@ -118,6 +123,8 @@ export function blocPhase({ b, tk, d, id, bouge, retirer }) {
     el('div', { class: 'bl-duo' }, champ(t('bl_prix_de', { d: symbole(b.devise) }), cPrix), champ(t('bi_places'), cPlaces)),
     alerte, err, depart,
     el('div', { class: 'bl-li bl-li--fin' }, el('span', { class: 'bl-li-t', texte: t('bl_sans') }), sans),
+    /* sans phase suivante, une date ne ferait rien */
+    fins && p.fin && i < d.phases.length - 1 ? choixFin({ p, id: net, dest: fins.dest, commune: fins.commune(p), poser: (champ2, message) => poser('fin', champ2, message, () => {}) }) : null,
     nom ? champ(t('bl_nom'), nom) : null,
     modifiable && d.phases.length > 1 ? el('button', { type: 'button', class: 'bl-mal', 'data-rel-retirer': true, texte: t('bl_retirer'), onclick: () => retirer(p) }) : null);
   dire(); actualiser();

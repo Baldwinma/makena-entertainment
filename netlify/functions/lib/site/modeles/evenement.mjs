@@ -3,7 +3,7 @@
 import { echappe as e, lienSur, imageSure, absolue } from '../echappe.mjs';
 import { tt, th, compte } from '../textes.mjs';
 import { periode, horaire, dateLongue, instant } from '../format.mjs';
-import catalogue from '../../ticket-catalog.js';
+import fins from '../../fin-releases.js';
 import { faits } from './faits.mjs';
 import { resoudre } from './repertoire.mjs';
 import { tailles, prechargerImage } from '../tailles.mjs';
@@ -82,7 +82,7 @@ const carte = a => `https://www.google.com/maps/search/?api=1&query=${encodeURIC
 const aSuite = d => d.statut === 'passe' && d.suite && d.suite.lien && d.suite.debut;
 
 /** Achat direct sur la page (panier) : soirée en vente, billet du catalogue, pas de lien de billetterie externe. */
-const enLigne = d => d.statut === 'en_vente' && !d.billets && !!d.billet_id && !!catalogue.getTicketDefinition(d.billet_id);
+const enLigne = d => d.statut === 'en_vente' && !d.billets && !!d.billet_id && !!fins.billetCourant(d.billet_id);
 /** Le haut et la barre du bas renvoient vers le choix des billets (prix de départ affiché). */
 function lienBillets(d, cls = '') {
   const texte = d.prix_des ? tt('evenement.billets_des', { price: d.prix_des }) : tt('evenement.billets');
@@ -96,7 +96,7 @@ const court = n => String(n || '').replace(/ Release$/, '');
 function billets(d) {
   if (apercuBillets(d)) return billetsApercu(d);
   if (!enLigne(d)) return '';
-  const b = catalogue.getTicketDefinition(d.billet_id), cur = b.currency || 'eur';
+  const b = fins.billetCourant(d.billet_id), cur = b.currency || 'eur';
   const tiers = Array.isArray(b.tiers) ? b.tiers : [];
   const i0 = Math.max(0, tiers.findIndex(t => t.amount === b.amount));
   const rl = tiers.length > 1 ? `<ol class="ev-rl" aria-label="${e(tt('evenement.releases'))}">${tiers.map((t, k) => `<li data-t="${e(t.id)}"${k === i0 ? ' class="now"' : ''}${k > 3 ? ' hidden' : ''}><small>${th(k === i0 ? 'evenement.r_vente' : k === tiers.length - 1 ? 'evenement.r_der' : 'evenement.r_suite')}</small><span>${e(court(t.name))}</span><b>${e(montant(t.amount, cur))}</b></li>`).join('')}</ol>` : '';
@@ -114,9 +114,9 @@ function billets(d) {
 }
 
 /** Annonce, billets affichés : le billet, ses releases et ses prix, sans compteur ni paiement. */
-const apercuBillets = d => d.statut === 'annonce' && !d.billets && !!d.billet_id && !!catalogue.getTicketDefinition(d.billet_id);
+const apercuBillets = d => d.statut === 'annonce' && !d.billets && !!d.billet_id && !!fins.billetCourant(d.billet_id);
 function billetsApercu(d) {
-  const b = catalogue.getTicketDefinition(d.billet_id), cur = b.currency || 'eur';
+  const b = fins.billetCourant(d.billet_id), cur = b.currency || 'eur';
   const tiers = Array.isArray(b.tiers) ? b.tiers : [];
   const i0 = Math.max(0, tiers.findIndex(t => t.amount === b.amount));
   const rl = tiers.length > 1 ? `<ol class="ev-rl" aria-label="${e(tt('evenement.releases'))}">${tiers.map((t, k) => `<li${k === i0 ? ' class="now"' : ''}${k > 3 ? ' hidden' : ''}><small>${th(k === i0 ? 'evenement.r_ouv' : k === tiers.length - 1 ? 'evenement.r_der' : 'evenement.r_suite')}</small><span>${e(court(t.name))}</span><b>${e(montant(t.amount, cur))}</b></li>`).join('')}</ol>` : '';
@@ -209,7 +209,7 @@ export function rendre(d0, ctx) {
   };
   if (d.fin) ld.endDate = `${d.fin < d.debut ? lendemain(d.date) : d.date}T${d.fin}`;
   if (d.festival && d.festival.lien) ld.superEvent = { '@type': 'Event', name: d.festival.nom, url: ctx.base + (lienSur(d.festival.lien) || '') };
-  if (enLigne(d)) { const b = catalogue.getTicketDefinition(d.billet_id); ld.offers = { '@type': 'Offer', url: ctx.url, price: (b.amount / 100).toFixed(2), priceCurrency: (b.currency || 'eur').toUpperCase(), availability: 'https://schema.org/InStock' }; }
+  if (enLigne(d)) { const b = fins.billetCourant(d.billet_id); ld.offers = { '@type': 'Offer', url: ctx.url, price: (b.amount / 100).toFixed(2), priceCurrency: (b.currency || 'eur').toUpperCase(), availability: 'https://schema.org/InStock' }; }
   if (d.statut === 'en_vente' && d.billets) ld.offers = { '@type': 'Offer', url: /^https?:/.test(d.billets) ? d.billets : ctx.base + d.billets, availability: 'https://schema.org/InStock' };
   /* Search Console : artistes du line-up (jamais inventés) et ouverture des ventes quand elle est connue */
   const artistes = r._artistes.filter(x => x && x.nom).map(x => ({ '@type': 'Person', name: x.nom }));

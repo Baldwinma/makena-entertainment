@@ -6,6 +6,8 @@
   let X = {};
   try { X = JSON.parse(document.getElementById('mk-textes').textContent); } catch (e) { /* textes par défaut */ }
   const T = (k, d, v) => String(X['evenement.' + k] || d).replace(/\{([a-z]+)\}/g, (m, x) => (v && Object.hasOwn(v, x) ? v[x] : m));
+  /* date limite d'une release (AAAA-MM-JJ) → « Jan 31 » */
+  const jourFin = iso => new Date(iso + 'T12:00:00Z').toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' });
   const panier = () => (window.MK && window.MK.chargerPanier ? window.MK.chargerPanier() : Promise.resolve(window.MakenaCart));
 
   /* partage : feuille du téléphone, sinon lien copié */
@@ -164,7 +166,7 @@
       const x = t.find(y => y.id === li.dataset.t);
       if (x) li.querySelector('.ld-p').textContent = fmt(x.amount);
       li.className = k === j ? 'now' : (k < j || (x && x.soldOut)) ? 'done' : '';
-      etiq(li, k === j ? T('ld_ouvert', 'Now') : k < j ? T('r_fini', 'Sold out') : k === lis.length - 1 ? T('r_der', 'Last') : T('r_suite', 'Next'));
+      etiq(li, k === j ? (x && x.fin ? T(x.finAuj ? 'r_fin_auj' : 'r_fin', x.finAuj ? 'Ends today' : 'Ends {date}', { date: jourFin(x.fin) }) : T('ld_ouvert', 'Now')) : k < j ? (x && x.termine ? T('r_termine', 'Ended') : T('r_fini', 'Sold out')) : k === lis.length - 1 ? T('r_der', 'Last') : T('r_suite', 'Next'));
     });
     if (buy && lis[j] && buy.parentElement !== lis[j]) lis[j].append(buy);
     const n = sb && sb.querySelector('.ld-sbn'); if (n && lis[j]) n.querySelector('.ld-sbr').firstChild.textContent = lis[j].querySelector('.ld-l b').textContent + ' · ';

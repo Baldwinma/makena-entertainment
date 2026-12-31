@@ -6,6 +6,8 @@
   let X = {};
   try { X = JSON.parse(document.getElementById('mk-textes').textContent); } catch (e) { /* textes par défaut */ }
   const T = (k, d, v) => String(X['evenement.' + k] || d).replace(/\{([a-z]+)\}/g, (m, x) => (v && Object.hasOwn(v, x) ? v[x] : m));
+  /* date limite d'une release (AAAA-MM-JJ) → « Jan 31 » */
+  const jourFin = iso => new Date(iso + 'T12:00:00Z').toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' });
   const id = c.dataset.ticketId, cur = c.dataset.devise || 'eur', MAX = +c.dataset.max || 10, VU = 80;
   const fmt = a => new Intl.NumberFormat('en-US', { style: 'currency', currency: cur.toUpperCase(), maximumFractionDigits: a % 100 ? 2 : 0 }).format(a / 100);
   const sec = c.closest('section'), out = c.querySelector('output'), mi = c.querySelector('.ev-mi'), pl = c.querySelector('.ev-pl');
@@ -141,7 +143,7 @@
       if (x) li.querySelector('b').textContent = fmt(x.amount);
       li.hidden = k < debut || k > debut + 3;
       li.className = k === j ? 'now' : (k < j || (x && x.soldOut)) ? 'done' : '';
-      li.querySelector('small').textContent = k === j ? T('r_vente', 'On sale') : k < j ? T('r_fini', 'Sold out') : k === lis.length - 1 ? T('r_der', 'Last') : T('r_suite', 'Next');
+      li.querySelector('small').textContent = k === j ? (x && x.fin ? T(x.finAuj ? 'r_fin_auj' : 'r_fin', x.finAuj ? 'Ends today' : 'Ends {date}', { date: jourFin(x.fin) }) : T('r_vente', 'On sale')) : k < j ? (x && x.termine ? T('r_termine', 'Ended') : T('r_fini', 'Sold out')) : k === lis.length - 1 ? T('r_der', 'Last') : T('r_suite', 'Next');
     });
     /* % vendu de la release en cours, arrondi, seulement à partir de 80 % */
     const vendu = a.reste != null ? 100 - a.reste : 0; /* part restante arrondie à 5 % par le serveur */

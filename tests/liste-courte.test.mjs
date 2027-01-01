@@ -22,7 +22,7 @@ test('inscription e-mail seul : une ligne site:liste:notif:<page>:<empreinte>, d
   const r2 = await envoi({ email: 'ana@exemple.com', liste: 'notif:paris' });
   assert.equal(r1.statusCode, 200);
   assert.equal(r2.statusCode, 200);
-  const lignes = base.tables.app_settings;
+  const lignes = base.tables.app_settings.filter(x => x.key.startsWith('site:liste:')); /* la cloche de l'Admin a sa propre ligne */
   assert.equal(lignes.length, 1);
   assert.match(lignes[0].key, /^site:liste:notif:paris:[0-9a-f]{16}$/);
   const v = JSON.parse(lignes[0].value);
@@ -37,7 +37,7 @@ test('liste d’attente : billet du catalogue accepté, billet inconnu refusé',
   assert.ok(id, 'le catalogue a au moins un billet');
   assert.equal((await envoi({ email: 'b@exemple.com', liste: `attente:${id}` })).statusCode, 200);
   assert.equal((await envoi({ email: 'b@exemple.com', liste: 'attente:billet_qui_n_existe_pas' })).statusCode, 400);
-  assert.equal(base.tables.app_settings.length, 1);
+  assert.equal(base.tables.app_settings.filter(x => x.key.startsWith('site:liste:')).length, 1);
 });
 
 test('refus : e-mail invalide, liste mal formée, méthode GET', async () => {
@@ -60,7 +60,7 @@ test('sign-up : liste membres:site avec prénom, nom, téléphone ; renvoi = une
   const corps = { email: 'Keisha@Mail.com', liste: 'membres:site', firstName: ' Keisha ', lastName: 'B', phone: '+447123456789' };
   assert.equal((await envoi(corps)).statusCode, 200);
   assert.equal((await envoi(corps)).statusCode, 200);
-  const lignes = base.tables.app_settings;
+  const lignes = base.tables.app_settings.filter(x => x.key.startsWith('site:liste:')); /* la cloche de l'Admin a sa propre ligne */
   assert.equal(lignes.length, 1);
   assert.match(lignes[0].key, /^site:liste:membres:site:[0-9a-f]{16}$/);
   const v = JSON.parse(lignes[0].value);

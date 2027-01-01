@@ -6,8 +6,7 @@ const dire = require('./push-messages');
 const BILLETS_MAX = 6;
 
 async function etatStock(supabase, lignes, { dispo, noms, envoi, lireCompte }) {
-    if (!(await push.abonnes(supabase, ['presque', 'epuise'])).length) return 0;
-    const vendus = new Map();
+    const vendus = new Map(); /* lu même sans téléphone abonné : la cloche de l'Admin le montre */
     for (const l of lignes || []) { const m = l.price?.product?.metadata || {}; if (m.ticket_id) vendus.set(m.ticket_id + '|' + (m.tier_id || ''), [m.ticket_id, m.tier_id]); }
     if (!vendus.size) return 0;
     const [pourcent, carte] = await Promise.all([push.seuil(supabase), noms()]);

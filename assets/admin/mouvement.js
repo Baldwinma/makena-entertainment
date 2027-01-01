@@ -4,6 +4,7 @@ import { el, remplir } from './dom.js';
 import { mouvementReduit } from './ventes-graphes.js';
 import { icone } from './nav.js';
 import { t } from './i18n.js';
+import { boutonCloche } from './cloche.js';
 
 const DOUX = 'cubic-bezier(.2,.8,.2,1)';
 const memoire = new Map(); // dernière valeur montrée, par clé : un écran redessiné repart de là, pas de zéro
@@ -73,8 +74,8 @@ export async function retirer(ligne, vers = 0) {
 /** Bouton « Actualiser » : admin.js relit les données de l'écran (événement ad:actualiser). */
 export const boutonActualiser = () => el('button', { type: 'button', class: 'vz-rond', 'data-ad-actualiser': true, 'aria-label': t('ad_actualiser'), title: t('ad_actualiser'), onclick: () => window.dispatchEvent(new Event('ad:actualiser')) }, icone('actualiser'));
 
-/** Tête d'écran : grand titre sur une ligne, boutons ronds à droite, « Actualiser » toujours au bout (sauf si l'écran a le sien). */
-export const tete = (titre, ...boutons) => el('div', { class: 'vz-tete' }, titre instanceof Node ? titre : el('h1', { texte: titre }), ...boutons, boutons.some(b => b?.matches?.('[data-sc-actualiser]')) ? null : boutonActualiser());
+/** Tête d'écran : grand titre sur une ligne, boutons ronds à droite, puis la cloche et « Actualiser » (sauf si l'écran a le sien). */
+export const tete = (titre, ...boutons) => el('div', { class: 'vz-tete' }, titre instanceof Node ? titre : el('h1', { texte: titre }), ...(boutons.some(b => b?.matches?.('[data-sc-actualiser]')) ? [boutonCloche(), ...boutons] : [...boutons, boutonCloche(), boutonActualiser()]));
 
 /**
  * Onglets à trait qui glisse. liste : [{ cle, nom, nombre? }]. surChoix(cle, sens) avec sens -1 / 1.

@@ -1,4 +1,5 @@
 // Admin du site : connexion, menu, écran demandé par l'adresse (un module par écran), aperçu plein écran du brouillon.
+import { demarrerCloche, marquerLue, oublierCloche, relever } from './cloche.js';
 import { remplir, bloquerFond, squelette } from './dom.js';
 import { feuille } from './mouvement.js';
 import { animerVolets } from './ouverture.js';
@@ -40,7 +41,7 @@ async function verifierSession() {
 function fermerSession() {
   garderSaisie();
   try { localStorage.removeItem(JETON); } catch { /* rien */ }
-  sale = false; afficherConnexion();
+  sale = false; oublierCloche(); afficherConnexion();
 }
 window.addEventListener('ad:session-expiree', () => sessionExpiree());
 /** Quitter l'écran courant sans enregistrer : demande confirmation s'il reste des modifications. */
@@ -195,7 +196,7 @@ const COURT = { billets: 'bi_nav_court' };
 const NOM = { pages: 'pages', images: 'images', billets: 'bi_nav', ventes: 'ventes', scan: 'scan', ambassadeurs: 'ambassadeurs', codes: 'codes_nav', avis: 'av_nav', reglages: 'reglages', comptes: 'comptes' };
 const RAIL = 'mk-admin-rail';
 const enRail = () => { try { return localStorage.getItem(RAIL) === '1'; } catch { return false; } };
-function deconnecter() { if (!peutQuitter()) return; const j = jeton(); import('./push.js').then(m => m.oublierTelephone(j)).catch(() => { /* téléphone jamais abonné, ou hors ligne */ }); try { localStorage.removeItem(JETON); } catch { /* rien */ } sale = false; fermerFeuille(); afficherConnexion(); }
+function deconnecter() { if (!peutQuitter()) return; const j = jeton(); import('./push.js').then(m => m.oublierTelephone(j)).catch(() => { /* téléphone jamais abonné, ou hors ligne */ }); try { localStorage.removeItem(JETON); } catch { /* rien */ } sale = false; oublierCloche(); fermerFeuille(); afficherConnexion(); }
 function lienEcran(k, i) {
   return el('a', { href: LIEN[k], 'data-ad-ecran': k, class: i >= 4 ? 'mka-nav-sup' : null, title: t(NOM[k]), 'aria-current': ecranCourant() === k ? 'page' : null }, icone(k), el('span', { class: 'mka-nav-t' }, ...(COURT[k] ? [el('span', { class: 'mka-nav-long', texte: t(NOM[k]) }), el('span', { class: 'mka-nav-court', texte: t(COURT[k]) })] : [t(NOM[k])])));
 }
@@ -448,6 +449,7 @@ function route({ surPlace = false, relu = false } = {}) {
   touche = false;
   lireEcran = memoire.ouvrir(); lecturesEcran = new Set();
   if (!surPlace) arriver();
+  setTimeout(() => relever(), 800); /* la cloche, une fois l'écran parti */
   fermerApercu();
   scanOuvert?.quitterScan();
   if (!jeton()) return afficherConnexion();
@@ -513,9 +515,13 @@ document.addEventListener('keydown', ev => {
 });
 /* liste des pages, écran d'accueil de l'admin : son module part tout de suite */
 if (jeton() && !location.hash.replace(/^#\/?/, '')) chargerListe().catch(() => { /* repris à l'ouverture de l'écran */ });
+demarrerCloche({ permis: () => !!jeton() && peut('reglages'), appeler, annoncer, signaler, charger: () => avecStyle('notifications', import('./notifications.js')) });
+/* notification touchée, Admin fermée : elle s'ouvre avec ?n=<id>, lue puis retirée de l'adresse */
+const touchee = new URLSearchParams(location.search).get('n');
+if (touchee) { history.replaceState(null, '', location.pathname + location.hash); marquerLue(touchee); }
 if (demarrerInstallation()) { route(); if (jeton()) { preparerEcrans(); session.prolonger(); } }
 /* notification touchée alors que l'admin est déjà ouverte : elle passe sur le bon écran (une saisie en cours est protégée par hashchange) */
-try { navigator.serviceWorker?.addEventListener('message', e => { if (e.data?.type === 'ad:ouvrir' && /^#\/[\w/-]*$/.test(e.data.hash || '')) location.hash = e.data.hash; }); } catch { /* cadre isolé */ }
+try { navigator.serviceWorker?.addEventListener('message', e => { if (e.data?.type === 'ad:ouvrir' && /^#\/[\w/-]*$/.test(e.data.hash || '')) { marquerLue(e.data.n); location.hash = e.data.hash; } else if (e.data?.type === 'ad:notif') { relever(true); window.dispatchEvent(new Event('ad:notif')); } }); } catch { /* cadre isolé */ }
 /* téléphone déjà abonné : son abonnement est vérifié une fois par jour, après l'affichage */
 let abonne = false; try { abonne = !!localStorage.getItem('mk-admin-push'); } catch { /* stockage bloqué */ }
 if (abonne && jeton() && self === top) setTimeout(() => import('./push.js').then(m => m.entretenir(jeton)).catch(() => { /* repris demain */ }), 4000);

@@ -69,8 +69,8 @@ test('serveur : une ligne générale et une par ville, sans doublon ; ce qui ét
   assert.equal((await envoi({ email: 'a@b.co', liste: 'notif:paris', prenom: 'Ana', choix: ['Amapiano'] })).statusCode, 200);
   const corps = { email: 'A@b.co', liste: 'notif:site', choix: ['Paris', 'D.C.'], villes: ['paris', 'dc', 'dc'] };
   assert.equal((await envoi(corps)).statusCode, 200); assert.equal((await envoi(corps)).statusCode, 200);
-  const l = Object.fromEntries(base.tables.app_settings.map(x => { const v = JSON.parse(x.value); return [v.liste, v]; }));
-  assert.deepEqual(Object.keys(l).sort(), ['notif:dc', 'notif:paris', 'notif:site']); assert.equal(base.tables.app_settings.length, 3);
+  const l = Object.fromEntries(base.tables.app_settings.filter(x => x.key.startsWith('site:liste:')).map(x => { const v = JSON.parse(x.value); return [v.liste, v]; }));
+  assert.deepEqual(Object.keys(l).sort(), ['notif:dc', 'notif:paris', 'notif:site']); assert.equal(base.tables.app_settings.filter(x => x.key.startsWith('site:liste:')).length, 3);
   assert.deepEqual([l['notif:paris'].prenom, l['notif:paris'].choix], ['Ana', ['Amapiano']]);
   assert.equal(l['notif:dc'].choix, undefined);
   assert.equal(regrouper(base.tables.app_settings).find(x => x.id === 'site').nom, 'Home page');

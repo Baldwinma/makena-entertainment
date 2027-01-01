@@ -10,6 +10,7 @@ import { periodePrecedente, remplissage } from './ventes-dash-calc.js';
 import { couleurDe } from './ventes-pieces.js';
 import { filtresVentes } from './ventes-filtres.js';
 import { boutonActualiser } from './mouvement.js';
+import { boutonCloche } from './cloche.js';
 import { fermerPanneau } from './ventes-panneau.js';
 import { vueResume } from './ventes-resume.js';
 import { vueVisiteurs } from './ventes-visiteurs.js';
@@ -73,7 +74,7 @@ export function tableauVentes(donnees, { titre, catalogue = [], fonction = null,
   const vue = el('div', { id: 'vt-panneau', role: 'tabpanel', class: 'vz-vue' });
   const n = Number(donnees.tests) || 0;
   const page = el('div', { class: 'vz', 'data-vt': true },
-    el('div', { class: 'vz-tete' }, titre, fi.fPeriode, btFiltrer, boutonActualiser()), fi.dates, barre, actifs, vue,
+    el('div', { class: 'vz-tete' }, titre, fi.fPeriode, btFiltrer, boutonCloche(), boutonActualiser()), fi.dates, barre, actifs, vue,
     n ? el('p', { class: 'vz-note', 'data-vz-tests': n, texte: n === 1 ? t('vt_test') : t('vt_tests', { n }) }) : null);
 
   function placerTrait() {

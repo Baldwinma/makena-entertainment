@@ -17,20 +17,21 @@ self.addEventListener('push', e => {
   let m = {};
   try { m = e.data ? e.data.json() : {}; } catch { /* message illisible : texte par défaut */ }
   e.waitUntil(self.registration.showNotification(m.titre || 'Makena Admin', {
-    body: m.texte || '', icon: '/admin/icones/icone-192.png', lang: 'fr', data: { url: m.url || '/admin/' },
+    body: m.texte || '', icon: '/admin/icones/icone-192.png', lang: 'fr', data: { url: m.url || '/admin/', ...(m.n ? { n: m.n } : {}) },
     ...(m.tag ? { tag: m.tag, renotify: true } : {}),
-  }));
+  }).then(async () => { for (const c of (await self.clients.matchAll({ type: 'window', includeUncontrolled: true })) || []) c.postMessage({ type: 'ad:notif' }); })); /* la cloche se met à jour */
 });
 /* Touchée : l'Admin déjà ouverte passe devant, sur le bon écran ; sinon elle s'ouvre. Jamais une autre adresse que /admin/. */
 self.addEventListener('notificationclick', e => {
   e.notification.close();
+  const { n } = e.notification.data || {}; /* notification touchée = lue dans la cloche */
   let u = new URL((e.notification.data || {}).url || '/admin/', self.location.origin);
   if (u.origin !== self.location.origin || !u.pathname.startsWith('/admin/')) u = new URL('/admin/', self.location.origin);
   e.waitUntil((async () => {
     const ouvertes = (await self.clients.matchAll({ type: 'window', includeUncontrolled: true })).filter(c => new URL(c.url).pathname.startsWith('/admin'));
     const c = ouvertes.find(x => x.visibilityState === 'visible') || ouvertes[0];
-    if (!c) return self.clients.openWindow(u.href);
-    c.postMessage({ type: 'ad:ouvrir', hash: u.hash });
+    if (!c) { if (n) u.searchParams.set('n', n); return self.clients.openWindow(u.href); }
+    c.postMessage({ type: 'ad:ouvrir', hash: u.hash, ...(n ? { n } : {}) });
     return c.focus();
   })());
 });

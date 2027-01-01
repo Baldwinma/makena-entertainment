@@ -49,8 +49,8 @@ test('le même événement n’est dit qu’une fois, même demandé deux fois e
   await activer(1);
   const r = await Promise.all([push.prevenir('vente', M, { id: 'cs_1' }), push.prevenir('vente', M, { id: 'cs_1' })]);
   assert.equal(r[0] + r[1], 1); assert.equal(await push.prevenir('vente', M, { id: 'cs_2' }), 1);
-  base.tables.app_settings.find(l => l.key.endsWith('cs_1')).value = '2020-01-01T00:00:00Z';
-  await push.menage(base); assert.deepEqual(base.tables.app_settings.filter(l => l.key.startsWith('site:push:vu:')).map(l => l.key), ['site:push:vu:vente:cs_2']);
+  const j = () => base.tables.app_settings.filter(l => l.key.startsWith('site:push:journal:')); assert.equal(j().length, 2);
+  j()[0].value = j()[0].value.replace(/"le":"\d{4}/, '"le":"2020'); await push.menage(base); assert.equal(j().length, 1, 'plus de 30 jours : effacée');
 });
 
 test('téléphone mort (410) : oublié ; panne du service : gardé ; envoi lent ou base en panne : rien ne lève', async () => {
@@ -103,8 +103,10 @@ test('release : bientôt épuisée au seuil choisi, puis épuisée, une fois cha
   await appel({ action: 'seuil', seuil: 20 }); assert.equal((await appel()).d.seuil, 20); assert.equal(await v(stock(240, 300)), 1);
   assert.equal(await v(stock(99, 99, { fermee: true })), 0); assert.equal(await verifierStock([], { noms }), 0);
 });
-test('release : personne ne l’a choisie, le stock n’est même pas lu', async () => {
-  await activer(1, ['vente']); let lu = 0; await verifierStock(LIGNE(), { dispo: async () => { lu++; }, noms: async () => new Map() }); assert.equal(lu, 0);
+test('release : personne ne l’a choisie, rien ne sonne mais la cloche le garde, une fois', async () => {
+  await activer(1, ['vente']); const o = { dispo: stock(100), noms: async () => new Map() };
+  assert.equal(await verifierStock(LIGNE(), o), 0); await verifierStock(LIGNE(), o); assert.equal(envois.length, 0);
+  assert.equal(base.tables.app_settings.filter(l => l.key.startsWith('site:push:journal:') && /"type":"epuise"/.test(l.value)).length, 1);
 });
 
 test('inscription : une notification, pas une de plus quand la même personne complète ; service muet : l’inscription passe', async () => {
@@ -141,4 +143,6 @@ test('service worker : notification affichée, adresse toujours dans /admin/', a
   await clic('/admin/#/ventes'); await clic('https://evil.co/admin/'); await clic('/autre'); assert.deepEqual(ouvertes, ['https://m.co/admin/#/ventes', 'https://m.co/admin/', 'https://m.co/admin/']);
   const recus = []; self.liste = [{ url: 'https://m.co/admin/', visibilityState: 'visible', postMessage: m => recus.push(m), focus: async () => recus.push('devant') }];
   await clic('/admin/#/avis'); assert.deepEqual(recus, [{ type: 'ad:ouvrir', hash: '#/avis' }, 'devant']); assert.equal(ouvertes.length, 3);
+  h.push(ev({ data: { json: () => ({ titre: 'x', n: 'abc' }) } })); await att; assert.equal(montrees.at(-1).data.n, 'abc'); assert.deepEqual(recus.at(-1), { type: 'ad:notif' });
+  self.liste = []; h.notificationclick(ev({ notification: { close() {}, data: { url: '/admin/#/avis', n: 'abc' } } })); await att; assert.equal(ouvertes.at(-1), 'https://m.co/admin/?n=abc#/avis');
 });

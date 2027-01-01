@@ -1,0 +1,23 @@
+/* Panneau de la cloche */
+.no{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
+.no .vz-onglets{position:relative;top:auto;margin:0;padding:0;background:none}
+.no .vz-onglets button{flex:1 1 0;font-size:15px}
+.no-zone{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;outline:none}
+.no-zone>.vz-bt{justify-self:start}
+.no-j{margin:0 0 4px;font-size:13px;font-weight:500;color:var(--mut)}.no-j::first-letter{text-transform:uppercase}
+.no-liste{list-style:none;margin:0;padding:0}
+.no-l{display:grid;grid-template-columns:36px minmax(0,1fr) auto;gap:10px;align-items:start;padding:10px 0;border-bottom:1px solid var(--vz-ligne)}
+.no-l:last-child{border-bottom:0}
+.no-i{position:relative;display:grid;place-items:center;width:36px;height:36px;margin-top:4px;border-radius:50%;background:var(--vz-haut);color:var(--vz-lien)}
+.no-i svg{width:18px;height:18px}.no-i--mal{color:var(--danger)}.no-i--att{color:var(--vz-or)}
+[data-no-lu=false] .no-i::after{content:"";position:absolute;top:-1px;right:-1px;width:10px;height:10px;border:2px solid var(--vz-bloc);border-radius:50%;background:var(--vz-mg)}
+.no-corps{display:grid;gap:2px;min-width:0;min-height:44px;padding:4px 0;border:0;background:none;color:var(--encre);font:inherit;text-align:left;overflow-wrap:anywhere}
+button.no-corps{cursor:pointer}
+.no-t{font-size:15px;font-weight:600;line-height:1.3}[data-no-lu=true] .no-t{font-weight:400}
+.no-s{font-size:14px;line-height:1.4;color:var(--mut)}.no-h{font-size:12px;color:var(--mut)}
+.no-bts{display:flex}
+.no-bt{display:inline-grid;place-items:center;width:44px;height:44px;padding:0;border:0;border-radius:50%;background:none;color:var(--mut);cursor:pointer}
+.no-bt svg{width:20px;height:20px}.no-bt--mal{color:var(--danger)}
+.no-regler{margin:-8px 0;justify-self:start;display:inline-flex;align-items:center;min-height:44px}
+.no-cache{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@media (hover:hover) and (pointer:fine){.no-bt:hover{background:var(--vz-haut)}button.no-corps:hover .no-t{text-decoration:underline}}

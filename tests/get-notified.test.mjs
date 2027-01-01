@@ -112,8 +112,8 @@ test('serveur : on complète la ligne sans rien effacer ; données fausses refus
   assert.equal((await envoi({ choix: ['Afrobeats'] })).statusCode, 200);
   assert.equal((await envoi({ prenom: ' Ana ', tel: '+33 6 12 34 56 78' })).statusCode, 200);
   assert.equal((await envoi({})).statusCode, 200);
-  assert.equal(base.tables.app_settings.length, 1);
-  const v = JSON.parse(base.tables.app_settings[0].value);
+  const inscrits = base.tables.app_settings.filter(x => x.key.startsWith('site:liste:')); assert.equal(inscrits.length, 1);
+  const v = JSON.parse(inscrits[0].value);
   assert.deepEqual([v.prenom, v.tel, v.choix], ['Ana', '+33612345678', ['Afrobeats']]);
   for (const faux of [{ tel: '0612' }, { choix: 'x' }, { choix: [1] }, { choix: ['a'.repeat(41)] }, { prenom: 'a'.repeat(81) }]) assert.equal((await envoi(faux)).statusCode, 400, JSON.stringify(faux));
   const avant = base.tables.app_settings[0].value;

@@ -9,8 +9,11 @@ const { envoyerResend } = require('./lib/echeances');
 const mails = require('./lib/emails-site');
 const gab = require('./lib/gabarit-mail');
 const incidents = require('./lib/incidents');
+const push = require('./lib/push');
+const dire = require('./lib/push-messages');
 
 const MIN = 6e4, JOUR = 1440 * MIN;
+const MENAGE_H = 3;
 const PAGE_MAX_MS = 9000, PAUSE_MS = 2500, PAGES_MAX = 12;
 const BILLETTERIE = '/.netlify/functions/ticket-availability';
 const PAIEMENT_DE = 6 * 60 * MIN, PAIEMENT_A = 50 * MIN; /* une session reste ouverte 31 min, puis Stripe prévient le site */
@@ -140,7 +143,13 @@ async function surveiller(supabase, o = {}) {
     const { problemes } = await incidents.etat(supabase);
     const aDire = problemes.filter(p => p.n >= (CONFIRMER[p.type] || 1) && (!p.envoye || (maintenant - Date.parse(p.envoye) > JOUR && p.dernier > p.envoye)));
     const r = { problemes: problemes.length, dits: 0 };
-    if (reglage.actif === false) return r;
+    /* notifications push : après l'e-mail, même s'il est coupé ; une fois par panne */
+    const pousser = async () => {
+        await Promise.all(problemes.filter(x => x.n >= (CONFIRMER[x.type] || 1)).map(p => push.prevenir('probleme', dire.probleme(p.type), { id: `${p.type}:${p.depuis}`, supabase, max: push.MAX_COURT_MS })));
+        if (maintenant.getUTCHours() === MENAGE_H && maintenant.getUTCMinutes() < 15) await push.menage(supabase, maintenant).catch(e => console.error('surveillance: push marks not cleaned:', e && e.message));
+        return r;
+    };
+    if (reglage.actif === false) return pousser();
     try {
         if (aDire.length) {
             await envoyer({ to: a, ...rediger(aDire, base), cle: `incident-${maintenant.toISOString().slice(0, 16)}` });
@@ -149,7 +158,7 @@ async function surveiller(supabase, o = {}) {
         }
         if (reparees.length) await envoyer({ to: a, ...redigerFin(base), cle: `incident-fin-${reparees[0].depuis}` });
     } catch (e) { console.error('surveillance: alert not sent:', e && e.message); }
-    return r;
+    return pousser();
 }
 
 exports.handler = async function () {

@@ -20,6 +20,7 @@ const TRACES = {
   lune: 'M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z',
   soleil: 'M12 8a4 4 0 1 0 0 8a4 4 0 1 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4',
   fermer: 'M6 6l12 12M18 6 6 18',
+  actualiser: 'M20 11a8 8 0 1 0-2.3 6M20 5v6h-6',
 };
 /* Fond de l'icône (forme pleine, teintée) : visible sur l'onglet actif seulement. */
 const FONDS = {

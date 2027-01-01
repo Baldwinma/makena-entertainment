@@ -9,6 +9,7 @@ import { listesEtGroupes } from './listes-pieces.js';
 import { periodePrecedente, remplissage } from './ventes-dash-calc.js';
 import { couleurDe } from './ventes-pieces.js';
 import { filtresVentes } from './ventes-filtres.js';
+import { boutonActualiser } from './mouvement.js';
 import { fermerPanneau } from './ventes-panneau.js';
 import { vueResume } from './ventes-resume.js';
 import { vueVisiteurs } from './ventes-visiteurs.js';
@@ -26,16 +27,18 @@ etendre({
 const VUES = { resume: vueResume, visiteurs: vueVisiteurs, soirees: vueSoirees, commandes: vueCommandes, clients: vueClients };
 const picto = () => svg('svg', { viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', 'stroke-width': 2, 'stroke-linecap': 'round', 'aria-hidden': 'true' }, svg('path', { d: 'M4 7h16M7 12h10M10 17h4' }));
 
+const FILTRES = ['type', 'destination', 'evenement'];
 /**
  * titre : nœud h1. catalogue : [{ id, name, date }], tous les billets ouvrables. detail : { commandes(zone, id, email), email(zone, id) }. lectures : { voyages, afriskii, listes, groupes }
  * (fonctions qui remplissent une zone, lues à l'ouverture). Le nœud rendu porte ouvrirOnglet(cle) et ouvrirVoyages().
  */
-export function tableauVentes(donnees, { titre, catalogue = [], fonction = null, detail, lectures }) {
+export function tableauVentes(donnees, { titre, catalogue = [], fonction = null, detail, lectures, depart = {} }) {
   const etat = {};
-  let onglet = 'resume';
+  let onglet = VUES[depart.onglet] ? depart.onglet : 'resume';
   const auj = new Date().toISOString().slice(0, 10);
   const fi = filtresVentes(donnees, () => maj());
   const { f, poser } = fi;
+  for (const k of FILTRES) if (depart[k]) f[k] = depart[k];
 
   /* contenus lus à la demande, gardés d'une vue à l'autre */
   const plis = {
@@ -70,7 +73,7 @@ export function tableauVentes(donnees, { titre, catalogue = [], fonction = null,
   const vue = el('div', { id: 'vt-panneau', role: 'tabpanel', class: 'vz-vue' });
   const n = Number(donnees.tests) || 0;
   const page = el('div', { class: 'vz', 'data-vt': true },
-    el('div', { class: 'vz-tete' }, titre, fi.fPeriode, btFiltrer), fi.dates, barre, actifs, vue,
+    el('div', { class: 'vz-tete' }, titre, fi.fPeriode, btFiltrer, boutonActualiser()), fi.dates, barre, actifs, vue,
     n ? el('p', { class: 'vz-note', 'data-vz-tests': n, texte: n === 1 ? t('vt_test') : t('vt_tests', { n }) }) : null);
 
   function placerTrait() {
@@ -133,5 +136,6 @@ export function tableauVentes(donnees, { titre, catalogue = [], fonction = null,
   }
 
   maj();
-  return Object.assign(page, { ouvrirOnglet, ouvrirVoyages });
+  /* vue : onglet et filtres, repris quand l'écran est actualisé */
+  return Object.assign(page, { ouvrirOnglet, ouvrirVoyages, vue: () => ({ onglet, ...Object.fromEntries(FILTRES.map(k => [k, f[k]])) }) });
 }

@@ -54,14 +54,16 @@ function evolution(actuel, avant) {
 
 /* Dernière vue des ventes, gardée en mémoire seulement (jamais sur l'appareil) et pour cette connexion :
    revenir sur l'écran l'affiche tout de suite, puis la mise à jour se fait derrière. */
-let garde = null;
+let garde = null, affiche = null; /* affiche : dernier tableau montré, pour garder onglet et filtres */
 
-export async function afficherVentes(main, ctx, { aJour = false } = {}) {
+/** aJour : nouveaux chiffres déjà gardés ; relu : bouton Actualiser, données relues au serveur juste avant. Les deux gardent l'onglet et les filtres. */
+export async function afficherVentes(main, ctx, { aJour = false, relu = false } = {}) {
   const { fonction, annoncer, signaler, session = '' } = ctx;
   main.className = 'mka-main mka-main--large';
   main.setAttribute('aria-busy', 'true');
   remplir(main, el('h1', { texte: t('ve_titre') }), squelette(t('chargement'), 'tuiles'));
-  if (garde?.session !== session) garde = null;
+  const depart = (aJour || relu) && garde?.session === session ? affiche?.vue() : undefined;
+  if (relu || garde?.session !== session) garde = null;
   /* frais : relue au serveur, pas dans la mémoire courte de l'admin (cette vue a déjà la sienne) */
   const lire = (frais = false) => Promise.allSettled([fonction('admin-event-content', { frais }), fonction('admin-sales-summary', { frais })]);
   const vus = garde?.lus;
@@ -90,7 +92,8 @@ export async function afficherVentes(main, ctx, { aJour = false } = {}) {
   /** r : réponse de admin-sales-summary, null si elle a échoué. Sans « tableau » : tout à la suite, sans onglets. */
   function montrer(r) {
     if (r?.tableau) {
-      principal = tableauVentes(r.tableau, { titre: el('h1', { texte: t('ve_titre') }), catalogue: soirees, fonction, detail, lectures });
+      principal = tableauVentes(r.tableau, { titre: el('h1', { texte: t('ve_titre') }), catalogue: soirees, fonction, detail, lectures, depart });
+      affiche = principal;
       remplir(main, principal);
       if (surVoyages) principal.ouvrirVoyages();
       return;

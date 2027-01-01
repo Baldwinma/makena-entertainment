@@ -3,6 +3,9 @@
 const avis = require('./lib/avis');
 const mails = require('./lib/emails-site');
 const { tropDEnvois, REPONSE_429 } = require('./lib/limite');
+const push = require('./lib/push');
+const dire = require('./lib/push-messages');
+const { getTicketDefinition } = require('./lib/ticket-catalog');
 
 const json = (statusCode, body, cache = 'no-store') => ({ statusCode, headers: { 'Content-Type': 'application/json', 'Cache-Control': cache }, body: JSON.stringify(body) });
 const ID = /^[a-z0-9_-]{1,80}$/i;
@@ -23,6 +26,9 @@ exports.handler = async function(event) {
         const seuil = Math.min(5, Math.max(1, Math.round(Number(mails.emails().soiree_lendemain?.seuil_avis)) || avis.SEUIL));
         const motsInterdits = avis.motsDe(mails.emails().soiree_lendemain?.mots_interdits);
         const statut = await avis.enregistrer({ ...qui, note: b.note, texte: b.texte, prenom: b.prenom }, { seuil, motsInterdits });
+        const note = Math.round(Number(b.note));
+        /* avis corrigé avec la même note : déjà dit ; avis masqué par l'équipe : rien à dire */
+        if (statut !== 'masque') await push.prevenir('avis', dire.avis(getTicketDefinition(qui.billet)?.name || 'Makena', note, statut === 'attente'), { id: push.empreinte(`${qui.billet}${qui.email}${note}${statut}`), max: push.MAX_COURT_MS });
         return json(200, { ok: true, publie: statut === 'publie' });
     } catch (e) {
         if (e && e.code === 400) return json(400, { error: 'Pick 1 to 5 stars.' });

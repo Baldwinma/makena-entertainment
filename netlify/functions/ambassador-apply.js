@@ -4,6 +4,8 @@ const { getSupabase } = require('./lib/supabase');
 const { champTropLong } = require('./lib/champs');
 const { tropDEnvois, REPONSE_429 } = require('./lib/limite');
 const mails = require('./lib/emails-site');
+const push = require('./lib/push');
+const dire = require('./lib/push-messages');
 
 function json(statusCode, body) {
     return {
@@ -142,8 +144,11 @@ exports.handler = async function(event) {
     }
 
     // Prévenir l'équipe : attendu (une fonction arrêtée après la réponse perdrait l'e-mail), une erreur ne bloque pas
-    await sendAdminNotification({ firstName, lastName, email, instagram, city, why, howHeard, referralCode })
-        .catch(err => console.error('Ambassador admin notification error:', err));
+    await Promise.all([
+        sendAdminNotification({ firstName, lastName, email, instagram, city, why, howHeard, referralCode })
+            .catch(err => console.error('Ambassador admin notification error:', err)),
+        push.prevenir('ambassadeur', dire.ambassadeur(), { supabase, max: push.MAX_COURT_MS })
+    ]);
 
     return json(200, {
         ok: true,

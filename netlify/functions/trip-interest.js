@@ -1,6 +1,9 @@
 const { getSupabase } = require('./lib/supabase');
 const { champTropLong } = require('./lib/champs');
 const { tropDEnvois, REPONSE_429 } = require('./lib/limite');
+const { TRIP_CONFIGS } = require('./lib/trips');
+const push = require('./lib/push');
+const dire = require('./lib/push-messages');
 
 function json(statusCode, body) {
     return {
@@ -68,5 +71,6 @@ exports.handler = async function (event) {
         return json(500, { error: 'Unable to save your interest. Please try again.' });
     }
 
+    await push.prevenir('inscrit', dire.inscrit('sejour', Object.hasOwn(TRIP_CONFIGS, trip) ? trip : ''), { id: `sejour:${push.empreinte(trip + email)}`, supabase, max: push.MAX_COURT_MS });
     return json(200, { message: 'Interest recorded.' });
 };

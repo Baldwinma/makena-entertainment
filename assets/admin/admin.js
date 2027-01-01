@@ -98,10 +98,10 @@ async function appeler(cle, { methode = 'GET', corps, dejaRefait = false } = {})
 const memoire = creerMemoire({ lire: cle => appeler(cle), surNouveau: cle => { if (cle === 'admin-events') return scanOuvert?.relireScan(); /* sur place : la caméra reste allumée */ clearTimeout(rafraichir.fin); rafraichir.fin = setTimeout(rafraichir, 60, gardien()); },
   /* jamais d'anciens chiffres sans le dire */
   surEchec: () => { if (jeton()) annoncer(t('ad_ancien'), { ton: 'erreur', action: { texte: t('ad_actualiser'), faire: () => { if (peutQuitter()) { sale = false; memoire.vider(); route(); } } } }); } });
-let lireEcran = memoire.ouvrir();
+let lireEcran = memoire.ouvrir(), lecturesEcran = new Set(); /* ce que l'écran affiché a lu : relu par « Actualiser » */
 async function demander(cle, o = {}) {
   const actif = gardien(), envoi = !!o.corps || (o.methode && o.methode !== 'GET');
-  if (envoi) memoire.vider();
+  if (envoi) memoire.vider(); else if (enMemoire(cle)) lecturesEcran.add(cle);
   try { const r = await (!envoi && !o.frais && enMemoire(cle) ? lireEcran(cle) : appeler(cle, o)); return actif() ? r : JAMAIS(); } catch (e) { if (!actif()) return JAMAIS(); throw e; } finally { if (envoi) memoire.vider(); }
 }
 const api = (query, corps) => demander('admin-site' + (query || ''), corps ? { methode: 'POST', corps: { langue: 'en', ...corps } } : {});
@@ -116,6 +116,34 @@ function rafraichir(actif) {
   if (sale || touche || document.querySelector('dialog[open], [aria-modal="true"]:not([hidden])')) annoncer(t('ad_nouveau'), { action: { texte: t('ad_actualiser'), faire: () => { if (peutQuitter()) refaire(); } } });
   else refaire();
 }
+
+/* Bouton « Actualiser » : l'écran reste affiché pendant la relecture, puis se redessine au même endroit (onglets compris). */
+const ongletsOuverts = () => [...main.querySelectorAll('[role=tab][aria-selected=true]')].map(b => { const a = [...b.attributes].find(x => x.name.startsWith('data-')); return a && `[${a.name}="${CSS.escape(a.value)}"]`; }).filter(Boolean);
+async function rouvrirOnglets(liste, actif) {
+  const fin = Date.now() + 4000;
+  for (const sel of liste) {
+    let b;
+    while (actif() && !(b = main.querySelector(sel)) && Date.now() < fin) await new Promise(r => setTimeout(r, 50));
+    if (!actif()) return;
+    if (b && b.getAttribute('aria-selected') !== 'true') b.click();
+  }
+}
+async function actualiser() {
+  const bt = $('[data-ad-actualiser]');
+  if (!bt || bt.getAttribute('aria-busy') || !jeton() || !peutQuitter()) return;
+  const actif = gardien(), onglets = ongletsOuverts(), auClavier = document.activeElement === bt;
+  const saisie = sale; sale = false; bt.setAttribute('aria-busy', 'true'); annoncer('');
+  try { await memoire.relire([...lecturesEcran]); } catch (e) { sale = sale || saisie; /* rien n'a bougé : la saisie reste protégée */ if (actif()) signaler(e, actualiser); return; } finally { bt.removeAttribute('aria-busy'); }
+  if (!actif() || !peutQuitter()) return; /* écran quitté, ou saisie commencée pendant la relecture */
+  sale = false;
+  const ouvert = route({ surPlace: true, relu: true }), toujours = gardien();
+  await ouvert; await rouvrirOnglets(onglets, toujours);
+  if (!toujours() || etat.textContent) return; /* l'écran a déjà quelque chose à dire */
+  if (auClavier) $('[data-ad-actualiser]')?.focus({ preventScroll: true });
+  const dit = t('ad_a_jour', { h: new Date().toLocaleTimeString(langue === 'en' ? 'en-US' : 'fr-FR', { hour: '2-digit', minute: '2-digit' }) });
+  annoncer(dit, { ton: 'ok' }); setTimeout(() => { if (etat.textContent === dit) annoncer(''); }, 3000);
+}
+window.addEventListener('ad:actualiser', actualiser);
 
 function heure(iso) {
   if (!iso) return t('heure_inconnue');
@@ -167,7 +195,7 @@ const COURT = { billets: 'bi_nav_court' };
 const NOM = { pages: 'pages', images: 'images', billets: 'bi_nav', ventes: 'ventes', scan: 'scan', ambassadeurs: 'ambassadeurs', codes: 'codes_nav', avis: 'av_nav', reglages: 'reglages', comptes: 'comptes' };
 const RAIL = 'mk-admin-rail';
 const enRail = () => { try { return localStorage.getItem(RAIL) === '1'; } catch { return false; } };
-function deconnecter() { if (!peutQuitter()) return; try { localStorage.removeItem(JETON); } catch { /* rien */ } sale = false; fermerFeuille(); afficherConnexion(); }
+function deconnecter() { if (!peutQuitter()) return; const j = jeton(); import('./push.js').then(m => m.oublierTelephone(j)).catch(() => { /* téléphone jamais abonné, ou hors ligne */ }); try { localStorage.removeItem(JETON); } catch { /* rien */ } sale = false; fermerFeuille(); afficherConnexion(); }
 function lienEcran(k, i) {
   return el('a', { href: LIEN[k], 'data-ad-ecran': k, class: i >= 4 ? 'mka-nav-sup' : null, title: t(NOM[k]), 'aria-current': ecranCourant() === k ? 'page' : null }, icone(k), el('span', { class: 'mka-nav-t' }, ...(COURT[k] ? [el('span', { class: 'mka-nav-long', texte: t(NOM[k]) }), el('span', { class: 'mka-nav-court', texte: t(COURT[k]) })] : [t(NOM[k])])));
 }
@@ -414,11 +442,11 @@ async function ouvrirEcran(charger, afficher, { garderMessage = false } = {}) {
   /* session expirée pendant le chargement : l'écran ne se dessine pas par-dessus la connexion */
   if (actif() && !$('#mka-login')) return afficher(module);
 }
-function route({ surPlace = false } = {}) {
+function route({ surPlace = false, relu = false } = {}) {
   formCourant = null;
   navigation++;
   touche = false;
-  lireEcran = memoire.ouvrir();
+  lireEcran = memoire.ouvrir(); lecturesEcran = new Set();
   if (!surPlace) arriver();
   fermerApercu();
   scanOuvert?.quitterScan();
@@ -439,7 +467,7 @@ function route({ surPlace = false } = {}) {
   if (m) return ouvrirEcran(chargerEditeur, x => x.afficherPage(contextePages(), decodeURIComponent(m[1]), { section: Number(m[2]) || 1 }), { garderMessage: true });
   if (ecran === 'billets') return ouvrirEcran(ECRAN.billets, m => m.afficherBillets(main, { api, fonction, actif: gardien(), annoncer, signaler, reprises, surChangement: v => { sale = v !== false; } }), { garderMessage: true });
   if (ecran === 'scan') return afficherScanAvec('');
-  if (ecran === 'ventes') return ouvrirEcran(ECRAN.ventes, m => m.afficherVentes(main, { fonction, annoncer, signaler, session: jeton() }));
+  if (ecran === 'ventes') return ouvrirEcran(ECRAN.ventes, m => m.afficherVentes(main, { fonction, annoncer, signaler, session: jeton() }, { relu }));
   if (ecran === 'images') return ouvrirEcran(ECRAN.images, m => m.afficherImages(main, { annoncer }));
   if (ecran === 'ambassadeurs') return ouvrirEcran(ECRAN.ambassadeurs, m => m.afficherAmbassadeurs(main, { fonction, annoncer, signaler, actif: gardien() }));
   if (ecran === 'codes') return ouvrirEcran(ECRAN.codes, m => m.afficherCodesPromo(main, { api, fonction, annoncer, signaler, actif: gardien() }));
@@ -486,6 +514,11 @@ document.addEventListener('keydown', ev => {
 /* liste des pages, écran d'accueil de l'admin : son module part tout de suite */
 if (jeton() && !location.hash.replace(/^#\/?/, '')) chargerListe().catch(() => { /* repris à l'ouverture de l'écran */ });
 if (demarrerInstallation()) { route(); if (jeton()) { preparerEcrans(); session.prolonger(); } }
+/* notification touchée alors que l'admin est déjà ouverte : elle passe sur le bon écran (une saisie en cours est protégée par hashchange) */
+try { navigator.serviceWorker?.addEventListener('message', e => { if (e.data?.type === 'ad:ouvrir' && /^#\/[\w/-]*$/.test(e.data.hash || '')) location.hash = e.data.hash; }); } catch { /* cadre isolé */ }
+/* téléphone déjà abonné : son abonnement est vérifié une fois par jour, après l'affichage */
+let abonne = false; try { abonne = !!localStorage.getItem('mk-admin-push'); } catch { /* stockage bloqué */ }
+if (abonne && jeton() && self === top) setTimeout(() => import('./push.js').then(m => m.entretenir(jeton)).catch(() => { /* repris demain */ }), 4000);
 /* appli rouverte ou laissée ouverte : la session suit */
 document.addEventListener('visibilitychange', () => { if (!document.hidden && jeton()) session.prolonger(); });
 setInterval(() => { if (!document.hidden && jeton()) session.prolonger(); }, 10 * 60_000);

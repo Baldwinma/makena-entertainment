@@ -1,8 +1,10 @@
-// E-mail « nouvelle vente » à l'équipe : billets, séjour ou solde. Adresses : Admin › Réglages › Règles › Qui reçoit quoi.
+// « Nouvelle vente » dite à l'équipe : e-mail (prevenirVente) et notification push (pousserVente). Billets, séjour ou solde. Adresses : Admin › Réglages › Règles › Qui reçoit quoi.
 // Ne lève jamais : une panne ici ne touche ni les billets ni le paiement. Jamais l'e-mail du client.
 const mails = require('./emails-site');
 const gab = require('./gabarit-mail');
 const { getBaseUrl } = require('./url-site');
+const push = require('./push');
+const dire = require('./push-messages');
 
 const FRAIS = /^processing\s+fee$/i;
 const montantDit = s => (s.amount_total ? new Intl.NumberFormat('fr-FR', { style: 'currency', currency: String(s.currency || 'eur').toUpperCase() }).format(s.amount_total / 100) : 'offert');
@@ -35,4 +37,9 @@ async function prevenirVente(session, lignes, { charger = () => mails.chargerEma
     }
 }
 
-module.exports = { prevenirVente };
+/** Push de la même vente : à appeler après les e-mails au client, jamais avant. Ne lève jamais. */
+const pousserVente = async (session, lignes, { pousser = push.prevenir } = {}) => {
+    try { return await pousser('vente', dire.vente(session, lignes), { id: session.id, max: push.MAX_COURT_MS }); } catch (e) { console.error('sale push not sent:', e && e.message); return 0; }
+};
+
+module.exports = { prevenirVente, pousserVente };

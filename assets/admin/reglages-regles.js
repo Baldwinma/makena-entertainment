@@ -8,6 +8,7 @@ import { ligne, bascule } from './lignes-ecran.js';
 import { motNombre, motChoix, changements } from './reglages-phrase.js';
 import { panneauChamps } from './reglages-panneau.js';
 import { fermerPanneau } from './ventes-panneau.js';
+import { sectionPush } from './push.js';
 
 etendre({
   rr_amb: ['Ambassadeurs', 'Ambassadors'], rr_inv: ['Invitations', 'Invites'], rr_avis: ['Avis', 'Reviews'], rr_paiement: ['Fenêtre de paiement', 'Payment window'], rr_qui: ['Qui reçoit quoi', 'Who receives what'],
@@ -197,6 +198,7 @@ export async function ongletRegles(R) {
       s('invitations', t('rr_inv'), actif.element, blocInv, zoneCases, coupe, progres.element, devenir.element),
       s('paiement', t('rr_paiement'), ...Object.values(pai).map(x => x.element)),
       s('avis', t('rr_avis'), ...avis.noeuds, mots),
+      sectionPush({ jeton: R.ctx.jeton, annoncer: R.annoncer, signaler: R.signaler }),
       s('qui', t('rr_qui'), equipe.element, alerte.element, sante, ...Object.values(lignesQui)),
     ],
     maj,

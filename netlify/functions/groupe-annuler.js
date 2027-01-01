@@ -27,7 +27,9 @@ exports.envoyer = envoyerResend;
 async function annulerGroupe(supabase, g, base, etats) {
     const st = etats || await G.statuts(supabase, g);
     const maintenant = new Date().toISOString();
-    const attente = st.map((s, k) => (s === 'pending' ? k : -1)).filter(k => k >= 0);
+    const enAttente = st.map((s, k) => (s === 'pending' ? k : -1)).filter(k => k >= 0);
+    const payees = await G.fermerPaiements(supabase, g, enAttente);
+    const attente = enAttente.filter(k => !payees.includes(k));
     await G.liberer(supabase, g, attente, maintenant);
     const nouveau = { ...g, clos: true, annule: maintenant };
     await G.ecrire(supabase, nouveau);
@@ -58,6 +60,7 @@ exports.handler = async function (event) {
             const k = Number(p.ami);
             if (!Number.isInteger(k) || k < 1 || k >= g.parts.length) return json(400, { error: 'Choose a friend from the group.' });
             if (etats[k] === 'paid') return json(409, { error: 'This friend has already paid: their ticket stays valid.' });
+            if ((await G.fermerPaiements(supabase, g, etats[k] === 'pending' ? [k] : [])).length) return json(409, { error: 'This friend has already paid: their ticket stays valid.' });
             await G.liberer(supabase, g, [k], maintenant);
             nouveau = { ...g, parts: g.parts.map((x, i) => (i === k ? { ...x, retire: true } : x)) };
             await G.ecrire(supabase, nouveau);

@@ -13,7 +13,7 @@ const G = require('./lib/groupes');
 const metaCapi = require('./lib/meta-capi');
 
 const json = (statusCode, body) => ({ statusCode, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
-const CLE_SESSION = (id, k) => `site:groupe-session:${id}_${k}`;
+const CLE_SESSION = G.cleSession;
 
 async function repondre(event) {
     if (event.httpMethod !== 'POST') return json(405, { error: 'Method not allowed' });
@@ -110,5 +110,7 @@ async function ouvrir(event, supabase, g, k, ticket, accordMeta) {
         }
         const { error: ecriture } = await supabase.from('app_settings').upsert({ key: CLE_SESSION(g.id, k), value: session.id }, { onConflict: 'key' });
         if (ecriture) console.error('groupe-payer: session not remembered', g.id, k, ecriture.message);
+        /* place retirée pendant l'ouverture : la page de paiement ne reste pas ouverte */
+        if ((await G.statuts(supabase, g))[k] === 'libre') { await stripe.checkout.sessions.expire(session.id); return json(410, { error: 'Time’s up: this spot went back on sale.' }); }
         return json(200, { url: session.url });
 }

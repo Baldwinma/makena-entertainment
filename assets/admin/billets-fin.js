@@ -22,6 +22,12 @@ etendre({
   bf_suit: ['Suit la date de {d} : {x}.', 'Follows the {d} date: {x}.'], bf_suit_0: ['Suit {d} : pas de date commune pour cette phase.', 'Follows {d}: no shared date for this phase.'], bf_sans: ['Reste en vente jusqu’à la dernière place.', 'Stays on sale until the last spot.'],
 });
 
+/** Aujourd'hui (AAAA-MM-JJ) à l'heure du lieu : une release se ferme à la fin du jour là-bas (même règle que lib/fuseau.js). */
+export function jourAuLieu(lieu, maintenant = new Date()) {
+  const x = String(lieu || ''), timeZone = /portug|portim|algarve|lisbo|carvoeiro/i.test(x) ? 'Europe/Lisbon' : /paris|france/i.test(x) ? 'Europe/Paris' : 'America/New_York';
+  return new Intl.DateTimeFormat('en-CA', { timeZone, year: 'numeric', month: '2-digit', day: '2-digit' }).format(maintenant);
+}
+
 const long = iso => jour(iso, { day: 'numeric', month: 'long', year: 'numeric' });
 export const messageFin = e => (e?.statut === 409 ? t('bf_conflit') : refus(e));
 /** Une date déjà passée ferme la release tout de suite : on le demande avant. */
@@ -32,7 +38,7 @@ export function ligneFin(ctx, tous) {
   const d = ctx.etat.onglet, page = ctx.pageDe(d);
   if (!page || !ctx.fins || !releasesDe(tous).length) return null;
   const c = ctx.fins.contenu, dates = releasesDe(tous).map(r => ({ ...communeDe(c, d, r.nom, r.paliers), release: r.nom })).filter(x => x.actif && x.date), n = aPart(c, tous).length;
-  const sous = [...dates.map(x => t(x.date < ctx.auj ? 'bf_finie' : 'bf_jusque', { x: x.release, d: long(x.date) })), n ? t(n === 1 ? 'bf_part_1' : 'bf_part', { n: nombre(n) }) : ''].filter(Boolean).join(', ');
+  const sous = [...dates.map(x => t(x.date < ctx.aujDe(tous[0]?.id) ? 'bf_finie' : 'bf_jusque', { x: x.release, d: long(x.date) })), n ? t(n === 1 ? 'bf_part_1' : 'bf_part', { n: nombre(n) }) : ''].filter(Boolean).join(', ');
   return ligne({ titre: t('bf_titre'), sous: sous || t('bf_aucune_l'), faire: () => ouvrirFins(ctx, tous, page), attrs: { 'data-bf-ouvrir': d } });
 }
 
@@ -56,7 +62,7 @@ function ouvrirFins(ctx, tous, page) {
     const vide = lignes.find(l => l.actif && !l.date);
     if (vide) { err.textContent = t('bf_err'); vide.input.setAttribute('aria-invalid', 'true'); vide.input.focus(); return; }
     if (aTous && !await confirmer({ titre: t('bf_tous_t'), texte: t('bf_tous_p', { x: noms }), action: t('bf_tous_ok') })) return;
-    const passee = lignes.find(l => l.actif && l.date < ctx.auj && !(l.avant.actif && l.avant.date === l.date));
+    const passee = lignes.find(l => l.actif && l.date < ctx.aujDe(tous[0]?.id) && !(l.avant.actif && l.avant.date === l.date));
     if (passee && !await confirmerPassee(passee.release)) return;
     bt.disabled = btTous.disabled = true;
     try { await ctx.fins.enregistrer(avecCommuns(ctx.fins.contenu, d, tous, lignes, aTous)); fermerPanneau(); ctx.annoncer(t('bf_ok'), { ton: 'ok' }); await ctx.recharger(); } catch (e) { if (e?.statut === 401) return fermerPanneau(); err.textContent = messageFin(e); } finally { bt.disabled = btTous.disabled = false; }

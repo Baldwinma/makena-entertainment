@@ -82,7 +82,7 @@ test('billet remboursé : un renvoi du webhook ou la page de succès ne le rend 
   const { buildTicketCode, saveTicketsToSupabase } = require('../netlify/functions/lib/process-checkout-session.js');
   const s = { id: 'cs_test_ABCDEFGH12345678', created: 1760000000, amount_total: 5000, currency: 'usd', payment_status: 'paid', customer_details: { name: 'Ama', email: 'ama@example.com' }, metadata: {} };
   const lignes = [{ description: 'Billet', quantity: 2, amount_subtotal: 5000, price: { product: { metadata: { ticket_id: 'dc_welcome_party', tier_id: 'tier_1' } } } }];
-  const base = fausseBase({ event_orders: [], event_tickets: [{ ticket_code: buildTicketCode(s.id, 0), status: 'refunded' }], event_ticket_reservations: [{ stripe_session_id: s.id, status: 'refunded' }] }); utiliserBase(base);
+  const base = fausseBase({ event_orders: [], event_tickets: [{ ticket_code: buildTicketCode(s.id, 0), status: 'refunded' }], event_ticket_reservations: [{ stripe_session_id: s.id, status: 'refunded' }] }, { reel: true }); utiliserBase(base);
   await muet(() => saveTicketsToSupabase(s, lignes));
   const meme = base.tables.event_tickets.filter(t => t.ticket_code === buildTicketCode(s.id, 0));
   assert.deepEqual(meme.map(t => t.status), ['refunded']);

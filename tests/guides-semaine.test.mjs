@@ -34,6 +34,8 @@ for (const [chemin, type, n] of CAS) test(`${chemin} : soirées ${type} de 2027 
   assert.equal(new Set(r.avenir.map(c => c.nom + c.id)).size, r.avenir.length, 'aucun doublon');
   assert.ok(r.passe.length >= 1 && r.passe.length <= 4, `l'an dernier : ${r.passe.length}`);
   assert.ok(r.passe.every(c => c.type === type && !c.cmd));
+  const ids = await p.$$eval('[id^="soiree-"]', l => l.map(x => x.id));
+  assert.equal(new Set(ids).size, ids.length, 'une adresse par soirée : celle de l\'an dernier ne prend pas celle de 2027');
   assert.equal(r.voirPasse, '', 'plus de lien vers le bloc retiré de la page destination');
   assert.ok(r.mots > 350, `texte assez riche (${r.mots} mots)`);
   assert.deepEqual(p.errs, []);

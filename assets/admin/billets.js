@@ -15,6 +15,7 @@ import { ouvrirMasse } from './billets-masse.js';
 import { ouvrirAjout } from './billets-ajout.js';
 import { billetsSite } from './billets-site.js';
 import { finDe } from './billets-fin-calc.js';
+import { jourAuLieu } from './billets-fin.js';
 import { ligneDelai } from './billets-delai.js';
 import { montrer } from './ouverture.js';
 
@@ -51,7 +52,7 @@ export async function afficherBillets(main, outils) {
   classer(cfg);
 
   const ctx = {
-    etat, auj, api, annoncer, signaler, actif, config, enregistrerLieu: contenus,
+    etat, auj, aujDe: id => jourAuLieu(ctx.lieux.get(id)?.effectiveLocation), api, annoncer, signaler, actif, config, enregistrerLieu: contenus,
     lieux: new Map((lieux?.events || []).map(e => [e.id, e])), tickets: () => tickets, tk: id => tickets.find(x => x.id === id), lu: id => lus.get(id),
     destDe: id => { const g = groupes.find(x => x.tickets.some(tk => tk.id === id)); return g && { id: g.id, titre: g.titre, chemin: ctx.pageDe(g.id)?.chemin }; },
     pageDe: d => (range.destinations || []).find(x => x.id === d), destinations: () => range.destinations || [],

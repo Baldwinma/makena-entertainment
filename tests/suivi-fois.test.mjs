@@ -74,7 +74,7 @@ test('une trace plus avancée ne recule pas (recherche Stripe en retard d’une 
 
 test('prélèvement du jour : la trace suit tout de suite', async () => {
   const pi = { ...PI('pi_a', 'actif', [E('2027-01-05'), E('2027-02-05')]), customer: 'cus', payment_method: 'pm' };
-  const stripe = { paymentIntents: { search: async () => ({ data: [pi], has_more: false }), create: async () => ({ status: 'succeeded' }), update: async () => ({}) } };
+  const stripe = { paymentIntents: { search: async () => ({ data: [pi], has_more: false }), create: async () => ({ status: 'succeeded' }), list: async () => ({ data: [] }), update: async () => ({}) } };
   const base = fausseBase({ app_settings: [] }, { reel: true });
   await ech.traiterEcheances({ stripe, supabase: base, aujourdhui: '2027-01-05', envoyer: async () => {} });
   assert.deepEqual((await suivi.lire(base)).get('pi_a'), { etat: 'cours', suite: 10000, reste: 10000, payes: 2, fois: 3 });

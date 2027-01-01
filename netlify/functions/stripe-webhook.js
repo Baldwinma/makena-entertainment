@@ -7,6 +7,7 @@ const {
 } = require('./lib/process-checkout-session');
 const { sendTripConfirmationEmail, sendBalanceConfirmationEmail } = require('./lib/trip-emails');
 const echeances = require('./lib/echeances');
+const suivi = require('./lib/suivi-fois');
 
 const { prevenirVente, pousserVente } = require('./lib/notif-vente');
 const { verifierStock } = require('./lib/push-stock');
@@ -45,15 +46,26 @@ exports.handler = async function(event) {
     if (stripeEvent.type === 'charge.refunded') {
         const charge = stripeEvent.data.object || {};
         const pi = typeof charge.payment_intent === 'object' ? charge.payment_intent && charge.payment_intent.id : charge.payment_intent;
-        const prevenirRemboursement = () => push.prevenir('remboursement', dire.remboursement(charge), { id: `${charge.id}-${charge.amount_refunded}` });
-        if (!charge.refunded || !pi) { if (charge.amount_refunded > 0) await prevenirRemboursement(); return { statusCode: 200, body: JSON.stringify({ received: true }) }; }
         const supabase = require('./lib/supabase').getSupabase();
+        let cas = charge.metadata?.fp_parent ? 'echeance' : 'billets';
+        /* commande en plusieurs fois : somme rendue, pour l'écran Ventes */
+        if (supabase && charge.amount_refunded > 0) {
+            try { await suivi.noterRendu(supabase, charge); }
+            catch (err) { console.error('stripe-webhook: refunded amount not recorded:', err && err.message); return { statusCode: 500, body: 'Refund not recorded' }; }
+        }
+        const prevenirRemboursement = () => push.prevenir('remboursement', dire.remboursement(charge, cas), { id: `${charge.id}-${charge.amount_refunded}` });
+        if (!charge.refunded || !pi) { if (charge.amount_refunded > 0) await prevenirRemboursement(); return { statusCode: 200, body: JSON.stringify({ received: true }) }; }
         if (!supabase) { console.error('stripe-webhook: Supabase not configured, refunded tickets not cancelled'); return { statusCode: 500, body: 'Storage unavailable' }; }
         try {
             const n = await require('./lib/remboursement').annulerBilletsRembourses(supabase, { paymentIntentId: pi });
             console.log('stripe-webhook: refund recorded,', n, 'ticket(s) cancelled');
             // Acompte d'un paiement en plusieurs fois remboursé : plus aucune échéance prélevée.
             await echeances.arreterPlan(stripe, pi);
+            if (!n && cas === 'billets') {
+                /* aucun billet annulé ici : déjà fait par l'admin, ou paiement sans billets (séjour) */
+                const { data } = await supabase.from('event_orders').select('id').eq('stripe_payment_intent_id', pi).limit(1);
+                if (!(data || []).length) cas = 'autre';
+            }
             await prevenirRemboursement();
         } catch (err) {
             console.error('stripe-webhook: refund not recorded:', err && err.message);
@@ -71,7 +83,8 @@ exports.handler = async function(event) {
         return { statusCode: 200, body: JSON.stringify({ received: true }) };
     }
 
-    if (stripeEvent.type !== 'checkout.session.completed') {
+    /* « async_payment_succeeded » : paiement confirmé plus tard (virement, prélèvement bancaire), traité comme un achat payé */
+    if (!['checkout.session.completed', 'checkout.session.async_payment_succeeded'].includes(stripeEvent.type)) {
         return { statusCode: 200, body: JSON.stringify({ received: true }) };
     }
 

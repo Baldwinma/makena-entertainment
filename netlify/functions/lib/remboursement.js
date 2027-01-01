@@ -30,10 +30,14 @@ async function annulerBilletsRembourses(supabase, { paymentIntentId, ticketId = 
             total += codes.length;
         }
         if (!ticketId && commande.stripe_session_id) {
+            /* part d'un groupe : sa place est réservée sous « grp_… », retrouvée par la session qui l'a payée */
+            const { data: parts, error: lectureParts } = await supabase.from('app_settings').select('key')
+                .like('key', 'site:groupe-session:%').eq('value', commande.stripe_session_id);
+            if (lectureParts) throw lectureParts;
             const { error } = await supabase
                 .from('event_ticket_reservations')
                 .update({ status: 'refunded', updated_at: new Date().toISOString() })
-                .eq('stripe_session_id', commande.stripe_session_id);
+                .in('stripe_session_id', [commande.stripe_session_id, ...(parts || []).map(p => 'grp_' + p.key.split(':').pop())]);
             if (error) throw error;
         }
     }

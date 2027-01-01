@@ -11,6 +11,7 @@ const { visuelPage } = require('./lib/annonce-mail');
 const { getTicketDefinition } = require('./lib/ticket-catalog');
 const mails = require('./lib/emails-site');
 const { message } = require('./lib/groupes');
+const { chargerBilletsSite } = require('./lib/site-tickets');
 
 const PREFIXE = 'site:liste:attente:';
 
@@ -42,12 +43,14 @@ async function traiterAttente(supabase, {
     liens = () => liensSoirees(),
     noms = () => nomsSoirees(),
     fiches = () => pagesMail(),
+    charger = () => chargerBilletsSite(), /* soirées de l'admin et dates limites des releases, avant de juger les places */
     maintenant = new Date()
 } = {}) {
     const r = { envoyes: 0, erreurs: 0 };
     const lignes = await toutesLignes(() => supabase.from('app_settings').select('key, value').like('key', PREFIXE + '%').order('key'));
     const par = enAttente(lignes);
     if (!par.size) return r;
+    if (await charger() === false) throw new Error('ticket settings unavailable, nobody alerted');
     const ouverts = [];
     for (const billet of par.keys()) {
         if (passee(billet, maintenant)) continue;

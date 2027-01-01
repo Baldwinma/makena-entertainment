@@ -1213,6 +1213,9 @@ function isPackageTicket(ticketId) {
     return Boolean(ticket && Array.isArray(ticket.includedEventIds) && ticket.includedEventIds.length > 0);
 }
 
+/** Vrai pour tout pass : soirées incluses (VIP Infinite) ou au choix (3X, Elite). */
+const estPass = ticketId => isPackageTicket(ticketId) || Boolean(getTicketDefinition(ticketId)?.choix);
+
 /** Pass « au choix » déclaré dans le catalogue : { nombre, soirees } ; sinon null.
  *  Seul le catalogue peut autoriser un choix de soirées ou un groupe : le navigateur n'en décide jamais. */
 function choixDuPass(ticketId, programme = Object.hasOwn(groupesPass, ticketId) ? groupesPass[ticketId] : null) {
@@ -1252,6 +1255,7 @@ module.exports = {
     summarizePurchasedItems,
     getPackageEventDefinitions,
     isPackageTicket,
+    estPass,
     setSiteTickets,
     isSiteTicketActive,
     setPaliersSite,

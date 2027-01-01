@@ -240,7 +240,8 @@ export function statutDe(c) {
   if (c.type === 'voyage') return Number(c.reste) > 0 ? 'acompte' : 'paye';
   if (c.fois?.etat === 'echoue') return 'echec';
   const a = Number(c.annules) || 0;
-  if (a && a >= emis(c)) return 'rembourse';
+  /* plan arrêté : billets annulés, mais une partie seulement de l'argent rendue */
+  if (a && a >= emis(c)) return c.fois?.etat === 'annule' && (Number(c.rembourse) || 0) < (Number(c.montant) || 0) ? 'partiel' : 'rembourse';
   /* des paiements restent dus : cela se voit avant un remboursement partiel (qui a sa propre ligne) */
   return { cours: 'fois', refuse: 'refus' }[c.fois?.etat] || (a ? 'partiel' : 'paye');
 }

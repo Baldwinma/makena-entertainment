@@ -43,7 +43,7 @@ function dessous(ctx, b) {
   if (b.etat === 'complet') return [b.phases.at(-1)?.nom || '', ''];
   if (b.etat === 'ferme') return [n === 1 ? t('bl_n_phases_1') : t('bl_n_phases', { n }), b.reste ? t('bl_n_plc', { n: nombre(b.reste) }) : t('bl_libre')];
   const p = b.phases[b.ici], fin = p && b.suite && ctx.fins?.de(b, p);
-  return [fin && fin >= ctx.auj ? t('bl_jusque', { x: p.nom, d: jour(fin, { day: 'numeric', month: 'short' }) }) : p?.nom || '', b.resteIci == null ? t('bl_libre') : p.vendus == null ? t('bl_n_plc', { n: nombre(p.cap) }) : t(b.etat === 'vite' ? 'bl_plus_que' : 'bl_encore', { n: nombre(b.resteIci) })];
+  return [fin && fin >= ctx.aujDe(b.id) ? t('bl_jusque', { x: p.nom, d: jour(fin, { day: 'numeric', month: 'short' }) }) : p?.nom || '', b.resteIci == null ? t('bl_libre') : p.vendus == null ? t('bl_n_plc', { n: nombre(p.cap) }) : t(b.etat === 'vite' ? 'bl_plus_que' : 'bl_encore', { n: nombre(b.resteIci) })];
 }
 
 function rangee(ctx, b, avant, i) {

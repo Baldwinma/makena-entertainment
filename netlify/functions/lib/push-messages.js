@@ -15,8 +15,17 @@ function vente(s, lignes) {
     const plus = meta.fp_fois ? [' · premier paiement', ' · first payment'] : ['', ''];
     return message('ventes', 'vente-' + s.id, [`${t[0]} : ${m('fr')}`, achats + plus[0]], [`${t[1]}: ${m('en')}`, achats + plus[1]]);
 }
-const remboursement = ch => message('ventes', 'remb-' + ch.id, [`Remboursement : ${argent(ch.amount_refunded, ch.currency, 'fr')}`, ch.refunded ? 'Total. Les billets ne sont plus valables.' : 'Une partie de la commande.'],
-    [`Refund: ${argent(ch.amount_refunded, ch.currency, 'en')}`, ch.refunded ? 'Full. The tickets are no longer valid.' : 'Part of the order.']);
+/** cas d'un remboursement total : « billets » (annulés), « echeance » (un paiement suivant d'un plan) ou « autre » (séjour). */
+const RENDU = {
+    partie: ['Une partie du paiement.', 'Part of the payment.'],
+    billets: ['Total. Les billets ne sont plus valables.', 'Full. The tickets are no longer valid.'],
+    echeance: ['Un paiement d’une commande en plusieurs fois. Les billets ne changent pas.', 'One payment of an installment order. The tickets don’t change.'],
+    autre: ['Paiement rendu en entier.', 'Payment returned in full.'],
+};
+const remboursement = (ch, cas = 'billets') => {
+    const [fr, en] = RENDU[ch.refunded ? cas : 'partie'];
+    return message('ventes', 'remb-' + ch.id, [`Remboursement : ${argent(ch.amount_refunded, ch.currency, 'fr')}`, fr], [`Refund: ${argent(ch.amount_refunded, ch.currency, 'en')}`, en]);
+};
 const presque = (nom, release, reste) => message('billets', 'stock-' + nom, [`${release} bientôt épuisée`, `${nom} : ${reste} ${reste > 1 ? 'places restantes' : 'place restante'}`], [`${release} almost sold out`, `${nom}: ${reste} ${reste > 1 ? 'spots' : 'spot'} left`]);
 const epuise = (nom, release, suivante) => message('billets', 'stock-' + nom, [suivante ? `${release} épuisée` : `${nom} : complet`, suivante ? `${nom} : ${suivante} est en vente` : 'Plus aucune place en vente.'],
     [suivante ? `${release} sold out` : `${nom}: sold out`, suivante ? `${nom}: ${suivante} is on sale` : 'No spots left on sale.']);

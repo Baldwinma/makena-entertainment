@@ -60,7 +60,7 @@ function versCatalogue(b) {
         location: texte(b.lieu, 200),
         siteActive: b.actif === true,
         tiers,
-        ...(inclus.length ? { includedEventIds: inclus } : {})
+        ...(inclus.length ? { includedEventIds: inclus, compteParReservations: true } : {})
     };
 }
 

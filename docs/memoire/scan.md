@@ -2,6 +2,7 @@
 
 En cours : dans DEV et migrate (`53b7c22`), à fusionner dans main (accord du propriétaire à demander). Reste : essai sur un vrai téléphone avec un vrai billet.
 
+- 2027-01-01 : scan immédiat validé par le propriétaire sur son téléphone (« Oui c'est rapide »).
 - 2027-01-01 : « quand un billet est déjà scanné, tu mets l'heure » → écran « Déjà scanné » : heure en grand, il y a combien de temps, par qui, soirée, billet, achat, e-mail, code (`preuve` dans `scan.js`).
 - 2027-01-01 : « le bouton allumer la caméra, on dirait du texte » → bouton plein cyan avec icône.
 - 2027-01-01 : « si on touche sur l'écran seulement, ça part » → un toucher n'importe où ferme tout résultat, sans viser « Billet suivant ».

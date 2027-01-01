@@ -4,6 +4,7 @@
 // Chaque paiement réussi laisse une clé « site:promo-usage:<CODE>:<session> » (webhook) : compte des usages, sans table.
 const CLE = 'site:codes_promo';
 const PREFIXE_USAGE = 'site:promo-usage:';
+const PREFIXE_ATTENTE = 'site:promo-attente:'; /* paiement ouvert avec un code limité, pas encore payé */
 const FORMAT = /^[A-Z0-9-]{3,30}$/;
 const REMISE_MAX = 100; /* 100 % : billets concernés gratuits (commande à 0 sans frais, webhook « no_payment_required ») */
 
@@ -83,6 +84,37 @@ async function compterUsages(supabase, code) {
     return count || 0;
 }
 
+/** Code limité : garde une place pour la session de paiement qui vient d'être créée ; false s'il n'en reste pas.
+ *  Sans cela, plusieurs paiements ouverts ensemble passeraient tous avec un code à usage unique.
+ *  Code à un seul usage : le dernier paiement ouvert remplace les précédents (le client a recommencé) ; `fermer(session)`
+ *  rend false si cet ancien paiement est déjà fait. `precedente` : paiement que ce même client vient de quitter, remplacé. Code à N usages : premier arrivé, premier servi. */
+async function retenir(supabase, { code, max, session, expire, precedente = '' }, fermer, maintenant = Date.now()) {
+    const c = normaliser(code), cle = s => `${PREFIXE_ATTENTE}${c}:${s}`;
+    const ok = ({ data, error }) => { if (error) throw error; return data || []; };
+    const oublier = async sessions => { if (sessions.length) ok(await supabase.from('app_settings').delete().in('key', sessions.map(cle))); };
+    ok(await supabase.from('app_settings').upsert({ key: cle(session), value: JSON.stringify({ le: maintenant, expire }) }, { onConflict: 'key' }));
+    const [payees, ouvertes] = (await Promise.all([PREFIXE_USAGE, PREFIXE_ATTENTE].map(p => supabase.from('app_settings').select('key, value').like('key', `${p}${c}:%`)))).map((r, i) => ok(r).filter(l => l.key.startsWith([PREFIXE_USAGE, PREFIXE_ATTENTE][i] + c + ':')));
+    const faites = new Set(payees.map(l => l.key.split(':').pop()));
+    const attente = ouvertes.map(l => { let v = {}; try { v = JSON.parse(l.value) || {}; } catch { /* clé illisible : finie */ } return { session: l.key.split(':').pop(), le: Number(v.le) || 0, expire: Number(v.expire) || 0 }; });
+    let vives = attente.filter(a => a.expire > maintenant && !faites.has(a.session)).sort((a, b) => a.le - b.le || (a.session < b.session ? -1 : 1));
+    await oublier(attente.filter(a => !vives.includes(a)).map(a => a.session));
+    if (precedente !== session && vives.some(a => a.session === precedente) && await fermer(precedente)) {
+        await oublier([precedente]);
+        vives = vives.filter(a => a.session !== precedente);
+    }
+    const places = max - faites.size, rang = vives.findIndex(a => a.session === session);
+    let prise = places > 0 && rang >= 0;
+    if (prise && max === 1) {
+        prise = rang === vives.length - 1;
+        for (const a of prise ? vives.slice(0, rang) : []) {
+            if (!(await fermer(a.session))) { prise = false; break; }
+            await oublier([a.session]);
+        }
+    } else if (prise) prise = rang < places;
+    if (!prise) await oublier([session]);
+    return prise;
+}
+
 /** Billet → page destination (festival) qui le vend ; billets du même préfixe rangés avec elle. */
 async function destinationsDesBillets(supabase) {
     const { billetsDePage } = require('./ventes-tableau');
@@ -116,4 +148,4 @@ async function noterUsage(supabase, session) {
     if (error) throw error;
 }
 
-module.exports = { CLE, PREFIXE_USAGE, FORMAT, REMISE_MAX, normaliser, analyserCodes, trouverCode, appliquerCode, cleUsage, usagesParCode, lireCodes, compterUsages, destinationsDesBillets, noterUsage };
+module.exports = { CLE, PREFIXE_USAGE, FORMAT, REMISE_MAX, normaliser, analyserCodes, trouverCode, appliquerCode, cleUsage, usagesParCode, lireCodes, compterUsages, retenir, destinationsDesBillets, noterUsage };

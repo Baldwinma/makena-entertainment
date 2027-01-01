@@ -14,10 +14,11 @@ const PLAN = { fois: 3, acompte: 2000, total: 6000, echeances: [{ date: '2027-04
 const PI = (o = {}) => ({ id: 'pi_1', status: 'succeeded', currency: 'eur', customer: 'cus_1', payment_method: 'pm_1', metadata: { fp_etat: 'actif', fp_plan: fp.versMeta(PLAN), fp_email: 'ada@example.com', fp_nom: 'Welcome Party', ...o } });
 
 /** Faux Stripe : `refus` = liste des appels de prélèvement refusés (par ordre). */
-function fauxStripe({ pis = [PI()], refus = [] } = {}) {
+function fauxStripe({ pis = [PI()], refus = [], enfants = [] } = {}) {
   const s = { crees: [], majs: [], cles: [] };
   s.paymentIntents = {
     search: async () => ({ data: pis, has_more: false }),
+    list: async () => ({ data: enfants, has_more: false }),
     create: async (p, o) => {
       s.crees.push(p); s.cles.push(o && o.idempotencyKey);
       if (refus[s.crees.length - 1]) { const e = new Error('Your card was declined.'); e.type = 'StripeCardError'; throw e; }

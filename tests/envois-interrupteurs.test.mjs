@@ -32,7 +32,7 @@ test('panier coupé : aucune relance', async () => {
 test('liste d’attente coupée : rien ne part et personne n’est noté prévenu', async () => {
   const { traiterAttente } = require('../netlify/functions/attente-alerte.js'), partis = [];
   const b = fausseBase({ app_settings: [{ key: 'site:liste:attente:pt27_welcome_party:ana', value: JSON.stringify({ email: 'ana@x.co' }) }] }, { reel: true });
-  await coupe('attente', () => traiterAttente(b, { envoyer: async m => partis.push(m), dispo: async () => ({ soldOut: false, activeTier: { id: 't' } }), liens: async () => new Map(), noms: async () => new Map(), fiches: async () => ({}), maintenant: new Date('2026-12-16T12:00:00Z') }));
+  await coupe('attente', () => traiterAttente(b, { charger: async () => true, envoyer: async m => partis.push(m), dispo: async () => ({ soldOut: false, activeTier: { id: 't' } }), liens: async () => new Map(), noms: async () => new Map(), fiches: async () => ({}), maintenant: new Date('2026-12-16T12:00:00Z') }));
   assert.equal(partis.length, 0); assert.equal(JSON.parse(b.tables.app_settings[0].value).alerte, undefined);
 });
 test('rappel de groupe coupé : rien ne part et le rappel n’est pas noté fait', async () => {

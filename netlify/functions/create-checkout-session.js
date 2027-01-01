@@ -1,6 +1,6 @@
 const { chargerBilletsSite } = require('./lib/site-tickets'); // billets ajoutés dans l'admin du site
 const { creerStripe } = require('./lib/stripe');
-const { getTicketDefinition, isPackageTicket, venteFermee } = require('./lib/ticket-catalog');
+const { getTicketDefinition, estPass, venteFermee } = require('./lib/ticket-catalog');
 const { getSupabase } = require('./lib/supabase');
 const { getAvailabilityForTicket } = require('./lib/tier-availability');
 const codesPromo = require('./lib/codes-promo');
@@ -228,7 +228,7 @@ async function repondre(event) {
     }
 
     const reglageFenetre = fenetre.lire(supabase); /* lu pendant la suite : aucune attente de plus */
-    const hasPackage = validatedItems.some(({ ticketId }) => isPackageTicket(ticketId));
+    const hasPackage = validatedItems.some(({ ticketId }) => estPass(ticketId));
 
     /* Code promo créé dans l'admin : prioritaire sur les codes d'ambassadeur. Tapé par le client → refus expliqué ;
        venu d'un lien gardé dans le navigateur → ignoré, le paiement continue sans remise. */
@@ -408,6 +408,15 @@ async function repondre(event) {
             try { await stripe.checkout.sessions.expire(session.id); }
             catch (e) { console.error('Stripe session expire error:', session.id, e && e.message); }
         };
+        /* places d'une session abandonnée : remises en vente tout de suite */
+        const rendrePlaces = async id => {
+            const { error } = await supabase
+                .from('event_ticket_reservations')
+                .update({ expires_at: new Date().toISOString(), updated_at: new Date().toISOString() })
+                .eq('stripe_session_id', id)
+                .eq('status', 'pending');
+            if (error) console.error('Ticket reservation release error:', error);
+        };
 
         if (reservationError) {
             console.error('Ticket reservation error:', reservationError);
@@ -423,13 +432,34 @@ async function repondre(event) {
             if (palier && Number.isInteger(palier.capacity) && palier.sold + palier.reserved > palier.capacity) { survente = ticket.name; break; }
         }
         if (survente) {
-            const { error: renduErreur } = await supabase
-                .from('event_ticket_reservations')
-                .update({ expires_at: new Date().toISOString(), updated_at: new Date().toISOString() })
-                .eq('stripe_session_id', session.id);
-            if (renduErreur) console.error('Ticket reservation release error:', renduErreur);
+            await rendrePlaces(session.id);
             await fermerSession();
             return json(409, { error: `The last tickets for ${survente} were just taken. Please try again.` });
+        }
+
+        /* Code à nombre d'usages limité : une place est gardée pour ce paiement. */
+        if (promoAdmin && promoAdmin.max && sessionMetadata.promo_code) {
+            const fermerAncienne = async id => {
+                try { await stripe.checkout.sessions.expire(id); }
+                catch (e) {
+                    const s = await stripe.checkout.sessions.retrieve(id);
+                    if (!s || s.status !== 'expired') return false; /* déjà payée : le code est pris */
+                }
+                await rendrePlaces(id);
+                return true;
+            };
+            let garde = null;
+            try { garde = await codesPromo.retenir(supabase, { code: promoAdmin.code, max: promoAdmin.max, session: session.id, expire: expiration, precedente: typeof payload.precedente === 'string' ? payload.precedente : '' }, fermerAncienne); }
+            catch (e) { console.error('Promo code hold failed:', e && e.message); }
+            if (!garde) {
+                await rendrePlaces(session.id);
+                await fermerSession();
+                /* code d'un lien, pas tapé : il ne bloque jamais, le paiement s'ouvre au plein tarif */
+                if (!saisi) return await exports.handler({ ...event, body: JSON.stringify({ ...payload, referralCode: '' }) });
+                return garde === false
+                    ? json(409, { error: REFUS_CODE.epuise, champ: 'promo' })
+                    : json(503, { error: 'We couldn’t apply this promo code. Please try again.', champ: 'promo' });
+            }
         }
 
         return json(200, {

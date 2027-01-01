@@ -29,7 +29,7 @@ const valeur = (b, debut) => JSON.parse(b.tables.app_settings.find(l => l.key.st
 
 test('place revenue : e-mail aux seuls inscrits pas encore prévenus de cette soirée, puis marqués', async () => {
   const b = base(), mails = [];
-  const r = await traiterAttente(b, { envoyer: async m => { mails.push(m); }, dispo, liens, noms, maintenant: new Date('2026-12-16T12:00:00Z') });
+  const r = await traiterAttente(b, { charger: async () => true, envoyer: async m => { mails.push(m); }, dispo, liens, noms, maintenant: new Date('2026-12-16T12:00:00Z') });
   assert.deepEqual(mails.map(m => m.to), ['ana@x.co']);
   assert.match(mails[0].subject, /Welcome Party/);
   assert.ok(mails[0].html.includes('https://makenaevents.com/portimao#soiree-welcome-party'));
@@ -38,23 +38,23 @@ test('place revenue : e-mail aux seuls inscrits pas encore prévenus de cette so
   assert.equal(valeur(b, 'site:liste:attente:pt27_welcome_party:ana').email, 'ana@x.co', 'inscription gardée');
   assert.equal(valeur(b, 'site:liste:attente:pt27_closing_night').alerte, undefined, 'soirée encore complète : rien');
   assert.equal(r.envoyes, 1);
-  await traiterAttente(b, { envoyer: async m => { mails.push(m); }, dispo, liens, noms });
+  await traiterAttente(b, { charger: async () => true, envoyer: async m => { mails.push(m); }, dispo, liens, noms });
   assert.equal(mails.length, 1, 'jamais deux fois');
 });
 
 test('envoi raté : pas marqué, repart au passage suivant ; soirée inconnue ou passée : rien', async () => {
   const b = base();
-  const r = await traiterAttente(b, { envoyer: async () => { throw new Error('Resend 500'); }, dispo, liens, noms });
+  const r = await traiterAttente(b, { charger: async () => true, envoyer: async () => { throw new Error('Resend 500'); }, dispo, liens, noms });
   assert.equal(r.erreurs, 1);
   assert.equal(valeur(b, 'site:liste:attente:pt27_welcome_party:ana').alerte, undefined);
   const mails = [];
-  await traiterAttente(b, { envoyer: async m => { mails.push(m); }, dispo: async () => null, liens, noms });
+  await traiterAttente(b, { charger: async () => true, envoyer: async m => { mails.push(m); }, dispo: async () => null, liens, noms });
   assert.equal(mails.length, 0);
 });
 
 test('sans lien de page : le lien mène à l’accueil des billets', async () => {
   const b = base(), mails = [];
-  await traiterAttente(b, { envoyer: async m => { mails.push(m); }, dispo, liens: async () => new Map(), noms });
+  await traiterAttente(b, { charger: async () => true, envoyer: async m => { mails.push(m); }, dispo, liens: async () => new Map(), noms });
   assert.ok(mails[0].html.includes('href="https://makenaevents.com/"'));
 });
 
@@ -80,7 +80,7 @@ test('lien de chaque soirée : programme publié de la destination, ancre #soire
 
 test('soirée déjà passée (date du catalogue) : jamais d’alerte, même si des places restent', async () => {
   const b = fausseBase({ app_settings: [ligne('welcome_party', 'eve@x.co')] }, { reel: true }), mails = [];
-  const r = await traiterAttente(b, { envoyer: async m => { mails.push(m); }, dispo: async () => LIBRE, liens, noms, maintenant: new Date('2026-12-16T12:00:00Z') });
+  const r = await traiterAttente(b, { charger: async () => true, envoyer: async m => { mails.push(m); }, dispo: async () => LIBRE, liens, noms, maintenant: new Date('2026-12-16T12:00:00Z') });
   assert.equal(mails.length, 0);
   assert.equal(r.envoyes, 0);
 });

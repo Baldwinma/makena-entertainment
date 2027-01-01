@@ -53,7 +53,7 @@ test('accueil : arrive sur le scan, seul menu « Scan » ; fait entrer un billet
     await p.click('[data-sc-suivant]');
     await p.fill('#sc-code', 'MKN-USE-01'); await p.press('#sc-code', 'Enter');
     await p.waitForSelector('[data-sc-resultat][open].sc-res--attention');
-    assert.match(await p.textContent('[data-sc-resultat]'), /Déjà entré|Already in/);
+    assert.match(await p.textContent('[data-sc-resultat]'), /Déjà scanné|Already scanned/);
     await p.click('[data-sc-suivant]');
     await p.fill('#sc-code', 'MKN-AUT-01'); await p.click('[data-sc-entrer]');
     await p.waitForFunction(() => /Boat Party/.test(document.querySelector('[data-sc-resultat]').textContent));

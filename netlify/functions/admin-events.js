@@ -48,7 +48,7 @@ exports.handler = async function(event) {
     const [lus, { data: recentScans, error: recentError }, { data: ebImports, error: ebError }] = await Promise.all([
         toutesLignes(() => supabase
             .from('event_tickets')
-            .select('ticket_code, ticket_id, event_name, holder_name, holder_email, ticket_tier_id, ticket_tier_name, ticket_tier_amount, status, checked_in, checked_in_at, created_at')
+            .select('ticket_code, ticket_id, event_name, holder_name, holder_email, ticket_tier_id, ticket_tier_name, ticket_tier_amount, status, checked_in, checked_in_at, checked_in_by, created_at')
             .order('created_at', { ascending: false })
             .order('ticket_code', { ascending: true }))
             .then(data => ({ data, error: null }), error => ({ data: null, error })),
@@ -174,7 +174,9 @@ exports.handler = async function(event) {
                 status: ticket.status,
                 checkedIn: Boolean(ticket.checked_in),
                 checkedInAt: ticket.checked_in_at,
+                checkedInBy: ticket.checked_in_by || null,
                 purchasedAt: ticket.created_at,
+                ...(ticket.ticket_id ? {} : { sansId: true }), /* ancien billet : le scan demande toujours au serveur */
                 source: 'makena'
             })),
             ...ebAttendees

@@ -79,7 +79,7 @@ test('résultat plein écran : couvre tout, une couleur par réponse, posée san
   await p.goto(srv.url + '/admin#/scan');
   await p.waitForSelector('#sc-soiree option[value="e1"]', { state: 'attached' });
   await p.selectOption('#sc-soiree', 'e1');
-  for (const [code, ton, fond, mot] of [['OK', 'ok', 'rgb(23, 120, 74)', /Entrée/], ['DEJA', 'attention', 'rgb(217, 124, 6)', /Déjà entré/], ['AUTRE', 'erreur', 'rgb(196, 40, 28)', /Refusé[\s\S]*Boat Party/], ['RIEN', 'erreur', 'rgb(196, 40, 28)', /Inconnu/]]) {
+  for (const [code, ton, fond, mot] of [['OK', 'ok', 'rgb(23, 120, 74)', /Entrée/], ['DEJA', 'attention', 'rgb(217, 124, 6)', /Déjà scanné/], ['AUTRE', 'erreur', 'rgb(196, 40, 28)', /Refusé[\s\S]*Boat Party/], ['RIEN', 'erreur', 'rgb(196, 40, 28)', /Inconnu/]]) {
     await p.fill('#sc-code', code); await p.press('#sc-code', 'Enter');
     await p.waitForSelector(`[data-sc-resultat][open][data-sc-ton="${ton}"]`);
     const r = await p.$eval('[data-sc-resultat]', x => { const q = x.getBoundingClientRect(), s = getComputedStyle(x); return { l: q.width, h: q.height, fond: s.backgroundColor, opacite: s.opacity, anim: s.animationName }; });

@@ -2,7 +2,7 @@
 
 Mots : push, notification, cloche, corbeille, téléphone, alerte, vapid, service worker, release épuisée.
 
-En cours : à fusionner (DEV/vente-billets). Reste : essai sur un vrai téléphone après la mise en migrate.
+En cours : dans migrate (064aaf1, 2027-01-01), à fusionner dans main sur demande. Reste : essai sur un vrai téléphone.
 
 - 2027-01-01 : demande du propriétaire, la cloche et son panneau : toutes les notifications y arrivent ; lues, corbeille, effacées pour toujours. En haut de chaque écran (sauf l'éditeur de pages), propriétaires seulement.
 - 2027-01-01 : demande du propriétaire, notifications push par événement choisi (vente, release bientôt épuisée, inscrit…).

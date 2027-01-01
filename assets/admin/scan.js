@@ -1,5 +1,5 @@
 // Écran « Scan » (accueil et propriétaire) : choisir la soirée, faire entrer un billet (caméra ou code), voir les entrées monter.
-// Appelle sans les changer admin-events, validate-ticket et check-in-ticket. Tout texte reçu est inséré comme texte.
+// La liste du téléphone répond tout de suite, check-in-ticket confirme derrière ; un doute ou une liste trop vieille : on attend le serveur. Tout texte reçu est inséré comme texte.
 import { t, etendre } from './i18n.js';
 import { el, remplir, squelette } from './dom.js';
 import { svg } from './ventes-graphes.js';
@@ -8,6 +8,7 @@ import { compter, pousser, echanger, reordonner, onglets, tete } from './mouveme
 import { extraireCode, entreesDe, rythme, dateCourte, QUARTS } from './scan-calc.js';
 import { ecranResultat, son } from './scan-resultat.js';
 import { viseur } from './scan-camera.js';
+import { chercher, decider, fusionner, annulerEntree, versLigne, fileEntrees, limiter, memeBillet, refusNonLus } from './scan-direct.js';
 export { extraireCode };
 
 etendre({
@@ -15,7 +16,8 @@ etendre({
   sc_code: ['Ou taper le code du billet', 'Or type the ticket code'], sc_code_ex: ['Ex. MKN-7KQ2XW9RTD-01', 'E.g. MKN-7KQ2XW9RTD-01'],
   sc_entrer: ['Faire entrer', 'Check in'], sc_verifier: ['Vérifier seulement', 'Check only'],
   sc_ok: ['Entrée', 'Welcome'], sc_valide: ['Valable', 'Valid'], sc_valide_d: ['Pas encore entré', 'Not in yet'],
-  sc_deja: ['Déjà entré', 'Already in'], sc_deja_le: ['Entré le {d}', 'Checked in on {d}'], sc_deja_a: ['Entré aujourd’hui à {h}', 'Checked in today at {h}'],
+  sc_deja: ['Déjà scanné', 'Already scanned'], sc_instant: ['Scanné à l’instant', 'Scanned just now'], sc_ilya_min: ['Scanné il y a {n} min', 'Scanned {n} min ago'], sc_ilya_h: ['Scanné il y a {h} h {n}', 'Scanned {h} h {n} min ago'], sc_ilya_j: ['Scanné un autre jour', 'Scanned on another day'],
+  sc_d_par: ['Scanné par', 'Scanned by'], sc_d_type: ['Billet', 'Ticket'], sc_d_soiree: ['Soirée', 'Event'], sc_d_achat: ['Acheté le', 'Bought on'], sc_d_mail: ['E-mail', 'Email'], sc_d_code: ['Code', 'Code'],
   sc_refuse: ['Refusé', 'Refused'], sc_mauvais_d: ['Ce billet est pour « {e} ».', 'This ticket is for “{e}”.'],
   sc_inconnu: ['Inconnu', 'Unknown'], sc_introuvable_d: ['Billet introuvable. Vérifiez le code, ou demandez la confirmation d’achat.', 'Ticket not found. Check the code, or ask for the purchase confirmation.'],
   sc_invalide: ['Billet non valable : {s}.', 'Ticket not valid: {s}.'], sc_s_refunded: ['remboursé', 'refunded'], sc_s_cancelled: ['annulé', 'cancelled'],
@@ -25,10 +27,15 @@ etendre({
   sc_entre: ['Entré', 'In'], sc_pas_entre: ['Pas entré', 'Not in'], sc_eventbrite: ['Eventbrite', 'Eventbrite'], sc_plus: ['{n} premiers sur {t}. Cherchez un nom pour voir les autres.', 'First {n} of {t}. Search a name to see the others.'],
   sc_aucun: ['Aucun acheteur ne correspond.', 'No buyer matches.'], sc_aucune_soiree: ['Aucune soirée à scanner pour le moment.', 'No event to scan right now.'],
   sc_actualiser: ['Actualiser', 'Refresh'], sc_entres: ['{n} entrés sur {t}', '{n} in of {t}'],
+  sc_double_d: ['Ce billet vient d’être utilisé à une autre porte. Ne pas laisser entrer.', 'This ticket was just used at another door. Do not let in.'],
+  sc_rejete_d: ['Le serveur a refusé ce billet après l’écran vert. Ne pas laisser entrer.', 'The server refused this ticket after the green screen. Do not let in.'],
+  sc_attente: ['Réseau coupé : {n} entrée(s) à enregistrer. L’envoi reprend tout seul, gardez cet écran ouvert.', 'Network down: {n} check-in(s) left to save. Sending resumes by itself, keep this screen open.'],
   sc_c_sur: ['entrés sur {t}', 'in, out of {t}'], sc_c_reste: ['{p} %, {r} pas encore entrés', '{p}%, {r} not in yet'], sc_rythme: ['{n} ces 15 min', '{n} in the last 15 min'],
 });
 
-const CLE = 'mk-scan-soiree', RECENTS = 10, ACHETEURS = 200, RELECTURE_MS = 30000;
+const CLE = 'mk-scan-soiree', RECENTS = 10, ACHETEURS = 200, RELECTURE_MS = 60000;
+/* suivi des autres portes : toutes les 5 s, plus lent sans scan depuis 10 min ; au-delà de FRAIS_MS sans nouvelles, le serveur décide */
+const SUIVI_MS = 5000, REPOS_MS = 10 * 60000, SUIVI_REPOS_MS = 20000, FRAIS_MS = 25000, LECTURE_MS = 8000;
 const initiales = n => String(n || '').trim().split(/[\s@._-]+/).filter(Boolean).slice(0, 2).map(m => m[0].toUpperCase()).join('') || '·';
 const langue = () => (document.documentElement.lang === 'en' ? 'en' : 'fr');
 const garder = v => { try { sessionStorage.setItem(CLE, v || ''); } catch { /* rien */ } };
@@ -68,6 +75,8 @@ export async function afficherScan(main, { fonction, signaler, heure, actif = ()
   main.setAttribute('aria-busy', 'true');
   remplir(main, el('div', { class: 'vz' }, tete(t('sc_titre')), squelette(t('chargement'), 'tuiles')));
   let donnees = { events: [], attendees: [], recentScans: [] }, choisi = null, envoi = false, lecture = 0;
+  let suivi = { id: null, depuis: null, a: 0 }, enSuivi = false, dernierScan = Date.now();
+  const refus = refusNonLus();
   try { choisi = sessionStorage.getItem(CLE); } catch { /* rien */ }
 
   const erreurs = Object.fromEntries(['soiree', 'camera', 'code'].map(k => [k, el('p', { class: 'mka-err sc-err', id: 'sc-err-' + k, role: 'alert', 'data-sc-err': k })]));
@@ -84,12 +93,32 @@ export async function afficherScan(main, { fonction, signaler, heure, actif = ()
   const norme = n => String(n || '').trim().toLowerCase();
   const memeSoiree = (id, nom) => { const e = soiree(); return id ? id === (e ? e.id : choisi) : !!e && norme(nom) === norme(e.name); };
 
-  const vise = () => { if (!cam.allumee()) code.focus(); };
-  const resultat = ecranResultat({ surSuivant: vise, surFrappe: () => { code.value = ''; code.focus(); } });
+  const vise = () => { if (!alerter() && !cam.allumee()) code.focus(); };
+  const resultat = ecranResultat({ surSuivant: vise, surFrappe: () => { code.value = ''; if (!alerter()) code.focus(); } });
+  /* refus arrivé après l'écran vert : il passe devant une entrée validée, et attend son tour derrière un autre refus */
+  function alerter() {
+    const r = refus.premier();
+    if (!r || envoi || !resultat.noeud.isConnected || (resultat.ton() && resultat.ton() !== 'ok')) return false;
+    const p = preuve({ ticket_code: r.code, checked_in_at: r.le, checked_in_by: r.par, event_name: r.soiree });
+    resultat.montrer({ ton: 'erreur', titre: t('sc_refuse'), nom: r.nom, surVu: () => refus.lu(r), ...(r.double ? p : {}),
+      lignes: r.double ? [t('sc_double_d'), ...p.lignes] : [t('sc_rejete_d'), r.code] });
+    son(false);
+    return true;
+  }
+  const attente = el('p', { class: 'mka-err sc-attente', role: 'status', hidden: true, 'data-sc-attente': true });
+  const file = fileEntrees({ envoyer: corps => fonction('check-in-ticket', { methode: 'POST', corps }),
+    surAttente: n => { attente.hidden = !n; attente.textContent = n ? t('sc_attente', { n: nombre(n) }) : ''; },
+    surRefus: (x, r) => {
+      const double = r.status === 'already_checked_in';
+      refus.ajouter({ code: x.code, nom: x.nom || r.ticket?.holder_name || '', double, le: r.ticket?.checked_in_at || null, par: r.ticket?.checked_in_by || null, soiree: x.eventName });
+      if (!actif()) return;
+      if (!double) { donnees = annulerEntree(donnees, x.code, x.eventId, r.status); dessiner(); }
+      alerter();
+    } });
   const cam = viseur({ actif, lireCode: extraireCode, surErreur: x => dire('camera', x), pret: () => { dire('camera'); return aSoiree(); },
     /* un refus reste affiché jusqu'au geste de l'accueil ; une entrée validée laisse passer le billet suivant */
     surCode: v => { if (envoi || (resultat.ton() && resultat.ton() !== 'ok')) return false; code.value = v; entrer(); return true; } });
-  enCours = { arreter: () => { cam.arreter(); resultat.fermer(); } };
+  enCours = { arreter: () => { cam.arreter(); file.arreter(); document.removeEventListener('visibilitychange', revenu); resultat.fermer(); } };
 
   const ligneEntree = x => el('li', { 'data-mv': x.code },
     el('span', { class: 'sc-init', 'data-sc-init': true, 'aria-hidden': 'true', texte: initiales(x.nom || x.code) }),
@@ -100,7 +129,9 @@ export async function afficherScan(main, { fonction, signaler, heure, actif = ()
 
   function dessiner() {
     const e = soiree();
-    remplir(choix, el('option', { value: '', texte: t('sc_choisir') }), ...donnees.events.map(x => el('option', { value: x.id, selected: !!e && x.id === e.id, texte: [x.name, dateCourte(x.date, langue())].filter(Boolean).join(', ') })));
+    /* menu refait seulement s'il change : une entrée à une autre porte ne le referme pas sous le doigt */
+    const menu = JSON.stringify([e?.id, donnees.events.map(x => [x.id, x.name, x.date])]);
+    if (choix.dataset.menu !== menu) { choix.dataset.menu = menu; remplir(choix, el('option', { value: '', texte: t('sc_choisir') }), ...donnees.events.map(x => el('option', { value: x.id, selected: !!e && x.id === e.id, texte: [x.name, dateCourte(x.date, langue())].filter(Boolean).join(', ') }))); }
     const l = entreesDe(donnees, memeSoiree);
     compteur.peindre(e, l);
     reordonner(recents, () => remplir(recents, ...(l.length ? l.slice(0, RECENTS).map(ligneEntree) : [el('li', { class: 'vz-vide', texte: t('sc_aucun_recent') })])));
@@ -122,16 +153,45 @@ export async function afficherScan(main, { fonction, signaler, heure, actif = ()
     let lu;
     try { lu = await fonction('admin-events'); } catch (e) { if (!silencieux) signaler(e, () => charger(false)); return; } finally { if (n === lecture) actualiser.removeAttribute('aria-busy'); }
     if (n !== lecture) return; /* une entrée ou une lecture plus récente est passée devant : jamais de compteur qui recule à tort */
-    donnees = { events: [], attendees: [], recentScans: [], ...lu };
+    /* cette lecture peut être plus ancienne que ce que le téléphone sait déjà : les entrées et refus connus restent */
+    const connus = donnees.attendees.filter(a => a.ticketCode && (a.checkedIn || (a.status && a.status !== 'valid'))).map(versLigne);
+    donnees = fusionner({ events: [], attendees: [], recentScans: [], ...lu }, connus, choisi);
     const e = soiree();
     choisi = e ? e.id : donnees.events.length === 1 ? donnees.events[0].id : null;
     dessiner();
   }
+  /** Ce qui a changé pour la soirée choisie (toute la soirée la première fois). Garde aussi le serveur réveillé. */
+  async function suivre() {
+    const id = choisi, depuis = suivi.id === id ? suivi.depuis : null;
+    if (!id || enSuivi || document.visibilityState !== 'visible' || !actif()) return;
+    enSuivi = true;
+    const parti = Date.now();
+    try {
+      const r = await limiter(fonction('check-in-ticket', { query: `?eventId=${encodeURIComponent(id)}${depuis ? '&depuis=' + encodeURIComponent(depuis) : ''}` }), LECTURE_MS);
+      if (id !== choisi || !Array.isArray(r.billets)) return;
+      suivi = { id, depuis: r.a, a: parti };
+      const avant = donnees; donnees = fusionner(donnees, r.billets, id);
+      if (donnees !== avant) dessiner();
+    } catch { /* liste trop vieille au bout de FRAIS_MS : le scan redemande au serveur, qui dit la panne */
+    } finally { enSuivi = false; if (id !== choisi) suivre(); }
+  }
+  const frais = () => suivi.id === choisi && Date.now() - suivi.a < FRAIS_MS;
+  const rythmeSuivi = () => (Date.now() - dernierScan < REPOS_MS ? SUIVI_MS : SUIVI_REPOS_MS);
+  function revenu() { if (document.visibilityState === 'visible') { suivre(); file.reprendre(); } }
 
   const infos = b => ({ nom: b?.holder_name || '', lignes: [donnees.attendees.find(a => a.ticketCode && a.ticketCode === b?.ticket_code)?.tierName, b?.holder_email, b?.ticket_code] });
+  /** De quoi répondre à quelqu'un qui conteste : l'heure du scan en grand, depuis quand, par qui, et le billet. */
+  function preuve(b) {
+    const a = donnees.attendees.find(x => x.ticketCode && x.ticketCode === b?.ticket_code), le = b?.checked_in_at || a?.checkedInAt, loc = langue() === 'en' ? 'en-US' : 'fr-FR';
+    const jour = (iso, o) => new Date(iso).toLocaleDateString(loc, { day: 'numeric', month: 'long', ...o }), h = le ? new Date(le).toLocaleTimeString(loc, { hour: '2-digit', minute: '2-digit' }) : '';
+    const min = le ? Math.max(0, Math.floor((Date.now() - new Date(le)) / 60000)) : 0;
+    return { grand: !le ? null : aujourdhui(le) ? h : `${jour(le)}, ${h}`,
+      lignes: [!le ? null : min < 1 ? t('sc_instant') : min < 60 ? t('sc_ilya_min', { n: min }) : min < 1440 ? t('sc_ilya_h', { h: Math.floor(min / 60), n: String(min % 60).padStart(2, '0') }) : t('sc_ilya_j')],
+      details: [[t('sc_d_par'), b?.checked_in_by || a?.checkedInBy], [t('sc_d_soiree'), b?.event_name || a?.eventName || soiree()?.name], [t('sc_d_type'), a?.tierName], [t('sc_d_achat'), a?.purchasedAt ? jour(a.purchasedAt, { year: 'numeric' }) : ''], [t('sc_d_mail'), b?.holder_email || a?.holderEmail], [t('sc_d_code'), b?.ticket_code]] };
+  }
   function refuser(c, statut) {
-    const i = infos(c.ticket), le = c.ticket?.checked_in_at, mot = 'sc_s_' + c.status;
-    if (c.status === 'already_checked_in') return resultat.montrer({ ton: 'attention', titre: t('sc_deja'), nom: i.nom, lignes: [le ? (aujourdhui(le) ? t('sc_deja_a', { h: heureCourte(le) }) : t('sc_deja_le', { d: heure(le) })) : null, ...i.lignes] });
+    const i = infos(c.ticket), mot = 'sc_s_' + c.status;
+    if (c.status === 'already_checked_in') return resultat.montrer({ ton: 'attention', titre: t('sc_deja'), nom: i.nom, ...preuve(c.ticket) });
     if (c.status === 'wrong_event') return resultat.montrer({ ton: 'erreur', titre: t('sc_refuse'), nom: i.nom, lignes: [t('sc_mauvais_d', { e: c.ticket?.event_name || '' }), ...i.lignes] });
     if (c.status === 'not_found') return resultat.montrer({ ton: 'erreur', titre: t('sc_inconnu'), lignes: [t('sc_introuvable_d'), extraireCode(code.value)] });
     resultat.montrer({ ton: 'erreur', titre: t('sc_refuse'), nom: i.nom, lignes: [t('sc_invalide', { s: ['refunded', 'cancelled'].includes(c.status) ? t(mot) : c.status || statut }), ...i.lignes] });
@@ -155,21 +215,31 @@ export async function afficherScan(main, { fonction, signaler, heure, actif = ()
     envoi = true; resultat.fermer(); btEntrer.disabled = btVerifier.disabled = true; cam.attendre(true);
     try { await faire(); } catch (e) {
       if (e.statut === 404 || e.statut === 409) { refuser(e.corps || {}, e.statut); son(false); } else signaler(e, encore);
-    } finally { envoi = false; btEntrer.disabled = btVerifier.disabled = false; cam.attendre(false); }
+    } finally { envoi = false; btEntrer.disabled = btVerifier.disabled = false; cam.attendre(false); alerter(); }
   }
+  const noterEntree = ligne => { donnees = fusionner(donnees, [{ status: 'valid', checked_in_at: new Date().toISOString(), ...ligne, checked_in: true, event_id: choisi }], choisi); code.value = ''; dessiner(); };
   function entrer() {
     const v = pret();
-    return v && demander(async () => {
+    if (!v || envoi) return;
+    dernierScan = Date.now();
+    /* déjà passé ici, pas encore enregistré (coupure) : le serveur ne le sait pas, le téléphone si */
+    const passe = file.codes().find(x => x.eventId === choisi && memeBillet(x.code, v));
+    if (passe) { refuser({ status: 'already_checked_in', ticket: { ticket_code: passe.code, holder_name: passe.nom, checked_in_at: new Date(passe.le).toISOString(), checked_in_by: donnees.admin?.username } }); son(false); return; }
+    const a = frais() ? chercher(donnees.attendees, v, choisi) : null, verdict = decider(a, choisi);
+    if (verdict) return repondre(a, verdict);
+    return demander(async () => {
       const d = await fonction('check-in-ticket', { methode: 'POST', corps: { ticket: v, eventId: choisi, eventName: soiree()?.name || '' } });
       resultat.montrer({ ton: 'ok', titre: t('sc_ok'), ...infos(d.ticket) }); son(true);
-      const e = soiree(), qui = d.ticket || {};
-      lecture++;
-      donnees = { ...donnees, events: donnees.events.map(x => (x === e ? { ...x, checkedInTickets: x.checkedInTickets + 1 } : x)),
-        attendees: donnees.attendees.map(a => (a.ticketCode && a.ticketCode === qui.ticket_code ? { ...a, checkedIn: true } : a)),
-        recentScans: [{ ticket_code: qui.ticket_code || v, event_id: e?.id, holder_name: qui.holder_name, checked_in_at: qui.checked_in_at || new Date().toISOString() }, ...donnees.recentScans] };
-      code.value = '';
-      dessiner(); charger(true);
+      noterEntree({ ...d.ticket, ticket_code: d.ticket?.ticket_code || v });
     }, entrer);
+  }
+  /** Réponse immédiate : l'écran d'abord, puis le serveur, seul à valider vraiment (un billet n'entre qu'une fois). */
+  function repondre(a, verdict) {
+    const l = { ...versLigne(a), event_name: a.eventName };
+    if (verdict !== 'ok') { refuser({ status: verdict, ticket: l }); son(false); return; }
+    resultat.montrer({ ton: 'ok', titre: t('sc_ok'), ...infos(l) }); son(true);
+    file.ajouter({ code: a.ticketCode, nom: a.holderName || '', eventId: choisi, eventName: soiree()?.name || '' });
+    noterEntree({ ...l, checked_in_at: new Date().toISOString(), checked_in_by: donnees.admin?.username });
   }
   function verifier() {
     const v = pret();
@@ -189,7 +259,7 @@ export async function afficherScan(main, { fonction, signaler, heure, actif = ()
   form.addEventListener('submit', ev => { ev.preventDefault(); entrer(); });
   code.addEventListener('input', () => dire('code'));
   cherche.addEventListener('input', filtrer);
-  choix.addEventListener('change', () => { choisi = choix.value || null; garder(choisi); dire('soiree'); dessiner(); });
+  choix.addEventListener('change', () => { choisi = choix.value || null; garder(choisi); dire('soiree'); dessiner(); suivre(); });
 
   await charger(false);
   if (!actif()) return;
@@ -201,9 +271,20 @@ export async function afficherScan(main, { fonction, signaler, heure, actif = ()
     el('div', { class: 'sc-poste' },
       el('div', {}, el('div', { class: 'mka-champ' }, el('label', { class: 'mka-cache', for: 'sc-soiree', texte: t('sc_soiree') }), choix), erreurs.soiree,
         donnees.events.length ? null : el('p', { class: 'vz-vide', texte: t('sc_aucune_soiree') }),
-        compteur.noeud, ...cam.noeuds, erreurs.camera, form),
+        compteur.noeud, attente, ...cam.noeuds, erreurs.camera, form),
       el('div', { class: 'sc-cote' }, barre, vue)), resultat.noeud));
   if (codeInitial && choisi) verifier();
   relecture = () => charger(true);
-  minuteur = setInterval(() => { if (document.visibilityState === 'visible' && !envoi) charger(true); }, RELECTURE_MS);
+  /* entrées laissées par une coupure, écran refermé entre-temps : elles comptent et repartent */
+  for (const x of file.codes()) donnees = fusionner(donnees, [{ ticket_code: x.code, event_id: x.eventId, holder_name: x.nom, checked_in: true, checked_in_at: new Date(x.le).toISOString() }], x.eventId);
+  if (file.codes().length) { dessiner(); file.reprendre(); }
+  document.addEventListener('visibilitychange', revenu);
+  alerter();
+  suivre();
+  let relu = Date.now();
+  minuteur = setInterval(() => {
+    if (document.visibilityState !== 'visible') return;
+    if (Date.now() - relu >= RELECTURE_MS && !envoi) { relu = Date.now(); charger(true); }
+    if (Date.now() - suivi.a >= rythmeSuivi() - 500) suivre();
+  }, SUIVI_MS);
 }

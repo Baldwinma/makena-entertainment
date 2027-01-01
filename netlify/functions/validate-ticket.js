@@ -62,6 +62,7 @@ exports.handler = async function(event) {
             status,
             checked_in,
             checked_in_at,
+            checked_in_by,
             event_orders (
                 stripe_session_id,
                 amount_total,

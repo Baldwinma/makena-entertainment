@@ -14,6 +14,7 @@ const {
     isPackageTicket
 } = require('./ticket-catalog');
 const codePass = require('./code-pass');
+const { depuisMeta } = require('./paiement-fois');
 
 /* Ancien format (déductible de la session Stripe) : encore reconnu pour les commandes déjà enregistrées. */
 function legacyTicketCode(sessionId, index) {
@@ -237,6 +238,12 @@ async function saveTicketsToSupabase(session, lineItems) {
         }));
     })());
 
+    /* Commande déjà enregistrée : ses billets ont été écrits d'un seul coup, on n'en ajoute aucun. Sans cela, une soirée ajoutée
+       depuis au programme décalerait les codes et créerait des billets valables en plus (lib/vip-soirees.js ajoute les nouvelles soirées). */
+    const { data: dejaLa, error: dejaLaErreur } = await supabase.from('event_tickets').select('ticket_code').eq('order_id', order.id).limit(1);
+    if (dejaLaErreur) throw dejaLaErreur;
+    const enregistree = (dejaLa || []).length > 0;
+
     /* Un billet remboursé ou annulé ne redevient jamais valable (Stripe renvoie le webhook, la page de succès repasse ici).
        Commande déjà enregistrée avec l'ancien format de code : on garde ces billets (pas de doublon). */
     const anciens = ticketPayloads.map((t, i) => legacyTicketCode(session.id, i));
@@ -256,7 +263,7 @@ async function saveTicketsToSupabase(session, lineItems) {
     const figes = new Set((existants || []).filter(t => t.status && t.status !== 'valid').map(t => t.ticket_code));
     const aEcrire = ticketPayloads.filter(t => !figes.has(t.ticket_code));
 
-    if (aEcrire.length) {
+    if (!enregistree && aEcrire.length) {
         const { error: ticketsError } = await supabase
             .from('event_tickets')
             .upsert(aEcrire, { onConflict: 'ticket_code' });
@@ -384,6 +391,13 @@ function propreAchat(ambassador, session) {
     return Boolean(acheteur) && acheteur === m(ambassador.email);
 }
 
+/** Prix entier d'une commande payée en plusieurs fois (échéancier gardé sur le premier paiement), en centimes. */
+async function prixEnFois(stripe, session) {
+    const pi = session.payment_intent && typeof session.payment_intent === 'object' ? session.payment_intent : await stripe.paymentIntents.retrieve(session.payment_intent);
+    const plan = depuisMeta(pi && pi.metadata && pi.metadata.fp_plan);
+    return plan ? plan.acompte + plan.echeances.reduce((t, e) => t + (Number(e.montant) || 0), 0) : session.amount_total || 0;
+}
+
 async function recordAmbassadorSale(stripe, session, storage) {
     const supabase = getSupabase();
     if (!supabase) return;
@@ -400,10 +414,14 @@ async function recordAmbassadorSale(stripe, session, storage) {
     if (discountList.length) {
         const firstDiscount = discountList[0];
         const promoRef = firstDiscount && firstDiscount.discount && firstDiscount.discount.promotion_code;
-        if (!promoRef) return;
+        /* plusieurs fois : la remise de l'ambassadeur est dans le coupon de l'échéancier, son code est noté à part */
+        const enFois = !promoRef && session.metadata && session.metadata.fp_fois ? session.metadata.referral_code : '';
+        if (!promoRef && !enFois) return;
 
         let codeString;
-        if (typeof promoRef === 'object' && promoRef.code) {
+        if (enFois) {
+            codeString = enFois;
+        } else if (typeof promoRef === 'object' && promoRef.code) {
             codeString = promoRef.code;
         } else if (typeof promoRef === 'string') {
             const promoCode = await stripe.promotionCodes.retrieve(promoRef);
@@ -422,9 +440,10 @@ async function recordAmbassadorSale(stripe, session, storage) {
         if (!ambassador || propreAchat(ambassador, session)) return;
 
         const ticketsCount = (storage.tickets || []).length || 1;
-        const amountPaid = session.amount_total || 0;
-        const discountAmount = discountList.reduce((s, d) => s + (d.amount || 0), 0);
-        const amountBeforeDiscount = amountPaid + discountAmount;
+        /* plusieurs fois : prix entier de la commande (premier paiement + échéances), pas le seul premier paiement */
+        const amountBeforeDiscount = (session.amount_total || 0) + discountList.reduce((s, d) => s + (d.amount || 0), 0);
+        const amountPaid = enFois ? await prixEnFois(stripe, session) : session.amount_total || 0;
+        const discountAmount = amountBeforeDiscount - amountPaid;
         const eventNames = [...new Set((storage.tickets || []).map(t => t.event_name).filter(Boolean))].join(', ');
 
         const { error: venteErreur } = await supabase

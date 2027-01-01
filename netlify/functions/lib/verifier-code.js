@@ -3,7 +3,7 @@
 // code d'un ambassadeur approuvé sans code Stripe (aucune remise, ambassadeur crédité au paiement).
 const codesPromo = require('./codes-promo');
 const invitations = require('./invitations');
-const { isPackageTicket } = require('./ticket-catalog');
+const { estPass } = require('./ticket-catalog');
 const { fraisCarte } = require('./paiement-fois');
 
 const REFUS_CODE = {
@@ -21,13 +21,13 @@ async function codeAdmin(supabase, code, items) {
     /* code de l'admin, sinon cadeau du lien d'invitation (FREE-… : une soirée offerte) */
     const def = codesPromo.trouverCode(await codesPromo.lireCodes(supabase), code) || await invitations.trouverCadeau(supabase, code);
     if (!def) return {};
-    const lignes = items.map(({ ticketId, tier, quantity }) => ({ id: ticketId, montant: tier.amount * quantity, unite: tier.amount, pass: isPackageTicket(ticketId) }));
+    const lignes = items.map(({ ticketId, tier, quantity }) => ({ id: ticketId, montant: tier.amount * quantity, unite: tier.amount, pass: estPass(ticketId) }));
     const r = codesPromo.appliquerCode(def, lignes, {
         auj: new Date().toISOString().slice(0, 10),
         destDe: def.portee === 'destinations' ? await codesPromo.destinationsDesBillets(supabase) : {},
         usages: Number.isInteger(def.max) && def.max > 0 ? await codesPromo.compterUsages(supabase, code) : 0,
     });
-    return r.erreur ? { refus: REFUS_CODE[r.erreur] } : { promo: { code, remise: r.remise } };
+    return r.erreur ? { refus: REFUS_CODE[r.erreur] } : { promo: { code, remise: r.remise, max: Number.isInteger(def.max) && def.max > 0 ? def.max : 0 } };
 }
 
 /** Code promo Stripe actif (ambassadeur), ou null. Panne Stripe → exception. */

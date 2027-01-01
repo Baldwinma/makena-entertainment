@@ -1056,6 +1056,9 @@ document.addEventListener('keydown', (e) => {
                 if (inv && /^[a-z0-9]{8}$/.test(inv.c || '') && Date.now() - Number(inv.t) < 30 * 864e5) body.invit = inv.c;
             } catch (e) { /* lien illisible : paiement sans parrain */ }
 
+            /* paiement quitté puis rouvert : le serveur libère l'ancien (un code à usages limités n'est pas pris deux fois) */
+            try { var avant = sessionStorage.getItem('mk-paiement'); if (avant) body.precedente = avant; } catch (e) { /* stockage bloqué */ }
+
             var response = await fetch('/.netlify/functions/create-checkout-session', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
@@ -1067,6 +1070,7 @@ document.addEventListener('keydown', (e) => {
             /* refus explicite (4xx : soirée complète, code expiré…) : le message du serveur ; panne (5xx, réponse vide) : message générique */
             if (response.status >= 400 && response.status < 500 && data.error) { var refus = new Error(data.error); refus.refus = true; throw refus; }
             if (!response.ok || !data.clientSecret) throw new Error('panne');
+            try { sessionStorage.setItem('mk-paiement', String(data.clientSecret).split('_secret_')[0]); } catch (e) { /* stockage bloqué */ }
             mesurer('checkout_start', {
                 tickets: lignes.reduce(function (t, l) { return t + (Number(l.quantity) || 1); }, 0),
                 value: Math.round(lignes.reduce(function (t, l) { var x = TICKETS[l.ticketId] || l; return t + (Number(x.price) || 0) * (Number(l.quantity) || 1); }, 0)) / 100,

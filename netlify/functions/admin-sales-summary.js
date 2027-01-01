@@ -132,7 +132,7 @@ exports.handler = async function(event) {
     const supabase = getSupabase();
     if (!supabase) return json(500, { error: 'Database not configured.' });
     /* tout est lu en même temps : catalogue des billets, commandes, noms actuels et données du tableau de bord */
-    const [, commandes, noms, lu, suites] = await Promise.all([
+    const [, commandes, noms, lu, suites, rendus] = await Promise.all([
         chargerBilletsSite(),
         toutesLignes(() => supabase.from('event_orders')
             .select('id, stripe_session_id, stripe_payment_intent_id, customer_name, customer_email, amount_total, currency, quantity, event_name, purchased_at')
@@ -143,10 +143,11 @@ exports.handler = async function(event) {
         lireTableau(supabase),
         /* paiements en plusieurs fois : ce qui a été prélevé après le premier paiement (traces, Stripe relu au plus toutes les 10 minutes) */
         (process.env.STRIPE_SECRET_KEY ? suivi.aJour(supabase, creerStripe) : suivi.lire(supabase)).catch(err => { console.error('admin-sales-summary: paiements en plusieurs fois non lus', err.message); return new Map(); }),
+        suivi.lireRendus(supabase).catch(err => { console.error('admin-sales-summary: sommes rendues non lues', err.message); return new Map(); }),
     ]);
     try {
         if (commandes.erreur) throw commandes.erreur;
-        const { commandes: lignes, reservations, tests } = sansTests({ commandes: suivi.avecSuites(commandes.lignes, suites), reservations: lu?.reservations }, process.env.SALES_TEST_EMAILS);
+        const { commandes: lignes, reservations, tests } = sansTests({ commandes: suivi.avecSuites(commandes.lignes, suites, rendus), reservations: lu?.reservations }, process.env.SALES_TEST_EMAILS);
         const ids = Object.fromEntries(listTicketDefinitions().map(t => [t.name, t.id]));
         const t = tableau(lu && { ...lu, reservations }, lignes, noms);
         return json(200, { ...resumer(lignes, { ids, noms }), tableau: t && { ...t, tests } });

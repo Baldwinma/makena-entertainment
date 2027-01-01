@@ -119,6 +119,14 @@ function normaliser({ definitions = [], pages = [], commandes = [], billets = []
         let v; try { v = JSON.parse(u && u.value); } catch { continue; }
         if (v && v.session && v.code && !remises.has(v.session)) remises.set(v.session, { discount_code: v.code, discount_amount_cents: Number(v.remise) || 0 });
     }
+    /** Argent rendu. En plusieurs fois : la somme notée par Stripe ; sinon, billets annulés faute de paiement : rien ;
+     *  premier paiement rendu : au plus ce premier paiement, jamais le prix entier des billets. */
+    const rendu = o => {
+        const billets = emis.get(o.id)?.rembourse || 0;
+        if (!o.fois) return billets;
+        if (Number.isFinite(o.fois.rendu)) return o.fois.rendu;
+        return o.fois.etat === 'echoue' ? 0 : Math.min(billets, Math.max(0, (Number(o.amount_total) || 0) - (Number(o.fois.suite) || 0)));
+    };
     const srcs = parSession(sources);
     const lignes = commandes.map(o => {
         const evenement = parNom.get(o.event_name) || emis.get(o.id)?.ticket || '';
@@ -134,8 +142,7 @@ function normaliser({ definitions = [], pages = [], commandes = [], billets = []
             remise: Number(vente?.discount_amount_cents) || 0,
             releases: [...(emis.get(o.id)?.releases || [])].map(([nom, n]) => ({ nom, n })),
             scannes: emis.get(o.id)?.scannes || 0, annules: emis.get(o.id)?.annules || 0,
-            /* billets annulés parce que la carte est refusée : rien n'a été rendu au client */
-            rembourse: o.fois?.etat === 'echoue' ? 0 : emis.get(o.id)?.rembourse || 0,
+            rembourse: rendu(o),
             ...(o.fois ? { fois: { etat: o.fois.etat, payes: o.fois.payes, fois: o.fois.fois }, reste: o.fois.reste } : {}),
             paiement: o.stripe_payment_intent_id || '',
             source: srcs.get(o.stripe_session_id)?.source || '', campagne: srcs.get(o.stripe_session_id)?.campagne || '',

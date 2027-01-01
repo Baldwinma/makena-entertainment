@@ -210,7 +210,7 @@ function carte(ev) {
   /* lieu juste après l'horaire, sans libellé ; rien quand il n'est pas connu (jamais de « TBA ») */
   const lieu = [ev.lieu, ev.adresse].filter(Boolean).join(', ');
   const artistes = (ev._artistes || []).map(a => a.nom), fomo = ev._prog ? phraseFomo(ev) : '';
-  return `<article class="fs-ev" id="soiree-${e(ev.id)}" data-id="${e(ev.id)}"${ev._partage ? ` data-partage="${e(ev._partage)}"` : ''} data-type="${e(ev.type)}"><img class="fs-th" src="${img(ev.photo)}"${tailles(imageSure(ev.photo) || '/images/accueil/boat.webp', '(min-width: 768px) 480px, 100vw')} alt="" width="480" height="160" loading="lazy" decoding="async">`
+  return `<article class="fs-ev" id="soiree-${e(ev.id)}${ev._an ? `-${e(ev._an)}` : ''}" data-id="${e(ev.id)}"${ev._partage ? ` data-partage="${e(ev._partage)}"` : ''} data-type="${e(ev.type)}"><img class="fs-th" src="${img(ev.photo)}"${tailles(imageSure(ev.photo) || '/images/accueil/boat.webp', '(min-width: 768px) 480px, 100vw')} alt="" width="480" height="160" loading="lazy" decoding="async">`
     + `<div class="fs-eb"><div class="fs-nt"><h4>${ev._landing ? `<a class="fs-nl" href="${e(ev._landing)}">${e(ev.nom)}</a>` : e(ev.nom)}</h4><button class="fs-sh" type="button" data-mk-ev="fest_share" aria-label="${e(tt('festival.partager', { name: ev.nom }))}">${LIEN_ICONE}</button></div><p class="fs-m"><i aria-hidden="true"></i><span>${e(NOM_TYPE[ev.type] ? NOM_TYPE[ev.type]() : '')} · ${e(horaire(ev))}</span>${lieu ? `<span class="fs-lieu" title="${e(lieu)}">${e(lieu)}</span>` : ''}</p>`
     + (fomo ? `<p class="fs-fm"><i aria-hidden="true"></i><span>${e(fomo)}</span></p>` : '')
     + (ev._prog && artistes.length ? `<p class="fs-lu">${th('festival.lineup', { names: artistes.join(' · ') })}</p>` : '') + (ev.tenue ? `<p class="fs-tag">${th('festival.tenue', { dress: ev.tenue })}</p>` : '')
@@ -406,7 +406,8 @@ export function soireesGuide(f0, { type = 'tout', passees = 4, repertoire } = {}
  <a class="mk-btn mk-btn--line fs-plus" href="${lien}#programme">${th('festival.voir_programme')} →</a>
 </div></section>` : '';
   const ed = f.edition_passee || {};
-  const anciens = du(ed.evenements || []).slice(0, Math.max(0, passees));
+  /* année dans l'adresse : une soirée revenue cette année garde la sienne (#soiree-…) */
+  const anciens = du(ed.evenements || []).slice(0, Math.max(0, passees)).map(ev => ({ ...ev, _an: ed.annee }));
   const passe = anciens.length ? `<section class="fs-rc gd-ev" id="l-an-dernier"><div class="mk-wrap">
  <h2 class="fs-h2 fs-rv">${th('pages.an_dernier', { year: ed.annee })}</h2>
  <p class="mk-mono fs-sub">${e(periode(ed.debut, ed.fin))}</p>

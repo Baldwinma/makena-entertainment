@@ -79,6 +79,26 @@ async function liberer(supabase, g, ks, maintenant = new Date().toISOString()) {
     if (error) throw new Error('event_ticket_reservations: ' + error.message);
 }
 
+/** Page de paiement Stripe ouverte pour une part (clé écrite par groupe-payer). */
+const cleSession = (id, k) => `site:groupe-session:${id}_${k}`;
+
+/** Ferme les pages de paiement encore ouvertes des parts `ks` (place retirée) : un ami ne peut plus payer une place rendue.
+    Rend les parts déjà payées chez Stripe, à ne pas libérer. Panne : exception, rien n'est libéré. */
+async function fermerPaiements(supabase, g, ks, creer = () => require('./stripe').creerStripe()) {
+    if (!ks.length) return [];
+    const { data, error } = await supabase.from('app_settings').select('key, value').in('key', ks.map(k => cleSession(g.id, k)));
+    if (error) throw new Error('app_settings: ' + error.message);
+    const stripe = (data || []).length ? creer() : null, payees = [];
+    for (const k of ks) {
+        const l = (data || []).find(x => x.key === cleSession(g.id, k));
+        if (!l || !l.value) continue;
+        const s = await stripe.checkout.sessions.retrieve(l.value);
+        if (s && s.status === 'open') await stripe.checkout.sessions.expire(s.id);
+        else if (s && (s.status === 'complete' || s.payment_status === 'paid')) payees.push(k);
+    }
+    return payees;
+}
+
 /** Les groupes de la même équipe (mêmes personnes, autres soirées) vus par la personne au jeton `t` :
     pour chaque soirée, SON propre lien (part au même e-mail, non retirée), le nombre de parts payées.
     Jamais d'e-mail ni le jeton d'un autre. Rend [] si le groupe n'a pas d'équipe. */
@@ -167,4 +187,4 @@ async function inviter(g, base, envoyer = envoyerResend) {
     return rates;
 }
 
-module.exports = { liberer, delaiProlonge, prolonger, PREFIXE, DELAI_H, RAPPEL_H, MAX_PERSONNES, ID, JETON, nouvelId, nouveauJeton, resaId, lienPart, lire, avecNomActuel, ecrire, equipe, relier, statuts, vuePublique, message, valeurs, inviter, prix, dateLimite };
+module.exports = { cleSession, fermerPaiements, liberer, delaiProlonge, prolonger, PREFIXE, DELAI_H, RAPPEL_H, MAX_PERSONNES, ID, JETON, nouvelId, nouveauJeton, resaId, lienPart, lire, avecNomActuel, ecrire, equipe, relier, statuts, vuePublique, message, valeurs, inviter, prix, dateLimite };

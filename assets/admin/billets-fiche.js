@@ -76,7 +76,7 @@ export function ouvrirFiche(ctx, id) {
     if (faute) { if (faute.id !== choisie) choisir(faute.id); bloc.focusFaute(); return; }
     const l = changements(b, d), nets = new Map(l.filter(c => c.type === 'prix' || c.type === 'places').map(c => [c.phase.id, c.phase]));
     if (envoi) return;
-    const dates = l.filter(c => c.type === 'fin' && !c.phase.neuve), passee = dates.find(c => c.apres.mode === 'date' && c.apres.date < ctx.auj && !c.phase.epuisee);
+    const dates = l.filter(c => c.type === 'fin' && !c.phase.neuve), passee = dates.find(c => c.apres.mode === 'date' && c.apres.date < ctx.aujDe(id) && !c.phase.epuisee);
     if (passee && !await confirmerPassee(passee.phase.nom)) return;
     envoi = true; btOk.disabled = true; btOk.setAttribute('aria-busy', 'true'); err.textContent = '';
     try {

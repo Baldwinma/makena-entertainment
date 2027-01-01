@@ -102,12 +102,35 @@ async function aJour(supabase, creer, maintenant = Date.now(), delaiMs = DELAI_T
     return traces;
 }
 
+/* Argent rendu sur une commande en plusieurs fois : une clé par paiement remboursé (« site:fois-rendu:<plan>:<charge> »,
+   centimes). Le prix des billets ne le dit pas : rendre le premier paiement annule les billets, pas toute la somme. */
+const PREFIXE_RENDU = 'site:fois-rendu:';
+/** Plan (premier paiement) d'un paiement Stripe, ou '' : Stripe recopie les métadonnées du paiement sur la charge. */
+const planDe = charge => String(charge?.metadata?.fp_parent || (charge?.metadata?.fp_plan && (charge.payment_intent?.id || charge.payment_intent)) || '');
+async function noterRendu(supabase, charge) {
+    const plan = planDe(charge);
+    if (!plan || !charge.id) return;
+    const key = `${PREFIXE_RENDU}${plan}:${charge.id}`, somme = Number(charge.amount_refunded) || 0;
+    const { data: deja, error: lecture } = await supabase.from('app_settings').select('value').eq('key', key).maybeSingle();
+    if (lecture) throw lecture;
+    if (deja && Number(deja.value) >= somme) return; /* la somme de Stripe est cumulée : un ancien message en retard ne la baisse pas */
+    const { error } = await supabase.from('app_settings').upsert({ key, value: String(somme) }, { onConflict: 'key' });
+    if (error) throw error;
+}
+/** Argent rendu par plan : Map(paiement → centimes). */
+async function lireRendus(supabase) {
+    const lignes = await toutesLignes(() => supabase.from('app_settings').select('key, value').like('key', `${PREFIXE_RENDU}%`).order('key', { ascending: true }));
+    const m = new Map();
+    for (const l of lignes) { const plan = l.key.slice(PREFIXE_RENDU.length).split(':')[0]; m.set(plan, (m.get(plan) || 0) + (Number(l.value) || 0)); }
+    return m;
+}
+
 /** Commandes avec leurs paiements suivants dans le montant (datés de la commande, comme le solde d'un voyage). */
-function avecSuites(commandes, traces) {
+function avecSuites(commandes, traces, rendus = new Map()) {
     return commandes.map(o => {
         const s = traces.get(o.stripe_payment_intent_id);
-        return s ? { ...o, amount_total: (Number(o.amount_total) || 0) + (Number(s.suite) || 0), fois: s } : o;
+        return s ? { ...o, amount_total: (Number(o.amount_total) || 0) + (Number(s.suite) || 0), fois: rendus.has(o.stripe_payment_intent_id) ? { ...s, rendu: rendus.get(o.stripe_payment_intent_id) } : s } : o;
     });
 }
 
-module.exports = { PREFIXE, encaisse, resumer, lister, lire, aJour, noter, avecSuites };
+module.exports = { PREFIXE, encaisse, resumer, lister, lire, aJour, noter, avecSuites, noterRendu, lireRendus, planDe };

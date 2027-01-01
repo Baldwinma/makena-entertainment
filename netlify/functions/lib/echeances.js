@@ -162,6 +162,13 @@ async function traiterPlan({ stripe, supabase, pi, jour, envoyer }) {
     let etat = 'actif', aPousser = null;
     const mail = async (type, v, cle, extra) => { if (email && plan.emails[type === 'annulation' ? 'echec' : type] && mails.emails()['fp_' + type].actif !== false) await envoyer({ to: email, ...message(type, { ...base, ...v }, { devise, ...extra }), cle }); };
 
+    /* échéances déjà prélevées chez Stripe : un passage coupé entre le prélèvement et l'écriture du plan ne prélève pas deux fois */
+    let faites = null;
+    const dejaPreleve = async n => {
+        faites ??= (await stripe.paymentIntents.list({ customer: pi.customer, limit: 100 })).data || [];
+        return faites.some(x => x.status === 'succeeded' && x.metadata?.fp_parent === pi.id && x.metadata?.fp_numero === String(n));
+    };
+
     for (let i = 0; i < echeances.length; i++) {
         const e = echeances[i];
         if (e.etat === 'paye') continue;
@@ -174,7 +181,7 @@ async function traiterPlan({ stripe, supabase, pi, jour, envoyer }) {
             break;
         }
         try {
-            const paye = await stripe.paymentIntents.create({
+            const paye = await dejaPreleve(i + 2) ? { status: 'succeeded' } : await stripe.paymentIntents.create({
                 amount: e.montant, currency: devise, customer: pi.customer,
                 payment_method: pi.metadata.fp_pm || pi.payment_method, off_session: true, confirm: true,
                 description: `${base.event} — payment ${i + 2}/${total}`.slice(0, 300),

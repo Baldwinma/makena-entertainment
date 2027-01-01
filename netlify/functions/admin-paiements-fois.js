@@ -30,13 +30,15 @@ exports.handler = async function (event) {
     try {
         const [pis, noms] = await Promise.all([suivi.lister(creerStripe()), nomsSoirees(), chargerBilletsSite()]);
         const plans = pis.map(suivi.resumer).filter(Boolean);
-        const [commandes] = await Promise.all([commandesDe(supabase, plans.map(p => p.id)), suivi.noter(supabase, plans)]);
+        const [commandes, rendus] = await Promise.all([commandesDe(supabase, plans.map(p => p.id)), suivi.lireRendus(supabase).catch(e => { console.error('admin-paiements-fois : sommes rendues non lues', e && e.message); return new Map(); }), suivi.noter(supabase, plans)]);
         const idDe = new Map(listTicketDefinitions().map(d => [d.name, d.id]));
         const tests = emailsDeTest(process.env.SALES_TEST_EMAILS);
         const liste = plans.map(p => {
             const o = commandes.get(p.id);
             /* nom actuel si la soirée ou le pass a été renommé ; plusieurs billets : « A, B » tel quel */
-            return { ...p, commande: o?.id ?? null, nom: o?.customer_name || p.nom, email: p.email || o?.customer_email || '', billet: o ? noms.get(idDe.get(o.event_name)) || o.event_name || p.billet : p.billet };
+            /* « annulé » : le premier paiement a été rendu, même sans somme notée (avant ce suivi) */
+            const rendu = Math.min(p.paye, rendus.get(p.id) ?? (p.etat === 'annule' ? p.echeances[0].montant : 0));
+            return { ...p, paye: p.paye - rendu, rendu, commande: o?.id ?? null, nom: o?.customer_name || p.nom, email: p.email || o?.customer_email || '', billet: o ? noms.get(idDe.get(o.event_name)) || o.event_name || p.billet : p.billet };
         }).filter(p => !tests.has(p.email.trim().toLowerCase()));
         return json(200, { plans: liste, illisibles: pis.length - plans.length });
     } catch (e) {

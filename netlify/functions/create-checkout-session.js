@@ -6,7 +6,7 @@ const { getAvailabilityForTicket } = require('./lib/tier-availability');
 const codesPromo = require('./lib/codes-promo');
 const paiementFois = require('./lib/paiement-fois');
 const desinscription = require('./lib/desinscription');
-const { fetchRates } = require('./lib/currency');
+const paiementDevise = require('./lib/paiement-devise');
 const { nomsSoirees, nomAffiche } = require('./lib/noms-soirees');
 const { placesParSoiree, soireeManquante } = require('./lib/places-pass');
 
@@ -260,20 +260,18 @@ async function repondre(event) {
     // Lien d'invitation d'un ami (?i=<code>, gardé par le site) : compté après paiement s'il est actif dans l'admin
     if (typeof payload.invit === 'string' && invitations.FORMAT.test(payload.invit)) sessionMetadata.invit = payload.invit;
 
-    // Convert EUR → USD for US customers so they see Apple Pay / Cash App / Klarna
-    const paysClient = typeof payload.pays_client === 'string' ? payload.pays_client.toUpperCase().slice(0, 2) : '';
-    const toutEnEur = lineItems.every(l => (l.price_data && l.price_data.currency || '').toLowerCase() === 'eur');
-    if (paysClient === 'US' && toutEnEur && !promoAdmin && !payload.plusieursFois) {
-        try {
-            const taux = await fetchRates();
-            const eurRate = taux.EUR || 0.92;
-            lineItems = lineItems.map(l => ({
-                ...l,
-                price_data: { ...l.price_data, currency: 'usd', unit_amount: Math.round(l.price_data.unit_amount / eurRate) }
-            }));
-        } catch (e) {
-            console.error('USD conversion failed, keeping EUR:', e && e.message);
-        }
+    /* Acheteur aux États-Unis, billets en euros : paiement en dollars (Klarna, Cash App), sauf réglage contraire de la destination.
+       Plusieurs fois : en euros, les échéances suivantes sont calculées dans la devise des billets. */
+    const enDollars = payload.plusieursFois ? null : await paiementDevise.versDollars({
+        supabase, headers: event.headers, fuseau: payload.tz,
+        articles: validatedItems.map(({ ticketId, ticket, tier }) => ({ ticketId, devise: tier.currency || ticket.currency }))
+    });
+    if (enDollars) {
+        const somme = () => lineItems.reduce((t, l) => t + l.price_data.unit_amount * l.quantity, 0);
+        const avant = somme();
+        lineItems = lineItems.map(l => ({ ...l, price_data: { ...l.price_data, currency: 'usd', unit_amount: enDollars(l.price_data.unit_amount) } }));
+        /* la remise garde sa part du total : une commande offerte à 100 % reste à zéro */
+        if (promoAdmin) promoAdmin = { ...promoAdmin, remise: avant ? Math.round(somme() * promoAdmin.remise / avant) : 0 };
     }
 
     // Gross-up: add processing fee so Makena receives the full ticket amount after Stripe's cut

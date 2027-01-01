@@ -520,18 +520,31 @@ document.addEventListener('keydown', (e) => {
 
     /* Paiement en plusieurs fois : proposé seulement si chaque billet du panier l'a (réglé dans l'admin, Billets et prix).
        Le serveur calcule l'échéancier ; « Pay in full » reste choisi par défaut. */
-    var fois = { cle: '', plan: null, minuterie: 0 };
+    var fois = { cle: '', plan: null, dollars: null, minuterie: 0 };
+    function fuseauClient() {
+        try { return Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) { return ''; }
+    }
+    /* acheteur aux États-Unis, billets en euros : ce qu'il paiera en dollars (pas en plusieurs fois : reste en euros) */
+    function afficherDollars() {
+        var p = document.getElementById('makena-cart-dollars');
+        if (!p) return;
+        var d = fois.dollars, code = codeApplique(getCart()), total = d ? d.total : 0;
+        if (d && code) total = Math.round(d.total * code.total / d.base);
+        var oui = total > 0 && !foisChoisi();
+        if (oui) p.textContent = T('en_dollars', 'You pay in US dollars: about {total}', { total: fmt(total, 'usd') });
+        voir(p, oui);
+    }
     function demanderFois(cart) {
         var cle = JSON.stringify(cart.map(function (i) { return [i.ticketId, i.quantity]; }));
         if (cle === fois.cle) { afficherFois(); return; }
-        fois.cle = cle; fois.plan = null; afficherFois();
+        fois.cle = cle; fois.plan = null; fois.dollars = null; afficherFois();
         clearTimeout(fois.minuterie);
         if (!cart.length) return;
         fois.minuterie = setTimeout(function () {
             fetch('/.netlify/functions/paiement-fois-apercu', { method: 'POST', headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ items: cart.map(function (i) { return { ticketId: i.ticketId, quantity: i.quantity }; }) }) })
+                body: JSON.stringify({ items: cart.map(function (i) { return { ticketId: i.ticketId, quantity: i.quantity }; }), tz: fuseauClient() }) })
                 .then(function (r) { return r.ok ? r.json() : null; })
-                .then(function (d) { if (fois.cle !== cle) return; fois.plan = d && d.offert ? d : null; afficherFois(); })
+                .then(function (d) { if (fois.cle !== cle) return; fois.plan = d && d.offert ? d : null; fois.dollars = d && d.dollars ? d.dollars : null; afficherFois(); })
                 .catch(function () {});
         }, 250);
     }
@@ -542,7 +555,8 @@ document.addEventListener('keydown', (e) => {
         var r = document.querySelector('#makena-cart-fois input[value="1"]');
         return !!(fois.plan && r && r.checked);
     }
-    function afficherFois() {
+    function afficherFois() { dessinerFois(); afficherDollars(); }
+    function dessinerFois() {
         var bloc = document.getElementById('makena-cart-fois');
         if (!bloc) return;
         var plan = fois.plan;
@@ -652,6 +666,7 @@ document.addEventListener('keydown', (e) => {
                 '<div class="cart-panel__total-row cart-panel__total-row--frais"><span>' + escapeHtml(T('frais', 'Processing fee')) + '</span><span id="makena-cart-fee">—</span></div>' +
                 '<div class="cart-panel__total-row cart-panel__total-row--frais cart-panel__total-row--remise" id="makena-cart-remise" hidden><span id="makena-cart-remise-l"></span><span id="makena-cart-remise-v"></span></div>' +
                 '<div class="cart-panel__total-row"><span>' + escapeHtml(T('total', 'Total')) + '</span><span id="makena-cart-total">$0.00</span></div>' +
+                '<p class="cart-go__aide" id="makena-cart-dollars" role="status" hidden></p>' +
                 '<fieldset class="cart-fois" id="makena-cart-fois" hidden>' +
                     '<legend class="cart-panel__referral-label">' + escapeHtml(T('fois_titre', 'How do you want to pay?')) + '</legend>' +
                     '<label class="cart-fois__o"><input type="radio" name="makena-fois" value="0" checked><span>' + escapeHtml(T('fois_plein', 'Pay in full')) + '</span><b id="makena-fois-plein"></b></label>' +
@@ -1011,7 +1026,7 @@ document.addEventListener('keydown', (e) => {
         try {
             var body = items ? { items: items } : { ticketId: ticketId, quantity: quantity };
             body.theme = themeActuel(); /* le formulaire Stripe prend les couleurs du thème */
-            try { var _tz = Intl && Intl.DateTimeFormat && Intl.DateTimeFormat().resolvedOptions().timeZone; if (_tz && _tz.startsWith('America/')) body.pays_client = 'US'; } catch (e) {}
+            var fuseau = fuseauClient(); if (fuseau) body.tz = fuseau; /* le serveur choisit la devise : pays de la connexion, sinon fuseau */
             if (items && foisChoisi()) body.plusieursFois = true;
             /* case « pas d'actus » : envoyée seulement si cochée (décochée par défaut) */
             var sansActus = document.getElementById('makena-sans-actus');

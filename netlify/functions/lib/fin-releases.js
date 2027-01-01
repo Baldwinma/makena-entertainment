@@ -42,6 +42,9 @@ const luDirectement = () => Date.now() - directeA < DIRECTE_MS;
 /** Billet → destination des pages publiées (Map) : une soirée ajoutée plus tard suit la date commune sans réenregistrer. */
 function definirDestinations(map) { destDe = map instanceof Map ? map : null; }
 
+/** Destination d'un billet selon les pages publiées ; null si elles ne sont pas lues ou ne le vendent pas. */
+function destinationDe(ticketId) { return (destDe && destDe.get(ticketId)) || null; }
+
 /** Dernier jour de vente d'une release (AAAA-MM-JJ), ou null. */
 function finDe(ticketId, tier) {
     const cle = `${ticketId}:${tier.id}`;
@@ -111,4 +114,4 @@ function prochaineFin(maintenant = Date.now()) {
     return Math.min(Infinity, ...instants);
 }
 
-module.exports = { CLE, MODES, dateOk, definir, noterDirecte, luDirectement, definirDestinations, finDe, instantFin, appliquer, paliersOuverts, billetCourant, prochaineFin };
+module.exports = { CLE, MODES, dateOk, definir, noterDirecte, luDirectement, definirDestinations, destinationDe, finDe, instantFin, appliquer, paliersOuverts, billetCourant, prochaineFin };

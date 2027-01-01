@@ -35,7 +35,7 @@ export async function afficherBillets(main, outils) {
   const poster = nom => corps => outils.fonction(nom, corps ? { methode: 'POST', corps } : {});
   const config = poster('admin-ticket-config'), reglages = poster('admin-settings'), contenus = poster('admin-event-content');
   /* fois : paiement en plusieurs fois, réglage du propriétaire (refusé aux autres rôles : pas de ligne) */
-  const [cfg, site, regl, lieux, fois, fins] = await Promise.all([config().catch(() => null), api('?action=billets').catch(e => { signaler(e); return null; }), reglages().catch(() => null), contenus().catch(() => null), api('?action=reglage&nom=paiement_fois').catch(() => null), api('?action=reglage&nom=fin_releases').catch(() => null)]);
+  const [cfg, site, regl, lieux, fois, fins, devises] = await Promise.all([config().catch(() => null), api('?action=billets').catch(e => { signaler(e); return null; }), reglages().catch(() => null), contenus().catch(() => null), api('?action=reglage&nom=paiement_fois').catch(() => null), api('?action=reglage&nom=fin_releases').catch(() => null), api('?action=reglage&nom=paiement_devises').catch(() => null)]);
   if (!actif()) return;
   const relireTout = () => afficherBillets(main, { ...outils, restaurer: null });
 
@@ -64,6 +64,7 @@ export async function afficherBillets(main, outils) {
     fois: fois && { regles: fois.contenu?.regles || [], enregistrer: async regles => { fois.version = (await api('', { action: 'reglage', nom: 'paiement_fois', contenu: { regles }, version: fois.version ?? null })).version; ctx.fois.regles = regles; } },
     /* fins : dates limites des releases (même droit que paiement_fois) ; de() : dernier jour d'une phase */
     fins: fins?.contenu?.communs && { contenu: fins.contenu, enregistrer: async contenu => { fins.version = (await api('', { action: 'reglage', nom: 'fin_releases', contenu, version: fins.version ?? null })).version; ctx.fins.contenu = contenu; }, de: (b, p) => finDe(ctx.fins.contenu, ctx.destDe(b.id)?.id, b.id, p) },
+    devises: devises?.contenu?.regles && { contenu: devises.contenu, enregistrer: async contenu => { devises.version = (await api('', { action: 'reglage', nom: 'paiement_devises', contenu, version: devises.version ?? null })).version; ctx.devises.contenu = contenu; } },
     site: { actif: () => null, ids: () => new Set() },
   };
   const blocSite = site ? billetsSite(site, { api, annoncer, signaler, reprises, salir: salir('site'), recharger, relireTout, rangement: r => { range = r; } }, restaurer) : null;

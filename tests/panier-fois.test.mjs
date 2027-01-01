@@ -67,3 +67,25 @@ test('barre de paiement de la page : panier éligible → le panier s’ouvre av
   await p.waitForSelector('#makena-cart-panel.cart-panel--open #makena-cart-fois:not([hidden])');
   assert.equal(p.appels.paiement.length, 0);
 });
+
+for (const largeur of [360, 1280]) test(`acheteur aux États-Unis à ${largeur} px : montant en dollars sous le total, caché en plusieurs fois`, async () => {
+  const p = await page({ largeur, apercu: { ...APERCU, dollars: { total: 18750, base: 15000 } } });
+  await p.waitForSelector('#makena-cart-dollars:not([hidden])');
+  assert.match(await p.textContent('#makena-cart-dollars'), /US dollars: about \$187\.50/);
+  assert.equal(typeof p.appels.apercu[0].tz, 'string');
+  assert.equal(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+  if (process.env.CAPTURES) { await p.waitForTimeout(500); await p.screenshot({ path: `${process.env.CAPTURES}/panier-dollars-${largeur}.png` }); }
+  await p.click('#makena-cart-fois label:has(input[value="1"])');
+  await p.waitForSelector('#makena-cart-dollars', { state: 'hidden' });
+  await p.click('#makena-cart-checkout');
+  await p.waitForFunction(() => document.querySelector('.checkout-modal__error'));
+  assert.equal(typeof p.appels.paiement[0].tz, 'string');
+  assert.equal(p.appels.paiement[0].pays_client, undefined);
+  assert.deepEqual(p.errs, []);
+});
+
+test('hors des États-Unis : aucune ligne en dollars', async () => {
+  const p = await page();
+  await p.waitForSelector('#makena-cart-fois:not([hidden])');
+  assert.equal(await p.$eval('#makena-cart-dollars', e => e.hidden), true);
+});

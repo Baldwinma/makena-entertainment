@@ -8,6 +8,7 @@ import { coche, ligne } from './billets-pieces.js';
 import { escalier } from './billets-marches.js';
 import { prochain, trier } from './billets-calc.js';
 import { ligneFin } from './billets-fin.js';
+import { ligneDevise } from './billets-devise.js';
 import { pastilleFois } from './billets-fois.js';
 
 etendre({
@@ -74,7 +75,7 @@ function haut(ctx, tous) {
     return el('button', { type: 'button', 'data-bi-etat': e, 'aria-pressed': String(etat.etat === e), onclick: () => ctx.filtrer({ etat: etat.etat === e ? '' : e }) }, c, el('span', { texte: t('bl_f_' + e) }));
   };
   return el('section', { class: 'bl-haut' }, el('div', {}, el('h2', { class: 'vz-quoi', texte: t(ferme ? 'bl_a_vendre' : inconnu ? 'bl_total_places' : 'bl_restantes') }), gros, dire),
-    el('div', {}, el('div', { class: 'bl-mesures', role: 'group', 'aria-label': t('bl_etats') }, ...['vente', 'vite', 'complet', ...(n('ferme') ? ['ferme'] : [])].map(mesure)), ouverture(ctx, tous), ligneFin(ctx, tous)));
+    el('div', {}, el('div', { class: 'bl-mesures', role: 'group', 'aria-label': t('bl_etats') }, ...['vente', 'vite', 'complet', ...(n('ferme') ? ['ferme'] : [])].map(mesure)), ouverture(ctx, tous), ligneFin(ctx, tous), ligneDevise(ctx, tous)));
 }
 
 /** Ventes de la destination : l'état vient des billets, la date de la page (lue une fois) ; elle se change dans Pages. */

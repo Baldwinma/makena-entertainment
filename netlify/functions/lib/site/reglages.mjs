@@ -8,6 +8,7 @@ import * as textes from './textes.mjs';
 import promo from '../codes-promo.js';
 import fp from '../paiement-fois.js';
 import fins from '../fin-releases.js';
+import devises from '../paiement-devise.js';
 import inv from '../invitations.js';
 import fenetre from '../fenetre-paiement.js';
 
@@ -220,6 +221,16 @@ function erreursPaiementFois(c) {
   ]);
 }
 
+/* Devise du paiement (écran Billetterie) : dollars ou non pour les acheteurs aux États-Unis, par destination. */
+const SCHEMA_PAIEMENT_DEVISES = [{ cle: 'regles', type: 'liste', unique: 'destination', libelle: L('Devise du paiement', 'Payment currency'), champs: [
+  { ...ID, cle: 'destination', libelle: L('Destination', 'Destination') },
+  B('actif', 'Dollars pour les acheteurs aux États-Unis', 'Dollars for buyers in the United States'),
+  N('marge', 'Marge sur le taux du jour (%)', 'Margin on the daily rate (%)'),
+  { cle: 'billets', type: 'cases', source: 'soirees', libelle: L('Billets', 'Tickets') },
+] }];
+const erreursPaiementDevises = c => (c.regles || []).flatMap((x, i) => (x.marge != null && !(x.marge >= 0 && x.marge <= devises.MARGE_MAX)
+  ? [{ champ: `regles[${i}].marge`, code: 'paiement_devises', message: L(`entre 0 et ${devises.MARGE_MAX} %`, `between 0 and ${devises.MARGE_MAX}%`) }] : []));
+
 /* Date limite des releases (écran Billetterie) : date commune par destination et par release, et réglage propre à un billet. */
 const RELEASE = { max: 80, requis: true };
 const SCHEMA_FIN_RELEASES = [
@@ -272,6 +283,7 @@ export const REGLAGES = {
     erreurs: c => bornes(c, [['pourcentage', 1, amb.REMISE_MAX], ['commission_scout', 0, 100], ['commission_elite', 0, 100], ['seuil_elite', 1, 100000]]) },
   codes_promo: { cle: promo.CLE, schema: SCHEMA_CODES_PROMO, defauts: () => ({ codes: [] }), erreurs: erreursCodes, usages: promo.PREFIXE_USAGE },
   paiement_fois: { cle: fp.CLE, schema: SCHEMA_PAIEMENT_FOIS, defauts: () => ({ regles: [] }), erreurs: erreursPaiementFois },
+  paiement_devises: { cle: devises.CLE, schema: SCHEMA_PAIEMENT_DEVISES, defauts: () => ({ regles: [] }), erreurs: erreursPaiementDevises },
   fin_releases: { cle: fins.CLE, schema: SCHEMA_FIN_RELEASES, defauts: () => ({ communs: [], propres: [] }), erreurs: erreursFinReleases, purge: ['site'] },
   invitations: { cle: inv.CLE, schema: SCHEMA_INVITATIONS, fusionner: true, defauts: () => ({ actif: false, seuil: inv.SEUIL_DEFAUT, offertes: inv.OFFERTES_DEFAUT, validite_mois: 0, portee: 'tout', destinations: [], billets: [], ambassadeur: true, progres: true }),
     erreurs: c => [...bornes(c, [['seuil', inv.SEUIL_MIN, inv.SEUIL_MAX], ['offertes', inv.OFFERTES_MIN, inv.OFFERTES_MAX], ['validite_mois', 0, inv.VALIDITE_MAX]]),

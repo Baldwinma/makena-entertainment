@@ -2,7 +2,7 @@
 // Une commande touchée s'ouvre dans le panneau : billets, soirées choisies, scans, paiement, remboursement.
 import { t, etendre } from './i18n.js';
 import { el, remplir, telechargerCsv } from './dom.js';
-import { filtrerCommandes, statutDe, scanDe } from './ventes-dash-calc.js';
+import { filtrerCommandes, paiementsRestants, statutDe, scanDe } from './ventes-dash-calc.js';
 import { ouvrirPanneau, fermerPanneau } from './ventes-panneau.js';
 import { argent, argentRond, nombre, jourMois, jourHeure, rang, vide, deux } from './ventes-pieces.js';
 
@@ -14,7 +14,7 @@ etendre({
   vc_release: ['Phase', 'Phase'], vc_code: ['Code', 'Code'], vc_statut: ['Statut', 'Status'], vc_scan: ['Entrée', 'Entry'],
   vc_toutes: ['Toutes', 'All'], vc_tous: ['Tous', 'All'], vc_sans_code: ['Sans code', 'No code'],
   vc_st_paye: ['Payée', 'Paid'], vc_st_partiel: ['Remboursée en partie', 'Partly refunded'], vc_st_rembourse: ['Remboursée', 'Refunded'], vc_st_acompte: ['Acompte payé', 'Deposit paid'],
-  vc_st_fois: ['En plusieurs fois', 'In installments'], vc_st_refus: ['Carte refusée', 'Card declined'], vc_st_echec: ['Arrêtée, non payée', 'Stopped, unpaid'], vc_d_fois: ['Paiements', 'Payments'], vc_d_fois_n: ['{p} sur {n} payés', '{p} of {n} paid'], vc_voir_plan: ['Voir les dates de paiement', 'See the payment dates'],
+  vc_st_fois: ['Payée en partie', 'Partly paid'], vc_st_reste_1: ['{s}, reste 1 paiement', '{s}, 1 payment left'], vc_st_reste: ['{s}, reste {n} paiements', '{s}, {n} payments left'], vc_st_refus: ['Carte refusée', 'Card declined'], vc_st_echec: ['Arrêtée, non payée', 'Stopped, unpaid'], vc_d_fois: ['Paiements', 'Payments'], vc_d_fois_n: ['{p} sur {n} payés', '{p} of {n} paid'], vc_voir_plan: ['Voir les dates de paiement', 'See the payment dates'],
   vc_sc_tous: ['Tout scanné', 'All scanned'], vc_sc_partiel: ['Scan partiel', 'Partly scanned'], vc_sc_aucun: ['Pas scanné', 'Not scanned'],
   vc_n_commandes: ['commandes', 'orders'], vc_n_encaisse: ['encaissés', 'collected'], vc_n_rembourse: ['remboursés', 'refunded'],
   vc_csv: ['Exporter en CSV', 'Export CSV'], vc_effacer: ['Effacer la recherche et les filtres', 'Clear search and filters'],
@@ -23,8 +23,8 @@ etendre({
   vc_offert: ['Offert', 'Free'], vc_commande: ['Commande {n}, {d}', 'Order {n}, {d}'],
   vc_d_paye: ['payés', 'paid'], vc_d_billets: ['billets', 'tickets'], vc_d_personnes: ['personnes', 'people'], vc_d_source: ['provenance', 'came from'], vc_direct: ['Direct', 'Direct'],
   vc_d_soiree: ['Billet', 'Ticket'], vc_d_ou: ['Destination', 'Destination'], vc_d_phase: ['Phase', 'Phase'], vc_d_code: ['Code promo', 'Promo code'], vc_d_remise: ['{c}, remise de {m}', '{c}, {m} off'],
-  vc_d_entree: ['Entrée', 'Entry'], vc_d_scan: ['{f} sur {n} scanné(s)', '{f} of {n} scanned'], vc_d_rembourse: ['Remboursé', 'Refunded'], vc_d_reste: ['Reste à payer', 'Left to pay'], vc_d_paiement: ['Paiement Stripe', 'Stripe payment'], vc_d_client: ['E-mail', 'Email'],
-  vc_d_soirees: ['Soirées choisies', 'Chosen parties'], vc_d_so_n: ['× {n}, {f}/{n} scanné(s)', '× {n}, {f}/{n} scanned'],
+  vc_d_entree: ['Entrée', 'Entry'], vc_d_scan: ['{f} sur {n} scannés', '{f} of {n} scanned'], vc_d_scan_1: ['Scanné', 'Scanned'], vc_d_rembourse: ['Remboursé', 'Refunded'], vc_d_reste: ['Reste à payer', 'Left to pay'], vc_d_paiement: ['Paiement Stripe', 'Stripe payment'], vc_d_client: ['E-mail', 'Email'],
+  vc_d_soirees: ['Soirées choisies', 'Chosen parties'],
   vc_rembourser: ['Rembourser…', 'Refund…'], vc_ecrire: ['Écrire au client', 'Email the customer'], vc_voir_client: ['Toutes ses commandes', 'All their orders'], vc_voir_soiree: ['Voir la soirée', 'See the event'], vc_voir_resas: ['Voir les réservations', 'See the bookings'],
 });
 
@@ -34,11 +34,15 @@ const VIDE = { q: '', release: '', code: '', statut: '', scan: '', tri: 'date', 
 /* Soirées d'une commande de pass (ou de plusieurs soirées) ; rien pour une commande d'une seule soirée. */
 const soireesDe = c => { const l = c.soirees || []; return c.type === 'pass' || l.length > 1 || (l[0] && l[0].id !== c.evenement) ? l : []; };
 const numero = c => c.ref || String(c.id || '').slice(-6).toUpperCase();
+/* un seul billet : « Scanné » ou « Pas scanné » ; plusieurs : « 1 sur 2 scannés » */
+const direScan = (faits, n) => (n > 1 ? t('vc_d_scan', { f: nombre(faits), n: nombre(n) }) : t(faits ? 'vc_d_scan_1' : 'vc_sc_aucun'));
+/* en plusieurs fois : le statut dit aussi combien de paiements manquent */
+const direStatut = (c, st) => { const n = st === 'fois' || st === 'refus' ? paiementsRestants(c) : 0, s = t('vc_st_' + st); return n ? t(n === 1 ? 'vc_st_reste_1' : 'vc_st_reste', { s, n: nombre(n) }) : s; };
 const payeDe = c => (Number(c.montant) ? argent(c.montant, c.devise) : t('vc_offert'));
 
 export function ligneCommande(ctx, c) {
   const st = statutDe(c), quoi = [c.type === 'voyage' ? t('vo_personnes', { n: nombre(c.quantite) }) : c.quantite > 1 ? `${nombre(c.quantite)} ×` : '', c.soiree].filter(Boolean).join(' ');
-  return rang({ nom: c.nom || c.email || '—', valeur: payeDe(c), sous: quoi, sousDroite: [st === 'paye' ? null : el('span', { class: 'vz-st vz-st--' + st, texte: t('vc_st_' + st) }), st === 'paye' ? null : ', ', jourMois(c.date)],
+  return rang({ nom: c.nom || c.email || '—', valeur: payeDe(c), sous: quoi, sousDroite: [st === 'paye' ? null : el('span', { class: 'vz-st vz-st--' + st, texte: direStatut(c, st) }), st === 'paye' ? null : ', ', jourMois(c.date)],
     faire: () => panneauCommande(ctx, c), attrs: { 'data-vc-ouvrir': c.id } });
 }
 
@@ -49,11 +53,11 @@ export function panneauCommande(ctx, c) {
     el('dl', { class: 'vz-trio' }, ...[[payeDe(c), 'vc_d_paye'], [nombre(c.quantite), voyage ? 'vc_d_personnes' : 'vc_d_billets'], [c.source || t('vc_direct'), 'vc_d_source']].map(([v, k]) => el('div', {}, el('dt', { texte: t(k) }), el('dd', { texte: v })))),
     el('section', { 'data-vc-detail': c.id },
       ligne('vc_d_soiree', c.soiree), ligne('vc_d_ou', ctx.destinationDe(c)), ligne('vc_d_phase', (c.releases || []).map(r => (r.n > 1 ? `${r.n} × ${r.nom}` : r.nom)).join(', ')),
-      rang({ nom: t('vc_statut'), valeur: el('span', { class: 'vz-st vz-st--' + st, texte: t('vc_st_' + st) }) }),
+      rang({ nom: t('vc_statut'), valeur: el('span', { class: 'vz-st vz-st--' + st, texte: direStatut(c, st) }) }),
       c.rembourse ? ligne('vc_d_rembourse', argent(c.rembourse, c.devise)) : null, c.fois ? ligne('vc_d_fois', t('vc_d_fois_n', { p: nombre(c.fois.payes), n: nombre(c.fois.fois) })) : null, c.reste ? ligne('vc_d_reste', argent(c.reste, c.devise)) : null,
       c.code ? ligne('vc_d_code', c.remise ? t('vc_d_remise', { c: c.code, m: argent(c.remise, c.devise) }) : c.code) : null,
-      sc.total ? ligne('vc_d_entree', t('vc_d_scan', { f: sc.faits, n: sc.total })) : null, ligne('vc_d_client', c.email), ligne('vc_d_paiement', c.paiement)),
-    soirees.length ? el('section', {}, el('h3', { texte: t('vc_d_soirees') }), el('ul', { class: 'vz-liste', role: 'list', 'data-vc-soirees': true }, ...soirees.map(x => el('li', {}, rang({ nom: x.nom, valeur: t('vc_d_so_n', { n: x.n, f: x.scannes }), sous: jourMois(x.date) }))))) : null,
+      sc.total ? ligne('vc_d_entree', direScan(sc.faits, sc.total)) : null, ligne('vc_d_client', c.email), ligne('vc_d_paiement', c.paiement)),
+    soirees.length ? el('section', {}, el('h3', { texte: t('vc_d_soirees') }), el('ul', { class: 'vz-liste', role: 'list', 'data-vc-soirees': true }, ...soirees.map(x => el('li', {}, rang({ nom: x.nom, valeur: direScan(x.scannes, x.n), sous: jourMois(x.date) }))))) : null,
     el('div', { class: 'vz-actes' },
       c.fois && ctx.voirPlan ? el('button', { type: 'button', class: 'vz-bt', 'data-vc-plan': c.paiement, texte: t('vc_voir_plan'), onclick: async e => { const b = e.currentTarget; b.disabled = true; b.setAttribute('aria-busy', 'true'); await ctx.voirPlan(c.paiement); b.disabled = false; b.removeAttribute('aria-busy'); } }) : null,
       !voyage && ctx.connue(c.evenement) ? el('button', { type: 'button', class: 'vz-bt', 'data-vc-soiree': c.evenement, texte: t('vc_voir_soiree'), onclick: () => ctx.ouvrirSoiree(c.evenement) }) : null,

@@ -79,6 +79,7 @@ export async function afficherVentes(main, ctx, { aJour = false } = {}) {
   const lectures = {
     voyages: charge(() => import('./voyages.js'), (m, z) => m.afficherVoyages(z, outils)), afriskii: charge(() => import('./partenaire.js'), (m, z) => m.afficherAfriskii(z, outils)),
     listes: charge(() => import('./listes.js'), (m, z) => m.afficherListes(z, outils)), groupes: charge(() => import('./groupes.js'), (m, z) => m.afficherGroupes(z, outils)),
+    fois: charge(() => import('./paiements-fois.js'), (m, z) => m.afficherFois(z, outils)), plan: id => import('./paiements-fois.js').then(m => m.ouvrirPlan(id, outils)).catch(signaler),
     alerte: () => Promise.all([fonction('admin-groupes'), import('./listes-calc.js')]).then(([r, c]) => c.groupesPresses(r.groupes || [])),
   };
   const surVoyages = location.hash.startsWith('#/voyages');
@@ -107,8 +108,8 @@ export async function afficherVentes(main, ctx, { aJour = false } = {}) {
     choix.addEventListener('change', charger);
     const bloc = el('section', { class: 'mka-ve-detail', id: 've-detail', 'aria-labelledby': 've-detail-t' }, el('h2', { id: 've-detail-t', texte: t('ve_detail') }),
       el('div', { class: 'mka-champ mka-champ--court' }, el('label', { for: 've-soiree', texte: t('ve_soiree') }), choix), commandes, email);
-    const zones = { voyages: el('section', { id: 've-voyages', 'data-ve-voyages': true }), afriskii: el('section', { 'data-ve-afriskii': true }), listes: el('div', { 'data-ve-listes': true }), groupes: el('div', { 'data-ve-groupes': true }) };
-    const titres = { listes: 'lg_inscrits', groupes: 'lg_groupes' };
+    const zones = { voyages: el('section', { id: 've-voyages', 'data-ve-voyages': true }), afriskii: el('section', { 'data-ve-afriskii': true }), listes: el('div', { 'data-ve-listes': true }), groupes: el('div', { 'data-ve-groupes': true }), fois: el('div', { 'data-ve-fois': true }) };
+    const titres = { listes: 'lg_inscrits', groupes: 'lg_groupes', fois: 'lg_fois' };
     const vers = n => n.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
     return { blocs: [bloc, ...Object.entries(zones).map(([k, z]) => (titres[k] ? el('section', {}, el('h2', { texte: t(titres[k]) }), z) : z))],
       ouvrir: id => { if (![...choix.options].some(x => x.value === id)) return; choix.value = id; charger(); vers(bloc); choix.focus({ preventScroll: true }); },

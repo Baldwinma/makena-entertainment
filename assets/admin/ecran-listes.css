@@ -31,6 +31,9 @@
 .lg-etat{justify-self:end;font-size:13px;color:var(--mut);white-space:nowrap}.lg-etat[data-gr-etat=urgent]{color:var(--vz-or);font-weight:600}.lg-etat[data-gr-etat=complet],[data-gr-statut=paye] .lg-st{color:var(--ok)}
 .lg-st{font-size:14px;font-weight:500}[data-gr-statut=attente] .lg-st{color:var(--vz-or)}[data-gr-statut=libere] .lg-st{color:var(--mut)}
 html[data-ad-theme=clair] :is(.lg-etat[data-gr-etat=urgent],[data-gr-statut=attente] .lg-st){color:#8A4B00}
+/* plusieurs fois : une case par paiement */
+.lg-parts [data-p=refuse]{background:var(--danger)}.lg-compte{justify-self:end}.pf-montant{justify-self:end;text-align:right}.pf-suite{grid-column:1/-1;justify-self:start;white-space:normal}
+:is(.lg-etat[data-pf-etat=refuse],.lg-etat[data-pf-etat=echoue],[data-pf-l=refuse]){color:var(--danger);font-weight:600}:is(.lg-etat[data-pf-etat=solde],[data-pf-l=paye]){color:var(--ok)}.vz .pf-billet{margin:0;max-width:460px}
 @media (min-width:900px){
   .lg-puces{flex-wrap:wrap;overflow:visible;-webkit-mask:none;mask:none}.lg-puces::after{content:none}
   .lg .vz-cherche{max-width:460px}.lg .vz-trio{max-width:640px}

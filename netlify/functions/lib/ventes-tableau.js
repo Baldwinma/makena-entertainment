@@ -1,6 +1,7 @@
 // Tableau de bord des ventes : met en forme les lignes de la base pour assets/admin/ventes-calc.js.
 const { parSession } = require('./source-pub');
 // Destination d'une soirée = page destination publiée qui la vend (billet, autres billets, packages) ; sinon « autres ».
+const ANNULE = new Set(['refunded', 'cancelled']); /* un remboursement marque ses billets « refunded » (lib/remboursement.js) */
 const MOIS = ['january', 'february', 'march', 'april', 'may', 'june', 'july', 'august', 'september', 'october', 'november', 'december'];
 
 /** « June 5, 2027 » → « 2027-06-05 » ; '' si illisible. */
@@ -109,7 +110,7 @@ function normaliser({ definitions = [], pages = [], commandes = [], billets = []
             so.n += 1; if (b.checked_in) so.scannes += 1;
             e.soirees.set(b.ticket_id, so);
         }
-        if (b.status === 'cancelled') { e.annules += 1; e.rembourse += partDuBillet(b); }
+        if (ANNULE.has(b.status)) { e.annules += 1; e.rembourse += partDuBillet(b); }
         emis.set(b.order_id, e);
     }
     const remises = new Map(ventesAmb.filter(v => v.stripe_session_id).map(v => [v.stripe_session_id, v]));
@@ -132,7 +133,10 @@ function normaliser({ definitions = [], pages = [], commandes = [], billets = []
             code: vente?.discount_code ? String(vente.discount_code).toUpperCase() : '',
             remise: Number(vente?.discount_amount_cents) || 0,
             releases: [...(emis.get(o.id)?.releases || [])].map(([nom, n]) => ({ nom, n })),
-            scannes: emis.get(o.id)?.scannes || 0, annules: emis.get(o.id)?.annules || 0, rembourse: emis.get(o.id)?.rembourse || 0,
+            scannes: emis.get(o.id)?.scannes || 0, annules: emis.get(o.id)?.annules || 0,
+            /* billets annulés parce que la carte est refusée : rien n'a été rendu au client */
+            rembourse: o.fois?.etat === 'echoue' ? 0 : emis.get(o.id)?.rembourse || 0,
+            ...(o.fois ? { fois: { etat: o.fois.etat, payes: o.fois.payes, fois: o.fois.fois }, reste: o.fois.reste } : {}),
             paiement: o.stripe_payment_intent_id || '',
             source: srcs.get(o.stripe_session_id)?.source || '', campagne: srcs.get(o.stripe_session_id)?.campagne || '',
             /* soirées de la commande (billets émis) : celles qu'un pass a choisies, dans l'ordre du programme */

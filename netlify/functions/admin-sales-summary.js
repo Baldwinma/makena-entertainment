@@ -1,6 +1,6 @@
 // Vue d'ensemble des ventes (écran Ventes de l'admin) : totaux, ventes par jour sur 30 jours, classement des soirées
 // et dernières commandes. Lit seulement les commandes payées (event_orders) : aucun appel à Stripe, réponse rapide.
-// Montants bruts encaissés : les remboursements se lisent dans le détail d'une soirée (admin-event-orders).
+// Montants bruts encaissés, paiements en plusieurs fois compris : les remboursements se lisent dans le détail d'une soirée (admin-event-orders).
 const { chargerBilletsSite } = require('./lib/site-tickets');
 const { nomsSoirees } = require('./lib/noms-soirees');
 const { requireRole } = require('./lib/admin-auth');
@@ -13,6 +13,7 @@ const sourcePub = require('./lib/source-pub');
 const { chargerSejours, nomsSejours } = require('./lib/trips');
 const { fetchRates } = require('./lib/currency');
 const { emailsDeTest } = require('./lib/agent-ventes');
+const suivi = require('./lib/suivi-fois');
 
 const JOURS = 30;
 const RECENTES = 8;
@@ -130,7 +131,7 @@ exports.handler = async function(event) {
     const supabase = getSupabase();
     if (!supabase) return json(500, { error: 'Database not configured.' });
     /* tout est lu en même temps : catalogue des billets, commandes, noms actuels et données du tableau de bord */
-    const [, commandes, noms, lu] = await Promise.all([
+    const [, commandes, noms, lu, suites] = await Promise.all([
         chargerBilletsSite(),
         toutesLignes(() => supabase.from('event_orders')
             .select('id, stripe_session_id, stripe_payment_intent_id, customer_name, customer_email, amount_total, currency, quantity, event_name, purchased_at')
@@ -139,10 +140,12 @@ exports.handler = async function(event) {
             .order('id', { ascending: true })).then(lignes => ({ lignes }), erreur => ({ erreur })),
         nomsSoirees(), /* soirées et pass renommés dans l'admin : nom actuel */
         lireTableau(supabase),
+        /* paiements en plusieurs fois : ce qui a été prélevé après le premier paiement (trace, sans appel à Stripe) */
+        suivi.lire(supabase).catch(err => { console.error('admin-sales-summary: paiements en plusieurs fois non lus', err.message); return new Map(); }),
     ]);
     try {
         if (commandes.erreur) throw commandes.erreur;
-        const { commandes: lignes, reservations, tests } = sansTests({ commandes: commandes.lignes, reservations: lu?.reservations }, process.env.SALES_TEST_EMAILS);
+        const { commandes: lignes, reservations, tests } = sansTests({ commandes: suivi.avecSuites(commandes.lignes, suites), reservations: lu?.reservations }, process.env.SALES_TEST_EMAILS);
         const ids = Object.fromEntries(listTicketDefinitions().map(t => [t.name, t.id]));
         const t = tableau(lu && { ...lu, reservations }, lignes, noms);
         return json(200, { ...resumer(lignes, { ids, noms }), tableau: t && { ...t, tests } });

@@ -52,7 +52,7 @@ function enDevise(donnees, vers) {
   return {
     ...donnees,
     evenements: (donnees.evenements || []).map(e => ({ ...e, devise: vers, prix: (e.prix || []).map(p => ({ ...p, montant: c(p.montant, e.devise) })) })),
-    commandes: (donnees.commandes || []).map(x => ({ ...x, devise: vers, montant: c(x.montant, x.devise), remise: c(x.remise, x.devise) })),
+    commandes: (donnees.commandes || []).map(x => ({ ...x, devise: vers, montant: c(x.montant, x.devise), remise: c(x.remise, x.devise), ...(x.reste ? { reste: c(x.reste, x.devise) } : {}) })),
     voyages: (donnees.voyages || []).map(v => ({ ...v, devise: vers, paye: c(v.paye, v.devise), total: c(v.total, v.devise) })),
   };
 }

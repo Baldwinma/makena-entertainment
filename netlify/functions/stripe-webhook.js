@@ -8,7 +8,10 @@ const {
 const { sendTripConfirmationEmail, sendBalanceConfirmationEmail } = require('./lib/trip-emails');
 const echeances = require('./lib/echeances');
 
-const { prevenirVente } = require('./lib/notif-vente');
+const { prevenirVente, pousserVente } = require('./lib/notif-vente');
+const { verifierStock } = require('./lib/push-stock');
+const push = require('./lib/push');
+const dire = require('./lib/push-messages');
 
 exports.handler = async function(event) {
     if (event.httpMethod !== 'POST') {
@@ -42,7 +45,8 @@ exports.handler = async function(event) {
     if (stripeEvent.type === 'charge.refunded') {
         const charge = stripeEvent.data.object || {};
         const pi = typeof charge.payment_intent === 'object' ? charge.payment_intent && charge.payment_intent.id : charge.payment_intent;
-        if (!charge.refunded || !pi) return { statusCode: 200, body: JSON.stringify({ received: true }) };
+        const prevenirRemboursement = () => push.prevenir('remboursement', dire.remboursement(charge), { id: `${charge.id}-${charge.amount_refunded}` });
+        if (!charge.refunded || !pi) { if (charge.amount_refunded > 0) await prevenirRemboursement(); return { statusCode: 200, body: JSON.stringify({ received: true }) }; }
         const supabase = require('./lib/supabase').getSupabase();
         if (!supabase) { console.error('stripe-webhook: Supabase not configured, refunded tickets not cancelled'); return { statusCode: 500, body: 'Storage unavailable' }; }
         try {
@@ -50,6 +54,7 @@ exports.handler = async function(event) {
             console.log('stripe-webhook: refund recorded,', n, 'ticket(s) cancelled');
             // Acompte d'un paiement en plusieurs fois remboursé : plus aucune échéance prélevée.
             await echeances.arreterPlan(stripe, pi);
+            await prevenirRemboursement();
         } catch (err) {
             console.error('stripe-webhook: refund not recorded:', err && err.message);
             return { statusCode: 500, body: 'Failed to cancel refunded tickets' };
@@ -153,6 +158,7 @@ exports.handler = async function(event) {
             try { await sendBalanceConfirmationEmail(supabase, session.metadata.booking_id); }
             catch (err) { console.error('stripe-webhook: balance confirmation email error:', err); }
         }
+        await pousserVente(session, lineItems);
         return { statusCode: 200, body: JSON.stringify({ received: true }) };
     }
 
@@ -217,6 +223,7 @@ exports.handler = async function(event) {
         }
         /* pixel Meta accepté : réservation envoyée à Meta (montant de ce paiement seulement, acompte ou totalité ; le solde n'est jamais envoyé ; même identifiant à chaque renvoi : Meta la compte une fois) */
         await require('./lib/meta-capi').envoyerAchat(session, { quantite: Number(session.metadata.guest_count) || 1, ids: [String(session.metadata.booking_ref || '').split('-')[0]].filter(Boolean) });
+        await pousserVente(session, lineItems);
         return { statusCode: 200, body: JSON.stringify({ received: true, ...(dejaPaye ? { duplicate: true } : {}) }) };
     }
 
@@ -274,6 +281,9 @@ exports.handler = async function(event) {
         try { await echeances.apresAcompte(stripe, session); }
         catch (err) { console.error('stripe-webhook: payment plan not started:', err && err.message); return { statusCode: 500, body: 'Payment plan not started' }; }
     }
+
+    /* push à l'équipe (vente, release bientôt épuisée ou épuisée) : en dernier, court, ne lève jamais */
+    await Promise.all([pousserVente(session, lineItems), verifierStock(lineItems)]);
 
     if (venteRatee) return { statusCode: 500, body: 'Ambassador sale not recorded' };
     return { statusCode: 200, body: JSON.stringify({ received: true }) };

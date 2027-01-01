@@ -12,6 +12,8 @@ const { delai } = require('./delais');
 const { annulerBilletsRembourses } = require('./remboursement');
 const { getSupabase } = require('./supabase');
 const suivi = require('./suivi-fois');
+const push = require('./push');
+const dire = require('./push-messages');
 
 const JOUR_MS = 86400000;
 const RAPPEL_JOURS = 3;
@@ -157,7 +159,7 @@ async function traiterPlan({ stripe, supabase, pi, jour, envoyer }) {
     const base = { event: pi.metadata.fp_nom || 'your tickets', name: pi.metadata.fp_prenom || 'there' };
     const email = pi.metadata.fp_email;
     const echeances = plan.echeances.map(e => ({ ...e }));
-    let etat = 'actif';
+    let etat = 'actif', aPousser = null;
     const mail = async (type, v, cle, extra) => { if (email && plan.emails[type === 'annulation' ? 'echec' : type] && mails.emails()['fp_' + type].actif !== false) await envoyer({ to: email, ...message(type, { ...base, ...v }, { devise, ...extra }), cle }); };
 
     for (let i = 0; i < echeances.length; i++) {
@@ -193,11 +195,13 @@ async function traiterPlan({ stripe, supabase, pi, jour, envoyer }) {
                 etat = 'annule'; c.annules++;
                 if (supabase) await annulerBilletsRembourses(supabase, { paymentIntentId: pi.id });
                 else console.error('paiement-echeances: Supabase not configured, tickets of', pi.id, 'still valid');
+                aPousser = [dire.carte(base.event, 0, devise, true), `${pi.id}-fin`];
                 await mail('annulation', {}, `fp-annulation-${pi.id}`).catch(x => console.error('paiement-echeances: cancel email failed', pi.id, x.message));
             } else {
                 const prochain = plusJours(jour, NOUVEL_ESSAI_JOURS);
                 echeances[i] = { ...e, etat: 'refuse', essais, prochain };
                 c.refuses++;
+                aPousser = [dire.carte(base.event, e.montant, devise, false), `${pi.id}-${i}-${essais}`];
                 await mail('echec', { amount: montant(e.montant, devise), retry: dateLisible(prochain) }, `fp-echec-${pi.id}-${i}-${essais}`, { bouton: lienCarte(pi.id) })
                     .catch(x => console.error('paiement-echeances: declined email failed', pi.id, x.message));
             }
@@ -210,6 +214,8 @@ async function traiterPlan({ stripe, supabase, pi, jour, envoyer }) {
         await stripe.paymentIntents.update(pi.id, { metadata });
         await tracer(pi, metadata, supabase);
     }
+    /* push à l'équipe une fois l'état gardé chez Stripe */
+    if (aPousser) await push.prevenir('carte', aPousser[0], { id: aPousser[1], supabase: supabase || undefined, max: push.MAX_COURT_MS });
     return c;
 }
 

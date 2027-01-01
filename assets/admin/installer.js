@@ -19,6 +19,16 @@ function maj() {
   document.querySelectorAll('[data-ad-installer]').forEach(b => { b.hidden = cache; });
 }
 
+/** Service worker de l'admin prêt à servir, ou null (navigateur qui n'en veut pas). Sert aux notifications push. */
+export async function enregistrementSW() {
+  try {
+    const r = (await navigator.serviceWorker.getRegistration('/admin/')) || await navigator.serviceWorker.register('/admin/sw.js', { scope: '/admin/' });
+    const w = r.active ? null : r.installing || r.waiting;
+    if (w) await new Promise(ok => { const voir = () => { if (w.state === 'activated' || w.state === 'redundant') ok(); }; w.addEventListener('statechange', voir); voir(); });
+    return r.active ? r : null;
+  } catch { return null; }
+}
+
 /** À appeler une fois, avant le premier affichage. Renvoie false quand la page repart vers /admin/ (ne rien afficher). */
 export function demarrerInstallation() {
   /* l'appli installée vit sous /admin/ : l'onglet ouvert sur /admin y repart, sinon le service worker

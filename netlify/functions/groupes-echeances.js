@@ -9,6 +9,8 @@ const { envoyerResend } = require('./lib/echeances');
 const { getBaseUrl } = require('./lib/url-site');
 const mails = require('./lib/emails-site');
 const G = require('./lib/groupes');
+const push = require('./lib/push');
+const dire = require('./lib/push-messages');
 
 async function traiterGroupes(supabase, { envoyer = envoyerResend, maintenant = new Date() } = {}) {
     const lignes = await toutesLignes(() => supabase.from('app_settings').select('key, value').like('key', G.PREFIXE + '%').order('key'));
@@ -38,6 +40,7 @@ async function traiterGroupes(supabase, { envoyer = envoyerResend, maintenant = 
                 await envoyer({ to: g.parts[0].email, ...G.message('groupe_fin', v, G.lienPart(base, g, 0), liste, '', await soireeMail(g.ticketId)), cle: `groupe-fin-${g.id}` });
                 await G.ecrire(supabase, { ...g, clos: true });
                 r.bilans++;
+                await push.prevenir('groupe', dire.groupeFini(g.nomSoiree || 'Makena', payes, g.parts.filter(p => !p.retire).length), { id: 'fin-' + g.id, supabase });
             }
         } catch (e) {
             r.erreurs++;

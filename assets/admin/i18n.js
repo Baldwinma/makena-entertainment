@@ -135,7 +135,7 @@ const T = {
   bi_places_err: ['Saisissez un nombre entier de places, ou laissez vide.', 'Enter a whole number of seats, or leave empty.'],
   bi_ok: ['{n} enregistré.', '{n} saved.'],
   bi_ok_site: ['Billets enregistrés. Ils sont en vente dans la minute s’ils sont actifs.', 'Tickets saved. Active ones go on sale within a minute.'],
-  ad_nouveau: ['Il y a du nouveau.', 'Something changed.'], ad_actualiser: ['Actualiser', 'Refresh'], ad_ancien: ['Le serveur ne répond pas : ces données datent de quelques minutes.', 'No answer from the server: this data is a few minutes old.'],
+  ad_nouveau: ['Il y a du nouveau.', 'Something changed.'], ad_actualiser: ['Actualiser', 'Refresh'], ad_a_jour: ['À jour, {h}.', 'Up to date, {h}.'], ad_ancien: ['Le serveur ne répond pas : ces données datent de quelques minutes.', 'No answer from the server: this data is a few minutes old.'],
   chargement: ['Chargement…', 'Loading…'],
   fermer: ['Fermer l’aperçu', 'Close preview'],
   apercu_titre: ['Aperçu du brouillon', 'Draft preview'],

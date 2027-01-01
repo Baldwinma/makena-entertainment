@@ -7,6 +7,8 @@ const { getSupabase } = require('./lib/supabase');
 const { champTropLong } = require('./lib/champs');
 const { tropDEnvois, REPONSE_429 } = require('./lib/limite');
 const { getTicketDefinition } = require('./lib/ticket-catalog');
+const push = require('./lib/push');
+const dire = require('./lib/push-messages');
 
 const REINSCRIPTION_MS = 30 * 864e5;
 const PREFIXE = 'site:liste:';
@@ -105,6 +107,8 @@ exports.handler = async function (event) {
         console.error('liste-courte : enregistrement impossible', error.message);
         return json(500, { error: 'We could not save your email. Please try again.' });
     }
+    const quoi = m[1] === 'attente' ? getTicketDefinition(m[2]).name : [...new Set([m[2], ...villes])];
+    await push.prevenir('inscrit', dire.inscrit(m[1], quoi), { id: `${liste}:${empreinte(email)}`, supabase, max: push.MAX_COURT_MS });
     return json(200, { ok: true });
 };
 

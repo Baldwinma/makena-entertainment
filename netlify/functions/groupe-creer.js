@@ -9,6 +9,8 @@ const { placesParSoiree, soireeManquante } = require('./lib/places-pass');
 const { nomsSoirees, nomAffiche } = require('./lib/noms-soirees');
 const { tropDEnvois, REPONSE_429 } = require('./lib/limite');
 const { getBaseUrl } = require('./lib/url-site');
+const push = require('./lib/push');
+const dire = require('./lib/push-messages');
 const G = require('./lib/groupes');
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -96,6 +98,7 @@ exports.handler = async function (event) {
         if (src) await G.relier(supabase, src, g).catch(e => console.error('groupe-creer: crew link not saved', g.id, e && e.message));
 
         await G.inviter(g, getBaseUrl(event));
+        await push.prevenir('groupe', dire.groupe(g.nomSoiree, g.parts.length), { id: g.id, supabase, max: push.MAX_COURT_MS });
         return json(200, { groupe: g.id, lien: `/groupe?g=${g.id}&t=${g.parts[0].t}` });
     } catch (e) {
         console.error('groupe-creer:', e && e.message);

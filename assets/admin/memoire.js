@@ -54,6 +54,8 @@ export function creerMemoire({ lire, surNouveau = () => {}, surEchec = () => {},
     ouvrir,
     /** Lecture d'avance, sans rien afficher. */
     preparer(cle) { const g = gardees.get(cle); if (!g || maintenant() - g.le > FRAIS) demander(cle).catch(() => { /* relu à l'ouverture */ }); },
+    /** Bouton Actualiser : tout est oublié, ces lectures repartent au serveur ; échoue si l'une échoue. */
+    relire(cles) { this.vider(); return Promise.all(cles.map(demander)); },
     /** Après chaque envoi : plus rien de l'ancien état ne peut être montré, même une lecture déjà partie. */
     vider() { epoque++; gardees = new Map(); enCours = new Map(); },
   };

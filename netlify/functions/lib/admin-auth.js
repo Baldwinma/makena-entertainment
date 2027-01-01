@@ -103,6 +103,7 @@ async function requireRole(event, permission, lire) {
 
 module.exports = {
     createAdminToken,
+    motDePasseInchange,
     prolonger,
     requireAdmin,
     requireRole,

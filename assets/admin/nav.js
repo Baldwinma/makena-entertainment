@@ -20,6 +20,10 @@ const TRACES = {
   lune: 'M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z',
   soleil: 'M12 8a4 4 0 1 0 0 8a4 4 0 1 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4',
   fermer: 'M6 6l12 12M18 6 6 18',
+  actualiser: 'M20 11a8 8 0 1 0-2.3 6M20 5v6h-6',
+  cloche: 'M6 10a6 6 0 0 1 12 0c0 5 2 6.5 2 7H4c0-.5 2-2 2-7zM10 20.5h4',
+  corbeille: 'M4 7h16M9 7V4h6v3M6.5 7l1 13h9l1-13M10 11v5M14 11v5', coche: 'M5 12.5l4.5 4.5L19 7.5', nonlu: 'M12 7a5 5 0 1 0 0 10a5 5 0 1 0 0-10z',
+  message: 'M3 6h18v13H3zM3 7l9 7 9-7', carte: 'M3 6h18v13H3zM3 10.5h18M7 15h4', alerte: 'M12 4l9 16H3zM12 10v4M12 17h.01', retour: 'M8 5L4 9l4 4M4 9h10a6 6 0 0 1 0 12H9',
 };
 /* Fond de l'icône (forme pleine, teintée) : visible sur l'onglet actif seulement. */
 const FONDS = {

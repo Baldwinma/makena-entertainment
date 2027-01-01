@@ -5,6 +5,8 @@ const { delai } = require('./lib/delais');
 const { champTropLong } = require('./lib/champs');
 const mails = require('./lib/emails-site');
 const { tropDEnvois, REPONSE_429 } = require('./lib/limite');
+const push = require('./lib/push');
+const dire = require('./lib/push-messages');
 
 const SUJETS = { tickets: 'Tickets', trips: 'Group trips', refunds: 'Refunds', partnership: 'Partnership / press', other: 'Other' };
 const MAIL = /^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]{2,}$/;
@@ -64,5 +66,6 @@ exports.handler = async function (event) {
         console.error('[contact-message] send failed:', e.message);
         return json(502, { error: 'We could not send your message. Try again in a minute.' });
     }
+    await push.prevenir('message', dire.contact(v.topic), { max: push.MAX_COURT_MS });
     return json(200, { ok: true });
 };

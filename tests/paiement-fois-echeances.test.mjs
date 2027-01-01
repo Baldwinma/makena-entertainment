@@ -11,7 +11,7 @@ const fp = require('../netlify/functions/lib/paiement-fois.js');
 const ech = require('../netlify/functions/lib/echeances.js');
 
 const PLAN = { fois: 3, acompte: 2000, total: 6000, echeances: [{ date: '2027-04-05', montant: 2000 }, { date: '2027-05-05', montant: 2000 }], relances: 2, emails: { confirmation: true, rappel: true, recu: true, echec: true } };
-const PI = (o = {}) => ({ id: 'pi_1', currency: 'eur', customer: 'cus_1', payment_method: 'pm_1', metadata: { fp_etat: 'actif', fp_plan: fp.versMeta(PLAN), fp_email: 'ada@example.com', fp_nom: 'Welcome Party', ...o } });
+const PI = (o = {}) => ({ id: 'pi_1', status: 'succeeded', currency: 'eur', customer: 'cus_1', payment_method: 'pm_1', metadata: { fp_etat: 'actif', fp_plan: fp.versMeta(PLAN), fp_email: 'ada@example.com', fp_nom: 'Welcome Party', ...o } });
 
 /** Faux Stripe : `refus` = liste des appels de prélèvement refusés (par ordre). */
 function fauxStripe({ pis = [PI()], refus = [] } = {}) {

@@ -234,11 +234,13 @@ export function codesPromo(commandes, codes, { auj }) {
   return { lignes: liste, parType, total: parType.pass + parType.soiree };
 }
 
-/** Statut d'une commande : payée, remboursée en partie, remboursée ; voyage : acompte tant qu'il reste à payer. */
+/** Statut d'une commande : payée, remboursée en partie, remboursée ; voyage : acompte tant qu'il reste à payer ;
+ *  en plusieurs fois : « fois » en cours, « refus » carte refusée, « echec » arrêtée faute de paiement. */
 export function statutDe(c) {
   if (c.type === 'voyage') return Number(c.reste) > 0 ? 'acompte' : 'paye';
+  if (c.fois?.etat === 'echoue') return 'echec';
   const a = Number(c.annules) || 0;
-  if (!a) return 'paye';
+  if (!a) return { cours: 'fois', refuse: 'refus' }[c.fois?.etat] || 'paye';
   return a >= emis(c) ? 'rembourse' : 'partiel';
 }
 

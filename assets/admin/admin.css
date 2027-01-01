@@ -1073,8 +1073,8 @@ button.vz-rang{cursor:pointer}
 .vz-jauge i::after{content:"";position:absolute;inset:0 auto 0 0;width:var(--p);background:var(--c)}
 .vz .vz-vide{padding:16px 0;color:var(--mut);font-size:15px}
 .vz-savoir li{padding:14px 0;border-bottom:1px solid var(--vz-ligne)}.vz-savoir b{font-weight:600}
-.vz-st--partiel,.vz-st--acompte{color:var(--vz-or)}.vz-st--rembourse{color:var(--danger)}
-html[data-ad-theme=clair] :is(.vz-st--partiel,.vz-st--acompte){color:#8A4B00}
+.vz-st--partiel,.vz-st--acompte,.vz-st--fois{color:var(--vz-or)}.vz-st--rembourse,.vz-st--refus,.vz-st--echec{color:var(--danger)}
+html[data-ad-theme=clair] :is(.vz-st--partiel,.vz-st--acompte,.vz-st--fois){color:#8A4B00}
 .vz-trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
 .vz-trio>div{display:flex;flex-direction:column-reverse;justify-content:flex-end}
 .vz-trio dt{font-size:13px;color:var(--mut)}.vz-trio dd{font-size:19px;font-weight:600;overflow-wrap:anywhere}

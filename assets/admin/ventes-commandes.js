@@ -14,6 +14,7 @@ etendre({
   vc_release: ['Phase', 'Phase'], vc_code: ['Code', 'Code'], vc_statut: ['Statut', 'Status'], vc_scan: ['Entrée', 'Entry'],
   vc_toutes: ['Toutes', 'All'], vc_tous: ['Tous', 'All'], vc_sans_code: ['Sans code', 'No code'],
   vc_st_paye: ['Payée', 'Paid'], vc_st_partiel: ['Remboursée en partie', 'Partly refunded'], vc_st_rembourse: ['Remboursée', 'Refunded'], vc_st_acompte: ['Acompte payé', 'Deposit paid'],
+  vc_st_fois: ['En plusieurs fois', 'In installments'], vc_st_refus: ['Carte refusée', 'Card declined'], vc_st_echec: ['Arrêtée, non payée', 'Stopped, unpaid'], vc_d_fois: ['Paiements', 'Payments'], vc_d_fois_n: ['{p} sur {n} payés', '{p} of {n} paid'], vc_voir_plan: ['Voir les dates de paiement', 'See the payment dates'],
   vc_sc_tous: ['Tout scanné', 'All scanned'], vc_sc_partiel: ['Scan partiel', 'Partly scanned'], vc_sc_aucun: ['Pas scanné', 'Not scanned'],
   vc_n_commandes: ['commandes', 'orders'], vc_n_encaisse: ['encaissés', 'collected'], vc_n_rembourse: ['remboursés', 'refunded'],
   vc_csv: ['Exporter en CSV', 'Export CSV'], vc_effacer: ['Effacer la recherche et les filtres', 'Clear search and filters'],
@@ -49,11 +50,12 @@ export function panneauCommande(ctx, c) {
     el('section', { 'data-vc-detail': c.id },
       ligne('vc_d_soiree', c.soiree), ligne('vc_d_ou', ctx.destinationDe(c)), ligne('vc_d_phase', (c.releases || []).map(r => (r.n > 1 ? `${r.n} × ${r.nom}` : r.nom)).join(', ')),
       rang({ nom: t('vc_statut'), valeur: el('span', { class: 'vz-st vz-st--' + st, texte: t('vc_st_' + st) }) }),
-      c.rembourse ? ligne('vc_d_rembourse', argent(c.rembourse, c.devise)) : null, c.reste ? ligne('vc_d_reste', argent(c.reste, c.devise)) : null,
+      c.rembourse ? ligne('vc_d_rembourse', argent(c.rembourse, c.devise)) : null, c.fois ? ligne('vc_d_fois', t('vc_d_fois_n', { p: nombre(c.fois.payes), n: nombre(c.fois.fois) })) : null, c.reste ? ligne('vc_d_reste', argent(c.reste, c.devise)) : null,
       c.code ? ligne('vc_d_code', c.remise ? t('vc_d_remise', { c: c.code, m: argent(c.remise, c.devise) }) : c.code) : null,
       sc.total ? ligne('vc_d_entree', t('vc_d_scan', { f: sc.faits, n: sc.total })) : null, ligne('vc_d_client', c.email), ligne('vc_d_paiement', c.paiement)),
     soirees.length ? el('section', {}, el('h3', { texte: t('vc_d_soirees') }), el('ul', { class: 'vz-liste', role: 'list', 'data-vc-soirees': true }, ...soirees.map(x => el('li', {}, rang({ nom: x.nom, valeur: t('vc_d_so_n', { n: x.n, f: x.scannes }), sous: jourMois(x.date) }))))) : null,
     el('div', { class: 'vz-actes' },
+      c.fois && ctx.voirPlan ? el('button', { type: 'button', class: 'vz-bt', 'data-vc-plan': c.paiement, texte: t('vc_voir_plan'), onclick: async e => { const b = e.currentTarget; b.disabled = true; b.setAttribute('aria-busy', 'true'); await ctx.voirPlan(c.paiement); b.disabled = false; b.removeAttribute('aria-busy'); } }) : null,
       !voyage && ctx.connue(c.evenement) ? el('button', { type: 'button', class: 'vz-bt', 'data-vc-soiree': c.evenement, texte: t('vc_voir_soiree'), onclick: () => ctx.ouvrirSoiree(c.evenement) }) : null,
       voyage ? el('button', { type: 'button', class: 'vz-bt', 'data-vc-resas': true, texte: t('vc_voir_resas'), onclick: () => { fermerPanneau(); ctx.ouvrirVoyages(); } }) : null,
       c.email ? el('a', { class: 'vz-bt', href: 'mailto:' + c.email, texte: t('vc_ecrire') }) : null,
@@ -80,7 +82,7 @@ export function vueCommandes(ctx) {
   const barre = () => [
     choix('tri', t('vc_trier'), TRIS.map(x => [x, t('vc_t_' + x)]), `${e.tri}_${e.sens}`, v => { [e.tri, e.sens] = v.split('_'); }),
     filtre('release', releases.map(x => [x, x]), 'vc_toutes'), filtre('code', [['sans', t('vc_sans_code')], ...codes.map(x => [x, x])]),
-    filtre('statut', ['paye', 'partiel', 'rembourse', 'acompte'].map(x => [x, t('vc_st_' + x)])), filtre('scan', ['tous', 'partiel', 'aucun'].map(x => [x, t('vc_sc_' + x)]))];
+    filtre('statut', ['paye', 'fois', 'refus', 'echec', 'partiel', 'rembourse', 'acompte'].map(x => [x, t('vc_st_' + x)])), filtre('scan', ['tous', 'partiel', 'aucun'].map(x => [x, t('vc_sc_' + x)]))];
   const q = el('input', { id: 'vt-q', type: 'search', class: 'vz-cherche', autocomplete: 'off', enterkeyhint: 'search', placeholder: t('vc_chercher_ex'), 'aria-label': t('vc_chercher'), value: e.q });
   q.addEventListener('input', () => { e.q = q.value.trim(); e.page = 0; dessiner(); });
   const resume = el('span'), champs = el('div', { class: 'mka-filtres vz-champs', role: 'group', 'aria-label': t('vc_groupe') }, ...barre());

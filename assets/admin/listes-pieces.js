@@ -1,11 +1,12 @@
-// Ventes › Clients › Listes et groupes : pièces communes (bascule Inscrits / Groupes, filtres en ligne, recherche, copie, erreur de lecture).
+// Ventes › Clients › Listes et groupes : pièces communes (bascule Inscrits / Groupes / Plusieurs fois, filtres en ligne, recherche, copie, erreur de lecture).
 import { t, etendre } from './i18n.js';
 import { el, remplir, titre as enAffiche } from './dom.js';
 import { onglets } from './mouvement.js';
 import { enAnglais, nombre, section } from './ventes-pieces.js';
 
 etendre({
-  lg_inscrits: ['Inscrits', 'Sign-ups'], lg_groupes: ['Groupes', 'Groups'], lg_choix: ['Inscrits ou paiements en groupe', 'Sign-ups or group payments'],
+  lg_inscrits: ['Inscrits', 'Sign-ups'], lg_groupes: ['Groupes', 'Groups'], lg_fois: ['Plusieurs fois', 'Installments'], lg_choix: ['Inscrits, paiements en groupe ou en plusieurs fois', 'Sign-ups, group payments or installments'],
+  lg_refus: ['{n} cartes refusées', '{n} declined cards'], lg_refus1: ['1 carte refusée', '1 declined card'],
   lg_presse: ['{n} délais finissent dans moins de 24 h', '{n} deadlines end within 24 h'], lg_presse1: ['1 délai finit dans moins de 24 h', '1 deadline ends within 24 h'],
   lg_erreur: ['Lecture impossible.', 'Could not load this list.'], lg_reessayer: ['Réessayer', 'Try again'],
   lg_copie_err: ['Copie refusée par l’appareil. Utilisez l’export CSV.', 'This device blocked the copy. Use the CSV export.'],
@@ -16,11 +17,12 @@ export const dateCourte = s => { const d = new Date(s || NaN); return Number.isN
 export const dateHeure = s => { const d = new Date(s || NaN); return Number.isNaN(d.getTime()) ? '' : d.toLocaleString(locale(), { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }); };
 
 /** Un titre, une bascule, une seule liste à la fois. Chaque côté est lu quand il s'affiche la première fois, puis gardé. */
-export function listesEtGroupes(titre, lectures) {
-  const cotes = { listes: el('div', { role: 'tabpanel', id: 'lg-listes', 'data-ve-listes': true }), groupes: el('div', { role: 'tabpanel', id: 'lg-groupes', 'data-ve-groupes': true, hidden: true }) };
+export function listesEtGroupes(titre, lectures, { refus = 0 } = {}) {
+  const cotes = { listes: el('div', { role: 'tabpanel', id: 'lg-listes', 'data-ve-listes': true }), groupes: el('div', { role: 'tabpanel', id: 'lg-groupes', 'data-ve-groupes': true, hidden: true }),
+    fois: el('div', { role: 'tabpanel', id: 'lg-fois', 'data-ve-fois': true, hidden: true }) };
   const lus = new Set();
   const lire = c => { if (!lus.has(c)) { lus.add(c); lectures[c](cotes[c]); } };
-  const barre = onglets({ titre: t('lg_choix'), actif: 'listes', attr: 'data-lg-onglet', liste: [{ cle: 'listes', nom: t('lg_inscrits') }, { cle: 'groupes', nom: t('lg_groupes') }],
+  const barre = onglets({ titre: t('lg_choix'), actif: 'listes', attr: 'data-lg-onglet', liste: [{ cle: 'listes', nom: t('lg_inscrits') }, { cle: 'groupes', nom: t('lg_groupes') }, { cle: 'fois', nom: t('lg_fois') }],
     surChoix: (c, sens) => {
       for (const [k, z] of Object.entries(cotes)) z.hidden = k !== c;
       lire(c);
@@ -28,12 +30,14 @@ export function listesEtGroupes(titre, lectures) {
     } });
   barre.classList.add('lg-bascule');
   for (const b of barre.querySelectorAll('[role=tab]')) { b.id = 'lg-o-' + b.dataset.lgOnglet; b.setAttribute('aria-controls', 'lg-' + b.dataset.lgOnglet); cotes[b.dataset.lgOnglet].setAttribute('aria-labelledby', b.id); }
-  const bloc = section('listes', titre, {}, barre, cotes.listes, cotes.groupes);
+  const bloc = section('listes', titre, {}, barre, cotes.listes, cotes.groupes, cotes.fois);
   /* pastille : un délai de groupe finit bientôt ; remise à jour quand l'écran Groupes se relit */
-  const alerter = n => {
-    const b = barre.querySelector('[data-lg-onglet=groupes]'); b.querySelector('.lg-alerte')?.remove();
-    if (n) b.append(el('span', { class: 'lg-alerte', 'data-lg-alerte': n }, el('span', { 'aria-hidden': 'true', texte: String(n) }), el('span', { class: 'mka-cache', texte: ' ' + t(n > 1 ? 'lg_presse' : 'lg_presse1', { n }) })));
+  const pastille = (onglet, n, un, des) => {
+    const b = barre.querySelector(`[data-lg-onglet=${onglet}]`); b.querySelector('.lg-alerte')?.remove();
+    if (n) b.append(el('span', { class: 'lg-alerte', 'data-lg-alerte': n }, el('span', { 'aria-hidden': 'true', texte: String(n) }), el('span', { class: 'mka-cache', texte: ' ' + t(n > 1 ? des : un, { n }) })));
   };
+  const alerter = n => pastille('groupes', n, 'lg_presse1', 'lg_presse');
+  pastille('fois', refus, 'lg_refus1', 'lg_refus'); /* cartes refusées : connues avec les ventes */
   bloc.addEventListener('lg-presses', e => alerter(e.detail));
   /* rien n'est lu tant que le bloc est loin sous l'écran */
   const vue = new IntersectionObserver(l => { if (l.some(x => x.isIntersecting)) { vue.disconnect(); lire('listes'); lectures.alerte?.().then(alerter).catch(e => console.error('groupes : pastille non lue', e?.message)); } }, { rootMargin: '500px' });

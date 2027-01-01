@@ -10,6 +10,8 @@ const mails = require('./emails-site');
 const gab = require('./gabarit-mail');
 const { delai } = require('./delais');
 const { annulerBilletsRembourses } = require('./remboursement');
+const { getSupabase } = require('./supabase');
+const suivi = require('./suivi-fois');
 
 const JOUR_MS = 86400000;
 const RAPPEL_JOURS = 3;
@@ -81,6 +83,11 @@ function lienValide(pi, s) {
 
 const prenom = nom => String(nom || '').trim().split(/\s+/)[0] || 'there';
 
+/** Trace pour l'écran Ventes, avec les métadonnées qui viennent de changer. Ne lève jamais. */
+async function tracer(pi, metadata, base = getSupabase()) {
+    if (base) await suivi.noter(base, [suivi.resumer({ ...pi, metadata: { ...pi.metadata, ...metadata } })]);
+}
+
 /** Adresse et soirées gardées sur le paiement, puis e-mail de l'échéancier. Rien si déjà fait (renvoi de Stripe). */
 async function apresAcompte(stripe, session, envoyer = envoyerResend) {
     const pi = typeof session.payment_intent === 'object' && session.payment_intent ? session.payment_intent : await stripe.paymentIntents.retrieve(session.payment_intent);
@@ -96,6 +103,7 @@ async function apresAcompte(stripe, session, envoyer = envoyerResend) {
         await envoyer({ to: email, ...m, cle: `fp-confirmation-${pi.id}` });
     }
     await stripe.paymentIntents.update(pi.id, { metadata: { fp_email: email || '', fp_nom: noms, fp_prenom: nom } });
+    await tracer(pi);
     return true;
 }
 
@@ -120,6 +128,7 @@ async function arreterPlan(stripe, piId) {
     const pi = await stripe.paymentIntents.retrieve(piId);
     if (pi?.metadata?.fp_etat !== 'actif') return false;
     await stripe.paymentIntents.update(piId, { metadata: { fp_etat: 'annule' } });
+    await tracer(pi, { fp_etat: 'annule' });
     return true;
 }
 
@@ -130,7 +139,7 @@ async function tousLesPlansActifs(stripe) {
     let page;
     do {
         const r = await stripe.paymentIntents.search({ query: "metadata['fp_etat']:'actif'", limit: 100, ...(page ? { page } : {}) });
-        liste.push(...(r.data || []));
+        liste.push(...(r.data || []).filter(suivi.encaisse)); /* premier paiement jamais encaissé : rien à prélever */
         page = r.has_more ? r.next_page : null;
     } while (page);
     return liste;
@@ -197,7 +206,9 @@ async function traiterPlan({ stripe, supabase, pi, jour, envoyer }) {
     }
     const changes = c.payes || c.refuses || c.annules;
     if (changes || etat !== 'actif') {
-        await stripe.paymentIntents.update(pi.id, { metadata: { fp_etat: etat, fp_plan: fp.versMeta({ ...plan, echeances }) } });
+        const metadata = { fp_etat: etat, fp_plan: fp.versMeta({ ...plan, echeances }) };
+        await stripe.paymentIntents.update(pi.id, { metadata });
+        await tracer(pi, metadata, supabase);
     }
     return c;
 }

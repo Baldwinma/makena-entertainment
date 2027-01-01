@@ -40,7 +40,7 @@ export function tableauVentes(donnees, { titre, catalogue = [], fonction = null,
   /* contenus lus à la demande, gardés d'une vue à l'autre */
   const plis = {
     voyages: pli('voyages', t('vs_resas_t'), lectures.voyages, { attrs: { id: 've-voyages', 'data-ve-voyages': true } }), afriskii: pli('afriskii', t('vs_afriskii'), lectures.afriskii, { attrs: { 'data-ve-afriskii': true } }),
-    listes: listesEtGroupes(t('vk_listes'), lectures),
+    listes: listesEtGroupes(t('vk_listes'), lectures, { refus: (donnees.commandes || []).filter(c => c.fois?.etat === 'refuse').length }),
   };
 
   /* visites : une lecture par période, partagée par toutes les vues ; une lecture ratée se retente */
@@ -111,7 +111,7 @@ export function tableauVentes(donnees, { titre, catalogue = [], fonction = null,
       toutesLignes: paresseux(() => remplissage(evenements, tableau(donnees, { devise: fl.devise }).commandes.filter(c => c.type !== 'voyage'), { auj })),
       connue: id => [...evenements, ...catalogue].some(e => e.id === id), destinationDe: c => (c.type === 'voyage' ? t('vt_ty_voyage') : ctx.nomDest(destination(c.evenement))),
       visites: fonction ? () => lireVisites(fl) : null, visitesLues: () => lues.get(cleDe(fl))?.d || null, visitesPrec: () => (prec ? lireVisites(prec) : Promise.resolve(null)),
-      aller: ouvrirOnglet, ouvrirVoyages, ouvrirSoiree: (id, o) => panneauSoiree(ctx, id, o),
+      aller: ouvrirOnglet, ouvrirVoyages, voirPlan: lectures.plan, ouvrirSoiree: (id, o) => panneauSoiree(ctx, id, o),
       voirCommandes: ch => { reglerCommandes(etat, ch); ouvrirOnglet('commandes'); }, voirSoiree: id => { fermerPanneau(); poser({ type: '', destination: '', evenement: id }); ouvrirOnglet('resume'); },
     };
     return ctx;

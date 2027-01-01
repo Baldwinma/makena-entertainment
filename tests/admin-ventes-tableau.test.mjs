@@ -50,6 +50,15 @@ routes['**/.netlify/functions/admin-groupes'] = r => r.fulfill(json(200, { group
   { id: 'bbbbbbbbbbbb', ticketId: 'pt_vip', nomSoiree: 'VIP Infinite', tierName: 'VIP', montant: 30000, devise: 'eur', cree: ilYa(1), expire: new Date(Date.now() + 5.5 * 3600000).toISOString(), clos: false, payees: 1,
     parts: [{ nom: 'Lio', email: 'lio@x.io', statut: 'attente' }, { nom: 'Ana', email: 'ana@x.io', statut: 'paye' }, { nom: 'Bob', email: 'bob@x.io', statut: 'attente' }] },
 ] }));
+const PF = (id, nom, etat, paye, reste, echeances, prochaine = null, billet = 'VIP Infinite') => ({ id, nom, email: nom.toLowerCase() + '@x.io', etat, billet, devise: 'eur', cree: '2026-12-01T10:00:00Z', paye, reste, payes: echeances.filter(e => e.etat === 'paye').length, fois: echeances.length, prochaine, echeances, commande: null });
+const ECH = (date, etat, prochain) => ({ date, montant: 10000, etat, ...(prochain ? { prochain } : {}) });
+const PLANS = [
+  PF('pi_s', 'Sol', 'solde', 20000, 0, [ECH('2026-11-01', 'paye'), ECH('2026-12-01', 'paye')], null, 'Elite'),
+  PF('pi_2', 'Bo', 'cours', 20000, 10000, [ECH('2026-12-01', 'paye'), ECH('2027-01-01', 'paye'), ECH('2027-02-01', 'a_payer')], { date: '2027-02-01', montant: 10000 }),
+  PF('pi_r', 'Rita', 'refuse', 10000, 20000, [ECH('2026-12-01', 'paye'), ECH('2027-01-01', 'refuse', '2027-01-03'), ECH('2027-02-01', 'a_payer')], { date: '2027-01-03', montant: 10000 }),
+  PF('pi_e', 'Eve', 'echoue', 10000, 0, [ECH('2026-10-01', 'paye'), ECH('2026-11-01', 'refuse'), ECH('2026-12-01', 'a_payer')]),
+];
+routes['**/.netlify/functions/admin-paiements-fois'] = r => r.fulfill(json(200, { plans: PLANS, illisibles: 0 }));
 const ids = (p, sel, attr) => p.$$eval(sel, (l, a) => l.filter(x => x.getClientRects().length).map(x => x.getAttribute(a)), attr);
 const ouvrir = async (b, largeur) => {
   const p = await ouvrirAdmin(b, srv, { largeur, routes });
@@ -398,4 +407,45 @@ test('inscrits : « A acheté » se voit, « Pas encore acheté » filtre la lis
     assert.match(await p.textContent('[data-ls-achats]'), /Welcome Party/);
     await p.context().close();
   }
+});
+
+test('plusieurs fois : cartes refusées d’abord, payé et reste, filtres par pass et par état, dates d’un client', async () => {
+  for (const largeur of [375, 1280]) for (const theme of ['noir', 'clair']) {
+    const p = await ouvrir(b, largeur);
+    if (theme === 'clair') await p.evaluate(() => { document.documentElement.dataset.adTheme = 'clair'; });
+    await onglet(p, 'clients'); await p.click('[data-lg-onglet="fois"]'); await p.waitForSelector('[data-pf-plan]');
+    assert.deepEqual(await ids(p, '[data-pf-plan]', 'data-pf-plan'), ['pi_r', 'pi_2', 'pi_s', 'pi_e']);
+    const t = (await textes(p, '[data-pf-plan="pi_2"]'))[0];
+    assert.match(t, /Bo.*(2 sur 3 payés|2 of 3 paid).*VIP Infinite.*200.*100.*(Prochain le|Next on)/);
+    assert.match((await textes(p, '[data-pf-plan="pi_r"]'))[0], /(nouvel essai le|retry on)/);
+    assert.match((await textes(p, '[data-pf-compte] dd')).join('|'), /^2\|.*600.*\|.*300/);
+    await controles(p, largeur);
+    if (process.env.CAPTURES) { await p.locator('[data-vz-bloc=listes]').scrollIntoViewIfNeeded(); await p.locator('[data-vz-bloc=listes]').screenshot({ path: `${process.env.CAPTURES}/fois-${largeur}-${theme}.png` }); }
+    await p.selectOption('#pf-billet', 'Elite'); assert.deepEqual(await ids(p, '[data-pf-plan]', 'data-pf-plan'), ['pi_s']);
+    await p.selectOption('#pf-billet', ''); await p.click('[data-pf-filtre="refuse"]'); assert.deepEqual(await ids(p, '[data-pf-plan]', 'data-pf-plan'), ['pi_r']);
+    await p.click('[data-pf-plan="pi_r"]'); await p.waitForSelector('.vz-pan[open] [data-pf-dates]');
+    assert.equal(await p.locator('[data-pf-dates] li').count(), 3);
+    assert.match(await p.getAttribute('[data-pf-stripe]', 'href'), /^https:\/\/dashboard\.stripe\.com\/payments\/pi_r$/);
+    await controles(p, largeur);
+    if (process.env.CAPTURES) await p.screenshot({ path: `${process.env.CAPTURES}/fois-pan-${largeur}-${theme}.png` });
+    await p.context().close();
+  }
+});
+
+test('commande payée en plusieurs fois : statut, reste, dates au doigt, pastille de carte refusée ; lecture ratée : Réessayer', async () => {
+  const p = await ouvrir(b, 375);
+  const T = { ...TABLEAU, commandes: TABLEAU.commandes.map(c => (c.id === 'c2' ? { ...c, montant: 20000, reste: 10000, fois: { etat: 'cours', payes: 2, fois: 3 } } : c.id === 'c1' ? { ...c, reste: 500, fois: { etat: 'refuse', payes: 1, fois: 2 } } : c)) };
+  await p.route('**/.netlify/functions/admin-sales-summary', r => r.fulfill(json(200, { ...RESUME, tableau: T })));
+  await p.reload(); await p.waitForSelector('[data-vt] [data-tuile="encaisse"]');
+  await onglet(p, 'commandes'); await p.click('[data-vc-filtres] summary'); await p.selectOption('#vc-statut', 'fois');
+  assert.deepEqual(await ids(p, '[data-vc-ouvrir]', 'data-vc-ouvrir'), ['c2']);
+  await p.click('[data-vc-ouvrir="c2"]');
+  assert.match(await p.textContent('[data-vc-detail]'), /(2 sur 3 payés|2 of 3 paid)/);
+  await p.click('[data-vc-plan="pi_2"]'); await p.waitForSelector('.vz-pan[open] [data-pf-dates="pi_2"]');
+  assert.deepEqual(p.errs, []);
+  await fermer(p); await onglet(p, 'clients');
+  assert.match(await p.textContent('[data-lg-onglet="fois"] .lg-alerte'), /1 (carte refusée|declined card)/);
+  await p.route('**/.netlify/functions/admin-paiements-fois', r => r.fulfill(json(502, { error: 'x' })));
+  await p.click('[data-lg-onglet="fois"]'); await p.waitForSelector('[data-ve-fois] [data-lg-reessayer]');
+  await p.context().close();
 });

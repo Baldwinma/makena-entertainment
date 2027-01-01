@@ -96,7 +96,10 @@
   const openRow = (id, now) => { const row = id && d.getElementById(id); if (!row || !board.contains(row)) return false;
    const b = $('.bk2', row); barre(row);
    row.scrollIntoView({ behavior: RM || now ? 'auto' : 'smooth', block: 'nearest' }); b.focus({ preventScroll: true }); return true; };
-  if (/^#ev-[a-z]+$/.test(location.hash)) { const id = location.hash.slice(1); openRow(id, true); /* les hauteurs bougent au chargement des polices : on recale */ (d.fonts ? d.fonts.ready : Promise.resolve()).then(() => openRow(id, true)); }
+  if (/^#ev-[a-z]+$/.test(location.hash)) { const id = location.hash.slice(1); openRow(id, true); /* les hauteurs bougent au chargement des polices : on recale */ (d.fonts ? d.fonts.ready : Promise.resolve()).then(() => openRow(id, true)); 
+   /* le navigateur saute aussi à l'ancre de son côté et peut retirer le focus après nous : on le rend une fois la page chargée */
+   const rendre = () => requestAnimationFrame(() => { const b = $('.bk2', d.getElementById(id)); if (b && d.activeElement === d.body) b.focus({ preventScroll: true }); });
+   if (d.readyState === 'complete') rendre(); else addEventListener('load', rendre, { once: true }); }
  }
 
  /* bandeau des genres : défile, accélère avec le défilement de la page */

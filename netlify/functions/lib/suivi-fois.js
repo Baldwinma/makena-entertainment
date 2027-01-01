@@ -7,6 +7,8 @@ const { toutesLignes } = require('./lignes');
 
 const PREFIXE = 'site:fois-suivi:';
 const DELAI_TRACE_MS = 4000;
+const CLE_LU = 'site:fois-lu'; /* dernière lecture complète chez Stripe (hors du préfixe des traces) */
+const LECTURE_MS = 10 * 60000;
 const RANG = { cours: 0, refuse: 1, solde: 2, echoue: 2, annule: 2 }; /* un plan avance, il ne revient pas en arrière */
 const ETATS_STRIPE = ['actif', 'solde', 'annule'];
 
@@ -79,6 +81,27 @@ async function ecrire(supabase, plans) {
     if (error) throw error;
 }
 
+/** Traces à jour, pour l'écran Ventes : Stripe est relu au plus toutes les 10 minutes. Sans cela, une commande payée en
+ *  plusieurs fois avant l'arrivée du suivi serait dite « Payée ». Stripe muet ou en panne : les traces connues. */
+async function aJour(supabase, creer, maintenant = Date.now(), delaiMs = DELAI_TRACE_MS) {
+    const [traces, { data, error }] = await Promise.all([lire(supabase), supabase.from('app_settings').select('value').eq('key', CLE_LU).maybeSingle()]);
+    if (!error && data && maintenant - Date.parse(data.value) < LECTURE_MS) return traces;
+    let minuterie;
+    const trop = new Promise((_, ko) => { minuterie = setTimeout(() => ko(new Error('Stripe trop lent')), delaiMs); });
+    try {
+        const plans = (await Promise.race([lister(creer()), trop])).map(resumer).filter(Boolean);
+        for (const { id, etat, suite, reste, payes, fois } of plans) {
+            const v = { etat, suite, reste, payes, fois }, a = traces.get(id);
+            if (!a || avance(a, v)) traces.set(id, v);
+        }
+        await noter(supabase, plans);
+        const { error: refus } = await supabase.from('app_settings').upsert({ key: CLE_LU, value: new Date(maintenant).toISOString() }, { onConflict: 'key' });
+        if (refus) console.error('suivi-fois : date de lecture non gardée', refus.message);
+    } catch (e) { console.error('suivi-fois : Stripe non relu', e && e.message); }
+    finally { clearTimeout(minuterie); }
+    return traces;
+}
+
 /** Commandes avec leurs paiements suivants dans le montant (datés de la commande, comme le solde d'un voyage). */
 function avecSuites(commandes, traces) {
     return commandes.map(o => {
@@ -87,4 +110,4 @@ function avecSuites(commandes, traces) {
     });
 }
 
-module.exports = { PREFIXE, encaisse, resumer, lister, lire, noter, avecSuites };
+module.exports = { PREFIXE, encaisse, resumer, lister, lire, aJour, noter, avecSuites };

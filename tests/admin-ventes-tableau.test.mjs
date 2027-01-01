@@ -441,6 +441,7 @@ test('commande payée en plusieurs fois : statut, reste, dates au doigt, pastill
   assert.deepEqual(await ids(p, '[data-vc-ouvrir]', 'data-vc-ouvrir'), ['c2']);
   await p.click('[data-vc-ouvrir="c2"]');
   assert.match(await p.textContent('[data-vc-detail]'), /(2 sur 3 payés|2 of 3 paid)/);
+  assert.match(await p.textContent('[data-vc-detail] .vz-st'), /^(Payée en partie, reste 1 paiement|Partly paid, 1 payment left)$/);
   await p.click('[data-vc-plan="pi_2"]'); await p.waitForSelector('.vz-pan[open] [data-pf-dates="pi_2"]');
   assert.deepEqual(p.errs, []);
   await fermer(p); await onglet(p, 'clients');

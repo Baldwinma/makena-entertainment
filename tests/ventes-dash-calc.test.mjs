@@ -1,7 +1,7 @@
 // Ventes (dashboard) : calculs purs des visuels.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { periodePrecedente, serieJour, ouvertures, remplissage, anneaux, choisirEdition, rythme, chaleur, codesPromo, statutDe, scanDe, filtrerCommandes } from '../assets/admin/ventes-dash-calc.js';
+import { periodePrecedente, serieJour, ouvertures, remplissage, anneaux, choisirEdition, rythme, chaleur, codesPromo, paiementsRestants, statutDe, scanDe, filtrerCommandes } from '../assets/admin/ventes-dash-calc.js';
 
 const evs = [
   { id: 'w', nom: 'Welcome', date: '2027-06-05', annee: '2027', destination: 'pt', type: 'soiree', prix: [{ nom: 'Early', montant: 3000, capacite: 10 }, { nom: 'Second', montant: 4000, capacite: 20 }, { nom: 'Final', montant: 5000, capacite: 20 }] },
@@ -119,6 +119,10 @@ test('statut et scan d\'une commande', () => {
   assert.equal(statutDe(cmd('a', 'w', '', 2, 1, { annules: 1 })), 'partiel');
   assert.equal(statutDe(cmd('a', 'w', '', 2, 1, { annules: 2 })), 'rembourse');
   assert.equal(statutDe({ type: 'voyage', reste: 100 }), 'acompte');
+  const fois = (etat, payes, x = {}) => cmd('a', 'w', '', 2, 1, { fois: { etat, payes, fois: 3 }, ...x });
+  assert.deepEqual(['cours', 'refuse', 'solde', 'echoue'].map(e => statutDe(fois(e, 1))), ['fois', 'refus', 'paye', 'echec']);
+  assert.deepEqual([statutDe(fois('cours', 1, { annules: 1 })), statutDe(fois('cours', 1, { annules: 2 }))], ['fois', 'rembourse'], 'encore dû : jamais « payée »');
+  assert.deepEqual([fois('cours', 1), fois('refuse', 2), fois('solde', 3), fois('annule', 1), cmd('a', 'w', '', 1, 1)].map(paiementsRestants), [2, 1, 0, 0, 0]);
   assert.deepEqual(scanDe(cmd('a', 'w', '', 2, 1, { releases: [{ nom: 'E', n: 3 }], scannes: 1 })), { faits: 1, total: 3, etat: 'partiel' });
   assert.equal(scanDe(cmd('a', 'w', '', 1, 1, { scannes: 1 })).etat, 'tous');
   assert.equal(scanDe(cmd('a', 'w', '', 1, 1)).etat, 'aucun');

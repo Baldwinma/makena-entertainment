@@ -240,9 +240,12 @@ export function statutDe(c) {
   if (c.type === 'voyage') return Number(c.reste) > 0 ? 'acompte' : 'paye';
   if (c.fois?.etat === 'echoue') return 'echec';
   const a = Number(c.annules) || 0;
-  if (!a) return { cours: 'fois', refuse: 'refus' }[c.fois?.etat] || 'paye';
-  return a >= emis(c) ? 'rembourse' : 'partiel';
+  if (a && a >= emis(c)) return 'rembourse';
+  /* des paiements restent dus : cela se voit avant un remboursement partiel (qui a sa propre ligne) */
+  return { cours: 'fois', refuse: 'refus' }[c.fois?.etat] || (a ? 'partiel' : 'paye');
 }
+/** Paiements encore dus d'une commande en plusieurs fois. */
+export const paiementsRestants = c => (['cours', 'refuse'].includes(c.fois?.etat) ? Math.max(0, (Number(c.fois.fois) || 0) - (Number(c.fois.payes) || 0)) : 0);
 
 /** Scan d'une commande : billets scannés sur billets émis. */
 export function scanDe(c) {

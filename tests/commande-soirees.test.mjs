@@ -60,8 +60,10 @@ test('panneau de détail : soirées choisies du pass, une ligne chacune, sans d�
     await p.click('[data-vc-ouvrir="k1"]');
     const lignes = await p.$$eval('[data-vc-soirees] li', l => l.map(x => x.textContent.replace(/\s+/g, ' ').trim()));
     assert.equal(lignes.length, 2, lignes.join(' | '));
-    assert.match(lignes[0], /Welcome Party/); assert.match(lignes[0], /× 2/); assert.match(lignes[0], /1\/2/);
-    assert.match(lignes[1], /Closing Night/); assert.match(lignes[1], /× 1/);
+    assert.match(lignes[0], /Welcome Party/); assert.match(lignes[0], /1 sur 2 scannés|1 of 2 scanned/);
+    assert.match(lignes[1], /Closing Night/); assert.match(lignes[1], /Pas scanné|Not scanned/);
+    assert.ok(lignes.every(l => !/[×,]|\d\/\d|\(s\)/.test(l)), 'des mots, pas « × 1, 0/1 » : ' + lignes.join(' | '));
+    if (process.env.CAPTURES) await (await p.$('[data-vc-soirees]')).screenshot({ path: `${process.env.CAPTURES}/soirees-${largeur}.png` });
     const hauteurs = await p.$$eval('[data-vc-soirees] li', l => l.map(x => x.getBoundingClientRect().height));
     assert.ok(hauteurs.every(h => h < 70), 'chaque soirée tient sur peu de place : ' + hauteurs);
     assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'pas de débordement à ' + largeur);

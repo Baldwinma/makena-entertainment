@@ -1,5 +1,5 @@
 // Vue d'ensemble des ventes (écran Ventes de l'admin) : totaux, ventes par jour sur 30 jours, classement des soirées
-// et dernières commandes. Lit seulement les commandes payées (event_orders) : aucun appel à Stripe, réponse rapide.
+// et dernières commandes. Lit les commandes payées (event_orders) ; Stripe n'est relu que pour les paiements en plusieurs fois, au plus toutes les 10 minutes.
 // Montants bruts encaissés, paiements en plusieurs fois compris : les remboursements se lisent dans le détail d'une soirée (admin-event-orders).
 const { chargerBilletsSite } = require('./lib/site-tickets');
 const { nomsSoirees } = require('./lib/noms-soirees');
@@ -14,6 +14,7 @@ const { chargerSejours, nomsSejours } = require('./lib/trips');
 const { fetchRates } = require('./lib/currency');
 const { emailsDeTest } = require('./lib/agent-ventes');
 const suivi = require('./lib/suivi-fois');
+const { creerStripe } = require('./lib/stripe');
 
 const JOURS = 30;
 const RECENTES = 8;
@@ -140,8 +141,8 @@ exports.handler = async function(event) {
             .order('id', { ascending: true })).then(lignes => ({ lignes }), erreur => ({ erreur })),
         nomsSoirees(), /* soirées et pass renommés dans l'admin : nom actuel */
         lireTableau(supabase),
-        /* paiements en plusieurs fois : ce qui a été prélevé après le premier paiement (trace, sans appel à Stripe) */
-        suivi.lire(supabase).catch(err => { console.error('admin-sales-summary: paiements en plusieurs fois non lus', err.message); return new Map(); }),
+        /* paiements en plusieurs fois : ce qui a été prélevé après le premier paiement (traces, Stripe relu au plus toutes les 10 minutes) */
+        (process.env.STRIPE_SECRET_KEY ? suivi.aJour(supabase, creerStripe) : suivi.lire(supabase)).catch(err => { console.error('admin-sales-summary: paiements en plusieurs fois non lus', err.message); return new Map(); }),
     ]);
     try {
         if (commandes.erreur) throw commandes.erreur;

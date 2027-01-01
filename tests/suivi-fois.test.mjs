@@ -107,6 +107,20 @@ test('un plan arrêté ou une carte refusée ne redevient pas « en cours » par
   await noter('actif', [E('2027-01-05')]); assert.equal(await etat(), 'annule');
 });
 
+test('écran Ventes : une commande en plusieurs fois sans trace est retrouvée chez Stripe, relu toutes les 10 minutes', async () => {
+  const base = fausseBase({ app_settings: [] }, { reel: true }), t0 = Date.parse('2027-01-01T10:00:00Z'), MIN = 60000;
+  let lectures = 0, rate = false;
+  const creer = () => ({ paymentIntents: { search: async () => { lectures++; if (rate) throw new Error('panne'); return { data: [PI('pi_vieux', 'actif', [E('2027-02-05'), E('2027-03-05')])], has_more: false }; } } });
+  const etat = async t => (await suivi.aJour(base, creer, t)).get('pi_vieux');
+  assert.deepEqual(await etat(t0), { etat: 'cours', suite: 0, reste: 20000, payes: 1, fois: 3 });
+  assert.equal((await etat(t0 + 9 * MIN)).etat, 'cours'); assert.equal(lectures, 1, 'pas de nouvel appel avant 10 minutes');
+  rate = true; assert.equal((await etat(t0 + 11 * MIN)).etat, 'cours', 'Stripe en panne : la trace connue'); assert.equal(lectures, 2);
+  const vide = fausseBase({ app_settings: [] }, { reel: true });
+  const muet = () => ({ paymentIntents: { search: () => new Promise(() => {}) } });
+  assert.equal((await suivi.aJour(vide, muet, t0, 20)).size, 0, 'Stripe muet : les ventes s’affichent');
+  assert.equal(vide.tables.app_settings.length, 0, 'relu à la prochaine ouverture');
+});
+
 test('base qui ne répond pas : la trace est abandonnée, le prélèvement continue', async () => {
   const muet = { from: () => { const c = new Proxy({}, { get: (_, k) => (k === 'then' ? () => {} : () => c) }); return c; } };
   const t0 = Date.now(); await suivi.noter(muet, [suivi.resumer(PI('pi_a', 'actif', [E('2027-01-05')]))], 50);

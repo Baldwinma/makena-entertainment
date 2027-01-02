@@ -135,6 +135,7 @@ test('archiver : bouton rouge, confirmation qui nomme la page, annuler ne fait r
   await p.click('[data-pg-oui]');
   await p.waitForSelector('[data-ad-arbre]');
   assert.ok(p.requetes.some(r => r.corps?.action === 'archiver'));
+  assert.match(await p.textContent('[data-ad-etat]'), /Page archivée/, 'le message reste une fois la liste affichée');
   assert.deepEqual(p.errs, []);
   await p.context().close();
   /* l'accueil ne s'archive pas */

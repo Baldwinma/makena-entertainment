@@ -3,7 +3,7 @@
 import { test, mock } from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
-import { fausseBase, utiliserBase, fauxModule } from './aide-fonctions.mjs';
+import { fausseBase, utiliserBase, lignesReglages, fauxModule } from './aide-fonctions.mjs';
 
 const require = createRequire(import.meta.url);
 const trips = require('../netlify/functions/lib/trips.js');
@@ -21,7 +21,8 @@ const CLES = ['SUPABASE_URL', 'SUPABASE_SERVICE_ROLE_KEY', 'STRIPE_SECRET_KEY', 
 const env = () => Object.assign(process.env, { SUPABASE_URL: 'https://base.test', SUPABASE_SERVICE_ROLE_KEY: 'cle', STRIPE_SECRET_KEY: 'sk', STRIPE_PUBLISHABLE_KEY: 'pk', STRIPE_WEBHOOK_SECRET: 'wh' });
 const nettoyer = () => { for (const k of CLES) delete process.env[k]; trips.oublierSejours(); };
 const muet = async f => { const e = console.error, l = console.log; console.error = () => {}; console.log = () => {}; try { return await f(); } finally { console.error = e; console.log = l; } };
-const sansReseau = async f => { const vrai = globalThis.fetch; globalThis.fetch = async () => new Response('[]', { status: 200 }); try { return await f(); } finally { globalThis.fetch = vrai; } };
+let reglages = {};
+const sansReseau = async f => { const vrai = globalThis.fetch; globalThis.fetch = async u => new Response(JSON.stringify(lignesReglages(u, reglages)), { status: 200 }); try { return await f(); } finally { globalThis.fetch = vrai; } };
 
 const invite = n => ({ firstName: 'Ada' + n, email: `ada${n}@example.com`, phone: '123456', country: 'US' });
 let base;
@@ -158,4 +159,13 @@ test('pixel Meta accepté : séjour payé → un seul Purchase vers Meta, montan
     await muet(() => require('../netlify/functions/stripe-webhook.js').handler(evenement(solde)));
     assert.equal(envois.length, 1, 'solde jamais envoyé à Meta');
   } finally { globalThis.fetch = vrai; delete process.env.META_CAPI_TOKEN; nettoyer(); }
+});
+
+test('date du solde passée (écran Séjours) : acompte refusé sans rien créer, paiement entier accepté', async () => {
+  const as = trips.DEFAUTS_SEJOURS.find(s => s.code === 'AS2027'), corps = { tripId: 'AS2027', roomType: 'shared', guestCount: 1, guests: [invite(1)] };
+  const avec = (date, x) => { reglages = { [trips.CLE]: { sejours: [{ ...as, solde_limite: date }] } }; return reserver({ ...corps, ...x }).finally(() => { reglages = {}; }); };
+  const r = await avec('2026-08-15');
+  assert.equal(r.statusCode, 400, r.body); assert.match(r.body, /Pay in full/); assert.equal(creees.length, 0); assert.equal(base.tables.trip_bookings.length, 0);
+  assert.equal((await avec('2026-08-15', { paymentType: 'full' })).statusCode, 200);
+  assert.equal((await avec('2026-10-15')).statusCode, 200);
 });

@@ -21,6 +21,8 @@ const T = {
   connexion_rester: ['Rester connecté sur cet appareil', 'Stay logged in on this device'],
   se_connecter: ['Se connecter', 'Log in'],
   connexion_echec: ['Identifiant ou mot de passe incorrect. Vérifiez-les et réessayez.', 'Wrong username or password. Check them and try again.'],
+  connexion_reprise: ['Votre session a expiré. Votre saisie est toujours là, derrière.', 'Your session has expired. What you typed is still there, behind this.'],
+  reconnecte: ['Vous êtes reconnecté. Enregistrez à nouveau.', 'You are logged in again. Save once more.'],
   connexion_reseau: ['Connexion impossible pour le moment. Réessayez dans un instant.', 'Cannot log in right now. Try again in a moment.'],
   liste_texte: ['Chaque page du site, ses textes, images et dates. Ouvrez une page pour la modifier.', 'Every page of the site, with its texts, images and dates. Open a page to edit it.'],
   chercher: ['Rechercher une page', 'Search pages'],

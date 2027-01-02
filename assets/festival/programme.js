@@ -50,6 +50,7 @@
   const cur = (tiroirs[0].dataset.devise || 'eur').toUpperCase();
   const fmt = a => new Intl.NumberFormat('en-US', { style: 'currency', currency: cur, maximumFractionDigits: a % 100 ? 2 : 0 }).format(a / 100);
   const parId = new Map(tiroirs.map(t => [t.dataset.ticketId, t]));
+  const panne = () => { if (window.MK && window.MK.panne) window.MK.panne(); };
   const charger = () => (window.MK && window.MK.chargerPanier ? window.MK.chargerPanier() : Promise.resolve(window.MakenaCart));
   let panier = null;
 
@@ -69,7 +70,7 @@
         panier = c;
         c.add({ id: t.dataset.ticketId, name: t.dataset.nom, price: +t.dataset.prix, currency: t.dataset.devise, quantity: q, ouvrir: false });
         q = 1; maj(); suivre();
-      }).catch(() => {}).finally(() => { aj.disabled = false; });
+      }).catch(panne).finally(() => { aj.disabled = false; });
     });
     const bn = t.querySelector('.fs-buy');
     if (bn) bn.addEventListener('click', () => {
@@ -77,7 +78,7 @@
       bn.disabled = true;
       charger().then(c => {
         c.buy(t.dataset.ticketId, q, { name: t.dataset.nom, price: +t.dataset.prix, currency: t.dataset.devise });
-      }).catch(() => {}).finally(() => { bn.disabled = false; });
+      }).catch(panne).finally(() => { bn.disabled = false; });
     });
     maj();
   });
@@ -95,7 +96,7 @@
       + '<div class="fs-cb-r"><p class="fs-cb-t"><small></small><b></b></p><button class="mk-btn fs-cb-go" type="button" data-mk-ev="fest_checkout"></button></div></div>';
     barre.querySelector('.fs-cb-go').textContent = T('evenement.payer', 'Checkout');
     barre.querySelector('.fs-cb-tg').addEventListener('click', basculer);
-    barre.querySelector('.fs-cb-go').addEventListener('click', () => charger().then(c => c.checkout()).catch(() => {}));
+    barre.querySelector('.fs-cb-go').addEventListener('click', () => charger().then(c => c.checkout()).catch(panne));
     /* « Switch » : passes.js remplace les billets seuls par le pass (soirées déjà placées) ; sans lui, on montre le pass */
     barre.querySelector('.fs-cb-ofb').addEventListener('click', ev => {
       const id = ev.currentTarget.dataset.pass, ls = lignesDuPanier().filter(i => i && parId.has(i.ticketId) && i.quantity > 0);
@@ -171,6 +172,8 @@
     const ul = barre.querySelector('.fs-cb-ls'); ul.textContent = '';
     let billets = 0, total = 0;
     const soirees = new Set(ls.map(i => parId.get(i.ticketId).dataset.ev)).size;
+    /* pass ou billet d'une autre page : « Checkout » paie tout le panier, la barre compte tout */
+    const autres = lignesDuPanier().filter(i => i && !parId.has(i.ticketId) && i.quantity > 0 && Number(i.price) > 0 && String(i.currency || cur).toUpperCase() === cur);
     ls.forEach((i, k) => {
       const t = parId.get(i.ticketId), prix = (Number(i.price) || +t.dataset.prix) * i.quantity;
       billets += i.quantity; total += prix;
@@ -187,10 +190,12 @@
       li.append(q, ' ', nm, ' ', p, ed); ul.append(li);
     });
     serrer();
+    const seuls = total;
+    autres.forEach(i => { billets += i.quantity; total += Number(i.price) * i.quantity; });
     barre.querySelector('.fs-cb-t small').textContent = (billets > 1 ? T('evenement.billets_n', '{n} tickets', { n: billets }) : T('evenement.billet_1', '1 ticket'))
-      + ' · ' + (soirees > 1 ? T('festival.soirees_n', '{n} parties', { n: soirees }) : T('festival.soiree_1', '1 party'));
+      + (autres.length ? '' : ' · ' + (soirees > 1 ? T('festival.soirees_n', '{n} parties', { n: soirees }) : T('festival.soiree_1', '1 party')));
     barre.querySelector('.fs-cb-t b').textContent = fmt(total);
-    offre(ls, total);
+    offre(ls, seuls);
     hausse(ls);
     montrer(); hauteur();
   }
@@ -256,7 +261,7 @@
       suivre();
       /* la liste est redessinée : le focus revient sur le même bouton de la même ligne (ou sur Details si la ligne est partie) */
       const m = barre && (barre.querySelector(`.fs-cb-ed .${x.classList[0]}[data-id="${CSS.escape(x.dataset.id)}"]:not(:disabled)`) || barre.querySelector('.fs-cb-tg'));
-      if (m && !barre.hidden) m.focus(); }).catch(() => {});
+      if (m && !barre.hidden) m.focus(); }).catch(panne);
   });
   addEventListener('resize', () => { if (barre && !barre.hidden) { serrer(); hauteur(); } });
   suivre();

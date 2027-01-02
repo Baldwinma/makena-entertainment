@@ -101,6 +101,7 @@ kbd{font:500 var(--t-meta) ui-monospace,monospace;border:1px solid var(--ligne2)
 /* Connexion */
 .mka-carte{background:var(--papier);border:1px solid var(--ligne);border-radius:16px;box-shadow:var(--ombre)}
 .mka-login{width:100%;max-width:400px;padding:28px 24px;display:flex;flex-direction:column}
+#mka-connexion{width:min(400px,calc(100% - 32px));max-height:calc(100dvh - 32px);margin:auto;padding:0;border:0;background:none;color:inherit}#mka-connexion::backdrop{background:rgba(0,0,0,.72)}
 .mka-login h1{font-size:1.5rem;margin-bottom:4px}
 .mka-login .mka-err{margin:-4px 0 12px}
 .mka-login .mka-langue{align-self:center;margin-top:20px}

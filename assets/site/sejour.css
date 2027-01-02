@@ -66,7 +66,7 @@ html.mk[data-theme=dark] .sj .sj-bill-t,html.mk[data-theme=dark] .sj .sj-due spa
 .sj-pts li{width:18px;height:4px;border-radius:2px;background:var(--line)}
 .sj-pts li.is-on{background:var(--c1);width:28px}
 .sj-x{width:44px;height:44px;border:0;border-radius:50%;background:transparent;color:inherit;font-size:28px;line-height:1;cursor:pointer}
-.sj-et{padding:20px 22px 24px}
+.sj-dlg .sj-et{padding:20px 22px 24px}
 .sj-et h3{font-size:22px;line-height:1.2;font-weight:600;margin:0}
 .sj-et h3:focus{outline:none}
 .sj-sous{margin:6px 0 16px;font-size:14px;opacity:.75}

@@ -125,6 +125,16 @@ function sejourTermine(config, maintenant = Date.now()) {
 /** Instant où le séjour cesse d'être réservable (voir sejourTermine) ; Infinity sans date de fin. Borne le cache des pages. */
 const finDesReservations = config => (config && config.endsOn ? Date.parse(config.endsOn + 'T12:00:00Z') + 24 * 60 * 60 * 1000 : Infinity);
 
+/** Instant où une date de solde (« Jan 1, 2027 » ou 2027-01-01) est passée partout, même convention que sejourTermine ; null si illisible ou sans année. */
+function finSolde(texte) {
+    const s = String(texte || '').trim().replace(/(\d)(st|nd|rd|th)\b/i, '$1');
+    if (!/\b\d{4}\b/.test(s) || !/(^|\D)\d{1,2}(\D|$)/.test(s)) return null; /* « December 15 », « December 2026 » : rien ne se devine */
+    const t = Date.parse(`${s} 12:00 UTC`);
+    return Number.isFinite(t) ? t + 24 * 60 * 60 * 1000 : null;
+}
+/** Vrai si le solde ne peut plus se payer à temps (date de la page ou de l'écran Séjours) : seul le paiement entier reste proposé. */
+const soldePasse = (texte, config, maintenant = Date.now()) => [finSolde(texte), finSolde(config && config.balanceDue)].some(t => t !== null && t <= maintenant);
+
 /** Vrai si le paiement accepterait une réservation : séjour connu, ni masqué dans l'admin, ni fini. */
 const reservable = (config, maintenant = Date.now()) => !!config && !config.masque && !sejourTermine(config, maintenant);
 
@@ -134,4 +144,4 @@ const nomsSejours = () => Object.fromEntries(Object.entries(TRIP_CONFIGS).map(([
 function configEmail(code) { return EMAILS[code] || null; }
 function oublierSejours() { oublierReglages(CLE); appliquerSejours(null); sejoursLus = false; }
 
-module.exports = { TRIP_CONFIGS, DEFAUTS_SEJOURS, CLE, appliquerSejours, chargerSejours, configEmail, convertir, finDesReservations, nomsSejours, oublierSejours, reservable, sejourTermine };
+module.exports = { TRIP_CONFIGS, DEFAUTS_SEJOURS, CLE, appliquerSejours, chargerSejours, configEmail, convertir, finDesReservations, finSolde, soldePasse, nomsSejours, oublierSejours, reservable, sejourTermine };

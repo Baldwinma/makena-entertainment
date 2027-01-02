@@ -193,6 +193,7 @@
   let o = null;
   try { const r = await fetch(FN + 'offres'); o = r.ok ? await r.json() : null; } catch (e) { o = null; }
   liste.removeAttribute('aria-busy');
+  if (!o) { delete liste.dataset.charge; liste.innerHTML = `<p class="grp-cap" role="alert">${x(TX['commun.reseau'] || 'Check your connection and try again.')}</p>`; return; } /* rouvrir réessaie */
   const soirees = (o && Array.isArray(o.soirees)) ? o.soirees : [];
   const ici = soirees.find(s => s.id === v.ticketId);
   const autres = soirees.filter(s => s.id !== v.ticketId && (!ici || s.groupe === ici.groupe)).slice(0, 12);

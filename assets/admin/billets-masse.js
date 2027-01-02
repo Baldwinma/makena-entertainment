@@ -4,7 +4,7 @@ import { t, etendre } from './i18n.js';
 import { el, remplir } from './dom.js';
 import { argent, nombre } from './ventes-pieces.js';
 import { echanger } from './mouvement.js';
-import { ouvrirPanneau, fermerPanneau } from './ventes-panneau.js';
+import { ouvrirPanneau, fermerPanneau, occuperPanneau } from './ventes-panneau.js';
 import { champ, compteur, confirmer, pied, segments } from './billets-pieces.js';
 import { calculerMasse } from './billets-calc.js';
 
@@ -18,20 +18,27 @@ etendre({
   bm_avant: ['Avant, après', 'Before, after'], bm_rien: ['Rien ne change pour l’instant.', 'Nothing changes yet.'], bm_err: ['Entrez un nombre.', 'Enter a number.'], bm_reste: ['et {n} autres', 'and {n} more'], bm_libre: ['sans limite', 'no limit'],
   bm_b_prix: ['Changer {n} prix', 'Change {n} prices'], bm_b_prix_1: ['Changer 1 prix', 'Change 1 price'], bm_b_places: ['Changer les places de {n} phases', 'Change spots in {n} phases'], bm_b_places_1: ['Changer les places d’1 phase', 'Change spots in 1 phase'], bm_b_lieu: ['Changer le lieu de {n} billets', 'Change the venue of {n} tickets'], bm_b_lieu_1: ['Changer le lieu d’1 billet', 'Change the venue of 1 ticket'],
   bm_conf: ['{x}. Le site change tout de suite pour les prochains achats.', '{x}. The site changes right away for the next purchases.'], bm_et: ['{x} et {n} autres', '{x} and {n} more'],
-  bm_envoi: ['Envoi {i} sur {n}…', 'Sending {i} of {n}…'], bm_fait: ['{n} changements enregistrés.', '{n} changes saved.'], bm_fait_1: ['1 changement enregistré.', '1 change saved.'], bm_echecs: ['{n} changements enregistrés, {e} refusés.', '{n} changes saved, {e} refused.'],
+  bm_envoi: ['Envoi {i} sur {n}…', 'Sending {i} of {n}…'], bm_fait: ['{n} changements enregistrés.', '{n} changes saved.'], bm_fait_1: ['1 changement enregistré.', '1 change saved.'], bm_echecs: ['{n} changements enregistrés, {e} refusés. Il reste ceux affichés ici.', '{n} changes saved, {e} refused. The ones shown here are left.'],
 });
 
 const MONTRES = 8;
 
 export function ouvrirMasse(ctx, billets) {
   const m = { quoi: 'prix', mode: 'plus', phase: '', valeur: '5', lieu: '' }, noms = [...new Set(billets.flatMap(b => b.phases.map(p => p.nom)))].sort();
-  let plan = [], envoi = false;
+  let plan = [], envoi = false, reste = false, bilan = ''; /* reste : il ne reste à envoyer que les changements refusés, aux valeurs déjà calculées */
   const reglages = el('div', { class: 'bl-fiche-v' }), liste = el('div', { 'data-ba-resume': true, 'aria-live': 'polite' });
   const bouton = el('button', { type: 'button', class: 'vz-bt vz-bt--mal', 'data-ba-appliquer': true, onclick: appliquer });
   const nomBouton = n => t(`bm_b_${m.quoi}${n === 1 ? '_1' : ''}`, { n: nombre(n) });
   const val = (b, x) => (m.quoi === 'prix' ? argent(x, b.devise) : x == null ? t('bm_libre') : nombre(x));
 
+  function montrerPlan() {
+    remplir(liste, bilan ? el('p', { class: 'mka-err', texte: bilan }) : null, el('h3', { texte: t('bm_avant') }), el('div', { class: 'bl-avap' }, ...plan.slice(0, MONTRES).map(o => el('div', {}, el('span', {}, o.billet.nom, o.phase ? el('small', { texte: o.phase.nom }) : null),
+      o.lieu ? null : el('s', { texte: val(o.billet, o.avant) }), el('b', { texte: o.lieu ? o.lieu.location : val(o.billet, o.apres) })))),
+    plan.length > MONTRES ? el('p', { class: 'vz-s', texte: t('bm_reste', { n: nombre(plan.length - MONTRES) }) }) : null);
+    bouton.disabled = false; bouton.textContent = nomBouton(plan.length);
+  }
   function calculer() {
+    if (reste) return montrerPlan();
     if (m.quoi === 'lieu') { plan = billets.map(b => ({ billet: b, lieu: { ticketId: b.id, location: m.lieu.trim() } })); remplir(liste); } else {
       const l = calculerMasse(billets, m); plan = l || [];
       remplir(liste, el('h3', { texte: t('bm_avant') }), !plan.length ? el('p', { class: 'vz-s', role: l ? null : 'alert', texte: t(l ? 'bm_rien' : 'bm_err') }) : el('div', { class: 'bl-avap' }, ...plan.slice(0, MONTRES).map(o => el('div', { 'data-sens': (o.apres ?? Infinity) > (o.avant ?? Infinity) ? 'monte' : 'descend' },
@@ -59,16 +66,28 @@ export function ouvrirMasse(ctx, billets) {
     if (!plan.length || envoi) return;
     const l = plan, vus = [...new Set(l.map(x => x.billet.nom))], x = vus.length > 3 ? t('bm_et', { x: vus.slice(0, 3).join(', '), n: vus.length - 3 }) : vus.join(', ');
     if (!await confirmer({ titre: nomBouton(l.length) + ' ?', texte: t('bm_conf', { x }), action: nomBouton(l.length) })) return;
-    let ok = 0, ko = 0; envoi = true; bouton.disabled = true;
+    let ok = 0, coupee = false; const refuses = []; envoi = true; choixQuoi.inert = reglages.inert = true; occuperPanneau(true); bouton.disabled = true;
     for (const [i, o] of l.entries()) {
+      if (coupee) { refuses.push(o); continue; } /* session coupée : le reste attend la reconnexion */
       bouton.textContent = t('bm_envoi', { i: i + 1, n: l.length });
-      try { await (o.lieu ? ctx.enregistrerLieu(o.lieu) : ctx.config(o.corps)); ok++; } catch (e) { if (e?.statut === 401) return fermerPanneau(); console.error('changement en masse', o.billet.id, e?.statut); ko++; }
+      try { await (o.lieu ? ctx.enregistrerLieu(o.lieu) : ctx.config(o.corps)); ok++; } catch (e) { coupee = e?.statut === 401; if (!coupee) console.error('changement en masse', o.billet.id, e?.statut); refuses.push(o); }
     }
-    envoi = false;
-    if (ok) { fermerPanneau(); ctx.finChoix(); await ctx.recharger(); } else calculer();
+    const ko = refuses.length; envoi = false; choixQuoi.inert = reglages.inert = false; occuperPanneau(false);
+    if (coupee && !ok && !reste) return calculer();
+    /* refaire « +5 € » sur tout l'ajouterait deux fois : seuls les refusés restent, avec leur valeur d'arrivée */
+    if (ko && (ok || reste)) {
+      plan = refuses; reste = true; bilan = t('bm_echecs', { n: ok, e: ko }); choixQuoi.hidden = reglages.hidden = true; montrerPlan(); ctx.finChoix();
+      if (coupee) return;
+      await ctx.recharger();
+    }
+    else if (ok) { fermerPanneau(); ctx.finChoix(); await ctx.recharger(); } else calculer();
     ctx.annoncer(ko ? t('bm_echecs', { n: ok, e: ko }) : t(ok === 1 ? 'bm_fait_1' : 'bm_fait', { n: ok }), { ton: ko ? 'erreur' : 'ok' });
   }
-  const quoi = segments({ liste: ['prix', 'places', 'lieu'].map(v => [v, t('bm_' + v)]), actif: 'prix', nom: t('bm_quoi'), attr: 'data-ba-quoi', surChoix: v => { const r = ['prix', 'places', 'lieu'], sens = Math.sign(r.indexOf(v) - r.indexOf(m.quoi)); m.quoi = v; m.mode = 'plus'; m.valeur = v === 'places' ? '20' : '5'; champs(sens); } });
-  ouvrirPanneau({ titre: t('bm_titre'), sous: t(billets.length === 1 ? 'bm_choisi_1' : 'bm_choisis', { n: nombre(billets.length) }), cle: 'masse' }, quoi, reglages, liste, pied(bouton));
-  champs();
+  const choixQuoi = segments({ liste: ['prix', 'places', 'lieu'].map(v => [v, t('bm_' + v)]), actif: 'prix', nom: t('bm_quoi'), attr: 'data-ba-quoi', surChoix: v => { const r = ['prix', 'places', 'lieu'], sens = Math.sign(r.indexOf(v) - r.indexOf(m.quoi)); m.quoi = v; m.mode = 'plus'; m.valeur = v === 'places' ? '20' : '5'; champs(sens); } });
+  const ouvrir = () => ouvrirPanneau({ titre: t('bm_titre'), sous: t(billets.length === 1 ? 'bm_choisi_1' : 'bm_choisis', { n: nombre(billets.length) }), cle: 'masse', surFermeture: () => {
+    if (!ctx.actif()) return;
+    if (envoi) { ouvrir(); return occuperPanneau(true); } /* fermeture forcée pendant l'envoi */
+    if (reste) ctx.recharger(); /* la liste dessous montre ce qui est passé */
+  } }, choixQuoi, reglages, liste, pied(bouton));
+  ouvrir(); champs();
 }

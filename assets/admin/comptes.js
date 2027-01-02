@@ -45,7 +45,7 @@ export async function afficherComptes(main, { api, annoncer, signaler, moi, jeto
       return '';
     } catch (e) {
       if (e.statut === 400 && ERREURS[e.corps?.erreur]) return t(ERREURS[e.corps.erreur]);
-      if (e.statut === 401 || e.statut === 409) fermerPanneau();
+      if (e.statut === 409) fermerPanneau();
       signaler(e, recharger); return ' ';
     }
   }

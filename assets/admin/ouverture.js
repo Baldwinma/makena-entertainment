@@ -18,14 +18,15 @@ export function partir(noeud, fin) {
 /** Le nœud est rouvert avant d'avoir fini de partir : il reste. */
 export const rester = noeud => sorties.get(noeud)?.();
 
+/* data-occupe : un envoi est en cours, le dialogue attend sa fin */
 /** Ferme un dialogue en le faisant repartir ; son évènement « close » arrive à la fin. */
-export function fermerDoux(d) { if (d?.open) partir(d, () => d.close()); }
+export function fermerDoux(d) { if (d?.open && !d.dataset.occupe) partir(d, () => d.close()); }
 /** Dialogue qui se ferme en douceur : voile touché et touche Échap. */
 export function sortieDouce(d) {
   let dedans = false; /* texte sélectionné jusque dehors : l'appui a commencé dans la fenêtre, elle reste */
   d.addEventListener('pointerdown', e => { dedans = e.target !== d; });
   d.addEventListener('click', e => { if (e.target === d && !dedans) fermerDoux(d); });
-  d.addEventListener('cancel', e => { if (e.target === d && !immobile()) { e.preventDefault(); fermerDoux(d); } });
+  d.addEventListener('cancel', e => { if (e.target === d && (d.dataset.occupe || !immobile())) { e.preventDefault(); fermerDoux(d); } });
   return d;
 }
 
@@ -36,7 +37,7 @@ export function sortieDouce(d) {
  */
 export function auVide(noeud, fermer, sauf = null) {
   let dehors = false;
-  const appui = e => { if (!noeud.isConnected) return arreter(); dehors = !noeud.contains(e.target) && !sauf?.contains(e.target); };
+  const appui = e => { if (!noeud.isConnected) return arreter(); dehors = !noeud.contains(e.target) && !sauf?.contains(e.target) && !e.target.closest?.('#mka-connexion'); };
   const clic = () => { if (dehors) { dehors = false; fermer(); } };
   const arreter = () => { document.removeEventListener('pointerdown', appui, true); document.removeEventListener('click', clic); };
   document.addEventListener('pointerdown', appui, true); document.addEventListener('click', clic);

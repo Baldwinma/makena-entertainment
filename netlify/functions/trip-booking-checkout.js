@@ -18,7 +18,7 @@ const { getBaseUrl } = require('./lib/url-site');
 
 /* ni espace ni « ? » ou « & » : l'adresse sert aussi de lien mailto: dans l'Admin */
 const EMAIL = /^[^\s@?&]+@[^\s@?&]+\.[^\s@?&]+$/;
-const { TRIP_CONFIGS, chargerSejours, sejourTermine } = require('./lib/trips');
+const { TRIP_CONFIGS, chargerSejours, sejourTermine, soldePasse } = require('./lib/trips');
 const { getTicketDefinition } = require('./lib/ticket-catalog');
 const { getAvailabilityForTicket } = require('./lib/tier-availability');
 const metaCapi = require('./lib/meta-capi');
@@ -66,6 +66,9 @@ async function handleBooking(event, supabase, payload) {
     if (!tripConfig) return json(400, { error: 'Unknown trip.' });
     if (tripConfig.masque) return json(410, { error: 'Bookings are closed for this trip right now.' });
     if (sejourTermine(tripConfig)) return json(410, { error: 'This trip has ended and can no longer be booked.' });
+
+    /* date du solde passée : la page ne propose plus que le paiement entier */
+    if (!isFullPayment && soldePasse('', tripConfig)) return json(400, { error: 'The balance date has passed. Choose “Pay in full” to book this trip.' });
 
     const roomConfig = Object.prototype.hasOwnProperty.call(tripConfig.rooms, roomType) ? tripConfig.rooms[roomType] : null;
     if (!roomConfig) {

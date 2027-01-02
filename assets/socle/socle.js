@@ -56,6 +56,13 @@
   b.textContent = n; b.hidden = !n; cartBtn.setAttribute('aria-label', n ? T('commun.panier_n', 'Cart, {n} tickets', { n }) : T('commun.panier', 'Cart'));
   if (dernierNb >= 0 && n > dernierNb && !RM) { cartBtn.classList.remove('mk-cart--pop'); void cartBtn.offsetWidth; cartBtn.classList.add('mk-cart--pop'); }
   dernierNb = n; };
+ /* réseau coupé pendant un clic d'achat : dit en clair, jamais un bouton qui ne fait rien */
+ let bulle = null, bulleT = 0;
+ const panne = () => {
+  if (!bulle) { bulle = d.createElement('p'); bulle.className = 'mk-toast'; bulle.setAttribute('role', 'status'); d.body.append(bulle); void bulle.offsetWidth; }
+  bulle.textContent = T('commun.reseau', 'Check your connection and try again.'); bulle.classList.add('on');
+  clearTimeout(bulleT); bulleT = setTimeout(() => bulle.classList.remove('on'), 4000);
+ };
  let chargement = null;
  const chargerPanier = () => window.MakenaCart ? Promise.resolve(window.MakenaCart) : (chargement = chargement || new Promise((ok, ko) => {
   if (!d.querySelector('link[href^="/assets/site/achat.css"]')) { const l = d.createElement('link'); l.rel = 'stylesheet'; l.href = ACHAT; d.head.appendChild(l); }
@@ -96,7 +103,7 @@
  let appui = null;
  d.addEventListener('pointerdown', ev => { appui = ev.target; }, true);
  d.addEventListener('click', ev => { const t = ev.target; if (t.tagName === 'DIALOG' && appui && appui !== t && t.contains(appui)) ev.stopImmediatePropagation(); appui = null; }, true);
- window.MK = Object.assign(window.MK || {}, { chargerPanier, nbBillets, fermer, dispo });
+ window.MK = Object.assign(window.MK || {}, { chargerPanier, nbBillets, fermer, dispo, panne });
  /* soirée du programme : son affiche porte le même nom que celle de sa page, le navigateur fait le trajet entre les deux */
  d.addEventListener('click', ev => { const a = ev.target.closest && ev.target.closest('.fs-ev a[href]'), im = a && !a.getAttribute('href').startsWith('#') && a.closest('.fs-ev').querySelector('.fs-th');
   if (im && !ev.defaultPrevented) im.style.viewTransitionName = 'mk-affiche'; });
@@ -153,7 +160,7 @@
    if (open) (clavier ? menu.querySelector('nav a, nav summary') : menu).focus({ preventScroll: true });
   };
   const fermer = () => { set(false); mb.focus({ preventScroll: true }); };
-  if (mcart) mcart.querySelector('.mk-mcart-go').addEventListener('click', () => { track('menu_checkout'); set(false); chargerPanier().then(c => c.checkout()); });
+  if (mcart) mcart.querySelector('.mk-mcart-go').addEventListener('click', () => { track('menu_checkout'); set(false); chargerPanier().then(c => c.checkout(), panne); });
   let clavier = false;
   mb.addEventListener('click', e => { e.preventDefault(); clavier = e.detail === 0; set(!menu.classList.contains('on')); });
   d.addEventListener('keydown', e => { if (e.key === 'Escape' && menu.classList.contains('on')) fermer(); });

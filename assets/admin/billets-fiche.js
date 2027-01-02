@@ -4,7 +4,7 @@ import { t, etendre } from './i18n.js';
 import { el, remplir } from './dom.js';
 import { echanger, interrupteur } from './mouvement.js';
 import { nombre, jour } from './ventes-pieces.js';
-import { ouvrirPanneau, fermerPanneau } from './ventes-panneau.js';
+import { ouvrirPanneau, fermerPanneau, occuperPanneau } from './ventes-panneau.js';
 import { champ, confirmer, icone, ligne, pied } from './billets-pieces.js';
 import { grandEscalier } from './billets-marches.js';
 import { ajouterPhase, blocPhase, brouillonDe, changements, direChangement, rangEnCours } from './billets-phase.js';
@@ -78,13 +78,15 @@ export function ouvrirFiche(ctx, id) {
     if (envoi) return;
     const dates = l.filter(c => c.type === 'fin' && !c.phase.neuve), passee = dates.find(c => c.apres.mode === 'date' && c.apres.date < ctx.aujDe(id) && !c.phase.epuisee);
     if (passee && !await confirmerPassee(passee.phase.nom)) return;
-    envoi = true; btOk.disabled = true; btOk.setAttribute('aria-busy', 'true'); err.textContent = '';
+    /* pendant l'envoi, rien ne se tape (la relecture l'effacerait) ; fermer attend la fin */
+    let finEnvoi; envoi = new Promise(r => { finEnvoi = r; }); zone.inert = true; occuperPanneau(true); btOk.disabled = true; btOk.setAttribute('aria-busy', 'true'); err.textContent = '';
+    const releases = listeReleases();
     try {
       if (dates.length) await ctx.fins.enregistrer(avecPropres(ctx.fins.contenu, id, dates.map(c => ({ palier: c.phase.id, ...c.apres }))));
       for (const p of nets.values()) await ctx.config({ ticketId: id, tierId: p.id, priceCents: p.prix, capacity: p.cap });
-      if (l.some(c => c.type === 'nom' || c.type === 'neuve' || c.type === 'retiree')) await ctx.config({ action: 'releases', ticketId: id, releases: listeReleases() });
+      if (l.some(c => c.type === 'nom' || c.type === 'neuve' || c.type === 'retiree')) await ctx.config({ action: 'releases', ticketId: id, releases });
       await relire(); ctx.annoncer(t('bl_ok_phases', { x: b.nom }), { ton: 'ok' });
-    } catch (e) { echec(e, m => { err.textContent = m; }); } finally { envoi = false; btOk.disabled = false; btOk.removeAttribute('aria-busy'); }
+    } catch (e) { echec(e, m => { err.textContent = m; }); } finally { envoi = null; zone.inert = false; occuperPanneau(false); btOk.disabled = false; btOk.removeAttribute('aria-busy'); finEnvoi(); }
   }
   /* release d'origine : { id, nom } ; ajoutée (plus_N) : { id, nom, prix, capacite } ; nouvelle : sans id (prix en centimes) */
   function listeReleases(phases = d.phases) {
@@ -92,7 +94,6 @@ export function ouvrirFiche(ctx, id) {
     return phases.map(p => (p.neuve ? { nom: p.nom, prix: p.prix, capacite: p.cap } : /^plus_/.test(p.id) ? { id: p.id, nom: p.nom, prix: source.get(p.id).defaultPrice, capacite: source.get(p.id).defaultCapacity ?? null } : { id: p.id, nom: p.nom }));
   }
   function echec(e, dire = m => ctx.annoncer(m, { ton: 'erreur' })) {
-    if (e?.statut === 401) { sale = false; fini = true; return fermerPanneau(); }
     if (!('statut' in Object(e))) console.error('billetterie', e);
     dire(messageFin(e));
   }
@@ -161,13 +162,14 @@ export function ouvrirFiche(ctx, id) {
   const sous = () => [dest?.id ? dest.titre : null, b.debut ? jour(b.debut, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }) : tk.date].filter(Boolean).join(', ');
   const ouvrir = () => ouvrirPanneau({ titre: b.nom, sous: sous(), cle: 'billet:' + id, surFermeture: quitter }, zone);
   async function quitter() {
+    if (envoi) { if (ctx.actif()) { ouvrir(); return occuperPanneau(true); } await envoi; } /* Échap répété force la fermeture : le panneau revient, il attend la réponse */
     if (!sale || fini || !ctx.actif()) { fini = true; ctx.salir(false); ctx.ferme(id); return; }
     if (await confirmer({ titre: t('bl_quitter_t', { x: b.nom }), texte: t('bl_quitter_p'), action: t('bl_abandonner') })) { sale = false; fini = true; ctx.salir(false); ctx.ferme(id); } else ouvrir();
   }
 
   lire(); repartir(); remplir(zone, accueil); ouvrir(); peindre();
   return { id, actualiser() {
-    lire(); if (!b) { sale = false; return fermerPanneau(); }
+    lire(); if (!b) { sale = false; occuperPanneau(false); return fermerPanneau(); }
     if (sale) return; /* une saisie en cours n'est jamais écrasée */
     repartir(); peindre();
   } };

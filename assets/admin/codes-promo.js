@@ -15,9 +15,14 @@ etendre({
   cp_ok: ['Code {c} enregistré.', 'Code {c} saved.'], cp_ok_suppr: ['Code {c} supprimé.', 'Code {c} deleted.'], cp_ok_on: ['{c} marche.', '{c} is on.'], cp_ok_off: ['{c} est coupé.', '{c} is off.'],
 });
 
+/* écran affiché en ce moment : une saisie reprise après « Recharger » part de sa version, pas de l'ancienne */
+let ecran = null, attente = null;
+function reprendre(...x) { if (ecran) { attente = null; ecran(...x); } else attente = x; }
+
 export async function afficherCodesPromo(main, ctx) {
   const { api, annoncer, signaler, actif = () => true } = ctx;
   const recharger = () => { fermerPanneau(); return afficherCodesPromo(main, ctx); };
+  ecran = null;
   main.className = 'mka-main mka-main--codes';
   main.setAttribute('aria-busy', 'true');
   remplir(main, el('div', { class: 'vz' }, tete(t('cp_titre')), squelette(t('chargement'))));
@@ -70,7 +75,7 @@ export async function afficherCodesPromo(main, ctx) {
     reordonner(liste, () => remplir(liste, ...codes.map(c => cartes.get(c.code).noeud)));
     for (const c of codes) { const x = cartes.get(c.code); x.peindre(c, usages[c.code] || 0); x.inter.setAttribute('aria-checked', String(c.actif !== false)); }
   }
-  const panneau = { donnees: { tickets, rangement: site?.rangement || {}, destinations, noms }, usages, annoncer, actif,
+  const panneau = { donnees: { tickets, rangement: site?.rangement || {}, destinations, noms }, usages, annoncer, actif, reprendre,
     autres: sauf => codes.map(x => x.code).filter(x => x !== sauf),
     async enregistrer(net, avant, err) {
       /* le nouveau coupon se pose en premier, un code modifié garde sa place */
@@ -87,9 +92,10 @@ export async function afficherCodesPromo(main, ctx) {
       dessiner();
       return true;
     } };
-  function ouvrir(nom) { ouvrirCode(panneau, nom === null ? null : trouver(nom)); }
+  function ouvrir(nom, brouillon) { ouvrirCode(panneau, (nom != null && trouver(nom)) || null, brouillon); }
 
   const creer = el('button', { type: 'button', class: 'vz-rond', 'data-cp-creer': true, 'aria-label': t('cp_creer'), onclick: () => ouvrir(null) }, svg('svg', { viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', 'stroke-width': 2, 'stroke-linecap': 'round', 'aria-hidden': 'true' }, svg('path', { d: 'M12 5v14M5 12h14' })));
   remplir(main, el('div', { class: 'vz cps' }, tete(t('cp_titre'), creer), el('p', { class: 'cp-intro', texte: t('cp_intro') }), vide, liste));
   dessiner();
+  ecran = ouvrir; if (attente) reprendre(...attente);
 }

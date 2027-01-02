@@ -60,7 +60,7 @@ export async function afficherReglages(main, ctx, nom) {
     barre.occuper(true);
     try { await magasin.enregistrer(); annoncer(t('rg_ok'), { ton: 'ok' }); return true; } catch (e) {
       if (e.statut === 400 && e.corps?.erreurs) await refuser(e.reglage, e.corps.erreurs, panneau);
-      else { if (e.statut === 401 || e.statut === 409) fermerPanneau(); signaler(e, recharger); }
+      else { if (e.statut === 409) fermerPanneau(); signaler(e, recharger); }
       return false;
     } finally { barre.occuper(false); }
   }

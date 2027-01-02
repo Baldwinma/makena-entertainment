@@ -456,6 +456,14 @@ document.addEventListener('keydown', (e) => {
         var list = document.getElementById('makena-cart-items');
         var footer = document.getElementById('makena-cart-footer');
         if (!list) return;
+        /* la liste est redessinée : au clavier, le focus revient sur le même bouton de la même ligne */
+        var actif = document.activeElement, tenu = !actif || !list.contains(actif) ? null : actif.dataset.add ? { id: actif.dataset.add, action: 'inc' } : actif.dataset.id ? { id: actif.dataset.id, action: actif.dataset.action } : null;
+        var refocus = function () {
+            if (!tenu) return;
+            var memes = Array.prototype.filter.call(list.querySelectorAll('button[data-id]'), function (x) { return x.dataset.id === tenu.id && x.dataset.action === tenu.action; });
+            var vers = memes[0] || list.querySelector('.cart-item__remove, .cart-panel__voir');
+            if (vers) vers.focus({ preventScroll: true });
+        };
         var cart = getCart();
         var compte = document.getElementById('makena-cart-count');
         var nombre = cart.reduce(function (n, i) { return n + (Number(i.quantity) || 0); }, 0);
@@ -466,6 +474,7 @@ document.addEventListener('keydown', (e) => {
                 htmlPropositions(cart) +
                 '<a class="btn btn-primary cart-panel__checkout-btn cart-panel__voir" href="/#events">' + escapeHtml(T('voir', 'See events on sale')) + '</a>';
             if (footer) footer.hidden = true;
+            refocus();
             return;
         }
         if (footer) footer.hidden = false;
@@ -495,6 +504,7 @@ document.addEventListener('keydown', (e) => {
             '</div>';
         }).join('') + htmlPropositions(cart);
         dernierAjout = null;
+        refocus();
 
         var subtotal = cartTotal();
         var currency = getCartCurrency(cart);
@@ -957,10 +967,16 @@ document.addEventListener('keydown', (e) => {
     /* Bouton Apply : le serveur vérifie le code avec les règles du paiement (admin, FREE, ambassadeur, pass compris)
        et rend la remise et le total avec les frais. Le panier change → le code est revérifié. */
     var codeOk = null, codeJeton = 0, lienTente = false;
+    /* code accepté gardé pour l'onglet : sur la page suivante il est revérifié, pas perdu */
+    var CLE_CODE = 'mk-code';
+    function codeGarde() { try { return sessionStorage.getItem(CLE_CODE) || ''; } catch (e) { return ''; } }
+    function garderCode(code) { try { if (code) sessionStorage.setItem(CLE_CODE, code); else sessionStorage.removeItem(CLE_CODE); } catch (e) { /* stockage bloqué */ } }
     /* venu par le lien d'un ambassadeur (?ref=) : code pré-rempli et appliqué une fois, la remise se voit avant le paiement */
     function codeDuLien(cart) {
         var champ = document.getElementById('makena-referral-code');
         if (lienTente || codeOk || !cart.length || !champ || champ.value.trim()) return;
+        var garde = codeGarde();
+        if (garde) { lienTente = true; champ.value = garde; appliquerCode(garde); return; }
         var ref = null;
         try { ref = JSON.parse(localStorage.getItem('makena_ref') || 'null'); } catch (e) {}
         if (!ref || !ref.code || !(Date.now() - ref.t < 2592e6)) return;
@@ -996,9 +1012,11 @@ document.addEventListener('keydown', (e) => {
         var finCharge = b && window.mkCharge ? window.mkCharge(b, T('code_verif', 'Checking…')) : null;
         if (b && !finCharge) b.textContent = T('code_verif', 'Checking…');
         montrerErreurCode('');
-        var fin = function (ok, d) {
+        var fin = function (ok, d, statut) {
             if (finCharge) { finCharge(duLien ? undefined : ok); finCharge = null; }
             if (jeton !== codeJeton) return;
+            /* refusé : oublié ; panne ou trop d'essais : gardé */
+            if (ok) garderCode(duLien ? '' : d.code); else if (statut >= 400 && statut < 500 && statut !== 429) garderCode('');
             if (ok) codeOk = { code: d.code, type: d.type, remise: d.remise, frais: d.frais, total: d.total, cle: cle, demande: cle };
             /* code du lien refusé : le client ne l'a pas tapé, pas de message ; il part quand même au paiement pour le crédit */
             else if (duLien) { codeOk = null; var ch = document.getElementById('makena-referral-code'); if (ch) ch.value = ''; }
@@ -1009,13 +1027,13 @@ document.addEventListener('keydown', (e) => {
         };
         fetch('/.netlify/functions/verifier-code', { method: 'POST', headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ code: code, items: cart.map(function (i) { return { ticketId: i.ticketId, quantity: i.quantity }; }) }) })
-            .then(function (r) { return r.json().catch(function () { return {}; }).then(function (d) { fin(r.ok, d); }); })
+            .then(function (r) { return r.json().catch(function () { return {}; }).then(function (d) { fin(r.ok, d, r.status); }); })
             .catch(function () { fin(false, null); });
     }
     function retirerCode() {
         /* retiré par le client : le code du lien ne revient pas au paiement */
         try { var ref = JSON.parse(localStorage.getItem('makena_ref') || 'null'); if (ref && codeOk && String(ref.code).toUpperCase() === codeOk.code) localStorage.removeItem('makena_ref'); } catch (e) {}
-        codeOk = null; codeJeton++;
+        codeOk = null; codeJeton++; garderCode('');
         var champ = document.getElementById('makena-referral-code');
         if (champ) champ.value = '';
         montrerErreurCode('');
@@ -1069,6 +1087,8 @@ document.addEventListener('keydown', (e) => {
                 body.referralCode = referralInput.value.trim().toUpperCase();
                 if (!direct) body.codeSaisi = true; /* direct : un code qui ne vaut pas pour cette soirée est ignoré, jamais bloquant */
             }
+            /* paiement depuis la barre, panier pas encore ouvert sur cette page : le code accepté avant compte aussi */
+            if (!body.referralCode && !direct && codeGarde()) { body.referralCode = codeGarde(); body.codeSaisi = true; }
             /* sinon le code d'un lien d'ambassadeur (gardé 30 jours) : remise d'office sur les billets seuls */
             if (!body.referralCode) {
                 try { var ref = JSON.parse(localStorage.getItem('makena_ref') || 'null'); if (ref && ref.code && Date.now() - ref.t < 2592e6) body.referralCode = String(ref.code).slice(0, 30); } catch (e) {}
@@ -1121,7 +1141,7 @@ document.addEventListener('keydown', (e) => {
                 } catch (e) { /* stockage bloqué */ }
             }
             if (moi !== essai) return;
-            if (data.champ === 'promo') montrerErreurCode(data.error);
+            if (data.champ === 'promo') { if (response.status === 400) garderCode(''); montrerErreurCode(data.error); }
             /* refus explicite (4xx : soirée complète, code expiré…) : le message du serveur ; panne (5xx, réponse vide) : message générique */
             if (response.status >= 400 && response.status < 500 && data.error) { var refus = new Error(data.error); refus.refus = true; throw refus; }
             if (!response.ok || !data.clientSecret) throw new Error('panne');

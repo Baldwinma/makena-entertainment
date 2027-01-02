@@ -84,7 +84,7 @@ const DEUX = DESSIN(54, TETE(17, 9, 6, 'currentColor') + TETE(37, 9, 6, 'var(--p
 const GROUPE = DESSIN(74, TETE(13, 10, 5, 'var(--teal)') + TETE(61, 10, 5, 'var(--pink)') + TETE(37, 8, 6.5, 'currentColor'));
 
 /** Étapes communes à la page de réservation et à la page du séjour : qui vient, forfait ski, façon de payer, addition. */
-export function etapes(ch, ski, t) {
+export function etapes(ch, ski, t, plein = false) {
   const partagees = ch.filter(c => !c.fixe);
   const max = Math.max(1, ...partagees.map(c => c.max));
   const equipe = Math.max(0, ...partagees.map(c => c.equipe));
@@ -94,26 +94,26 @@ export function etapes(ch, ski, t) {
   ${equipe >= 3 ? `<div class="sj-ligne sj-crew" data-sj-crew hidden><span><b>${th('reservation.places')}</b><small>${th('reservation.places_sous')}</small></span>${compteur('places', 'reservation.place_moins', 'reservation.place_plus')}</div>` : ''}</fieldset>` : '';
   const suite = `<div class="sj-suite" data-sj-suite hidden>
   ${ski ? `<div class="sj-ligne" data-sj-ski><span><b>${th('reservation.ski')}</b><small>${th('reservation.ski_sous', { amount: usd(ski.prix) })}</small></span>${compteur('forfaits', 'reservation.ski_moins', 'reservation.ski_plus')}</div>` : ''}
-  <fieldset class="sj-pa"><legend>${th('reservation.comment')}</legend><div class="sj-seg sj-deux"><label><input type="radio" name="sj-mode" value="deposit" checked><span><b>${th('reservation.mode_acompte')}</b><small>${th('reservation.mode_acompte_sous', { amount: usd(t ? t.depositPerPerson : 0) })}</small></span></label><label><input type="radio" name="sj-mode" value="full"><span><b>${th('reservation.complet')}</b><small>${th('reservation.mode_complet_sous')}</small></span></label></div></fieldset>
+  <fieldset class="sj-pa"><legend>${th('reservation.comment')}</legend><div class="sj-seg${plein ? '' : ' sj-deux'}">${plein ? '' : `<label><input type="radio" name="sj-mode" value="deposit" checked><span><b>${th('reservation.mode_acompte')}</b><small>${th('reservation.mode_acompte_sous', { amount: usd(t ? t.depositPerPerson : 0) })}</small></span></label>`}<label><input type="radio" name="sj-mode" value="full"${plein ? ' checked' : ''}><span><b>${th('reservation.complet')}</b><small>${th('reservation.mode_complet_sous')}</small></span></label></div></fieldset>
   <div class="sj-bill" data-sj-total><p class="mk-mono sj-bill-t">${th('reservation.votre')}</p><div data-sj-lignes></div><p class="sj-due"><span class="mk-mono">${th('reservation.du')}</span><b data-sj-du></b></p></div></div>`;
   return { nombre, suite };
 }
 
-function choix(d, ch, ski) {
+function choix(d, ch, ski, plein) {
   const t = trips.TRIP_CONFIGS[d.sejour];
   const lignes = c => String(c.inclus || '').split('\n').map(x => x.trim()).filter(Boolean);
   const cartes = ch.map(c => `<label class="vo-px sj-ch"><input type="radio" name="sj-chambre" value="${e(c.type)}"><span class="sj-coche" aria-hidden="true"></span>
    <h3>${e(c.nom)}</h3><p class="vo-prix"><b>${usd(c.prix)}</b><small>${th('partage.par_personne')}</small></p>
-   <p class="sj-dep">${th('reservation.acompte_solde', { deposit: usd2(c.acompte), fee: c.fraisAcompte ? tt('reservation.frais_carte', { fee: usd2(c.fraisAcompte) }) : '', balance: usd2(c.solde) })}</p>
+   ${plein ? '' : `<p class="sj-dep">${th('reservation.acompte_solde', { deposit: usd2(c.acompte), fee: c.fraisAcompte ? tt('reservation.frais_carte', { fee: usd2(c.fraisAcompte) }) : '', balance: usd2(c.solde) })}</p>`}
    ${lignes(c).length ? `<ul class="vo-pts">${lignes(c).map(x => `<li>${e(x)}</li>`).join('')}</ul>` : ''}</label>`).join('');
-  const { nombre, suite } = etapes(ch, ski, t);
+  const { nombre, suite } = etapes(ch, ski, t, plein);
   return `<section class="vo-tf sj-res" id="reserver"><div class="mk-wrap">
  <h2 class="fs-h2 fs-rv">${th('reservation.choisir_titre')}</h2>
  <fieldset class="sj-chs"><legend class="mk-vh">${th('reservation.chambre')}</legend><div class="vo-pxs">${cartes}</div></fieldset>
  ${nombre}
  ${suite}
- <div class="sj-go"><button class="mk-btn mk-btn--org" type="button" data-sj-reserver disabled>${th('reservation.choisir_dabord')}</button>${d.mention ? `<p class="vo-men">${e(d.mention)}</p>` : ''}</div>
- ${d.etapes && d.etapes.length ? `<ol class="sj-etapes">${d.etapes.map((x, i) => `<li><span class="mk-mono">${i + 1}</span><b>${e(x.titre)}</b><p${i === 2 ? ' data-sj-solde' : ''}>${e(x.texte)}</p></li>`).join('')}</ol>` : ''}
+ <div class="sj-go"><button class="mk-btn mk-btn--org" type="button" data-sj-reserver disabled>${th('reservation.choisir_dabord')}</button>${d.mention && !plein ? `<p class="vo-men">${e(d.mention)}</p>` : ''}</div>
+ ${d.etapes && d.etapes.length && !plein ? `<ol class="sj-etapes">${d.etapes.map((x, i) => `<li><span class="mk-mono">${i + 1}</span><b>${e(x.titre)}</b><p${i === 2 ? ' data-sj-solde' : ''}>${e(x.texte)}</p></li>`).join('')}</ol>` : ''}
 </div></section>`;
 }
 
@@ -124,7 +124,7 @@ const complet = () => `<section class="vo-tf sj-res" id="reserver"><div class="m
  <div class="sj-go"><a class="mk-btn mk-btn--org" href="/trips">${th('reservation.ferme_bouton')}</a><button type="button" data-sj-reserver disabled hidden></button></div>
 </div></section>`;
 
-function dialogue(d) {
+function dialogue(d, plein) {
   const ch = (i, n, lib, type, o = '') => `<div class="vo-ch"><label for="sj-${i}-${n}">${lib}</label><input id="sj-${i}-${n}" data-champ="${n}" type="${type}" ${o}></div>`;
   return `<dialog class="sj-dlg mk-glisse" data-sj-dialogue aria-labelledby="sj-dlg-t">
  <div class="sj-dlg-t"><p class="mk-mono" id="sj-dlg-t">${th('reservation.titre')}</p><ol class="sj-pts" aria-hidden="true"><li></li><li></li><li></li><li></li></ol><button class="sj-x" type="button" data-sj-fermer aria-label="${e(tt('commun.fermer'))}">×</button></div>
@@ -140,8 +140,8 @@ function dialogue(d) {
   <div class="sj-nav"><button class="mk-btn mk-btn--line" type="button" data-sj-aller="1">${th('reservation.retour')}</button><button class="mk-btn mk-btn--org" type="button" data-sj-aller="3">${th('reservation.verifier')}</button></div></section>
  <section class="sj-et" data-sj-etape="3" hidden><h3>${th('reservation.payer_titre')}</h3><div class="sj-recap" data-sj-recap></div>
   <fieldset class="sj-pay"><legend class="mk-vh">${th('reservation.paiement')}</legend>
-   <label><input type="radio" name="sj-paiement" value="deposit" checked><span><b>${th('reservation.acompte')}</b><strong data-sj-prix-acompte></strong><small>${th('reservation.acompte_sous')}</small></span></label>
-   <label><input type="radio" name="sj-paiement" value="full"><span><b>${th('reservation.complet')}</b><strong data-sj-prix-complet></strong><small>${th('reservation.complet_sous')}</small></span></label></fieldset>
+   ${plein ? '' : `<label><input type="radio" name="sj-paiement" value="deposit" checked><span><b>${th('reservation.acompte')}</b><strong data-sj-prix-acompte></strong><small>${th('reservation.acompte_sous')}</small></span></label>`}
+   <label><input type="radio" name="sj-paiement" value="full"${plein ? ' checked' : ''}><span><b>${th('reservation.complet')}</b><strong data-sj-prix-complet></strong><small>${th('reservation.complet_sous')}</small></span></label></fieldset>
   <div class="sj-cond">${String(d.conditions).split('\n').filter(x => x.trim()).map(x => `<p>${e(x)}</p>`).join('')}</div>
   <label class="sj-case"><input type="checkbox" id="sj-conditions"><span>${e(d.case)}</span></label>
   <p class="vo-err" id="sj-err-3" role="alert"></p>
@@ -159,6 +159,9 @@ const optionSki = t => { const b = t && t.addOnTicket ? fins.billetCourant(t.add
 const enJson = o => JSON.stringify(o).replace(/</g, '\\u003c').replace(/'/g, '\\u0027');
 const montantsChambres = ch => Object.fromEntries(ch.map(c => [c.type, { label: c.label, prix: c.prix, acompte: c.acompte, solde: c.solde, fraisAcompte: c.fraisAcompte, fraisComplet: c.fraisComplet, fixe: c.fixe, max: c.max, equipe: c.equipe }]));
 
+/** Date du solde passée : l'acompte n'est plus proposé. `r` : réservation de la page du séjour. */
+export const acompteFini = r => !!r && trips.soldePasse(r.solde_avant, trips.TRIP_CONFIGS[r.sejour]);
+
 /** Sous les forfaits de la page d'un séjour : mêmes étapes, « Reserve » mène à la page de réservation avec les choix faits. */
 export function blocSejour(r, liste) {
   const t = r && trips.TRIP_CONFIGS[r.sejour], vers = r && lienSur(r.page);
@@ -166,20 +169,21 @@ export function blocSejour(r, liste) {
   const forfaits = (liste || []).filter(c => t.rooms[c.valeur]);
   const ch = chambres({ sejour: r.sejour, chambres: forfaits.map(c => ({ type: c.valeur, nom: c.nom, personnes_max: 2 })) });
   if (!ch.length) return '';
-  const ski = optionSki(t), { nombre, suite } = etapes(ch, ski, t);
+  const plein = trips.soldePasse(r.solde_avant, t); /* date du solde passée : l'acompte n'aurait plus de sens */
+  const ski = optionSki(t), { nombre, suite } = etapes(ch, ski, t, plein);
   const choisi = (forfaits.find(c => c.vedette) || forfaits[0]).valeur;
   const config = { trip: r.sejour, ski, vers, solde: r.solde_avant || '', chambres: montantsChambres(ch) };
   return `<div class="sj-ici" id="book"><div data-sejour='${enJson(config)}'></div>
  <fieldset class="sj-pa"><legend>${th('reservation.forfait')}</legend><div class="sj-seg sj-deux">${ch.map(c => `<label><input type="radio" name="sj-chambre" value="${e(c.type)}"${c.type === choisi ? ' checked' : ''}><span><b>${e(c.nom)}</b><small>${usd(c.prix)} ${th('partage.par_personne')}</small></span></label>`).join('')}</div></fieldset>
  ${nombre}
  ${suite}
- <div class="sj-go"><button class="mk-btn mk-btn--org" type="button" data-sj-reserver disabled>${th('reservation.choisir_dabord')}</button>${r.mention ? `<p class="vo-men">${e(r.mention)}</p>` : ''}</div></div>`;
+ <div class="sj-go"><button class="mk-btn mk-btn--org" type="button" data-sj-reserver disabled>${th('reservation.choisir_dabord')}</button>${r.mention && !plein ? `<p class="vo-men">${e(r.mention)}</p>` : ''}</div></div>`;
 }
 
 export function rendre(d, ctx) {
   const t = trips.TRIP_CONFIGS[d.sejour], ouvert = trips.reservable(t);
   const ch = chambres(d);
-  const ski = optionSki(t);
+  const ski = optionSki(t), plein = trips.soldePasse(d.solde_avant, t);
   const config = { trip: d.sejour, ski, lieu: d.lieu, dates: d.dates, age: d.age_affiche ? d.age_min : 0, solde: d.solde_avant, chambres: montantsChambres(ch) };
   const json = enJson(config);
   const titre = `${d.titre}${d.titre_accent ? ' ' + d.titre_accent : ''}`;
@@ -189,7 +193,7 @@ export function rendre(d, ctx) {
     image: imageSure(d.photo), image_alt: d.photo_alt,
     tete: `<link rel="stylesheet" href="/assets/festival/festival.css">\n<link rel="stylesheet" href="/assets/site/evenement.css">\n<link rel="stylesheet" href="/assets/site/voyage.css">\n<link rel="stylesheet" href="/assets/site/achat.css">\n<link rel="stylesheet" href="/assets/site/sejour.css">\n<script src="/assets/festival/festival.js" defer></script>\n<script src="/assets/site/sejour.js" defer></script>`,
     classe: 'fs ev vo sj',
-    corps: `<div data-sejour='${json}'></div>\n${haut(d, ouvert)}\n${ouvert ? choix(d, ch, ski) : complet()}\n${dialogue(d)}`,
+    corps: `<div data-sejour='${json}'></div>\n${haut(d, ouvert)}\n${ouvert ? choix(d, ch, ski, plein) : complet()}\n${dialogue(d, plein)}`,
     barre: `<div class="mk-sb"><span class="mk-sb-l"><span class="mk-mono">${e(d.dates)}</span><b>${e(titre)}</b></span><a class="mk-btn mk-btn--org" href="${ouvert ? '#reserver' : '/trips'}">${th(ouvert ? 'partage.reserver' : 'reservation.ferme_bouton')}</a></div>`,
   };
 }

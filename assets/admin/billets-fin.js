@@ -76,7 +76,7 @@ function ouvrirFins(ctx, tous, page) {
     const passee = lignes.find(l => l.actif && l.date < ctx.aujDe(tous[0]?.id) && !(l.avant.actif && l.avant.date === l.date));
     if (passee && !await confirmerPassee(passee.release)) return;
     bt.disabled = btTous.disabled = true;
-    try { await ctx.fins.enregistrer(avecCommuns(ctx.fins.contenu, d, tous, lignes, aTous)); fermerPanneau(); ctx.annoncer(t('bf_ok'), { ton: 'ok' }); await ctx.recharger(); } catch (e) { if (e?.statut === 401) return fermerPanneau(); err.textContent = messageFin(e); } finally { bt.disabled = btTous.disabled = false; }
+    try { await ctx.fins.enregistrer(avecCommuns(ctx.fins.contenu, d, tous, lignes, aTous)); fermerPanneau(); ctx.annoncer(t('bf_ok'), { ton: 'ok' }); await ctx.recharger(); } catch (e) { err.textContent = messageFin(e); } finally { bt.disabled = btTous.disabled = false; }
   }
   ouvrirPanneau({ titre: t('bf_titre'), sous: page.titre, cle: 'fins:' + d, surFermeture: () => document.querySelector('[data-bf-ouvrir]')?.focus() },
     el('p', { texte: t('bf_aide') }), el('div', { class: 'bf-rels' }, ...lignes.map(l => l.noeud)),

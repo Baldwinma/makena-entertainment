@@ -24,13 +24,15 @@ function creer() {
     dialogue.replaceChildren();
     const r = rappel; rappel = null; r?.();
   });
-  addEventListener('hashchange', () => { rester(dialogue); if (dialogue.open) dialogue.close(); });
+  /* l'écran a changé : l'envoi se finit sans ce panneau, qui reste libre pour le suivant */
+  addEventListener('hashchange', () => { occuperPanneau(false); rester(dialogue); if (dialogue.open) dialogue.close(); });
   document.body.append(dialogue);
 }
 
 /** Ouvre le panneau (ou remplace son contenu). `surFermeture` : prévenu une fois. */
 export function ouvrirPanneau({ titre, sous, cle, surFermeture }, ...contenu) {
   if (!dialogue) creer();
+  occuperPanneau(false);
   rester(dialogue); /* rouvert pendant qu'il partait */
   const m = messages(); if (m && dialogue.contains(m)) document.body.append(m);
   const avant = rappel; rappel = surFermeture || null; avant?.();
@@ -48,6 +50,12 @@ export function ouvrirPanneau({ titre, sous, cle, surFermeture }, ...contenu) {
   h.focus({ preventScroll: true });
 }
 export const fermerPanneau = () => fermerDoux(dialogue);
+/** Pendant un envoi, le panneau ne se ferme pas (croix, voile, Échap) : sa réponse y sera montrée. */
+export function occuperPanneau(oui) {
+  if (!dialogue) return;
+  if (oui) dialogue.dataset.occupe = 'oui'; else delete dialogue.dataset.occupe;
+  const b = dialogue.querySelector('[data-vz-fermer]'); if (b) b.disabled = oui;
+}
 /** Ferme le panneau et attend qu'il soit parti : ce qui s'ouvre ensuite n'est pas dessous. */
 export const quitterPanneau = () => new Promise(ok => {
   if (!dialogue?.open) return ok();

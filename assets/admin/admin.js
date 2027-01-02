@@ -40,7 +40,9 @@ async function verifierSession() {
 /** Session refusée : la saisie non enregistrée est gardée dans ce navigateur, puis proposée à la réouverture de la page. */
 function fermerSession() {
   garderSaisie();
+  const ouvert = document.querySelector('dialog[open],#mka-creer:not([hidden])'), { nom } = moi();
   try { localStorage.removeItem(JETON); } catch { /* rien */ }
+  if (ouvert) return connexionPardessus(nom);
   sale = false; oublierCloche(); afficherConnexion();
 }
 window.addEventListener('ad:session-expiree', () => sessionExpiree());
@@ -68,7 +70,10 @@ function el(tag, attrs = {}, ...enfants) {
 }
 
 /** Message d'état (zone annoncée aux lecteurs d'écran) ; `action` ajoute un bouton. */
-function annoncer(texte, { ton = 'info', action } = {}) {
+/** `garder` : le message survit au changement d'écran qui le suit. */
+function annoncer(texte, { ton = 'info', action, garder = false } = {}) {
+  if (!texte && etat.dataset.garder) { delete etat.dataset.garder; return; }
+  if (garder) etat.dataset.garder = 'oui'; else delete etat.dataset.garder;
   etat.className = 'mka-etat mka-etat--' + ton;
   remplir(etat, ...(texte ? [el('span', { texte }), action ? el('button', { type: 'button', class: 'mka-bt mka-bt--petit', texte: action.texte, onclick: action.faire }) : null] : []));
 }
@@ -303,17 +308,45 @@ function fermerFeuille() {
 }
 
 /* ───────── Connexion (formulaire d'authentification) ───────── */
+/** Session coupée avec un panneau ouvert : la connexion se pose par-dessus, l'écran et la saisie restent dessous. */
+let pardessus = null;
+function connexionPardessus(nom) {
+  const d = el('dialog', { id: 'mka-connexion', 'aria-labelledby': 'mka-login-t' });
+  const echap = ev => { if (ev.key === 'Escape') { ev.preventDefault(); ev.stopPropagation(); } }; /* ne ferme ni la connexion, ni le panneau dessous */
+  const retirer = () => { pardessus = null; window.removeEventListener('keydown', echap, true); d.remove(); };
+  const form = formulaireConnexion({ texte: t('connexion_reprise'), vue: false, apres: () => {
+    retirer();
+    if (moi().nom !== nom) { sale = false; return location.reload(); } /* un autre compte ne reprend pas cette saisie */
+    if (formCourant) reprises.oublier(formCourant.id); /* la saisie est encore à l'écran */
+    annoncer(t('reconnecte'), { ton: 'ok' }); setTimeout(() => relever(), 800);
+  } });
+  d.append(form);
+  d.addEventListener('cancel', ev => ev.preventDefault());
+  d.addEventListener('close', () => { if (pardessus === d && d.isConnected) d.showModal(); });
+  window.addEventListener('keydown', echap, true);
+  pardessus = d; d.retirer = retirer;
+  document.body.append(d); d.showModal(); form.username.focus();
+}
 function afficherConnexion() {
+  pardessus?.retirer();
+  /* un panneau de création resté ouvert rendrait la connexion inutilisable : il se ferme comme avec Échap */
+  if (!$('#mka-creer').hidden) document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
   memoire.vider();
   document.documentElement.lang = langue;
   $('.mka-tete').hidden = true;
   document.body.classList.remove('mka-avec-nav', 'mka-rail');
   annoncer('');
+  const form = formulaireConnexion({ texte: t('connexion_texte'), apres: () => route() });
+  main.className = 'mka-main mka-main--centre';
+  remplir(main, form);
+  form.username.focus();
+}
+function formulaireConnexion({ texte, apres, vue = true }) {
   const err = el('p', { class: 'mka-err', id: 'mka-login-err', role: 'alert' });
   const form = el('form', { id: 'mka-login', class: 'mka-carte mka-login', novalidate: true },
     el('p', { class: 'mka-logo mka-logo--grand' }, el('span', { texte: 'Makena' }), el('span', { class: 'mka-logo-s', texte: t('admin') })),
-    el('h1', { texte: t('connexion_titre') }),
-    el('p', { class: 'mka-sous', texte: t('connexion_texte') }),
+    el('h1', { id: 'mka-login-t', texte: t('connexion_titre') }),
+    el('p', { class: 'mka-sous', texte }),
     el('div', { class: 'mka-champ' }, el('label', { for: 'mka-user', texte: t('identifiant') }), el('input', { id: 'mka-user', name: 'username', autocomplete: 'username', autocapitalize: 'none', spellcheck: 'false', required: true })),
     el('div', { class: 'mka-champ' }, el('label', { for: 'mka-pass', texte: t('mot_de_passe') }), el('input', { id: 'mka-pass', name: 'password', type: 'password', autocomplete: 'current-password', required: true })),
     /* Double vérification : montrée seulement quand le serveur la demande (après le bon mot de passe) */
@@ -327,7 +360,7 @@ function afficherConnexion() {
     el('label', { class: 'mka-case' }, el('input', { type: 'checkbox', id: 'mka-rester', name: 'rester', checked: true }), el('span', { class: 'mka-case-nom', texte: t('connexion_rester') })),
     err,
     el('button', { type: 'submit', class: 'mka-bt mka-bt--principal mka-bt--plein', texte: t('se_connecter') }),
-    boutonsVue(),
+    vue ? boutonsVue() : null,
   );
   form.addEventListener('input', () => { err.textContent = ''; });
   form.addEventListener('submit', async ev => {
@@ -345,12 +378,10 @@ function afficherConnexion() {
       }
       if (!r.ok || !d.token) { err.textContent = r.status === 401 || r.status === 400 ? t('connexion_echec') : t('connexion_reseau'); form.password.select(); return; }
       localStorage.setItem(JETON, d.token);
-      route();
+      apres();
     } catch { err.textContent = t('connexion_reseau'); } finally { bt.disabled = false; }
   });
-  main.className = 'mka-main mka-main--centre';
-  remplir(main, form);
-  form.username.focus();
+  return form;
 }
 
 /* ───────── Pages : liste (#/) et éditeur d'une page (#/page/<id>/<section>) ───────── */

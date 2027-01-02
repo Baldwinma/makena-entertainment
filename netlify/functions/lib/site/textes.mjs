@@ -12,7 +12,7 @@ export const GROUPES = [
     ['face_a', 'Side A'], ['face_b', 'Side B'], ['ecrire', 'Write us a message'], ['email', 'Your email'], ['email_exemple', 'your@email.com'],
     ['haut', 'Back to top ↑'], ['nouvel_onglet', '{name} (opens a new tab)'], ['whatsapp', 'WhatsApp community'],
     ['nav_principale', 'Main'], ['nav_pied', 'Footer'], ['nav_aide', 'Help'], ['fermer', 'Close', 1], ['liste_vide', 'Enter your email to get the code.', 1], ['liste_invalide', 'Check the email: it looks incomplete.', 1],
-    ['panier', 'Cart', 1], ['panier_n', 'Cart, {n} tickets', 1], ['panier_titre', 'Your cart'], ['finaliser', 'Checkout'], ['theme', 'Theme'], ['theme_auto', 'Auto'], ['theme_clair', 'Light'], ['theme_sombre', 'Dark'],
+    ['panier', 'Cart', 1], ['panier_n', 'Cart, {n} tickets', 1], ['reseau', 'Check your connection and try again.', 1], ['panier_titre', 'Your cart'], ['finaliser', 'Checkout'], ['theme', 'Theme'], ['theme_auto', 'Auto'], ['theme_clair', 'Light'], ['theme_sombre', 'Dark'],
   ] },
   { cle: 'partage', fr: 'Repris sur plusieurs pages', en: 'Used on several pages', champs: [
     ['inscrire', 'Get notified'], ['reponses', 'Quick *answers.*'], ['discussion', 'Hey! What would you like to know?'], ['questions', 'Questions'], ['prochain', 'Next: {title}'],
@@ -129,6 +129,7 @@ export const GROUPES = [
     ['ferme_titre', 'Bookings are *closed.*'], ['ferme_texte', 'This trip can no longer be booked online. Already booked? Your emails have everything you need.'], ['ferme_bouton', 'See our trips'],
     ['stripe_chargement', 'Loading payment form…', 1], ['stripe_erreur', 'The payment form did not load. Try again.', 1],
     ['stripe_reseau', 'The payment form did not load. Check your connection and try again.', 1],
+    ['stripe_encore', 'Try again', 1],
     ['forfait', 'Your package'], ['qui', 'Who’s coming'], ['seul', 'Just me'], ['seul_sous', 'We match you'], ['deux', 'Me + 1'], ['deux_sous', 'Share a room'],
     ['equipe', 'My crew'], ['equipe_sous', '3 and more'], ['places', 'Seats'], ['places_sous', 'You included'],
     ['place_moins', 'Remove a seat'], ['place_plus', 'Add a seat'], ['ski', 'Add the ski day'], ['ski_sous', '{amount} per person, paid today'],

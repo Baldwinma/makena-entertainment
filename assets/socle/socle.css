@@ -62,7 +62,7 @@ html.mk :focus-visible{outline:2.5px solid var(--ink);outline-offset:3px;border-
 .mk-sep .ln{fill:none;stroke:var(--l);stroke-width:1.6;vector-effect:non-scaling-stroke}
 
 /* ---------- toast ---------- */
-.mk-toast{position:fixed;left:50%;bottom:90px;z-index:120;transform:translate(-50%,20px);opacity:0;max-width:calc(100% - 32px);padding:12px 18px;border-radius:99px;background:var(--ink);color:var(--sand);font-weight:600;text-align:center;transition:opacity .3s,transform .3s var(--e);pointer-events:none}
+.mk-toast{position:fixed;left:50%;bottom:90px;z-index:120;transform:translate(-50%,20px);opacity:0;width:max-content;max-width:calc(100% - 32px);padding:12px 18px;border-radius:24px;background:var(--ink);color:var(--sand);font-weight:600;text-align:center;transition:opacity .3s,transform .3s var(--e);pointer-events:none}
 .mk-toast.on{opacity:1;transform:translate(-50%,0)}
 
 @media(prefers-reduced-motion:reduce){html.mk{scroll-behavior:auto}.mk-btn,.mk-toast{transition:opacity .2s}}
@@ -552,3 +552,6 @@ html.mk:not([data-theme=light]):not(#_) .ac .hero .nx{background-color:rgba(14,1
 /* bandeau cookies : monte doucement au lieu d'apparaître d'un coup */
 @media(prefers-reduced-motion:no-preference){.mk-ck{animation:mk-ck-in .5s var(--e) both}}
 @keyframes mk-ck-in{from{opacity:0;transform:translateY(24px)}}
+
+/* iPhone d'avant iOS 16.2 (sans color-mix) : fond plein, sinon la page se lit à travers l'en-tête et la barre du bas */
+@supports not (color:color-mix(in srgb,red,red)){html.mk:not(#_) .mk-top{background:var(--sand)}html.mk:not(#_) .mk-sb{background:var(--h-c1,var(--paper))}}

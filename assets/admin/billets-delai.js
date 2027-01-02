@@ -16,7 +16,7 @@ export function ligneDelai(regl, { enregistrer, annoncer }) {
       const v = c.input.value.trim();
       if (!/^[1-9]\d*$/.test(v)) { err.textContent = t('bi_delai_err'); c.input.setAttribute('aria-invalid', 'true'); c.input.focus(); return; }
       bt.disabled = true;
-      try { await enregistrer({ key: 'sold_out_delay_hours', value: String(Number(v)) }); valeur = String(Number(v)); dire(); fermerPanneau(); annoncer(t('bi_delai_ok', { n: valeur }), { ton: 'ok' }); } catch (e) { if (e?.statut === 401) return fermerPanneau(); err.textContent = refus(e); } finally { bt.disabled = false; }
+      try { await enregistrer({ key: 'sold_out_delay_hours', value: String(Number(v)) }); valeur = String(Number(v)); dire(); fermerPanneau(); annoncer(t('bi_delai_ok', { n: valeur }), { ton: 'ok' }); } catch (e) { err.textContent = refus(e); } finally { bt.disabled = false; }
     } });
     ouvrirPanneau({ titre: t('bi_delai_titre'), cle: 'delai', surFermeture: () => noeud.focus() }, el('p', { texte: t('bi_delai_aide') }), champ(t('bi_delai'), c), pied(err, bt));
   }

@@ -214,6 +214,17 @@ test('autre soirée : liste des soirées de la même destination, choix = nouvea
   await ctx.close();
 });
 
+test('autre soirée, réseau coupé : le message le dit, et rouvrir la liste réessaie', async () => {
+  const { p, ctx } = await page(375, { 'groupe-etat': { body: VUE } });
+  let coupe = true;
+  await p.route('**/.netlify/functions/offres', r => (coupe ? r.abort() : r.fulfill({ contentType: 'application/json', body: JSON.stringify({ soirees: [{ id: 'pt27_closing_night', nom: 'Closing Night', groupe: '/portimao', quand: 'Jun 13', prix: 2500, devise: 'eur' }], passes: [] }) })));
+  await p.goto(`${srv.url}/groupe?g=a1b2c3d4e5f6&t=jetonOrgaAAAAAAAAAAAA`);
+  const b = '[data-ouvrir="soiree"]'; await p.click(b);
+  await p.waitForFunction(() => /Check your connection/.test(document.querySelector('[data-autres]').textContent));
+  coupe = false; await p.click(b); await p.click(b); await p.waitForSelector('[data-autre]');
+  await ctx.close();
+});
+
 test('même équipe : onglets des soirées en haut (sans étiquette répétée), lien propre à chacun, lisibles en sombre', async () => {
   const EQ = { ...VUE, equipe: [{ nomSoiree: 'Welcome Party', lien: '/groupe?g=a1b2c3d4e5f6&t=jetonOrgaAAAAAAAAAAAA', total: 3, payes: 1, actuel: true }, { nomSoiree: 'Closing Night', lien: '/groupe?g=bbbbbbbbbbbb&t=jetonOrgaBBBBBBBBBBBB', total: 3, payes: 0 }] };
   for (const [largeur, schema] of [[375, 'light'], [375, 'dark'], [1280, 'dark']]) {

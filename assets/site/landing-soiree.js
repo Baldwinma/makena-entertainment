@@ -132,7 +132,7 @@
     const l = [...(q ? [{ ticketId: id, name: c.dataset.nom, price: prix, currency: cur, quantity: q }] : []), ...choix.values()];
     if (!l.length || enCours) return;
     enCours = true;
-    panier().then(cart => cart && cart.payer && cart.payer(l)).catch(() => {}).finally(() => { enCours = false; });
+    panier().then(cart => cart && cart.payer && cart.payer(l)).catch(() => window.MK && window.MK.panne && window.MK.panne()).finally(() => { enCours = false; });
   }));
 
   /* Make it a week : un clic choisit la soirée (payée avec celle-ci), un second la retire ; le panier n'est pas touché */

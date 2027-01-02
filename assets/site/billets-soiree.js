@@ -115,7 +115,7 @@
   });
 
   let enCours = false; /* script du panier en route : un second clic ne compte pas */
-  const unique = faire => { if (!q || enCours) return; enCours = true; panier().then(faire).catch(() => {}).finally(() => { enCours = false; }); };
+  const unique = faire => { if (!q || enCours) return; enCours = true; panier().then(faire).catch(() => window.MK && window.MK.panne && window.MK.panne()).finally(() => { enCours = false; }); };
   aj.addEventListener('click', () => {
     unique(cart => { cart.add({ id, name: c.dataset.nom, price: prix, currency: cur, quantity: q }); q = 0; tout(); });
   });

@@ -46,7 +46,7 @@ export function ouvrirCreation({ pages, versionIndex, api, modele: modeleVoulu =
     const depuis = el('select', { id: 'cr-depuis', 'aria-describedby': 'aide-cr-depuis' });
     const titre = el('input', { id: 'cr-titre', required: true, maxlength: 120, 'aria-describedby': 'err-cr-titre' });
     const chemin = el('input', { id: 'cr-chemin', required: true, maxlength: 80, inputmode: 'url', autocapitalize: 'none', spellcheck: 'false', 'aria-describedby': 'aide-cr-chemin err-cr-chemin' });
-    let cheminTouche = false;
+    let cheminTouche = false, sansReponse = ''; /* adresse envoyée dont la réponse s'est perdue : la page existe peut-être */
     const erreur = (id, m) => { const e = document.getElementById('err-' + id), i = document.getElementById(id); e.textContent = m || ''; if (m) i.setAttribute('aria-invalid', 'true'); else i.removeAttribute('aria-invalid'); };
     const proposer = () => { if (!cheminTouche) chemin.value = prefixe(modele.value) + vers(titre.value); };
     const remplirDeparts = () => {
@@ -77,6 +77,11 @@ export function ouvrirCreation({ pages, versionIndex, api, modele: modeleVoulu =
         const r = await api('', { action: 'creer', modele: modele.value, depuis: depuis.value || undefined, parent: (modele.value === 'evenement' && parent) || undefined, titre: nom, chemin: chemin.value.trim(), versionIndex });
         fermer(r.id);
       } catch (e) {
+        if (sansReponse && sansReponse === chemin.value.trim() && (e.statut === 409 || e.corps?.raison === 'pris')) {
+          const faite = (await api('?action=liste').catch(() => null))?.pages?.find(p => p.chemin === sansReponse && !pages.some(x => x.id === p.id));
+          if (faite) return fermer(faite.id);
+        }
+        if (!e.statut || e.statut >= 500) sansReponse = chemin.value.trim();
         if (e.statut === 400 && e.corps?.erreur === 'chemin') { erreur('cr-chemin', t('cr_chemin_' + e.corps.raison)); chemin.focus(); }
         else if (e.statut === 400 && ['titre', 'depuis', 'modele'].includes(e.corps?.erreur)) {
           const id = 'cr-' + e.corps.erreur; erreur(id, t('cr_err_' + e.corps.erreur)); document.getElementById(id).focus();

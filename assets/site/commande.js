@@ -85,6 +85,7 @@
     const reste = (JSON.parse(localStorage.getItem('makena_cart') || '[]') || []).filter(l => l && !pris.has(l.ticketId));
     localStorage.setItem('makena_cart', JSON.stringify(reste));
    } else if (sessionStorage.getItem('mk-paiement') === id && sessionStorage.getItem('mk-paiement-direct') !== id) localStorage.removeItem('makena_cart');
+   if (sessionStorage.getItem('mk-paiement') === id && sessionStorage.getItem('mk-paiement-direct') !== id) sessionStorage.removeItem('mk-code'); /* panier payé : son code promo part avec lui */
    localStorage.setItem(cle, '1');
    document.dispatchEvent(new CustomEvent('makena:cart')); /* la pastille de l'en-tête suit */
   } catch (e) { /* stockage interdit */ }

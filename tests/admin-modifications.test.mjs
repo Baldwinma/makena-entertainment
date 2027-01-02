@@ -178,29 +178,33 @@ test('en-tête, menu et pied : bouton Aperçu qui ouvre l’accueil avec le brou
   } finally { await nav.close(); srv.close(); }
 });
 
-test('session expirée dans les Réglages : après reconnexion, la saisie peut être restaurée', async () => {
-  const p = await ouvrirAdmin(b, srv, { api: sessionCoupee() });
-  await p.goto(srv.url + '/admin#/reglages/emails');
-  const champ = '.vz-pan [data-rg] textarea';
-  await p.click('[data-rg-mail="billet"]');
-  await p.waitForSelector(champ);
-  const chemin = await p.getAttribute(champ, 'data-chemin');
-  await p.fill(`[data-chemin="${chemin}"]`, 'Texte à garder');
-  await p.click('.vz-pan [data-ad-action="reglage"]');
-  await p.waitForSelector('#mka-login');
-  await p.fill('#mka-user', 'lea'); await p.fill('#mka-pass', 'bon');
-  await p.click('#mka-login button[type=submit]');
-  await p.click('[data-rg-mail="billet"]');
-  assert.notEqual(await p.inputValue(`[data-chemin="${chemin}"]`), 'Texte à garder');
-  await p.click('[data-vz-fermer]');
-  await p.reload();
-  await p.waitForFunction(() => /gardées sur cet appareil/.test(document.querySelector('[data-ad-etat]').textContent));
-  await p.click('[data-ad-etat] button');
-  await p.waitForFunction(() => /pas encore enregistré/i.test(document.querySelector('[data-rg-etat]')?.textContent || ''));
-  await p.click('[data-rg-mail="billet"]');
-  assert.equal(await p.inputValue(`[data-chemin="${chemin}"]`), 'Texte à garder');
-  assert.equal(await p.evaluate(() => Object.keys(localStorage).filter(k => k.startsWith('mk-admin-reprise')).length), 0);
-  assert.deepEqual(p.errs, []);
+test('session expirée dans les Réglages : panneau ouvert, la saisie reste et s’enregistre ; panneau fermé, elle peut être restaurée', async () => {
+  const champ = '.vz-pan [data-rg] textarea', restes = p => p.evaluate(() => Object.keys(localStorage).filter(k => k.startsWith('mk-admin-reprise')).length);
+  const saisir = async () => {
+    const p = await ouvrirAdmin(b, srv, { api: sessionCoupee() });
+    await p.goto(srv.url + '/admin#/reglages/emails'); await p.click('[data-rg-mail="billet"]'); await p.waitForSelector(champ);
+    p.champ = `[data-chemin="${await p.getAttribute(champ, 'data-chemin')}"]`; await p.fill(p.champ, 'Texte à garder');
+    return p;
+  };
+  const connecter = async p => { await p.waitForSelector('#mka-login'); await p.fill('#mka-user', 'lea'); await p.fill('#mka-pass', 'bon'); await p.click('#mka-login button[type=submit]'); await p.waitForSelector('#mka-login', { state: 'detached' }); };
+  const p = await saisir();
+  await p.click('.vz-pan [data-ad-action="reglage"]'); await connecter(p);
+  assert.equal(await p.inputValue(p.champ), 'Texte à garder'); assert.equal(await restes(p), 0);
+  const n = p.requetes.length; await p.click('.vz-pan [data-ad-action="reglage"]');
+  await p.waitForFunction(() => !document.querySelector('#vz-pan').open);
+  assert.ok(p.requetes.slice(n).some(r => r.corps?.action === 'reglage' && JSON.stringify(r.corps).includes('Texte à garder')));
+
+  const q = await saisir();
+  await q.click('[data-vz-fermer]'); await q.click('[data-rg-barre] [data-ad-action="reglage"]'); await connecter(q);
+  await q.click('[data-rg-mail="billet"]');
+  assert.notEqual(await q.inputValue(q.champ), 'Texte à garder');
+  await q.click('[data-vz-fermer]'); await q.reload();
+  await q.waitForFunction(() => /gardées sur cet appareil/.test(document.querySelector('[data-ad-etat]').textContent));
+  await q.click('[data-ad-etat] button');
+  await q.waitForFunction(() => /pas encore enregistré/i.test(document.querySelector('[data-rg-etat]')?.textContent || ''));
+  await q.click('[data-rg-mail="billet"]');
+  assert.equal(await q.inputValue(q.champ), 'Texte à garder');
+  assert.equal(await restes(q), 0); assert.deepEqual([...p.errs, ...q.errs], []);
 });
 
 test('saisie pendant l’enregistrement : toujours marquée non enregistrée (quitter demande confirmation)', async () => {

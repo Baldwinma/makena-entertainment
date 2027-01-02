@@ -8,7 +8,7 @@ import { discussion } from './questions.mjs';
 import { periode, instant } from '../format.mjs';
 import catalogue from '../../ticket-catalog.js';
 import { embarquement } from './festival.mjs';
-import { blocSejour } from './reservation.mjs';
+import { acompteFini, blocSejour } from './reservation.mjs';
 import { CHAMPS_NOTIF, attrBillet, aBillet, billet, choixDe, CSS_BILLET, JS_BILLET } from './billet-notif.mjs';
 
 const L = (fr, en) => ({ fr, en });
@@ -129,7 +129,7 @@ function achat(d, c) {
   const btn = c.billet_id
     ? `<div class="ticket-actions vo-acts"><button class="mk-btn mk-btn--org stripe-ticket-button" type="button" data-ticket-id="${e(c.billet_id)}"${infosBillet(c.billet_id)}>${c.bouton ? e(c.bouton) : th('voyage.acheter')}</button></div>`
     : c.lien ? `<div class="vo-acts"><a class="mk-btn mk-btn--org" href="${href(c.lien)}" data-mk-ev="trip_book" data-s="${e(d.slug)}">${c.bouton ? e(c.bouton) : th('partage.reserver')}</a></div>` : '';
-  return btn + (c.mention ? `<p class="vo-men">${e(c.mention)}</p>` : '');
+  return btn + (c.mention && !acompteFini(d.tarifs && d.tarifs.reservation) ? `<p class="vo-men">${e(c.mention)}</p>` : '');
 }
 
 /* prix par nuit : « ~$850 » et « 7 days, 6 nights » → « ~$142 » ; rien si l'un des deux ne se lit pas */

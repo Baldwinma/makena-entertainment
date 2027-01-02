@@ -40,7 +40,7 @@ export function cacheCdn(contenu, maintenant = Date.now(), prixFin = Infinity) {
   /* « ouverture » : la vente s'ouvre ce jour-là ; « debut », « fin », « date » : la page change le lendemain (passé, terminé),
      puis encore un jour après (destination ou voyage fermé, dates-passees.mjs) */
   const JOUR = 86400000, SEUIL = { ouverture: 0, debut: JOUR, fin: JOUR, date: JOUR, fomo_fin: JOUR };
-  const voir = x => { if (Array.isArray(x)) x.forEach(voir); else if (x && typeof x === 'object') for (const [k, v] of Object.entries(x)) { if (Object.hasOwn(SEUIL, k) && typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v)) { const t = Date.parse(v + 'T00:00:00Z') + SEUIL[k]; dates.push(t, ...(SEUIL[k] ? [t + JOUR] : [])); } else voir(v); } };
+  const voir = x => { if (Array.isArray(x)) x.forEach(voir); else if (x && typeof x === 'object') for (const [k, v] of Object.entries(x)) { if (Object.hasOwn(SEUIL, k) && typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v)) { const t = Date.parse(v + 'T00:00:00Z') + SEUIL[k]; dates.push(t, ...(SEUIL[k] ? [t + JOUR] : [])); } else if (k === 'solde_avant') { const t = trips.finSolde(v); if (t) dates.push(t); } else voir(v); } };
   voir(contenu);
   const prochaine = Math.min(...dates.filter(t => t > maintenant));
   if (!Number.isFinite(prochaine)) return CDN.durable;
@@ -142,7 +142,7 @@ export default async function page(req, _context, lireReglage = lecteurSupabase(
       try { trips.appliquerSejours(JSON.parse((await base.lire(trips.CLE)) || 'null')); } catch { /* base en panne : derniers séjours connus */ }
     }
     /* la page change quand le séjour finit : le cache expire à cet instant */
-    const fin = sejour ? trips.finDesReservations(trips.TRIP_CONFIGS[sejour]) : Infinity, finSejour = fin > Date.now() ? fin : Infinity;
+    const fin = sejour ? trips.finDesReservations(trips.TRIP_CONFIGS[sejour]) : Infinity, solde = trips.finSolde((trips.TRIP_CONFIGS[sejour] || {}).balanceDue) || 0, finSejour = Math.min(...[fin, solde].filter(t => t > Date.now()), Infinity); /* fin des réservations, ou date du solde (l'acompte n'est plus proposé) */
     return new Response(rendrePage(trouve.page, trouve.contenu, { apercu, commun, textes }), { status: 200, headers: enTetes(`site,page-${trouve.page.id}`, mode(true) === 'durable' ? cacheCdn([trouve.contenu, commun], Date.now(), Math.min(fins.prochaineFin(), finSejour)) : mode(true)) });
   }
   const nouvelle = await ancienneAdresse(u.pathname, base.lire);

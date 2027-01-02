@@ -71,7 +71,6 @@ export function ouvrirAjout(ctx) {
       ctx.etat.onglet = n.dest || ctx.etat.onglet; await ctx.recharger();
       ctx.annoncer(t('bn_ok', { x: titre }), { ton: 'ok' });
     } catch (e) {
-      if (e?.statut === 401) { fini = true; return fermerPanneau(); }
       const x = e?.statut === 400 && e.corps?.erreurs?.[0];
       if (x) faute(lib(x.message), /\.nom$/.test(x.champ) ? nom : null); else if (e?.statut === 409) { fini = true; fermerPanneau(); ctx.signaler(e); } else faute(refus(e));
     } finally { envoi = false; bouton.disabled = false; }

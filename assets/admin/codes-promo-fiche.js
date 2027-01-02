@@ -53,7 +53,7 @@ function segments(nom, libelle, options, valeur, surChoix) {
  */
 export function ouvrirCode(ctx, depart, brouillon = null) {
   const { donnees } = ctx, c = structuredClone(brouillon || depart || codeNeuf()), debut = JSON.stringify(depart || codeNeuf());
-  let fini = false;
+  let fini = false, envoi = null;
   const vif = coupon({ noms: donnees.noms, destinations: donnees.destinations, attrs: { 'data-cp-vif': true } });
   const change = () => vif.peindre(c);
   const faute = id => el('p', { class: 'mka-err', id: id + '-err', role: 'alert' });
@@ -118,11 +118,13 @@ export function ouvrirCode(ctx, depart, brouillon = null) {
       premier.focus?.(); premier.scrollIntoView({ block: 'center' });
       return;
     }
-    bt.disabled = true; fini = true;
-    if (!await ctx.enregistrer(net, depart?.code ?? null, err)) { fini = false; bt.disabled = false; }
+    if (envoi) return;
+    bt.disabled = form.inert = true; /* rien ne se tape pendant l'envoi : ce serait perdu */
+    envoi = ctx.enregistrer(net, depart?.code ?? null, err).then(ok => { fini = ok; });
+    try { await envoi; } finally { envoi = null; if (!fini) bt.disabled = form.inert = false; }
   });
   ouvrirPanneau({ titre: t(depart ? 'cp_modifier_titre' : 'cp_creer', { c: depart?.code }), sous: depart ? t('cp_utilise', { n: ctx.usages[depart.code] || 0 }) : t('cp_creer_d'), cle: 'code',
     /* panneau fermé par erreur : la saisie se reprend d'un toucher */
-    surFermeture: () => { if (!fini && ctx.actif() && JSON.stringify(c) !== debut) ctx.annoncer(t('cp_perdu', { c: c.code || t('cp_nouveau') }), { action: { texte: t('cp_reprendre'), faire: () => { ctx.annoncer(''); ouvrirCode(ctx, depart, c); } } }); } }, form);
+    surFermeture: async () => { if (envoi) await envoi; if (!fini && ctx.actif() && JSON.stringify(c) !== debut) ctx.annoncer(t('cp_perdu', { c: c.code || t('cp_nouveau') }), { action: { texte: t('cp_reprendre'), faire: () => { ctx.annoncer(''); ctx.reprendre(depart?.code, c); } } }); } }, form);
   change();
 }

@@ -46,15 +46,23 @@ async function dejaEnvoye(empreinte, ext, { url, entetes, f }) {
   } catch { return null; }
 }
 
+const PAGE = 1000;
 /** Nom d'un fichier de site/envois : lettres, chiffres, points et tirets, jamais de dossier ni de fichier caché. */
 const NOM_ENVOI = /^[a-z0-9][a-z0-9._-]{0,120}\.(webp|jpe?g|png|mp4|webm)$/i;
 
 /** Réglages du site (pages, brouillons, communs), sans l'historique ni les copies de sécurité ; null si la base ne répond pas. */
 async function reglages({ url, entetes, f }) {
-  const r = await f(`${url}/rest/v1/app_settings?select=key,value&key=like.${encodeURIComponent('site:*')}&key=not.like.${encodeURIComponent('site:historique:*')}&key=not.like.${encodeURIComponent('site:sauvegarde:*')}`, {
-    headers: entetes(), signal: AbortSignal.timeout(DELAI_MS),
-  });
-  return r.ok ? r.json() : null;
+  /* par pages de 1000 (plafond de la base) : une page du site oubliée ferait supprimer une photo encore utilisée */
+  const lignes = [];
+  for (let debut = 0; ; debut += PAGE) {
+    const r = await f(`${url}/rest/v1/app_settings?select=key,value&key=like.${encodeURIComponent('site:*')}&key=not.like.${encodeURIComponent('site:historique:*')}&key=not.like.${encodeURIComponent('site:sauvegarde:*')}&order=key&limit=${PAGE}&offset=${debut}`, {
+      headers: entetes(), signal: AbortSignal.timeout(DELAI_MS),
+    });
+    if (!r.ok) return null;
+    const lot = await r.json();
+    lignes.push(...lot);
+    if (lot.length < PAGE) return lignes;
+  }
 }
 
 /** Supprime une image envoyée, sauf si une page, un brouillon ou un réglage du site l'utilise encore (l'historique et les copies de sécurité ne comptent pas). */
@@ -89,13 +97,19 @@ export async function traiterImages(req, { env = process.env, f = fetch } = {}) 
       if (action !== 'liste' && action !== 'usages') return json(400, { erreur: 'action' });
       if (!url || !cle) return json(503, { erreur: 'base' });
       if (action === 'usages') { const lignes = await reglages({ url, entetes, f }); return lignes ? json(200, { ...usagesDe(lignes), lieux: lieuxDe(lignes) }) : json(503, { erreur: 'base' }); }
-      const r = await f(`${url}/storage/v1/object/list/site`, {
-        method: 'POST', headers: entetes({ 'content-type': 'application/json' }), signal: AbortSignal.timeout(DELAI_MS),
-        body: JSON.stringify({ prefix: DOSSIER, limit: 1000, offset: 0, sortBy: { column: 'created_at', order: 'desc' } }),
-      });
-      const texte = await r.text();
-      if (!r.ok) return espaceAbsent(r.status, texte) ? json(200, { espace: false, images: [] }) : json(503, { erreur: 'base' });
-      const images = JSON.parse(texte).filter(o => o.name && !o.name.startsWith('.') && /\.(webp|jpe?g|png|mp4|webm)$/i.test(o.name))
+      const fichiers = new Map(); /* par nom : un envoi pendant la lecture décale les pages, sans doublon */
+      for (let debut = 0; ; debut += PAGE) {
+        const r = await f(`${url}/storage/v1/object/list/site`, {
+          method: 'POST', headers: entetes({ 'content-type': 'application/json' }), signal: AbortSignal.timeout(DELAI_MS),
+          body: JSON.stringify({ prefix: DOSSIER, limit: PAGE, offset: debut, sortBy: { column: 'created_at', order: 'desc' } }),
+        });
+        const texte = await r.text();
+        if (!r.ok) return espaceAbsent(r.status, texte) ? json(200, { espace: false, images: [] }) : json(503, { erreur: 'base' });
+        const lot = JSON.parse(texte);
+        for (const o of lot) if (o && o.name) fichiers.set(o.name, o);
+        if (lot.length < PAGE) break;
+      }
+      const images = [...fichiers.values()].filter(o => o.name && !o.name.startsWith('.') && /\.(webp|jpe?g|png|mp4|webm)$/i.test(o.name))
         .map(o => ({ url: `${url}/storage/v1/object/public/site/${DOSSIER}/${o.name}`, nom: o.name, date: o.created_at || null, video: /\.(mp4|webm)$/i.test(o.name) }));
       return json(200, { espace: true, images });
     }

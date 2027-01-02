@@ -595,7 +595,7 @@ document.addEventListener('keydown', (e) => {
 
             if (availability.soldOut) {
                 button.disabled = true;
-                button.textContent = 'Sold Out';
+                button.textContent = availability.fini ? 'Ended' : 'Sold Out';
                 var addBtn = button.parentNode.querySelector('.btn-cart');
                 if (addBtn) addBtn.disabled = true;
             }
@@ -640,7 +640,7 @@ document.addEventListener('keydown', (e) => {
     var avisRetrait = '';
     function retirerComplets() {
         var cart = getCart();
-        var ferme = function (i) { var a = ticketAvailability[i.ticketId]; return !!(a && a.ferme); };
+        var ferme = function (i) { var a = ticketAvailability[i.ticketId]; return !!(a && (a.ferme || a.fini)); };
         var plein = function (i) { return !ferme(i) && complet(i.ticketId); };
         var restants = cart.filter(function (i) { return !ferme(i) && !plein(i); });
         if (restants.length === cart.length) return;

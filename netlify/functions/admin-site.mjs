@@ -2,7 +2,7 @@
 // par l'API REST de Supabase (clé de service côté serveur), puis purge le cache CDN des pages publiées.
 import { traiter } from './lib/site/admin.mjs';
 
-const DELAI_MS = 5000;
+const DELAI_MS = 5000, PAGE = 1000;
 
 /** Accès à app_settings. Écriture conditionnelle : la ligne n'est remplacée que si sa date n'a pas changé (pas de conflit silencieux). */
 export function baseSupabase(env = process.env, f = fetch) {
@@ -14,6 +14,17 @@ export function baseSupabase(env = process.env, f = fetch) {
     const r = await f(adresse, { ...o, headers: h(o.headers), signal: AbortSignal.timeout(DELAI_MS) });
     return r;
   };
+  /* par pages de 1000 (plafond de la base) : aucune ligne oubliée */
+  const tout = async (adresse, quoi) => {
+    const lignes = [];
+    for (let debut = 0; ; debut += PAGE) {
+      const r = await appel(`${adresse}&order=key&limit=${PAGE}&offset=${debut}`);
+      if (!r.ok) throw new Error(`${quoi} ${r.status}`);
+      const lot = await r.json();
+      lignes.push(...lot);
+      if (lot.length < PAGE) return lignes;
+    }
+  };
   const egal = v => 'eq.' + encodeURIComponent(v);
   const lire = async cle => {
     const r = await appel(`${t}?select=key,value,updated_at,updated_by&key=${egal(cle)}`);
@@ -23,15 +34,11 @@ export function baseSupabase(env = process.env, f = fetch) {
   return {
     lire,
     async lister(prefixe) {
-      const r = await appel(`${t}?select=key,updated_at,updated_by&key=like.${encodeURIComponent(prefixe)}*`);
-      if (!r.ok) throw new Error('liste ' + r.status);
-      return r.json();
+      return tout(`${t}?select=key,updated_at,updated_by&key=like.${encodeURIComponent(prefixe)}*`, 'liste');
     },
-    /** Lignes complètes (valeur comprise) d'un préfixe, en une requête : la liste des pages ne lit plus page par page. */
+    /** Lignes complètes (valeur comprise) d'un préfixe, en une lecture : la liste des pages ne lit plus page par page. */
     async lireTout(prefixe) {
-      const r = await appel(`${t}?select=key,value,updated_at,updated_by&key=like.${encodeURIComponent(prefixe)}*`);
-      if (!r.ok) throw new Error('lecture groupée ' + r.status);
-      return r.json();
+      return tout(`${t}?select=key,value,updated_at,updated_by&key=like.${encodeURIComponent(prefixe)}*`, 'lecture groupée');
     },
     async ecrire(cle, valeur, { version, qui }) {
       const ligne = { value: valeur, updated_at: new Date().toISOString(), updated_by: qui };

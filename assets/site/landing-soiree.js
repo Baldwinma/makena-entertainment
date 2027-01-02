@@ -153,7 +153,7 @@
     const etiq = (li, k) => { li.querySelector('.ld-et').textContent = k; };
     if (v.soldOut) {
       complet = true; q = 0; c.classList.add('is-out');
-      lis.forEach(li => { li.className = 'done'; etiq(li, T('r_fini', 'Sold out')); });
+      lis.forEach(li => { li.className = 'done'; etiq(li, v.fini ? T('r_termine', 'Ended') : T('r_fini', 'Sold out')); });
       if (buy) buy.hidden = true;
       return;
     }

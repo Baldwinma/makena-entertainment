@@ -20,6 +20,8 @@
   const opts = () => (sh ? [...sh.querySelectorAll('.pk-o')] : []);
   const prixSeul = id => { const v = dispo[id]; if (v && v.activeTier) return v.activeTier.amount; const o = sh && sh.querySelector(`.pk-o[data-e="${id}"]`); return o ? +o.dataset.prix : 0; };
   const nomDe = id => { const o = sh && sh.querySelector(`.pk-o[data-e="${id}"]`); return o ? o.dataset.nom : id; };
+  /* soirée passée ou complète : le paiement la refuserait, elle ne se choisit plus */
+  const epuisee = id => !!(dispo[id] && dispo[id].soldOut);
   const resume = s => { const n = {}; s.forEach(id => { n[id] = (n[id] || 0) + 1; }); return Object.keys(n).map(id => nomDe(id) + (n[id] > 1 ? ' ×' + n[id] : '')).join(' · '); };
 
   /* prix : release en cours, échelle des releases, urgence, comparaison aux billets seuls */
@@ -27,7 +29,7 @@
     const id = c.dataset.pass, v = dispo[id], cur = c.dataset.devise, n = +c.dataset.nombre;
     const ids = c.dataset.soirees.split(' ').filter(Boolean);
     const rel = c.querySelector('.pk-rel'), add = c.querySelector('.pk-add, .pk-ch');
-    if (v && v.soldOut) { rel.textContent = T('complet', 'Sold out'); c.classList.add('is-out'); if (add) add.disabled = true; c.querySelectorAll('.pk-bk').forEach(x => { x.disabled = true; }); return; }
+    if (v && v.soldOut) { rel.textContent = v.fini ? T('termine', 'Ended') : T('complet', 'Sold out'); c.classList.add('is-out'); if (add) add.disabled = true; c.querySelectorAll('.pk-bk').forEach(x => { x.disabled = true; }); return; }
     const a = v && v.activeTier ? v.activeTier : null;
     const p = a ? a.amount : +c.dataset.prix;
     PRIX[id] = p; c.dataset.prixVif = p; /* lu par le bandeau pass de la barre de paiement */
@@ -95,7 +97,11 @@
       if (k) o.dataset.q = Math.min(k, 4); else delete o.dataset.q;
       o.querySelector('output').textContent = k;
       o.querySelector('.pk-mi').disabled = !k;
-      o.querySelector('.pk-pl').setAttribute('aria-disabled', String(plein));
+      const pl = o.querySelector('.pk-pl'), v = dispo[o.dataset.e], hors = epuisee(o.dataset.e);
+      pl.setAttribute('aria-disabled', String(plein)); pl.disabled = hors; o.classList.toggle('is-out', hors);
+      let et = o.querySelector('.pk-fin');
+      if (hors && !et) { et = d.createElement('em'); et.className = 'pk-fin'; o.querySelector('.pk-ot').append(et); }
+      if (et) et.textContent = hors ? (v.fini ? T('termine', 'Ended') : T('complet', 'Sold out')) : '';
     });
     sh.querySelector('.pk-n').textContent = s.length + ' / ' + n;
     sh.querySelectorAll('.pk-prog i').forEach((b, i) => b.classList.toggle('on', i < s.length));
@@ -167,7 +173,7 @@
       if (!sh) return;
       ev.preventDefault();
       const ok = new Set(c.dataset.soirees.split(' '));
-      SEL[x.pass] = (x.events || []).filter(e => ok.has(e)).slice(0, n);
+      SEL[x.pass] = (x.events || []).filter(e => ok.has(e) && !epuisee(e)).slice(0, n);
       carteChoix(c); ouvrir(c); ECH = { pass: x.pass, retirer: x.retirer || [] };
       return;
     }
@@ -222,6 +228,8 @@
   fetch('/.netlify/functions/ticket-availability').then(r => (r.ok ? r.json() : null)).then(j => {
     if (!j) return;
     (j.events || []).forEach(v => { dispo[v.ticketId] = v; });
+    Object.keys(SEL).forEach(k => { SEL[k] = (SEL[k] || []).filter(x => !epuisee(x)); }); /* choix gardé d'avant */
+    if (C && sh && sh.open) sync();
     cartes.forEach(c => { prix(c); carteChoix(c); });
   }).catch(() => { /* hors ligne : prix de départ affichés par la page */ });
 })();

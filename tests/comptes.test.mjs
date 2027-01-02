@@ -37,7 +37,8 @@ test('connexion : compte de l’environnement propriétaire, comptes stockés av
   assert.deepEqual(await comptes.authentifier('AMA', 'mot-de-passe-ama', { env, lire }), { username: 'ama', role: 'editeur', src: 'compte' });
   assert.equal(await comptes.authentifier('ama', 'faux', { env, lire }), null);
   assert.equal(await comptes.authentifier('kofi', 'mot-de-passe-kofi', { env, lire }), null);
-  assert.equal(await comptes.authentifier('ama', 'mot-de-passe-ama', { env, lire: async () => { throw new Error('panne'); } }), null);
+  /* base en panne : une erreur (admin-login répond 503), pas « mauvais mot de passe » */
+  await assert.rejects(comptes.authentifier('ama', 'mot-de-passe-ama', { env, lire: async () => { throw new Error('panne'); } }), /comptes illisibles/);
 });
 
 test('droits par rôle ; ancien jeton sans rôle = propriétaire', async () => {

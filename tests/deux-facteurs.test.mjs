@@ -12,6 +12,7 @@ const { createAdminToken } = require('../netlify/functions/lib/admin-auth.js');
 const login = require('../netlify/functions/admin-login.js');
 const api = require('../netlify/functions/admin-2fa.js');
 const corps = r => JSON.parse(r.body);
+globalThis.fetch = async () => new Response('[]', { status: 200 }); /* comptes enregistrés : lus, aucun (une panne répondrait 503) */
 let ip = 0;
 const connexion = b => login.handler({ httpMethod: 'POST', headers: { 'x-nf-client-connection-ip': '10.0.0.' + (++ip) }, body: JSON.stringify(b) });
 const appel = (jeton, methode, b) => api.handler({ httpMethod: methode, headers: { authorization: 'Bearer ' + jeton }, body: b ? JSON.stringify(b) : '' });

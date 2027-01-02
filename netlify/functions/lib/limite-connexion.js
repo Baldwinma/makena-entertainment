@@ -10,7 +10,7 @@ const verifie = ({ data, error }) => { if (error) throw new Error(error.message)
 
 function creerLimiteConnexion({ max, fenetreMs }) {
     return {
-        /** Note l'essai ; vrai s'il est permis. Base en panne : permis (la limite en mémoire reste active). */
+        /** Note l'essai ; sa clé (ou true) s'il est permis, sinon false. Base en panne : permis (la limite en mémoire reste active). */
         async essayer(cle) {
             const supabase = getSupabase();
             if (!supabase) return true;
@@ -21,12 +21,19 @@ function creerLimiteConnexion({ max, fenetreMs }) {
                 verifie(await table().delete().like('key', PREFIXE + '%').lt('updated_at', debut));
                 const avant = verifie(await table().select('key').like('key', prefixe + '%'));
                 if (avant.length >= max) return false;
-                verifie(await table().insert({ key: prefixe + crypto.randomUUID(), value: '1', updated_at: new Date().toISOString() }));
-                return verifie(await table().select('key').like('key', prefixe + '%')).length <= max;
+                const note = prefixe + crypto.randomUUID();
+                verifie(await table().insert({ key: note, value: '1', updated_at: new Date().toISOString() }));
+                return verifie(await table().select('key').like('key', prefixe + '%')).length <= max && note;
             } catch (e) {
                 console.error('limite de connexion : base indisponible, limite en mémoire seule', e.message);
                 return true;
             }
+        },
+        /** Essai non jugé (panne) : il ne compte pas. */
+        async annuler(note) {
+            const supabase = typeof note === 'string' && getSupabase();
+            if (!supabase) return;
+            try { verifie(await supabase.from('app_settings').delete().eq('key', note)); } catch (e) { console.error('limite de connexion : essai non annulé', e.message); }
         },
         /** Connexion réussie : ses essais ne comptent plus. */
         async effacer(cle) {

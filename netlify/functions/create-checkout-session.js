@@ -1,6 +1,6 @@
 const { chargerBilletsSite } = require('./lib/site-tickets'); // billets ajoutés dans l'admin du site
 const { creerStripe } = require('./lib/stripe');
-const { getTicketDefinition, estPass, venteFermee } = require('./lib/ticket-catalog');
+const { getTicketDefinition, choixDuPass, estPass, soireesIncluses, venteFermee } = require('./lib/ticket-catalog');
 const { getSupabase } = require('./lib/supabase');
 const { getAvailabilityForTicket } = require('./lib/tier-availability');
 const codesPromo = require('./lib/codes-promo');
@@ -88,7 +88,7 @@ async function repondre(event) {
 
         const availability = await getAvailabilityForTicket(supabase, ticketId);
         if (!availability || !availability.activeTier) {
-            return { error: `${ticket.name} is sold out.` };
+            return { error: availability && availability.passee ? `${ticket.name} is over.` : `${ticket.name} is sold out.` };
         }
 
         const activeTier = availability.activeTier;
@@ -222,9 +222,13 @@ async function repondre(event) {
     const manque = await soireeManquante(supabase, besoins);
     if (manque) {
         const nom = nomAffiche(await nomsSoirees(), manque.id, getTicketDefinition(manque.id).name);
+        const etat = manque.passee ? 'is over' : 'is sold out';
+        /* pass « toutes les soirées » : rien à choisir, il ne se vend plus */
+        const entier = validatedItems.find(x => !choixDuPass(x.ticketId) && (soireesIncluses(x.ticketId) || []).includes(manque.id));
+        if (entier && manque.reste === 0) return json(409, { error: `${entier.ticket.name} is no longer on sale: ${nom} ${etat}.` });
         return json(409, { error: manque.reste > 0
             ? `Only ${manque.reste} ${manque.reste === 1 ? 'place' : 'places'} left for ${nom}. Lower the quantity or pick another party.`
-            : `${nom} is sold out. Pick another party for your pass.` });
+            : `${nom} ${etat}. Pick another party for your pass.` });
     }
 
     const reglageFenetre = fenetre.lire(supabase); /* lu pendant la suite : aucune attente de plus */

@@ -71,14 +71,15 @@ async function lireComptes(lire = k => lireSupabase(k)) {
     return analyser(await lire(CLE));
 }
 
-/** Identifiants → { username, role, src } ou null. Les comptes de l'environnement passent d'abord. */
+/** Identifiants → { username, role, src } ou null. Les comptes de l'environnement passent d'abord.
+ *  Lève une erreur si les comptes ne se lisent pas : une panne n'est pas un mauvais mot de passe. */
 async function authentifier(nom, mdp, { env = process.env, lire } = {}) {
     nom = propre(nom); mdp = propre(mdp);
     if (!nom || !mdp || mdp.length > MDP_MAX) return null;
     const e = comptesEnv(env).find(c => memeNom(c.nom, nom) && egal(c.mdp, mdp));
     if (e) return { username: e.nom, role: 'proprietaire', src: 'env' };
     let stockes;
-    try { stockes = await lireComptes(lire); } catch (err) { console.error('comptes :', err.message); return null; }
+    try { stockes = await lireComptes(lire); } catch (err) { throw new Error('comptes illisibles : ' + err.message); }
     const c = stockes.find(x => memeNom(x.nom, nom));
     // Même coût (scrypt) que le compte existe ou non : le temps de réponse ne révèle pas les noms.
     const bon = verifierMdp(mdp, c && c.hash ? c.hash : HASH_LEURRE_());

@@ -615,6 +615,7 @@ document.addEventListener('keydown', (e) => {
             (data.events || []).forEach(function (eventAvailability) {
                 ticketAvailability[eventAvailability.ticketId] = eventAvailability;
             });
+            prixActuels();
             applyAvailabilityToButtons();
             retirerComplets();
         } catch (error) {
@@ -622,14 +623,30 @@ document.addEventListener('keydown', (e) => {
         }
     }
 
-    /* Billet devenu complet : retiré du panier tout seul, et le panier dit lequel (message lu jusqu'à sa fermeture). */
+    /* release changée depuis l'ajout : la ligne prend le prix d'aujourd'hui, celui que Stripe demandera */
+    function prixActuels() {
+        var cart = getCart(), change = false;
+        cart.forEach(function (l) {
+            var a = l && ticketAvailability[l.ticketId], r = a && a.activeTier;
+            if (!r || !Number.isFinite(r.amount)) return;
+            updateTicketPrice(l.ticketId, r.amount, r.currency);
+            if (l.price === r.amount && (!r.currency || l.currency === r.currency)) return;
+            l.price = r.amount; if (r.currency) l.currency = r.currency; change = true;
+        });
+        if (change) saveCart(cart);
+    }
+
+    /* Billet complet, ou qui ne se vend plus (page fermée) : retiré du panier tout seul, et le panier dit lequel (message lu jusqu'à sa fermeture). */
     var avisRetrait = '';
     function retirerComplets() {
         var cart = getCart();
-        var restants = cart.filter(function (i) { return !complet(i.ticketId); });
+        var ferme = function (i) { var a = ticketAvailability[i.ticketId]; return !!(a && a.ferme); };
+        var plein = function (i) { return !ferme(i) && complet(i.ticketId); };
+        var restants = cart.filter(function (i) { return !ferme(i) && !plein(i); });
         if (restants.length === cart.length) return;
-        var noms = cart.filter(function (i) { return complet(i.ticketId); }).map(function (i) { return (TICKETS[i.ticketId] && TICKETS[i.ticketId].name) || i.name || i.ticketId; });
-        avisRetrait = T('retire_complet', '{names} sold out and was removed from your cart.', { names: noms.join(', ') });
+        var noms = function (f) { return cart.filter(f).map(function (i) { return (TICKETS[i.ticketId] && TICKETS[i.ticketId].name) || i.name || i.ticketId; }).join(', '); };
+        avisRetrait = [noms(plein) && T('retire_complet', '{names} sold out and was removed from your cart.', { names: noms(plein) }),
+            noms(ferme) && T('retire_ferme', '{names} is no longer on sale and was removed from your cart.', { names: noms(ferme) })].filter(Boolean).join(' ');
         saveCart(restants);
         renderCartItems();
     }
@@ -883,6 +900,7 @@ document.addEventListener('keydown', (e) => {
     }
 
     var sortie = 0;
+    var essai = 0, essaiGarde = 0; /* numéro du paiement affiché : une réponse arrivée après une fermeture ou un nouvel essai est ignorée */
     function closeCheckoutModal() {
         var modal = document.getElementById('makena-checkout-modal');
         if (!modal || !modal.classList.contains('checkout-modal--open') || modal.classList.contains('checkout-modal--sort')) return;
@@ -892,6 +910,7 @@ document.addEventListener('keydown', (e) => {
             modal.classList.add('checkout-modal--sort');
             sortie = setTimeout(function () { modal.classList.remove('checkout-modal--open', 'checkout-modal--sort'); sortie = 0; }, 340);
         }
+        essai++;
         fermerCouche();
         document.body.classList.remove('checkout-modal-open');
         if (embeddedCheckout) { embeddedCheckout.destroy(); embeddedCheckout = null; }
@@ -993,7 +1012,10 @@ document.addEventListener('keydown', (e) => {
         if (message) champ.setAttribute('aria-invalid', 'true'); else champ.removeAttribute('aria-invalid');
     }
 
-    async function openCheckout(ticketId, quantity, items) {
+    /* direct : achat depuis la page d'une soirée, le panier n'est pas payé (la page de confirmation ne le vide pas) */
+    async function openCheckout(ticketId, quantity, items, direct) {
+        var moi = ++essai;
+        direct = direct || !items;
         if (!document.getElementById('makena-checkout-modal')) buildCheckoutModal();
         checkoutOpenedAt = Date.now();
         var modalEl = document.getElementById('makena-checkout-modal');
@@ -1066,11 +1088,19 @@ document.addEventListener('keydown', (e) => {
             });
             /* une panne (page HTML 502/504) ne doit pas montrer une erreur d'analyse JSON */
             var data = await response.json().catch(function () { return {}; });
+            if (data.clientSecret && moi > essaiGarde) {
+                essaiGarde = moi;
+                try {
+                    var idPaiement = String(data.clientSecret).split('_secret_')[0];
+                    sessionStorage.setItem('mk-paiement', idPaiement);
+                    if (direct) sessionStorage.setItem('mk-paiement-direct', idPaiement); else sessionStorage.removeItem('mk-paiement-direct');
+                } catch (e) { /* stockage bloqué */ }
+            }
+            if (moi !== essai) return;
             if (data.champ === 'promo') montrerErreurCode(data.error);
             /* refus explicite (4xx : soirée complète, code expiré…) : le message du serveur ; panne (5xx, réponse vide) : message générique */
             if (response.status >= 400 && response.status < 500 && data.error) { var refus = new Error(data.error); refus.refus = true; throw refus; }
             if (!response.ok || !data.clientSecret) throw new Error('panne');
-            try { sessionStorage.setItem('mk-paiement', String(data.clientSecret).split('_secret_')[0]); } catch (e) { /* stockage bloqué */ }
             mesurer('checkout_start', {
                 tickets: lignes.reduce(function (t, l) { return t + (Number(l.quantity) || 1); }, 0),
                 value: Math.round(lignes.reduce(function (t, l) { var x = TICKETS[l.ticketId] || l; return t + (Number(x.price) || 0) * (Number(l.quantity) || 1); }, 0)) / 100,
@@ -1080,20 +1110,23 @@ document.addEventListener('keydown', (e) => {
             });
 
             await loadStripeJs();
+            /* fenêtre refermée (ou paiement relancé) pendant le chargement : ne rien monter */
+            if (moi !== essai) return;
             if (!stripeInstance) stripeInstance = window.Stripe(data.publishableKey);
             if (embeddedCheckout) { embeddedCheckout.destroy(); embeddedCheckout = null; }
-            /* fenêtre refermée pendant le chargement : ne rien monter dans une fenêtre cachée */
-            if (!document.getElementById('makena-checkout-modal').classList.contains('checkout-modal--open')) return;
             container.innerHTML = '';
             /* le tour du formulaire prend sa couleur ; les places sont gardées à partir d'ici */
             document.querySelector('.bp-corps').setAttribute('data-forme', data.formulaire === 'clair' || data.formulaire === 'sombre' ? data.formulaire : 'blanc');
             var garde = document.querySelector('.bp-garde'); if (garde) garde.classList.add('bp-garde--oui');
-            embeddedCheckout = await stripeInstance.initEmbeddedCheckout({ clientSecret: data.clientSecret });
+            var formulaire = await stripeInstance.initEmbeddedCheckout({ clientSecret: data.clientSecret });
+            if (moi !== essai) { formulaire.destroy(); return; }
+            embeddedCheckout = formulaire;
             embeddedCheckout.mount('#makena-checkout-container');
         } catch (error) {
+            if (moi !== essai) return;
             document.querySelector('.bp-corps').removeAttribute('data-forme');
             var gardeNon = document.querySelector('.bp-garde'); if (gardeNon) gardeNon.classList.remove('bp-garde--oui');
-            montrerEchecPaiement(container, error && error.refus ? error.message : '', function () { openCheckout(ticketId, quantity, items); });
+            montrerEchecPaiement(container, error && error.refus ? error.message : '', function () { openCheckout(ticketId, quantity, items, direct); });
         }
     }
 
@@ -1182,7 +1215,7 @@ document.addEventListener('keydown', (e) => {
                     if (!TICKETS[l.ticketId]) TICKETS[l.ticketId] = { name: String(l.name || l.ticketId).slice(0, 120), price: Number(l.price) || 0, currency: l.currency || 'eur' };
                     return { ticketId: l.ticketId, quantity: Math.max(1, Math.min(Number(l.quantity) || 1, 10)), name: l.name, price: Number(l.price) || 0, currency: l.currency || 'eur' };
                 });
-            if (items.length) openCheckout(null, null, items);
+            if (items.length) openCheckout(null, null, items, true);
         },
         sync: syncCartUI,
         count: cartCount,

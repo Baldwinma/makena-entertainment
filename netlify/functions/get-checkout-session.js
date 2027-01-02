@@ -89,9 +89,13 @@ exports.handler = async function(event) {
             }))
         );
 
+        /* billets remboursés : plus valables, donc ni QR ni e-mail */
+        const valables = sourceTickets.filter(t => !t.status || t.status === 'valid');
+        const rembourse = sourceTickets.length > 0 && !valables.length;
+
         let emailDelivery = { sent: false };
         try {
-            emailDelivery = await sendTicketsAutomatically(event, order, sourceTickets);
+            if (!rembourse) emailDelivery = await sendTicketsAutomatically(event, order, valables);
         } catch (emailError) {
             console.error('Automatic ticket email error:', emailError);
             if (order.id) {
@@ -104,7 +108,7 @@ exports.handler = async function(event) {
 
         const noms = await nomsSoirees();
         /* VIP : un seul billet et un QR (or) pour toutes ses soirées ; Elite / 3X : un QR par soirée (orange / cyan) */
-        const affiches = codePass.regrouper(avecNomsAffiches(sourceTickets, noms), codePass.nomVip(noms));
+        const affiches = codePass.regrouper(avecNomsAffiches(valables, noms), codePass.nomVip(noms));
         const tickets = await Promise.all(affiches.map(async ticket => {
             const checkInUrl = `${baseUrl}/admin?ticket=${encodeURIComponent(ticket.ticket_code)}`;
             const ticketPageUrl = `${baseUrl}/ticket?ticket=${encodeURIComponent(ticket.ticket_code)}`;
@@ -146,6 +150,7 @@ exports.handler = async function(event) {
                 currency: session.currency,
                 quantity: tickets.length, /* billets réellement émis : jamais la ligne de frais */
                 vip: tickets.some(t => t.genre === 'vip'), /* VIP : toutes les soirées déjà à lui, la page ne propose pas d'autres soirées */
+                ...(rembourse ? { rembourse: true } : {}),
                 purchasedAt: new Date(session.created * 1000).toISOString(),
                 storedInSupabase: storage.stored,
                 storageNote: storage.reason,

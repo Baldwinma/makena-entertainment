@@ -11,6 +11,7 @@
 const crypto = require('crypto');
 const mails = require('./emails-site');
 const gab = require('./gabarit-mail');
+const { toutesLignes } = require('./lignes');
 
 const CLE = 'site:invitations';
 const PREFIXE = 'site:invit:';
@@ -178,19 +179,24 @@ async function apresPaiement(supabase, session, nbSoirees, { envoyer, base = '',
     if (dus < 1) return { code };
 
     const voulus = Array.from({ length: dus }, (_, i) => ({ k: i + 1, cadeau: cadeauDe(via, i + 1) }));
-    const { data: deja, error: e2 } = await supabase.from('app_settings').select('key').in('key', voulus.map(c => PREFIXE_CADEAU + c.cadeau));
+    const { data: deja, error: e2 } = await supabase.from('app_settings').select('key, value').in('key', voulus.map(c => PREFIXE_CADEAU + c.cadeau));
     if (e2) throw new Error('app_settings: ' + e2.message);
-    const existants = new Set((deja || []).map(l => l.key));
+    const existants = new Map((deja || []).map(l => [l.key, lireJson(l.value) || {}]));
     const conditions = voulus.some(c => !existants.has(PREFIXE_CADEAU + c.cadeau)) ? await conditionsCadeau(supabase, reglages, billets) : {};
     for (const { k, cadeau } of voulus) {
-        if (existants.has(PREFIXE_CADEAU + cadeau)) continue;
-        const { error: e3 } = await supabase.from('app_settings').insert({ key: PREFIXE_CADEAU + cadeau, value: JSON.stringify({ parrain: via, email: parrain.email, k, seuil: reglages.seuil, offertes: reglages.offertes, ...conditions, le: new Date().toISOString() }), updated_at: new Date().toISOString(), updated_by: 'invitations' });
+        const connu = existants.get(PREFIXE_CADEAU + cadeau);
+        if (connu && connu.mail !== 'attente') continue;
+        const fiche = connu || { parrain: via, email: parrain.email, k, seuil: reglages.seuil, offertes: reglages.offertes, ...conditions, le: new Date().toISOString() };
+        const { error: e3 } = connu ? {} : await supabase.from('app_settings').insert({ key: PREFIXE_CADEAU + cadeau, value: JSON.stringify(fiche), updated_at: new Date().toISOString(), updated_by: 'invitations' });
         if (e3) { if (e3.code === '23505') continue; throw new Error('app_settings: ' + e3.message); } /* déjà créé en parallèle : son e-mail est parti */
         try {
-            const m = messageCadeau({ nom: parrain.nom, cadeau, seuil: reglages.seuil, offertes: reglages.offertes, lien: base || '', fin: conditions.fin || '', ambassadeur: reglages.ambassadeur && base ? base.replace(/\/$/, '') + '/ambassador' : '' });
+            const m = messageCadeau({ nom: parrain.nom, cadeau, seuil: fiche.seuil, offertes: fiche.offertes, lien: base || '', fin: fiche.fin || '', ambassadeur: reglages.ambassadeur && base ? base.replace(/\/$/, '') + '/ambassador' : '' });
             await envoyer({ to: parrain.email, subject: m.subject, html: m.html, cle: 'invit-cadeau-' + cadeau });
+            if (connu) await ecrire(supabase, PREFIXE_CADEAU + cadeau, { ...fiche, mail: undefined });
         } catch (err) {
             console.error(`invitations : e-mail du cadeau ${cadeau} non envoyé :`, err.message);
+            /* noté : il repart à la prochaine vente faite avec ce lien */
+            if (!connu) await ecrire(supabase, PREFIXE_CADEAU + cadeau, { ...fiche, mail: 'attente' });
         }
     }
     return { code };
@@ -245,11 +251,10 @@ async function trouverCadeau(supabase, saisi) {
 
 /** Admin : liens avec ventes, soirées et cadeaux gagnés, du plus actif au moins actif. */
 async function bilan(supabase) {
-    const { data, error } = await supabase.from('app_settings').select('key, value').like('key', 'site:invit%');
-    if (error) throw new Error('app_settings: ' + error.message);
+    const data = await toutesLignes(() => supabase.from('app_settings').select('key, value').like('key', 'site:invit%').order('key'));
     const liens = new Map();
     const fiche = code => liens.get(code) || liens.set(code, { code, email: '', nom: '', ventes: 0, soirees: 0, cadeaux: 0 }).get(code);
-    for (const l of data || []) {
+    for (const l of data) {
         const v = lireJson(l.value) || {};
         if (l.key.startsWith(PREFIXE_VENTE)) { const f = fiche(l.key.slice(PREFIXE_VENTE.length).split(':')[0]); f.ventes++; f.soirees += Number(v.n) || 0; }
         else if (l.key.startsWith(PREFIXE_CADEAU)) { if (v.parrain) fiche(v.parrain).cadeaux++; }

@@ -1,6 +1,7 @@
 const { chargerBilletsSite } = require('./lib/site-tickets'); // billets ajoutés dans l'admin du site
 const { getSupabase } = require('./lib/supabase');
 const { listAvailability } = require('./lib/tier-availability');
+const { venteFermee } = require('./lib/ticket-catalog');
 
 /* Succès : partagé 15 s au CDN (un pic de visites = une lecture de la base), jamais gardé par le navigateur.
    Le paiement revérifie toujours le stock côté serveur (create-checkout-session). */
@@ -24,6 +25,7 @@ function publique(evs) {
             ticketId: v.ticketId,
             name: v.name,
             soldOut: v.soldOut,
+            ...(venteFermee(v.ticketId) ? { ferme: true } : {}), /* page fermée ou pas encore en vente : le paiement serait refusé */
             tiers: (v.tiers || []).map(palier),
             activeTier: a ? { ...palier(a), reste, ...(a.fin ? { fin: a.fin, finAuj: a.finAuj } : {}) } : null,
             ...(rang.has(v.ticketId) ? { rang: rang.get(v.ticketId) } : {})

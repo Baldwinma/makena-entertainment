@@ -43,8 +43,13 @@
    const d = await r.json().catch(() => ({}));
    if (!r.ok) throw new Error(d.error || T('commande.erreur_billets', 'Unable to load tickets.'));
    /* panier vidé seulement une fois le paiement confirmé par le serveur */
-   try { localStorage.removeItem('makena_cart'); } catch (e) { /* stockage interdit */ }
    const o = d.order || {}, tickets = d.tickets || [];
+   viderPanier(id, o);
+   if (o.rembourse) {
+    titre.textContent = T('commande.rembourse', 'This order was refunded'); sous.textContent = '';
+    msg.textContent = T('commande.rembourse_texte', 'Its tickets are no longer valid.') + ' ' + T('commande.rembourse_aide', 'A question? Write us a message: {contact}.', { contact: location.origin + '/contact' });
+    return;
+   }
    achat(o, id);
    const prenom = String(o.customerName || '').trim().split(/\s+/)[0];
    titre.textContent = prenom ? T('commande.merci_nom', 'Thank you, {name}!', { name: prenom }) : T('commande.merci_sans', 'Thank you!');
@@ -63,6 +68,20 @@
    titre.textContent = T('commande.probleme', 'Something went wrong'); sous.textContent = '';
    msg.textContent = `${T('commande.bientot', '{error} — if you completed payment, your tickets will arrive by email shortly.', { error: e.message })} ${AIDE}`;
   } finally { sq.remove(); }
+ }
+
+ /* une seule fois par commande (page rouverte plus tard : le nouveau panier reste) ; billet acheté directement sur sa page :
+    seules ses lignes partent, le reste du panier n'a pas été payé */
+ function viderPanier(id, o) {
+  try {
+   const cle = 'mk_vide_' + String(id).slice(0, 80);
+   if (localStorage.getItem(cle)) return;
+   if (sessionStorage.getItem('mk-paiement-direct') === id) {
+    const pris = new Set((o.itemsPurchased || []).map(i => i.ticketId)), reste = (JSON.parse(localStorage.getItem('makena_cart') || '[]') || []).filter(l => l && !pris.has(l.ticketId));
+    localStorage.setItem('makena_cart', JSON.stringify(reste));
+   } else localStorage.removeItem('makena_cart');
+   localStorage.setItem(cle, '1');
+  } catch (e) { /* stockage interdit */ }
  }
 
  const lireJson = u => fetch(u).then(r => (r.ok ? r.json() : null)).catch(() => null);

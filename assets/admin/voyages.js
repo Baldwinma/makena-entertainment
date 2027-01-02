@@ -10,7 +10,7 @@ import { ouvrirPanneau, fermerPanneau } from './ventes-panneau.js';
 
 etendre({
   vo_filtrer: ['Filtrer', 'Filter'], vo_filtrer_n: ['Filtrer ({n})', 'Filter ({n})'], vo_plus: ['Voir {n} de plus', 'Show {n} more'],
-  vo_n_resas: ['réservations', 'bookings'], vo_n_encaisse: ['encaissés', 'collected'], vo_n_reste: ['à encaisser', 'to collect'],
+  vo_n_resas: ['réservations', 'bookings'], vo_n_resas_1: ['réservation', 'booking'], vo_n_encaisse: ['encaissés', 'collected'], vo_n_reste: ['à encaisser', 'to collect'],
   vo_p_total: ['total', 'total'], vo_p_paye: ['payés', 'paid'], vo_p_reste: ['à payer', 'left to pay'], vo_p_sous: ['Réservation {r}, {d}', 'Booking {r}, {d}'],
   vo_titre: ['Réservations de voyages', 'Trip bookings'],
   vo_par_sejour_vide: ['Aucune réservation pour l’instant.', 'No booking yet.'],
@@ -68,7 +68,7 @@ const nomDe = b => [b.primary_first_name, b.primary_last_name].filter(Boolean).j
 const sejourDe = (ctx, b) => ctx.sejours[b.trip_id] || b.trip_id || '';
 const quoi = (ctx, b) => [sejourDe(ctx, b), CHAMBRES[b.room_type] || b.room_type, b.guest_count ? t('vo_personnes', { n: b.guest_count }) : ''].filter(Boolean).join(', ');
 const contient = (b, q) => !q || [b.booking_ref, b.primary_first_name, b.primary_last_name, b.primary_email, b.primary_phone, ...(b.guests || []).flatMap(g => [g.first_name, g.last_name, g.email])].some(v => String(v || '').toLowerCase().includes(q));
-const trio = (l, attrs) => el('dl', { class: 'vz-trio', ...attrs }, ...l.map(([v, k]) => el('div', {}, el('dt', { texte: t(k) }), el('dd', { texte: v }))));
+const trio = (l, attrs) => el('dl', { class: 'vz-trio', ...attrs }, ...l.map(([v, k]) => el('div', {}, el('dt', { texte: t(k, { n: v }) }), el('dd', { texte: v }))));
 /** Grands chiffres : sans « .00 ». */
 const rond = c => dollars(c).replace(/\.00$/, '');
 const bloc = (titre, attrs, ...corps) => el('section', { class: 'vz-sec vo-bloc', ...attrs }, el('h3', { texte: titre }), ...corps);

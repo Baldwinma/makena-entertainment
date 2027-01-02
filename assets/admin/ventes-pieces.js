@@ -45,7 +45,7 @@ export function rang({ nom, valeur, sous, sousDroite, bas, point, faire, attrs =
 }
 
 /** Barre qui pousse de son ancienne longueur à la nouvelle (`cle` : même barre d'un filtre à l'autre). */
-export const barre = (v, max, couleur, cle) => el('span', { class: 'vz-barre', 'aria-hidden': 'true' }, pousser(el('i', { style: `--c:${couleur || 'var(--vz-tq)'}` }), 'width', `${v ? Math.max(1, 100 * v / Math.max(1, max)) : 0}%`, { cle: cle && 'barre.' + cle }));
+export const barre = (v, max, couleur, cle) => el('span', { class: 'vz-barre', 'aria-hidden': 'true' }, pousser(el('i', { style: `--c:${couleur || 'var(--vz-tq)'}` }), 'width', `${v ? Math.min(100, Math.max(1, 100 * v / Math.max(1, max))) : 0}%`, { cle: cle && 'barre.' + cle }));
 
 /** Liste à barres : lignes [{ nom, v, texte, sous, couleur, faire, attrs }] ; `presse` = filtre actif. */
 export function barres(lignes, { couleur, attrs = {} } = {}) {

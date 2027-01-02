@@ -22,7 +22,7 @@ etendre({
   sc_inconnu: ['Inconnu', 'Unknown'], sc_introuvable_d: ['Billet introuvable. Vérifiez le code, ou demandez la confirmation d’achat.', 'Ticket not found. Check the code, or ask for the purchase confirmation.'],
   sc_invalide: ['Billet non valable : {s}.', 'Ticket not valid: {s}.'], sc_s_refunded: ['remboursé', 'refunded'], sc_s_cancelled: ['annulé', 'cancelled'],
   sc_err_code: ['Tapez ou scannez un code de billet.', 'Type or scan a ticket code.'], sc_err_soiree: ['Choisissez d’abord la soirée.', 'Choose the event first.'],
-  sc_listes: ['Entrées et acheteurs', 'Check-ins and buyers'], sc_recents: ['Dernières entrées', 'Latest check-ins'], sc_aucun_recent: ['Personne n’est encore entré.', 'Nobody has checked in yet.'],
+  sc_listes: ['Entrées et acheteurs', 'Check-ins and buyers'], sc_recents: ['Dernières entrées', 'Latest check-ins'], sc_choisir_liste: ['Choisissez la soirée en haut : sa liste s’affiche ici.', 'Choose the event above: its list shows here.'], sc_aucun_recent: ['Personne n’est encore entré.', 'Nobody has checked in yet.'],
   sc_participants: ['Acheteurs', 'Buyers'], sc_cherche: ['Rechercher un acheteur', 'Search buyers'], sc_cherche_aide: ['Nom, e-mail ou code', 'Name, email or code'],
   sc_entre: ['Entré', 'In'], sc_pas_entre: ['Pas entré', 'Not in'], sc_eventbrite: ['Eventbrite', 'Eventbrite'], sc_plus: ['{n} premiers sur {t}. Cherchez un nom pour voir les autres.', 'First {n} of {t}. Search a name to see the others.'],
   sc_aucun: ['Aucun acheteur ne correspond.', 'No buyer matches.'], sc_aucune_soiree: ['Aucune soirée à scanner pour le moment.', 'No event to scan right now.'],
@@ -134,7 +134,7 @@ export async function afficherScan(main, { fonction, signaler, heure, actif = ()
     if (choix.dataset.menu !== menu) { choix.dataset.menu = menu; remplir(choix, el('option', { value: '', texte: t('sc_choisir') }), ...donnees.events.map(x => el('option', { value: x.id, selected: !!e && x.id === e.id, texte: [x.name, dateCourte(x.date, langue())].filter(Boolean).join(', ') }))); }
     const l = entreesDe(donnees, memeSoiree);
     compteur.peindre(e, l);
-    reordonner(recents, () => remplir(recents, ...(l.length ? l.slice(0, RECENTS).map(ligneEntree) : [el('li', { class: 'vz-vide', texte: t('sc_aucun_recent') })])));
+    reordonner(recents, () => remplir(recents, ...(l.length ? l.slice(0, RECENTS).map(ligneEntree) : [el('li', { class: 'vz-vide', texte: t(choisi || soiree() ? 'sc_aucun_recent' : 'sc_choisir_liste') })])));
     filtrer();
   }
   function filtrer() {
@@ -143,7 +143,7 @@ export async function afficherScan(main, { fonction, signaler, heure, actif = ()
     remplir(acheteurs, ...(l.length ? l.slice(0, ACHETEURS).map(a => {
       const etat = a.source === 'eventbrite' ? 'eventbrite' : a.checkedIn ? 'entre' : 'pas_entre';
       return el('li', {}, el('span', { class: 'sc-qui' }, el('b', { texte: a.holderName || a.holderEmail || '—' }), el('small', { texte: [a.holderEmail, a.ticketCode].filter(Boolean).join(', ') })), el('span', { class: 'sc-etat', 'data-sc-etat': etat, texte: t('sc_' + etat) }));
-    }) : [el('li', { class: 'vz-vide', texte: t('sc_aucun') })]));
+    }) : [el('li', { class: 'vz-vide', texte: t(choisi || soiree() ? 'sc_aucun' : 'sc_choisir_liste') })]));
     suite.textContent = l.length > ACHETEURS ? t('sc_plus', { n: nombre(ACHETEURS), t: nombre(l.length) }) : '';
   }
 

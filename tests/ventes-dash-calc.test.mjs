@@ -150,3 +150,10 @@ test('scanDe : un voyage n’a pas de billet à scanner, le filtre scan l’éca
   const l = [v, { id: 'c', type: 'soiree', quantite: 1, releases: [{ nom: 'A', n: 1 }], scannes: 0 }];
   assert.deepEqual(filtrerCommandes(l, { scan: 'aucun' }).map(c => c.id), ['c']);
 });
+
+test('remplissage : un billet remboursé libère sa place (comme à la vente)', () => {
+  const ev = [{ id: 'w', nom: 'W', date: '2027-06-05', type: 'soiree', destination: 'p', prix: [{ nom: 'Early', montant: 2000, capacite: 4 }, { nom: 'Final', montant: 3000, capacite: 6 }] }];
+  const c = (id, plus) => ({ id, date: '2027-03-09T10:00:00Z', evenement: 'w', quantite: 2, reelle: 2, montant: 4000, releases: [{ nom: 'Early', n: 2 }], ...plus });
+  const [w] = remplissage(ev, [c('a'), c('b', { annules: 2, releases: [{ nom: 'Early', n: 2, rendus: 2 }] }), c('d', { annules: 1, releases: [] })], { auj: '2027-03-10' });
+  assert.deepEqual([w.vendus, w.releases[0].vendus, w.releases[0].etat], [3, 2, 'en_vente']);
+});

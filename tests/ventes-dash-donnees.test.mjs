@@ -15,7 +15,7 @@ test('commande : releases comptées, scans, annulés et montant annulé, intenti
       { order_id: 'o1', ticket_id: 'pt_w', ticket_tier_name: 'Second Release', ticket_tier_amount: 4000, status: 'cancelled', checked_in: false },
     ] });
   const c = d.commandes[0];
-  assert.deepEqual(c.releases, [{ nom: 'Early Bird', n: 1 }, { nom: 'Second Release', n: 1 }]);
+  assert.deepEqual(c.releases, [{ nom: 'Early Bird', n: 1 }, { nom: 'Second Release', n: 1, rendus: 1 }]);
   assert.equal(c.scannes, 1);
   assert.equal(c.annules, 1);
   assert.equal(c.rembourse, 4000);

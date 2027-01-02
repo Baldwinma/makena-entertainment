@@ -60,9 +60,9 @@ export function remplissage(evenements, commandes, { auj }) {
     let sans = 0;
     for (const c of ventes) {
       const q = Number(c.quantite) || 0, total = (c.releases || []).reduce((a, r) => a + (Number(r.n) || 0), 0);
-      if (!total) { sans += q; continue; }
+      if (!total) { sans += q * (1 - Math.min(1, (Number(c.annules) || 0) / (Number(c.reelle) || q || 1))); continue; }
       for (const r of c.releases) {
-        const part = q * (Number(r.n) || 0) / total;
+        const part = q * ((Number(r.n) || 0) - (Number(r.rendus) || 0)) / total; /* billet remboursé : sa place est remise en vente */
         parRelease.set(r.nom, (parRelease.get(r.nom) || 0) + part);
         if (jourDe(c.date) >= debut7 && jourDe(c.date) <= auj) recents.set(r.nom, (recents.get(r.nom) || 0) + part);
       }
@@ -78,7 +78,7 @@ export function remplissage(evenements, commandes, { auj }) {
     });
     const connus = new Set(releases.map(r => r.nom));
     const horsCatalogue = [...parRelease].filter(([nom]) => !connus.has(nom)).reduce((a, [, v]) => a + v, 0);
-    const vendus = releases.reduce((a, r) => a + r.vendus, 0) + Math.round(horsCatalogue) + sans;
+    const vendus = releases.reduce((a, r) => a + r.vendus, 0) + Math.round(horsCatalogue + sans);
     const capacite = releases.length && releases.every(r => r.capacite != null) ? releases.reduce((a, r) => a + r.capacite, 0) : null;
     const courante = releases.find(r => r.etat === 'en_vente');
     let enCours = null;

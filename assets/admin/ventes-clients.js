@@ -7,9 +7,9 @@ import { ligneCommande } from './ventes-commandes.js';
 
 etendre({
   vk_acheteurs: ['acheteurs', 'buyers'], vk_reviennent: ['ont acheté 2 fois ou plus', 'bought twice or more'], vk_par_commande: ['billets par commande', 'tickets per order'],
-  vk_chaleur: ['Quand les gens achètent', 'When people buy'], vk_chaleur_aide: ['Touchez une case pour voir ses commandes.', 'Tap a cell to see its orders.'], vk_creneau: ['{j}, de {de} h à {a} h : {n} commandes', '{j}, {de}:00 to {a}:00: {n} orders'],
+  vk_chaleur: ['Quand les gens achètent', 'When people buy'], vk_chaleur_aide: ['Touchez une case pour voir ses commandes.', 'Tap a cell to see its orders.'], vk_creneau: ['{j}, de {de} h à {a} h : {n} commandes', '{j}, {de}:00 to {a}:00: {n} orders'], vk_creneau_1: ['{j}, de {de} h à {a} h : 1 commande', '{j}, {de}:00 to {a}:00: 1 order'],
   vk_codes: ['Codes promo et ambassadeurs', 'Promo codes and ambassadors'], vk_codes_vide: ['Aucun code utilisé pour ces filtres.', 'No code used for these filters.'],
-  vk_usages: ['{n} commandes', '{n} orders'], vk_usages_max: ['{n} sur {m} utilisations', '{n} of {m} uses'], vk_remise: ['remise {m}', '{m} off'], vk_promo: ['Code promo', 'Promo code'],
+  vk_usages: ['{n} commandes', '{n} orders'], vk_usages_1: ['1 commande', '1 order'], vk_usages_max: ['{n} sur {m} utilisations', '{n} of {m} uses'], vk_remise: ['remise {m}', '{m} off'], vk_promo: ['Code promo', 'Promo code'],
   vk_actif: ['actif', 'active'], vk_expire: ['expiré', 'expired'], vk_epuise: ['plafond atteint', 'cap reached'], vk_inactif: ['désactivé', 'off'],
   vk_sources: ['Ventes par provenance', 'Sales by source'], vk_direct: ['Direct', 'Direct'], vk_vide: ['Aucune vente pour ces filtres.', 'No sales for these filters.'],
   vk_invits: ['Liens d’invitation', 'Invite links'], vk_invit: ['{n} soirées, {c} codes gagnés', '{n} nights, {c} codes earned'], vk_invits_vide: ['Aucune soirée achetée avec un lien d’invitation.', 'No night bought with an invite link yet.'],

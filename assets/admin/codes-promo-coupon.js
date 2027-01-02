@@ -8,7 +8,7 @@ etendre({
   cp_votre: ['VOTRE-CODE', 'YOUR-CODE'], cp_modifier_titre: ['Modifier {c}', 'Edit {c}'],
   cp_st_actif: ['Actif', 'Active'], cp_st_off: ['Coupé', 'Off'], cp_st_expire: ['Expiré', 'Expired'], cp_st_epuise: ['Épuisé', 'Used up'],
   cp_usages: ['utilisé {n} fois', 'Uses: {n}'], cp_usages_max: ['{n} / {m} utilisations', '{n} / {m} uses'], cp_jusque: ['jusqu’au {d}', 'until {d}'],
-  cp_tout: ['Tous les billets', 'All tickets'], cp_n_billets: ['{n} billets', '{n} tickets'], cp_aucun: ['Rien de choisi', 'Nothing chosen'], cp_plus_pass: ['pass compris', 'passes included'],
+  cp_tout: ['Tous les billets', 'All tickets'], cp_n_billets: ['{n} billets', '{n} tickets'], cp_n_billets_1: ['1 billet', '1 ticket'], cp_aucun: ['Rien de choisi', 'Nothing chosen'], cp_plus_pass: ['pass compris', 'passes included'],
 });
 
 const auj = () => new Date().toISOString().slice(0, 10);

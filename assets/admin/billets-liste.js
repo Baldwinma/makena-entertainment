@@ -18,7 +18,7 @@ etendre({
   bl_f_vente: ['En vente', 'On sale'], bl_f_vite: ['Bientôt plus cher', 'Price rising soon'], bl_f_complet: ['Complets', 'Sold out'], bl_f_ferme: ['Pas ouverts', 'Not open'], bl_etats: ['Billets par état', 'Tickets by status'],
   bl_choisir: ['Choisir', 'Select'], bl_terminer: ['Terminer', 'Done'], bl_pass: ['Pass', 'Passes'], bl_soirees: ['Soirées', 'Events'], bl_passees: ['Soirées passées', 'Past events'],
   bl_complet: ['Complet', 'Sold out'], bl_des: ['dès {p}', 'from {p}'], bl_n_phases: ['{n} phases', '{n} phases'], bl_n_phases_1: ['1 phase', '1 phase'],
-  bl_plus_que: ['plus que {n}', 'only {n} left'], bl_encore: ['encore {n}', '{n} left'], bl_n_plc: ['{n} places', '{n} spots'], bl_n_vendus: ['{n} vendus', '{n} sold'], bl_terminee: ['Terminée', 'Ended'],
+  bl_plus_que: ['plus que {n}', 'only {n} left'], bl_encore: ['encore {n}', '{n} left'], bl_n_plc: ['{n} places', '{n} spots'], bl_n_plc_1: ['1 place', '1 spot'], bl_n_vendus: ['{n} vendus', '{n} sold'], bl_n_vendus_1: ['1 vendu', '1 sold'], bl_terminee: ['Terminée', 'Ended'],
   bl_jusque: ['{x}, jusqu’au {d}', '{x}, until {d}'],
   bl_rien: ['Aucun billet ne correspond.', 'No ticket matches.'], bl_effacer: ['Effacer les filtres', 'Clear filters'], bl_aussi: ['{n} dans {d}', '{n} in {d}'], bl_vide: ['Aucun billet ici pour l’instant. Ajoutez le premier avec le bouton +.', 'No tickets here yet. Add the first one with the + button.'],
   bl_note_arch: ['Une soirée passe ici toute seule le lendemain. Ses billets restent valables.', 'An event moves here on its own the next day. Its tickets stay valid.'],

@@ -49,11 +49,17 @@ exports.handler = async function(event) {
     }
 
     const cle = cles(event, payload.username);
-    if (parAdresse.bloque(cle.adresse) || parNom.bloque(cle.nom) || !(await enBase.essayer(cle.adresse))) {
+    const essai = !parAdresse.bloque(cle.adresse) && !parNom.bloque(cle.nom) && await enBase.essayer(cle.adresse);
+    if (!essai) {
         return json(429, { error: 'Too many login attempts. Try again later.' });
     }
 
-    const compte = await comptes.authentifier(payload.username, payload.password);
+    let compte;
+    try { compte = await comptes.authentifier(payload.username, payload.password); } catch (e) {
+        console.error('admin-login :', e.message);
+        await enBase.annuler(essai);
+        return json(503, { error: 'Login is unavailable. Try again.' });
+    }
 
     if (!compte) {
         parAdresse.noter(cle.adresse);

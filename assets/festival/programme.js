@@ -161,6 +161,7 @@
     const ls = lignesDuPanier().filter(i => i && parId.has(i.ticketId) && i.quantity > 0);
     const n = new Map(ls.map(i => [i.ticketId, i.quantity]));
     tiroirs.forEach(t => {
+      if (t.classList.contains('is-out')) return; /* complète ou passée : son bouton garde « Sold out » / « Ended » */
       const aj = t.querySelector('.fs-add'), k = n.get(t.dataset.ticketId) || 0;
       aj.textContent = k ? T('festival.au_panier', '✓ In cart · {n}', { n: k }) : T('evenement.ajouter', 'Add to cart');
       aj.classList.toggle('is-in', k > 0);
@@ -268,15 +269,15 @@
       const lis = [...t.querySelectorAll('.fs-rl li')], tiers = v.tiers || [];
       if (v.soldOut) {
         t.classList.add('is-out');
-        const aj = t.querySelector('.fs-add'); aj.disabled = true; aj.textContent = T('evenement.r_fini', 'Sold out');
+        const aj = t.querySelector('.fs-add'); aj.disabled = true; const mot = v.fini ? T('evenement.r_termine', 'Ended') : T('evenement.r_fini', 'Sold out'); aj.textContent = mot;
         const bn = t.querySelector('.fs-buy'); if (bn) bn.disabled = true;
-        /* liste d'attente : l'e-mail seul, dans la feuille de liste.js */
+        /* liste d'attente : l'e-mail seul, dans la feuille de liste.js ; jamais pour une soirée passée */
         const zone = aj.closest('.fs-dab') || aj.parentNode;
-        if (!zone.querySelector('.fs-att')) {
+        if (!v.fini && !zone.querySelector('.fs-att')) {
           const w = document.createElement('button'); w.type = 'button'; w.className = 'mk-btn mk-btn--org fs-att';
           w.dataset.liste = 'attente:' + v.ticketId; w.textContent = T('liste.attente', 'Join the waitlist'); zone.append(w);
         }
-        lis.forEach(li => { li.className = 'done'; li.querySelector('small').textContent = T('evenement.r_fini', 'Sold out'); });
+        lis.forEach(li => { li.className = 'done'; li.querySelector('small').textContent = mot; });
         return;
       }
       const i = tiers.findIndex(x => x.active); if (i < 0) return;

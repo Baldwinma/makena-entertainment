@@ -1,7 +1,7 @@
 // Places demandées à chaque soirée par un panier : billets simples + billets que les pass vont créer
 // (mêmes règles que lib/process-checkout-session : soirées choisies, mode groupe, soirées incluses du VIP).
 // Sert à refuser un paiement de pass dont une soirée n'a plus assez de places.
-const { choixDuPass, getTicketDefinition } = require('./ticket-catalog');
+const { choixDuPass, getTicketDefinition, soireesIncluses } = require('./ticket-catalog');
 const { getAvailabilityForTicket } = require('./tier-availability');
 
 const ajouter = (m, id, n) => m.set(id, (m.get(id) || 0) + n);
@@ -25,8 +25,9 @@ function placesParSoiree(items, { packageEvents = {}, packageMeta = {} } = {}) {
             ids.forEach(id => ajouter(m, id, q));
             continue;
         }
-        if (Array.isArray(def.includedEventIds) && def.includedEventIds.length) {
-            def.includedEventIds.forEach(id => ajouter(m, id, q));
+        const incluses = soireesIncluses(ticketId); /* soirées ajoutées au programme comprises : le pass en crée les billets */
+        if (incluses && incluses.length) {
+            incluses.forEach(id => ajouter(m, id, q));
             continue;
         }
         ajouter(m, ticketId, q);
@@ -45,12 +46,12 @@ function placesRestantes(dispo) {
     return total;
 }
 
-/** Première soirée qui n'a pas assez de places : { id, reste } ; null si tout passe. */
+/** Première soirée qui n'a pas assez de places : { id, reste, passee } ; null si tout passe. */
 async function soireeManquante(supabase, besoins, lireDispo = getAvailabilityForTicket) {
     for (const [id, demande] of besoins) {
         if (!getTicketDefinition(id)) continue;
-        const reste = placesRestantes(await lireDispo(supabase, id));
-        if (reste !== null && demande > reste) return { id, reste };
+        const dispo = await lireDispo(supabase, id), reste = placesRestantes(dispo);
+        if (reste !== null && demande > reste) return { id, reste, passee: !!(dispo && dispo.passee) };
     }
     return null;
 }

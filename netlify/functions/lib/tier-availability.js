@@ -159,7 +159,8 @@ function buildAvailability(ticketId, ticket, soldTickets = [], reservations = []
             activeTier: null,
             soldOut: true,
             /* soirée fermée ou passée : sold = capacity est une convention, pas une vente réelle */
-            fermee: true
+            fermee: true,
+            ...(isPastEvent ? { passee: true } : {})
         };
     }
 

@@ -128,7 +128,7 @@
     const t = v.tiers || [];
     if (v.soldOut) {
       complet = true; c.classList.add('is-out');
-      lis.forEach((li, k) => { li.className = 'done'; li.querySelector('small').textContent = T('r_fini', 'Sold out'); li.hidden = k < lis.length - 4; });
+      lis.forEach((li, k) => { li.className = 'done'; li.querySelector('small').textContent = v.fini ? T('r_termine', 'Ended') : T('r_fini', 'Sold out'); li.hidden = k < lis.length - 4; });
       return;
     }
     const i = t.findIndex(x => x.active);

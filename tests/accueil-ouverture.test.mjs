@@ -49,7 +49,8 @@ test('ouverture : photo qui dézoome, lignes qui montent l’une après l’autr
 
 test('mouvement réduit : aucune animation d’ouverture, titre plein', async () => {
   const p = await page(375, 812, { reducedMotion: 'reduce' });
-  const r = await p.evaluate(() => ({ a: [...document.querySelectorAll('.hero .ln, #hb, .hero .bt')].map(x => getComputedStyle(x).animationName), c: [...document.querySelectorAll('.hero .ln')].map(x => getComputedStyle(x).color) }));
-  assert.ok(r.a.every(x => x === 'none'), r.a.join());
-  assert.ok(r.c.every(x => x === 'rgb(255, 255, 255)'));
+  const r = await p.evaluate(() => [...document.querySelectorAll('.hero .ln, #hb, .hero .bt')].map(x => getComputedStyle(x).animationName));
+  assert.ok(r.every(x => x === 'none'), r.join());
+  /* le blanc est posé à l'image suivante (transition de 0,01 ms) : machine chargée, une lecture immédiate voit encore l'ancienne couleur */
+  await p.waitForFunction(() => { const l = [...document.querySelectorAll('.hero .ln')]; return l.length > 0 && l.every(x => getComputedStyle(x).color === 'rgb(255, 255, 255)'); }, null, { timeout: 2000 });
 });

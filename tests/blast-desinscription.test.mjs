@@ -16,7 +16,7 @@ const SOIREE = 'pt27_welcome_party';
 const post = body => ({ httpMethod: 'POST', headers: {}, body: JSON.stringify(body) });
 
 function requete(resultat) {
-    const q = { select: () => q, eq: () => q, like: () => q, range: () => q, order: () => q, then: (ok, ko) => Promise.resolve(resultat).then(ok, ko) };
+    const q = { select: () => q, eq: () => q, in: () => q, is: () => q, like: () => q, range: () => q, order: () => q, then: (ok, ko) => Promise.resolve(resultat).then(ok, ko) };
     return q;
 }
 const faux = tables => ({ from: t => requete(tables[t]) });

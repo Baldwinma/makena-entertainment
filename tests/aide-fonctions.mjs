@@ -37,6 +37,7 @@ export function fausseBase(tables = {}, { erreurs = {}, reel = false, plafond = 
       select() { return c; }, update(v) { q.op = 'update'; q.valeur = v; return c; }, insert(v) { q.op = 'insert'; q.valeur = v; return c; },
       upsert(v, o) { q.op = 'upsert'; q.valeur = v; q.ignorer = !!(o && o.ignoreDuplicates); q.conflit = o && o.onConflict ? String(o.onConflict).split(',').map(x => x.trim()) : null; return c; }, delete() { q.op = 'delete'; return c; },
       eq(k, v) { q.filtres.push(l => l[k] === v); return c; }, neq(k, v) { q.filtres.push(l => l[k] !== v); return c; },
+      is(k, v) { q.filtres.push(l => (l[k] ?? null) === v); return c; },
       in(k, v) { q.filtres.push(l => v.includes(l[k])); return c; },
       not(k, op, v) { q.filtres.push(l => !(op === 'like' && new RegExp('^' + v.replace(/%/g, '.*') + '$').test(l[k]))); return c; },
       ilike(k, v) { const re = new RegExp('^' + String(v).replace(/\\([%_\\])|([%_])|([.*+?^${}()|[\]\\])/g, (m, e, j, x) => e ? '\\' + e : j ? (j === '%' ? '.*' : '.') : '\\' + x) + '$', 'i'); q.filtres.push(l => re.test(String(l[k] ?? ''))); return c; }, like(k, v) { const re = new RegExp('^' + String(v).replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/%/g, '.*').replace(/_/g, '.') + '$'); q.filtres.push(l => re.test(String(l[k] ?? ''))); return c; }, gte() { return c; }, lte() { return c; }, lt(k, v) { q.filtres.push(l => l[k] < v); return c; }, gt(k, v) { q.filtres.push(l => l[k] > v); return c; }, or() { return c; }, is(k, v) { q.filtres.push(l => (l[k] ?? null) === v); return c; },

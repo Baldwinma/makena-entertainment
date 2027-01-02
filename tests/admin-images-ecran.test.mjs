@@ -142,6 +142,13 @@ test('sélecteur d’une page : plusieurs fichiers, description facultative', as
   await p.click('[data-image-envoyer]');
   await p.waitForFunction(() => document.querySelectorAll('#mka-images [data-image^="https://sb.test"]').length === 3);
   assert.equal(await p.isHidden('#mka-images'), false, 'plusieurs envois : on choisit ensuite');
+  /* un fichier refusé par le serveur n'arrête pas les autres, et il est nommé */
+  let n = 0; await p.route('**/.netlify/functions/admin-images', r => (r.request().method() === 'POST' && ++n === 1 ? r.fulfill({ status: 500, contentType: 'application/json', body: '{"error":"panne"}' }) : r.fallback()));
+  const octets = (await import('node:fs')).readFileSync(PNG);
+  await p.setInputFiles('#mka-img-fichier', ['un.png', 'deux.png', 'trois.png'].map(name => ({ name, mimeType: 'image/png', buffer: octets })));
+  await p.click('[data-image-envoyer]');
+  await p.waitForFunction(() => document.querySelectorAll('#mka-images [data-image^="https://sb.test"]').length >= 5);
+  assert.match(await p.textContent('#mka-images form [role="status"]'), /un\.png/);
   assert.deepEqual(p.errs, []);
 });
 

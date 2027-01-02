@@ -113,3 +113,21 @@ test('POST prolonger : + 24 h pour le groupe et les places bloquées, rappel rem
 test('POST relancer : e-mail refusé → dit, rien n’est noté', () => avecEnvois(async () => {
   const b = ouvert(); assert.equal((await poster({ id: 'eeeeeeeeeeee', action: 'relancer' })).statusCode, 502); assert.ok(!ligne(b).relances);
 }, () => true));
+
+test('un ami ajouté pendant l’envoi des relances n’est pas effacé', async () => {
+  const b = ouvert(), avant = fonction.envoyer;
+  fonction.envoyer = async () => { const g = ligne(b); if (g.parts.length === 3) b.tables.app_settings[0].value = JSON.stringify({ ...g, parts: [...g.parts, { nom: 'Eve', email: 'eve@x.co', t: 'j'.repeat(20) + 'Eve' }] }); };
+  try { assert.equal((await poster({ id: 'eeeeeeeeeeee', action: 'relancer' })).statusCode, 200); } finally { fonction.envoyer = avant; }
+  assert.deepEqual(ligne(b).parts.map(p => p.nom), ['Lio', 'Ana', 'Bob', 'Eve']);
+  assert.deepEqual(Object.keys(ligne(b).relances), ['1', '2']);
+});
+
+test('liste de 40 groupes : les statuts sont lus ensemble, pas un appel par groupe', async () => {
+  const ids = Array.from({ length: 40 }, (_, i) => 'f'.repeat(10) + String(i).padStart(2, '0'));
+  const b = fausseBase({ app_settings: ids.map(id => groupe(id, '2026-12-01T10:00:00Z', futur, ['Lio', 'Ana'])), event_ticket_reservations: ids.map(id => resa(id, 1, 'paid', futur)) });
+  let n = 0; const from = b.from; b.from = t => { if (t === 'event_ticket_reservations') n++; return from(t); };
+  utiliserBase(b);
+  const { groupes } = JSON.parse((await appel()).body);
+  assert.equal(groupes.length, 40); assert.ok(groupes.every(g => g.payees === 1));
+  assert.ok(n <= 1, n + ' lectures');
+});

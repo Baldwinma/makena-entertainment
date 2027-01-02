@@ -83,6 +83,7 @@
     localStorage.setItem('makena_cart', JSON.stringify(reste));
    } else localStorage.removeItem('makena_cart');
    localStorage.setItem(cle, '1');
+   document.dispatchEvent(new CustomEvent('makena:cart')); /* la pastille de l'en-tête suit */
   } catch (e) { /* stockage interdit */ }
  }
 

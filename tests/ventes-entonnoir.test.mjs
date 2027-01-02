@@ -1,4 +1,5 @@
 // L'entonnoir de verre : la forme et les billets suivent les vrais nombres (aucun navigateur ici).
+import './horloge.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { parts, etages, niveau, billets, PAS } from '../assets/admin/ventes-entonnoir-calc.js';

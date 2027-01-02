@@ -1,5 +1,6 @@
 // Phrase d'urgence d'une soirée (champs « fomo » et « fomo_fin » de sa page) : la même dans The Programme et en haut de sa landing.
 // Vide, date de fin dépassée ou soirée passée : rien ne s'affiche, et le cache de la page expire à cette date.
+import './horloge.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';

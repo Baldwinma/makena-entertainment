@@ -35,3 +35,9 @@ test('jamais deux paiements : même somme reprise, autre somme fermée, payée p
   const d = ouvrir({ ...s, balance_paid_total: 5000, balance_stripe_payment_intent_id: 'pi_1' }, { id: 'cs_1', status: 'complete', payment_status: 'paid', payment_intent: 'pi_1' }); await d.aller('POST'); assert.equal(d.crees[0].line_items[0].price_data.unit_amount, 95000);
   const e = ouvrir(s, { id: 'cs_1', status: 'open', amount_total: 5000 }, async () => { throw new Error('already completed'); }); assert.equal((await e.aller('POST')).statusCode, 503); assert.equal(e.crees.length, 0);
 });
+test('prélèvement bancaire en cours : pas de second paiement ; échoué : on peut repayer ; séjour introuvable : payable, jamais « fini »', async () => {
+  const s = { balance_stripe_session_id: 'cs_1' }, attente = status => ({ id: 'cs_1', status: 'complete', payment_status: 'unpaid', payment_intent: { id: 'pi_1', status } });
+  const a = ouvrir(s, attente('processing')); assert.match((await a.aller('POST')).body, /We got your payment/); assert.equal(a.crees.length, 0);
+  const b = ouvrir(s, attente('requires_payment_method')); await b.aller('POST'); assert.equal(b.crees.length, 1);
+  const c = ouvrir({ trip_id: 'PARTI' }); assert.equal((await c.aller('GET')).statusCode, 200); assert.equal((await c.aller('POST')).statusCode, 303);
+});

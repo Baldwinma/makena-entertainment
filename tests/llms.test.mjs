@@ -1,4 +1,5 @@
 // /llms.txt : résumé du site pour les assistants IA, généré depuis les pages publiées (titre, description SEO).
+import './horloge.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import llms, { config } from '../netlify/functions/llms.mjs';

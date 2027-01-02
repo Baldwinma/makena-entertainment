@@ -1,4 +1,5 @@
 // Ventes : calcul du tableau de bord (filtres, arbre destination > soirées, group trips, tableaux soirées et codes promo).
+import './horloge.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { tableau, periode } from '../assets/admin/ventes-calc.js';

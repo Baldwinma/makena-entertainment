@@ -33,7 +33,7 @@ async function commandesDesVentes(supabase, ventes) {
     const sessions = [...new Set(ventes.map(v => v.stripe_session_id).filter(s => s && !/^manual_/.test(s)))];
     const commandes = await parPaquets(sessions, l => toutesLignes(() => supabase.from('event_orders').select('id, stripe_session_id, event_name').in('stripe_session_id', l).order('id')));
     const billets = await parPaquets(commandes.map(c => c.id), l => toutesLignes(() => supabase.from('event_tickets')
-        .select('order_id, ticket_id, ticket_tier_name, ticket_tier_amount, status').in('order_id', l).order('id')));
+        .select('order_id, ticket_code, ticket_id, ticket_tier_name, ticket_tier_amount, status').in('order_id', l).order('id')));
     return new Map(commandes.map(c => [c.stripe_session_id, { ...c, billets: billets.filter(b => b.order_id === c.id) }]));
 }
 

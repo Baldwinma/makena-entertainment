@@ -1,7 +1,7 @@
 // Page Ventes, vue Commandes : une recherche, trois chiffres, la liste (25 par page), des filtres et un tri repliés.
 // Une commande touchée s'ouvre dans le panneau : billets, soirées choisies, scans, paiement, remboursement.
 import { t, etendre } from './i18n.js';
-import { el, remplir, telechargerCsv } from './dom.js';
+import { el, remplir, telechargerCsv, pourChercher } from './dom.js';
 import { filtrerCommandes, paiementsRestants, statutDe, scanDe } from './ventes-dash-calc.js';
 import { ouvrirPanneau, fermerPanneau } from './ventes-panneau.js';
 import { argent, argentRond, nombre, jourMois, jourHeure, rang, vide, deux } from './ventes-pieces.js';
@@ -68,7 +68,7 @@ export function panneauCommande(ctx, c) {
       !voyage && c.paiement && st !== 'rembourse' && ctx.connue(c.evenement) ? el('button', { type: 'button', class: 'vz-bt vz-bt--mal', 'data-vc-rembourser': c.id, texte: t('vc_rembourser'), onclick: () => ctx.ouvrirSoiree(c.evenement, { email: c.email }) }) : null));
 }
 
-const contient = (c, q) => !q || [c.nom, c.email, c.soiree, c.code, numero(c), c.id].some(x => String(x || '').toLowerCase().includes(q));
+const contient = (c, q) => !q || [c.nom, c.email, c.soiree, c.code, numero(c), c.id].some(x => pourChercher(x).includes(q));
 
 /** etat.commandes (recherche, filtres, tri, page) est gardé d'un rendu à l'autre. `changer` : le fusionne depuis une autre vue. */
 export const reglerCommandes = (etat, ch) => { etat.commandes = { ...VIDE, ...ch }; };
@@ -98,7 +98,7 @@ export function vueCommandes(ctx) {
   const tourner = d => { e.page += d; dessiner(); liste.focus({ preventScroll: true }); q.scrollIntoView({ block: 'start' }); };
 
   function dessiner() {
-    const l = filtrerCommandes(r.commandes, e).filter(c => contient(c, e.q.toLowerCase()));
+    const l = filtrerCommandes(r.commandes, e).filter(c => contient(c, pourChercher(e.q)));
     const n = ['release', 'code', 'statut', 'scan'].filter(k => e[k]).length, somme = champ => l.reduce((s, c) => s + (Number(c[champ]) || 0), 0);
     resume.textContent = n ? t('vc_filtres_n', { n }) : t('vc_filtres');
     remplir(trio, ...[[nombre(l.length), 'vc_n_commandes'], [argentRond(somme('montant'), r.devise), 'vc_n_encaisse'], [argentRond(somme('rembourse'), r.devise), 'vc_n_rembourse']].map(([v, k]) => el('div', {}, el('dt', { texte: t(k, { n: v }) }), el('dd', { texte: v }))));

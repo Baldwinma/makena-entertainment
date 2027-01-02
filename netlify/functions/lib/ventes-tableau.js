@@ -53,7 +53,7 @@ function billetParNom(definitions) {
     };
 }
 
-function normaliser({ definitions = [], pages = [], commandes = [], billets = [], ventesAmb = [], ambassadeurs = [], reservations = [], sejours = {}, promoUsages = [], codesPromo = [], sources = [], rendusSejours = new Map(), noms = new Map() } = {}) {
+function normaliser({ definitions = [], pages = [], commandes = [], billets = [], ventesAmb = [], ambassadeurs = [], reservations = [], sejours = {}, promoUsages = [], codesPromo = [], sources = [], rendusSejours = new Map(), remboursements = new Map(), noms = new Map() } = {}) {
     /* nom actuel (soirée ou pass renommés dans l'admin) ; le nom du catalogue reste la clé des commandes */
     const nomDe = d => (d && noms.get(d.id)) || (d && d.name) || '';
     const destinations = [], destDe = new Map(), passIds = new Set(), parVille = new Map();
@@ -109,8 +109,8 @@ function normaliser({ definitions = [], pages = [], commandes = [], billets = []
     for (const b of billets) billetsDe.set(b.order_id, [...(billetsDe.get(b.order_id) || []), b]);
     const emis = new Map();
     for (const b of billets) {
-        const e = emis.get(b.order_id) || { n: 0, ticket: b.ticket_id, releases: new Map(), rendues: new Map(), soirees: new Map(), scannes: 0, annules: 0, rembourse: 0 };
-        e.n += 1;
+        const e = emis.get(b.order_id) || { n: 0, ticket: b.ticket_id, releases: new Map(), rendues: new Map(), soirees: new Map(), scannes: 0, annules: 0, rembourse: 0, valeur: 0 };
+        e.n += 1; e.valeur += partDuBillet(b);
         /* release renommée dans Billets et prix : son nom actuel (par identifiant), sinon le nom gardé sur le billet */
         const rel = nomActuelDe(b);
         if (rel) e.releases.set(rel, (e.releases.get(rel) || 0) + 1);
@@ -130,11 +130,18 @@ function normaliser({ definitions = [], pages = [], commandes = [], billets = []
         let v; try { v = JSON.parse(u && u.value); } catch { continue; }
         if (v && v.session && v.code && !remises.has(v.session)) remises.set(v.session, { discount_code: v.code, discount_amount_cents: Number(v.remise) || 0 });
     }
-    /** Argent rendu. En plusieurs fois : la somme notée par Stripe ; sinon, billets annulés faute de paiement : rien ;
+    /** Argent rendu, jamais plus que l'argent reçu. Tout annulé : tout ; remboursement fait depuis l'admin : la somme gardée
+     *  (même sans billet annulé) ; sinon la part des billets annulés dans ce que le client a payé (remise et frais compris).
+     *  En plusieurs fois : la somme notée par Stripe ; sinon, billets annulés faute de paiement : rien ;
      *  premier paiement rendu : au plus ce premier paiement, jamais le prix entier des billets. */
     const rendu = o => {
         const billets = emis.get(o.id)?.rembourse || 0;
-        if (!o.fois) return billets;
+        if (!o.fois) {
+            const e = emis.get(o.id), recu = Number(o.amount_total) || 0;
+            if (e && e.annules === e.n) return recu;
+            const traces = (remboursements.get(o.stripe_payment_intent_id) || []).reduce((s, r) => s + (Number(r.montant) || 0), 0);
+            return Math.min(recu, traces || (e && e.valeur ? Math.round(recu * billets / e.valeur) : 0));
+        }
         if (Number.isFinite(o.fois.rendu)) return o.fois.rendu;
         return o.fois.etat === 'echoue' ? 0 : Math.min(billets, Math.max(0, (Number(o.amount_total) || 0) - (Number(o.fois.suite) || 0)));
     };

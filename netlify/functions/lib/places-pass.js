@@ -35,6 +35,19 @@ function placesParSoiree(items, { packageEvents = {}, packageMeta = {} } = {}) {
     return m;
 }
 
+/** Pass « au choix » payé sans toutes ses soirées (choix perdu, onglet rouvert) : { ticketId, nombre } ; null si tout est choisi.
+ *  Sans ce contrôle le client paierait un pass et recevrait moins de billets. */
+function choixManquant(items, { packageEvents, packageMeta } = {}) {
+    for (const { ticketId } of items) {
+        const choix = choixDuPass(ticketId);
+        if (!choix) continue;
+        const g = packageMeta && packageMeta[ticketId], brut = packageEvents && packageEvents[ticketId];
+        if (g && g.group_mode && choix.soirees.includes(g.group_event_id)) continue;
+        if ((Array.isArray(brut) ? brut : []).filter(id => choix.soirees.includes(id)).length < choix.nombre) return { ticketId, nombre: choix.nombre };
+    }
+    return null;
+}
+
 /** Places restantes d'une soirée, tous paliers confondus (null = sans limite). */
 function placesRestantes(dispo) {
     if (!dispo || dispo.soldOut) return 0;
@@ -56,4 +69,4 @@ async function soireeManquante(supabase, besoins, lireDispo = getAvailabilityFor
     return null;
 }
 
-module.exports = { placesParSoiree, placesRestantes, soireeManquante };
+module.exports = { choixManquant, placesParSoiree, placesRestantes, soireeManquante };

@@ -1,4 +1,5 @@
 // API de l'admin du site : seules les clés « site: » de app_settings sont écrites, contenu validé, conflits détectés.
+import './horloge.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';

@@ -209,3 +209,22 @@ test('rappel 3 jours avant coupé dans Ventes › Envois automatiques : rien ne 
   try { await ech.traiterEcheances({ stripe: fauxStripe(), aujourdhui: '2027-04-02', envoyer: env }); } finally { mails.emails = vrai; mails.chargerEmails = charge; }
   assert.equal(env.liste.length, 0);
 });
+
+test('beaucoup de plans : arrêt net avant la limite, paiements dus d’abord, la suite au passage suivant, jamais deux fois', async () => {
+  const pi = (id, date) => ({ ...PI({ fp_plan: fp.versMeta({ ...PLAN, echeances: [{ date, montant: 2000 }, { date: '2027-09-05', montant: 2000 }] }) }), id });
+  const pis = [pi('pi_rien', '2027-06-01'), pi('pi_rappel', '2027-04-08'), pi('pi_a', '2027-04-05'), pi('pi_b', '2027-04-05')];
+  const s = fauxStripe({ pis }), passage = () => ech.traiterEcheances({ stripe: s, aujourdhui: '2027-04-05', envoyer: envois(), budget: -1 });
+  const r = await passage();
+  assert.deepEqual([r.payes, r.reste], [1, 2], 'le plan sans rien à faire ne compte pas');
+  assert.equal(s.crees[0].metadata.fp_parent, 'pi_a');
+  await passage(); assert.deepEqual(s.crees.map(c => c.metadata.fp_parent), ['pi_a', 'pi_b']);
+  const fin = await passage(); assert.deepEqual([fin.payes, fin.rappels, fin.reste], [0, 1, undefined]);
+  assert.equal(s.crees.length, 2);
+});
+
+test('rappels trop nombreux pour un passage : chaque passage commence plus loin, tous partent dans la matinée', async () => {
+  const pis = Array.from({ length: 12 }, (_, i) => ({ ...PI({ fp_email: `r${i}@example.com`, fp_plan: fp.versMeta({ ...PLAN, echeances: [{ date: '2027-04-08', montant: 2000 }] }) }), id: 'pi_' + i }));
+  const vus = new Set();
+  for (let passage = 0; passage < 6; passage++) await ech.traiterEcheances({ stripe: fauxStripe({ pis }), aujourdhui: '2027-04-05', budget: -1, passage, envoyer: async m => { vus.add(m.email || m.to || JSON.stringify(m)); } });
+  assert.equal(vus.size, 6);
+});

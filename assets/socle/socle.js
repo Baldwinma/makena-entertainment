@@ -49,7 +49,7 @@
  /* panier : pastille de l'en-tête lue dans localStorage ; le script du panier (panier.js + achat.css) n'est chargé
     qu'au besoin (panier non vide, ou toucher le bouton). Sur les pages voyage il est déjà là : on le réutilise. */
  const cartBtn = d.getElementById('mk-cart'), mcart = d.getElementById('mk-mcart');
- const lirePanier = () => { try { const c = JSON.parse(localStorage.getItem('makena_cart')); return Array.isArray(c) ? c : []; } catch (e) { return []; } };
+ const lirePanier = () => { try { const c = JSON.parse(localStorage.getItem('makena_cart')); return Array.isArray(c) ? c.filter(l => l && l.ticketId) : []; } catch (e) { return []; } };
  const nbBillets = () => lirePanier().reduce((n, x) => n + (+x.quantity || 0), 0);
  let dernierNb = -1;
  const majPastille = () => { if (!cartBtn) return; const n = nbBillets(), b = cartBtn.querySelector('.mk-cart-n');
@@ -61,12 +61,20 @@
   if (!d.querySelector('link[href^="/assets/site/achat.css"]')) { const l = d.createElement('link'); l.rel = 'stylesheet'; l.href = ACHAT; d.head.appendChild(l); }
   let sc = d.querySelector('script[src^="/assets/site/panier.js"]');
   if (!sc) { sc = d.createElement('script'); sc.src = PANIER; sc.async = true; d.head.appendChild(sc); }
-  sc.addEventListener('load', () => window.MakenaCart ? ok(window.MakenaCart) : ko(new Error('panier indisponible')));
-  sc.addEventListener('error', () => { chargement = null; ko(new Error('panier indisponible')); });
+  /* échec : la balise part aussi, sinon l'essai suivant attendrait pour toujours un script déjà mort */
+  const rate = () => { chargement = null; sc.remove(); ko(new Error('panier indisponible')); };
+  sc.addEventListener('load', () => window.MakenaCart ? ok(window.MakenaCart) : rate());
+  sc.addEventListener('error', rate);
  }));
+ /* releases en direct : une seule lecture pour toute la page (programme, pass, panier), relue après 30 s ; null si injoignable */
+ let dispoP = null, dispoT = 0;
+ const dispo = neuf => { if (neuf === true || !dispoP || Date.now() - dispoT > 3e4) { dispoT = Date.now(); dispoP = fetch('/.netlify/functions/ticket-availability').then(r => (r.ok ? r.json() : null)).catch(() => null).then(j => { if (!j) dispoP = null; return j; }); } return dispoP; };
  if (cartBtn) {
   majPastille();
-  addEventListener('storage', e => { if (e.key === 'makena_cart') majPastille(); });
+  /* panier changé dans un autre onglet, ou page rendue par le bouton retour : tout se relit (pastille, barre, panier ouvert) */
+  const relire = () => { d.dispatchEvent(new CustomEvent('makena:cart')); if (window.MakenaCart) window.MakenaCart.sync(); };
+  addEventListener('storage', e => { if (e.key === 'makena_cart' || e.key === null) relire(); });
+  addEventListener('pageshow', e => { if (e.persisted) relire(); });
   d.addEventListener('makena:cart', majPastille);
   cartBtn.addEventListener('click', () => { track('header_cart', { n: String(nbBillets()) }); chargerPanier().then(c => c.open(), () => location.assign('/#events')); });
 
@@ -88,7 +96,7 @@
  let appui = null;
  d.addEventListener('pointerdown', ev => { appui = ev.target; }, true);
  d.addEventListener('click', ev => { const t = ev.target; if (t.tagName === 'DIALOG' && appui && appui !== t && t.contains(appui)) ev.stopImmediatePropagation(); appui = null; }, true);
- window.MK = Object.assign(window.MK || {}, { chargerPanier, nbBillets, fermer });
+ window.MK = Object.assign(window.MK || {}, { chargerPanier, nbBillets, fermer, dispo });
  /* soirée du programme : son affiche porte le même nom que celle de sa page, le navigateur fait le trajet entre les deux */
  d.addEventListener('click', ev => { const a = ev.target.closest && ev.target.closest('.fs-ev a[href]'), im = a && !a.getAttribute('href').startsWith('#') && a.closest('.fs-ev').querySelector('.fs-th');
   if (im && !ev.defaultPrevented) im.style.viewTransitionName = 'mk-affiche'; });

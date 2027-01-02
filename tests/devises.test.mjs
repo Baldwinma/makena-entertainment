@@ -1,4 +1,5 @@
 // Taux de change : un taux absurde ou absent du service en ligne ne fixe jamais un prix (repli sur le taux de secours).
+import './horloge.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';

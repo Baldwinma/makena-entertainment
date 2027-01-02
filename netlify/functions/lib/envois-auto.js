@@ -137,7 +137,7 @@ async function relancer(supabase, { env, maintenant, envoyer, lireDesinscrits, m
     const res = await envoyer(await Promise.all(cibles.map(async b => ({ ...await messageRelance(b), from: env.TICKET_FROM_EMAIL }))), { idempotence: 'relance-' + cibles.map(b => b.id).join('-') });
     const partis = cibles.filter((_, i) => res[i]?.ok);
     /* une adresse refusée n'est pas réessayée ; un lot entier en panne repart au prochain passage */
-    if (partis.length) {
+    if (cibles.some(traite(res))) {
         const { error } = await supabase.from('trip_bookings').update({ reminder_sent_at: maintenant.toISOString() }).in('id', cibles.filter(traite(res)).map(b => b.id));
         if (error) throw new Error('reminders sent but not recorded: ' + error.message);
     }
@@ -166,7 +166,7 @@ async function rappelerSoldes(supabase, { env, maintenant, envoyer }) {
     const base = getBaseUrl(null).replace(/\/$/, '');
     const res = await envoyer(cibles.map(b => ({ from: env.TICKET_FROM_EMAIL, to: b.primary_email, ...messageSolde(b, TRIP_CONFIGS[b.trip_id], base, env) })), { idempotence: 'solde-' + texteParis(maintenant).slice(0, 10) });
     const partis = cibles.filter((_, i) => res[i]?.ok);
-    if (partis.length) {
+    if (cibles.some(traite(res))) {
         const { error } = await supabase.from('app_settings').upsert(cibles.filter(traite(res)).map(b => ({ key: cleFait(b), value: JSON.stringify({ t: maintenant.toISOString() }) })), { onConflict: 'key' });
         if (error) throw new Error('balance reminders sent but not recorded: ' + error.message);
     }

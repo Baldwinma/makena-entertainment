@@ -1,5 +1,6 @@
 // Deux annonces : « annonce » montre les billets sans achat, « annonce_cache » ne montre aucun billet.
 // Le serveur refuse le paiement d'un billet dont la page n'est pas en vente.
+import './horloge.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';

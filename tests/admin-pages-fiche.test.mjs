@@ -1,5 +1,6 @@
 // Écran Pages, maquette 8 : arbre à gauche, fiche de la page choisie au centre (sections, chaque « Modifier »
 // ouvre l'éditeur sur la bonne section), aperçu téléphone à droite. Mobile : arbre puis fiche, aperçu sur bouton.
+import './horloge.mjs';
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 

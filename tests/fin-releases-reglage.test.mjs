@@ -1,4 +1,5 @@
 // Date limite des releases : valeur refusée si elle est fausse, et propositions du panier renouvelées à la prochaine date.
+import './horloge.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';

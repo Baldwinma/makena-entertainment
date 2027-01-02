@@ -1,4 +1,5 @@
 // Test helpers: a tiny static server over the repo root and a Playwright browser.
+import { ajusterContexte } from './horloge.mjs';
 import http from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { readFileSync } from 'node:fs';
@@ -19,7 +20,7 @@ chromium.launch = async (...a) => {
   const nav = await lancer(...a);
   for (const ouvrir of ['newContext', 'newPage']) {
     const d_origine = nav[ouvrir].bind(nav);
-    nav[ouvrir] = async (...o) => { const x = await d_origine(...o); duTest?.add(x); return x; };
+    nav[ouvrir] = async (...o) => { const x = await d_origine(...o); await ajusterContexte(x); duTest?.add(x); return x; };
   }
   return nav;
 };

@@ -1,5 +1,6 @@
 // Pages : « Reprendre les textes du site » remplace dans les pages publiées (et brouillons) un texte resté à une
 // ancienne version du dépôt par le texte actuel ; les textes écrits dans l'admin et les réglages ne bougent pas.
+import './horloge.mjs';
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { ANCIENS } from '../netlify/functions/lib/site/anciens.gen.mjs';

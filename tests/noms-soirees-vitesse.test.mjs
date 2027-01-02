@@ -1,5 +1,6 @@
 // Noms des soirées (Ventes, Billets, Réglages, paiement, e-mails) : les pages en ligne lues en une requête,
 // pas une requête Supabase par page (une centaine sur une fonction qui démarre).
+import './horloge.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';

@@ -158,7 +158,7 @@
     }
   }
   tout();
-  fetch('/.netlify/functions/ticket-availability').then(r => (r.ok ? r.json() : null)).then(j => {
+  (window.MK && window.MK.dispo ? window.MK.dispo() : fetch('/.netlify/functions/ticket-availability').then(r => (r.ok ? r.json() : null))).then(j => {
     const v = j && (j.events || []).find(x => x.ticketId === id);
     if (v) { releases(v); tout(); }
   }).catch(() => { /* hors ligne : prix de départ affichés par la page */ });

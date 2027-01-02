@@ -96,3 +96,10 @@ test('même équipe : chaque groupe connaît les autres, chacun voit SON lien po
   const seul = await vue(g.id, g.parts[0].t);
   assert.equal(seul.equipe[1].lien, `/groupe?g=${n.id}&t=${n.parts[0].t}`);
 }));
+
+test('ajout : un prénom avec un lien est refusé', async () => {
+  const { nomSuspect } = (await import('node:module')).createRequire(import.meta.url)('../netlify/functions/lib/groupes.js');
+  assert.ok(nomSuspect('Claim at tel-site.com') && nomSuspect('a\u0007b'));
+  assert.ok(!nomSuspect('Ada B.') && !nomSuspect('Jean-Marc'));
+  assert.match((await import('node:fs')).readFileSync(new URL('../netlify/functions/groupe-ajouter.js', import.meta.url), 'utf8'), /nomSuspect\(nom\)/);
+});

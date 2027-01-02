@@ -1,3 +1,4 @@
+import './horloge.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { sqlAmorcage, lignes } from '../outils/site/amorcage.mjs';

@@ -1,4 +1,5 @@
 // Désinscription : jeton HMAC, clé hachée, lien et en-têtes RFC 8058, stockage injecté.
+import './horloge.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';

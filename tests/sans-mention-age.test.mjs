@@ -1,5 +1,6 @@
 // Pat, 23/12/2026 : l'âge et la pièce d'identité ne s'affichent que dans la FAQ, sauf si la case
 // « Afficher l'âge et la pièce d'identité » est cochée sur la page dans l'admin (réglage, pas de suppression dans le code).
+import './horloge.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import page from '../netlify/functions/page.mjs';

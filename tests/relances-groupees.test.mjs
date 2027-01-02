@@ -47,3 +47,32 @@ test('relances : un seul appel groupé pour toutes les réservations ; l’adres
   assert.ok(t.b1 && t.b3, 'envoyées : marquées relancées');
   assert.equal(t.b2, null, 'refusée : pas marquée');
 });
+
+test('relance d’une fiche : une personne désinscrite ne reçoit rien et l’Admin le dit ; la liste va au-delà de 1000', async () => {
+  const appels = [], vrai = globalThis.fetch;
+  const { cle: cleDesinscrit } = require('../netlify/functions/lib/desinscription.js');
+  process.env.SUPABASE_URL = 'https://base.test'; process.env.SUPABASE_SERVICE_ROLE_KEY = 'cle';
+  process.env.RESEND_API_KEY = 're'; process.env.TICKET_FROM_EMAIL = 'tickets@makenaevents.com';
+  globalThis.fetch = async (u, o) => {
+    if (String(u).includes('api.resend.com')) { appels.push(JSON.parse(o.body)); return new Response(JSON.stringify({ data: [{ id: 'a' }] })); }
+    return new Response(String(u).includes('desinscrit') ? JSON.stringify([{ key: cleDesinscrit('stop@x.com'), value: '{}' }]) : '[]');
+  };
+  const b = fausseBase({ trip_bookings: [...Array.from({ length: 1100 }, (_, i) => resa('z' + i, `z${i}@x.com`)), resa('b1', 'a@x.com'), resa('b2', 'Stop@x.com')] }, { plafond: 1000 });
+  utiliserBase(b);
+  const headers = { authorization: 'Bearer ' + createAdminToken('lea') };
+  let r, liste;
+  try {
+    const { handler } = require('../netlify/functions/admin-send-reminder.js');
+    r = await handler({ httpMethod: 'POST', headers, body: JSON.stringify({ bookingIds: ['b1', 'b2'] }) });
+    liste = await handler({ httpMethod: 'GET', headers });
+  } finally {
+    globalThis.fetch = vrai; emails.oublierEmails(); trips.oublierSejours();
+    for (const k of ['SUPABASE_URL', 'SUPABASE_SERVICE_ROLE_KEY', 'RESEND_API_KEY', 'TICKET_FROM_EMAIL']) delete process.env[k];
+  }
+  const corps = JSON.parse(r.body);
+  assert.equal(corps.sent, 1, r.body);
+  assert.deepEqual(corps.failed.map(f => f.id), ['b2']);
+  assert.match(corps.failed[0].error, /unsubscribed/i);
+  assert.deepEqual(appels.flat().map(m => [].concat(m.to)[0]), ['a@x.com']);
+  assert.equal(JSON.parse(liste.body).bookings.length, 1102);
+});

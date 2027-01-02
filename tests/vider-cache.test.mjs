@@ -1,4 +1,5 @@
 // Réglages : bouton « Vider le cache ». Purge tout le site (étiquette « site ») sans toucher aucune donnée.
+import './horloge.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';

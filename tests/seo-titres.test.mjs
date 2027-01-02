@@ -1,3 +1,4 @@
+import './horloge.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { DEFAUTS } from '../netlify/functions/lib/site/defauts.gen.mjs';

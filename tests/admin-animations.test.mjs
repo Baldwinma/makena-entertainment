@@ -1,5 +1,6 @@
 // Admin : onglets du bas (bulle qui glisse d'un onglet à l'autre, icône active remplie et redessinée),
 // arrivée animée des écrans, feuille « Plus » qui se ferme en douceur, bulle des sélecteurs FR/EN et thème.
+import './horloge.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 

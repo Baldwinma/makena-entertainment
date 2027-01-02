@@ -60,7 +60,7 @@ test('PC, panier vide : la souris quitte la page → suggestions ; pas avant que
 });
 
 test('PC, panier rempli : rappel du panier avec le nombre de billets et un bouton pour finaliser', async () => {
-  const p = await ouvrir({ panier: [{ id: 'pt27_welcome_party', name: 'Welcome Party', quantity: 2, price: 1500, currency: 'eur' }] });
+  const p = await ouvrir({ panier: [{ ticketId: 'pt27_welcome_party', name: 'Welcome Party', quantity: 2, price: 1500, currency: 'eur' }] });
   await p.clock.fastForward(8000);
   await quitter(p);
   assert.equal(await ouvert(p), true);

@@ -1,4 +1,5 @@
 // Nouvelle page Ventes : calculs du tunnel, de la courbe par mesure, d'« À savoir », et achats de test retirés des chiffres.
+import './horloge.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';

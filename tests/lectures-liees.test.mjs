@@ -1,4 +1,5 @@
 // Menu, accueil et offres ne lisent pas les pages soirée quand ils n'ont besoin que des dates et photos des destinations.
+import './horloge.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { chargerCommun, chargerDestinations, chargerPage } from '../netlify/functions/lib/site/contenu.mjs';

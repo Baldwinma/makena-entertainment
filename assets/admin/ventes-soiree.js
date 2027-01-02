@@ -4,7 +4,7 @@
 import { t, etendre, nomme, langue } from './i18n.js';
 import { champEssai } from './essai.js';
 import { resteSoiree } from './ventes-dash-calc.js';
-import { el, dollars, telechargerCsv, remplir, squelette } from './dom.js';
+import { el, dollars, telechargerCsv, remplir, squelette, pourChercher } from './dom.js';
 
 etendre({
   ve_change: ['Cette commande a déjà été remboursée de {m} entre-temps. Rien n’a été remboursé : vérifiez le montant.', 'This order was already refunded {m} in the meantime. Nothing was refunded: check the amount.'],
@@ -25,6 +25,7 @@ etendre({
   ve_rembourse_tout: ['Remboursé', 'Refunded'],
   ve_rembourse_m: ['Remboursé {m}', 'Refunded {m}'],
   ve_inconnu: ['Stripe n’a pas répondu : rechargez avant de rembourser.', 'Stripe did not answer: reload before refunding.'],
+  ve_fois_suite: ['Payée en plusieurs fois : il restera {m} à rendre dans Stripe, sur un autre paiement de ce client.', 'Paid in installments: {m} will still be owed, to refund in Stripe on another payment from this customer.'],
   ve_sans_paiement: ['Pas de paiement Stripe', 'No Stripe payment'],
   ve_err_montant: ['Montant refusé : entre 0,01 et {m}.', 'Amount refused: between 0.01 and {m}.'],
   ve_confirmer_billets: [' Ses billets pour cette soirée ne seront plus valables.', ' Their tickets for this event will no longer be valid.'],
@@ -101,7 +102,7 @@ export function detailSoiree({ fonction, annoncer, signaler, surChangement = () 
   function champRecherche() {
     const entree = el('input', { id: 've-chercher', type: 'search', autocomplete: 'off', enterkeyhint: 'search' });
     let cibles = [];
-    entree.addEventListener('input', () => { const q = entree.value.trim().toLowerCase(); for (const l of cibles) l.filtrer(q); });
+    entree.addEventListener('input', () => { const q = pourChercher(entree.value.trim()); for (const l of cibles) l.filtrer(q); });
     return { champ: el('div', { class: 'mka-champ mka-champ--court mka-ve-chercher' }, el('label', { for: 've-chercher', texte: t('ve_chercher') }), entree), relier: l => { cibles = l; } };
   }
 
@@ -112,7 +113,7 @@ export function detailSoiree({ fonction, annoncer, signaler, surChangement = () 
     const bloc = el('section', { class: 'mka-ve-liste' }, el('h3', { texte: `${titre} · ${commandes.length}` }), aide ? el('p', { class: 'mka-aide', texte: aide }) : null, ul);
     return { bloc, filtrer: q => {
       let n = 0;
-      commandes.forEach((o, i) => { const ok = !q || `${o.customer_name || ''} ${o.customer_email || ''}`.toLowerCase().includes(q); items[i].hidden = !ok; if (ok) n++; });
+      commandes.forEach((o, i) => { const ok = !q || pourChercher(`${o.customer_name || ''} ${o.customer_email || ''}`).includes(q); items[i].hidden = !ok; if (ok) n++; });
       aucun.hidden = !items.length || n > 0;
     } };
   }
@@ -168,7 +169,7 @@ export function detailSoiree({ fonction, annoncer, signaler, surChangement = () 
           err.textContent = e.corps?.error || t('err_reseau');
         }
       } });
-      remplir(panneau, el('div', { class: 'mka-champ' }, el('label', { for: id + '-m', texte: t('ve_montant', { d: symbole }) }), el('div', { class: 'mka-actions' }, montant, bt)), err);
+      remplir(panneau, el('div', { class: 'mka-champ' }, el('label', { for: id + '-m', texte: t('ve_montant', { d: symbole }) }), el('div', { class: 'mka-actions' }, montant, bt)), o.foisSuite ? el('p', { class: 'mka-aide', 'data-ve-fois': true, texte: t('ve_fois_suite', { m: prix(o.foisSuite) }) }) : null, err);
       panneau.hidden = !ouvert;
     }
     const traces = el('div');

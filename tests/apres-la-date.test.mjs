@@ -1,5 +1,6 @@
 // Une fois la date passée, rien ne reste « à venir » : annonces de l'accueil, destination, voyage, cartes « Next event », fenêtre de sortie.
 // L'horloge est fixée avant tout import : chaque moment tourne dans son propre processus.
+import './horloge.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFile } from 'node:child_process';
@@ -8,6 +9,7 @@ import { fileURLToPath } from 'node:url';
 /* sans promisify : la suite remplace execFile pour suivre les lectures, et sa version « promesse » se perd */
 const lancer = (...a) => new Promise((ok, ko) => execFile(...a, (e, stdout) => (e ? ko(e) : ok(stdout)))), RACINE = fileURLToPath(new URL('..', import.meta.url));
 const SCRIPT = `
+globalThis.__horlogeFixe = true; /* le jour choisi ici remplace celui de tests/horloge.mjs */
 const V = Date, t0 = V.parse(process.argv[1]);
 globalThis.Date = class extends V { constructor(...a) { a.length ? super(...a) : super(t0); } static now() { return t0; } };
 const { rendu, enVente } = await import('./tests/aide.mjs');

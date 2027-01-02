@@ -1,5 +1,6 @@
 // Paiement en plusieurs fois : règle par billet (2 à 5 fois, acompte en montant ou en %, rythme, dernière échéance
 // avant la soirée, minimum par commande) et échéancier calculé pour une commande.
+import './horloge.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';

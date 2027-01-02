@@ -24,6 +24,9 @@ export function el(tag, attrs = {}, ...enfants) {
 /** Remplace les enfants de `parent` en ignorant null/false (replaceChildren écrirait « null »). */
 export function remplir(parent, ...enfants) { parent.replaceChildren(...enfants.flat().filter(x => x != null && x !== false)); return parent; }
 
+/** Texte pour une recherche : sans accents ni majuscules (« Chloe » trouve « Chloé »). */
+export const pourChercher = v => String(v ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+
 /** Montant en centimes → « $1,234.50 ». */
 export const dollars = c => '$' + (Number(c || 0) / 100).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 

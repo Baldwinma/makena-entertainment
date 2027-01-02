@@ -225,7 +225,7 @@
   /* panier déjà rempli : le choix enregistré réapparaît sur la carte */
   try { (JSON.parse(localStorage.getItem('makena_cart')) || []).forEach(l => { const c = cartes.find(x => x.dataset.pass === l.ticketId); if (c && Array.isArray(l.events)) { SEL[l.ticketId] = l.events.filter(x => opts().some(o => o.dataset.e === x)); carteChoix(c); } }); } catch (e) { /* panier illisible : rien à reprendre */ }
 
-  fetch('/.netlify/functions/ticket-availability').then(r => (r.ok ? r.json() : null)).then(j => {
+  (window.MK && window.MK.dispo ? window.MK.dispo() : fetch('/.netlify/functions/ticket-availability').then(r => (r.ok ? r.json() : null))).then(j => {
     if (!j) return;
     (j.events || []).forEach(v => { dispo[v.ticketId] = v; });
     Object.keys(SEL).forEach(k => { SEL[k] = (SEL[k] || []).filter(x => !epuisee(x)); }); /* choix gardé d'avant */

@@ -1,4 +1,5 @@
 // Programme d'une destination : rempli par les pages soirée qui la citent (une seule saisie), dans les dates de l'édition.
+import './horloge.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { programmeAuto } from '../netlify/functions/lib/site/programme-auto.mjs';

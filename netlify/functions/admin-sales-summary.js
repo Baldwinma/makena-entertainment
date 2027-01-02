@@ -11,6 +11,7 @@ const { normaliser, fusionnerPages } = require('./lib/ventes-tableau');
 const promo = require('./lib/codes-promo');
 const sourcePub = require('./lib/source-pub');
 const { chargerSejours, nomsSejours } = require('./lib/trips');
+const { lireRemboursements } = require('./lib/journal');
 const rendusSejour = require('./lib/rendus-sejour');
 const { fetchRates } = require('./lib/currency');
 const { emailsDeTest } = require('./lib/agent-ventes');
@@ -84,7 +85,7 @@ async function lireTableau(supabase) {
     try {
         const [lus, r, invitations] = await Promise.all([Promise.all([
             pagesPubliees(supabase),
-            toutesLignes(() => supabase.from('event_tickets').select('order_id, ticket_id, ticket_tier_id, ticket_tier_name, ticket_tier_amount, status, checked_in').order('order_id', { ascending: true }).order('ticket_code', { ascending: true })),
+            toutesLignes(() => supabase.from('event_tickets').select('order_id, ticket_code, ticket_id, ticket_tier_id, ticket_tier_name, ticket_tier_amount, status, checked_in').order('order_id', { ascending: true }).order('ticket_code', { ascending: true })),
             toutesLignes(() => supabase.from('ambassador_sales').select('stripe_session_id, discount_code, discount_amount_cents').order('stripe_session_id', { ascending: true })),
             toutesLignes(() => supabase.from('ambassador_applications').select('id, first_name, last_name, discount_code').order('id', { ascending: true })),
             toutesLignes(() => supabase.from('trip_bookings').select('id, booking_ref, trip_id, price_per_person, guest_count, deposit_total, payment_status, payment_type, balance_paid_total, balance_total, balance_payment_status, primary_first_name, primary_last_name, primary_email, created_at, paid_at').order('created_at', { ascending: false }).order('id', { ascending: true })),
@@ -92,14 +93,15 @@ async function lireTableau(supabase) {
             promo.lireCodes(supabase),
             toutesLignes(() => supabase.from('app_settings').select('key, value').like('key', `${sourcePub.PREFIXE}%`).order('key', { ascending: true })),
             rendusSejour.lire(supabase),
+            lireRemboursements(supabase),
             chargerSejours().catch(() => {}),
         ]),
         /* taux du jour (repli fixe si le service ne répond pas) : l'écran affiche tout dans une seule devise */
         fetchRates(),
         /* liens d'invitation (Réglages › Invitations) : jamais bloquant pour le tableau */
         require('./lib/invitations').bilan(supabase).catch(err => { console.error('admin-sales-summary: liens d’invitation non lus', err.message); return []; })]);
-        const [pages, billets, ventesAmb, ambassadeurs, reservations, promoUsages, codesPromo, sources, rendusSejours] = lus;
-        return { pages, billets, ventesAmb, ambassadeurs, reservations, promoUsages, codesPromo, sources, rendusSejours, taux: { usd: 1, eur: Number(r.EUR) || 0.92 }, invitations };
+        const [pages, billets, ventesAmb, ambassadeurs, reservations, promoUsages, codesPromo, sources, rendusSejours, remboursements] = lus;
+        return { pages, billets, ventesAmb, ambassadeurs, reservations, promoUsages, codesPromo, sources, rendusSejours, remboursements, taux: { usd: 1, eur: Number(r.EUR) || 0.92 }, invitations };
     } catch (err) {
         console.error('admin-sales-summary: tableau de bord incomplet', err.message);
         return null;

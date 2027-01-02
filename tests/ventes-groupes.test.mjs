@@ -1,5 +1,6 @@
 // Ventes : groupes d'events même pour les pages jamais modifiées et les anciens billets,
 // tableau des soirées classé année > groupe > Pass puis soirées, avec sous-totaux et total.
+import './horloge.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';

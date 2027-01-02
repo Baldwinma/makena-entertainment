@@ -5,9 +5,10 @@
 [build.environment]
   SECRETS_SCAN_OMIT_KEYS = "SITE_URL,TICKET_FROM_EMAIL"
 
-# Paiement en plusieurs fois : rappels et prélèvements des échéances, chaque jour à 9 h 17 UTC.
+# Paiement en plusieurs fois : rappels et prélèvements des échéances, chaque jour à 9 h 17 UTC,
+# puis chaque heure jusqu'à 14 h 17 : la suite s'il en reste (30 s par passage), sinon rien.
 [functions."paiement-echeances"]
-  schedule = "17 9 * * *"
+  schedule = "17 9-14 * * *"
 
 # Paiement groupé : rappel 24 h avant le délai et bilan à l'organisateur, chaque heure.
 [functions."groupes-echeances"]

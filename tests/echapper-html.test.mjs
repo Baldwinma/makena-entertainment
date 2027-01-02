@@ -1,4 +1,5 @@
 // Un seul échappement HTML pour les fonctions (e-mails) : mêmes 5 caractères, 0 affiché, null/undefined vides.
+import './horloge.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';

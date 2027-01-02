@@ -1,4 +1,5 @@
 // Plan du site généré depuis l'index des pages : pages publiées seulement, sans pages techniques.
+import './horloge.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import sitemap, { config } from '../netlify/functions/sitemap.mjs';

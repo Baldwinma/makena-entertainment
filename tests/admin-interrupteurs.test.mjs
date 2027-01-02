@@ -1,4 +1,5 @@
 // Admin : tout réglage « activer / désactiver » est un interrupteur on/off (role="switch") ; les listes de choix gardent leurs cases.
+import './horloge.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';

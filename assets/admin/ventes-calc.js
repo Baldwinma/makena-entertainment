@@ -35,8 +35,8 @@ function dansPeriode(date, f) {
 
 function cherche(q, ...champs) {
   if (!q) return true;
-  const t = q.toLowerCase();
-  return champs.some(c => String(c || '').toLowerCase().includes(t));
+  const net = v => String(v || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(), t = net(q); /* « chloe » trouve « Chloé » */
+  return champs.some(c => net(c).includes(t));
 }
 
 /** Montants d'une devise vers une autre ; taux = unités pour 1 USD (ex. { usd: 1, eur: 0.92 }). Devise inconnue : inchangé. */

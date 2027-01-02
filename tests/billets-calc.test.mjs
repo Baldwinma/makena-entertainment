@@ -1,4 +1,5 @@
 // Billetterie : calculs de l'écran (état, places restantes, marches, changements en masse, identifiant d'un nouveau billet).
+import './horloge.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { calculerMasse, lireBillet, marches, nouvelId, premierJour, prochain, resteDe } from '../assets/admin/billets-calc.js';

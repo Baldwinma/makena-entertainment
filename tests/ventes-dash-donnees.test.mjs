@@ -1,5 +1,6 @@
 // Ventes (dashboard) : chaque commande porte ses releases, ses scans, ses billets annulés et son paiement ;
 // chaque code promo de l'admin porte sa remise, son plafond, sa fin et son état.
+import './horloge.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
@@ -39,4 +40,13 @@ test('codes promo de l\'admin : remise, plafond, fin, actif ; codes ambassadeurs
     codesPromo: [{ code: 'noel', type: 'pourcentage', valeur: 15, max: 50, fin: '2027-01-10', actif: true }] });
   assert.deepEqual(d.codes.find(c => c.code === 'ANA10'), { code: 'ANA10', ambassadeur: 'Ana Silva', source: 'ambassadeur' });
   assert.deepEqual(d.codes.find(c => c.code === 'NOEL'), { code: 'NOEL', ambassadeur: '', source: 'admin', type: 'pourcentage', valeur: 15, max: 50, fin: '2027-01-10', actif: true });
+});
+
+test('argent rendu : jamais plus que reçu (remise comprise), remboursement partiel de l’Admin compté même sans billet annulé', () => {
+  const o = (id, total) => ({ id, stripe_payment_intent_id: 'pi_' + id, amount_total: total, currency: 'eur', quantity: 2, event_name: 'Welcome Party', purchased_at: '2027-01-02T10:00:00Z' });
+  const b = (order_id, status) => ({ order_id, ticket_id: 'pt_w', ticket_tier_name: 'Early Bird', ticket_tier_amount: 3000, status });
+  const d = normaliser({ definitions, commandes: [o('tout', 5400), o('moitie', 5400), o('geste', 6000), o('trace', 6000)],
+    billets: [b('tout', 'refunded'), b('tout', 'refunded'), b('moitie', 'refunded'), b('moitie', 'valid'), b('geste', 'valid'), b('geste', 'valid'), b('trace', 'refunded'), b('trace', 'valid')],
+    remboursements: new Map([['pi_geste', [{ montant: 1000 }]], ['pi_trace', [{ montant: 2500 }, { montant: 300 }]]]) });
+  assert.deepEqual(Object.fromEntries(d.commandes.map(c => [c.id, c.rembourse])), { tout: 5400, moitie: 2700, geste: 1000, trace: 2800 });
 });

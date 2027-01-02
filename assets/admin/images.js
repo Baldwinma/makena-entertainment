@@ -117,23 +117,25 @@ export function choisirImage({ video = false } = {}) {
     formEnvoi.addEventListener('submit', async ev => {
       ev.preventDefault();
       if (!verifierFichier()) { fichier.focus(); return; }
-      const l = [...fichier.files], nom = desc.value.trim(), urls = [];
+      const l = [...fichier.files], nom = desc.value.trim(), urls = [], rates = [];
       envoyer.disabled = true; envoi = true; /* un clic à côté ne perd pas la photo qui part */
+      const raison = e => (e.message === 'espace' ? t('img_espace') : e.message === 'lourd' ? tx('lourd') : e.message === 'longue' ? t('vid_longue') : e.message === 'type' ? tx('type') : e.message === 'conversion' ? t('img_conversion') : t('err_base'));
       try {
         for (const [i, f] of l.entries()) {
           note.textContent = l.length > 1 ? t('img_progres', { i: i + 1, n: l.length }) : t('img_en_cours');
-          urls.push((await envoyerFichier(f, nom && l.length > 1 ? `${nom} ${i + 1}` : nom)).url);
+          try { urls.push((await envoyerFichier(f, nom && l.length > 1 ? `${nom} ${i + 1}` : nom)).url); } catch (e) {
+            /* session expirée : la fenêtre se ferme, l'admin garde la saisie de la page et demande de se reconnecter */
+            if (e.message === 'session') { fermer(null); window.dispatchEvent(new Event('ad:session-expiree')); return; }
+            rates.push(l.length > 1 ? t('img_rate', { f: f.name, r: raison(e) }) : raison(e)); /* un fichier refusé n'arrête pas les autres */
+          }
         }
-      } catch (e) {
-        /* session expirée : la fenêtre se ferme, l'admin garde la saisie de la page et demande de se reconnecter */
-        if (e.message === 'session') { fermer(null); window.dispatchEvent(new Event('ad:session-expiree')); return; }
-        note.textContent = e.message === 'espace' ? t('img_espace') : e.message === 'lourd' ? tx('lourd') : e.message === 'longue' ? t('vid_longue') : e.message === 'type' ? tx('type') : e.message === 'conversion' ? t('img_conversion') : t('err_base');
+        if (rates.length) note.textContent = rates.join(' ');
       } finally { envoi = false; if (!fini) envoyer.disabled = false; }
       if (!urls.length || fini) return;
       /* un seul fichier : il est utilisé tout de suite ; plusieurs : ils rejoignent la liste, on choisit ensuite */
       if (l.length === 1) return fermer({ url: urls[0], description: nom });
       fichier.value = ''; desc.value = '';
-      note.textContent = t('img_plusieurs', { n: urls.length });
+      note.textContent = [t('img_plusieurs', { n: urls.length }), ...rates].join(' ');
       afficherGrilles();
     });
 

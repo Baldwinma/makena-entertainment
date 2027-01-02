@@ -1,4 +1,5 @@
 // Blasts marketing (soirée et séjour) : les désinscrits sont exclus, en-têtes RFC 8058, lien dans le pied, échec fermé.
+import './horloge.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';

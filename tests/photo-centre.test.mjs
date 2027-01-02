@@ -1,5 +1,6 @@
 // Centre des photos : un point « x y » (pourcentages) choisi dans l'admin, gardé à côté de la photo (« <cle>_centre »),
 // appliqué partout où la photo est affichée (fond ou <img>), sur ordinateur et mobile.
+import './horloge.mjs';
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { rendrePage } from '../netlify/functions/lib/site/rendu.mjs';

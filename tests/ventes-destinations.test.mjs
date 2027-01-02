@@ -1,4 +1,5 @@
 // Ventes : le filtre destination liste les villes / groupes d'events (pages festival), jamais une page de soirée.
+import './horloge.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';

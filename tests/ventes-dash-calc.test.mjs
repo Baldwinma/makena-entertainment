@@ -1,4 +1,5 @@
 // Ventes (dashboard) : calculs purs des visuels.
+import './horloge.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { periodePrecedente, serieJour, ouvertures, remplissage, anneaux, choisirEdition, rythme, chaleur, codesPromo, paiementsRestants, statutDe, scanDe, filtrerCommandes } from '../assets/admin/ventes-dash-calc.js';

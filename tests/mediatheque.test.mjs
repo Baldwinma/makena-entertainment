@@ -1,5 +1,6 @@
 // Médiathèque unique : une photo ou vidéo envoyée une fois (jamais en double dans le stockage), décrite une fois
 // dans Commun → Médiathèque, puis réutilisée par étiquette dans les galeries (accueil, festivals, trips).
+import './horloge.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';

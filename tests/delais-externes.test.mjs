@@ -1,5 +1,6 @@
 // Aucun appel à un service externe (Resend, taux de change, Stripe) ne peut bloquer une fonction
 // jusqu'à sa limite de durée : chacun a un délai maximal.
+import './horloge.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';

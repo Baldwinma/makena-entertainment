@@ -203,16 +203,19 @@
   /* squelette à la forme du suivi pendant le chargement */
   zone.setAttribute('aria-busy', 'true');
   zone.innerHTML = '<div class="grp-sq grp-sq--s"></div><div class="grp-sq grp-sq--p"></div><div class="grp-sq grp-sq--l"></div>';
+  let panne = ''; /* coupure ou serveur en panne : le lien, lui, est peut-être bon */
   const lire = async () => {
    try {
     const r = await fetch(`${FN}groupe-etat?g=${encodeURIComponent(g)}&t=${encodeURIComponent(t)}`, { cache: 'no-store' });
     const d = r.ok ? await r.json() : null;
-    return d && Array.isArray(d.parts) ? d : null;
-   } catch (e) { return null; }
+    if (d && Array.isArray(d.parts)) return d;
+    panne = r.status >= 400 && r.status < 500 ? '' : T('erreur', 'Something went wrong. Please try again.');
+   } catch (e) { panne = T('reseau', 'Check your connection and try again.'); }
+   return null;
   };
   let v = await lire();
   zone.removeAttribute('aria-busy');
-  if (!v) { zone.innerHTML = ''; intro.textContent = ''; dire(T('lien_mort', 'This group link doesn’t work.')); return; }
+  if (!v) { zone.innerHTML = ''; intro.textContent = ''; dire(panne || T('lien_mort', 'This group link doesn’t work.')); return; }
   rendre(v, t);
   /* retour arrière depuis Stripe : le navigateur rend la page telle quelle, bouton bloqué ; il revit et l'état est relu */
   addEventListener('pageshow', async ev => { if (!ev.persisted) return; rendre(v, t); const d = await lire(); if (d) { v = d; rendre(v, t); } });

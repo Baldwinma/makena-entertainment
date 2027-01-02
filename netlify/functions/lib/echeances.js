@@ -226,11 +226,26 @@ async function traiterPlan({ stripe, supabase, pi, jour, envoyer }) {
     return c;
 }
 
-/** Passage quotidien sur tous les plans actifs. Une commande en panne n'arrête pas les autres. */
-async function traiterEcheances({ stripe, supabase = null, aujourdhui = aujourdhuiUTC(), envoyer = envoyerResend }) {
+const BUDGET_MS = 18000, PASSAGES = 6; /* 9 h à 14 h UTC (netlify.toml) */
+/** Ce plan a-t-il quelque chose à faire ce jour ? 1 : paiement dû (ou plan illisible, à signaler), 2 : rappel, 0 : rien. */
+function aTraiter(pi, jour) {
+    const plan = fp.depuisMeta(pi.metadata.fp_plan), e = plan && plan.echeances.find(x => x.etat !== 'paye');
+    if (!e || (e.etat === 'refuse' ? (e.prochain || e.date) : e.date) <= jour) return 1;
+    return e.etat === 'a_payer' && plusJours(jour, RAPPEL_JOURS) === e.date ? 2 : 0;
+}
+
+/** Passage du matin sur tous les plans actifs. Plusieurs passages le même jour ne répètent rien : un paiement refusé
+ *  attend son nouvel essai, un e-mail déjà parti porte la même clé chez Resend. Une commande en panne n'arrête pas les autres. */
+async function traiterEcheances({ stripe, supabase = null, aujourdhui = aujourdhuiUTC(), envoyer = envoyerResend, budget = BUDGET_MS, passage = new Date().getUTCHours() - 9 }) {
+    const fin = Date.now() + budget;
     await mails.chargerEmails().catch(() => false);
     const somme = { rappels: 0, payes: 0, refuses: 0, annules: 0, soldes: 0, erreurs: 0 };
-    for (const pi of await tousLesPlansActifs(stripe)) {
+    const plans = (await tousLesPlansActifs(stripe)).map(pi => ({ pi, quand: aTraiter(pi, String(aujourdhui).slice(0, 10)) })).filter(x => x.quand);
+    /* un rappel ne marque rien sur le plan : d'un passage à l'autre, on commence plus loin, pour que tous partent */
+    const dus = plans.filter(x => x.quand === 1), rappels = plans.filter(x => x.quand === 2), debut = Math.floor(rappels.length * (passage % PASSAGES) / PASSAGES);
+    for (const [n, { pi }] of [...dus, ...rappels.slice(debut), ...rappels.slice(0, debut)].entries()) {
+        /* fonction coupée à 30 s : arrêt net avant, la suite au passage suivant du même matin */
+        if (n && Date.now() > fin) { somme.reste = plans.length - n; console.error('paiement-echeances:', somme.reste, 'plans left for the next run'); break; }
         try {
             const c = await traiterPlan({ stripe, supabase, pi, jour: String(aujourdhui).slice(0, 10), envoyer });
             for (const k of Object.keys(c)) somme[k] += c[k];

@@ -81,12 +81,17 @@ test('achats, suivi ou désinscrits illisibles : personne ne reçoit rien', asyn
 test('lot refusé en entier : arrêt dit, personne n’est marqué ; adresse refusée seule : pas « contactée », pas réessayée ; long envoi : la suite reprend', async () => {
   const b = base(), o = outils(b);
   await o.post({ action: 'essai', contenu: contenu(), test: 'moi@x.co' });
-  const panne = outils(b, { envoyer: async m => m.map(x => ({ email: x.to, ok: false })) });
+  const panne = outils(b, { envoyer: async m => m.map(x => ({ email: x.to, ok: false, lot: true })) });
   assert.deepEqual((r => [r.statut, r.code, r.reste])(await panne.post({ action: 'envoi', contenu: contenu(), cible: TOUTES, envoi: 'clic-12345678' })), [502, 'panne', 4]);
   assert.ok(!b.tables.app_settings.some(l => l.key === cleSuivi('ana@x.co')));
   const un = outils(b, { envoyer: async m => m.map(x => ({ email: x.to, ok: x.to !== 'bob@x.co' })) });
   const r = await un.post({ action: 'envoi', contenu: contenu(), cible: TOUTES, envoi: 'clic-12345678' });
   assert.deepEqual([r.envoyes, r.refuses, r.reste], [3, 1, 0]); assert.equal(lire(b, cleSuivi('bob@x.co')).contacte, '');
+  /* dernier lot : une seule adresse, refusée. Ce n'est pas une panne : elle est notée et l'envoi se termine */
+  const seul = base(), s = outils(seul, { envoyer: async m => m.map(x => ({ email: x.to, ok: false })) });
+  await outils(seul).post({ action: 'essai', contenu: contenu(), test: 'moi@x.co' });
+  const fin = await s.post({ action: 'envoi', contenu: contenu(), cible: TOUTES, envoi: 'clic-12345678' });
+  assert.deepEqual([fin.statut, fin.envoyes, fin.refuses, fin.reste], [200, 0, 4, 0]);
   const grand = fausseBase({ app_settings: Array.from({ length: 250 }, (_, i) => inscrit('membres', `p${i}@x.co`)), event_orders: [], event_tickets: [], trip_bookings: [] }, { reel: true });
   const g = outils(grand, { budget: -1 }); await g.post({ action: 'essai', contenu: contenu(), test: 'moi@x.co' });
   const restes = []; for (let i = 0; i < 3; i++) restes.push((await g.post({ action: 'envoi', contenu: contenu(), cible: TOUTES, envoi: 'clic-12345678' })).reste);

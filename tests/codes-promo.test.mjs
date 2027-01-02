@@ -1,4 +1,5 @@
 // Codes promo créés dans l'admin : remise calculée côté serveur sur les seules lignes concernées.
+import './horloge.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';

@@ -1,5 +1,6 @@
 // Ventes du site pour Makena Business (fonction agent-ventes) : montant réellement payé (codes promo compris),
 // achats de test repérés par e-mail, remboursements, aucune donnée personnelle.
+import './horloge.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';

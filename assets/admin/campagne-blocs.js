@@ -14,10 +14,10 @@ etendre({
   cb_second: ['Second bouton', 'Second button'], cb_bouton2: ['Texte du bouton', 'Button text'], cb_lien2: ['Lien du bouton', 'Button link'], cb_lien2_aide: ['/page ou https://', '/page or https://'],
   cb_ordre: ['Ordre des blocs', 'Block order'], cb_monter: ['Monter « {n} »', 'Move “{n}” up'], cb_descendre: ['Descendre « {n} »', 'Move “{n}” down'], cb_origine: ['Remettre l’ordre de départ', 'Back to the original order'],
   cb_b_photo: ['Photo du haut', 'Top photo'], cb_b_titre: ['Titre', 'Heading'], cb_b_infos: ['Dates et lieu', 'Dates and place'], cb_b_texte: ['Message', 'Message'], cb_b_prix: ['Prix', 'Prices'], cb_b_bouton: ['Bouton', 'Button'], cb_b_bouton2: ['Second bouton', 'Second button'], cb_b_photos: ['Photos du bas', 'Lower photos'], cb_b_soirees: ['Soirées', 'Parties'],
-  cp_titre: ['Ou programmer l’envoi', 'Or schedule it'], cp_quand: ['Date et heure de Paris', 'Date and time in Paris'], cp_aide: ['La liste est relue au moment de l’envoi. Le départ se fait dans les 10 minutes.', 'The list is read again when it goes out. It leaves within 10 minutes.'], cp_bt: ['Programmer', 'Schedule'],
-  cp_fait: ['Annonce programmée pour le {d}.', 'Announcement scheduled for {d}.'], cp_liste: ['Annonces programmées', 'Scheduled announcements'], cp_annuler: ['Annuler', 'Cancel'], cp_annuler_l: ['Annuler « {s} »', 'Cancel “{s}”'], cp_conf: ['Annuler l’annonce « {s} » ? Elle ne partira pas.', 'Cancel “{s}”? It will not go out.'], cp_annulee: ['Annonce annulée.', 'Announcement cancelled.'],
-  cp_ligne: ['{d}, {l}', '{d}, {l}'], cp_cours: ['En cours : {n} partis', 'In progress: {n} sent'], cp_ratee: ['Pas partie : {r}', 'Not sent: {r}'],
-  cp_r_trop_tard: ['le site n’a pas pu l’envoyer à temps', 'the site could not send it in time'], cp_r_page_absente: ['la page n’est plus publiée', 'the page is no longer published'], cp_r_liste: ['la liste n’existe plus', 'the list no longer exists'], cp_r_achats_illisibles: ['les achats étaient illisibles', 'purchases could not be read'], cp_r_autre: ['une panne d’envoi', 'a sending failure'],
+  cb_prog_titre: ['Ou programmer l’envoi', 'Or schedule it'], cb_prog_quand: ['Date et heure de Paris', 'Date and time in Paris'], cb_prog_aide: ['La liste est relue au moment de l’envoi. Le départ se fait dans les 10 minutes.', 'The list is read again when it goes out. It leaves within 10 minutes.'], cb_prog_bt: ['Programmer', 'Schedule'],
+  cb_prog_fait: ['Annonce programmée pour le {d}.', 'Announcement scheduled for {d}.'], cb_prog_liste: ['Annonces programmées', 'Scheduled announcements'], cb_prog_annuler: ['Annuler', 'Cancel'], cb_prog_annuler_l: ['Annuler « {s} »', 'Cancel “{s}”'], cb_prog_conf: ['Annuler l’annonce « {s} » ? Elle ne partira pas.', 'Cancel “{s}”? It will not go out.'], cb_prog_annulee: ['Annonce annulée.', 'Announcement cancelled.'],
+  cb_prog_ligne: ['{d}, {l}', '{d}, {l}'], cb_prog_cours: ['En cours : {n} partis', 'In progress: {n} sent'], cb_prog_ratee: ['Pas partie : {r}', 'Not sent: {r}'],
+  cb_prog_r_trop_tard: ['le site n’a pas pu l’envoyer à temps', 'the site could not send it in time'], cb_prog_r_page_absente: ['la page n’est plus publiée', 'the page is no longer published'], cb_prog_r_liste: ['la liste n’existe plus', 'the list no longer exists'], cb_prog_r_achats_illisibles: ['les achats étaient illisibles', 'purchases could not be read'], cb_prog_r_autre: ['une panne d’envoi', 'a sending failure'],
 });
 
 /* la fenêtre de Médias vit dans la page : ouverte depuis un panneau modal, elle doit passer par-dessus lui */
@@ -86,20 +86,20 @@ export const jourParis = iso => new Date(iso).toLocaleString(locale(), { weekday
 /** programmer(quand) et annuler(id) rendent la nouvelle liste ; peut() : même règle que l'envoi immédiat. */
 export function blocProgrammer({ prevues, ici, nomListe, peut, programmer, annuler, codeErreur, annoncer }) {
   const quand = el('input', { type: 'datetime-local', id: 'ca-quand', min: ici, 'aria-describedby': 'ca-quand-aide ca-quand-err', oninput: () => { err.textContent = ''; peindre(); } }), err = el('p', { class: 'mka-err', id: 'ca-quand-err', role: 'alert' }), liste = el('div', { 'data-ca-prevues': true });
-  const bt = bouton(t('cp_bt'), async () => {
+  const bt = bouton(t('cb_prog_bt'), async () => {
     bt.disabled = true; bt.setAttribute('aria-busy', 'true'); err.textContent = '';
-    try { const l = await programmer(quand.value), p = l.at(-1); dessiner(l); annoncer?.(t('cp_fait', { d: jourParis((l.find(x => x.neuf) || p).quand) }), { ton: 'ok' }); quand.value = ''; }
+    try { const l = await programmer(quand.value), p = l.at(-1); dessiner(l); annoncer?.(t('cb_prog_fait', { d: jourParis((l.find(x => x.neuf) || p).quand) }), { ton: 'ok' }); quand.value = ''; }
     catch (e) { err.textContent = codeErreur(e); } finally { bt.removeAttribute('aria-busy'); peindre(); }
   }, { 'data-ca-programmer': true });
   function peindre() { bt.disabled = !quand.value || !peut(); }
   function dessiner(l) {
-    remplir(liste, l.length ? el('h3', { texte: t('cp_liste') }) : null, ...l.map(p => {
-      const cle = 'cp_r_' + p.raison, raison = t(cle) === cle ? t('cp_r_autre') : t(cle);
-      const b = bouton(t('cp_annuler'), async () => { if (!window.confirm(t('cp_conf', { s: p.sujet }))) return; b.disabled = true; try { dessiner(await annuler(p.id)); annoncer?.(t('cp_annulee'), { ton: 'ok' }); quand.focus({ preventScroll: true }); } catch (e) { b.disabled = false; err.textContent = codeErreur(e); } }, { 'data-ca-annuler': p.id, 'aria-label': t('cp_annuler_l', { s: p.sujet }) });
-      return el('div', { class: 'an-prevue', 'data-ca-prevue': p.statut }, el('div', {}, el('p', { class: 'an-sujet', texte: p.sujet }), el('p', { class: 'vz-s', texte: t('cp_ligne', { d: jourParis(p.quand), l: nomListe(p.liste) }) }),
-        p.statut === 'ratee' ? el('p', { class: 'mka-err', texte: t('cp_ratee', { r: raison }) }) : p.envoyes ? el('p', { class: 'vz-s', texte: t('cp_cours', { n: p.envoyes }) }) : null), b);
+    remplir(liste, l.length ? el('h3', { texte: t('cb_prog_liste') }) : null, ...l.map(p => {
+      const cle = 'cb_prog_r_' + p.raison, raison = t(cle) === cle ? t('cb_prog_r_autre') : t(cle);
+      const b = bouton(t('cb_prog_annuler'), async () => { if (!window.confirm(t('cb_prog_conf', { s: p.sujet }))) return; b.disabled = true; try { dessiner(await annuler(p.id)); annoncer?.(t('cb_prog_annulee'), { ton: 'ok' }); quand.focus({ preventScroll: true }); } catch (e) { b.disabled = false; err.textContent = codeErreur(e); } }, { 'data-ca-annuler': p.id, 'aria-label': t('cb_prog_annuler_l', { s: p.sujet }) });
+      return el('div', { class: 'an-prevue', 'data-ca-prevue': p.statut }, el('div', {}, el('p', { class: 'an-sujet', texte: p.sujet }), el('p', { class: 'vz-s', texte: t('cb_prog_ligne', { d: jourParis(p.quand), l: nomListe(p.liste) }) }),
+        p.statut === 'ratee' ? el('p', { class: 'mka-err', texte: t('cb_prog_ratee', { r: raison }) }) : p.envoyes ? el('p', { class: 'vz-s', texte: t('cb_prog_cours', { n: p.envoyes }) }) : null), b);
     }));
   }
   dessiner(prevues); peindre();
-  return { peindre, noeud: el('section', { class: 'an-prog' }, el('h3', { texte: t('cp_titre') }), el('div', { class: 'mka-champ' }, el('label', { for: 'ca-quand', texte: t('cp_quand') }), el('p', { class: 'mka-aide', id: 'ca-quand-aide', texte: t('cp_aide') }), quand, err), bt, liste) };
+  return { peindre, noeud: el('section', { class: 'an-prog' }, el('h3', { texte: t('cb_prog_titre') }), el('div', { class: 'mka-champ' }, el('label', { for: 'ca-quand', texte: t('cb_prog_quand') }), el('p', { class: 'mka-aide', id: 'ca-quand-aide', texte: t('cb_prog_aide') }), quand, err), bt, liste) };
 }

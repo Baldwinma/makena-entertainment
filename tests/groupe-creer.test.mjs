@@ -104,3 +104,41 @@ test('vue publique : prénoms et statuts seulement, jamais les e-mails ni les je
   assert.equal(orga.parts[1].t, 'tokSam0000000000', 'l’organisateur peut payer pour Sam');
   assert.equal(groupes.vuePublique(g, 'mauvais', statuts), null);
 });
+
+test('prénom avec un lien ou un message publicitaire : refusé (il part dans l’objet d’un e-mail MAKENA)', async () => {
+  for (const nom of ['Win at prize-tel.com', 'https://x.co', 'www.gagne', 'Léa\u202Emoc']) {
+    for (const corps of [{ ...GROUPE, organisateur: { nom, email: 'lea@exemple.com' } }, { ...GROUPE, amis: [{ nom, email: 'sam@exemple.com' }] }]) {
+      const { r, mails } = await creer(corps);
+      assert.equal(r.statusCode, 400, nom + ' ' + r.body);
+      assert.equal(mails.length, 0);
+    }
+  }
+  for (const nom of ['Jean-Marc', 'D’Angelo', 'Ada B.', 'Zoë', 'محمد']) assert.equal((await creer({ ...GROUPE, organisateur: { nom, email: 'lea@exemple.com' } })).r.statusCode, 200, nom);
+});
+
+const enAttente = (id, n, o = {}) => Array.from({ length: n }, (_, k) => ({ stripe_session_id: `grp_${id}_${k}`, ticket_id: BILLET, tier_id: 'x', quantity: 1, status: 'pending', expires_at: '2026-06-02T12:00:00.000Z', ...o }));
+const groupeDe = (id, email) => ({ key: 'site:groupe:' + id, value: JSON.stringify({ id, ticketId: BILLET, parts: [{ nom: 'Léa', email, t: 'a'.repeat(20) }, { nom: 'Sam', email: 'sam@exemple.com', t: 'b'.repeat(20) }] }) });
+
+test('double envoi : un organisateur qui n’a pas payé sa part n’ouvre pas un second groupe pour la même soirée', async () => {
+  const tables = { event_ticket_reservations: enAttente('aaaaaaaaaaaa', 2), app_settings: [groupeDe('aaaaaaaaaaaa', 'lea@exemple.com')] };
+  const { r, base } = await creer(GROUPE, { tables: structuredClone(tables) });
+  assert.equal(r.statusCode, 409, r.body);
+  assert.match(JSON.parse(r.body).error, /already have a group/i);
+  assert.equal(base.tables.event_ticket_reservations.length, 2, 'aucune place de plus');
+  /* sa part payée, groupe expiré, ou groupe d'une autre personne : possible */
+  const payee = structuredClone(tables); payee.event_ticket_reservations[0].status = 'paid';
+  assert.equal((await creer(GROUPE, { tables: payee })).r.statusCode, 200);
+  const expire = structuredClone(tables); for (const x of expire.event_ticket_reservations) x.expires_at = '2026-05-31T12:00:00.000Z';
+  assert.equal((await creer(GROUPE, { tables: expire })).r.statusCode, 200);
+  assert.equal((await creer({ ...GROUPE, organisateur: { nom: 'Bo', email: 'bo@exemple.com' } }, { tables: structuredClone(tables) })).r.statusCode, 200);
+});
+
+test('places de groupe non payées : au plus la moitié de la soirée, le reste se vend toujours', async () => {
+  const cat = require('../netlify/functions/lib/ticket-catalog.js');
+  const capacite = cat.getTicketTiers(cat.getTicketDefinition(BILLET)).reduce((s, t) => s + t.capacity, 0), demi = Math.floor(capacite / 2);
+  const essai = async n => (await creer(GROUPE, { tables: { event_ticket_reservations: enAttente('bbbbbbbbbbbb', n), app_settings: [groupeDe('bbbbbbbbbbbb', 'x@exemple.com')] } })).r;
+  assert.equal((await essai(demi - 3)).statusCode, 200);
+  const r = await essai(demi - 2);
+  assert.equal(r.statusCode, 409, r.body);
+  assert.match(JSON.parse(r.body).error, /book your own/i);
+});

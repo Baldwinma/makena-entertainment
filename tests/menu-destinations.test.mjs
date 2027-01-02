@@ -1,5 +1,6 @@
 // Menu « Destinations » rempli tout seul : chaque page destination publiée (modèle festival) y figure avec
 // sa ville, ses dates et sa photo ; les prochaines d'abord, les passées ensuite ; liens saisis à la main gardés après.
+import './horloge.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { chargerCommun } from '../netlify/functions/lib/site/contenu.mjs';

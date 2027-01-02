@@ -1,4 +1,5 @@
 // Outillage des tests des fonctions Netlify CommonJS : faux modules npm (pas de node_modules ici) et fausse base Supabase.
+import './horloge.mjs';
 import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);

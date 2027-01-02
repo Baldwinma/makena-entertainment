@@ -1,6 +1,7 @@
 // Pages sur téléphone : le même arbre que sur ordinateur, qui se déplie sur place (soirées passées dans leur branche),
 // recherche qui ouvre les branches ; éditeur plein écran (onglets du bas masqués, sections ‹ liste › et fil d'avancement,
 // barre d'actions sur une ligne, retour vers la liste) ; onglet « Billets » sur une ligne.
+import './horloge.mjs';
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 

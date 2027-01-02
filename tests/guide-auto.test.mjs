@@ -1,6 +1,7 @@
 // FAQ automatique (L1) : les soirées d'un guide viennent du programme de sa destination (une seule saisie).
 // Une section « auto » se remplit avec les soirées du programme ; {nombre}, {nuits}, {jours} et {soirees}
 // dans l'intro, les textes de section et les réponses sont remplacés par les valeurs du programme.
+import './horloge.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { guideAuto } from '../netlify/functions/lib/site/guide-auto.mjs';

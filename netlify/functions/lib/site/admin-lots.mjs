@@ -109,7 +109,8 @@ export async function ouvrirSoirees(o, { id, ouvrir }) {
     if (r.conflit) return void refusees.push(nom);
     await garderVersion(base, cle.historique(langue, p.id), l ? { contenu: valeur(l), le: l.updated_at, par: l.updated_by } : { contenu: DEFAUTS[p.id], le: null, par: null }, qui);
     const kb = garde(cle.brouillon(langue, p.id)), b = await base.lire(kb);
-    if (b && valeur(b)) await base.ecrire(kb, JSON.stringify({ ...valeur(b), landing: ouvrir }), { version: b.updated_at, qui });
+    const suit = b && valeur(b) && '_publie' in valeur(b) && valeur(b)._publie === (l?.updated_at ?? null); /* brouillon à jour avant : il le reste */
+    if (b && valeur(b)) await base.ecrire(kb, JSON.stringify({ ...valeur(b), landing: ouvrir, ...(suit ? { _publie: r.version } : {}) }), { version: b.updated_at, qui });
     faites.push(p.id);
   };
   await Promise.all(index.filter(p => p.modele === 'evenement' && p.statut === 'publie').map(changer));

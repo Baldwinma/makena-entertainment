@@ -12,12 +12,13 @@
 
   /* partage : feuille du téléphone, sinon lien copié */
   const sh = document.querySelector('.ld-share');
+  const motPartage = sh && sh.lastChild.textContent; let retourMot = 0;
   if (sh) sh.addEventListener('click', () => {
     const url = location.href.split('#')[0];
     if (navigator.share) { navigator.share({ title: document.title, url }).catch(() => {}); return; }
     (navigator.clipboard ? navigator.clipboard.writeText(url) : Promise.reject()).then(() => {
-      const t = sh.lastChild; const avant = t.textContent; t.textContent = sh.dataset.copie || T('ld_copie', 'Link copied');
-      setTimeout(() => { t.textContent = avant; }, 2200);
+      const t = sh.lastChild; t.textContent = sh.dataset.copie || T('ld_copie', 'Link copied');
+      clearTimeout(retourMot); retourMot = setTimeout(() => { t.textContent = motPartage; }, 2200);
     }).catch(() => {});
   });
 
@@ -172,7 +173,7 @@
     const n = sb && sb.querySelector('.ld-sbn'); if (n && lis[j]) n.querySelector('.ld-sbr').firstChild.textContent = lis[j].querySelector('.ld-l b').textContent + ' · ';
   }
   maj();
-  fetch('/.netlify/functions/ticket-availability').then(r => (r.ok ? r.json() : null)).then(j => {
+  (window.MK && window.MK.dispo ? window.MK.dispo() : fetch('/.netlify/functions/ticket-availability').then(r => (r.ok ? r.json() : null))).then(j => {
     const v = j && (j.events || []).find(x => x.ticketId === id);
     if (v) { releases(v); maj(); }
     /* prix des pass à la release en cours, pour l'offre */

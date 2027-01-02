@@ -1,4 +1,5 @@
 // Billets et prix : cartes par soirée (release en cours, jauge), archives (date passée), états.
+import './horloge.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { finDe, estArchive, etatBillet } from '../assets/admin/billets-cartes-calc.js';

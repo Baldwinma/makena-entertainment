@@ -1,5 +1,6 @@
 // Date d'ouverture des billets : saisie une fois sur la page du groupe (festival), héritée par chaque event du
 // programme et par la carte de l'accueil, surchargeable event par event. Date passée : la page passe en vente seule.
+import './horloge.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';

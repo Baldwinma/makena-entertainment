@@ -1,4 +1,5 @@
 // API Conversions de Meta : l'achat est envoyé par le serveur (même eventID que le pixel), seulement avec l'accord du visiteur.
+import './horloge.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';

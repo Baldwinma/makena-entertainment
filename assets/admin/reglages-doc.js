@@ -1,5 +1,6 @@
 // Réglages : les documents « site:… » ouverts (contenu, version), partagés par tous les onglets.
 // Une seule barre « pas encore enregistré » pour tout : rien n'est perdu en changeant d'onglet.
+import { aGarder, reposer } from './fusion.js';
 const cles = chemin => chemin.split(/\.|\[(\d+)\]/).filter(x => x !== undefined && x !== '').map(x => (/^\d+$/.test(x) ? Number(x) : x));
 export const lireChemin = (o, chemin) => cles(chemin).reduce((a, k) => (a == null ? undefined : a[k]), o);
 /** Copie de `o` avec `v` au chemin donné (l'original ne change pas). */
@@ -26,7 +27,7 @@ export function creerMagasin({ api, reprises, surEtat = () => {} }) {
   for (const [nom, c] of Object.entries(reprises?.lire(REPRISE) || {})) if (NOMS.includes(nom)) gardes.set(nom, c);
   for (const nom of NOMS) { const c = reprises?.lire('reglage:' + nom); if (c && !gardes.has(nom)) gardes.set(nom, c); }
   const oublier = () => { reprises?.oublier(REPRISE); for (const n of NOMS) reprises?.oublier('reglage:' + n); };
-  reprises?.suivre(REPRISE, () => Object.fromEntries(sales().map(n => [n, docs.get(n).contenu])));
+  reprises?.suivre(REPRISE, () => Object.fromEntries(sales().map(n => [n, aGarder(JSON.parse(docs.get(n).depart), docs.get(n).contenu)])));
 
   async function lire(nom) {
     if (docs.has(nom)) return docs.get(nom);
@@ -58,7 +59,7 @@ export function creerMagasin({ api, reprises, surEtat = () => {} }) {
     },
     aReprendre: () => gardes.size > 0,
     async reprendre() {
-      for (const [nom, contenu] of [...gardes]) { await lire(nom); this.poser(nom, contenu, { anime: true }); }
+      for (const [nom, contenu] of [...gardes]) { const d = await lire(nom); this.poser(nom, reposer(contenu, d.contenu), { anime: true }); }
       gardes.clear(); oublier();
     },
   };

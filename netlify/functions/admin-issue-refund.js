@@ -3,7 +3,7 @@ const { requireRole } = require('./lib/admin-auth');
 const { getSupabase } = require('./lib/supabase');
 const { getTicketDefinition } = require('./lib/ticket-catalog');
 const { chargerBilletsSite } = require('./lib/site-tickets');
-const { annulerBilletsRembourses, dejaRembourse } = require('./lib/remboursement');
+const { annulerBilletsRembourses, dejaRembourse, resteAilleurs } = require('./lib/remboursement');
 const { noterRemboursement } = require('./lib/journal');
 
 const OPERATION = /^[a-z0-9-]{8,64}$/i;
@@ -47,6 +47,12 @@ exports.handler = async function(event) {
     if (rendu === null) return json(503, { error: 'Stripe did not say how much was already refunded. Nothing was refunded.' });
     if (Number.isInteger(deja) && deja !== rendu) return json(409, { error: 'This order was refunded in the meantime. Nothing was refunded. Check the amount.', dejaRembourse: rendu });
     if (amount > (paiement.amount_received || 0) - rendu) return json(400, { error: 'The amount is more than what is left to refund.', dejaRembourse: rendu });
+
+    /* en plusieurs fois : vider le premier paiement pour une seule soirée annulerait aussi les autres, encore dues */
+    if (ticketId && paiement.metadata?.fp_plan && amount === (paiement.amount_received || 0) - rendu) {
+        try { await chargerBilletsSite(); if (await resteAilleurs(getSupabase(), paymentIntentId, ticketId)) return json(409, { error: 'This would refund the whole first payment and cancel the other parties too. Refund at least 0.01 less here, and the rest in Stripe on another payment.' }); }
+        catch (e) { console.error('admin-issue-refund : billets illisibles', e.message); return json(503, { error: 'The tickets could not be read. Nothing was refunded. Try again.' }); }
+    }
 
     try {
         const refund = await stripe.refunds.create({

@@ -1,4 +1,5 @@
 // Derniers textes visibles ou lus par les lecteurs d'écran qui étaient figés dans le code : modifiables dans Réglages › Textes.
+import './horloge.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { rendrePage } from '../netlify/functions/lib/site/rendu.mjs';

@@ -155,7 +155,7 @@
   /* ── tout relire depuis le panier : boutons « ✓ In cart · n », lignes datées, totaux ── */
   function lignesDuPanier() {
     if (panier && panier.items) return panier.items();
-    try { return JSON.parse(localStorage.getItem('makena_cart')) || []; } catch (e) { return []; }
+    try { const c = JSON.parse(localStorage.getItem('makena_cart')); return Array.isArray(c) ? c : []; } catch (e) { return []; }
   }
   function suivre() {
     const ls = lignesDuPanier().filter(i => i && parId.has(i.ticketId) && i.quantity > 0);
@@ -210,7 +210,9 @@
     const besoin = p => (p.choix ? places : k);
     const ok = passes().filter(p => p.n > besoin(p) && ls.every(i => p.soirees.includes(i.ticketId)));
     /* plusieurs soirées : 2 → le plus petit pass, 4 et plus → le plus grand ; une soirée à plusieurs : le plus petit pass au choix qui couvre les places */
-    const cible = k >= 2 ? (k >= 4 ? ok[ok.length - 1] : ok[0]) : places >= 2 ? ok.find(p => p.choix) : null;
+    /* un pass est déjà au panier : en prendre un autre effacerait ses soirées, le panier propose la suite */
+    const dejaPass = lignesDuPanier().some(i => i && d.querySelector(`#passes .pk-c[data-pass="${CSS.escape(String(i.ticketId))}"]`));
+    const cible = dejaPass ? null : k >= 2 ? (k >= 4 ? ok[ok.length - 1] : ok[0]) : places >= 2 ? ok.find(p => p.choix) : null;
     const fois = cible && !cible.choix ? gens : 1, cout = cible ? cible.prix * fois : 0, unite = total / places;
     if (!cible || cout <= total || cible.prix / cible.n >= unite) { if (!of.hidden) apparait(of, false); return; }
     const plus = fmt(cout - total), tout = cible.n === Math.max(...passes().map(p => p.n)) && k >= 4, reste = cible.n - besoin(cible);
@@ -262,14 +264,14 @@
   if (lignesDuPanier().some(i => i && parId.has(i.ticketId))) charger().then(c => { panier = c; suivre(); }).catch(() => {});
 
   /* ── releases en direct : prix de la release en cours, épuisées, soirée complète ── */
-  fetch('/.netlify/functions/ticket-availability').then(r => (r.ok ? r.json() : null)).then(j => {
+  (window.MK && window.MK.dispo ? window.MK.dispo() : fetch('/.netlify/functions/ticket-availability').then(r => (r.ok ? r.json() : null))).then(j => {
     populaires(j && j.events || []);
     (j && j.events || []).forEach(v => {
       const t = parId.get(v.ticketId); if (!t) return;
       const lis = [...t.querySelectorAll('.fs-rl li')], tiers = v.tiers || [];
       if (v.soldOut) {
         t.classList.add('is-out');
-        const aj = t.querySelector('.fs-add'); aj.disabled = true; const mot = v.fini ? T('evenement.r_termine', 'Ended') : T('evenement.r_fini', 'Sold out'); aj.textContent = mot;
+        const aj = t.querySelector('.fs-add'); aj.disabled = true; t.querySelectorAll('.fs-qm, .fs-qp').forEach(x => { x.disabled = true; }); const mot = v.fini ? T('evenement.r_termine', 'Ended') : T('evenement.r_fini', 'Sold out'); aj.textContent = mot;
         const bn = t.querySelector('.fs-buy'); if (bn) bn.disabled = true;
         /* liste d'attente : l'e-mail seul, dans la feuille de liste.js ; jamais pour une soirée passée */
         const zone = aj.closest('.fs-dab') || aj.parentNode;

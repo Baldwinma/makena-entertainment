@@ -1,4 +1,5 @@
 // Carte « prochain événement » (formulaires, 404, guides) et fenêtre de sortie : la destination choisie fait foi.
+import './horloge.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { cibleAuto } from '../netlify/functions/lib/site/cible-auto.mjs';

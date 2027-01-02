@@ -1,5 +1,6 @@
 // Nom d'une soirée sur le billet, l'e-mail et Stripe = le nom affiché sur le site (renommé dans l'admin),
 // jamais le nom interne du catalogue (« Sunday Funday » devenu « Old School Music Party », le 6 juin n'est pas un brunch).
+import './horloge.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';

@@ -5,6 +5,7 @@ const { nomsSoirees, nomAffiche } = require('./lib/noms-soirees');
 const { getSupabase } = require('./lib/supabase');
 const { dejaRembourse } = require('./lib/remboursement');
 const { lireRemboursements } = require('./lib/journal');
+const suiviFois = require('./lib/suivi-fois');
 const { toutesLignes } = require('./lib/lignes');
 const { decouper, parPaquets } = require('./lib/commande-multiple');
 const { listTicketDefinitions, memeSoiree, soireesIncluses, choixDuPass } = require('./lib/ticket-catalog');
@@ -26,6 +27,17 @@ function partDuPass(ticketId, pass, montant) {
     const fixe = PACKAGE_REFUND_RULES[ticketId]?.[pass.name];
     if (fixe != null) return fixe;
     return Math.round((montant || 0) / (soireesIncluses(pass.id) || pass.includedEventIds).length);
+}
+
+/** Commande en plusieurs fois : `amount_total` n'est que le premier paiement. La part d'une soirée se calcule sur le prix entier
+ *  (payé et à venir) ; rendre tout le premier paiement annulerait la commande entière, il en reste donc toujours un centime,
+ *  même après avoir déjà rendu d'autres soirées (`rendues`).
+ *  foisSuite : ce qui manque alors, à rendre dans Stripe sur un autre paiement. */
+function partEnPlusieursFois(o, traces, rendues = []) {
+    const s = o.refundType === 'partial' && traces.get(o.stripe_payment_intent_id), paye = Number(o.amount_total) || 0;
+    if (!s || !paye) return o;
+    const part = Math.round(o.refundAmount * (paye + (Number(s.suite) || 0) + (Number(s.reste) || 0)) / paye), ailleurs = rendues.reduce((t, r) => t + (Number(r.montant) || 0), 0), ici = Math.max(0, Math.min(part, paye - 1 - ailleurs));
+    return { ...o, refundAmount: ici, foisSuite: part - ici };
 }
 
 const APPELS_STRIPE_SIMULTANES = 5;
@@ -206,11 +218,16 @@ exports.handler = async function(event) {
         };
     }).concat(rawChoix, rawPanier.filter(o => o.refundType === 'partial'));
 
+    const lireTraces = lireRemboursements(supabase).catch(err => { console.error('admin-event-orders: historique des remboursements non lu', err.message); return new Map(); });
+    let fois;
+    try { fois = await suiviFois.lire(supabase); } catch (err) {
+        console.error('admin-event-orders: installments not read', err.message);
+        return json(500, { error: 'Failed to load orders.' });
+    }
+
     // Remboursé réel chez Stripe, 5 commandes à la fois (limite de débit Stripe)
-    const [lus, traces] = await Promise.all([
-        enrichWithRefundStatus([...rawFull, ...rawPartial], stripe),
-        lireRemboursements(supabase).catch(err => { console.error('admin-event-orders: historique des remboursements non lu', err.message); return new Map(); })
-    ]);
+    const traces = await lireTraces, rendues = o => (traces.get(o.stripe_payment_intent_id) || []).filter(r => r.soiree && r.soiree !== ticketId);
+    const lus = await enrichWithRefundStatus([...rawFull, ...rawPartial.map(o => partEnPlusieursFois(o, fois, rendues(o)))], stripe);
     const tout = lus.map(o => ({ ...o, remboursements: traces.get(o.stripe_payment_intent_id) || [] }));
     const fullRefundOrders = tout.slice(0, rawFull.length), partialRefundOrders = tout.slice(rawFull.length);
 

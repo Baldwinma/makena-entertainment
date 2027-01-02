@@ -1,4 +1,5 @@
 const { delai } = require('./lib/delais');
+const { tropDEnvois, REPONSE_429 } = require('./lib/limite');
 const { fichesSoirees, photoSoiree } = require('./lib/soiree-mail');
 const { nomsSoirees, avecNomsAffiches } = require('./lib/noms-soirees');
 const QRCode = require('qrcode');
@@ -175,6 +176,7 @@ exports.handler = async function(event) {
     if (event.httpMethod !== 'POST') {
         return json(405, { error: 'Method not allowed' });
     }
+    if (tropDEnvois(event, 'billet-envoi', 5)) return REPONSE_429;
 
     if (!process.env.RESEND_API_KEY) {
         return json(500, { error: 'Email is not configured. Add RESEND_API_KEY to .env, then restart Netlify Dev.' });

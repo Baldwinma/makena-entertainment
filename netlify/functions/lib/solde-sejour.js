@@ -6,7 +6,8 @@ const { TRIP_CONFIGS } = require('./trips');
 /** Prix total − acompte − soldes déjà versés, en centimes. */
 const restant = b => (b.price_per_person * b.guest_count) - (b.deposit_total || 0) - (b.balance_paid_total || 0);
 const du = b => b.payment_status === 'paid' && b.balance_payment_status !== 'paid' && restant(b) > 0;
-const configDe = b => TRIP_CONFIGS[b.trip_id] || TRIP_CONFIGS.PC2026;
+/* séjour introuvable : undefined, jamais un autre séjour (ses textes et sa fin seraient faux) */
+const configDe = b => TRIP_CONFIGS[b.trip_id];
 
 const SECRET_MIN = 24;
 const refPropre = r => String(r || '').trim().toUpperCase();
@@ -26,8 +27,10 @@ function lienValide(ref, s, env = process.env) {
 /** Session déjà ouverte pour cette réservation : la même somme est reprise, une autre est fermée. 'paye' : payée, pas encore comptée. */
 async function dejaOuverte(stripe, b, montant) {
     if (!b.balance_stripe_session_id) return null;
-    const s = await stripe.checkout.sessions.retrieve(b.balance_stripe_session_id).catch(e => { if (e && e.statusCode === 404) return null; throw e; });
+    const s = await stripe.checkout.sessions.retrieve(b.balance_stripe_session_id, { expand: ['payment_intent'] }).catch(e => { if (e && e.statusCode === 404) return null; throw e; });
     if (!s) return null;
+    /* prélèvement bancaire accepté, argent pas encore arrivé : pas de second paiement */
+    if (s.status === 'complete' && s.payment_status !== 'paid') return s.payment_intent?.status === 'processing' ? 'paye' : null;
     if (s.status === 'complete') return s.payment_status === 'paid' && !String(b.balance_stripe_payment_intent_id || '').split(',').includes(String(s.payment_intent?.id || s.payment_intent || '')) ? 'paye' : null;
     if (s.status !== 'open') return null;
     if (s.amount_total === montant && s.url) return s;

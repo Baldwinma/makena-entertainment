@@ -84,14 +84,15 @@ export function adressesStatiques() {
     .map(x => '/' + x.replace(/\.html$/, '').replace(/(^|\/)index$/, '')).map(x => (x.length > 1 ? x.replace(/\/$/, '') : x)).sort();
 }
 
-/** 404.html : la page 404 par défaut, pour les adresses que Netlify sert sans le moteur (/assets, /admin…). */
+/** 404.html : la page 404 par défaut, pour les adresses que Netlify sert sans le moteur (/assets, /admin…).
+ *  Fichier figé jusqu'à la prochaine génération : rien de daté (ni prochain événement ni suggestions), il ne peut pas se périmer. */
 export async function page404() {
   const f = fichiersDuSite(); definirFichiers(f.versions, f.polices);
   const page = JSON.parse(lire('donnees/pages/index.json')).find(p => p.id === '404');
   /* commun lu comme le moteur (menu « Destinations » rempli depuis les pages du dépôt) */
   const fichier = k => (k === 'site:index' ? 'donnees/pages/index.json' : (k.match(/^site:page:en:([\w-]+)$/) || [])[1] && `donnees/pages/${k.slice(13)}.json`);
   const commun = await chargerCommun(async k => { const f = fichier(k); return f && existsSync(join(RACINE, f)) ? lire(f) : null; }, 'en', { maintenant: new Date('2000-01-01') });
-  return rendrePage(page, JSON.parse(lire('donnees/pages/404.json')), { commun });
+  return rendrePage(page, { ...JSON.parse(lire('donnees/pages/404.json')), cible: null }, { commun: { ...commun, sortie: { ...commun.sortie, actif: false } } });
 }
 
 export function construire() {

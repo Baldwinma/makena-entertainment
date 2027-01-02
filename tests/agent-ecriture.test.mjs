@@ -1,4 +1,5 @@
 // Écriture des pages et des fiches de soirée par les agents IA de Makena Business (fonction agent-ecriture).
+import './horloge.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { traiterAgent } from '../netlify/functions/lib/site/agent.mjs';

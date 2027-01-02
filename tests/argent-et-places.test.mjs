@@ -73,10 +73,13 @@ test('code à 2 usages : rouvrir son propre paiement ne prend pas une place de p
   assert.equal((await payer(b)).statusCode, 200, 'le 2e usage reste libre pour un autre client');
 });
 
-test('ancienne session d’un autre code : jamais fermée', async () => {
-  const b = avecCode({ max: 2 }); expirees.length = 0; sessions.set('cs_autre', { id: 'cs_autre', status: 'open' });
+test('ancienne page ouverte avec un autre code : fermée aussi, ses places sont rendues ; une part de groupe jamais', async () => {
+  const b = avecCode({ max: 2 }); expirees.length = 0;
+  sessions.set('cs_autre', { id: 'cs_autre', status: 'open' }); sessions.set('cs_groupe', { id: 'cs_groupe', status: 'open', metadata: { groupe_resa: 'grp_a_0' } });
   assert.equal((await payer(b, undefined, { precedente: 'cs_autre' })).statusCode, 200);
-  assert.equal(expirees.length, 0);
+  assert.deepEqual(expirees, ['cs_autre']);
+  assert.equal((await payer(b, undefined, { precedente: 'cs_groupe' })).statusCode, 200);
+  assert.deepEqual(expirees, ['cs_autre']);
 });
 
 test('code venu d’un lien (pas tapé) et plus disponible : paiement au plein tarif, jamais bloqué', async () => {

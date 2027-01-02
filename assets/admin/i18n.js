@@ -181,6 +181,7 @@ const T = {
   img_site: ['Images du site', 'Site images'],
   img_desc_facultatif: ['Description de l’image (facultatif)', 'Image description (optional)'],
   img_progres: ['Envoi {i} sur {n}…', 'Uploading {i} of {n}…'],
+  img_rate: ['« {f} » n’est pas parti : {r}', '“{f}” was not uploaded: {r}'],
   img_plusieurs: ['{n} images envoyées : cliquez sur celle à utiliser.', '{n} images uploaded: click the one to use.'],
   images: ['Médias', 'Media'],
   im_intro: ['Toutes les photos et vidéos du site. Ajoutez-en plusieurs d’un coup ; le son des vidéos est retiré à l’envoi.', 'Every photo and video on the site. Add several at once; video sound is removed on upload.'],

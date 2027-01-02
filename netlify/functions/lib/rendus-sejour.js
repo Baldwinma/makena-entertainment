@@ -10,7 +10,7 @@ const lever = (quoi, error) => { if (error) throw new Error(`${quoi}: ${error.me
 
 /** Réservation payée par ce paiement : { resa, principal } ou null. */
 async function trouver(supabase, pi) {
-    const champs = 'id, booking_ref, payment_type, payment_status, price_per_person, guest_count, deposit_total, stripe_payment_intent_id, balance_stripe_payment_intent_id';
+    const champs = 'id, booking_ref, payment_type, payment_status, price_per_person, guest_count, deposit_total, stripe_payment_intent_id, balance_stripe_payment_intent_id, balance_stripe_session_id, balance_payment_status';
     const un = await supabase.from('trip_bookings').select(champs).eq('stripe_payment_intent_id', pi).limit(1);
     lever('trip_bookings', un.error);
     if (un.data?.length) return { resa: un.data[0], principal: true };
@@ -30,7 +30,7 @@ function enDollars(charge, resa, principal) {
 }
 
 /** Note un remboursement Stripe. Rend true si c'était un séjour ; lève si la base échoue (Stripe réessaie). */
-async function noter(supabase, charge, pi) {
+async function noter(supabase, charge, pi, stripe = null) {
     const trouve = await trouver(supabase, pi);
     if (!trouve) return false;
     const { resa, principal } = trouve, key = PREFIXE + resa.id;
@@ -40,6 +40,10 @@ async function noter(supabase, charge, pi) {
     if (rendu > (Number(avant[pi]) || 0)) lever('app_settings', (await supabase.from('app_settings').upsert({ key, value: JSON.stringify({ ...avant, [pi]: rendu }) }, { onConflict: 'key' })).error);
     if (principal && charge.refunded && resa.payment_status !== 'refunded') {
         lever('trip_bookings', (await supabase.from('trip_bookings').update({ payment_status: 'refunded', updated_at: new Date().toISOString() }).eq('id', resa.id)).error);
+        /* page du solde restée ouverte chez Stripe : fermée, le client ne paie pas un séjour rendu */
+        if (stripe && resa.balance_stripe_session_id && resa.balance_payment_status !== 'paid') {
+            try { await stripe.checkout.sessions.expire(resa.balance_stripe_session_id); } catch (e) { console.error('rendus-sejour: balance page not closed for', resa.booking_ref, e && e.message); }
+        }
     }
     return true;
 }

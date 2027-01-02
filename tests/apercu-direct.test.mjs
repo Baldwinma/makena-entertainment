@@ -1,4 +1,5 @@
 // Aperçu en direct de l'éditeur : la page est rendue avec le contenu en cours de saisie (POST ?apercu=1), sans rien enregistrer.
+import './horloge.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import page from '../netlify/functions/page.mjs';

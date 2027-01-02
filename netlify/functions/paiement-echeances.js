@@ -1,4 +1,4 @@
-// Fonction planifiée (netlify.toml, chaque jour 9 h 17 UTC) : rappels, prélèvements, reçus, refus et annulations
+// Fonction planifiée (netlify.toml, chaque jour de 9 h 17 à 14 h 17 UTC) : rappels, prélèvements, reçus, refus et annulations
 // des paiements en plusieurs fois. Logique dans lib/echeances.js.
 const { creerStripe } = require('./lib/stripe');
 const { traiterEcheances } = require('./lib/echeances');

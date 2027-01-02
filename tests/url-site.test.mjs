@@ -1,4 +1,5 @@
 // Adresse du site dans les liens de paiement et les e-mails : jamais tirée de l'en-tête Host quand Netlify la donne.
+import './horloge.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';

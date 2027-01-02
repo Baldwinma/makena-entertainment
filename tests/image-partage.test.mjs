@@ -1,4 +1,5 @@
 // Une photo envoyée dans l'admin est une adresse Supabase complète : elle ne doit pas être préfixée par le domaine du site.
+import './horloge.mjs';
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { rendrePage } from '../netlify/functions/lib/site/rendu.mjs';

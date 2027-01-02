@@ -1,4 +1,5 @@
 // Admin : thème sombre tout noir par défaut, thème clair au choix (bouton à côté de FR/EN), gardé sur l'appareil.
+import './horloge.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 

@@ -1,4 +1,5 @@
 // Page /trips : chaque voyage repris de sa page voyage publiée (dates et statut), voyages publiés absents ajoutés seuls.
+import './horloge.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { voyagesAuto } from '../netlify/functions/lib/site/voyages-auto.mjs';

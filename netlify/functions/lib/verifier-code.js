@@ -23,7 +23,8 @@ async function codeAdmin(supabase, code, items) {
     if (!def) return {};
     const lignes = items.map(({ ticketId, tier, quantity }) => ({ id: ticketId, montant: tier.amount * quantity, unite: tier.amount, pass: estPass(ticketId) }));
     const r = codesPromo.appliquerCode(def, lignes, {
-        auj: new Date().toISOString().slice(0, 10),
+        /* dernier jour compris partout : il se termine à minuit chez le client, États-Unis compris, pas à minuit UTC */
+        auj: new Date(Date.now() - 12 * 3600e3).toISOString().slice(0, 10),
         destDe: def.portee === 'destinations' ? await codesPromo.destinationsDesBillets(supabase) : {},
         usages: Number.isInteger(def.max) && def.max > 0 ? await codesPromo.compterUsages(supabase, code) : 0,
     });

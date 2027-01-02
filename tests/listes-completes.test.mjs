@@ -33,6 +33,7 @@ test('ventes Afriskii : séjours comptés à la somme vraiment reçue (acompte, 
   ], app_settings: [{ key: 'site:sejour-rendu:d', value: JSON.stringify({ pi_1: 30000 }) }] });
   assert.equal(d.summary.snowEscapeRevenueUsd, '6200.00');
   assert.equal(d.summary.combinedRevenueUsd, '6200.00');
+  assert.equal(d.summary.snowEscapeBookings, 4, 'une réservation jamais payée n’est pas une vente');
 });
 
 test('ventes Afriskii : 1200 commandes et 1100 billets, tous comptés', async () => {

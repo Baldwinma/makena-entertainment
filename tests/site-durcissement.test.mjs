@@ -1,4 +1,5 @@
 // Durcissement après revue : panne de base jamais mise en cache longtemps, 404 courts, aperçu privé, images Supabase strictes.
+import './horloge.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';

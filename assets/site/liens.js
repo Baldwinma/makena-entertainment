@@ -15,7 +15,7 @@
     const a = ev.target.closest('[data-lk-ev]');
     if (!a) return;
     mesurer(a.dataset.lkEv, a.dataset.s || '');
-    if (calme || !voile || a.target === '_blank' || ev.defaultPrevented || ev.button || ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey) return;
+    if (calme || !voile || !/^https?:$/.test(a.protocol) || a.target === '_blank' || ev.defaultPrevented || ev.button || ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey) return;
     voile.classList.add('on');
     clearTimeout(retrait); retrait = setTimeout(lever, 8000); /* réseau coupé : la page redevient lisible */
   });

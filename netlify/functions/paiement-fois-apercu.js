@@ -1,6 +1,7 @@
 // Aperçu public du paiement en plusieurs fois d'un panier (panier et barre de paiement du site) :
 // POST { items: [{ ticketId, quantity }] } → { offert, fois, acompte, echeances, total, devise } (centimes).
-// Prix de la release en cours et frais de carte comme au paiement ; les codes promo ne sont comptés qu'au paiement.
+// Prix de la release en cours et frais de carte comme au paiement ; `total` facultatif : total remisé d'un code accepté
+// (verifier-code), jamais plus que le prix ; simple affichage, le paiement recalcule tout.
 const { chargerBilletsSite } = require('./lib/site-tickets');
 const { getSupabase } = require('./lib/supabase');
 const { getTicketDefinition } = require('./lib/ticket-catalog');
@@ -35,7 +36,8 @@ exports.handler = async function(event) {
             articles.push({ ticketId: item.ticketId, quantite, montant: dispo.activeTier.amount, date: fp.premierJour(ticket.date) });
         }
         const sousTotal = articles.reduce((t, a) => t + a.montant * a.quantite, 0);
-        const total = sousTotal + fp.fraisCarte(sousTotal);
+        const plein = sousTotal + fp.fraisCarte(sousTotal);
+        const total = Number.isInteger(payload.total) && payload.total > 0 ? Math.min(payload.total, plein) : plein;
         const plan = fp.planCommande({ articles, total, config, aujourdhui: new Date().toISOString().slice(0, 10) });
         if (!plan) return json(200, { offert: false });
         return json(200, { offert: true, fois: plan.fois, acompte: plan.acompte, echeances: plan.echeances, total, devise: String(devise || 'usd').toLowerCase() });

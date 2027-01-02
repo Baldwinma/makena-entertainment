@@ -1,5 +1,6 @@
 // The Programme d'une destination : le nom d'un event mène à sa landing dès que la page de l'event est ouverte en landing
 // (case « Page ouverte » de l'event, aucun autre réglage) ; sinon le nom reste du texte.
+import './horloge.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';

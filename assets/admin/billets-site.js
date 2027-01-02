@@ -3,6 +3,7 @@
 import { t, etendre } from './i18n.js';
 import { el, remplir } from './dom.js';
 import { creerFormulaire } from './formulaire.js';
+import { aGarder, reposer } from './fusion.js';
 
 etendre({
   bl_ici: ['Billets créés ici', 'Tickets created here'], bl_ici_n: ['Billets créés ici ({n})', 'Tickets created here ({n})'],
@@ -22,8 +23,8 @@ export function billetsSite(site, ctx, restaurer) {
     titre.textContent = n ? t('bl_ici_n', { n }) : t('bl_ici');
     remplir(corps, f.element, el('div', { class: 'bl-site-pied' }, bouton));
   }
-  poser(restaurer || contenu);
-  ctx.reprises?.suivre('billets', () => f.valeurs());
+  poser(restaurer ? reposer(restaurer, contenu) : contenu);
+  ctx.reprises?.suivre('billets', () => aGarder(contenu, f.valeurs()));
   if (restaurer) salir(true);
 
   async function relire() { const r = await ctx.api('?action=billets'); version = r.version; contenu = r.contenu; ctx.rangement(r); }

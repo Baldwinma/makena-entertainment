@@ -3,6 +3,7 @@
 import { createHash } from 'node:crypto';
 import auth from '../admin-auth.js';
 import comptes from '../comptes.js';
+import trips from '../trips.js';
 import { MODELES } from './modeles/index.mjs';
 import { DEFAUTS, STATIQUES } from './defauts.gen.mjs';
 import { ANCIENS } from './anciens.gen.mjs';
@@ -148,7 +149,8 @@ async function page(base, id, langue) {
   for (const m of ['festival', 'voyage', 'evenement']) references['pages_' + m] = index.filter(x => x.modele === m && x.statut !== 'archive').map(x => ({ id: x.id, nom: x.titre || x.id, info: x.chemin }));
   const schema = MODELES[p.modele].schema;
   return json(200, {
-    page: p, schema, source, retablissable: !!(pub || DEFAUTS[id]), contenu: completer(schema, avecNotif(p, b || pub || DEFAUTS[id] || {})),
+    page: p, schema, source, retablissable: !!(pub || DEFAUTS[id]), contenu: completer(schema, avecNotif(p, sansBase(b) || pub || DEFAUTS[id] || {})),
+    ...(depasse(b, publie) ? { depasse: true, publiePar: publie?.updated_by ?? null } : {}),
     versions: { brouillon: brouillon?.updated_at ?? null, publie: publie?.updated_at ?? null }, versionIndex: ligneIndex?.updated_at ?? null, liens, references,
   });
 }
@@ -156,6 +158,10 @@ async function page(base, id, langue) {
 async function purgerSansEchec(purger, tags) {
   try { return (await purger(tags)) !== false; } catch { return false; }
 }
+
+/* un brouillon retient la version en ligne qu'il avait sous les yeux : publiée depuis par quelqu'un d'autre, il l'effacerait */
+const sansBase = c => { if (!c || typeof c !== 'object' || !('_publie' in c)) return c; const { _publie, ...r } = c; return r; };
+const depasse = (b, publie) => !!b && '_publie' in b && (b._publie ?? null) !== (publie?.updated_at ?? null);
 
 const conflit = c => json(409, { erreur: 'conflit', par: c?.updated_by ?? null, maj: c?.updated_at ?? null });
 
@@ -168,7 +174,7 @@ async function brouillonChange(base, langue, id, corps) {
 
 async function enregistrer(base, purger, qui, corps) {
   const { action, id, langue, version } = corps;
-  let { contenu } = corps;
+  let contenu = sansBase(corps.contenu);
   const p = await trouver(base, id);
   if (!p || !MODELES[p.modele]) return json(404, { erreur: 'introuvable' });
   if (!contenu || typeof contenu !== 'object' || Array.isArray(contenu)) return json(400, { erreur: 'contenu', erreurs: [] });
@@ -179,11 +185,16 @@ async function enregistrer(base, purger, qui, corps) {
   if (!v.ok) return json(400, { erreur: 'validation', erreurs: v.erreurs });
   const k = garde(action === 'publier' ? cle.page(langue, id) : cle.brouillon(langue, id));
   if (action === 'publier') { const autre = await brouillonChange(base, langue, id, corps); if (autre) return conflit(autre); }
+  if (action === 'publier' && corps.depasse !== true) {
+    const [b, pub] = await Promise.all([base.lire(garde(cle.brouillon(langue, id))), base.lire(k)]);
+    if (depasse(valeur(b), pub)) return json(409, { erreur: 'conflit', depasse: true, par: pub?.updated_by ?? null, maj: pub?.updated_at ?? null });
+  }
   /* voyage en vente : sa page de réservation passe en ligne d'abord, sinon « Book » mènerait dans le vide */
   if (action === 'publier') { const refus = await publierReservation(base, purger, qui, p, contenu, langue); if (refus) return refus; }
   const avant = action === 'publier' ? await base.lire(k) : null;
   const texte = JSON.stringify(completer(schema, contenu));
-  const r = await base.ecrire(k, texte, { version: version ?? null, qui });
+  const aEcrire = action === 'brouillon' && 'versionPublie' in corps ? JSON.stringify({ ...JSON.parse(texte), _publie: corps.versionPublie ?? null }) : texte;
+  const r = await base.ecrire(k, aEcrire, { version: version ?? null, qui });
   if (r.conflit) return conflit(r.conflit);
   if (action === 'brouillon') return json(200, { ok: true, version: r.version });
   /* republier le même contenu ne pousse pas une version identique dans l'historique */
@@ -264,7 +275,7 @@ async function creer(base, qui, { modele, titre, chemin, depuis, parent, version
     const source = index.find(p => p.id === depuis);
     if (!source || source.modele !== modele) return json(400, { erreur: 'depuis' });
     const [b, pub] = await Promise.all([base.lire(cle.brouillon(langue, depuis)), base.lire(cle.page(langue, depuis))]);
-    contenu = valeur(b) || valeur(pub) || DEFAUTS[depuis] || {};
+    contenu = sansBase(valeur(b)) || valeur(pub) || DEFAUTS[depuis] || {};
     /* la copie ne reprend ni le référencement de l'original ni son code statistiques */
     contenu = { ...contenu, seo_titre: '', seo_description: '' };
   }
@@ -515,6 +526,13 @@ function enrichi(r, v, ecrit) {
   return ecrit ? { ...r.fusionner(null), ...v } : r.fusionner(v); /* à l'écriture, un champ vidé reste vide : il est vérifié */
 }
 
+/** Séjour déjà réservé : retiré ou recodé, ses clients ne pourraient plus payer leur solde. Il se masque. */
+async function erreursSejoursReserves(base, avant, apres) {
+  const codes = new Set((apres.sejours || []).map(s => s.code)), partis = (avant?.sejours || []).filter(s => s?.code && !codes.has(s.code) && !trips.DEFAUTS_SEJOURS.some(d => d.code === s.code));
+  const reserves = await Promise.all(partis.map(s => base.reserve(s.code)));
+  return partis.filter((_, i) => reserves[i]).map(s => ({ champ: 'sejours', code: 'reserve', message: { fr: `« ${s.nom || s.code} » (${s.code}) a des réservations : il ne se supprime pas et son code ne change pas. Remettez-le, puis masquez-le`, en: `“${s.nom || s.code}” (${s.code}) has bookings: it can’t be removed and its code can’t change. Put it back, then hide it` } }));
+}
+
 async function enregistrerReglage(base, purger, qui, { nom, contenu, version }) {
   const r = reglage(nom);
   if (!r) return json(400, { erreur: 'reglage' });
@@ -522,6 +540,7 @@ async function enregistrerReglage(base, purger, qui, { nom, contenu, version }) 
   const c = enrichi(r, brut, true); /* réglage enrichi au fil du temps : champ absent = sa valeur par défaut */
   const v = valider(r.schema, c);
   const erreurs = [...v.erreurs, ...(v.ok && r.erreurs ? r.erreurs(c) : [])];
+  if (!erreurs.length && nom === 'sejours') erreurs.push(...await erreursSejoursReserves(base, valeur(await base.lire(r.cle)), c));
   if (erreurs.length) return json(400, { erreur: 'validation', erreurs });
   if (r.dansCommun) return await ecrirePixel(base, purger, qui, c, version);
   const avant = await base.lire(r.cle);
@@ -613,7 +632,7 @@ async function reprise(base, purger, qui, appliquer) {
   let textes = 0, conflits = 0;
   for (const [id, l] of Object.entries(ANCIENS)) {
     const paires = new Map(l.map(([a, n]) => [a.normalize('NFC'), n]));
-    let n = 0;
+    let n = 0, enLigne = null; /* page mise à jour : le brouillon qui la suivait la suit encore */
     for (const k of [cle.page('en', id), cle.brouillon('en', id)]) {
       const ligne = await base.lire(garde(k));
       const avant = valeur(ligne);
@@ -621,8 +640,10 @@ async function reprise(base, purger, qui, appliquer) {
       const r = reprendreTextes(avant, paires);
       if (!r.n) continue;
       if (appliquer) {
-        const e = await base.ecrire(k, JSON.stringify(r.contenu), { version: ligne.updated_at ?? null, qui });
+        const suit = enLigne && '_publie' in r.contenu && r.contenu._publie === enLigne.avant ? { _publie: enLigne.apres } : {};
+        const e = await base.ecrire(k, JSON.stringify({ ...r.contenu, ...suit }), { version: ligne.updated_at ?? null, qui });
         if (e.conflit) { conflits++; continue; }
+        if (k === cle.page('en', id)) enLigne = { avant: ligne.updated_at ?? null, apres: e.version };
         if (k === cle.page('en', id)) await garderVersion(base, cle.historique('en', id), { contenu: avant, le: ligne.updated_at, par: ligne.updated_by }, qui);
       }
       n += r.n;

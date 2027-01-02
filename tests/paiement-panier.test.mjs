@@ -40,7 +40,7 @@ test('session Stripe : expire avec la réservation des places', async () => {
 });
 
 test('panier en euros (pass Portimão 2027) : frais de carte dans la même devise que les billets', async () => {
-  const { r } = await payer([{ ticketId: 'pt27_pass_5', quantity: 1 }]);
+  const { r } = await payer([{ ticketId: 'pt27_pass_5', quantity: 1 }], 0, { extra: { packageEvents: { pt27_pass_5: require('../netlify/functions/lib/ticket-catalog.js').choixDuPass('pt27_pass_5').soirees.slice(0, 5) } } });
   assert.equal(r.statusCode, 200, r.body);
   assert.deepEqual([...new Set(sessions[0].line_items.map(l => l.price_data.currency))], ['eur']);
   assert.equal(sessions[0].line_items[0].price_data.unit_amount, 5900, 'Community Release du Main Character Pass');

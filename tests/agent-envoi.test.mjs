@@ -1,4 +1,5 @@
 // Segments chiffrés et envoi des e-mails des agents IA de Makena Business (réservé au propriétaire).
+import './horloge.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';

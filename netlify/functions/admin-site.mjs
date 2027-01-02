@@ -60,6 +60,12 @@ export function baseSupabase(env = process.env, f = fetch) {
       }
       return false;
     },
+    /** Ce séjour a-t-il des réservations ? Lève si illisible. */
+    async reserve(code) {
+      const r = await appel(`${url}/rest/v1/trip_bookings?select=id&trip_id=${egal(code)}&payment_status=neq.pending&limit=1`);
+      if (!r.ok) throw new Error('réservations ' + r.status);
+      return (await r.json()).length > 0;
+    },
     async supprimer(cle) {
       const r = await appel(`${t}?key=${egal(cle)}`, { method: 'DELETE' });
       if (!r.ok) throw new Error('suppression ' + r.status);

@@ -14,7 +14,7 @@ const gab = require('./lib/gabarit-mail');
 const codePass = require('./lib/code-pass');
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-const MAX_BILLETS = 50;
+const MAX_BILLETS = 50; /* QR dans un e-mail ; un pass VIP n'en fait qu'un */
 /* même QR que l'e-mail d'achat (send-ticket-email) : on le scanne à la porte */
 const urlScan = (base, code) => `${base}/admin?ticket=${encodeURIComponent(code)}`;
 const REPONSE = { ok: true };
@@ -84,7 +84,7 @@ exports.handler = async function (event) {
         .map(b => ({ b, j: joursDe(b.event_date) }))
         .filter(({ j }) => !j || j.fin >= depuis)
         .sort((x, y) => (x.j?.debut || '9').localeCompare(y.j?.debut || '9'))
-        .slice(0, MAX_BILLETS).map(({ b }) => b);
+        .map(({ b }) => b);
     if (!billets.length) return json(200, REPONSE);
 
     try {
@@ -92,7 +92,7 @@ exports.handler = async function (event) {
         const noms = await nomsSoirees();
         const base = getBaseUrl(event);
         /* VIP : un seul QR pour toutes ses soirées (code …-V) */
-        const montres = codePass.regrouper(billets, codePass.nomVip(noms)).map(b => b.soirees
+        const montres = codePass.regrouper(billets, codePass.nomVip(noms)).slice(0, MAX_BILLETS).map(b => b.soirees
             ? { ...b, nom: b.event_name, ticket_tier_name: b.soirees.length + ' parties' }
             : { ...b, nom: nomAffiche(noms, b.ticket_id, b.event_name), ticket_tier_name: nomRelease(b.ticket_id, b.ticket_tier_id, b.ticket_tier_name) });
         const fiches = await fichesSoirees();

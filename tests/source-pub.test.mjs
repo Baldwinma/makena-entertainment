@@ -1,4 +1,5 @@
 // Source des pubs : étiquettes UTM nettoyées, posées sur la session Stripe, gardées par le webhook, lues par l'admin.
+import './horloge.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';

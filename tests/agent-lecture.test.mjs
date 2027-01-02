@@ -1,4 +1,5 @@
 // Lecture des ventes pour les agents IA de Makena Business (fonction agent-lecture).
+import './horloge.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';

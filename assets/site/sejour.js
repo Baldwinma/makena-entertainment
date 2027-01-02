@@ -231,6 +231,7 @@
 
   function stripe(cle, secret) {
     var boite = $('[data-sj-stripe]');
+    $('#sj-err-4').textContent = ''; /* l'erreur d'un essai précédent */
     boite.textContent = T('reservation.stripe_chargement', 'Loading payment form…');
     if (window.mkChargeVisuel) boite.insertAdjacentHTML('afterbegin', window.mkChargeVisuel());
     function monter() {
@@ -241,7 +242,7 @@
     }
     if (window.Stripe) return monter();
     var s = document.createElement('script'); s.src = 'https://js.stripe.com/v3/'; s.onload = monter;
-    s.onerror = function () { $('#sj-err-4').textContent = T('reservation.stripe_reseau', 'The payment form did not load. Check your connection and try again.'); };
+    s.onerror = function () { s.remove(); boite.replaceChildren(); $('#sj-err-4').textContent = T('reservation.stripe_reseau', 'The payment form did not load. Check your connection and try again.'); };
     document.head.appendChild(s);
   }
 

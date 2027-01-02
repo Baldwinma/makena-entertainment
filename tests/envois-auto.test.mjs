@@ -137,8 +137,17 @@ test('annonce programmée : annulée, elle ne part pas ; page disparue ou site e
 
 test('annonce programmée : panne d’envoi, le passage suivant réessaie et personne ne la reçoit deux fois', async () => {
   let panne = true; const recus = [];
-  const m = monde({ o: { envoyer: async l => { const essai = l[0].subject.startsWith('[TEST]'); if (!essai && !panne) recus.push(...l.map(x => x.to)); return l.map(x => ({ email: x.to, ok: essai || !panne })); } } });
+  const m = monde({ o: { envoyer: async l => { const essai = l[0].subject.startsWith('[TEST]'); if (!essai && !panne) recus.push(...l.map(x => x.to)); return l.map(x => ({ email: x.to, ok: essai || !panne, ...(essai || !panne ? {} : { lot: true }) })); } } });
   await m.annonce({ action: 'essai', contenu: contenu(), test: 'moi@x.co' }); await programmer(m); m.maintenant = new Date('2027-05-02T16:06:00Z');
   await m.passer(); assert.equal((await m.annonce()).prevues[0].raison, 'panne'); panne = false; await m.passer(); await m.passer();
   assert.deepEqual(recus.sort(), ['ana@x.co', 'bob@x.co', 'eve@x.co', 'fay@x.co']);
+});
+
+test('séjour : seule adresse refusée (pas une panne) : notée, pas réessayée chaque heure ; lot en panne : réessayé', async () => {
+  for (const [lot, encore] of [[false, 0], [true, 1]]) {
+    let n = 0;
+    const m = monde({ resas: [resa('ana')], o: { envoyer: async l => { const essai = /TEST/.test(l[0].subject); if (!essai) n++; return l.map(x => ({ email: x.to, ok: essai, ...(lot && !essai ? { lot: true } : {}) })); } } });
+    m.maintenant = new Date('2027-01-10T10:06:00Z'); await m.allumer('relance');
+    await m.passer(); assert.equal(n, 1); await m.passer(); assert.equal(n, 1 + encore);
+  }
 });

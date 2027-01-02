@@ -102,3 +102,13 @@ test('code cadeau FREE d’une invitation : une entrée offerte, sur un code inc
   const non = await verifier(soiree, 'FREE-ZZZZZZ', { reglages: [cadeau] });
   assert.equal(non.statut, 400);
 });
+
+test('dernier jour du code : encore bon le soir aux États-Unis (minuit UTC déjà passé), refusé le lendemain', async () => {
+  const auj = fin => verifier(soiree, 'DC10', { codes: [codeAdmin({ fin })] }); /* horloge : 2026-06-01 12:00 UTC */
+  assert.equal((await auj('2026-06-01')).statut, 200);
+  assert.equal((await auj('2026-05-30')).statut, 400);
+  const { codeAdmin: verif } = require('../netlify/functions/lib/verifier-code.js');
+  const base = fausseBase({ app_settings: [{ key: 'site:codes_promo', value: JSON.stringify({ codes: [codeAdmin({ fin: '2026-05-31' })] }) }] });
+  mock.timers.enable({ apis: ['Date'], now: Date.parse('2026-06-01T03:00:00Z') }); /* 31 mai, 23 h à New York */
+  try { assert.ok((await verif(base, 'DC10', [{ ticketId: 'dc_welcome_party', tier: { amount: 1000 }, quantity: 1 }])).promo); } finally { mock.timers.reset(); }
+});

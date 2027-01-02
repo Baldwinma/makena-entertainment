@@ -109,8 +109,9 @@ async function envoyerPersonnes(supabase, gardes, message, { marque, cleEnvoi, p
         const lot = gardes.slice(i, i + TAILLE);
         const res = await envoyer(lot.map(x => ({ from: env.TICKET_FROM_EMAIL, to: x.email, ...message(x.email, x.prenom), headers: entetes(x.email, env) })), { idempotence: cleEnvoi });
         const ok = res.filter(x => x.ok).map(x => x.email), non = res.filter(x => !x.ok).map(x => x.email);
-        if (!ok.length) { r.code = 'panne'; break; }
-        let note = await noterEnvoi(supabase, suivis, ok, { empreinte: marque, le: maintenant.toISOString(), par });
+        /* l'appel entier a échoué : personne n'est marqué. Adresses refusées une à une (« lot » absent) : notées, jamais réessayées */
+        if (!ok.length && res.some(x => x.lot)) { r.code = 'panne'; break; }
+        let note = !ok.length || await noterEnvoi(supabase, suivis, ok, { empreinte: marque, le: maintenant.toISOString(), par });
         if (non.length) note = (await noterEnvoi(supabase, suivis, non, { empreinte: marque })) && note;
         if (!note) r.code = 'suivi';
         r.envoyes += ok.length; r.refuses += non.length; i += lot.length; r.reste = gardes.length - i;

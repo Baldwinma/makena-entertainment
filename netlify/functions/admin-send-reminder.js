@@ -2,7 +2,7 @@ const { requireRole } = require('./lib/admin-auth');
 const { getSupabase } = require('./lib/supabase');
 const { messageRelance } = require('./lib/trip-emails');
 const { envoyerParLots, idEnvoi } = require('./lib/envoi-lots');
-const { ensembleDesinscrits } = require('./lib/desinscription');
+const { ensembleDesinscrits, cle: cleDesinscrit } = require('./lib/desinscription');
 const { toutesLignes } = require('./lib/lignes');
 const { chargerSejours } = require('./lib/trips');
 const { lirePayees, aRelancer } = require('./lib/relances-sejour');
@@ -31,13 +31,10 @@ exports.handler = async function(event) {
 
     // GET — list all pending bookings older than 1 hour
     if (event.httpMethod === 'GET') {
-        const { data: bookings, error } = await supabase
-            .from('trip_bookings')
-            .select('*')
-            .eq('payment_status', 'pending')
-            .order('created_at', { ascending: false });
-
-        if (error) {
+        let bookings;
+        try {
+            bookings = await toutesLignes(() => supabase.from('trip_bookings').select('*').eq('payment_status', 'pending').order('created_at', { ascending: false }).order('id'));
+        } catch (error) {
             console.error('admin-send-reminder: fetch error:', error);
             return json(500, { error: 'Unable to load pending bookings.' });
         }
@@ -81,7 +78,14 @@ exports.handler = async function(event) {
         // E-mails préparés un par un (une réservation mal formée n'arrête pas les autres), puis envoyés par lots de 100.
         const failed = [];
         const prets = [];
+        /* désinscrit : jamais relancé, même depuis sa fiche (dans le doute, aucun envoi) */
+        let desinscrits;
+        try { desinscrits = await ensembleDesinscrits(); } catch (error) {
+            console.error('admin-send-reminder: unsubscribe list not read:', error.message);
+            return json(500, { error: 'Unable to check unsubscribed contacts. Nothing was sent.' });
+        }
         for (const booking of bookingsToSend) {
+            if (desinscrits.has(cleDesinscrit(booking.primary_email))) { failed.push({ id: booking.id, email: booking.primary_email, error: 'This person unsubscribed.' }); continue; }
             try { prets.push({ booking, message: await messageRelance(booking) }); } catch (err) {
                 console.error('admin-send-reminder: reminder not prepared for', booking.id, err);
                 failed.push({ id: booking.id, email: booking.primary_email, error: err.message });

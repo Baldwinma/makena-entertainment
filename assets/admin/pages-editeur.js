@@ -4,6 +4,7 @@ import { t, etendre } from './i18n.js';
 import { el, remplir, squelette } from './dom.js';
 import { echanger } from './mouvement.js';
 import { creerFormulaire } from './formulaire.js';
+import { aGarder, reposer } from './fusion.js';
 import { editeursLiens } from './liens-lignes.js';
 import { statsLiens } from './liens-stats.js';
 import { apercuDirect } from './apercu-direct.js';
@@ -16,6 +17,7 @@ import { confirmer, picto } from './pages-pieces.js';
 
 etendre({
   pe_sale: ['Pas enregistrée', 'Not saved'], pe_brouillon: ['À publier', 'To publish'], pe_ligne: ['En ligne', 'Live'], pe_archive: ['Archivée', 'Archived'],
+  pe_depasse: ['La page en ligne a été changée par {p} depuis ce brouillon. Publier ce brouillon remplacera ses changements.', 'The live page was changed by {p} since this draft. Publishing this draft will replace those changes.'],
   pe_rien: ['Ce texte ne se change pas ici.', 'This text can’t be changed here.'], pe_cherche: ['Recherche de ce texte', 'Looking for this text'],
   pe_vient: ['Ce texte est dans la page « {n} ».', 'This text is in the page “{n}”.'], pe_vient_t: ['Ce texte est dans Réglages › Textes.', 'This text is in Settings › Texts.'], pe_ouvrir: ['Ouvrir ce texte', 'Open this text'],
   pe_garder: ['Garder en brouillon', 'Keep as draft'], pe_changer: ['Changer de page : {n}', 'Switch page: {n}'],
@@ -55,13 +57,14 @@ export async function afficherPage(ctx, id, { restaurer = null, section = 1 } = 
     if (premier) etat.textContent = t('pe_' + e); else echanger(etat, 0, t('pe_' + e));
   };
 
-  const f = creerFormulaire(d.schema, restaurer || d.contenu, {
+  const f = creerFormulaire(d.schema, restaurer ? reposer(restaurer, d.contenu) : d.contenu, {
     surChangement: () => { saisie.sale = true; changements++; dire(); direct?.maj(); }, liens, references: d.references || {}, decouper: true, pointer: true,
     confirmerSuppr: n => confirmer({ titre: t('pe_suppr_t', { n }), texte: t('pe_suppr_x'), oui: t('pe_suppr') }),
     surMesure: page.modele === 'liens' ? editeursLiens({ api }) : id === 'commun' ? { meta: () => null } : {}, /* Pixel Meta : Réglages › Meta */
   });
   if (restaurer) saisie.sale = true;
-  reprises.suivre(id, () => f.valeurs());
+  let depart = restaurer ? d.contenu : f.valeurs(); /* contenu ouvert : sert à ne reposer que ce qui a changé ici */
+  reprises.suivre(id, () => aGarder(depart, f.valeurs()));
 
   const boutons = [];
   const occupe = v => boutons.forEach(b => { b.disabled = v; });
@@ -71,11 +74,12 @@ export async function afficherPage(ctx, id, { restaurer = null, section = 1 } = 
     const cle = action === 'publier' ? 'publie' : 'brouillon', n = changements;
     occupe(true); bt.setAttribute('aria-busy', 'true');
     try {
-      const r = await api('', { action, id, contenu: f.valeurs(), version: versions[cle], ...(action === 'publier' ? { versionBrouillon: versions.brouillon ?? null } : {}) });
-      versions[cle] = r.version;
+      const contenu = f.valeurs();
+      const r = await api('', { action, id, contenu, version: versions[cle], ...(action === 'publier' ? { versionBrouillon: versions.brouillon ?? null, depasse: d.depasse === true } : { versionPublie: versions.publie ?? null }) });
+      versions[cle] = r.version; depart = contenu;
       if (action === 'publier') {
         if (r.versionIndex) index.versionIndex = r.versionIndex;
-        versions.brouillon = null; page.statut = 'publie'; historique.recharger();
+        versions.brouillon = null; d.depasse = false; page.statut = 'publie'; historique.recharger();
         if (r.chemin && r.chemin !== page.chemin) { page.chemin = r.chemin; majAdresse(); }
       }
       saisie.sale = changements !== n; dire();
@@ -142,7 +146,8 @@ export async function afficherPage(ctx, id, { restaurer = null, section = 1 } = 
   direct?.demarrer();
   const attendu = texteAttendu(); /* texte touché dans un autre écran */
   if (attendu) toucher(attendu.touche, false);
-  if (reprise) annoncer(t('reprise_dispo'), { ton: 'erreur', action: { texte: t('reprise_restaurer'), faire: () => {
+  if (d.depasse && !reprise && !restaurer) annoncer(t('pe_depasse', { p: d.publiePar || t('quelquun') }), { ton: 'erreur' });
+  if (reprise) annoncer((d.depasse ? t('pe_depasse', { p: d.publiePar || t('quelquun') }) + ' ' : '') + t('reprise_dispo'), { ton: 'erreur', action: { texte: t('reprise_restaurer'), faire: () => {
     reprises.oublier(id);
     afficherPage(ctx, id, { restaurer: reprise }).then(() => annoncer(t('reprise_ok'), { ton: 'ok' }));
   } } });

@@ -1,6 +1,7 @@
 // « Afro Nation » peut apparaître pour le référencement (« Afro Nation week », « after parties »),
 // mais aucune phrase ne doit laisser croire à un lien officiel, un partenariat ou une affiliation.
 // La seule phrase d'indépendance est la réponse de la FAQ Portimão.
+import './horloge.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';

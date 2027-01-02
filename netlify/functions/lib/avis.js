@@ -102,4 +102,4 @@ function nommer(liste, noms = new Map(), definitions = []) {
     return liste.map(a => ({ ...a, soiree: (noms && noms.get(a.billet)) || cat.get(a.billet) || a.billet }));
 }
 
-module.exports = { nommer, PREFIXE, STATUTS, SEUIL, JOURS_MODIF, motsDe, suspect, jeton, lireJeton, empreinte, enregistrer, publics, tous, changerStatut };
+module.exports = { LIEN, nommer, PREFIXE, STATUTS, SEUIL, JOURS_MODIF, motsDe, suspect, jeton, lireJeton, empreinte, enregistrer, publics, tous, changerStatut };

@@ -1,4 +1,5 @@
 // Case « pas d'actus » au paiement : métadonnée Stripe mk_news, désinscription à la confirmation, date de consentement.
+import './horloge.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';

@@ -54,7 +54,7 @@ exports.handler = async function(event) {
             catch (err) { console.error('stripe-webhook: refunded amount not recorded:', err && err.message); return { statusCode: 500, body: 'Refund not recorded' }; }
         }
         if (supabase && pi && charge.amount_refunded > 0) {
-            try { if (await require('./lib/rendus-sejour').noter(supabase, charge, pi)) cas = 'autre'; }
+            try { if (await require('./lib/rendus-sejour').noter(supabase, charge, pi, stripe)) cas = 'autre'; }
             catch (err) { console.error('stripe-webhook: trip refund not recorded:', err && err.message); return { statusCode: 500, body: 'Refund not recorded' }; }
         }
         const prevenirRemboursement = () => push.prevenir('remboursement', dire.remboursement(charge, cas), { id: `${charge.id}-${charge.amount_refunded}` });
@@ -75,6 +75,26 @@ exports.handler = async function(event) {
             console.error('stripe-webhook: refund not recorded:', err && err.message);
             return { statusCode: 500, body: 'Failed to cancel refunded tickets' };
         }
+        return { statusCode: 200, body: JSON.stringify({ received: true }) };
+    }
+
+    // Litige bancaire : l'équipe est prévenue ; perdu, l'argent est repris et les billets ne valent plus rien.
+    if (stripeEvent.type === 'charge.dispute.created' || stripeEvent.type === 'charge.dispute.closed') {
+        const litige = stripeEvent.data.object || {}, pi = litige.payment_intent && (litige.payment_intent.id || litige.payment_intent);
+        const perdu = stripeEvent.type === 'charge.dispute.closed' && litige.status === 'lost';
+        let sejour = false;
+        if (perdu && pi) {
+            const supabase = require('./lib/supabase').getSupabase();
+            if (!supabase) return { statusCode: 500, body: 'Storage unavailable' };
+            try {
+                /* paiement suivant d'un plan : les billets et le plan tiennent au premier */
+                const paiement = await stripe.paymentIntents.retrieve(pi), premier = paiement?.metadata?.fp_parent || pi, recu = paiement?.amount_received || 0;
+                sejour = await require('./lib/rendus-sejour').noter(supabase, { amount: recu, amount_refunded: litige.amount, refunded: litige.amount >= recu, currency: litige.currency }, pi, stripe);
+                await require('./lib/remboursement').annulerBilletsRembourses(supabase, { paymentIntentId: premier });
+                await echeances.arreterPlan(stripe, premier);
+            } catch (err) { console.error('stripe-webhook: lost dispute, tickets not cancelled:', err && err.message); return { statusCode: 500, body: 'Failed to cancel tickets' }; }
+        }
+        await push.prevenir('probleme', dire.litige(litige, stripeEvent.type.endsWith('created') ? 'ouvert' : perdu ? (sejour ? 'sejour' : 'perdu') : 'clos'), { id: `${litige.id}-${litige.status}` });
         return { statusCode: 200, body: JSON.stringify({ received: true }) };
     }
 
@@ -115,6 +135,7 @@ exports.handler = async function(event) {
             expand: [
                 'line_items.data.price.product',
                 'payment_intent',
+                'payment_intent.latest_charge',
                 'total_details.breakdown'
             ]
         });
@@ -124,6 +145,8 @@ exports.handler = async function(event) {
     }
 
     const lineItems = session.line_items.data;
+    /* vente enregistrée en retard (base en panne) et déjà rendue dans Stripe : notée, mais aucun billet valable */
+    const dejaRendu = session.payment_intent?.latest_charge?.refunded === true ? session.payment_intent.latest_charge : null;
     /* même règle sur la session complète (l'événement peut arriver sans ses métadonnées) */
     const typeComplet = session.metadata && session.metadata.booking_type;
     if (session.payment_status !== 'paid' && (typeComplet === 'trip' || typeComplet === 'trip_balance')) {
@@ -223,6 +246,14 @@ exports.handler = async function(event) {
             // Réservation supprimée pendant le paiement : l'argent est pris, il faut le voir dans les journaux.
             if (!lignes || !lignes.length) { nonRapproche('trip'); return { statusCode: 200, body: JSON.stringify({ received: true }) }; }
             console.log('stripe-webhook: trip booking confirmed:', session.metadata.booking_ref);
+        }
+        /* déjà rendue dans Stripe : hors du bloc précédent, pour qu'un renvoi de l'événement la note aussi */
+        if (dejaRendu) {
+            try { await require('./lib/rendus-sejour').noter(supabase, dejaRendu, piId, stripe); }
+            catch (err) { console.error('stripe-webhook: refunded trip not recorded:', err && err.message); return { statusCode: 500, body: 'Refund not recorded' }; }
+            return { statusCode: 200, body: JSON.stringify({ received: true, refunded: true }) };
+        }
+        if (!dejaPaye) {
             try { await sendTripConfirmationEmail(supabase, session.metadata.booking_id, { amount_total: session.amount_total, currency: session.currency }); }
             catch (err) { console.error('stripe-webhook: trip confirmation email error:', err); await mailPerdu('acompte', session); }
             await prevenirVente(session, lineItems);
@@ -259,6 +290,12 @@ exports.handler = async function(event) {
     if (!storage || !storage.stored) {
         console.error('stripe-webhook: order not stored —', storage && storage.reason, '— session', session.id);
         return { statusCode: 500, body: 'Failed to save tickets' };
+    }
+
+    if (dejaRendu) {
+        try { await require('./lib/remboursement').annulerBilletsRembourses(require('./lib/supabase').getSupabase(), { paymentIntentId: piId }); await echeances.arreterPlan(stripe, piId); }
+        catch (err) { console.error('stripe-webhook: refunded order, tickets not cancelled:', err && err.message); return { statusCode: 500, body: 'Failed to cancel refunded tickets' }; }
+        return { statusCode: 200, body: JSON.stringify({ received: true, refunded: true }) };
     }
 
     await prevenirVente(session, lineItems); /* équipe prévenue ; ne lève jamais, une seule fois par commande */

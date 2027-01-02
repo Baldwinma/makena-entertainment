@@ -1,4 +1,5 @@
 // Fiche d'une page : « Changer l'adresse » sur place (l'ancienne redirige), message clair si l'adresse est prise.
+import './horloge.mjs';
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 

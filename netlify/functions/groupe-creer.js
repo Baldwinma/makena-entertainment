@@ -5,7 +5,7 @@ const { chargerBilletsSite } = require('./lib/site-tickets');
 const { getTicketDefinition, venteFermee } = require('./lib/ticket-catalog');
 const { getSupabase } = require('./lib/supabase');
 const { getAvailabilityForTicket, getEventEndDatetime } = require('./lib/tier-availability');
-const { placesParSoiree, soireeManquante } = require('./lib/places-pass');
+const { choixManquant, placesParSoiree, soireeManquante } = require('./lib/places-pass');
 const { nomsSoirees, nomAffiche } = require('./lib/noms-soirees');
 const { tropDEnvois, REPONSE_429 } = require('./lib/limite');
 const { getBaseUrl } = require('./lib/url-site');
@@ -26,6 +26,7 @@ function personnes(payload) {
     if (liste.length > G.MAX_PERSONNES) return { erreur: `A group can have up to ${G.MAX_PERSONNES} people.` };
     for (const p of liste) {
         if (!p.nom || p.nom.length > 60) return { erreur: 'Enter a first name for each person.' };
+        if (G.nomSuspect(p.nom)) return { erreur: 'Use a first name only, without links or symbols.' };
         if (p.email.length > 254 || !EMAIL.test(p.email)) return { erreur: `Enter a valid email for ${p.nom}.` };
     }
     if (new Set(liste.map(p => p.email)).size !== liste.length) return { erreur: 'Each person needs their own email.' };
@@ -65,8 +66,15 @@ exports.handler = async function (event) {
         const palier = dispo && dispo.activeTier;
         if (!palier) return json(409, { error: `${ticket.name} is sold out.` });
         if (palier.remaining !== null && palier.remaining < n) return json(409, { error: `Only ${palier.remaining} ${palier.remaining === 1 ? 'spot is' : 'spots are'} left at this price. Make the group smaller.` });
+        const sansChoix = choixManquant([{ ticketId }], { packageEvents: { [ticketId]: choix } });
+        if (sansChoix) return json(400, { error: `Pick your ${sansChoix.nombre} parties first.` });
         const manque = await soireeManquante(supabase, placesParSoiree([{ ticketId, quantity: n }], { packageEvents: { [ticketId]: choix } }));
         if (manque) return json(409, { error: 'One of the parties you picked doesn’t have enough spots left for the group.' });
+
+        const places = dispo.tiers.map(t => t.capacity);
+        const refus = await G.refusNouveau(supabase, { ticketId, email: liste[0].email, n, capacite: places.every(Number.isInteger) ? places.reduce((s, c) => s + c, 0) : null });
+        if (refus === 'deja') return json(409, { error: 'You already have a group for this party. Open the link we emailed you, or pay your part before you start another group.' });
+        if (refus === 'plein') return json(409, { error: 'Too many group spots are on hold for this party right now. Try again later, or book your own ticket.' });
 
         const maintenant = new Date();
         /* soirée proche : le délai s'arrête avec elle, personne ne paie une soirée finie */

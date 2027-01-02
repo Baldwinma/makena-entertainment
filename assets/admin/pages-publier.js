@@ -6,6 +6,7 @@ etendre({
   pb_fait: ['« {n} » est en ligne.', '“{n}” is live.'],
   pb_lent: ['« {n} » est publiée. Le site peut mettre quelques minutes à l’afficher.', '“{n}” is published. The site may take a few minutes to show it.'],
   pb_champs: ['« {n} » a un champ à corriger avant de publier.', '“{n}” has a field to fix before publishing.'],
+  pb_depasse: ['« {n} » a été changée en ligne après ce brouillon. Ouvrez-la pour vérifier avant de publier.', '“{n}” changed online after this draft. Open it to check before publishing.'],
   pb_ouvrir: ['Ouvrir', 'Open'],
 });
 
@@ -23,7 +24,8 @@ export async function publierEtDire(page, { api, annoncer, signaler, recharger }
     annoncer(t(r.purge ? 'pb_fait' : 'pb_lent', { n: page.titre }), { ton: 'ok' });
     return true;
   } catch (e) {
-    if (e.statut === 400) annoncer(t('pb_champs', { n: page.titre }), { ton: 'erreur', action: { texte: t('pb_ouvrir'), faire: () => { location.hash = '#/page/' + encodeURIComponent(page.id); } } });
+    const depasse = e.statut === 409 && e.corps?.depasse;
+    if (e.statut === 400 || depasse) annoncer(t(depasse ? 'pb_depasse' : 'pb_champs', { n: page.titre }), { ton: 'erreur', action: { texte: t('pb_ouvrir'), faire: () => { location.hash = '#/page/' + encodeURIComponent(page.id); } } });
     else signaler(e, recharger);
     return false;
   }

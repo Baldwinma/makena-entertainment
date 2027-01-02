@@ -153,7 +153,7 @@ document.addEventListener('keydown', (e) => {
 
     function getCart() {
         if (memoire) return memoire;
-        try { return JSON.parse(localStorage.getItem(CART_KEY)) || []; } catch (e) { return []; }
+        try { var c = JSON.parse(localStorage.getItem(CART_KEY)); return Array.isArray(c) ? c.filter(function (l) { return l && l.ticketId; }) : []; } catch (e) { return []; }
     }
 
     var memoire = null; /* stockage refusé (navigation privée stricte) : panier gardé en mémoire */
@@ -314,8 +314,8 @@ document.addEventListener('keydown', (e) => {
     var offres = null, offresP = null, ofVu = '', suggVu = '';
     function chargerOffres() {
         if (!offresP) offresP = fetch('/.netlify/functions/offres').then(function (r) { return r.ok ? r.json() : null; })
-            .then(function (o) { offres = o && Array.isArray(o.soirees) ? o : { soirees: [], passes: [] }; nomsActuels(); })
-            .catch(function () { offres = { soirees: [], passes: [] }; });
+            .then(function (o) { if (!o || !Array.isArray(o.soirees)) throw new Error('offres'); offres = o; nomsActuels(); })
+            .catch(function () { offres = { soirees: [], passes: [] }; offresP = null; /* relu à la prochaine ouverture */ });
         return offresP;
     }
     /* soirée ou pass renommés après l'ajout : la ligne du panier prend le nom actuel du site */
@@ -520,19 +520,28 @@ document.addEventListener('keydown', (e) => {
 
     /* Paiement en plusieurs fois : proposé seulement si chaque billet du panier l'a (réglé dans l'admin, Billets et prix).
        Le serveur calcule l'échéancier ; « Pay in full » reste choisi par défaut. */
-    var fois = { cle: '', plan: null, minuterie: 0 };
+    var fois = { cle: '', plan: null, minuterie: 0, voulu: false };
     function demanderFois(cart) {
-        var cle = JSON.stringify(cart.map(function (i) { return [i.ticketId, i.quantity]; }));
+        /* code accepté : l'échéancier part du total remisé, celui du paiement */
+        var applique = codeApplique(cart), total = applique ? applique.total : 0;
+        var cle = JSON.stringify([total, cart.map(function (i) { return [i.ticketId, i.quantity]; })]);
         if (cle === fois.cle) { afficherFois(); return; }
+        fois.voulu = fois.voulu || foisChoisi(); /* « Pay in N » choisi : il le reste quand l'échéancier change */
         fois.cle = cle; fois.plan = null; afficherFois();
         clearTimeout(fois.minuterie);
         if (!cart.length) return;
         fois.minuterie = setTimeout(function () {
             fetch('/.netlify/functions/paiement-fois-apercu', { method: 'POST', headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ items: cart.map(function (i) { return { ticketId: i.ticketId, quantity: i.quantity }; }) }) })
-                .then(function (r) { return r.ok ? r.json() : null; })
-                .then(function (d) { if (fois.cle !== cle) return; fois.plan = d && d.offert ? d : null; afficherFois(); })
-                .catch(function () {});
+                body: JSON.stringify({ items: cart.map(function (i) { return { ticketId: i.ticketId, quantity: i.quantity }; }), total: total || undefined }) })
+                .then(function (r) { if (!r.ok) throw new Error('apercu'); return r.json(); })
+                .then(function (d) {
+                    if (fois.cle !== cle) return;
+                    fois.plan = d && d.offert ? d : null;
+                    var r = fois.plan && fois.voulu && document.querySelector('#makena-cart-fois input[value="1"]');
+                    if (r) r.checked = true;
+                    fois.voulu = false; afficherFois();
+                })
+                .catch(function () { if (fois.cle === cle) fois.cle = ''; /* redemandé au prochain affichage du panier */ });
         }, 250);
     }
     function dateCourte(iso) {
@@ -605,11 +614,10 @@ document.addEventListener('keydown', (e) => {
         syncCartUI();
     }
 
-    async function loadTicketAvailability() {
+    async function loadTicketAvailability(neuf) {
         try {
-            var response = await fetch('/.netlify/functions/ticket-availability');
-            var data = await response.json();
-            if (!response.ok) throw new Error(data.error || 'Unable to load ticket availability.');
+            var data = window.MK && window.MK.dispo ? await window.MK.dispo(neuf === true) : await fetch('/.netlify/functions/ticket-availability').then(function (r) { return r.ok ? r.json() : null; });
+            if (!data) throw new Error('Unable to load ticket availability.');
 
             ticketAvailability = {};
             (data.events || []).forEach(function (eventAvailability) {
@@ -1145,7 +1153,7 @@ document.addEventListener('keydown', (e) => {
         if (refus) {
             bouton.textContent = 'Back to cart';
             bouton.setAttribute('data-checkout-panier', '');
-            bouton.addEventListener('click', function () { closeCheckoutModal(); openCartPanel(); loadTicketAvailability(); }); /* complet entre-temps : retiré du panier rouvert */
+            bouton.addEventListener('click', function () { closeCheckoutModal(); openCartPanel(); loadTicketAvailability(true); }); /* complet entre-temps : retiré du panier rouvert */
         } else {
             bouton.textContent = 'Try again';
             bouton.setAttribute('data-checkout-reessayer', '');

@@ -9,6 +9,8 @@ const gab = require('./gabarit-mail');
 const { soireeMail } = require('./soiree-mail');
 const { envoyerResend } = require('./echeances');
 const { nomsSoirees, nomAffiche } = require('./noms-soirees');
+const { LIEN } = require('./avis');
+const { parPaquets } = require('./commande-multiple');
 
 const PREFIXE = 'site:groupe:';
 const DELAI_H = 48;
@@ -18,6 +20,32 @@ const MAX_PERSONNES = 10;
 const MAX_LIGNES = 30; /* amis retirés compris : pas d'ajouts et de retraits sans fin */
 const ID = /^[a-f0-9]{12}$/;
 const JETON = /^[A-Za-z0-9_-]{16,40}$/;
+
+/* le prénom part dans l'objet d'un e-mail signé MAKENA, vers des adresses choisies par l'organisateur : ni lien ni caractère caché */
+const nomSuspect = nom => /[\p{Cc}\p{Cf}@/\\]/u.test(String(nom || '')) || LIEN.test(String(nom || ''));
+const PART_MAX = 0.5; /* places de groupe non payées : la moitié de la soirée au plus, l'autre moitié se vend toujours */
+
+/** Ce qui empêche un nouveau groupe de `n` places : 'deja' (cet organisateur a un groupe dont il n'a pas payé sa part),
+    'plein' (trop de places bloquées sans paiement sur cette soirée) ou null. */
+async function refusNouveau(supabase, { ticketId, email, n, capacite }, maintenant = new Date().toISOString()) {
+    const { data, error } = await supabase.from('event_ticket_reservations').select('stripe_session_id, quantity')
+        .eq('ticket_id', ticketId).eq('status', 'pending').gt('expires_at', maintenant).like('stripe_session_id', 'grp_%');
+    if (error) throw new Error('event_ticket_reservations: ' + error.message);
+    const lignes = data || [];
+    const ids = lignes.filter(l => /_0$/.test(l.stripe_session_id)).map(l => l.stripe_session_id.slice(4, -2)); /* part de l'organisateur pas payée */
+    const fiches = await parPaquets(ids.map(id => PREFIXE + id), async lot => {
+        const r = await supabase.from('app_settings').select('value').in('key', lot);
+        if (r.error) throw new Error('app_settings: ' + r.error.message);
+        return r.data || [];
+    });
+    for (const f of fiches) {
+        let g = null;
+        try { g = JSON.parse(f.value); } catch { /* fiche illisible : ignorée */ }
+        if (g && !g.annule && !g.clos && g.parts && g.parts[0] && g.parts[0].email === email) return 'deja';
+    }
+    const bloquees = lignes.reduce((s, l) => s + (Number(l.quantity) || 1), 0);
+    return capacite !== null && bloquees + n > Math.max(MAX_PERSONNES, Math.floor(capacite * PART_MAX)) ? 'plein' : null;
+}
 
 const nouvelId = () => crypto.randomBytes(6).toString('hex');
 const nouveauJeton = () => crypto.randomBytes(16).toString('base64url');
@@ -45,16 +73,20 @@ async function ecrire(supabase, g) {
 }
 
 /** Statut de chaque part, lu sur sa réservation : 'paid', 'pending' (encore bloquée) ou 'libre' (délai passé). */
-async function statuts(supabase, g, maintenant = new Date().toISOString()) {
-    const ids = g.parts.map((_, k) => resaId(g.id, k));
-    const { data, error } = await supabase.from('event_ticket_reservations').select('stripe_session_id, status, expires_at').in('stripe_session_id', ids);
-    if (error) throw new Error('event_ticket_reservations: ' + error.message);
-    return ids.map(id => {
-        const l = (data || []).find(x => x.stripe_session_id === id);
-        if (l && l.status === 'paid') return 'paid';
-        if (l && l.status === 'pending' && l.expires_at > maintenant) return 'pending';
-        return 'libre';
+async function statuts(supabase, g, maintenant) {
+    return (await statutsDe(supabase, [g], maintenant)).get(g.id);
+}
+
+/** Même chose pour plusieurs groupes, en lectures groupées : Map(id du groupe → statuts de ses parts). */
+async function statutsDe(supabase, groupes, maintenant = new Date().toISOString()) {
+    const lignes = await parPaquets(groupes.flatMap(g => g.parts.map((_, k) => resaId(g.id, k))), async ids => {
+        const { data, error } = await supabase.from('event_ticket_reservations').select('stripe_session_id, status, expires_at').in('stripe_session_id', ids);
+        if (error) throw new Error('event_ticket_reservations: ' + error.message);
+        return data || [];
     });
+    const parId = new Map(lignes.map(l => [l.stripe_session_id, l]));
+    const statut = l => (l && l.status === 'paid' ? 'paid' : l && l.status === 'pending' && l.expires_at > maintenant ? 'pending' : 'libre');
+    return new Map(groupes.map(g => [g.id, g.parts.map((_, k) => statut(parId.get(resaId(g.id, k))))]));
 }
 
 const STATUT = { paid: 'paye', pending: 'attente', libre: 'libere' };
@@ -190,4 +222,4 @@ async function inviter(g, base, envoyer = envoyerResend) {
     return rates;
 }
 
-module.exports = { actives, cleSession, fermerPaiements, liberer, delaiProlonge, prolonger, PREFIXE, DELAI_H, RAPPEL_H, MAX_PERSONNES, MAX_LIGNES, ID, JETON, nouvelId, nouveauJeton, resaId, lienPart, lire, avecNomActuel, ecrire, equipe, relier, statuts, vuePublique, message, valeurs, inviter, prix, dateLimite };
+module.exports = { nomSuspect, refusNouveau, actives, cleSession, fermerPaiements, liberer, delaiProlonge, prolonger, PREFIXE, DELAI_H, RAPPEL_H, MAX_PERSONNES, MAX_LIGNES, ID, JETON, nouvelId, nouveauJeton, resaId, lienPart, lire, avecNomActuel, ecrire, equipe, relier, statuts, statutsDe, vuePublique, message, valeurs, inviter, prix, dateLimite };

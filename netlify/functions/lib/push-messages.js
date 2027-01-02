@@ -26,6 +26,13 @@ const remboursement = (ch, cas = 'billets') => {
     const [fr, en] = RENDU[ch.refunded ? cas : 'partie'];
     return message('ventes', 'remb-' + ch.id, [`Remboursement : ${argent(ch.amount_refunded, ch.currency, 'fr')}`, fr], [`Refund: ${argent(ch.amount_refunded, ch.currency, 'en')}`, en]);
 };
+const LITIGE = {
+    ouvert: ['Paiement contesté', 'Payment disputed', 'Le client conteste auprès de sa banque. Répondez dans Stripe avant la date limite.', 'The customer disputes it with their bank. Answer in Stripe before the deadline.'],
+    perdu: ['Litige perdu', 'Dispute lost', 'L’argent est repris par la banque. Les billets ne sont plus valables.', 'The bank took the money back. The tickets are no longer valid.'],
+    sejour: ['Litige perdu', 'Dispute lost', 'L’argent du séjour est repris par la banque. Vérifiez la réservation dans Voyages.', 'The bank took the trip money back. Check the booking in Trips.'],
+    clos: ['Litige terminé', 'Dispute closed', 'Les billets restent valables.', 'The tickets stay valid.'],
+};
+const litige = (d, cas) => { const l = LITIGE[cas]; return message('ventes', 'litige-' + d.id, [`${l[0]} : ${argent(d.amount, d.currency, 'fr')}`, l[2]], [`${l[1]}: ${argent(d.amount, d.currency, 'en')}`, l[3]]); };
 const presque = (nom, release, reste) => message('billets', 'stock-' + nom, [`${release} bientôt épuisée`, `${nom} : ${reste} ${reste > 1 ? 'places restantes' : 'place restante'}`], [`${release} almost sold out`, `${nom}: ${reste} ${reste > 1 ? 'spots' : 'spot'} left`]);
 const epuise = (nom, release, suivante) => message('billets', 'stock-' + nom, [suivante ? `${release} épuisée` : `${nom} : complet`, suivante ? `${nom} : ${suivante} est en vente` : 'Plus aucune place en vente.'],
     [suivante ? `${release} sold out` : `${nom}: sold out`, suivante ? `${nom}: ${suivante} is on sale` : 'No spots left on sale.']);
@@ -56,4 +63,4 @@ const PROBLEMES = {
 const probleme = type => { const t = PROBLEMES[type] || ['Le site a un problème', 'The site has a problem']; return message('reglages', 'probleme-' + type, [t[0], 'Ouvrez Réglages, Règles pour voir quoi faire.'], [t[1], 'Open Settings, Rules to see what to do.']); };
 const essai = () => message('reglages', 'essai', ['Essai réussi', 'Ce téléphone recevra vos notifications Makena.'], ['Test worked', 'This phone will receive your Makena notifications.']);
 
-module.exports = { vente, remboursement, presque, epuise, inscrit, contact, ambassadeur, carte, groupe, groupeFini, avis, probleme, essai };
+module.exports = { vente, remboursement, litige, presque, epuise, inscrit, contact, ambassadeur, carte, groupe, groupeFini, avis, probleme, essai };

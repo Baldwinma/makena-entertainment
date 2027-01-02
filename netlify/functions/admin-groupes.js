@@ -37,7 +37,13 @@ async function ecrireAux(g, ks, base, cle) {
     }
     return partis;
 }
-const noter = (g, ks) => ({ ...g, relances: { ...g.relances, ...Object.fromEntries(ks.map(k => [k, new Date().toISOString()])) } });
+const avecRelances = (g, ks) => ({ ...g, relances: { ...g.relances, ...Object.fromEntries(ks.map(k => [k, new Date().toISOString()])) } });
+
+/** Note les relances sur le groupe relu : un ami ajouté ou retiré pendant l'envoi des e-mails n'est pas effacé. */
+async function noter(supabase, g, ks) {
+    const frais = await G.lire(supabase, g.id);
+    if (frais) await G.ecrire(supabase, avecRelances(frais, ks));
+}
 
 /** { id, action: 'relancer', k? } : renvoie son lien à un ami, ou à tous ceux qui manquent. */
 async function relancer(supabase, g, p, base) {
@@ -47,7 +53,7 @@ async function relancer(supabase, g, p, base) {
     if (!ks.length) return json(429, { error: 'Already reminded a few minutes ago.', code: 'recent' });
     const partis = await ecrireAux(g, ks, base, 'groupe-relance');
     if (!partis.length) return json(502, { error: 'The email was not sent.', code: 'refuse' });
-    await G.ecrire(supabase, noter(g, partis));
+    await noter(supabase, g, partis);
     return json(200, { id: g.id, envoyes: partis.length, refuses: ks.length - partis.length });
 }
 
@@ -60,7 +66,7 @@ async function prolonger(supabase, g, p, base) {
     if (!expire) return json(409, { error: 'This deadline cannot go further.', code: 'maximum' });
     const n = await G.prolonger(supabase, g, expire);
     const partis = await ecrireAux(n, attente, base, 'groupe-delai');
-    if (partis.length) await G.ecrire(supabase, noter(n, partis));
+    if (partis.length) await noter(supabase, n, partis);
     return json(200, { id: g.id, expire, envoyes: partis.length, refuses: attente.length - partis.length });
 }
 
@@ -98,12 +104,13 @@ exports.handler = async function (event) {
         const noms = await nomsSoirees();
         const liste = lignes.map(lireGroupe).filter(Boolean).map(g => G.avecNomActuel(g, noms)).sort((a, b) => String(b.cree).localeCompare(String(a.cree)));
         const maintenant = new Date().toISOString();
-        const groupes = await Promise.all(liste.map(async g => {
-            const etats = await G.statuts(supabase, g, maintenant);
+        const tous = await G.statutsDe(supabase, liste, maintenant);
+        const groupes = liste.map(g => {
+            const etats = tous.get(g.id);
             const parts = g.parts.map((p, k) => ({ nom: p.nom, email: p.email, statut: STATUT[etats[k]], ...(p.retire ? { retire: true } : {}), ...(g.relances?.[k] ? { relance: g.relances[k] } : {}) }));
             return { id: g.id, ticketId: g.ticketId, nomSoiree: g.nomSoiree, tierName: g.tierName, montant: g.montant, devise: g.devise,
                 cree: g.cree, expire: g.expire, clos: !!g.clos, ...(g.annule ? { annule: g.annule } : {}), payees: parts.filter(p => p.statut === 'paye').length, parts };
-        }));
+        });
         return json(200, { groupes });
     } catch (e) {
         console.error('admin-groupes : lecture impossible', e.message);

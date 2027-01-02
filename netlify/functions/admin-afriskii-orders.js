@@ -98,7 +98,7 @@ exports.handler = async function(event) {
             totalTicketsSold: orders.reduce((sum, o) => sum + (o.quantity || 0), 0),
             totalEventRevenueCents: eventRevenueCents,
             totalEventRevenueUsd: (eventRevenueCents / 100).toFixed(2),
-            snowEscapeBookings: escapes.length,
+            snowEscapeBookings: recus.filter(n => n > 0).length, /* payées : une réservation abandonnée avant le paiement n'est pas une vente */
             snowEscapeRevenueCents: escapeRevenueCents,
             snowEscapeRevenueUsd: (escapeRevenueCents / 100).toFixed(2),
             combinedRevenueUsd: ((eventRevenueCents + escapeRevenueCents) / 100).toFixed(2)

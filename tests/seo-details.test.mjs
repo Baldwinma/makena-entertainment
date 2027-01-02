@@ -1,4 +1,5 @@
 // Détails de référencement relevés par l'audit du site public.
+import './horloge.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { rendrePage } from '../netlify/functions/lib/site/rendu.mjs';

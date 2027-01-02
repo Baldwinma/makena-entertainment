@@ -1,4 +1,5 @@
 // E-mails d'une soirée : sa photo, ses détails (date, heure, lieu, plan) et la petite liste ; chacun se coupe dans l'Admin.
+import './horloge.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';

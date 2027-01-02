@@ -8,7 +8,7 @@ const paiementFois = require('./lib/paiement-fois');
 const desinscription = require('./lib/desinscription');
 const { fetchRates } = require('./lib/currency');
 const { nomsSoirees, nomAffiche } = require('./lib/noms-soirees');
-const { placesParSoiree, soireeManquante } = require('./lib/places-pass');
+const { placesParSoiree, choixManquant, soireeManquante } = require('./lib/places-pass');
 
 function json(statusCode, body) {
     return {
@@ -107,6 +107,9 @@ async function repondre(event) {
             quantity
         };
     }
+
+    /* paiement quitté puis rouvert dans le même onglet : ses places sont rendues avant de chercher celles du nouveau */
+    await fermerPrecedent(supabase, stripe, payload.precedente);
 
     if (payload.items && Array.isArray(payload.items) && payload.items.length > 0) {
         // Cart checkout — multiple ticket types
@@ -215,6 +218,9 @@ async function repondre(event) {
             quantity: String(quantity)
         };
     }
+
+    const sansChoix = choixManquant(validatedItems, payload);
+    if (sansChoix) return json(400, { error: `Pick your ${sansChoix.nombre} parties for ${nomAffiche(await nomsSoirees(), sansChoix.ticketId, getTicketDefinition(sansChoix.ticketId).name)} first, then pay.` });
 
     /* Un pass crée un billet par soirée choisie : chaque soirée doit encore avoir la place
        (billets simples du panier + billets des pass), sinon le paiement est refusé avant Stripe. */
@@ -412,15 +418,7 @@ async function repondre(event) {
             try { await stripe.checkout.sessions.expire(session.id); }
             catch (e) { console.error('Stripe session expire error:', session.id, e && e.message); }
         };
-        /* places d'une session abandonnée : remises en vente tout de suite */
-        const rendrePlaces = async id => {
-            const { error } = await supabase
-                .from('event_ticket_reservations')
-                .update({ expires_at: new Date().toISOString(), updated_at: new Date().toISOString() })
-                .eq('stripe_session_id', id)
-                .eq('status', 'pending');
-            if (error) console.error('Ticket reservation release error:', error);
-        };
+        const rendrePlaces = id => rendreLesPlaces(supabase, id);
 
         if (reservationError) {
             console.error('Ticket reservation error:', reservationError);
@@ -480,6 +478,28 @@ async function repondre(event) {
 
         return json(500, { error: 'Unable to start checkout.' });
     }
+}
+
+/** Places d'une session abandonnée : remises en vente tout de suite. */
+async function rendreLesPlaces(supabase, id) {
+    const { error } = await supabase
+        .from('event_ticket_reservations')
+        .update({ expires_at: new Date().toISOString(), updated_at: new Date().toISOString() })
+        .eq('stripe_session_id', id)
+        .eq('status', 'pending');
+    if (error) console.error('Ticket reservation release error:', error);
+}
+
+/** Ferme le paiement encore ouvert que ce client vient de quitter, sinon il se prend ses propres places (release suivante,
+ *  plus chère, ou « sold out » pendant 31 minutes). Payé, part de groupe ou séjour : jamais touché. Ne lève jamais. */
+async function fermerPrecedent(supabase, stripe, id) {
+    if (typeof id !== 'string' || !/^cs_[A-Za-z0-9_]{1,200}$/.test(id)) return;
+    try {
+        const s = await stripe.checkout.sessions.retrieve(id), m = (s && s.metadata) || {};
+        if (!s || s.status !== 'open' || m.booking_type || m.groupe_resa) return;
+        await stripe.checkout.sessions.expire(id); /* refusé si le client vient de payer : rien n'est rendu */
+        await rendreLesPlaces(supabase, id);
+    } catch (e) { console.error('Previous checkout not closed:', id, e && e.message); }
 }
 
 /* une panne ici empêche de payer : le propriétaire est prévenu (surveillance) */

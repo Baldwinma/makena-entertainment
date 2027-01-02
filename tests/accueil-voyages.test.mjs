@@ -1,4 +1,5 @@
 // Accueil : bloc « Group trips » affiché ou non depuis l'admin, rempli par les pages voyage publiées.
+import './horloge.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';

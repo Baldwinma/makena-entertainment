@@ -1,4 +1,5 @@
 // AM5 : « npm run test:vite » ne lance que les tests concernés par les fichiers changés.
+import './horloge.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { testsTouches } from '../outils/tests/touches.mjs';

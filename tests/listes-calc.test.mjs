@@ -1,4 +1,5 @@
 // Admin Ventes › Clients › Listes et groupes : calculs (personnes sans doublon, jours, état et ordre des groupes).
+import './horloge.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { personnes, chercher, quand, nomListe, etatGroupe, sansRetires, rangerGroupes, resteEncaisser, tempsRestant } from '../assets/admin/listes-calc.js';

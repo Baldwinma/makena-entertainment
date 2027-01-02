@@ -1,4 +1,5 @@
 // Mémoire courte de l'admin : écran déjà vu montré tout de suite, relu derrière ; jamais une ancienne valeur après un envoi.
+import './horloge.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { creerMemoire, enMemoire, LECTURES } from '../assets/admin/memoire.js';

@@ -1,6 +1,7 @@
 // Textes SEO alignés sur les recherches Google réelles (Search Console, 23/12/2026).
 // Accueil : les événements avant les voyages, Portimão présenté comme en vente (plus « join the list »).
 // DC : les gens tapent « afro plus fest 2027 », « afroplus 2027 » : le titre reprend ces mots.
+import './horloge.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';

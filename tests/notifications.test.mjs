@@ -1,4 +1,5 @@
 // Notifications à l'équipe : chaque adresse choisit ce qu'elle reçoit (Admin › Réglages › Règles › Qui reçoit quoi).
+import './horloge.mjs';
 import { test, afterEach } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';

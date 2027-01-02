@@ -34,6 +34,7 @@ exports.handler = async function (event) {
         if (moi !== 0) return json(403, { error: 'Only the person who set up the group can change it.' });
         if (g.annule || g.clos || new Date(g.expire) <= new Date()) return json(409, { error: 'This group can’t take new people anymore.' });
         if (!nom || nom.length > 60) return json(400, { error: 'Enter a first name.' });
+        if (G.nomSuspect(nom)) return json(400, { error: 'Use a first name only, without links or symbols.' });
         if (email.length > 254 || !EMAIL.test(email)) return json(400, { error: 'Enter a valid email address.' });
         if (G.actives(g).some(x => x.email === email)) return json(400, { error: 'This person is already in the group.' });
         if (G.actives(g).length >= G.MAX_PERSONNES || g.parts.length >= G.MAX_LIGNES) return json(409, { error: `A group can have up to ${G.MAX_PERSONNES} people.` });

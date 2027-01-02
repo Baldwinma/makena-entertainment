@@ -1,5 +1,6 @@
 // Propositions du panier quand la destination est en vente mais que ses pages soirée restent en annonce :
 // les soirées se vendent alors par le programme de la destination, elles doivent aussi être proposées dans le panier.
+import './horloge.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';

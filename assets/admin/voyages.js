@@ -3,7 +3,7 @@
 // Appelle sans les changer admin-trip-bookings, admin-send-reminder,
 // admin-trip-blast, admin-resend-confirmation, admin-resend-balance-confirmation, admin-trip-balance-request, admin-delete-trip-booking.
 import { t, etendre } from './i18n.js';
-import { el, dollars, telechargerCsv, remplir, squelette } from './dom.js';
+import { el, dollars, telechargerCsv, remplir, squelette, pourChercher } from './dom.js';
 import { champEssai } from './essai.js';
 import { enAnglais, nombre, rang, vide, deux } from './ventes-pieces.js';
 import { ouvrirPanneau, fermerPanneau } from './ventes-panneau.js';
@@ -67,7 +67,7 @@ const nomDe = b => [b.primary_first_name, b.primary_last_name].filter(Boolean).j
 /** Nom du séjour, tel qu'il est écrit dans Réglages › Séjours ; son code s'il n'y est plus. */
 const sejourDe = (ctx, b) => ctx.sejours[b.trip_id] || b.trip_id || '';
 const quoi = (ctx, b) => [sejourDe(ctx, b), CHAMBRES[b.room_type] || b.room_type, b.guest_count ? t('vo_personnes', { n: b.guest_count }) : ''].filter(Boolean).join(', ');
-const contient = (b, q) => !q || [b.booking_ref, b.primary_first_name, b.primary_last_name, b.primary_email, b.primary_phone, ...(b.guests || []).flatMap(g => [g.first_name, g.last_name, g.email])].some(v => String(v || '').toLowerCase().includes(q));
+const contient = (b, q) => !q || [b.booking_ref, b.primary_first_name, b.primary_last_name, b.primary_email, b.primary_phone, ...(b.guests || []).flatMap(g => [g.first_name, g.last_name, g.email])].some(v => pourChercher(v).includes(q));
 const trio = (l, attrs) => el('dl', { class: 'vz-trio', ...attrs }, ...l.map(([v, k]) => el('div', {}, el('dt', { texte: t(k, { n: v }) }), el('dd', { texte: v }))));
 /** Grands chiffres : sans « .00 ». */
 const rond = c => dollars(c).replace(/\.00$/, '');
@@ -153,7 +153,7 @@ function vueResas(ctx, resas) {
   const chiffres = el('div', { 'aria-live': 'polite' }), liste = el('div', { 'data-vo-liste': true });
   const csv = bouton(t('vo_csv'), () => exporter(resas)); csv.disabled = !resas.length;
   function dessiner() {
-    const l = resas.filter(b => (!e.sejour || b.trip_id === e.sejour) && (!e.statut || statutDe(b) === e.statut) && contient(b, e.q.trim().toLowerCase()));
+    const l = resas.filter(b => (!e.sejour || b.trip_id === e.sejour) && (!e.statut || statutDe(b) === e.statut) && contient(b, pourChercher(e.q.trim())));
     const n = [e.sejour, e.statut].filter(Boolean).length, somme = f => l.reduce((s, b) => s + f(b), 0), suite = Math.min(PAR_PAGE, l.length - combien);
     resume.textContent = n ? t('vo_filtrer_n', { n }) : t('vo_filtrer');
     remplir(chiffres, trio([[nombre(l.length), 'vo_n_resas'], [rond(somme(b => comptes(b).paye)), 'vo_n_encaisse'], [rond(somme(b => (b.payment_status === 'paid' ? comptes(b).reste : 0))), 'vo_n_reste']]));

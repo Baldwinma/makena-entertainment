@@ -1,5 +1,6 @@
 // Gabarit unique pour tous les trips : chaque section se masque dans l'admin ; galerie photos/vidéos
 // et liens Instagram des voyages (passés ou à venir), rien ne s'affiche quand c'est vide.
+import './horloge.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';

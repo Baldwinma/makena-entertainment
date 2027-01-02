@@ -113,3 +113,14 @@ test('/ticket sans code : formulaire Find my tickets (libellé, champ e-mail ≥
     await ctx.close();
   } finally { await b.close(); srv.close(); }
 });
+
+test('5 pass VIP de 13 soirées (65 billets) : un QR par pass, aucun pass coupé', async () => {
+  const lot = Array.from({ length: 5 }, (_, p) => Array.from({ length: 13 }, (_, s) => billet(`MKN-PASSE${p}-V${String(s + 1).padStart(2, '0')}`, 'vip@exemple.com', { ticket_id: 's' + s, event_date: plus(30 + s) }))).flat();
+  BILLETS.push(...lot);
+  try {
+    const { appels } = await avecResend(() => envoi({ email: 'vip@exemple.com' }));
+    const html = appels[0].html;
+    assert.equal((html.match(/13 parties/g) || []).length, 5);
+    assert.equal(appels[0].attachments.length, 5);
+  } finally { BILLETS.splice(-lot.length); }
+});

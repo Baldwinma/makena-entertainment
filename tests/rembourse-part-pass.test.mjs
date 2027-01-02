@@ -1,4 +1,5 @@
 // Ventes : un billet de pass annulé (soirée remboursée) compte pour sa part du pass, pas pour le prix entier du pass.
+import './horloge.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';

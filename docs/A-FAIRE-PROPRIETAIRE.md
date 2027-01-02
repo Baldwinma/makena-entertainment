@@ -60,7 +60,7 @@ Aucun code à changer.
 - [ ] Le 6 juin s'appelle « RNB Day Party » sur le site, mais son billet s'appelle « Brunch & Day Party » dans le catalogue : choisir un seul nom.
 - [ ] FAQ de Portimão dans l'admin (contenu enregistré en ligne) : pour la liste automatique des soirées, cocher « Soirées tirées du programme » (nuit / jour) dans les sections, et écrire {nombre}, {nuits}, {jours} ou {soirees} dans les textes à la place des chiffres. Sans ça, l'ancien texte enregistré reste affiché.
 - [ ] Paris : vérifier dans l'admin que « Get notified : e-mail seul » est coché (page Fête de la Musique). Les inscrits arrivent dans Ventes → Listes.
-- [ ] Stripe : rien à faire pour la case d'accord e-mails, elle s'affiche toute seule au paiement. Les relances de panier partent seulement si la case est cochée. Texte modifiable dans Réglages › E-mails › Panier abandonné.
+- [ ] Relances de panier : elles ne partent pas pour l'instant. Stripe a refusé la case d'accord e-mails au paiement (retirée pour que les paiements passent) ; il faut décider d'une case d'accord à nous, dans le panier. Texte modifiable dans Réglages › E-mails › Panier abandonné.
 - [ ] « Five Elite » : vérifier le texte du pass Elite (5 soirées au choix).
 
 ## Limite connue

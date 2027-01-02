@@ -194,7 +194,7 @@ exports.handler = async function(event) {
             // 2. E-mail de bienvenue, une seule fois ; un échec d'envoi n'annule pas l'approbation.
             let emailSent = false;
             if (!deja && candidat.email) {
-                try { emailSent = await amb.envoyerBienvenue({ email: candidat.email, prenom: candidat.first_name, code }); }
+                try { emailSent = await amb.envoyerBienvenue({ email: candidat.email, prenom: candidat.first_name, code, remise: await amb.remiseReelle(creerStripe()) }); }
                 catch (err) { console.error('ambassador welcome email error:', err.message); }
             }
             return json(200, { ok: true, discountCode: code, emailSent, ...(ancien ? { oldCodeDisabled } : {}) });

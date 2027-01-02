@@ -12,6 +12,7 @@ const { getBaseUrl } = require('./lib/url-site');
 const push = require('./lib/push');
 const dire = require('./lib/push-messages');
 const G = require('./lib/groupes');
+const { FORMAT: LIEN_AMI } = require('./lib/invitations');
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const json = (statusCode, body) => ({ statusCode, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
@@ -85,6 +86,8 @@ exports.handler = async function (event) {
             id: G.nouvelId(), ticketId, tierId: palier.id, tierName: palier.name, montant: palier.amount, devise: palier.currency || ticket.currency || 'usd',
             nomSoiree: nomAffiche(await nomsSoirees(), ticketId, ticket.name), packageEvents: choix, cree: maintenant.toISOString(), expire,
             parts: liste.map(p => ({ ...p, t: G.nouveauJeton() })), rappel: false, clos: false,
+            /* lien d'ami : chaque part payée compte pour lui, comme un achat normal */
+            ...(LIEN_AMI.test(String(payload.invit || '')) ? { invit: payload.invit } : src && src.invit ? { invit: src.invit } : {}),
         };
         const lignes = g.parts.map((_, k) => ({
             stripe_session_id: G.resaId(g.id, k), ticket_id: ticketId, event_name: ticket.name, tier_id: palier.id, tier_name: palier.name,

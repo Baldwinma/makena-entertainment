@@ -78,12 +78,22 @@ async function desactiverCode(stripe, code, ambassadeurId) {
     return siens.length;
 }
 
+/** Remise écrite dans l'e-mail : celle du coupon choisi dans les réglages (pourcentage ou montant), sinon le pourcentage réglé. */
+async function remiseReelle(stripe) {
+    if (!actuel.coupon) return `${actuel.pourcentage}%`;
+    const c = await stripe.coupons.retrieve(actuel.coupon);
+    if (c.percent_off) return `${c.percent_off}%`;
+    return new Intl.NumberFormat('en', { style: 'currency', currency: String(c.currency || 'eur').toUpperCase(), minimumFractionDigits: c.amount_off % 100 ? 2 : 0 }).format((c.amount_off || 0) / 100);
+}
+
 /** E-mail de bienvenue (Réglages › E-mails › Ambassadeur approuvé). Lève si Resend refuse. */
-async function envoyerBienvenue({ email, prenom, code }) {
+async function envoyerBienvenue({ email, prenom, code, remise = `${actuel.pourcentage}%` }) {
     if (!process.env.RESEND_API_KEY || !process.env.TICKET_FROM_EMAIL) return false;
     await mails.chargerEmails();
-    const m = mails.emails().ambassadeur;
-    const v = { name: prenom || 'there', code, percent: actuel.pourcentage };
+    /* « {percent}% off » du modèle : une remise en montant (€10) n'a pas de % */
+    const m = Object.fromEntries(Object.entries(mails.emails().ambassadeur).map(([c, t]) => [c, typeof t === 'string' ? t.replaceAll('{percent}%', '{percent}') : t]));
+    const entier = Object.values(mails.emails().ambassadeur).some(t => typeof t === 'string' && t.includes('{percent}%'));
+    const v = { name: prenom || 'there', code, percent: entier ? remise : remise.replace('%', '') };
     const G = 'color:inherit';
     const html = gab.page({ titre: mails.html(m.titre, v, G), rangees: [
         gab.texte(mails.html(m.intro, v, G)),
@@ -101,4 +111,4 @@ async function envoyerBienvenue({ email, prenom, code }) {
 
 function oublierAmbassadeurs() { oublierReglages(CLE); appliquerAmbassadeurs(null); }
 
-module.exports = { CLE, DEFAUTS_AMBASSADEURS, FORMAT_CODE, REMISE_MAX, desactiverCode, appliquerAmbassadeurs, chargerAmbassadeurs, reglageAmbassadeurs, codePropose, codePromoStripe, envoyerBienvenue, oublierAmbassadeurs };
+module.exports = { CLE, DEFAUTS_AMBASSADEURS, FORMAT_CODE, REMISE_MAX, desactiverCode, remiseReelle, appliquerAmbassadeurs, chargerAmbassadeurs, reglageAmbassadeurs, codePropose, codePromoStripe, envoyerBienvenue, oublierAmbassadeurs };

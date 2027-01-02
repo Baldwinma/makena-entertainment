@@ -74,6 +74,8 @@
   let passes = null, minute = 0, cible = null;
   const chargerPasses = () => passes || (passes = fetch('/.netlify/functions/offres').then(r => (r.ok ? r.json() : null))
     .then(o => (o && Array.isArray(o.passes) ? o.passes : [])).catch(() => []));
+  /* un pass déjà au panier : la reprise remplacerait ses soirées */
+  const passAuPanier = ps => { try { return (JSON.parse(localStorage.getItem('makena_cart')) || []).some(l => l && ps.some(o => o.id === l.ticketId)); } catch (e) { return false; } };
   function offre(ls) {
     clearTimeout(minute);
     if (!of) return;
@@ -83,6 +85,7 @@
       const k = ls.length, places = ls.reduce((t, l) => t + l.quantity, 0), gens = Math.max(...ls.map(l => l.quantity));
       const tot = ls.reduce((t, l) => t + l.price * l.quantity, 0), unite = tot / places;
       const prixDe = o => vif.get(o.id) || o.prix;
+      if (passAuPanier(ps)) { cacher(); return; }
       const ok = ps.filter(o => o.devise === cur && o.nombre > (o.choix ? places : k) && ls.every(l => o.soirees.includes(l.ticketId))).sort((a, b) => a.nombre - b.nombre);
       const c2 = k >= 2 ? (k >= 4 ? ok[ok.length - 1] : ok[0]) : places >= 2 ? ok.find(o => o.choix) : null;
       if (!c2) { cacher(); return; }
@@ -96,12 +99,13 @@
       const sp = document.createElement('span'); sp.textContent = avant > prixP ? T('ld_offre_detail', '{name}: {n} parties, {price} instead of {was}', v) : T('ld_offre_detail_court', '{name}: {n} parties, {price}', v);
       p.append(b, ' ', sp);
       of.querySelector('button').textContent = T('ld_offre_switch', 'Switch to pass');
-      cible = { o: c2, detail: { pass: c2.id, events: ls.flatMap(l => Array(l.quantity).fill(l.ticketId)), retirer: [], fois } };
+      cible = { ps, o: c2, detail: { pass: c2.id, events: ls.flatMap(l => Array(l.quantity).fill(l.ticketId)), retirer: [], fois } };
       if (of.hidden) minute = setTimeout(() => (window.mkMontrer ? window.mkMontrer(of, true) : (of.hidden = false)), DELAI_OFFRE);
     });
   }
   if (of) of.querySelector('button').addEventListener('click', () => {
     if (!cible) return;
+    if (passAuPanier(cible.ps)) { maj(); panier().then(k => k.open()).catch(() => {}); return; } /* pass ajouté dans un autre onglet : on le montre */
     try { sessionStorage.setItem('mk_switch', JSON.stringify(cible.detail)); } catch (e) { /* stockage refusé : la page des pass s'ouvre sans la reprise */ }
     location.href = cible.o.href;
   });
@@ -123,10 +127,12 @@
     s.querySelector('.ev-pl').addEventListener('click', () => { if (complet || q >= MAX) return; panier().catch(() => {}); q++; maj(); });
     s.querySelector('.ev-mi').addEventListener('click', () => { if (q) { q--; maj(); } });
   });
+  let enCours = false; /* script du panier en route : un second clic n'ouvre pas un second paiement */
   gos.forEach(b => b.addEventListener('click', () => {
     const l = [...(q ? [{ ticketId: id, name: c.dataset.nom, price: prix, currency: cur, quantity: q }] : []), ...choix.values()];
-    if (!l.length) return;
-    panier().then(cart => cart && cart.payer && cart.payer(l)).catch(() => {});
+    if (!l.length || enCours) return;
+    enCours = true;
+    panier().then(cart => cart && cart.payer && cart.payer(l)).catch(() => {}).finally(() => { enCours = false; });
   }));
 
   /* Make it a week : un clic choisit la soirée (payée avec celle-ci), un second la retire ; le panier n'est pas touché */

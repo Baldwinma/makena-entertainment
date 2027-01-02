@@ -72,16 +72,17 @@
   } finally { sq.remove(); }
  }
 
- /* une seule fois par commande (page rouverte plus tard : le nouveau panier reste) ; billet acheté directement sur sa page :
-    seules ses lignes partent, le reste du panier n'a pas été payé */
+ /* une seule fois par commande (page rouverte plus tard : le nouveau panier reste) ; seules les lignes payées partent :
+    part d'un groupe, achat direct, soirée ajoutée entre-temps dans un autre onglet. Liste inconnue : tout, si ce paiement est parti d'ici */
  function viderPanier(id, o) {
   try {
    const cle = 'mk_vide_' + String(id).slice(0, 80);
    if (localStorage.getItem(cle)) return;
-   if (sessionStorage.getItem('mk-paiement-direct') === id) {
-    const pris = new Set((o.itemsPurchased || []).map(i => i.ticketId)), reste = (JSON.parse(localStorage.getItem('makena_cart') || '[]') || []).filter(l => l && !pris.has(l.ticketId));
+   const pris = new Set((o.itemsPurchased || []).map(i => i && i.ticketId).filter(Boolean));
+   if (pris.size) {
+    const reste = (JSON.parse(localStorage.getItem('makena_cart') || '[]') || []).filter(l => l && !pris.has(l.ticketId));
     localStorage.setItem('makena_cart', JSON.stringify(reste));
-   } else localStorage.removeItem('makena_cart');
+   } else if (sessionStorage.getItem('mk-paiement') === id && sessionStorage.getItem('mk-paiement-direct') !== id) localStorage.removeItem('makena_cart');
    localStorage.setItem(cle, '1');
    document.dispatchEvent(new CustomEvent('makena:cart')); /* la pastille de l'en-tête suit */
   } catch (e) { /* stockage interdit */ }
@@ -224,7 +225,7 @@
    b.disabled = true;
    const fin = window.mkCharge ? window.mkCharge(b) : () => {};
    window.MK.chargerPanier().then(c => {
-    c.add({ id: s.id, name: s.nom, price: vivant(s), currency: s.devise });
+    if (!c.add({ id: s.id, name: s.nom, price: vivant(s), currency: s.devise })) { b.disabled = false; fin(false); return; }
     b.textContent = T('commande.ajoute', 'Added'); b.classList.add('est-ajoute'); fin(true);
     if (window.mkMesure) window.mkMesure('confirmation_add', { ticket: s.id });
    }, () => { b.disabled = false; fin(false); });

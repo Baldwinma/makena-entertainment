@@ -163,7 +163,8 @@
   }
 
   function ouvrir() { if (!dlg.open) { if (dlg.showModal) dlg.showModal(); else dlg.setAttribute('open', ''); } }
-  function fermer() { if (paiement) { paiement.destroy(); paiement = null; } if (window.MK && window.MK.fermer && dlg.open) window.MK.fermer(dlg); else if (dlg.close) dlg.close(); else dlg.removeAttribute('open'); bouton.focus(); }
+  var essai = 0; /* fenêtre fermée pendant l'attente : la réponse de cet essai est ignorée */
+  function fermer() { essai++; if (paiement) { paiement.destroy(); paiement = null; } if (window.MK && window.MK.fermer && dlg.open) window.MK.fermer(dlg); else if (dlg.close) dlg.close(); else dlg.removeAttribute('open'); bouton.focus(); }
 
   bouton.addEventListener('click', function () {
     if (bouton.disabled) return;
@@ -206,6 +207,7 @@
     if (m.k) envoi.skiPasses = m.k;
     /* pixel Meta accepté : le serveur enverra la réservation payée à Meta */
     try { var corpsMeta = window.mkMetaCorps && window.mkMetaCorps(); if (corpsMeta) envoi.meta = corpsMeta; } catch (e) { /* sans accord lisible : rien */ }
+    var moi = ++essai;
     b.disabled = true;
     var fin = window.mkCharge ? window.mkCharge(b, T('reservation.chargement', 'Loading…')) : (b.textContent = T('reservation.chargement', 'Loading…'), function () {});
     fetch('/.netlify/functions/trip-booking-checkout', {
@@ -214,29 +216,33 @@
     }).then(function (rep) {
       return rep.json().catch(function () { throw new Error(T('reservation.erreur_serveur', 'Server error ({status}). Try again.', { status: rep.status })); });
     }).then(function (d) {
-      b.disabled = false; b.textContent = T('reservation.payer', 'Proceed to payment'); fin(!d.error);
+      b.disabled = false; b.textContent = T('reservation.payer', 'Proceed to payment'); fin(moi !== essai ? undefined : !d.error);
+      if (moi !== essai) return;
       if (d.error) return erreur3(d.error);
       mesurer('trip_checkout_start', { trip: cfg.trip });
       $('[data-sj-corps]').setAttribute('data-forme', d.formulaire === 'clair' || d.formulaire === 'sombre' ? d.formulaire : 'blanc');
       $('[data-sj-liasse]').hidden = d.liasse === false;
       $('[data-sj-b-chambre]').textContent = cfg.chambres[chambre].label;
       $('[data-sj-b-n]').textContent = n === 1 ? T('reservation.billet_un', '{n} guest', { n: n }) : T('reservation.billet_plus', '{n} guests', { n: n });
-      etape(4); stripe(d.publishableKey, d.clientSecret);
+      etape(4); stripe(d.publishableKey, d.clientSecret, moi);
     }).catch(function (e) {
-      b.disabled = false; b.textContent = T('reservation.payer', 'Proceed to payment'); fin(false);
+      b.disabled = false; b.textContent = T('reservation.payer', 'Proceed to payment'); fin(moi !== essai ? undefined : false);
+      if (moi !== essai) return;
       /* réseau coupé (TypeError : « Load failed », « Failed to fetch ») : phrase claire ; sinon le message du serveur */
       erreur3(e && e.message && !(e instanceof TypeError) ? e.message : T('reservation.erreur_connexion', 'Connection error. Try again.'));
     });
   });
 
-  function stripe(cle, secret) {
+  function stripe(cle, secret, moi) {
     var boite = $('[data-sj-stripe]');
     $('#sj-err-4').textContent = ''; /* l'erreur d'un essai précédent */
     boite.textContent = T('reservation.stripe_chargement', 'Loading payment form…');
     if (window.mkChargeVisuel) boite.insertAdjacentHTML('afterbegin', window.mkChargeVisuel());
     function monter() {
+      if (moi !== essai) return;
       if (paiement) { paiement.destroy(); paiement = null; }
       window.Stripe(cle).initEmbeddedCheckout({ clientSecret: secret }).then(function (co) {
+        if (moi !== essai) { co.destroy(); return; } /* fermée pendant le chargement */
         paiement = co; boite.replaceChildren(); co.mount(boite);
       }).catch(function (e) { console.error('formulaire de paiement', e); $('#sj-err-4').textContent = T('reservation.stripe_erreur', 'The payment form did not load. Try again.'); boite.replaceChildren(); });
     }

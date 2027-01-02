@@ -27,7 +27,7 @@ const HOSTILE = '<img src=x onerror="window.__xss=1">';
 
 test('paiement réussi : billets, QR, panier vidé, textes jamais interprétés', async () => {
   const p = await ouvrir('/checkout-success?session_id=cs_test_1', {
-    '**/.netlify/functions/get-checkout-session*': r => r.fulfill({ contentType: 'application/json', body: JSON.stringify({ order: { itemsPurchasedSummary: 'Après Ski All Access', customerName: HOSTILE, customerEmail: 'k@mail.com', amountPaid: '$285.00', quantity: 1, emailDelivery: { sent: true } }, tickets: [{ eventName: 'Afriskii', tierName: 'Tier 2', holderName: 'Keisha B', qrCode: 'data:image/gif;base64,R0lGODlhAQABAAAAACw=', code: 'MK-123', ticketPageUrl: '/ticket?ticket=MK-123', status: 'valid' }] }) }),
+    '**/.netlify/functions/get-checkout-session*': r => r.fulfill({ contentType: 'application/json', body: JSON.stringify({ order: { itemsPurchasedSummary: 'Après Ski All Access', itemsPurchased: [{ ticketId: 'x' }], customerName: HOSTILE, customerEmail: 'k@mail.com', amountPaid: '$285.00', quantity: 1, emailDelivery: { sent: true } }, tickets: [{ eventName: 'Afriskii', tierName: 'Tier 2', holderName: 'Keisha B', qrCode: 'data:image/gif;base64,R0lGODlhAQABAAAAACw=', code: 'MK-123', ticketPageUrl: '/ticket?ticket=MK-123', status: 'valid' }] }) }),
   });
   await p.waitForSelector('[data-cmd-ticket]');
   await p.click('[data-cmd-qr]');
@@ -36,7 +36,7 @@ test('paiement réussi : billets, QR, panier vidé, textes jamais interprétés'
   assert.match(await p.textContent('[data-cmd-billets]'), /MK-123/);
   assert.equal(await p.getAttribute('[data-cmd-billets] img', 'alt'), 'QR code for MK-123');
   assert.match(await p.textContent('[data-cmd-sous]'), /Also sent to k@mail\.com/);
-  assert.equal(await p.evaluate(() => localStorage.getItem('makena_cart')), null);
+  assert.equal(await p.evaluate(() => JSON.parse(localStorage.getItem('makena_cart') || '[]').length), 0);
   assert.equal(await p.evaluate(() => window.__xss), undefined);
   assert.deepEqual(p.errs, []);
 });

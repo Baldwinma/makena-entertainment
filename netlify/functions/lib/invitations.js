@@ -134,6 +134,31 @@ function messageProgres({ nom, faites, seuil, offertes = 1, lien }) {
     return { subject: mails.texte(m.sujet, v), html };
 }
 
+/** Cadeaux déjà créés pour ce lien : k → fiche. `brut` : soirées jamais vendues par ce lien (borne des k possibles). */
+async function cadeauxDe(supabase, via, brut) {
+    const r = new Map(), max = Math.floor(brut / SEUIL_MIN);
+    const parCle = new Map(Array.from({ length: max }, (_, i) => [PREFIXE_CADEAU + cadeauDe(via, i + 1), i + 1]));
+    const cles = [...parCle.keys()];
+    for (let i = 0; i < cles.length; i += 100) {
+        const { data, error } = await supabase.from('app_settings').select('key, value').in('key', cles.slice(i, i + 100));
+        if (error) throw new Error('app_settings: ' + error.message);
+        for (const l of data || []) r.set(parCle.get(l.key), lireJson(l.value) || {});
+    }
+    return r;
+}
+
+const soireesDe = ventes => ventes.reduce((s, v) => s + (Number(v.n) || 0), 0);
+const soireesBrutes = ventes => ventes.reduce((s, v) => s + (Number(v.n) || 0) + (Number(v.rendues) || 0), 0);
+
+/** Chaque cadeau use les soirées demandées quand il a été gagné : changer le réglage ne touche pas aux cadeaux passés.
+ *  → { dus, faites, seuil } : cadeaux dus, soirées vers le prochain, et combien il en demande. */
+function avancement(cadeaux, reglages, total) {
+    const cout = k => { const s = (cadeaux.get(k) || {}).seuil; return Number.isInteger(s) && s > 0 ? s : reglages.seuil; };
+    let dus = 0, use = 0;
+    while (total >= use + cout(dus + 1)) use += cout(++dus);
+    return { dus, faites: total - use, seuil: cout(dus + 1) };
+}
+
 /**
  * Après un paiement de billets (webhook ou page de succès, rejouable) :
  * 1. l'acheteur a son lien (site:invit:<code>) ;
@@ -164,13 +189,15 @@ async function apresPaiement(supabase, session, nbSoirees, { envoyer, base = '',
     }
     const { data: ventes, error } = await supabase.from('app_settings').select('value').like('key', `${PREFIXE_VENTE}${via}:%`);
     if (error) throw new Error('app_settings: ' + error.message);
-    const total = (ventes || []).reduce((s, l) => s + (Number((lireJson(l.value) || {}).n) || 0), 0);
-    const dus = Math.floor(total / reglages.seuil);
+    const notees = (ventes || []).map(l => lireJson(l.value) || {}), total = soireesDe(notees);
+    const existants = await cadeauxDe(supabase, via, soireesBrutes(notees));
+    const { dus, faites, seuil } = avancement(existants, reglages, total), dusAvant = avancement(existants, reglages, total - n).dus;
+    const rembourse = notees.some(v => Number(v.rendues) > 0);
     /* progrès : seulement si cette vente ne fait pas gagner de cadeau (l'e-mail du cadeau suffit alors) */
-    if (nouvelle && reglages.progres && dus === Math.floor((total - n) / reglages.seuil)) {
+    if (nouvelle && reglages.progres && dus === dusAvant) {
         try {
             const lien = base ? base.replace(/\/$/, '') + '/?i=' + via : '';
-            const m = messageProgres({ nom: parrain.nom, faites: total % reglages.seuil, seuil: reglages.seuil, offertes: reglages.offertes, lien });
+            const m = messageProgres({ nom: parrain.nom, faites, seuil, offertes: reglages.offertes, lien });
             await envoyer({ to: parrain.email, subject: m.subject, html: m.html, cle: 'invit-progres-' + session.id });
         } catch (err) {
             console.error(`invitations : e-mail de progrès (${session.id}) non envoyé :`, err.message);
@@ -179,24 +206,23 @@ async function apresPaiement(supabase, session, nbSoirees, { envoyer, base = '',
     if (dus < 1) return { code };
 
     const voulus = Array.from({ length: dus }, (_, i) => ({ k: i + 1, cadeau: cadeauDe(via, i + 1) }));
-    const { data: deja, error: e2 } = await supabase.from('app_settings').select('key, value').in('key', voulus.map(c => PREFIXE_CADEAU + c.cadeau));
-    if (e2) throw new Error('app_settings: ' + e2.message);
-    const existants = new Map((deja || []).map(l => [l.key, lireJson(l.value) || {}]));
-    const conditions = voulus.some(c => !existants.has(PREFIXE_CADEAU + c.cadeau)) ? await conditionsCadeau(supabase, reglages, billets) : {};
+    const conditions = voulus.some(c => !existants.has(c.k)) ? await conditionsCadeau(supabase, reglages, billets) : {};
     for (const { k, cadeau } of voulus) {
-        const connu = existants.get(PREFIXE_CADEAU + cadeau);
-        if (connu && connu.mail !== 'attente') continue;
+        const connu = existants.get(k);
+        /* annulé par un remboursement puis regagné par cette vente : le code marche à nouveau, sauf s'il a déjà servi */
+        const regagne = connu && nouvelle && rembourse && k > dusAvant && !(await require('./codes-promo').compterUsages(supabase, cadeau));
+        if (connu && connu.mail !== 'attente' && !regagne) continue;
         const fiche = connu || { parrain: via, email: parrain.email, k, seuil: reglages.seuil, offertes: reglages.offertes, ...conditions, le: new Date().toISOString() };
         const { error: e3 } = connu ? {} : await supabase.from('app_settings').insert({ key: PREFIXE_CADEAU + cadeau, value: JSON.stringify(fiche), updated_at: new Date().toISOString(), updated_by: 'invitations' });
         if (e3) { if (e3.code === '23505') continue; throw new Error('app_settings: ' + e3.message); } /* déjà créé en parallèle : son e-mail est parti */
         try {
             const m = messageCadeau({ nom: parrain.nom, cadeau, seuil: fiche.seuil, offertes: fiche.offertes, lien: base || '', fin: fiche.fin || '', ambassadeur: reglages.ambassadeur && base ? base.replace(/\/$/, '') + '/ambassador' : '' });
-            await envoyer({ to: parrain.email, subject: m.subject, html: m.html, cle: 'invit-cadeau-' + cadeau });
-            if (connu) await ecrire(supabase, PREFIXE_CADEAU + cadeau, { ...fiche, mail: undefined });
+            await envoyer({ to: parrain.email, subject: m.subject, html: m.html, cle: 'invit-cadeau-' + cadeau + (regagne ? '-' + session.id : '') });
+            if (connu && connu.mail) await ecrire(supabase, PREFIXE_CADEAU + cadeau, { ...fiche, mail: undefined });
         } catch (err) {
             console.error(`invitations : e-mail du cadeau ${cadeau} non envoyé :`, err.message);
             /* noté : il repart à la prochaine vente faite avec ce lien */
-            if (!connu) await ecrire(supabase, PREFIXE_CADEAU + cadeau, { ...fiche, mail: 'attente' });
+            if (!connu || regagne) await ecrire(supabase, PREFIXE_CADEAU + cadeau, { ...fiche, mail: 'attente' });
         }
     }
     return { code };
@@ -209,8 +235,9 @@ async function pourCommande(supabase, email) {
     if (!reglages.actif || !code) return null;
     const { data, error } = await supabase.from('app_settings').select('value').like('key', `${PREFIXE_VENTE}${code}:%`);
     if (error) throw new Error('app_settings: ' + error.message);
-    const total = (data || []).reduce((s, l) => s + (Number((lireJson(l.value) || {}).n) || 0), 0);
-    return { code, seuil: reglages.seuil, faites: total % reglages.seuil, offertes: reglages.offertes, ambassadeur: reglages.ambassadeur && total >= reglages.seuil };
+    const ventes = (data || []).map(l => lireJson(l.value) || {}), total = soireesDe(ventes);
+    const { faites, seuil } = avancement(await cadeauxDe(supabase, code, soireesBrutes(ventes)), reglages, total);
+    return { code, seuil, faites, offertes: reglages.offertes, ambassadeur: reglages.ambassadeur && total >= reglages.seuil };
 }
 
 /** Achat d'un ami remboursé : ses soirées ne comptent plus. n = nombre retiré ; null = toutes. */
@@ -230,8 +257,7 @@ async function cadeauDu(supabase, cadeau) {
     if (error) throw new Error('app_settings: ' + error.message);
     const ventes = (data || []).map(l => lireJson(l.value) || {});
     if (!ventes.some(v => Number(v.rendues) > 0)) return true;
-    const seuil = Number.isInteger(cadeau.seuil) ? cadeau.seuil : (await lireReglages(supabase)).seuil;
-    return ventes.reduce((s, v) => s + (Number(v.n) || 0), 0) >= seuil * (Number(cadeau.k) || 1);
+    return avancement(await cadeauxDe(supabase, cadeau.parrain, soireesBrutes(ventes)), await lireReglages(supabase), soireesDe(ventes)).dus >= (Number(cadeau.k) || 1);
 }
 
 /** Code tapé au paiement → définition de code promo « une soirée offerte » (une fois, pas les pass), ou null. */

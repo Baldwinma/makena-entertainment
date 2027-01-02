@@ -67,8 +67,10 @@
    const gens = [...form.querySelectorAll('fieldset')].map(f => ({ nom: f.querySelector('[name=nom]').value.trim(), email: f.querySelector('[name=email]').value.trim() }));
    bouton.disabled = true; dire('');
    const fin = window.mkCharge ? window.mkCharge(bouton, T('envoi', 'Saving…')) : (bouton.textContent = T('envoi', 'Saving…'), () => {});
+   let invit; /* lien d'un ami (30 jours), comme au panier */
+   try { const l = JSON.parse(localStorage.getItem('mk-invit') || 'null'); if (l && Date.now() - Number(l.t) < 30 * 864e5) invit = l.c; } catch (e) { /* illisible : groupe sans parrain */ }
    try {
-    const { ok, d } = await poster('groupe-creer', { ticketId, packageEvents: pe, organisateur: gens[0], amis: gens.slice(1) });
+    const { ok, d } = await poster('groupe-creer', { ticketId, invit, packageEvents: pe, organisateur: gens[0], amis: gens.slice(1) });
     if (!ok || !d.lien) throw new Error(d.error || T('erreur', 'Something went wrong. Please try again.'));
     fin(true); location.href = d.lien;
    } catch (e) {

@@ -188,12 +188,15 @@
     if (rep && rep.pass) { sessionStorage.removeItem('mk_switch'); setTimeout(() => d.dispatchEvent(new CustomEvent('mk:pass-switch', { detail: rep, cancelable: true })), 0); }
   } catch (e) { /* stockage indisponible : rien à reprendre */ }
 
+  let enAjout = false; /* script du panier en route : un second clic n'ajoute pas un second pass */
   function ajouter(c, events) {
+    if (enAjout) return Promise.resolve(false);
     const p = { id: c.dataset.pass, name: c.dataset.nom, price: PRIX[c.dataset.pass] || +c.dataset.prix, currency: c.dataset.devise, erreurDevise: T('devise', 'Please checkout tickets in one currency at a time.') };
     if (events) { p.events = events; p.detail = resume(events); }
     const mk = window.MK && window.MK.chargerPanier;
     if (!mk) return Promise.resolve(false);
-    return mk().then(cart => cart.addPass ? cart.addPass(p) : false, () => false);
+    enAjout = true;
+    return mk().then(cart => cart.addPass ? cart.addPass(p) : false).catch(() => false).finally(() => { enAjout = false; });
   }
 
   /* un seul bouton animé : téléphone, celui de la carte au centre ; PC, celui de la carte survolée ou au clavier, sinon le favori.

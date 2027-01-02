@@ -84,7 +84,15 @@ test('coupon Stripe existant choisi dans les réglages : réutilisé, aucun coup
   const promo = stripe.appels.find(([n]) => n === 'promotionCodes.create')[1];
   assert.equal(promo.coupon, 'AMB20');
   assert.match(promo.code, /^ADA[A-Z0-9]{2,}$/);
+  assert.match(c.envois[0].html, /20% off/);
   assert.equal(c.base.tables.ambassador_applications[0].discount_code, promo.code);
+});
+
+test('coupon en montant choisi dans les réglages : l’e-mail dit le montant, pas un pourcentage', async () => {
+  nouveauStripe({ coupons: { AMB10E: { id: 'AMB10E', amount_off: 1000, currency: 'eur' } } });
+  const c = contexte({ 'site:ambassadeurs': { coupon: 'AMB10E' } }, [ADA()]);
+  try { assert.equal((await approuver({})).statusCode, 200); } finally { c.fin(); }
+  assert.match(c.envois[0].html, /€10 off/); assert.doesNotMatch(c.envois[0].html, /€10%/);
 });
 
 test('Stripe en échec : 502, candidature toujours en attente, aucun e-mail', async () => {

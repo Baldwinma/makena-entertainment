@@ -114,13 +114,13 @@
     if (RM()) { niveau(); total(); } else retour();
   });
 
+  let enCours = false; /* script du panier en route : un second clic ne compte pas */
+  const unique = faire => { if (!q || enCours) return; enCours = true; panier().then(faire).catch(() => {}).finally(() => { enCours = false; }); };
   aj.addEventListener('click', () => {
-    if (!q) return;
-    panier().then(cart => { cart.add({ id, name: c.dataset.nom, price: prix, currency: cur, quantity: q }); q = 0; tout(); }).catch(() => {});
+    unique(cart => { cart.add({ id, name: c.dataset.nom, price: prix, currency: cur, quantity: q }); q = 0; tout(); });
   });
   co.addEventListener('click', () => {
-    if (!q) return;
-    panier().then(cart => cart.buy(id, q, { name: c.dataset.nom, price: prix, currency: cur })).catch(() => {});
+    unique(cart => cart.buy(id, q, { name: c.dataset.nom, price: prix, currency: cur }));
   });
 
   /* releases : la dernière épuisée, l'en-cours, les deux suivantes */

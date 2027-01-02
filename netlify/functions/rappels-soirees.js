@@ -17,6 +17,8 @@ const gab = require('./lib/gabarit-mail');
 const { fichesSoirees, photoSoiree, lignesSoiree } = require('./lib/soiree-mail');
 
 const MARQUE = 'site:rappel:';
+/* soirée reportée : ce qui est parti pour l'ancienne date ne compte pas (marque sans date : ancienne, déjà envoyé) */
+const memeDate = (marque, date) => { try { const d = JSON.parse(marque).date; return !d || d === date; } catch { return true; } };
 const JOUR = 864e5;
 const ETAPES = { 1: 'soiree_veille', 0: 'soiree_jour', [-1]: 'soiree_lendemain' };
 const COURT = { soiree_veille: 'veille', soiree_jour: 'jour', soiree_lendemain: 'lendemain' };
@@ -87,9 +89,9 @@ async function traiterRappels(supabase, {
     const cles = [...envois.keys()];
     const deja = new Set();
     for (let i = 0; i < cles.length; i += 200) {
-        const { data, error } = await supabase.from('app_settings').select('key').in('key', cles.slice(i, i + 200));
+        const { data, error } = await supabase.from('app_settings').select('key, value').in('key', cles.slice(i, i + 200));
         if (error) throw error;
-        for (const l of data || []) deja.add(l.key);
+        for (const l of data || []) if (memeDate(l.value, etapeDe.get(envois.get(l.key).billet).def.date)) deja.add(l.key);
     }
     const [carteLiens, carteNoms, carteFiches, lieux] = await Promise.all([liens(), noms(), fiches(), require('./lib/contenu-soiree').lieuxDe(supabase, ids)]);
     const photos = new Map(await Promise.all(ids.map(async id => [id, await photoSoiree(carteFiches.get(id), lireImage)])));
@@ -110,7 +112,7 @@ async function traiterRappels(supabase, {
         return { from: process.env.TICKET_FROM_EMAIL, to: e.email, ...m };
     };
     const noter = async partis => {
-        const { error } = await supabase.from('app_settings').upsert(partis.map(e => ({ key: e.cle, value: JSON.stringify({ envoye: maintenant.toISOString() }) })), { onConflict: 'key' });
+        const { error } = await supabase.from('app_settings').upsert(partis.map(e => ({ key: e.cle, value: JSON.stringify({ envoye: maintenant.toISOString(), date: etapeDe.get(e.billet).def.date }) })), { onConflict: 'key' });
         if (error) console.error('rappels-soirees: not marked', error.message);
     };
     /* identifiant du jour : le même lot rejoué après une coupure ne part pas deux fois */

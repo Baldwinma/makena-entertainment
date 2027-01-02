@@ -81,7 +81,7 @@ async function ouvrir(event, supabase, g, k, ticket, accordMeta) {
             if (s && s.status === 'open') await stripe.checkout.sessions.expire(s.id);
         }
 
-        const meta = { cart: 'true', quantity: '1', groupe: g.id, groupe_resa: G.resaId(g.id, k) };
+        const meta = { cart: 'true', quantity: '1', groupe: g.id, groupe_resa: G.resaId(g.id, k), ...(g.invit ? { invit: g.invit } : {}) };
         /* pixel Meta accepté par cet ami : l'achat de sa part partira aussi par le serveur (API Conversions) */
         Object.assign(meta, metaCapi.versMeta(accordMeta, event.headers || {}));
         if (g.packageEvents && g.packageEvents.length) Object.assign(meta, metaPacks({ [g.ticketId]: g.packageEvents }).meta || {});

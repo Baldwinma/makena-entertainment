@@ -11,7 +11,7 @@ etendre({
   af_actualiser: ['Actualiser', 'Refresh'], af_csv: ['Exporter en CSV', 'Export CSV'], af_csv_ok: ['CSV téléchargé.', 'CSV downloaded.'],
   af_s_commandes: ['Commandes de billets', 'Ticket orders'], af_s_billets: ['{n} billets vendus', '{n} tickets sold'],
   af_s_ca: ['Encaissé billets', 'Ticket revenue'], af_s_net: ['Environ {v} après frais Stripe', 'About {v} after Stripe fees'],
-  af_s_sejours: ['Snow Escape', 'Snow Escape'], af_s_sejours_s: ['réservations · {v} d’acomptes', 'bookings · {v} deposits'],
+  af_s_sejours: ['Snow Escape', 'Snow Escape'], af_s_sejours_s: ['réservations · {v} encaissés', 'bookings · {v} collected'],
   af_s_total: ['Encaissé total', 'Combined revenue'], af_s_total_s: ['Toutes les ventes Makena PA', 'All Makena PA sales'],
   af_par_billet: ['Encaissé par billet', 'Revenue by ticket'], af_ventes: ['Ventes de billets', 'Ticket sales'], af_resas: ['Réservations Snow Escape', 'Snow Escape bookings'],
   af_vide_ventes: ['Aucune vente pour l’instant.', 'No sales yet.'], af_vide_resas: ['Aucune réservation pour l’instant.', 'No bookings yet.'],

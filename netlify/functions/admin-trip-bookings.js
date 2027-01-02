@@ -1,5 +1,7 @@
 const { getSupabase } = require('./lib/supabase');
 const { requireRole } = require('./lib/admin-auth');
+const { toutesLignes } = require('./lib/lignes');
+const { parPaquets } = require('./lib/commande-multiple');
 const rendusSejour = require('./lib/rendus-sejour');
 const { chargerSejours, nomsSejours } = require('./lib/trips');
 
@@ -20,28 +22,18 @@ exports.handler = async function (event) {
     const supabase = getSupabase();
     if (!supabase) return json(500, { error: 'Database not configured.' });
 
-    const [{ data: bookings, error: bookingsError }, rendus] = await Promise.all([
-        supabase.from('trip_bookings').select('*').order('created_at', { ascending: false }),
-        rendusSejour.lire(supabase).catch(e => { console.error('admin-trip-bookings: refunds not read:', e.message); return new Map(); }),
-        chargerSejours()
-    ]);
-
-    if (bookingsError) {
-        console.error('Trip bookings fetch error:', bookingsError);
+    /* listes entières (1000 lignes au plus par lecture) ; voyageurs illisibles : erreur à réessayer, jamais une liste sans eux */
+    let bookings, rendus, guests;
+    try {
+        [bookings, rendus] = await Promise.all([
+            toutesLignes(() => supabase.from('trip_bookings').select('*').order('created_at', { ascending: false }).order('id')),
+            rendusSejour.lire(supabase).catch(e => { console.error('admin-trip-bookings: refunds not read:', e.message); return new Map(); }),
+            chargerSejours()
+        ]);
+        guests = await parPaquets(bookings.map(b => b.id), ids => toutesLignes(() => supabase.from('trip_booking_guests').select('*').in('booking_id', ids).order('booking_id').order('guest_number')));
+    } catch (e) {
+        console.error('admin-trip-bookings:', e && e.message);
         return json(500, { error: 'Unable to load bookings.' });
-    }
-
-    const bookingIds = (bookings || []).map(b => b.id);
-    let guests = [];
-
-    if (bookingIds.length > 0) {
-        const { data: guestsData, error: guestsError } = await supabase
-            .from('trip_booking_guests')
-            .select('*')
-            .in('booking_id', bookingIds)
-            .order('guest_number');
-
-        if (!guestsError) guests = guestsData || [];
     }
 
     const guestsByBooking = {};
@@ -50,7 +42,7 @@ exports.handler = async function (event) {
         guestsByBooking[g.booking_id].push(g);
     }
 
-    const result = (bookings || []).map(b => ({
+    const result = bookings.map(b => ({
         ...b,
         rendu: rendus.get(String(b.id)) || 0,
         guests: guestsByBooking[b.id] || []

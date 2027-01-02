@@ -2,6 +2,8 @@
 // Portée : tous les billets, des destinations (pages festival) ou des billets choisis. La remise est calculée ici,
 // sur les seules lignes concernées, puis passée à Stripe en coupon à usage unique (create-checkout-session).
 // Chaque paiement réussi laisse une clé « site:promo-usage:<CODE>:<session> » (webhook) : compte des usages, sans table.
+const { toutesLignes } = require('./lignes');
+
 const CLE = 'site:codes_promo';
 const PREFIXE_USAGE = 'site:promo-usage:';
 const PREFIXE_ATTENTE = 'site:promo-attente:'; /* paiement ouvert avec un code limité, pas encore payé */
@@ -93,7 +95,7 @@ async function retenir(supabase, { code, max, session, expire, precedente = '' }
     const ok = ({ data, error }) => { if (error) throw error; return data || []; };
     const oublier = async sessions => { if (sessions.length) ok(await supabase.from('app_settings').delete().in('key', sessions.map(cle))); };
     ok(await supabase.from('app_settings').upsert({ key: cle(session), value: JSON.stringify({ le: maintenant, expire }) }, { onConflict: 'key' }));
-    const [payees, ouvertes] = (await Promise.all([PREFIXE_USAGE, PREFIXE_ATTENTE].map(p => supabase.from('app_settings').select('key, value').like('key', `${p}${c}:%`)))).map((r, i) => ok(r).filter(l => l.key.startsWith([PREFIXE_USAGE, PREFIXE_ATTENTE][i] + c + ':')));
+    const [payees, ouvertes] = (await Promise.all([PREFIXE_USAGE, PREFIXE_ATTENTE].map(p => toutesLignes(() => supabase.from('app_settings').select('key, value').like('key', `${p}${c}:%`).order('key'))))).map((r, i) => r.filter(l => l.key.startsWith([PREFIXE_USAGE, PREFIXE_ATTENTE][i] + c + ':')));
     const faites = new Set(payees.map(l => l.key.split(':').pop()));
     const attente = ouvertes.map(l => { let v = {}; try { v = JSON.parse(l.value) || {}; } catch { /* clé illisible : finie */ } return { session: l.key.split(':').pop(), le: Number(v.le) || 0, expire: Number(v.expire) || 0 }; });
     let vives = attente.filter(a => a.expire > maintenant && !faites.has(a.session)).sort((a, b) => a.le - b.le || (a.session < b.session ? -1 : 1));

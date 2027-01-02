@@ -19,7 +19,7 @@ export const VERSIONS = {
  "/assets/site/formulaire.css": "19f7af33e3",
  "/assets/site/formulaire.js": "e9c3d84cf1",
  "/assets/site/groupe.css": "a3a54c5d79",
- "/assets/site/groupe.js": "7b5fc30d5b",
+ "/assets/site/groupe.js": "015601d0ee",
  "/assets/site/guide.css": "b36e31abb6",
  "/assets/site/landing-soiree.js": "bb35dff3da",
  "/assets/site/landing.css": "1bdcc0066b",

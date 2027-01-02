@@ -290,3 +290,29 @@ test('ami retiré puis les autres ont payé : il n’est plus listé ni compté,
   assert.match(await p.textContent('[data-grp-msg]'), /^Everyone has paid\./);
   await ctx.close();
 });
+
+test('retour arrière depuis Stripe : le bouton payer revit et l’état du groupe est relu', async () => {
+  const { p, ctx, appels } = await page(375, { 'groupe-etat': { body: VUE }, 'groupe-payer': { body: { url: '#paiement' } } });
+  await p.goto(`${srv.url}/groupe?g=a1b2c3d4e5f6&t=jetonOrgaAAAAAAAAAAAA`);
+  await p.click('[data-payer]');
+  await p.waitForFunction(() => location.hash === '#paiement');
+  assert.equal(await p.locator('[data-payer]').isDisabled(), true, 'pendant le départ : pas de deuxième clic');
+  /* la page rendue par le cache du navigateur : même document, événement pageshow « persisted » */
+  await p.evaluate(() => dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true })));
+  await p.waitForFunction(() => { const b = document.querySelector('[data-payer]'); return b && !b.disabled; });
+  assert.equal((await p.textContent('[data-grp-msg]')).trim(), '');
+  assert.equal(appels.filter(a => a.nom === 'groupe-etat').length, 2);
+  await ctx.close();
+});
+
+test('création, retour arrière : la saisie reste et le bouton revit', async () => {
+  const { p, ctx } = await page(375, { 'groupe-creer': { body: { groupe: 'a1b2c3d4e5f6', lien: '#groupe' } } });
+  await p.goto(`${srv.url}/groupe?nouveau=pt27_welcome_party&n=2`);
+  for (const [k, n] of [[0, 'Lionel'], [1, 'Ana']]) { await p.fill(`#gp-n${k}`, n); await p.fill(`#gp-e${k}`, n.toLowerCase() + '@example.com'); }
+  await p.click('.grp-f button[type=submit]');
+  await p.waitForFunction(() => location.hash === '#groupe');
+  await p.evaluate(() => dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true })));
+  await p.waitForFunction(() => !document.querySelector('.grp-f button[type=submit]').disabled);
+  assert.equal(await p.inputValue('#gp-n1'), 'Ana');
+  await ctx.close();
+});

@@ -57,6 +57,7 @@
   const montrer = (i, e) => { document.getElementById(i.id + '-e').textContent = e; i.setAttribute('aria-invalid', e ? 'true' : 'false'); };
   form.addEventListener('focusout', ev => { const i = ev.target; if (i.matches('input') && i.value !== '') montrer(i, erreurDe(i)); });
   form.addEventListener('input', ev => { if (ev.target.matches('input')) montrer(ev.target, ''); });
+  addEventListener('pageshow', ev => { if (!ev.persisted) return; bouton.disabled = false; bouton.textContent = T('creer', 'Hold our spots'); });
   form.addEventListener('submit', async ev => {
    ev.preventDefault();
    const champs = [...form.querySelectorAll('input')];
@@ -202,14 +203,19 @@
   /* squelette à la forme du suivi pendant le chargement */
   zone.setAttribute('aria-busy', 'true');
   zone.innerHTML = '<div class="grp-sq grp-sq--s"></div><div class="grp-sq grp-sq--p"></div><div class="grp-sq grp-sq--l"></div>';
-  let v;
-  try {
-   const r = await fetch(`${FN}groupe-etat?g=${encodeURIComponent(g)}&t=${encodeURIComponent(t)}`, { cache: 'no-store' });
-   v = r.ok ? await r.json() : null;
-  } catch (e) { v = null; }
+  const lire = async () => {
+   try {
+    const r = await fetch(`${FN}groupe-etat?g=${encodeURIComponent(g)}&t=${encodeURIComponent(t)}`, { cache: 'no-store' });
+    const d = r.ok ? await r.json() : null;
+    return d && Array.isArray(d.parts) ? d : null;
+   } catch (e) { return null; }
+  };
+  let v = await lire();
   zone.removeAttribute('aria-busy');
-  if (!v || !Array.isArray(v.parts)) { zone.innerHTML = ''; intro.textContent = ''; dire(T('lien_mort', 'This group link doesn’t work.')); return; }
+  if (!v) { zone.innerHTML = ''; intro.textContent = ''; dire(T('lien_mort', 'This group link doesn’t work.')); return; }
   rendre(v, t);
+  /* retour arrière depuis Stripe : le navigateur rend la page telle quelle, bouton bloqué ; il revit et l'état est relu */
+  addEventListener('pageshow', async ev => { if (!ev.persisted) return; rendre(v, t); const d = await lire(); if (d) { v = d; rendre(v, t); } });
   /* ajouter un ami : erreurs au départ du champ, effacées à la saisie (comme la création) */
   const erreurAjout = i => (i.name === 'nom' ? (i.value.trim() ? '' : T('prenom_requis', 'Enter a first name.')) : (EMAIL.test(i.value.trim()) ? '' : T('email_invalide', 'Enter a valid email address.')));
   const montrer = (i, e) => { document.getElementById(i.id + '-e').textContent = e; i.setAttribute('aria-invalid', e ? 'true' : 'false'); };

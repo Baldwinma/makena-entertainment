@@ -124,18 +124,17 @@ async function destinationsDesBillets(supabase) {
     if (error) throw error;
     let index = [];
     try { index = JSON.parse(idx?.value || '[]'); } catch { index = []; }
-    const festivals = (Array.isArray(index) ? index : []).filter(p => p && p.modele === 'festival' && p.statut !== 'archive' && /^[a-z0-9_-]{1,80}$/.test(p.id));
-    if (!festivals.length) return {};
-    const { data, error: e2 } = await supabase.from('app_settings').select('key, value').in('key', festivals.map(p => `site:page:en:${p.id}`));
+    const vues = (Array.isArray(index) ? index : []).filter(p => p && ['festival', 'evenement'].includes(p.modele) && p.statut !== 'archive' && /^[a-z0-9_-]{1,80}$/.test(p.id));
+    if (!vues.some(p => p.modele === 'festival')) return {};
+    const { data, error: e2 } = await supabase.from('app_settings').select('key, value').in('key', vues.map(p => `site:page:en:${p.id}`));
     if (e2) throw e2;
+    const contenus = new Map();
+    for (const l of data || []) { try { contenus.set(l.key.slice('site:page:en:'.length), JSON.parse(l.value)); } catch { /* page illisible : celle du dépôt */ } }
     const destDe = {}, parPrefixe = {};
     const prefixe = id => String(id).replace(/^site_/, '').split('_')[0];
-    for (const l of data || []) {
-        let c = null;
-        try { c = JSON.parse(l.value); } catch { continue; }
-        const did = l.key.slice('site:page:en:'.length);
-        const { soirees, pass } = billetsDePage(c || {});
-        for (const b of [...soirees, ...pass]) { destDe[b] ??= did; parPrefixe[prefixe(b)] ??= did; }
+    for (const p of (await import('./site/programmes.mjs')).programmes(vues, contenus)) {
+        const { soirees, pass } = billetsDePage(p.contenu);
+        for (const b of [...soirees, ...pass]) { destDe[b] ??= p.id; parPrefixe[prefixe(b)] ??= p.id; }
     }
     return new Proxy(destDe, { get: (o, id) => (typeof id === 'string' ? o[id] ?? parPrefixe[prefixe(id)] : undefined) });
 }

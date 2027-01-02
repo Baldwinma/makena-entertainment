@@ -1191,7 +1191,8 @@ function soireesDuProgramme(pass, programme, auChoix) {
     if (!Array.isArray(programme)) return [];
     return programme.filter(ev => ev && typeof ev.billet_id === 'string').filter(ev => {
         const d = getTicketDefinition(ev.billet_id);
-        return d && !d.choix && !(Array.isArray(d.includedEventIds) && d.includedEventIds.length) && (d.currency || 'usd') === (pass.currency || 'usd')
+        /* billet de l'Admin encore fermé : pas dans les pass, sinon ses 0 place bloqueraient leur vente */
+        return d && d.siteActive !== false && !d.choix && !(Array.isArray(d.includedEventIds) && d.includedEventIds.length) && (d.currency || 'usd') === (pass.currency || 'usd')
             && !(auChoix && (ev.type === 'bateau' || /boat/.test(ev.billet_id)));
     }).map(ev => ev.billet_id);
 }
@@ -1234,7 +1235,8 @@ function venteFermee(ticketId, auj = new Date().toISOString().slice(0, 10)) {
     const futur = o => ISO_JOUR.test(o || '') && o > auj;
     const ouverte = p => p.statut === 'en_vente' || ((p.statut === 'annonce' || p.statut === 'annonce_cache') && ISO_JOUR.test(p.ouverture || '') && !futur(p.ouverture));
     const connues = ventePages.filter(p => p.billets.some(b => b.id === ticketId)), avec = connues.filter(p => !p.archive);
-    const groupes = avec.filter(p => p.groupe);
+    /* soirée ajoutée au programme par sa seule page : l'une ou l'autre page en vente suffit, comme sur le site */
+    const groupes = avec.filter(p => p.groupe && !p.billets.some(b => b.id === ticketId && b.auto));
     const pages = groupes.length ? groupes : avec;
     if (!pages.length) return connues.length > 0; /* seulement sur des pages archivées : fermé */
     return !pages.some(p => ouverte(p) && p.billets.some(b => b.id === ticketId && !futur(b.ouverture || p.ouverture)));

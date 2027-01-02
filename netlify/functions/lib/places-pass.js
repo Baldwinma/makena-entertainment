@@ -2,7 +2,9 @@
 // (mêmes règles que lib/process-checkout-session : soirées choisies, mode groupe, soirées incluses du VIP).
 // Sert à refuser un paiement de pass dont une soirée n'a plus assez de places.
 const { choixDuPass, getTicketDefinition, soireesIncluses } = require('./ticket-catalog');
-const { getAvailabilityForTicket } = require('./tier-availability');
+const { getAvailabilityForTicket, listAvailability } = require('./tier-availability');
+
+const BEAUCOUP = 4; /* au-delà, tout le catalogue en 6 lectures coûte moins que soirée par soirée */
 
 const ajouter = (m, id, n) => m.set(id, (m.get(id) || 0) + n);
 
@@ -60,10 +62,15 @@ function placesRestantes(dispo) {
 }
 
 /** Première soirée qui n'a pas assez de places : { id, reste, passee } ; null si tout passe. */
-async function soireeManquante(supabase, besoins, lireDispo = getAvailabilityForTicket) {
-    for (const [id, demande] of besoins) {
-        if (!getTicketDefinition(id)) continue;
-        const dispo = await lireDispo(supabase, id), reste = placesRestantes(dispo);
+async function soireeManquante(supabase, besoins, lireDispo = null) {
+    const connus = [...besoins].filter(([id]) => getTicketDefinition(id));
+    let lues;
+    if (!lireDispo && connus.length > BEAUCOUP) {
+        const toutes = new Map((await listAvailability(supabase)).map(a => [a.ticketId, a]));
+        lues = connus.map(([id]) => toutes.get(id));
+    } else lues = await Promise.all(connus.map(([id]) => (lireDispo || getAvailabilityForTicket)(supabase, id)));
+    for (const [i, [id, demande]] of connus.entries()) {
+        const dispo = lues[i], reste = placesRestantes(dispo);
         if (reste !== null && demande > reste) return { id, reste, passee: !!(dispo && dispo.passee) };
     }
     return null;

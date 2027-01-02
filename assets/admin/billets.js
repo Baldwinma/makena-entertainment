@@ -52,7 +52,7 @@ export async function afficherBillets(main, outils) {
   classer(cfg);
 
   const ctx = {
-    etat, auj, aujDe: id => jourAuLieu(ctx.lieux.get(id)?.effectiveLocation), api, annoncer, signaler, actif, config, enregistrerLieu: contenus,
+    etat, auj, aujDe: id => jourAuLieu(ctx.lieux.get(id)?.defaultLocation), api, annoncer, signaler, actif, config, enregistrerLieu: contenus,
     lieux: new Map((lieux?.events || []).map(e => [e.id, e])), tickets: () => tickets, tk: id => tickets.find(x => x.id === id), lu: id => lus.get(id),
     destDe: id => { const g = groupes.find(x => x.tickets.some(tk => tk.id === id)); return g && { id: g.id, titre: g.titre, chemin: ctx.pageDe(g.id)?.chemin }; },
     pageDe: d => (range.destinations || []).find(x => x.id === d), destinations: () => range.destinations || [],
@@ -71,7 +71,10 @@ export async function afficherBillets(main, outils) {
   if (blocSite) ctx.site = blocSite;
 
   /* après un enregistrement : mêmes lectures, sans squelette ; un échec garde ce qui est à l'écran */
+  /* pages du site gardées en cache : vidées une fois par enregistrement (Netlify en refuse trop à la suite : un second essai) */
+  const viderSite = () => api('', { action: 'vider-cache' }).then(r => r?.purge !== false, () => false);
   async function recharger() {
+    viderSite().then(ok => { if (!ok) setTimeout(viderSite, 6000); });
     const [c, l] = await Promise.all([config().catch(e => { signaler(e); return null; }), contenus().catch(() => null)]);
     if (!actif()) return;
     if (l) { ctx.lieux.clear(); for (const e of l.events || []) ctx.lieux.set(e.id, e); }

@@ -7,6 +7,7 @@ import { periodeCourte, prixBillet } from './format.mjs';
 import { imageSure } from './echappe.mjs';
 import catalogue from '../ticket-catalog.js';
 import fins from '../fin-releases.js';
+import siteTickets from '../site-tickets.js';
 import { reduite } from './reduite.mjs';
 import fenetre from '../fenetre-paiement.js';
 import { programmeAuto } from './programme-auto.mjs';
@@ -67,11 +68,20 @@ export function avecNotif(page, contenu) {
   const juste = avecCodeVip(contenu, depot);
   return manque.length ? { ...juste, ...Object.fromEntries(manque.map(k => [k, depot[k]])) } : juste;
 }
+/** Adresse d'aujourd'hui d'un lien interne : la page a pu déménager (champ `anciens` de l'index). */
+export function adresseActuelle(lien, index) {
+  const interne = String(lien || '').replace(/^https?:\/\/(www\.)?makenaevents\.com(?=\/|$)/i, '') || '/';
+  if (!interne.startsWith('/')) return String(lien);
+  const c = normaliser(interne);
+  if (index.some(p => p.chemin === c && p.statut === 'publie')) return c;
+  return index.find(p => p.statut === 'publie' && Array.isArray(p.anciens) && p.anciens.some(a => normaliser(a) === c))?.chemin || c;
+}
 const signUp = lien => !lien || lien === '/sign-up';
 
-export async function chargerPage({ chemin, id, langue = 'en', apercu = false, lireReglage, sansLiens = false, contenuForce = null }) {
+export async function chargerPage({ chemin, id, langue = 'en', apercu = false, lireReglage, sansLiens = false, contenuForce = null, suivre = false }) {
   const index = await lireIndex(lireReglage);
-  const c = chemin && normaliser(chemin);
+  /* suivre : lien écrit avant un changement d'adresse */
+  const c = chemin && (suivre ? adresseActuelle(chemin, index) : normaliser(chemin));
   const page = index.find(p => (id ? p.id === id : p.chemin === c) && (p.statut === 'publie' || (apercu && p.statut !== 'archive')));
   if (!page || !MODELES[page.modele]) return null;
   const langues = langue === 'en' ? ['en'] : [langue, 'en'];
@@ -160,16 +170,21 @@ export const lier = (pages, id) => (typeof id === 'string' && id && pages && Obj
 async function festivalLie(contenu, lireReglage) {
   const lien = normaliser(String(contenu?.cible?.lien || '').replace(SITE, '/'));
   if (!(contenu.filtre || besoinProgramme(contenu)) || !lien.startsWith('/')) return contenu;
-  const r = await chargerPage({ chemin: lien, lireReglage }).catch(() => null);
+  const r = await chargerPage({ chemin: lien, suivre: true, lireReglage }).catch(() => null);
   if (!r || r.page.modele !== 'festival') return contenu;
-  const f = { ...r.contenu, page_lien: lien };
+  const f = { ...r.contenu, page_lien: r.page.chemin };
   return { ...guideAuto(contenu, f), _festival: f }; /* FAQ automatique : soirées et chiffres tirés du programme */
 }
 
-/** Dates limites des releases (écran Billetterie) lues pour cette page ; illisibles : les dernières connues restent. */
+/** Billetterie de l'Admin lue pour cette page : billets créés, releases, prix, dates limites ; illisible : les dernières valeurs connues restent. */
+export const CLES_BILLETTERIE = [siteTickets.CLE_BILLETS, siteTickets.CLE_PALIERS, fins.CLE_PRIX, fins.CLE];
 export async function chargerFins(lireReglage) {
   if (fins.luDirectement()) return;
-  try { fins.definir(await lireReglage(fins.CLE)); } catch { /* le lecteur note l'échec : page gardée peu de temps */ }
+  /* échec : undefined ; le lecteur le note, la page est gardée peu de temps */
+  const [billets, paliers, prix, dates] = await Promise.all(CLES_BILLETTERIE.map(async k => { try { return await lireReglage(k); } catch { return undefined; } }));
+  siteTickets.definirPourPages({ billets, paliers });
+  if (prix) fins.definirPrix(prix);
+  if (dates !== undefined) fins.definir(dates);
 }
 
 /** Une seule saisie des dates : une carte de l'accueil dont le bouton mène à une page destination ou voyage
@@ -219,7 +234,7 @@ async function landingLiee(contenu, lireReglage, index) {
   const lien = typeof contenu.festival?.lien === 'string' ? contenu.festival.lien.split('#')[0] : '';
   if (lien.startsWith('/') && !lien.startsWith('//')) {
     try {
-      const f = await chargerPage({ chemin: lien, lireReglage });
+      const f = await chargerPage({ chemin: lien, suivre: true, lireReglage });
       if (f?.page?.modele === 'festival') {
         /* The vibe, réglé sur la destination pour toutes ses landings : médias réservés aux landings d'abord, puis la
            galerie de la destination, sans doublon ; étendue ensuite par la médiathèque au rendu (même étiquette) */
@@ -333,7 +348,7 @@ export async function ancienneAdresse(chemin, lireReglage) {
  *  et pass des destinations en vente (soirées qu'ils couvrent, nombre à choisir). Une page illisible est ignorée. */
 export async function chargerOffres(lireReglage, { maintenant = new Date() } = {}) {
   const auj = maintenant.toISOString().slice(0, 10), jour = /^\d{4}-\d{2}-\d{2}$/;
-  const index = (await lireIndex(lireReglage)).filter(p => ['evenement', 'festival'].includes(p.modele) && p.statut === 'publie');
+  const toutes = await lireIndex(lireReglage), index = toutes.filter(p => ['evenement', 'festival'].includes(p.modele) && p.statut === 'publie');
   const pages = (await Promise.all(index.map(p => chargerPage({ id: p.id, lireReglage }).catch(() => null)))).filter(Boolean);
   const soirees = [], passes = [], lieux = [];
   for (const { page, contenu: d } of pages) {
@@ -341,7 +356,7 @@ export async function chargerOffres(lireReglage, { maintenant = new Date() } = {
       const b = d.statut === 'en_vente' && !d.billets && d.billet_id && fins.billetCourant(d.billet_id);
       if (!b || !jour.test(d.date || '') || d.date < auj) continue;
       soirees.push({ id: d.billet_id, nom: String(d.nom || b.name), date: d.date, quand: periodeCourte(d.date), href: page.chemin, image: imageSure(d.photo) || '',
-        groupe: (d.festival && d.festival.lien) || '', ville: String(d.ville || ''), prix: b.amount, devise: b.currency || 'eur' });
+        groupe: d.festival?.lien ? adresseActuelle(d.festival.lien, toutes) : '', ville: String(d.ville || ''), prix: b.amount, devise: b.currency || 'eur' });
     } else if (d.statut === 'en_vente' && jour.test(d.debut || '') && (d.fin || d.debut) >= auj) {
       lieux.push({ groupe: page.chemin, ville: String(d.ville || ''), pays: String(d.pays || ''), photo: reduite(imageSure(d.photo_haut)) || '' });
       for (const p of (d.packages && d.packages.liste) || []) {
@@ -386,7 +401,7 @@ export async function pagesEnVente(lireReglage, slugs, aujourdhui = new Date().t
   for (const x of await Promise.all(voulues.map(p => lire(p.id)))) {
     const v = x && VENTE[x.page.modele](x.contenu);
     if (!v || String(v.fin || v.debut || '') < aujourdhui) continue;
-    r.set(x.contenu.slug, { ...v, genre: x.page.modele, chemin: x.page.chemin, billets: [...new Set(v.billets.filter(id => typeof id === 'string' && id))] });
+    r.set(x.contenu.slug, { ...v, genre: x.page.modele, chemin: x.page.chemin, ...(v.parent ? { parent: adresseActuelle(v.parent, index) } : {}), billets: [...new Set(v.billets.filter(id => typeof id === 'string' && id))] });
   }
   return r;
 }

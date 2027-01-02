@@ -91,13 +91,13 @@ async function traiterRappels(supabase, {
         if (error) throw error;
         for (const l of data || []) deja.add(l.key);
     }
-    const [carteLiens, carteNoms, carteFiches] = await Promise.all([liens(), noms(), fiches()]);
+    const [carteLiens, carteNoms, carteFiches, lieux] = await Promise.all([liens(), noms(), fiches(), require('./lib/contenu-soiree').lieuxDe(supabase, ids)]);
     const photos = new Map(await Promise.all(ids.map(async id => [id, await photoSoiree(carteFiches.get(id), lireImage)])));
     const base = getBaseUrl(null).replace(/\/$/, '');
     const rediger = e => {
         const { def } = etapeDe.get(e.billet);
         const chemin = carteLiens.get(e.billet) || '/';
-        const v = { event: carteNoms.get(e.billet) || def.name || 'your night', name: e.nom || 'there', date: def.date || '', time: def.time || '', venue: def.location || '' };
+        const v = { event: carteNoms.get(e.billet) || def.name || 'your night', name: e.nom || 'there', date: def.date || '', time: def.time || '', venue: lieux.get(e.billet) || def.location || '' };
         let m;
         if (e.type === 'soiree_lendemain') {
             const page = base + chemin.split('#')[0];

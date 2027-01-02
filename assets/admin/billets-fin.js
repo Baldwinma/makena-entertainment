@@ -22,9 +22,20 @@ etendre({
   bf_suit: ['Suit la date de {d} : {x}.', 'Follows the {d} date: {x}.'], bf_suit_0: ['Suit {d} : pas de date commune pour cette phase.', 'Follows {d}: no shared date for this phase.'], bf_sans: ['Reste en vente jusqu’à la dernière place.', 'Stays on sale until the last spot.'],
 });
 
+const LIEUX = [
+  [/portug|portim|algarve|lisbo|carvoeiro|albufeira|\bfaro\b|\bporto\b/i, 'Europe/Lisbon'],
+  [/paris|france|marseille|\blyon\b|\bnice\b|cannes/i, 'Europe/Paris'],
+  [/london|londres|united kingdom|england|manchester|birmingham/i, 'Europe/London'],
+  [/spain|espa[nñ]a|ibiza|barcelona|madrid|marbella/i, 'Europe/Madrid'],
+  [/belgi|brussels|bruxelles/i, 'Europe/Brussels'],
+  [/netherlands|amsterdam|rotterdam/i, 'Europe/Amsterdam'],
+  [/germany|berlin|hamburg|frankfurt/i, 'Europe/Berlin'],
+  [/ghana|accra/i, 'Africa/Accra']
+];
+
 /** Aujourd'hui (AAAA-MM-JJ) à l'heure du lieu : une release se ferme à la fin du jour là-bas (même règle que lib/fuseau.js). */
 export function jourAuLieu(lieu, maintenant = new Date()) {
-  const x = String(lieu || ''), timeZone = /portug|portim|algarve|lisbo|carvoeiro/i.test(x) ? 'Europe/Lisbon' : /paris|france/i.test(x) ? 'Europe/Paris' : 'America/New_York';
+  const x = String(lieu || ''), timeZone = (LIEUX.find(([mots]) => mots.test(x)) || [])[1] || 'America/New_York';
   return new Intl.DateTimeFormat('en-CA', { timeZone, year: 'numeric', month: '2-digit', day: '2-digit' }).format(maintenant);
 }
 

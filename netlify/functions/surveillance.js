@@ -144,7 +144,9 @@ async function surveiller(supabase, o = {}) {
     await incidents.passage(supabase, maintenant);
 
     const { problemes } = await incidents.etat(supabase);
-    const aDire = problemes.filter(p => p.n >= (CONFIRMER[p.type] || 1) && (!p.envoye || (maintenant - Date.parse(p.envoye) > JOUR && p.dernier > p.envoye)));
+    /* un autre paiement perdu pendant le silence d'un jour : dit tout de suite, il sort vite de la fenêtre contrôlée */
+    const autre = p => p.type === 'paiement' && Array.isArray(p.dits) && (p.detail || []).some(d => !p.dits.includes(d));
+    const aDire = problemes.filter(p => p.n >= (CONFIRMER[p.type] || 1) && (!p.envoye || autre(p) || (maintenant - Date.parse(p.envoye) > JOUR && p.dernier > p.envoye)));
     const r = { problemes: problemes.length, dits: 0 };
     /* notifications push : après l'e-mail, même s'il est coupé ; une fois par panne */
     const pousser = async () => {

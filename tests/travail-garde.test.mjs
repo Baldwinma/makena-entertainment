@@ -56,12 +56,15 @@ test('vieux brouillon : publier refusé tant que les changements en ligne ne son
   const pub = base.m.get('site:page:en:contact'); base.m.set('site:page:en:contact', { ...pub, value: JSON.stringify({ ...JSON.parse(pub.value), titre: 'Correction' }), updated_at: '2026-12-31T00:00:00+00:00', updated_by: 'max' });
   const lu = (await appel(base, null, q)).corps;
   assert.deepEqual([lu.depasse, lu.publiePar, '_publie' in lu.contenu, lu.contenu.titre], [true, 'max', false, 'Brouillon']);
-  const refus = await env('publier', 'Brouillon', { version: lu.versions.publie, versionBrouillon: br });
+  /* gardé encore en brouillon depuis l'éditeur averti : l'avertissement ne s'efface pas */
+  const br2 = (await env('brouillon', 'Brouillon', { version: br })).corps.version;
+  assert.equal((await appel(base, null, q)).corps.depasse, true);
+  const refus = await env('publier', 'Brouillon', { version: lu.versions.publie, versionBrouillon: br2 });
   assert.deepEqual([refus.statut, refus.corps.depasse, refus.corps.par], [409, true, 'max']);
   const dits = [];
   assert.equal(await publierEtDire({ id: 'contact', titre: 'Contact' }, { api: async (x, c) => { const r = await appel(base, c, x); if (r.statut !== 200) throw Object.assign(new Error(), { statut: r.statut, corps: r.corps }); return r.corps; }, annoncer: m => dits.push(m), signaler: () => dits.push('autre') }), false);
   assert.match(dits[0], /changée en ligne|changed online/);
-  assert.equal((await env('publier', 'Brouillon', { version: lu.versions.publie, versionBrouillon: br, depasse: true })).statut, 200);
+  assert.equal((await env('publier', 'Brouillon', { version: lu.versions.publie, versionBrouillon: br2, depasse: true })).statut, 200);
   const enLigne = JSON.parse(base.m.get('site:page:en:contact').value);
   assert.deepEqual([enLigne.titre, '_publie' in enLigne], ['Brouillon', false]);
 });

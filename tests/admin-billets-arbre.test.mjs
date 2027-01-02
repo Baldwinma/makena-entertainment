@@ -34,6 +34,7 @@ test('billets : un onglet par destination, une soirée se règle seule, plusieur
     assert.deepEqual(await cartes(), ['pt27_pass_3']);
 
     // une seule soirée : la phase choisie se règle, puis s'enregistre ; le panneau reste ouvert
+    let vides = 0; p.on('request', r => { if (/vider-cache/.test(r.postData() || '')) vides++; });
     await ouvrirSoiree(p, 'dc_rnb_day_party');
     assert.deepEqual(await cartes(), ['dc_welcome_party', 'dc_rnb_day_party']);
     await p.fill('[data-palier="dc_rnb_day_party:early"] [data-prix]', '30');
@@ -41,6 +42,7 @@ test('billets : un onglet par destination, une soirée se règle seule, plusieur
     await p.click('[data-enregistrer]');
     await p.waitForFunction(() => document.querySelector('.mka-etat')?.textContent);
     assert.deepEqual(posts, [{ ticketId: 'dc_rnb_day_party', tierId: 'early', priceCents: 3000, capacity: 100 }]);
+    assert.ok(vides >= 1, 'pages du site rafraîchies après un prix');
     await p.click('[data-vz-fermer]');
 
     // toute la destination D.C. : +10 % sur chaque phase, avant et après montrés, puis confirmation qui nomme les billets

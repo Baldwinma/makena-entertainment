@@ -32,7 +32,7 @@ async function noter(supabase, type, detail, maintenant = new Date()) {
     const avant = objet(data?.value) || {}, le = maintenant.toISOString();
     await ecrire(supabase, PREFIXE + type, JSON.stringify({ ...avant, depuis: avant.depuis || le, dernier: le, n: (avant.n || 0) + 1, detail: propre(detail) }));
 }
-const dite = (supabase, { type, ...p }, maintenant) => ecrire(supabase, PREFIXE + type, JSON.stringify({ ...p, envoye: maintenant.toISOString() }));
+const dite = (supabase, { type, ...p }, maintenant) => ecrire(supabase, PREFIXE + type, JSON.stringify({ ...p, envoye: maintenant.toISOString(), dits: p.detail }));
 const passage = (supabase, maintenant) => ecrire(supabase, PASSAGE, maintenant.toISOString());
 async function clore(supabase, type) {
     const { error } = await supabase.from('app_settings').delete().eq('key', PREFIXE + type);

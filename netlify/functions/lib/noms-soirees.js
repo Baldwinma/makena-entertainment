@@ -63,11 +63,17 @@ function nomAffiche(noms, billetId, repli) {
     return (noms && billetId && noms.get(billetId)) || repli;
 }
 
+/** Soirée créée dans l'Admin et reportée après des ventes : date, heure et lieu d'aujourd'hui, pas ceux du jour de l'achat. */
+function quandActuel(b) {
+    const d = /^site_/.test((b && b.ticket_id) || '') && require('./ticket-catalog').getTicketDefinition(b.ticket_id);
+    return d && d.date ? { ...b, event_date: d.date, event_time: d.time || b.event_time, event_location: d.location || b.event_location } : b;
+}
+
 /** Copies des billets avec event_name = nom affiché (selon ticket_id) et ticket_tier_name = nom actuel de la release ;
  *  les lignes reçues ne changent pas. */
 function avecNomsAffiches(billets, noms) {
-    return (billets || []).map(b => ({ ...b, event_name: nomAffiche(noms, b.ticket_id, b.event_name),
+    return (billets || []).map(quandActuel).map(b => ({ ...b, event_name: nomAffiche(noms, b.ticket_id, b.event_name),
         ticket_tier_name: nomRelease(b.ticket_id, b.ticket_tier_id, b.ticket_tier_name) }));
 }
 
-module.exports = { lireTexte, nomsSoirees, liensSoirees, pagesEnVente, pagesMail, sejoursPublies, nomAffiche, nomRelease, avecNomsAffiches };
+module.exports = { lireTexte, nomsSoirees, liensSoirees, pagesEnVente, pagesMail, sejoursPublies, nomAffiche, nomRelease, quandActuel, avecNomsAffiches };

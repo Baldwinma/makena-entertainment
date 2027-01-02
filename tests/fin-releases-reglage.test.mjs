@@ -33,7 +33,7 @@ test('fonctions de vente : une page lue juste après ne remet pas une valeur plu
   assert.deepEqual([lues, fins.finDe('a', tiers[0])], [0, '2027-01-31']);
   fins.noterDirecte(-Infinity);
   await chargerFins(lire);
-  assert.deepEqual([lues, fins.finDe('a', tiers[0])], [1, null]);
+  assert.deepEqual([lues, fins.finDe('a', tiers[0])], [4, null]);
 });
 
 test('panier : les propositions expirent à la date limite', async () => {

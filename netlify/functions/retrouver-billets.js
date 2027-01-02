@@ -7,7 +7,8 @@ const { champTropLong, motifExact } = require('./lib/champs');
 const { tropDEnvois, REPONSE_429 } = require('./lib/limite');
 const { delai } = require('./lib/delais');
 const { getBaseUrl } = require('./lib/url-site');
-const { nomsSoirees, nomAffiche, nomRelease } = require('./lib/noms-soirees');
+const { nomsSoirees, nomAffiche, nomRelease, quandActuel } = require('./lib/noms-soirees');
+const { chargerBilletsSite } = require('./lib/site-tickets');
 const QRCode = require('qrcode');
 const mails = require('./lib/emails-site');
 const gab = require('./lib/gabarit-mail');
@@ -80,7 +81,8 @@ exports.handler = async function (event) {
         return json(500, { error: 'We could not send the email. Please try again.' });
     }
     const depuis = hier();
-    const billets = (data || [])
+    await chargerBilletsSite(); /* soirée reportée dans l'Admin : sa nouvelle date compte */
+    const billets = (data || []).map(quandActuel)
         .map(b => ({ b, j: joursDe(b.event_date) }))
         .filter(({ j }) => !j || j.fin >= depuis)
         .sort((x, y) => (x.j?.debut || '9').localeCompare(y.j?.debut || '9'))

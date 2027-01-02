@@ -75,8 +75,10 @@ function getTicketDateKey(dateText) {
     return `${match[3]}-${month}-${match[2].padStart(2, '0')}`;
 }
 
-// Parses "3:30 AM" or "11 PM" into minutes from midnight
+// Parses "3:30 AM", "11pm", "22:00" or "22h30" into minutes from midnight
 function parseTimeToMinutes(timeStr) {
+    const h24 = String(timeStr).trim().match(/^([01]?\d|2[0-4])(?::([0-5]\d)|h([0-5]\d)?)$/i);
+    if (h24) return (Number(h24[1]) % 24) * 60 + Number(h24[2] || h24[3] || 0);
     const m = String(timeStr).trim().match(/^(\d{1,2})(?::(\d{2}))?\s*(AM|PM)$/i);
     if (!m) return null;
     let hours = parseInt(m[1], 10);
@@ -99,16 +101,18 @@ function getEventEndDatetime(dateText, timeText, lieu) {
     let startMinutes = null;
 
     if (timeText) {
-        const dashIdx = timeText.indexOf(' - ');
-        if (dashIdx !== -1) {
-            startMinutes = parseTimeToMinutes(timeText.slice(0, dashIdx).trim());
-            endMinutes = parseTimeToMinutes(timeText.slice(dashIdx + 3).trim());
+        /* horaires saisis librement dans l'Admin : tiret court ou long, avec ou sans espaces, « to » */
+        const bouts = timeText.split(/\s*[-–—]\s*|\s+to\s+/i);
+        if (bouts.length === 2) {
+            startMinutes = parseTimeToMinutes(bouts[0]);
+            endMinutes = parseTimeToMinutes(bouts[1]);
         }
     }
 
     // Fall back to end of event day if time is missing or unparseable
     const minutesFromMidnight = endMinutes !== null ? endMinutes : 23 * 60 + 59;
-    const isNextDay = startMinutes !== null && endMinutes !== null && endMinutes < startMinutes;
+    /* début illisible (« Doors 10 PM - 4 AM ») : une fin avant midi est celle du lendemain matin */
+    const isNextDay = endMinutes !== null && (startMinutes !== null ? endMinutes < startMinutes : endMinutes < 12 * 60);
 
     // Compute UTC offset for America/New_York on the event date
     const approxDate = new Date(Date.UTC(year, month - 1, day, 12, 0, 0));
@@ -327,7 +331,7 @@ async function listAvailability(supabase) {
     });
 
     const billets = listTicketDefinitions();
-    const ouverts = billets.filter(t => !buildAvailability(t.id, t, [], [], new Map(), soldOutDelayHours).soldOut);
+    const ouverts = billets.filter(t => !buildAvailability(t.id, t, [], [], overridesByTicket.get(t.id) || new Map(), soldOutDelayHours).soldOut);
     const parReservations = ouverts.filter(t => t.compteParReservations);
     const parBillets = ouverts.filter(t => !t.compteParReservations);
     const noms = [...new Set(parBillets.map(t => t.name))];

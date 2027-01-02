@@ -13,4 +13,19 @@ async function lire(supabase, ticket) {
     return (data || []).find(l => !l.ticket_id || !ticket.ticket_id) || null;
 }
 
-module.exports = { lire };
+/** Billets avec le lieu choisi dans l'Admin (une lecture pour tous) ; illisible : le lieu d'origine. */
+async function avecLieux(supabase, billets) {
+    const ids = [...new Set((billets || []).map(b => b && b.ticket_id).filter(Boolean))];
+    if (!ids.length) return billets || [];
+    const lieux = await lieuxDe(supabase, ids);
+    return billets.map(b => (lieux.get(b.ticket_id) ? { ...b, event_location: lieux.get(b.ticket_id) } : b));
+}
+async function lieuxDe(supabase, ids) {
+    try {
+        const { data, error } = await supabase.from('event_content_overrides').select('ticket_id, location').in('ticket_id', ids);
+        if (error) throw error;
+        return new Map((data || []).filter(l => l.location).map(l => [l.ticket_id, l.location]));
+    } catch (e) { console.error('contenu-soiree:', e && e.message); return new Map(); }
+}
+
+module.exports = { lire, avecLieux, lieuxDe };

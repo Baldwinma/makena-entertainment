@@ -88,17 +88,36 @@ function appliquer(ticketId, lieu, tiers, maintenant = new Date()) {
 
 /* ── pages du site : prix de départ (sans les ventes), à l'heure de la page ── */
 
+/* Prix et places changés dans la Billetterie (table ticket_config_overrides), pour les pages seulement : les ventes lisent la table elles-mêmes. */
+const CLE_PRIX = 'table:ticket_config_overrides';
+let prixPages = new Map();
+function definirPrix(valeur) {
+    let l = valeur;
+    try { if (typeof l === 'string') l = JSON.parse(l); } catch { return; }
+    if (Array.isArray(l)) prixPages = new Map(l.filter(x => x && Number.isInteger(x.price_cents)).map(x => [`${x.ticket_id}:${x.tier_id}`, x]));
+}
+function avecPrix(id, b) {
+    if (!b || !prixPages.size) return b;
+    const avant = getTicketTiers(b);
+    if (!avant.some(t => prixPages.has(`${id}:${t.id}`))) return b;
+    const tiers = avant.map(t => { const o = prixPages.get(`${id}:${t.id}`); return o ? { ...t, amount: o.price_cents, capacity: o.capacity ?? null } : t; });
+    return { ...b, amount: tiers[0].amount, tiers };
+}
+
 /** Releases d'un billet encore ouvertes selon les dates ; toujours au moins une. */
 function paliersOuverts(billet) { return (billet && billet._ouverts) || getTicketTiers(billet); }
 
 /** Billet du catalogue, avec le prix de la première release ouverte. Aucune release terminée : le billet tel quel. */
 function billetCourant(ticketId, maintenant = new Date()) {
-    const b = getTicketDefinition(ticketId);
-    if (!b || (!regles.communs.length && !regles.propres.size)) return b;
+    const b = avecPrix(ticketId, getTicketDefinition(ticketId));
+    if (!b) return b;
+    const releases = getTicketTiers(b), vendables = releases.filter(t => t.capacity !== 0);
+    /* release fermée à la main (0 place) : le prix de la suivante ; toutes fermées : le billet tel quel */
+    if (!regles.communs.length && !regles.propres.size) return !vendables.length || vendables.length === releases.length ? b : { ...b, amount: vendables[0].amount, _ouverts: vendables };
     const { tiers } = appliquer(ticketId, b.location, getTicketTiers(b).map(t => ({ ...t, soldOut: false })), maintenant);
     const finis = new Set(tiers.filter(t => t.termine).map(t => t.id));
-    if (!finis.size) return b;
-    const ouverts = getTicketTiers(b).filter(t => !finis.has(t.id));
+    const restantes = releases.filter(t => !finis.has(t.id)), places = restantes.filter(t => t.capacity !== 0), ouverts = places.length ? places : restantes;
+    if (ouverts.length === releases.length) return b;
     return { ...b, amount: ouverts[0].amount, _ouverts: ouverts };
 }
 
@@ -111,4 +130,4 @@ function prochaineFin(maintenant = Date.now()) {
     return Math.min(Infinity, ...instants);
 }
 
-module.exports = { CLE, MODES, dateOk, definir, noterDirecte, luDirectement, definirDestinations, finDe, instantFin, appliquer, paliersOuverts, billetCourant, prochaineFin };
+module.exports = { CLE, CLE_PRIX, definirPrix, MODES, dateOk, definir, noterDirecte, luDirectement, definirDestinations, finDe, instantFin, appliquer, paliersOuverts, billetCourant, prochaineFin };

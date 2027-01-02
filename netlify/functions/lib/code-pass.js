@@ -74,7 +74,7 @@ function regrouper(lignes, nomPass = () => 'VIP Infinite Pass') {
     }
     for (const b of vus.values()) {
         const valides = b.soirees.filter(s => !s.status || s.status === 'valid');
-        const dates = b.soirees.map(s => s.event_date).filter(Boolean);
+        const dates = b.soirees.map(s => s.event_date).filter(Boolean).sort((x, y) => (Date.parse(x) - Date.parse(y)) || 0); /* une soirée ajoutée plus tard a un numéro plus grand, pas une date plus tardive */
         b.event_name = nomPass(b);
         b.event_date = dates.length > 1 ? `${dates[0]} – ${dates[dates.length - 1]}` : dates[0] || b.event_date;
         b.event_time = null;

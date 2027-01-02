@@ -77,6 +77,13 @@ async function repondre(event) {
     let sessionMetadata;
     let validatedItems;
 
+    /* places d'un billet lues une seule fois par paiement ; relues après la réservation, plus bas */
+    const dispos = new Map();
+    const lireDispo = id => {
+        if (!dispos.has(id)) { const p = getAvailabilityForTicket(supabase, id); p.catch(() => {}); dispos.set(id, p); }
+        return dispos.get(id);
+    };
+
     async function validateCheckoutItem(ticketId, quantity) {
         const ticket = getTicketDefinition(ticketId);
         if (!ticket) {
@@ -86,7 +93,7 @@ async function repondre(event) {
             return { error: `${ticket.name} is not on sale yet.` };
         }
 
-        const availability = await getAvailabilityForTicket(supabase, ticketId);
+        const availability = await lireDispo(ticketId);
         if (!availability || !availability.activeTier) {
             return { error: availability && availability.passee ? `${ticket.name} is over.` : `${ticket.name} is sold out.` };
         }
@@ -120,6 +127,7 @@ async function repondre(event) {
             const id = item && item.ticketId;
             if (Number.isInteger(qty) && qty > 0) parBillet.set(id, (parBillet.get(id) || 0) + qty);
         }
+        for (const id of parBillet.keys()) if (getTicketDefinition(id) && !venteFermee(id)) lireDispo(id); /* toutes en même temps, jugées dans l'ordre */
         for (const [id, total] of parBillet) {
             if (total > 10) return json(400, { error: `Invalid quantity for ${id}.` });
             const verif = await validateCheckoutItem(id, total);

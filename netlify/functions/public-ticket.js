@@ -1,6 +1,6 @@
 const { getSupabase } = require('./lib/supabase');
 const { tropDEnvois, REPONSE_429 } = require('./lib/limite');
-const { nomsSoirees, nomAffiche, nomRelease } = require('./lib/noms-soirees');
+const { nomsSoirees, nomAffiche, nomRelease, quandActuel } = require('./lib/noms-soirees');
 const codePass = require('./lib/code-pass');
 
 function json(statusCode, body) {
@@ -45,7 +45,7 @@ exports.handler = async function(event) {
         if (e) { console.error('Public VIP ticket lookup error:', e); return json(500, { error: 'Unable to load ticket.' }); }
         const noms = await nomsSoirees();
         const pass = (lignes || []).filter(l => codePass.codeVip(l.ticket_code) === ticketCode).sort((a, b) => a.ticket_code.localeCompare(b.ticket_code));
-        const [b] = codePass.regrouper(pass.map(l => ({ ...l, event_name: nomAffiche(noms, l.ticket_id, l.event_name) })), codePass.nomVip(noms));
+        const [b] = codePass.regrouper(pass.map(quandActuel).map(l => ({ ...l, event_name: nomAffiche(noms, l.ticket_id, l.event_name) })), codePass.nomVip(noms));
         if (!b || b.status !== 'valid') return json(404, { error: 'Ticket not found.' });
         const baseUrl = getBaseUrl(event);
         return json(200, {
@@ -78,14 +78,15 @@ exports.handler = async function(event) {
 
     const baseUrl = getBaseUrl(event);
 
+    const noms = await nomsSoirees(), quand = quandActuel(ticket); /* après la lecture des soirées de l'Admin */
     return json(200, {
         ticket: {
             code: ticket.ticket_code,
             genre: codePass.genre(ticket.ticket_code),
-            eventName: nomAffiche(await nomsSoirees(), ticket.ticket_id, ticket.event_name),
-            eventDate: ticket.event_date,
-            eventTime: ticket.event_time,
-            eventLocation: (contentOverride && contentOverride.location) || ticket.event_location,
+            eventName: nomAffiche(noms, ticket.ticket_id, ticket.event_name),
+            eventDate: quand.event_date,
+            eventTime: quand.event_time,
+            eventLocation: (contentOverride && contentOverride.location) || quand.event_location,
             tierName: nomRelease(ticket.ticket_id, ticket.ticket_tier_id, ticket.ticket_tier_name),
             holderName: ticket.holder_name || 'Guest',
             status: ticket.checked_in ? 'Already Checked In' : 'Valid',

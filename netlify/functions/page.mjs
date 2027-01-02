@@ -1,7 +1,7 @@
 // Rend toutes les pages du site depuis leur contenu (admin → app_settings, sinon donnees/pages du dépôt).
 // Un fichier statique existant passe toujours avant (preferStatic). Cache CDN durable, purgé à chaque publication.
 import auth from './lib/admin-auth.js';
-import { chargerPage, chargerCommun, normaliser, ancienneAdresse } from './lib/site/contenu.mjs';
+import { CLES_BILLETTERIE, chargerPage, chargerCommun, normaliser, ancienneAdresse } from './lib/site/contenu.mjs';
 import { createHash } from 'node:crypto';
 import { rendrePage, THEME_INIT } from './lib/site/rendu.mjs';
 import { lienSur } from './lib/site/echappe.mjs';
@@ -16,11 +16,13 @@ export function lecteurSupabase(env = process.env) {
   const url = env.SUPABASE_URL, k = env.SUPABASE_SERVICE_ROLE_KEY;
   if (!url || !k) return async () => null;
   return async cle => {
-    const r = await fetch(`${url}/rest/v1/app_settings?select=value&key=eq.${encodeURIComponent(cle)}`, {
+    const prix = cle === fins.CLE_PRIX; /* prix et places de la Billetterie : une table à part, rendue en texte JSON comme un réglage */
+    const r = await fetch(`${url}/rest/v1/${prix ? 'ticket_config_overrides?select=ticket_id,tier_id,price_cents,capacity' : `app_settings?select=value&key=eq.${encodeURIComponent(cle)}`}`, {
       headers: { apikey: k, Authorization: `Bearer ${k}` }, signal: AbortSignal.timeout(DELAI_BASE_MS),
     });
-    if (!r.ok) throw new Error('app_settings ' + r.status);
+    if (!r.ok) throw new Error((prix ? 'prix ' : 'app_settings ') + r.status);
     const lignes = await r.json();
+    if (prix) return JSON.stringify(lignes);
     return lignes[0]?.value ?? null;
   };
 }
@@ -88,13 +90,20 @@ async function ancreSoiree(trouve, lire) {
   const dest = lienSur(trouve.contenu?.festival?.lien);
   if (!dest) return '/';
   try {
-    const f = await chargerPage({ chemin: normaliser(dest.split('#')[0]), lireReglage: lire });
+    const f = await chargerPage({ chemin: normaliser(dest.split('#')[0]), suivre: true, lireReglage: lire });
     const c = trouve.page.chemin, id = trouve.contenu?.billet_id;
     const ligne = (f?.contenu?.evenements || []).find(x => (x.page && normaliser(x.page) === c) || (id && x.billet_id === id));
     if (ligne && /^[\w-]+$/.test(String(ligne.id))) return `${dest.split('#')[0]}#soiree-${ligne.id}`;
   } catch { /* base en panne : le haut du programme */ }
   return `${dest.split('#')[0]}#programme`;
 }
+
+/** Adresse d'une redirection avec les paramètres de la visite (code ambassadeur, invitation, avis, retour de paiement, source), avant l'ancre. */
+const avecRequete = (cible, requete) => {
+  if (!requete || !cible.startsWith('/')) return cible; /* jamais vers un autre site */
+  const [c, ancre] = cible.split('#');
+  return c + (c.includes('?') ? '&' + requete.slice(1) : requete) + (ancre ? '#' + ancre : '');
+};
 
 export default async function page(req, _context, lireReglage = lecteurSupabase()) {
   const u = new URL(req.url);
@@ -115,7 +124,7 @@ export default async function page(req, _context, lireReglage = lecteurSupabase(
     if (!(objet(contenuForce) || (contenuForce === null && objet(textesForces))) || (textesForces !== null && !objet(textesForces))) return new Response('Bad Request', { status: 400, headers: { 'cache-control': 'private, no-store' } });
   }
   const base = surveiller(lireReglage);
-  base.lire(fins.CLE).catch(() => {}); /* lu en même temps que la page, repris par chargerPage */
+  for (const k of CLES_BILLETTERIE) base.lire(k).catch(() => {}); /* lu en même temps que la page, repris par chargerPage */
   const [trouve, commun, textes] = await Promise.all([chargerPage({ chemin: normaliser(u.pathname), apercu, lireReglage: base.lire, contenuForce }), chargerCommun(base.lire, 'en', { apercu }), textesForces || lireTextes(base.lire)]);
   const mode = ok => (apercu ? 'prive' : ok && !base.echec ? 'durable' : 'court');
   if (trouve) {
@@ -125,7 +134,7 @@ export default async function page(req, _context, lireReglage = lecteurSupabase(
        Interrupteur « Page ouverte (landing) » d'une soirée dans l'admin : cette soirée seule est servie en landing de campagne. */
     if (trouve.page.modele === 'evenement' && !apercu && trouve.contenu?.landing !== true && process.env.MK_SOIREES_OUVERTES !== '1') {
       const vers = await ancreSoiree(trouve, base.lire);
-      return new Response(null, { status: 302, headers: { location: vers, 'cache-control': 'public, max-age=0, must-revalidate', 'netlify-vary': 'query=apercu', 'netlify-cdn-cache-control': CDN.court, 'netlify-cache-tag': `site,page-${trouve.page.id}` } });
+      return new Response(null, { status: 302, headers: { location: avecRequete(vers, u.search), 'cache-control': 'public, max-age=0, must-revalidate', 'netlify-vary': 'query', 'netlify-cdn-cache-control': CDN.court, 'netlify-cache-tag': `site,page-${trouve.page.id}` } });
     }
     const sejour = trouve.page.modele === 'reservation' ? trouve.contenu?.sejour : trouve.page.modele === 'voyage' ? trouve.contenu?.tarifs?.reservation?.sejour : null;
     if (sejour) {
@@ -137,7 +146,7 @@ export default async function page(req, _context, lireReglage = lecteurSupabase(
     return new Response(rendrePage(trouve.page, trouve.contenu, { apercu, commun, textes }), { status: 200, headers: enTetes(`site,page-${trouve.page.id}`, mode(true) === 'durable' ? cacheCdn([trouve.contenu, commun], Date.now(), Math.min(fins.prochaineFin(), finSejour)) : mode(true)) });
   }
   const nouvelle = await ancienneAdresse(u.pathname, base.lire);
-  if (nouvelle) return new Response(null, { status: 301, headers: { location: nouvelle, 'cache-control': 'public, max-age=3600', 'netlify-vary': 'query=apercu', 'netlify-cdn-cache-control': CDN[base.echec ? 'court' : 'durable'], 'netlify-cache-tag': 'site' } });
+  if (nouvelle) return new Response(null, { status: 301, headers: { location: avecRequete(nouvelle, u.search), 'cache-control': 'public, max-age=3600', 'netlify-vary': 'query', 'netlify-cdn-cache-control': CDN[base.echec ? 'court' : 'durable'], 'netlify-cache-tag': 'site' } });
   const p404 = await chargerPage({ id: '404', lireReglage: base.lire });
   return new Response(rendrePage(p404.page, p404.contenu, { commun, textes }), { status: 404, headers: enTetes('site,page-404', apercu ? 'prive' : 'court') });
 }

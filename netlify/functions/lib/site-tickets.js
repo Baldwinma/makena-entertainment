@@ -132,14 +132,18 @@ function venteDesPages(pages) {
     }).filter(p => p.billets.length);
 }
 
-/** Pages destination publiées → billet : identifiant de sa destination (dates limites communes). */
-function destinationsDesPages(lignes, pages) {
+/** Programmes complétés → billet : identifiant de sa destination (dates limites communes). */
+function destinationsDesProgrammes(progs) {
     const map = new Map();
-    lignes.forEach((l, i) => {
-        if (!pages[i] || !Array.isArray(pages[i].evenements) || !l.key) return;
-        for (const p of venteDesPages([pages[i]])) for (const b of p.billets) if (!map.has(b.id)) map.set(b.id, String(l.key).slice('site:page:en:'.length));
-    });
+    for (const { id, contenu } of progs) for (const p of venteDesPages([contenu])) for (const b of p.billets) if (!map.has(b.id)) map.set(b.id, id);
     return map;
+}
+
+/** Ce que vend une destination : son programme enregistré, et les soirées que leur page y ajoute (auto). Page du dépôt jamais republiée : ces soirées seules. */
+function venteDuProgramme({ contenu, brut, ajoutes, depot }) {
+    const plus = contenu.evenements.filter(ev => ajoutes.has(ev.billet_id));
+    return venteDesPages([{ ...contenu, evenements: [...(depot ? [] : brut), ...plus], packages: depot ? null : contenu.packages }])
+        .map(p => ({ ...p, billets: p.billets.map(b => (ajoutes.has(b.id) ? { ...b, auto: true } : b)) }));
 }
 
 /** Programme des destinations publiées (pass du groupe) ; en cas d'échec, les groupes connus restent. */
@@ -150,18 +154,27 @@ async function chargerGroupes(lire) {
         const archives = new Set(vues.filter(p => p.statut === 'archive').map(p => `site:page:en:${p.id}`)), ids = vues.map(p => p.id);
         if (!ids.length) { setVentePages([]); fins.definirDestinations(null); return setGroupesPass({}); }
         const toutes = await lire(ids.map(id => `site:page:en:${id}`)), lireDe = l => { try { return JSON.parse(l.value); } catch { return null; } };
-        const lignes = toutes.filter(l => !archives.has(l.key)), pages = lignes.map(lireDe);
-        setGroupesPass(groupesDesPages(pages.filter(d => d && Array.isArray(d.evenements))));
+        const contenus = new Map(toutes.map(l => [l.key.slice('site:page:en:'.length), lireDe(l)]).filter(([, c]) => c && typeof c === 'object'));
+        const progs = (await import('./site/programmes.mjs')).programmes(vues, contenus);
+        setGroupesPass(groupesDesPages(progs.filter(p => !p.depot || p.ajoutes.size).map(p => p.contenu)));
         /* page archivée : ses billets ne se vendent plus, sauf par une page en ligne */
         const fermees = venteDesPages(toutes.filter(l => archives.has(l.key)).map(lireDe));
         /* page du dépôt jamais republiée dans l'Admin : en ligne elle aussi, ses billets restent comme avant */
         const defauts = fermees.length ? (await import('./site/defauts.gen.mjs')).DEFAUTS : {}, lues = new Set(toutes.map(l => l.key));
         const ailleurs = new Set(venteDesPages(Object.entries(defauts).filter(([id]) => !archives.has(`site:page:en:${id}`) && !lues.has(`site:page:en:${id}`)).map(([, d]) => d)).flatMap(p => p.billets.map(b => b.id)));
-        setVentePages([...venteDesPages(pages), ...fermees.map(p => ({ ...p, archive: true, billets: p.billets.filter(b => !ailleurs.has(b.id)) }))]);
-        fins.definirDestinations(destinationsDesPages(lignes, pages));
+        const soirees = vues.filter(p => p.statut === 'publie' && p.modele === 'evenement').map(p => contenus.get(p.id));
+        setVentePages([...progs.flatMap(venteDuProgramme), ...venteDesPages(soirees), ...fermees.map(p => ({ ...p, archive: true, billets: p.billets.filter(b => !ailleurs.has(b.id)) }))]);
+        fins.definirDestinations(destinationsDesProgrammes(progs.filter(p => !p.depot || p.ajoutes.size)));
     } catch (error) {
         console.error('programme des destinations non chargé :', error.message);
     }
+}
+
+const CLE_BILLETS = 'site:billets';
+/** Pages du site : billets et releases de l'Admin lus par le lecteur de la page (texte JSON) ; illisible : les derniers connus restent. */
+function definirPourPages({ billets, paliers }) {
+    if (billets !== undefined) try { appliquer(billets ? JSON.parse(billets) : []); } catch (e) { console.error('site:billets illisible :', e.message); }
+    if (paliers !== undefined) setPaliersSite(lirePaliers(paliers));
 }
 
 /** Lit site:billets (cache 60 s). Ne lève jamais : en cas d'échec, la dernière liste connue reste. */
@@ -225,4 +238,4 @@ async function chargerFins({ env = process.env, f = fetch } = {}) {
 function oublierCache() {
     fins.noterDirecte(-Infinity); chargeA = -Infinity; echecA = -Infinity; }
 
-module.exports = { appliquer, chargerBilletsSite, chargerFins, groupesDesPages, oublierCache, venteDesPages, versCatalogue, CLE_PALIERS, paliersValides, lirePaliers };
+module.exports = { CLE_BILLETS, definirPourPages, appliquer, chargerBilletsSite, chargerFins, groupesDesPages, oublierCache, venteDesPages, versCatalogue, CLE_PALIERS, paliersValides, lirePaliers };

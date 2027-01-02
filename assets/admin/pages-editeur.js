@@ -75,7 +75,7 @@ export async function afficherPage(ctx, id, { restaurer = null, section = 1 } = 
     occupe(true); bt.setAttribute('aria-busy', 'true');
     try {
       const contenu = f.valeurs();
-      const r = await api('', { action, id, contenu, version: versions[cle], ...(action === 'publier' ? { versionBrouillon: versions.brouillon ?? null, depasse: d.depasse === true } : { versionPublie: versions.publie ?? null }) });
+      const r = await api('', { action, id, contenu, version: versions[cle], ...(action === 'publier' ? { versionBrouillon: versions.brouillon ?? null, depasse: d.depasse === true } : d.depasse ? {} : { versionPublie: versions.publie ?? null }) });
       versions[cle] = r.version; depart = contenu;
       if (action === 'publier') {
         if (r.versionIndex) index.versionIndex = r.versionIndex;

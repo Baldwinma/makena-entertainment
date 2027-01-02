@@ -1,10 +1,20 @@
 // Fuseau du lieu d'une soirée et décalage horaire à une date donnée.
 
-/** Fuseau du lieu de la soirée : Portugal, France, sinon côte Est des États-Unis. */
+const LIEUX = [
+    [/portug|portim|algarve|lisbo|carvoeiro|albufeira|\bfaro\b|\bporto\b/i, 'Europe/Lisbon'],
+    [/paris|france|marseille|\blyon\b|\bnice\b|cannes/i, 'Europe/Paris'],
+    [/london|londres|united kingdom|england|manchester|birmingham/i, 'Europe/London'],
+    [/spain|espa[nñ]a|ibiza|barcelona|madrid|marbella/i, 'Europe/Madrid'],
+    [/belgi|brussels|bruxelles/i, 'Europe/Brussels'],
+    [/netherlands|amsterdam|rotterdam/i, 'Europe/Amsterdam'],
+    [/germany|berlin|hamburg|frankfurt/i, 'Europe/Berlin'],
+    [/ghana|accra/i, 'Africa/Accra']
+];
+
+/** Fuseau du lieu de la soirée ; lieu inconnu ou vide : côte Est des États-Unis. */
 function fuseauDuLieu(lieu) {
-    if (/portug|portim|algarve|lisbo|carvoeiro/i.test(lieu || '')) return 'Europe/Lisbon';
-    if (/paris|france/i.test(lieu || '')) return 'Europe/Paris';
-    return 'America/New_York';
+    const l = LIEUX.find(([mots]) => mots.test(lieu || ''));
+    return l ? l[1] : 'America/New_York';
 }
 
 // Returns UTC offset in minutes for the given time zone at the given date

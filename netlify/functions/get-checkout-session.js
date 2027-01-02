@@ -108,7 +108,7 @@ exports.handler = async function(event) {
 
         const noms = await nomsSoirees();
         /* VIP : un seul billet et un QR (or) pour toutes ses soirées ; Elite / 3X : un QR par soirée (orange / cyan) */
-        const affiches = codePass.regrouper(avecNomsAffiches(valables, noms), codePass.nomVip(noms));
+        const affiches = codePass.regrouper(await require('./lib/contenu-soiree').avecLieux(require('./lib/supabase').getSupabase(), avecNomsAffiches(valables, noms)), codePass.nomVip(noms));
         const tickets = await Promise.all(affiches.map(async ticket => {
             const checkInUrl = `${baseUrl}/admin?ticket=${encodeURIComponent(ticket.ticket_code)}`;
             const ticketPageUrl = `${baseUrl}/ticket?ticket=${encodeURIComponent(ticket.ticket_code)}`;

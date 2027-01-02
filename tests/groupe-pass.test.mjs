@@ -52,9 +52,9 @@ test('les billets du site chargent aussi le programme des destinations (paiement
 
 test('la page destination : carte du pass et choix des soirées incluent la nouvelle soirée', async () => {
   const { default: page } = await import('../netlify/functions/page.mjs');
-  site.appliquer([NOUVEAU]);
+  /* la page lit les billets dans la base, comme en ligne */
   /* Portimão est « annoncé » dans le dépôt (achat fermé, pas de feuille de choix) : servi en vente, comme dans aide.mjs */
-  const lire = async k => (k === 'site:page:en:portimao' ? JSON.stringify({ ...PAGE, statut: 'en_vente', ouverture: '' }) : null);
+  const lire = async k => (k === 'site:page:en:portimao' ? JSON.stringify({ ...PAGE, statut: 'en_vente', ouverture: '' }) : k === 'site:billets' ? JSON.stringify([NOUVEAU]) : null);
   const html = await (await page(new Request('https://makenaevents.com/portimao'), {}, lire)).text();
   const carte = html.match(/data-pass="pt27_pass_3"[^>]*data-soirees="([^"]*)"/);
   assert.ok(carte && carte[1].split(' ').includes('site_neon_night'), 'data-soirees');

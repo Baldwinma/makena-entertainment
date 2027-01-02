@@ -193,7 +193,10 @@ async function enregistrer(base, purger, qui, corps) {
   if (action === 'publier') { const refus = await publierReservation(base, purger, qui, p, contenu, langue); if (refus) return refus; }
   const avant = action === 'publier' ? await base.lire(k) : null;
   const texte = JSON.stringify(completer(schema, contenu));
-  const aEcrire = action === 'brouillon' && 'versionPublie' in corps ? JSON.stringify({ ...JSON.parse(texte), _publie: corps.versionPublie ?? null }) : texte;
+  /* sans versionPublie (brouillon déjà dépassé) : il garde la version qu'il avait sous les yeux, l'avertissement revient à la publication */
+  const b0 = action === 'brouillon' && !('versionPublie' in corps) ? valeur(await base.lire(k)) : null;
+  const sur = action !== 'brouillon' ? undefined : 'versionPublie' in corps ? corps.versionPublie ?? null : b0 && '_publie' in b0 ? b0._publie : undefined;
+  const aEcrire = sur === undefined ? texte : JSON.stringify({ ...JSON.parse(texte), _publie: sur });
   const r = await base.ecrire(k, aEcrire, { version: version ?? null, qui });
   if (r.conflit) return conflit(r.conflit);
   if (action === 'brouillon') return json(200, { ok: true, version: r.version });

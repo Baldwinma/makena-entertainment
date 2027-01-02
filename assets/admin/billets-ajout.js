@@ -62,7 +62,7 @@ export function ouvrirAjout(ctx) {
     if (n.type === 'pass' && n.inclut.size < 2) return faute(t('bn_err_pass'), inclus.querySelector('input'));
     /* même préfixe que les billets de la destination : le nouveau se range avec eux */
     const prefixe = cleDe(ctx.dejaRange(n.dest) || n.dest);
-    const billet = { id: nouvelId(prefixe, titre, ctx.site.ids()), nom: titre, description: '', devise: m?.devise === 'eur' ? 'eur' : 'usd', date: n.date, heure: n.heure.trim(), lieu: '', actif: false,
+    const billet = { id: nouvelId(prefixe, titre, ctx.site.ids()), nom: titre, description: '', devise: m?.devise === 'eur' ? 'eur' : 'usd', date: n.date, heure: n.heure.trim(), lieu: de(n.dest).map(b => ctx.lieux.get(b.id)?.defaultLocation).find(Boolean) || '', /* lieu de la destination : l'heure de fin en dépend */ actif: false,
       inclut: n.type === 'pass' ? [...n.inclut].map(billet => ({ billet })) : [], paliers: (m?.phases || []).map(p => ({ nom: p.nom, prix: (p.prix || 0) / 100, capacite: p.cap, seuil: 10 })) };
     envoi = true; bouton.disabled = true;
     try {

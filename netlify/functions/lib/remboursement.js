@@ -1,6 +1,7 @@
 // Billets d'une commande remboursée : ils ne sont plus valables (contrôle à l'entrée, billet public, stocks).
 // N'écrit que des lignes existantes (statut « refunded ») ; aucune table créée ni modifiée.
-const { memeSoiree } = require('./ticket-catalog');
+const { memeSoiree, listTicketDefinitions } = require('./ticket-catalog');
+const { decouper } = require('./commande-multiple');
 
 /** Annule les billets de la commande payée par `paymentIntentId`.
  *  Avec `ticketId` : seulement ceux de cette soirée (soirée annulée dans un pass). Sans : toute la commande, et ses places.
@@ -9,18 +10,20 @@ async function annulerBilletsRembourses(supabase, { paymentIntentId, ticketId = 
     if (!supabase || !paymentIntentId) return 0;
     const { data: commandes, error: lecture } = await supabase
         .from('event_orders')
-        .select('id, stripe_session_id')
+        .select('id, stripe_session_id, event_name, amount_total')
         .eq('stripe_payment_intent_id', paymentIntentId);
     if (lecture) throw lecture;
     let total = 0;
     for (const commande of commandes || []) {
         const { data: billets, error: lectureBillets } = await supabase
             .from('event_tickets')
-            .select('ticket_code, ticket_id, event_name, event_date')
-            .eq('order_id', commande.id)
-            .eq('status', 'valid');
+            .select('ticket_code, ticket_id, event_name, event_date, ticket_tier_name, ticket_tier_amount, status')
+            .eq('order_id', commande.id);
         if (lectureBillets) throw lectureBillets;
-        const codes = (billets || []).filter(b => !ticketId || memeSoiree(b, ticketId)).map(b => b.ticket_code);
+        /* pass pris avec d'autres billets : ses billets portent le nom des soirées, pas le sien */
+        const duPass = ticketId && (decouper(commande, billets, listTicketDefinitions()) || []).find(p => p.evenement === ticketId);
+        const duPassCodes = new Set(duPass ? duPass.billets.map(b => b.ticket_code) : []);
+        const codes = (billets || []).filter(b => b.status === 'valid' && (!ticketId || memeSoiree(b, ticketId) || duPassCodes.has(b.ticket_code))).map(b => b.ticket_code);
         if (codes.length) {
             const { error } = await supabase
                 .from('event_tickets')
@@ -40,6 +43,8 @@ async function annulerBilletsRembourses(supabase, { paymentIntentId, ticketId = 
                 .in('stripe_session_id', [commande.stripe_session_id, ...(parts || []).map(p => 'grp_' + p.key.split(':').pop())]);
             if (error) throw error;
         }
+        /* soirées comptées pour le parrain qui a invité ce client : elles ne comptent plus */
+        if (commande.stripe_session_id && (codes.length || !ticketId)) await require('./invitations').retirerVente(supabase, commande.stripe_session_id, ticketId ? codes.length : null);
     }
     return total;
 }

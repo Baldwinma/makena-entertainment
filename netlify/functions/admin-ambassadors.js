@@ -4,7 +4,12 @@ const { getSupabase } = require('./lib/supabase');
 const { creerStripe } = require('./lib/stripe');
 const amb = require('./lib/ambassadeurs-site');
 const { nomsSoirees, nomAffiche } = require('./lib/noms-soirees');
-const { getTicketDefinition } = require('./lib/ticket-catalog');
+const { getTicketDefinition, listTicketDefinitions } = require('./lib/ticket-catalog');
+const { passDuBillet, valeurDuBillet, nomsDe, parPaquets } = require('./lib/commande-multiple');
+const { toutesLignes } = require('./lib/lignes');
+const { chargerBilletsSite } = require('./lib/site-tickets');
+
+const ANNULE = new Set(['refunded', 'cancelled']);
 // Commissions (Scout, Elite rétroactif) et remise des codes promo : Réglages › Ambassadeurs de l'admin.
 
 function json(statusCode, body) {
@@ -22,27 +27,30 @@ function calcCommission(sales, tier) {
     return Math.round(totalPaid * rate);
 }
 
-/** Session Stripe → noms actuels des soirées achetées (retrouvées par la commande et ses billets) ;
- *  ventes manuelles ou commande introuvable : absentes (le texte enregistré reste affiché). */
-async function nomsActuelsDesVentes(supabase, ventes) {
+/** Commandes et billets derrière les ventes ; ventes manuelles ou commande introuvable : absentes. Lève si la base échoue :
+ *  une commission calculée sans les remboursements serait trop haute. */
+async function commandesDesVentes(supabase, ventes) {
     const sessions = [...new Set(ventes.map(v => v.stripe_session_id).filter(s => s && !/^manual_/.test(s)))];
-    const resultat = new Map();
-    if (!sessions.length) return resultat;
-    try {
-        const { data: commandes, error } = await supabase.from('event_orders').select('id, stripe_session_id').in('stripe_session_id', sessions);
-        if (error || !commandes?.length) return resultat;
-        const { data: billets, error: e2 } = await supabase.from('event_tickets').select('order_id, ticket_id').in('order_id', commandes.map(c => c.id));
-        if (e2 || !billets?.length) return resultat;
-        const noms = await nomsSoirees();
-        for (const c of commandes) {
-            const liste = [...new Set(billets.filter(b => b.order_id === c.id && b.ticket_id)
-                .map(b => nomAffiche(noms, b.ticket_id, getTicketDefinition(b.ticket_id)?.name)).filter(Boolean))];
-            if (liste.length) resultat.set(c.stripe_session_id, liste.join(', '));
-        }
-    } catch (e) {
-        console.error('ambassadeurs : noms actuels non chargés', e.message);
-    }
-    return resultat;
+    const commandes = await parPaquets(sessions, l => toutesLignes(() => supabase.from('event_orders').select('id, stripe_session_id, event_name').in('stripe_session_id', l).order('id')));
+    const billets = await parPaquets(commandes.map(c => c.id), l => toutesLignes(() => supabase.from('event_tickets')
+        .select('order_id, ticket_id, ticket_tier_name, ticket_tier_amount, status').in('order_id', l).order('id')));
+    return new Map(commandes.map(c => [c.stripe_session_id, { ...c, billets: billets.filter(b => b.order_id === c.id) }]));
+}
+
+/** Noms actuels des soirées achetées ; '' si inconnus (le texte enregistré reste affiché). */
+const nomsDesBillets = (noms, billets) => [...new Set(billets.filter(b => b.ticket_id)
+    .map(b => nomAffiche(noms, b.ticket_id, getTicketDefinition(b.ticket_id)?.name)).filter(Boolean))].join(', ');
+
+/** Vente sans ses billets remboursés : ils ne comptent ni pour la commission ni pour le niveau Elite. */
+function sansRembourses(vente, commande) {
+    const billets = commande ? commande.billets : [], rendus = billets.filter(b => ANNULE.has(b.status));
+    if (!rendus.length) return vente;
+    const noms = nomsDe(commande), definitions = listTicketDefinitions();
+    const valeur = l => l.reduce((s, b) => s + valeurDuBillet(b, passDuBillet(b, noms, definitions)), 0);
+    const total = valeur(billets), part = total ? valeur(rendus) / total : rendus.length / billets.length;
+    const rendu = Math.round((vente.amount_paid_cents || 0) * part);
+    return { ...vente, refunded_cents: rendu, tickets_count: Math.max(0, (vente.tickets_count || 0) - rendus.length),
+        amount_paid_cents: (vente.amount_paid_cents || 0) - rendu, discount_amount_cents: Math.round((vente.discount_amount_cents || 0) * (1 - part)) };
 }
 
 exports.handler = async function(event) {
@@ -77,15 +85,25 @@ exports.handler = async function(event) {
         let salesByAmbassador = {};
         if (ambassadors.length) {
             const ids = ambassadors.map(a => a.id);
-            const { data: allSales } = await supabase
+            let allSales, commandes;
+            try {
+                await chargerBilletsSite();
+                allSales = await parPaquets(ids, l => toutesLignes(() => supabase
                 .from('ambassador_sales')
                 .select('id, ambassador_id, discount_code, stripe_session_id, customer_name, customer_email, event_names, tickets_count, amount_paid_cents, amount_before_discount_cents, discount_amount_cents, purchased_at')
-                .in('ambassador_id', ids)
-                .order('purchased_at', { ascending: false });
+                .in('ambassador_id', l)
+                .order('purchased_at', { ascending: false })
+                .order('id')));
+                commandes = await commandesDesVentes(supabase, allSales);
+            } catch (err) {
+                console.error('admin ambassadors sales error:', err);
+                return json(500, { error: 'Failed to load ambassadors.' });
+            }
 
-            const noms = await nomsActuelsDesVentes(supabase, allSales || []);
-            (allSales || []).forEach(sale => {
-                if (noms.has(sale.stripe_session_id)) sale = { ...sale, event_names: noms.get(sale.stripe_session_id) };
+            const noms = await nomsSoirees();
+            allSales.forEach(vente => {
+                const commande = commandes.get(vente.stripe_session_id);
+                const sale = { ...sansRembourses(vente, commande), ...(commande && nomsDesBillets(noms, commande.billets) ? { event_names: nomsDesBillets(noms, commande.billets) } : {}) };
                 if (!salesByAmbassador[sale.ambassador_id]) salesByAmbassador[sale.ambassador_id] = [];
                 salesByAmbassador[sale.ambassador_id].push(sale);
             });

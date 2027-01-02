@@ -15,7 +15,7 @@ async function noterRemboursement(supabase, { paymentIntentId, refundId, par, mo
         updated_by: par
     }, { onConflict: 'key' });
     if (error) throw new Error(error.message);
-    return { par, montant, le };
+    return { par, montant, soiree, le };
 }
 
 /** Traces par paiement : Map(paymentIntentId → [{ par, montant, soiree, le }]), la plus ancienne en premier. */

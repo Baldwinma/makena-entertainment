@@ -54,9 +54,21 @@ function enDevise(donnees, vers) {
   return {
     ...donnees,
     evenements: (donnees.evenements || []).map(e => ({ ...e, devise: vers, prix: (e.prix || []).map(p => ({ ...p, montant: c(p.montant, e.devise) })) })),
-    commandes: (donnees.commandes || []).map(x => ({ ...x, devise: vers, montant: c(x.montant, x.devise), remise: c(x.remise, x.devise), ...(x.reste ? { reste: c(x.reste, x.devise) } : {}) })),
+    commandes: (donnees.commandes || []).map(x => ({ ...x, devise: vers, montant: c(x.montant, x.devise), remise: c(x.remise, x.devise), ...(x.rembourse ? { rembourse: c(x.rembourse, x.devise) } : {}),
+      ...(x.parts ? { parts: x.parts.map(p => ({ ...p, montant: c(p.montant, x.devise), remise: c(p.remise, x.devise), rembourse: c(p.rembourse, x.devise) })) } : {}), ...(x.reste ? { reste: c(x.reste, x.devise) } : {}) })),
     voyages: (donnees.voyages || []).map(v => ({ ...v, devise: vers, paye: c(v.paye, v.devise), total: c(v.total, v.devise), reste: c(resteDe(v), v.devise) })),
   };
+}
+
+/** Commandes vues par soirée : un panier de plusieurs soirées donne une ligne par soirée, avec sa part ; les autres restent telles quelles. */
+export const parSoiree = commandes => commandes.flatMap(c => (c.parts?.length ? c.parts.map(({ ...p }) => ({ ...c, parts: null, type: undefined, ...p })) : [c]));
+
+const SOMMES = ['quantite', 'reelle', 'montant', 'remise', 'rembourse', 'annules', 'scannes'];
+/** Panier de plusieurs soirées dont le filtre ne garde qu'une partie : chiffres de ces soirées ; `entiere` = la commande complète. */
+function partielle(c, parts) {
+  const releases = new Map();
+  for (const r of parts.flatMap(p => p.releases || [])) { const x = releases.get(r.nom) || { nom: r.nom, n: 0 }; x.n += r.n; if (r.rendus) x.rendus = (x.rendus || 0) + r.rendus; releases.set(r.nom, x); }
+  return { ...c, ...Object.fromEntries(SOMMES.map(k => [k, parts.reduce((a, p) => a + (Number(p[k]) || 0), 0)])), releases: [...releases.values()], evenement: parts[0].evenement, parts, entiere: c };
 }
 
 const ORDRE_TYPES = ['pass', 'soiree'];
@@ -106,15 +118,14 @@ export function tableau(donnees, filtres = {}) {
   const voyagesVisibles = !f.type || f.type === 'voyage';
   const sansFiltreSoiree = !f.destination && !f.evenement;
 
-  const commandes = (donnees.commandes || []).filter(c => {
-    const i = infos(c);
-    return f.type !== 'voyage'
-      && dansPeriode(c.date, f)
-      && (!f.type || i.type === f.type)
-      && (!f.destination || i.destination === f.destination)
-      && (!f.evenement || c.evenement === f.evenement)
-      && cherche(f.q, c.nom, c.email, c.code, c.soiree);
-  });
+  const gardee = c => { const i = infos(c); return (!f.type || i.type === f.type) && (!f.destination || i.destination === f.destination) && (!f.evenement || c.evenement === f.evenement); };
+  const commandes = (donnees.commandes || []).filter(c => f.type !== 'voyage' && dansPeriode(c.date, f) && cherche(f.q, c.nom, c.email, c.code, c.soiree))
+    .flatMap(c => {
+      if (!c.parts?.length) return gardee(c) ? [c] : [];
+      const parts = c.parts.filter(gardee);
+      return !parts.length ? [] : parts.length === c.parts.length ? [c] : [partielle(c, parts)];
+    });
+  const lignesSoirees = parSoiree(commandes);
   const reservations = voyagesVisibles && (sansFiltreSoiree || f.destination === 'voyages')
     ? (donnees.voyages || []).filter(v => dansPeriode(v.date, f) && cherche(f.q, v.nom, v.email, v.ref, v.nomSejour))
     : [];
@@ -136,14 +147,17 @@ export function tableau(donnees, filtres = {}) {
 
   // Arbre destination > soirées
   const noeuds = new Map();
-  for (const c of commandes) {
+  const comptees = new Set(); /* un panier de deux soirées d'une même destination y est une seule commande */
+  for (const c of lignesSoirees) {
     const { destination } = infos(c);
     if (!noeuds.has(destination)) noeuds.set(destination, { id: destination, nom: nomDest.get(destination) || 'Autres', commandes: 0, billets: 0, reelle: 0, encaisse: {}, enfants: new Map() });
     const n = noeuds.get(destination);
     const id = c.evenement || c.soiree || '?';
     if (!n.enfants.has(id)) n.enfants.set(id, { id, nom: evs.get(id)?.nom || c.soiree || id, date: evs.get(id)?.date || '', commandes: 0, billets: 0, reelle: 0, encaisse: {} });
     for (const x of [n, n.enfants.get(id)]) {
-      x.commandes += 1;
+      const cle = x === n ? `${n.id}|${c.id}` : null;
+      if (!cle || !c.id || !comptees.has(cle)) x.commandes += 1;
+      if (cle) comptees.add(cle);
       x.billets += Number(c.quantite) || 0;
       x.reelle += Number(c.reelle) || Number(c.quantite) || 0;
       ajouter(x.encaisse, c.devise, c.montant);
@@ -179,7 +193,7 @@ export function tableau(donnees, filtres = {}) {
     .map((e, i) => {
       const montants = (e.prix || []).map(p => Number(p.montant) || 0);
       const caps = (e.prix || []).map(p => p.capacite);
-      const ventes = commandes.filter(c => c.evenement === e.id);
+      const ventes = lignesSoirees.filter(c => c.evenement === e.id);
       return {
         id: e.id, nom: e.nom, date: e.date || '', type: e.type || 'soiree', i,
         annee: String(e.annee || (/\b(20\d\d)\b/.exec(String(e.date || '')) || [])[1] || ''),

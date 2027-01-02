@@ -184,7 +184,7 @@ async function apresPaiement(supabase, session, nbSoirees, { envoyer, base = '',
     const conditions = voulus.some(c => !existants.has(PREFIXE_CADEAU + c.cadeau)) ? await conditionsCadeau(supabase, reglages, billets) : {};
     for (const { k, cadeau } of voulus) {
         if (existants.has(PREFIXE_CADEAU + cadeau)) continue;
-        const { error: e3 } = await supabase.from('app_settings').insert({ key: PREFIXE_CADEAU + cadeau, value: JSON.stringify({ parrain: via, email: parrain.email, k, offertes: reglages.offertes, ...conditions, le: new Date().toISOString() }), updated_at: new Date().toISOString(), updated_by: 'invitations' });
+        const { error: e3 } = await supabase.from('app_settings').insert({ key: PREFIXE_CADEAU + cadeau, value: JSON.stringify({ parrain: via, email: parrain.email, k, seuil: reglages.seuil, offertes: reglages.offertes, ...conditions, le: new Date().toISOString() }), updated_at: new Date().toISOString(), updated_by: 'invitations' });
         if (e3) { if (e3.code === '23505') continue; throw new Error('app_settings: ' + e3.message); } /* déjà créé en parallèle : son e-mail est parti */
         try {
             const m = messageCadeau({ nom: parrain.nom, cadeau, seuil: reglages.seuil, offertes: reglages.offertes, lien: base || '', fin: conditions.fin || '', ambassadeur: reglages.ambassadeur && base ? base.replace(/\/$/, '') + '/ambassador' : '' });
@@ -207,12 +207,33 @@ async function pourCommande(supabase, email) {
     return { code, seuil: reglages.seuil, faites: total % reglages.seuil, offertes: reglages.offertes, ambassadeur: reglages.ambassadeur && total >= reglages.seuil };
 }
 
+/** Achat d'un ami remboursé : ses soirées ne comptent plus. n = nombre retiré ; null = toutes. */
+async function retirerVente(supabase, session, n = null) {
+    const { data, error } = await supabase.from('app_settings').select('key, value').like('key', `${PREFIXE_VENTE}%:${session}`);
+    if (error) throw new Error('app_settings: ' + error.message);
+    for (const l of data || []) {
+        const v = lireJson(l.value) || {}, avant = Number(v.n) || 0, apres = n === null ? 0 : Math.max(0, avant - n);
+        if (apres !== avant) await ecrire(supabase, l.key, { ...v, n: apres, rendues: (Number(v.rendues) || 0) + avant - apres });
+    }
+}
+
+/** Le cadeau est-il toujours dû ? Non si des amis ont été remboursés et que le compte n'y est plus. */
+async function cadeauDu(supabase, cadeau) {
+    if (!cadeau.parrain) return true;
+    const { data, error } = await supabase.from('app_settings').select('value').like('key', `${PREFIXE_VENTE}${cadeau.parrain}:%`);
+    if (error) throw new Error('app_settings: ' + error.message);
+    const ventes = (data || []).map(l => lireJson(l.value) || {});
+    if (!ventes.some(v => Number(v.rendues) > 0)) return true;
+    const seuil = Number.isInteger(cadeau.seuil) ? cadeau.seuil : (await lireReglages(supabase)).seuil;
+    return ventes.reduce((s, v) => s + (Number(v.n) || 0), 0) >= seuil * (Number(cadeau.k) || 1);
+}
+
 /** Code tapé au paiement → définition de code promo « une soirée offerte » (une fois, pas les pass), ou null. */
 async function trouverCadeau(supabase, saisi) {
     const c = String(saisi || '').trim().toUpperCase();
     if (!FORMAT_CADEAU.test(c)) return null;
     const v = await lire(supabase, PREFIXE_CADEAU + c);
-    if (!v) return null;
+    if (!v || !(await cadeauDu(supabase, v))) return null;
     /* le nombre d'entrées offertes est celui du réglage au moment où le cadeau a été gagné */
     const n = Number.isInteger(v.offertes) && v.offertes >= OFFERTES_MIN && v.offertes <= OFFERTES_MAX ? v.offertes : 1;
     const def = { code: c, actif: true, type: 'soiree', valeur: n, portee: 'tout', pass: false, max: 1, cadeau: true };
@@ -237,4 +258,4 @@ async function bilan(supabase) {
     return [...liens.values()].filter(f => f.ventes > 0).sort((a, b) => b.soirees - a.soirees);
 }
 
-module.exports = { messageProgres, CLE, PREFIXE, PREFIXE_VENTE, PREFIXE_CADEAU, SEUIL_DEFAUT, SEUIL_MIN, SEUIL_MAX, OFFERTES_DEFAUT, OFFERTES_MIN, OFFERTES_MAX, VALIDITE_MAX, PORTEES, FORMAT, FORMAT_CADEAU, codeDe, cadeauDe, normaliser, lireReglages, apresPaiement, pourCommande, trouverCadeau, messageCadeau, bilan };
+module.exports = { messageProgres, CLE, PREFIXE, PREFIXE_VENTE, PREFIXE_CADEAU, SEUIL_DEFAUT, SEUIL_MIN, SEUIL_MAX, OFFERTES_DEFAUT, OFFERTES_MIN, OFFERTES_MAX, VALIDITE_MAX, PORTEES, FORMAT, FORMAT_CADEAU, codeDe, cadeauDe, normaliser, lireReglages, apresPaiement, retirerVente, pourCommande, trouverCadeau, messageCadeau, bilan };

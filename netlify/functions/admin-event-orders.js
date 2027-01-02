@@ -5,6 +5,8 @@ const { nomsSoirees, nomAffiche } = require('./lib/noms-soirees');
 const { getSupabase } = require('./lib/supabase');
 const { dejaRembourse } = require('./lib/remboursement');
 const { lireRemboursements } = require('./lib/journal');
+const { toutesLignes } = require('./lib/lignes');
+const { decouper, parPaquets } = require('./lib/commande-multiple');
 const { listTicketDefinitions, memeSoiree, soireesIncluses, choixDuPass } = require('./lib/ticket-catalog');
 
 function json(statusCode, body) {
@@ -54,6 +56,38 @@ async function enrichWithRefundStatus(orders, stripe) {
     });
 }
 
+const COLONNES = 'id, stripe_payment_intent_id, customer_name, customer_email, amount_total, currency, quantity, ticket_tier_summary, event_name, payment_status, purchased_at';
+
+/** Commandes payées, les plus récentes d'abord, toutes les pages (1000 lignes au plus par lecture). */
+const lireCommandes = (supabase, filtre) => toutesLignes(() => filtre(supabase.from('event_orders').select(COLONNES))
+    .eq('payment_status', 'paid')
+    .order('purchased_at', { ascending: false })
+    .order('id'));
+
+const lireBillets = (supabase, commandes) => parPaquets(commandes.map(o => o.id), ids => toutesLignes(() => supabase
+    .from('event_tickets')
+    .select('order_id, ticket_code, ticket_id, event_name, event_date, ticket_tier_name, ticket_tier_amount, status')
+    .in('order_id', ids)
+    .order('ticket_code')));
+
+/** Commandes de plusieurs articles qui contiennent cette soirée (seule ou par un pass), avec sa part du prix payé. */
+async function commandesDuPanier(supabase, ticketDef, passes) {
+    const noms = [ticketDef, ...passes].map(d => d.name);
+    const lots = await Promise.all(noms.map(nom => lireCommandes(supabase, q => q.like('event_name', `%${nom.replace(/[\\%_]/g, '\\$&')}%`))));
+    const definitions = listTicketDefinitions();
+    const commandes = [...new Map(lots.flat().map(o => [o.id, o])).values()].filter(o => String(o.event_name).includes(', ') && !definitions.some(d => d.name === o.event_name));
+    const parCommande = new Map();
+    for (const b of await lireBillets(supabase, commandes)) parCommande.set(b.order_id, [...(parCommande.get(b.order_id) || []), b]);
+    return commandes.map(o => {
+        const parts = decouper(o, parCommande.get(o.id), definitions) || [];
+        const tous = parts.flatMap(p => p.billets.map(b => ({ b, pass: p.evenement })));
+        const siens = tous.filter(x => x.pass === ticketDef.id || memeSoiree(x.b, ticketDef.id));
+        if (!siens.length) return null;
+        const entiere = siens.length === tous.length;
+        return { ...o, refundType: entiere ? 'full' : 'partial', refundAmount: entiere ? o.amount_total : siens.reduce((s, x) => s + x.b.valeur, 0), packageName: null };
+    }).filter(Boolean);
+}
+
 exports.handler = async function(event) {
     await chargerBilletsSite(); // billets ajoutés dans l'admin (site:billets), sans erreur si la base est en panne
     if (event.httpMethod !== 'GET') return json(405, { error: 'Method not allowed' });
@@ -78,45 +112,29 @@ exports.handler = async function(event) {
     const noms = await nomsSoirees();
 
     // Full refund orders — bought the cancelled event directly
-    const { data: directOrders, error: directError } = await supabase
-        .from('event_orders')
-        .select('id, stripe_payment_intent_id, customer_name, customer_email, amount_total, currency, quantity, ticket_tier_summary, payment_status, purchased_at')
-        .eq('event_name', ticketDef.name)
-        .eq('payment_status', 'paid')
-        .order('purchased_at', { ascending: false });
-
-    if (directError) {
+    let commandesDirectes;
+    try { commandesDirectes = await lireCommandes(supabase, q => q.eq('event_name', ticketDef.name)); } catch (directError) {
         console.error('admin-event-orders direct error:', directError);
         return json(500, { error: 'Failed to load orders.' });
     }
 
     /* même nom ≠ même soirée (2026/2027, deux brunchs) : on ne garde que les commandes dont un billet est bien de cette soirée */
-    let commandesDirectes = directOrders || [];
     const nom = String(ticketDef.name || '').trim().toLowerCase();
     if (commandesDirectes.length && listTicketDefinitions().some(t => t.id !== ticketId && String(t.name || '').trim().toLowerCase() === nom)) {
-        const { data: billets, error: errBillets } = await supabase
-            .from('event_tickets')
-            .select('order_id, ticket_id, event_date')
-            .in('order_id', commandesDirectes.map(o => o.id));
-        if (errBillets) {
+        let billets;
+        try { billets = await lireBillets(supabase, commandesDirectes); } catch (errBillets) {
             console.error('admin-event-orders tickets error:', errBillets);
             return json(500, { error: 'Failed to load orders.' });
         }
-        const bonnes = new Set((billets || []).filter(b => memeSoiree(b, ticketId)).map(b => b.order_id));
+        const bonnes = new Set(billets.filter(b => memeSoiree(b, ticketId)).map(b => b.order_id));
         commandesDirectes = commandesDirectes.filter(o => bonnes.has(o.id));
     }
 
     // Partial refund orders — bought a package that includes this event
     const passes = listTicketDefinitions().filter(t => (soireesIncluses(t.id) || []).includes(ticketId));
     const packageNames = passes.map(p => p.name);
-    const { data: packageOrders, error: packageError } = packageNames.length ? await supabase
-        .from('event_orders')
-        .select('id, stripe_payment_intent_id, customer_name, customer_email, amount_total, currency, quantity, ticket_tier_summary, event_name, payment_status, purchased_at')
-        .in('event_name', packageNames)
-        .eq('payment_status', 'paid')
-        .order('purchased_at', { ascending: false }) : { data: [], error: null };
-
-    if (packageError) {
+    let packageOrders;
+    try { packageOrders = packageNames.length ? await lireCommandes(supabase, q => q.in('event_name', packageNames)) : []; } catch (packageError) {
         console.error('admin-event-orders package error:', packageError);
         return json(500, { error: 'Failed to load package orders.' });
     }
@@ -125,41 +143,42 @@ exports.handler = async function(event) {
     const auChoix = listTicketDefinitions().filter(t => !passes.includes(t) && (choixDuPass(t.id)?.soirees || []).includes(ticketId));
     let rawChoix = [];
     if (auChoix.length) {
-        const { data: cmdChoix, error: errChoix } = await supabase
-            .from('event_orders')
-            .select('id, stripe_payment_intent_id, customer_name, customer_email, amount_total, currency, quantity, ticket_tier_summary, event_name, payment_status, purchased_at')
-            .in('event_name', auChoix.map(p => p.name))
-            .eq('payment_status', 'paid')
-            .order('purchased_at', { ascending: false });
-        const { data: billetsChoix, error: errBillets } = (cmdChoix || []).length ? await supabase
-            .from('event_tickets')
-            .select('order_id, ticket_id')
-            .in('order_id', cmdChoix.map(o => o.id)) : { data: [], error: null };
-        if (errChoix || errBillets) {
-            console.error('admin-event-orders choice-pass error:', errChoix || errBillets);
+        let cmdChoix, billetsChoix;
+        try {
+            cmdChoix = await lireCommandes(supabase, q => q.in('event_name', auChoix.map(p => p.name)));
+            billetsChoix = await lireBillets(supabase, cmdChoix);
+        } catch (err) {
+            console.error('admin-event-orders choice-pass error:', err);
             return json(500, { error: 'Failed to load package orders.' });
         }
         const parCommande = new Map();
-        for (const b of billetsChoix || []) if (b.ticket_id === ticketId) parCommande.set(b.order_id, (parCommande.get(b.order_id) || 0) + 1);
-        rawChoix = (cmdChoix || []).filter(o => parCommande.has(o.id)).map(o => {
+        for (const b of billetsChoix) if (b.ticket_id === ticketId) parCommande.set(b.order_id, (parCommande.get(b.order_id) || 0) + 1);
+        rawChoix = cmdChoix.filter(o => parCommande.has(o.id)).map(o => {
             const pass = auChoix.find(p => p.name === o.event_name);
             const unites = choixDuPass(pass.id).nombre * Math.max(Number(o.quantity) || 1, 1);
             return { ...o, refundType: 'partial', refundAmount: Math.round((o.amount_total || 0) / unites) * parCommande.get(o.id), packageName: nomAffiche(noms, pass.id, o.event_name) };
         });
     }
 
+    /* Panier de plusieurs soirées : une seule commande, aux noms séparés par « , ». Chaque soirée n'en rembourse que sa part. */
+    let rawPanier;
+    try { rawPanier = await commandesDuPanier(supabase, ticketDef, [...passes, ...auChoix]); } catch (err) {
+        console.error('admin-event-orders cart error:', err);
+        return json(500, { error: 'Failed to load orders.' });
+    }
+
     const rawFull = commandesDirectes.map(o => ({
         ...o, refundType: 'full', refundAmount: o.amount_total, packageName: null
-    }));
+    })).concat(rawPanier.filter(o => o.refundType === 'full'));
 
-    const rawPartial = (packageOrders || []).map(o => {
+    const rawPartial = packageOrders.map(o => {
         const pass = passes.find(p => p.name === o.event_name);
         return {
             ...o, refundType: 'partial',
             refundAmount: partDuPass(ticketId, pass, o.amount_total),
             packageName: nomAffiche(noms, pass && pass.id, o.event_name)
         };
-    }).concat(rawChoix);
+    }).concat(rawChoix, rawPanier.filter(o => o.refundType === 'partial'));
 
     // Remboursé réel chez Stripe, 5 commandes à la fois (limite de débit Stripe)
     const [lus, traces] = await Promise.all([

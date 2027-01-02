@@ -41,6 +41,7 @@ const direStatut = (c, st) => { const n = st === 'fois' || st === 'refus' ? paie
 const payeDe = c => (Number(c.montant) ? argent(c.montant, c.devise) : t('vc_offert'));
 
 export function ligneCommande(ctx, c) {
+  c = c.entiere ? { ...c.entiere, type: c.type } : c; /* filtre sur une soirée du panier : la ligne montre la commande complète */
   const st = statutDe(c), quoi = [c.type === 'voyage' ? t('vo_personnes', { n: nombre(c.quantite) }) : c.quantite > 1 ? `${nombre(c.quantite)} ×` : '', c.soiree].filter(Boolean).join(' ');
   return rang({ nom: c.nom || c.email || '—', valeur: payeDe(c), sous: quoi, sousDroite: [st === 'paye' ? null : el('span', { class: 'vz-st vz-st--' + st, texte: direStatut(c, st) }), st === 'paye' ? null : ', ', jourMois(c.date)],
     faire: () => panneauCommande(ctx, c), attrs: { 'data-vc-ouvrir': c.id } });
@@ -57,7 +58,7 @@ export function panneauCommande(ctx, c) {
       c.rembourse ? ligne('vc_d_rembourse', argent(c.rembourse, c.devise)) : null, c.fois ? ligne('vc_d_fois', t('vc_d_fois_n', { p: nombre(c.fois.payes), n: nombre(c.fois.fois) })) : null, c.reste ? ligne('vc_d_reste', argent(c.reste, c.devise)) : null,
       c.code ? ligne('vc_d_code', c.remise ? t('vc_d_remise', { c: c.code, m: argent(c.remise, c.devise) }) : c.code) : null,
       sc.total ? ligne('vc_d_entree', direScan(sc.faits, sc.total)) : null, ligne('vc_d_client', c.email), ligne('vc_d_paiement', c.paiement)),
-    soirees.length ? el('section', {}, el('h3', { texte: t('vc_d_soirees') }), el('ul', { class: 'vz-liste', role: 'list', 'data-vc-soirees': true }, ...soirees.map(x => el('li', {}, rang({ nom: x.nom, valeur: direScan(x.scannes, x.n), sous: jourMois(x.date) }))))) : null,
+    soirees.length ? el('section', {}, el('h3', { texte: t('vc_d_soirees') }), el('ul', { class: 'vz-liste', role: 'list', 'data-vc-soirees': true }, ...soirees.map(x => el('li', {}, rang({ nom: x.nom, valeur: direScan(x.scannes, x.n), sous: jourMois(x.date), faire: ctx.connue(x.id) ? () => ctx.ouvrirSoiree(x.id, { email: c.email }) : null, attrs: { 'data-vc-de-soiree': x.id } }))))) : null,
     el('div', { class: 'vz-actes' },
       c.fois && ctx.voirPlan ? el('button', { type: 'button', class: 'vz-bt', 'data-vc-plan': c.paiement, texte: t('vc_voir_plan'), onclick: async e => { const b = e.currentTarget; b.disabled = true; b.setAttribute('aria-busy', 'true'); await ctx.voirPlan(c.paiement); b.disabled = false; b.removeAttribute('aria-busy'); } }) : null,
       !voyage && ctx.connue(c.evenement) ? el('button', { type: 'button', class: 'vz-bt', 'data-vc-soiree': c.evenement, texte: t('vc_voir_soiree'), onclick: () => ctx.ouvrirSoiree(c.evenement) }) : null,

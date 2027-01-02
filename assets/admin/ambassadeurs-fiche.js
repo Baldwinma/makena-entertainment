@@ -13,7 +13,7 @@ etendre({
   am_err_code: ['Code refusé : 3 à 30 lettres, chiffres, « - » ou « _ ».', 'Code refused: 3 to 30 letters, digits, “-” or “_”.'],
   am_confirmer_refus: ['Refuser la candidature de {n} ?', 'Reject {n}’s application?'], am_confirmer_retrait: ['Retirer {n} ? Son code {c} ne marchera plus. Ses ventes restent comptées.', 'Remove {n}? Their code {c} will stop working. Their sales stay counted.'],
   am_confirmer_code: ['Remplacer {a} par {c} pour {n} ? L’ancien code ne marchera plus.', 'Replace {a} with {c} for {n}? The old code will stop working.'],
-  am_ventes: ['Ses ventes', 'Their sales'], am_ventes_vide: ['Aucune vente pour l’instant.', 'No sales yet.'], am_n_billets: ['{n} billets', '{n} tickets'], am_n_billet: ['1 billet', '1 ticket'],
+  am_rendu: ['remboursé {m}', 'refunded {m}'], am_ventes: ['Ses ventes', 'Their sales'], am_ventes_vide: ['Aucune vente pour l’instant.', 'No sales yet.'], am_n_billets: ['{n} billets', '{n} tickets'], am_n_billet: ['1 billet', '1 ticket'],
   am_t_billets: ['billets', 'tickets'], am_t_billets_1: ['billet', 'ticket'], am_t_ventes: ['de ventes', 'in sales'], am_t_com: ['gagnés', 'earned'], am_t_com_p: ['gagnés, {p} %', 'earned, {p}%'],
   am_encore: ['Encore {n} billets avant la commission Elite.', '{n} more tickets to the Elite commission.'], am_encore_1: ['Encore 1 billet avant la commission Elite.', '1 more ticket to the Elite commission.'],
   am_vente: ['Ajouter une vente hors ligne', 'Add an offline sale'], am_soiree: ['Soirée', 'Event'], am_nb: ['Billets', 'Tickets'], am_montant: ['Montant payé ($)', 'Amount paid ($)'], am_ajouter: ['Ajouter la vente', 'Add sale'],
@@ -61,7 +61,7 @@ export function ouvrirFiche(a, { agir, regle, saisie = {} }) {
 
   const ventes = a.sales || [];
   const blocVentes = ok || ventes.length ? el('div', { 'data-am-ventes': true }, el('h3', { texte: t('am_ventes') }), ventes.length ? el('ul', { class: 'am-ul', role: 'list' }, ...ventes.map(v => el('li', {}, rang({ nom: v.event_names || '—', valeur: dollars(v.amount_paid_cents),
-    sous: [v.customer_name, Number(v.tickets_count) === 1 ? t('am_n_billet') : t('am_n_billets', { n: v.tickets_count ?? 0 })].filter(Boolean).join(', '), sousDroite: jour(v.purchased_at) })))) : el('p', { class: 'vz-vide', texte: t('am_ventes_vide') }), ok ? venteHorsLigne() : null) : null;
+    sous: [v.customer_name, Number(v.tickets_count) === 1 ? t('am_n_billet') : t('am_n_billets', { n: v.tickets_count ?? 0 }), v.refunded_cents ? t('am_rendu', { m: dollars(v.refunded_cents) }) : ''].filter(Boolean).join(', '), sousDroite: jour(v.purchased_at) })))) : el('p', { class: 'vz-vide', texte: t('am_ventes_vide') }), ok ? venteHorsLigne() : null) : null;
 
   function venteHorsLigne() {
     const soiree = el('input', { name: 'soiree', autocomplete: 'off' }), nb = el('input', { name: 'billets', type: 'number', min: 1, step: 1, value: 1, inputmode: 'numeric' }), montant = el('input', { name: 'montant', type: 'number', min: 0, step: '0.01', inputmode: 'decimal' });

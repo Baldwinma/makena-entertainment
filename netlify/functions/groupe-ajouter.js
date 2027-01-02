@@ -3,7 +3,7 @@
 // et la nouvelle personne reçoit son lien. Refusé si le groupe est annulé, clos, expiré ou plein, ou s'il n'y a plus de place.
 const { chargerBilletsSite } = require('./lib/site-tickets');
 const { soireeMail } = require('./lib/soiree-mail');
-const { getTicketDefinition } = require('./lib/ticket-catalog');
+const { getTicketDefinition, venteFermee } = require('./lib/ticket-catalog');
 const { getSupabase } = require('./lib/supabase');
 const { getAvailabilityForTicket } = require('./lib/tier-availability');
 const { placesParSoiree, soireeManquante } = require('./lib/places-pass');
@@ -35,11 +35,12 @@ exports.handler = async function (event) {
         if (g.annule || g.clos || new Date(g.expire) <= new Date()) return json(409, { error: 'This group can’t take new people anymore.' });
         if (!nom || nom.length > 60) return json(400, { error: 'Enter a first name.' });
         if (email.length > 254 || !EMAIL.test(email)) return json(400, { error: 'Enter a valid email address.' });
-        if (g.parts.some(x => x.email === email)) return json(400, { error: 'This person is already in the group.' });
-        if (g.parts.length >= G.MAX_PERSONNES) return json(409, { error: `A group can have up to ${G.MAX_PERSONNES} people.` });
+        if (G.actives(g).some(x => x.email === email)) return json(400, { error: 'This person is already in the group.' });
+        if (G.actives(g).length >= G.MAX_PERSONNES || g.parts.length >= G.MAX_LIGNES) return json(409, { error: `A group can have up to ${G.MAX_PERSONNES} people.` });
 
         await chargerBilletsSite();
         const ticket = getTicketDefinition(g.ticketId);
+        if (venteFermee(g.ticketId)) return json(409, { error: 'This party is no longer on sale.' });
         const palier = (await getAvailabilityForTicket(supabase, g.ticketId) || { tiers: [] }).tiers.find(x => x.id === g.tierId);
         const plein = x => !x || (Number.isInteger(x.capacity) && x.sold + x.reserved >= x.capacity);
         /* prix fermé par sa date limite : comme pour un achat seul, il ne se vend plus */

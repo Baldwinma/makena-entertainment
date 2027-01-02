@@ -3,7 +3,7 @@
 // aucune nouvelle réservation, le webhook la passe à « paid » (metadata.groupe_resa).
 const { chargerBilletsSite } = require('./lib/site-tickets');
 const { creerStripe } = require('./lib/stripe');
-const { getTicketDefinition } = require('./lib/ticket-catalog');
+const { getTicketDefinition, venteFermee } = require('./lib/ticket-catalog');
 const { getSupabase } = require('./lib/supabase');
 const { fraisCarte } = require('./lib/paiement-fois');
 const { metaPacks } = require('./create-checkout-session');
@@ -34,7 +34,7 @@ async function repondre(event) {
 
         await chargerBilletsSite();
         const ticket = getTicketDefinition(g.ticketId);
-        if (!ticket) return json(410, { error: 'This ticket is no longer on sale.' });
+        if (!ticket || venteFermee(g.ticketId)) return json(410, { error: 'This ticket is no longer on sale.' });
         if (!(await prendreVerrou(supabase, g.id, k))) return json(409, { error: 'Your payment page is already opening. Try again in a moment.' });
         try { return await ouvrir(event, supabase, g, k, ticket, p.meta); }
         finally { await rendreVerrou(supabase, g.id, k); }

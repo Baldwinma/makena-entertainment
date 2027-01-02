@@ -8,7 +8,7 @@ const { getBaseUrl } = require('./lib/url-site');
 const { getAvailabilityForTicket } = require('./lib/tier-availability');
 const { nomsSoirees, liensSoirees, pagesMail } = require('./lib/noms-soirees');
 const { visuelPage } = require('./lib/annonce-mail');
-const { getTicketDefinition } = require('./lib/ticket-catalog');
+const { getTicketDefinition, venteFermee } = require('./lib/ticket-catalog');
 const mails = require('./lib/emails-site');
 const { message } = require('./lib/groupes');
 const { chargerBilletsSite } = require('./lib/site-tickets');
@@ -53,7 +53,7 @@ async function traiterAttente(supabase, {
     if (await charger() === false) throw new Error('ticket settings unavailable, nobody alerted');
     const ouverts = [];
     for (const billet of par.keys()) {
-        if (passee(billet, maintenant)) continue;
+        if (passee(billet, maintenant) || venteFermee(billet)) continue; /* retirée de la vente : ses places ne s'achètent pas */
         const d = await dispo(billet).catch(() => null);
         if (d && !d.soldOut && d.activeTier) ouverts.push(billet);
     }

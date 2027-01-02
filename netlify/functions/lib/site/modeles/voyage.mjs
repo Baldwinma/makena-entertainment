@@ -89,7 +89,7 @@ const href = l => e(lienSur(l) || '#');
 const STATUT = { passe: 'voyage.fini_statut', complet: 'partage.complet', en_vente: 'partage.en_vente', interet: 'voyage.interet_statut' };
 const fini = d => d.statut === 'complet' || d.statut === 'passe';
 const cache = (d, s) => !!(d.masquer && d.masquer[s]);
-const avecPrix = d => !cache(d, 'prix') && !!(d.tarifs && d.tarifs.liste && d.tarifs.liste.length);
+const avecPrix = d => d.statut !== 'passe' && !cache(d, 'prix') && !!(d.tarifs && d.tarifs.liste && d.tarifs.liste.length);
 const avecInteret = d => !cache(d, 'interet') && !!(d.interet && d.interet.trip) && !fini(d);
 const avecSuite = d => fini(d) && d.suite && d.suite.lien && d.suite.debut;
 

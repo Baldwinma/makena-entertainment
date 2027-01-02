@@ -141,7 +141,7 @@ const href = l => e(lienSur(l) || '#');
 /* preuve sociale sous la date : un chiffre fort + une phrase, réglables dans l'admin ; rien si vide */
 /* Preuve sociale : le chiffre agrandi et surligné, la première phrase, puis la suite dans un ton plus doux. */
 const fomo = d => {
-  const f = d.fomo || {}; if (!f.chiffre && !f.texte) return '';
+  const f = d.fomo || {}; if (d.statut === 'passe' || (!f.chiffre && !f.texte)) return '';
   const t = String(f.texte || ''), i = t.search(/[.!?]\s/), [un, suite] = i < 0 ? [t, ''] : [t.slice(0, i + 1), t.slice(i + 2)];
   return `\n  <p class="fs-fomo">${f.chiffre ? `<b>${e(f.chiffre)}</b> ` : ''}${e(un)}${suite ? ` <span class="fs-fomo-s">${e(suite)}</span>` : ''}</p>`;
 };
@@ -182,9 +182,9 @@ function haut(d) {
   <h1>${titreStyle(d)}</h1>
   ${embarquement(d)}${fomo(d)}
   <p class="fs-accroche">${e(d.accroche)}</p>
-  <div class="fs-cd" data-cible="${e(instant(d.debut, null, d.ville, d.pays))}" aria-hidden="true" hidden>${compte('festival.avant', true)}</div>
+  ${d.statut === 'passe' ? '' : `<div class="fs-cd" data-cible="${e(instant(d.debut, null, d.ville, d.pays))}" aria-hidden="true" hidden>${compte('festival.avant', true)}</div>`}
   ${annonceDe(d) && bientot(ouv(d.ouverture)) ? `<p class="fs-ouv mk-mono">${th('festival.vente_le', { date: `${jourMois(d.ouverture)}, ${d.ouverture.slice(0, 4)}` })}</p>` : ''}
-  <div class="fs-bt">${lesPasses(d).length ? `<a class="mk-btn mk-btn--org" href="#passes" data-mk-ev="fest_passes" data-s="${e(d.slug)}">${th('passes.cta')}</a>` : `<a class="mk-btn mk-btn--org" href="${href(d.inscription)}" ${attrNotif(d)} data-mk-ev="fest_notify" data-s="${e(d.slug)}">${th('partage.inscrire')}</a>`}${(d.evenements || []).length ? `<a class="mk-btn mk-btn--line" href="#programme">${th('festival.billets_unite')}</a>` : ''}</div>
+  <div class="fs-bt">${lesPasses(d).length ? `<a class="mk-btn mk-btn--org" href="#passes" data-mk-ev="fest_passes" data-s="${e(d.slug)}">${th('passes.cta')}</a>` : `<a class="mk-btn mk-btn--org" href="${href(d.inscription)}" ${attrNotif(d)} data-mk-ev="fest_notify" data-s="${e(d.slug)}">${th('partage.inscrire')}</a>`}${(d.evenements || []).length ? `<a class="mk-btn mk-btn--line" href="#programme">${th(d.statut === 'passe' ? 'festival.voir_programme' : 'festival.billets_unite')}</a>` : ''}</div>
  </div></div>
 </section>`;
 }
@@ -198,7 +198,7 @@ const jourMois = iso => { const t = jour(iso); return `${MOIS[t.m - 1]} ${t.j}`;
 /** Les deux annonces : « annonce » (billets affichés, achat fermé) et « annonce_cache » (aucun billet). */
 const annonceDe = d => d.statut === 'annonce' || d.statut === 'annonce_cache';
 /** Vente d'une soirée du programme : ouverte, aperçu (billets sans achat) ou cachée. */
-const venteDe = d => (d.statut === 'annonce' ? 'apercu' : d.statut === 'annonce_cache' ? 'cache' : 'ouvert');
+const venteDe = d => (d.statut === 'passe' ? 'fini' : d.statut === 'annonce' ? 'apercu' : d.statut === 'annonce_cache' ? 'cache' : 'ouvert');
 /** Annonce et date d'ouverture atteinte : la page est en vente. */
 const avecOuverture = d => (annonceDe(d) && ouv(d.ouverture) && !bientot(ouv(d.ouverture)) ? { ...d, statut: 'en_vente' } : d);
 /** La destination vend aujourd'hui : statut « en vente », ou annonce dont la date d'ouverture est atteinte. */
@@ -220,6 +220,7 @@ function carte(ev) {
 /** Bas de carte : « On sale … » avant l'ouverture ; au programme, le tiroir de billets de la soirée ; sinon le prix.
  *  Les pages des soirées sont archivées (2026-12-13) : tout se passe ici. */
 function achat(ev) {
+  if (ev._vente === 'fini') return `<p class="fs-px fs-bientot">${th('evenement.r_termine')}</p>`;
   if (ev._vente === 'cache') return bientot(ev._ouv) ? `<p class="fs-px fs-bientot">${th('festival.bientot', { date: jourMois(ev._ouv) })}</p>` : '';
   if (bientot(ev._ouv) && ev._vente !== 'apercu') return `<p class="fs-px fs-bientot">${th('festival.bientot', { date: jourMois(ev._ouv) })}</p>`;
   const px = prixDes(ev);
@@ -451,7 +452,7 @@ function avisSoirees(d) {
    Sans lieu saisi : la ville de la destination. Annonce cachée : pas de prix. */
 const lendemainDe = j => { const t = new Date(j + 'T12:00:00Z'); t.setUTCDate(t.getUTCDate() + 1); return t.toISOString().slice(0, 10); };
 function offreDe(ev, d, url) {
-  if (d.statut === 'annonce_cache') return null;
+  if (d.statut === 'annonce_cache' || d.statut === 'passe') return null;
   const b = ev.billet_id && fins.billetCourant(ev.billet_id);
   const prix = b ? fins.paliersOuverts(b).map(t => t.amount).filter(Number.isFinite) : [];
   if (!prix.length) return null;

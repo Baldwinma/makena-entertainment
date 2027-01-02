@@ -46,7 +46,7 @@ function carte(v) {
     + `<span class="vs-r"><span class="vs-j"><span class="mk-mono">${th('voyage.arrivee')}</span><b>${e(jourCourt(v.debut))}</b></span><span class="vs-tr">${AVION}</span><span class="vs-j"><span class="mk-mono">${th('voyage.depart')}</span><b>${e(jourCourt(v.fin))}</b></span></span>`
     + `<span class="vs-l"><span class="vs-lieu">${EPINGLE}${e(v.lieu)}</span>${n > 0 ? `<span class="vs-du mk-mono">${th('voyage.duree', { d: n + 1, n })}</span>` : ''}</span>`
     + `<span class="vs-t">${e(v.texte)}</span></span>`
-    + `<span class="vs-f">${v.prix_des ? `<span class="vs-px">${th('voyage.des')} <b>${e(v.prix_des)}</b></span>` : '<span></span>'}<span class="vs-bt vs-go">${th(BOUTON[v.statut])}${FLECHE}</span></span></a></li>`;
+    + `<span class="vs-f">${v.prix_des && v.statut !== 'passe' ? `<span class="vs-px">${th('voyage.des')} <b>${e(v.prix_des)}</b></span>` : '<span></span>'}<span class="vs-bt vs-go">${th(BOUTON[v.statut])}${FLECHE}</span></span></a></li>`;
 }
 
 export function rendre(d, ctx) {

@@ -16,6 +16,7 @@ import { voyagesAccueil } from './voyages-accueil.mjs';
 import { cibleAuto, suggestionDe } from './cible-auto.mjs';
 import { lienNotif, enVenteAujourdhui } from './modeles/festival.mjs';
 import { liensAuto } from './liens-auto.mjs';
+import { statutDuJour, destinationAVenir, dernierJour } from './dates-passees.mjs';
 
 export const BASE = 'https://makenaevents.com';
 export const cle = { index: 'site:index', page: (l, id) => `site:page:${l}:${id}`, brouillon: (l, id) => `site:brouillon:${l}:${id}`, historique: (l, id) => `site:historique:${l}:${id}` };
@@ -83,7 +84,8 @@ export async function chargerPage({ chemin, id, langue = 'en', apercu = false, l
   }
   contenu = contenu || DEFAUTS[page.id];
   if (!contenu || typeof contenu !== 'object') return null;
-  const complet = sansMasques(MODELES[page.modele].schema, completer(MODELES[page.modele].schema, avecNotif(page, contenu))); /* masqué dans l'admin : absent du site */
+  /* masqué dans l'admin : absent du site ; date passée : statut « passé » */
+  const complet = statutDuJour(page.modele, sansMasques(MODELES[page.modele].schema, completer(MODELES[page.modele].schema, avecNotif(page, contenu))));
   if (sansLiens) return { page, contenu: complet };
   await chargerFins(lireReglage); /* prix encore ouverts (« From … », release en cours) */
   if (page.modele === 'accueil') {
@@ -93,9 +95,13 @@ export async function chargerPage({ chemin, id, langue = 'en', apercu = false, l
   }
   if (complet.cible && complet.cible.destination && ['guide', 'formulaire', 'simple'].includes(page.modele)) {
     /* carte « prochain événement » : la destination choisie fait foi (dates, titre, photo, lien) */
-    const d = await destinationLiee(complet.cible.destination, lireReglage, index);
+    /* finie : la prochaine prend la place ; un guide garde la sienne (ses textes parlent d'elle) */
+    const voulue = await destinationLiee(complet.cible.destination, lireReglage, index);
+    const d = page.modele === 'guide' ? voulue : await aVenir(voulue, lireReglage, index);
+    if (voulue && !d) complet.cible = null;
     if (d) {
-      complet.cible = cibleAuto(complet.cible, d);
+      /* lieu et description de la photo saisis pour l'ancienne : ceux de la nouvelle */
+      complet.cible = cibleAuto(voulue && d._id !== voulue._id ? { ...complet.cible, lieu: '', photo_alt: '' } : complet.cible, d);
       if (signUp(complet.cible.inscription)) complet.cible.inscription = lienNotif(d, d._chemin) || complet.cible.inscription;
     }
   }
@@ -139,6 +145,11 @@ async function destinationLiee(id, lireReglage, index) {
   const p = typeof id === 'string' && (index || await lireIndex(lireReglage)).find(x => x.id === id && x.modele === 'festival' && x.statut === 'publie');
   const r = p && await chargerPage({ id: p.id, lireReglage, sansLiens: true }).catch(() => null);
   return r ? { ...r.contenu, _id: p.id, _chemin: p.chemin } : null;
+}
+
+/** La destination choisie tant qu'elle n'est pas finie, sinon la prochaine publiée, ou null. */
+async function aVenir(voulue, lireReglage, index) {
+  return !voulue || destinationAVenir(voulue) ? voulue && destinationAVenir(voulue) : destinationAVenir(null, await pagesLiees(lireReglage, ['festival'], { index }).catch(() => ({})));
 }
 
 /** Page citée par un champ « ref » de page, ou null. */
@@ -293,12 +304,14 @@ export async function chargerCommun(lireReglage, langue = 'en', { maintenant, ap
 /** Fenêtre de sortie : la destination choisie passe en tête des suggestions (3 au plus, sans doublon). */
 async function sortieLiee(commun, lireReglage) {
   const x = commun.sortie;
-  const d = x && x.destination && await destinationLiee(x.destination, lireReglage);
+  const d = x && x.destination && await aVenir(await destinationLiee(x.destination, lireReglage), lireReglage);
   if (!d || !/^\d{4}-\d{2}-\d{2}$/.test(d.debut || '')) return commun;
-  const base = (x.suggestions || []).length ? x.suggestions : commun.menu.flatMap(m => m.sous || []);
   const lien = h => normaliser(String(h || '').replace(SITE, '/'));
+  /* destination ou voyage fini : plus proposé */
+  const finis = new Set(Object.values(await pagesLiees(lireReglage, ['festival', 'voyage']).catch(() => ({}))).filter(p => p.statut === 'passe').map(p => p._chemin));
+  const base = ((x.suggestions || []).length ? x.suggestions : commun.menu.flatMap(m => m.sous || [])).filter(s => s && !finis.has(lien(s.href)));
   const suggestions = [suggestionDe(d, periodeCourte(d.debut, d.fin)), ...base.filter(s => s && s.href && s.texte && lien(s.href) !== d._chemin)].slice(0, 3);
-  return { ...commun, sortie: { ...x, suggestions } };
+  return { ...commun, sortie: { ...x, suggestions, fin: dernierJour(d) } }; /* fin : la page en cache expire quand la destination finit */
 }
 
 async function menuAuto(commun, lireReglage, maintenant) {

@@ -35,9 +35,10 @@ const CDN = {
  *  à la prochaine, pour qu'une vente s'ouvre à sa date sans nouvelle publication. */
 export function cacheCdn(contenu, maintenant = Date.now(), prixFin = Infinity) {
   const dates = [prixFin]; /* date limite d'une release : le prix de départ change à cet instant */
-  /* « ouverture » : la vente s'ouvre ce jour-là ; « debut », « fin », « date » : la page change le lendemain (passé, terminé) */
+  /* « ouverture » : la vente s'ouvre ce jour-là ; « debut », « fin », « date » : la page change le lendemain (passé, terminé),
+     puis encore un jour après (destination ou voyage fermé, dates-passees.mjs) */
   const JOUR = 86400000, SEUIL = { ouverture: 0, debut: JOUR, fin: JOUR, date: JOUR, fomo_fin: JOUR };
-  const voir = x => { if (Array.isArray(x)) x.forEach(voir); else if (x && typeof x === 'object') for (const [k, v] of Object.entries(x)) { if (Object.hasOwn(SEUIL, k) && typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v)) dates.push(Date.parse(v + 'T00:00:00Z') + SEUIL[k]); else voir(v); } };
+  const voir = x => { if (Array.isArray(x)) x.forEach(voir); else if (x && typeof x === 'object') for (const [k, v] of Object.entries(x)) { if (Object.hasOwn(SEUIL, k) && typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v)) { const t = Date.parse(v + 'T00:00:00Z') + SEUIL[k]; dates.push(t, ...(SEUIL[k] ? [t + JOUR] : [])); } else voir(v); } };
   voir(contenu);
   const prochaine = Math.min(...dates.filter(t => t > maintenant));
   if (!Number.isFinite(prochaine)) return CDN.durable;

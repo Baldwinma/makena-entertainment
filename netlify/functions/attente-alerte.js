@@ -6,7 +6,7 @@ const { toutesLignes } = require('./lib/lignes');
 const { envoyerResend } = require('./lib/echeances');
 const { BUDGET_MS } = require('./lib/envoi-lots');
 const { getBaseUrl } = require('./lib/url-site');
-const { getAvailabilityForTicket } = require('./lib/tier-availability');
+const { getAvailabilityForTicket, soireeFinie } = require('./lib/tier-availability');
 const { nomsSoirees, liensSoirees, pagesMail } = require('./lib/noms-soirees');
 const { visuelPage } = require('./lib/annonce-mail');
 const { getTicketDefinition, venteFermee } = require('./lib/ticket-catalog');
@@ -15,13 +15,6 @@ const { message } = require('./lib/groupes');
 const { chargerBilletsSite } = require('./lib/site-tickets');
 
 const PREFIXE = 'site:liste:attente:';
-
-/** Soirée finie : le lendemain de sa dernière date (« June 5 - June 13, 2027 » → 13 juin) est passé. Date illisible : pas finie. */
-function passee(billet, maintenant) {
-    const date = String(getTicketDefinition(billet)?.date || '');
-    const t = Date.parse(date.split(/\s+-\s+/).pop() + ' UTC');
-    return Number.isFinite(t) && maintenant.getTime() > t + 2 * 864e5;
-}
 
 /** Inscrits pas encore prévenus, par billet : Map billet → [{ key, v }]. */
 function enAttente(lignes) {
@@ -55,7 +48,7 @@ async function traiterAttente(supabase, {
     if (await charger() === false) throw new Error('ticket settings unavailable, nobody alerted');
     const ouverts = [];
     for (const billet of par.keys()) {
-        if (passee(billet, maintenant) || venteFermee(billet)) continue; /* retirée de la vente : ses places ne s'achètent pas */
+        if (soireeFinie(billet, maintenant) || venteFermee(billet)) continue; /* finie ou retirée de la vente : ses places ne servent plus */
         const d = await dispo(billet).catch(() => null);
         if (d && !d.soldOut && d.activeTier) ouverts.push(billet);
     }

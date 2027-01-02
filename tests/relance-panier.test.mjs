@@ -75,3 +75,17 @@ test('lien de l’e-mail (/#panier) : le panier gardé sur l’appareil s’ouvr
     }
   } finally { await b.close(); srv.close(); }
 });
+
+test('soirées toutes finies depuis : pas de « ton panier t’attend » ; une seule encore à venir suffit', async () => {
+  const { relancerPanier } = require('../netlify/functions/lib/relance-panier.js');
+  const place = id => ({ stripe_session_id: 'cs_exp_1', ticket_id: id });
+  const essai = async (places, quand) => {
+    const mails = [], b = fausseBase({ event_orders: [], app_settings: [], event_ticket_reservations: places });
+    await relancerPanier(b, SESSION(), async m => { mails.push(m); }, Date.parse(quand));
+    return mails.length;
+  };
+  const soirees = [place('pt27_welcome_party'), place('pt27_closing_night')];
+  assert.equal(await essai(soirees.slice(0, 1), '2027-06-06T12:00:00Z'), 0);
+  assert.equal(await essai(soirees, '2027-06-06T12:00:00Z'), 1);
+  assert.equal(await essai([], '2027-06-06T12:00:00Z'), 1, 'contenu inconnu : comme avant');
+});

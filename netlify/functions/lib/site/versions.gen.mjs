@@ -22,7 +22,7 @@ export const VERSIONS = {
  "/assets/site/groupe.js": "3ca73a2e4e",
  "/assets/site/guide.css": "b36e31abb6",
  "/assets/site/landing-soiree.js": "3dd776d18f",
- "/assets/site/landing.css": "1bdcc0066b",
+ "/assets/site/landing.css": "3bb053800b",
  "/assets/site/liens.css": "0df56068bd",
  "/assets/site/liens.js": "ca9ac78a1c",
  "/assets/site/page.css": "3d3fbb8821",

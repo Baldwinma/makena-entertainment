@@ -126,6 +126,12 @@ function getEventEndDatetime(dateText, timeText, lieu) {
     return new Date(utcMs);
 }
 
+/** Vrai dès que la soirée (ou le dernier jour d'un pass) est terminée ; billet inconnu ou date illisible : faux. */
+function soireeFinie(ticketId, maintenant = new Date()) {
+    const t = getTicketDefinition(ticketId), fin = t && getEventEndDatetime(t.date, t.time, t.location);
+    return !!fin && fin <= maintenant;
+}
+
 function buildAvailability(ticketId, ticket, soldTickets = [], reservations = [], overrideMap = new Map(), soldOutDelayHours = 24, now = new Date()) {
     const tiers = getTicketTiers(ticket);
     /* Portimão 2027 (soirées et pass) : en vente */
@@ -358,6 +364,7 @@ async function listAvailability(supabase) {
 module.exports = {
     buildAvailability,
     getEventEndDatetime,
+    soireeFinie,
     getAvailabilityForTicket,
     listAvailability
 };

@@ -84,3 +84,13 @@ test('soirée déjà passée (date du catalogue) : jamais d’alerte, même si d
   assert.equal(mails.length, 0);
   assert.equal(r.envoyes, 0);
 });
+
+test('soirée finie dans la nuit : plus d’alerte dès sa fin, même si la vente ferme plus tard', async () => {
+  const essai = async quand => {
+    const b = fausseBase({ app_settings: [ligne('pt27_welcome_party', 'eve@x.co')] }, { reel: true }), mails = [];
+    await traiterAttente(b, { charger: async () => true, envoyer: async m => { mails.push(m); }, dispo, liens, noms, maintenant: new Date(quand) });
+    return mails.length;
+  };
+  assert.equal(await essai('2027-06-05T18:00:00Z'), 1, 'avant la fin : la place sert encore');
+  assert.equal(await essai('2027-06-06T12:00:00Z'), 0);
+});

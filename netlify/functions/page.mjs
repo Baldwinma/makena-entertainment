@@ -126,11 +126,14 @@ export default async function page(req, _context, lireReglage = lecteurSupabase(
       const vers = await ancreSoiree(trouve, base.lire);
       return new Response(null, { status: 302, headers: { location: vers, 'cache-control': 'public, max-age=0, must-revalidate', 'netlify-vary': 'query=apercu', 'netlify-cdn-cache-control': CDN.court, 'netlify-cache-tag': `site,page-${trouve.page.id}` } });
     }
-    if (trouve.page.modele === 'reservation') {
+    const sejour = trouve.page.modele === 'reservation' ? trouve.contenu?.sejour : trouve.page.modele === 'voyage' ? trouve.contenu?.tarifs?.reservation?.sejour : null;
+    if (sejour) {
       // Prix et chambres du séjour : écran « Séjours » de l'admin (la même source que le paiement).
       try { trips.appliquerSejours(JSON.parse((await base.lire(trips.CLE)) || 'null')); } catch { /* base en panne : derniers séjours connus */ }
     }
-    return new Response(rendrePage(trouve.page, trouve.contenu, { apercu, commun, textes }), { status: 200, headers: enTetes(`site,page-${trouve.page.id}`, mode(true) === 'durable' ? cacheCdn([trouve.contenu, commun], Date.now(), fins.prochaineFin()) : mode(true)) });
+    /* la page change quand le séjour finit : le cache expire à cet instant */
+    const fin = sejour ? trips.finDesReservations(trips.TRIP_CONFIGS[sejour]) : Infinity, finSejour = fin > Date.now() ? fin : Infinity;
+    return new Response(rendrePage(trouve.page, trouve.contenu, { apercu, commun, textes }), { status: 200, headers: enTetes(`site,page-${trouve.page.id}`, mode(true) === 'durable' ? cacheCdn([trouve.contenu, commun], Date.now(), Math.min(fins.prochaineFin(), finSejour)) : mode(true)) });
   }
   const nouvelle = await ancienneAdresse(u.pathname, base.lire);
   if (nouvelle) return new Response(null, { status: 301, headers: { location: nouvelle, 'cache-control': 'public, max-age=3600', 'netlify-vary': 'query=apercu', 'netlify-cdn-cache-control': CDN[base.echec ? 'court' : 'durable'], 'netlify-cache-tag': 'site' } });

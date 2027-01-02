@@ -13,7 +13,7 @@
  const FN = '/.netlify/functions/';
  const dire = t => { msg.textContent = t || ''; };
  const poster = (nom, corps) => fetch(FN + nom, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(corps) })
-  .then(async r => ({ ok: r.ok, d: await r.json().catch(() => ({})) }));
+  .then(async r => ({ ok: r.ok, d: await r.json().catch(() => ({})) }), () => ({ ok: false, d: { error: T('reseau', 'Check your connection and try again.') } }));
 
  /* ---------- création ---------- */
  function creer() {

@@ -196,13 +196,16 @@ export function detailSoiree({ fonction, annoncer, signaler, surChangement = () 
     const liste = el('details', { class: 'mka-details' }, el('summary', { texte: t('ve_voir') }),
       el('ul', { class: 'mka-sc-liste' }, ...acheteurs.map(a => el('li', {}, el('span', { texte: a.name || '—' }), el('span', { class: 'mka-meta', texte: a.email })))),
       el('button', { type: 'button', class: 'mka-bt mka-bt--petit', texte: t('ve_copier'), onclick: async () => { try { await navigator.clipboard.writeText(acheteurs.map(a => a.email).join(', ')); annoncer(t('ve_copie'), { ton: 'ok' }); } catch { annoncer(t('err_reseau'), { ton: 'erreur' }); } } }));
+    /* même identifiant tant que l'envoi n'est pas entièrement passé : recliquer après une coupure n'écrit pas deux fois à la même personne */
+    let envoi = crypto.randomUUID();
     const envoyer = el('button', { type: 'button', class: 'mka-bt mka-bt--principal', 'data-ve-envoyer': true, disabled: !acheteurs.length, texte: t('ve_envoyer'), onclick: async () => {
       if (!objet.value.trim() || !message.value.trim()) { err.textContent = t('ve_err_email'); (objet.value.trim() ? message : objet).focus(); return; }
       if (!essai.fait()) return;
       if (!window.confirm(t('ve_confirmer_envoi', { n: acheteurs.length }))) return;
       envoyer.disabled = true;
       try {
-        const r = await fonction('admin-event-blast', { methode: 'POST', query: '?eventId=' + encodeURIComponent(id), corps: { eventId: id, subject: objet.value.trim(), body: message.value, envoi: crypto.randomUUID() } });
+        const r = await fonction('admin-event-blast', { methode: 'POST', query: '?eventId=' + encodeURIComponent(id), corps: { eventId: id, subject: objet.value.trim(), body: message.value, envoi } });
+        if (!r.failed?.length) envoi = crypto.randomUUID();
         remplir(res, el('p', { class: 'mka-note', texte: r.message || t('ve_envoye', { s: r.sent, t: r.total }) }), r.failed?.length ? el('p', { class: 'mka-err', texte: t('ve_echecs', { l: r.failed.map(f => f.email).join(', ') }) }) : null);
         annoncer(t('ve_envoye', { s: r.sent ?? 0, t: r.total ?? 0 }), { ton: r.failed?.length ? 'erreur' : 'ok' });
       } catch (e) { err.textContent = e.corps?.error || t('err_reseau'); } finally { envoyer.disabled = !acheteurs.length; }

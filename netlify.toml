@@ -33,7 +33,7 @@
   schedule = "6,16,26,36,46,56 * * * *"
 
 [functions."rappels-soirees"]
-  schedule = "17 10 * * *"
+  schedule = "17,37,57 10-12 * * *"
 
 # Pass VIP : une soirée ajoutée au pass est ouverte aux VIP déjà vendus, chaque heure.
 [functions."vip-soirees"]

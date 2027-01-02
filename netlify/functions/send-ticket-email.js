@@ -253,11 +253,7 @@ exports.handler = async function(event) {
         return json(403, { error: 'Tickets can only be sent to the purchaser email address.' });
     }
 
-    const { data: contentOverride } = await supabase
-        .from('event_content_overrides')
-        .select('location, description')
-        .eq('event_name', ticket.event_name)
-        .maybeSingle();
+    const contentOverride = await require('./lib/contenu-soiree').lire(supabase, ticket);
 
     if (contentOverride) {
         if (contentOverride.location) ticket = { ...ticket, event_location: contentOverride.location };

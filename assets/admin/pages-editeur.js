@@ -74,6 +74,7 @@ export async function afficherPage(ctx, id, { restaurer = null, section = 1 } = 
       const r = await api('', { action, id, contenu: f.valeurs(), version: versions[cle], ...(action === 'publier' ? { versionBrouillon: versions.brouillon ?? null } : {}) });
       versions[cle] = r.version;
       if (action === 'publier') {
+        if (r.versionIndex) index.versionIndex = r.versionIndex;
         versions.brouillon = null; page.statut = 'publie'; historique.recharger();
         if (r.chemin && r.chemin !== page.chemin) { page.chemin = r.chemin; majAdresse(); }
       }
@@ -95,7 +96,7 @@ export async function afficherPage(ctx, id, { restaurer = null, section = 1 } = 
   /* page publiée, dans un nouvel onglet : en tête sur ordinateur, avec l'adresse au téléphone */
   const live = page.chemin && id !== 'commun' ? el('a', { target: '_blank', rel: 'noopener', class: 'pg-voir', 'data-ad-live': true, title: t('voir_en_ligne_aide') }, t('voir_en_ligne'), picto('lien')) : null;
   const majAdresse = () => { live?.setAttribute('href', page.chemin); const c = fin.querySelector('[data-pg-chemin]'); if (c) c.textContent = page.chemin; };
-  const { section: fin, historique } = derniereSection({ ctx, page, nom, index, versions, recharger, live: surTel() ? live : null, surAdresse: () => { majAdresse(); direct?.maj(); } });
+  const { section: fin, historique } = derniereSection({ ctx, page, nom, index, versions, recharger, live: surTel() ? live : null, retablissable: d.retablissable !== false, surAdresse: () => { majAdresse(); direct?.maj(); } });
   majAdresse();
   f.element.append(fin);
   aidesLiens(f.element, liens);

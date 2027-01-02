@@ -1,5 +1,6 @@
 const { getSupabase } = require('./lib/supabase');
 const { requireRole } = require('./lib/admin-auth');
+const rendusSejour = require('./lib/rendus-sejour');
 const { chargerSejours, nomsSejours } = require('./lib/trips');
 
 function json(statusCode, body) {
@@ -19,8 +20,9 @@ exports.handler = async function (event) {
     const supabase = getSupabase();
     if (!supabase) return json(500, { error: 'Database not configured.' });
 
-    const [{ data: bookings, error: bookingsError }] = await Promise.all([
+    const [{ data: bookings, error: bookingsError }, rendus] = await Promise.all([
         supabase.from('trip_bookings').select('*').order('created_at', { ascending: false }),
+        rendusSejour.lire(supabase).catch(e => { console.error('admin-trip-bookings: refunds not read:', e.message); return new Map(); }),
         chargerSejours()
     ]);
 
@@ -50,6 +52,7 @@ exports.handler = async function (event) {
 
     const result = (bookings || []).map(b => ({
         ...b,
+        rendu: rendus.get(String(b.id)) || 0,
         guests: guestsByBooking[b.id] || []
     }));
 

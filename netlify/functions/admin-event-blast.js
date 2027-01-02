@@ -2,6 +2,7 @@ const mails = require('./lib/emails-site');
 const gab = require('./lib/gabarit-mail');
 const { envoyerParLots, adresseValide, idEnvoi } = require('./lib/envoi-lots');
 const { requireRole } = require('./lib/admin-auth');
+const { toutesLignes } = require('./lib/lignes');
 const { chargerBilletsSite } = require('./lib/site-tickets');
 /* chargé à l'usage : les tests injectent leur base et n'ont pas le client Supabase */
 const getSupabase = () => require('./lib/supabase').getSupabase();
@@ -28,25 +29,25 @@ async function getBuyers(supabase, ticketId) {
     const ticketDef = listTicketDefinitions().find(t => t.id === ticketId);
     if (!ticketDef) return [];
 
-    const [{ data: tickets, error: errBillets }, { data: ebImports, error: errImports }] = await Promise.all([
-        supabase
+    /* toutes les pages ; une lecture en échec lève : elle ne doit jamais ressembler à « aucun acheteur » */
+    const [tickets, ebImports] = await Promise.all([
+        toutesLignes(() => supabase
             .from('event_tickets')
             .select('holder_name, holder_email, ticket_code, ticket_tier_name, status, ticket_id, event_date')
             .eq('event_name', ticketDef.name)
             .eq('status', 'valid')
-            .then(r => r.error ? r : { ...r, data: (r.data || []).filter(l => memeSoiree(l, ticketId)) }),
-        supabase
+            .order('ticket_code')).then(l => l.filter(x => memeSoiree(x, ticketId))),
+        toutesLignes(() => supabase
             .from('eventbrite_imports')
             .select('holder_name, holder_email, event_id, quantity')
             .eq('event_id', ticketId)
+            .order('holder_email'))
     ]);
-    /* une lecture en échec ne doit jamais ressembler à « aucun acheteur » */
-    if (errBillets || errImports) throw (errBillets || errImports);
 
     const buyers = [];
     const seen = new Set();
 
-    (tickets || []).forEach(t => {
+    tickets.forEach(t => {
         if (!t.holder_email) return;
         const key = t.holder_email.toLowerCase();
         if (seen.has(key)) return;
@@ -54,7 +55,7 @@ async function getBuyers(supabase, ticketId) {
         buyers.push({ name: t.holder_name || 'Guest', email: t.holder_email, source: 'makena', ticketCode: t.ticket_code });
     });
 
-    (ebImports || []).forEach(row => {
+    ebImports.forEach(row => {
         if (!row.holder_email) return;
         const key = row.holder_email.toLowerCase();
         if (seen.has(key)) return;

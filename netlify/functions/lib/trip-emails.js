@@ -1,6 +1,7 @@
 const { delai } = require('./delais');
 // Textes et chiffres des séjours : lib/trips.js (valeurs du code + écran « Séjours » de l'admin).
 const { configEmail, chargerSejours } = require('./trips');
+const { entetes, lienPied } = require('./desinscription');
 const mails = require('./emails-site');
 const gab = require('./gabarit-mail');
 const { processingFee: fraisCarte } = require('./currency');
@@ -157,10 +158,10 @@ async function messageRelance(booking) {
         gab.tableau('Your Trip Details', [['Room Type', roomLabel], ['Trip price / person', pricePerPerson], ['Deposit needed', depositDisplay, true], ['Travel Dates', config.dates]]),
         gab.texte(mails.html(m.urgence, rv, G)),
         gab.rangee(gab.bouton(`${siteUrl}/${config.brut.returnPage}`, mails.html(m.bouton, rv, G))),
-    ], pied: mails.html(mails.emails().pied, {}, G) });
+    ], pied: mails.html(mails.emails().pied, {}, G) + lienPied(booking.primary_email) });
 
     const subject = mails.texte(mails.emails().relance.sujet, rv);
-    return { from: process.env.TICKET_FROM_EMAIL, to: booking.primary_email, subject, html };
+    return { from: process.env.TICKET_FROM_EMAIL, to: booking.primary_email, subject, html, ...(entetes(booking.primary_email) ? { headers: entetes(booking.primary_email) } : {}) };
 }
 
 async function sendAbandonedBookingEmail(booking) {

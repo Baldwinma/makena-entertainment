@@ -56,4 +56,4 @@ const suivre = (type, repondre) => async (...a) => {
     return r;
 };
 
-module.exports = { PREFIXE, PASSAGE, depuisLignes, etat, noter, dite, passage, clore, suivre };
+module.exports = { PREFIXE, PASSAGE, depuisLignes, etat, noter, dite, passage, clore, noterDoucement, suivre };

@@ -4,7 +4,7 @@ const { creerStripe } = require('./lib/stripe');
 const { getSupabase } = require('./lib/supabase');
 const { getBaseUrl } = require('./lib/url-site');
 const { chargerSejours, sejourTermine } = require('./lib/trips');
-const { restant, du, configDe, lienValide, creerSession } = require('./lib/solde-sejour');
+const { restant, du, configDe, lienValide, dejaOuverte, creerSession } = require('./lib/solde-sejour');
 const { echapper } = require('./lib/html');
 
 const ENTETES = { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex', 'Referrer-Policy': 'no-referrer',
@@ -15,18 +15,6 @@ const page = (statusCode, titre, corps) => ({ statusCode, headers: ENTETES, body
 const dollars = c => '$' + (c / 100).toLocaleString('en-US', { minimumFractionDigits: c % 100 ? 2 : 0 });
 const PANNE = () => page(503, 'Payment is unavailable right now', '<p>Nothing was charged. Please try again in a few minutes.</p>');
 
-/** Session déjà ouverte pour cette réservation : la même somme est reprise, une autre est fermée. 'paye' : payée, pas encore comptée. */
-async function dejaOuverte(stripe, b, montant) {
-    if (!b.balance_stripe_session_id) return null;
-    const s = await stripe.checkout.sessions.retrieve(b.balance_stripe_session_id).catch(e => { if (e && e.statusCode === 404) return null; throw e; });
-    if (!s) return null;
-    if (s.status === 'complete') return s.payment_status === 'paid' && !String(b.balance_stripe_payment_intent_id || '').split(',').includes(String(s.payment_intent?.id || s.payment_intent || '')) ? 'paye' : null;
-    if (s.status !== 'open') return null;
-    if (s.amount_total === montant && s.url) return s;
-    await stripe.checkout.sessions.expire(s.id); /* refusé si le client vient de payer : l'erreur arrête tout, aucun second paiement */
-    return null;
-}
-
 async function traiter(event, { env = process.env, getSupabase: base = getSupabase, stripe = null, charger = chargerSejours, maintenant = Date.now() } = {}) {
     if (!['GET', 'POST'].includes(event.httpMethod)) return page(405, 'Method not allowed', '<p>Please use the link from your email.</p>');
     const q = event.queryStringParameters || {}, ref = String(q.ref || '').trim().toUpperCase();
@@ -36,7 +24,7 @@ async function traiter(event, { env = process.env, getSupabase: base = getSupaba
     try {
         const { data: b, error } = await supabase.from('trip_bookings').select('*').eq('booking_ref', ref).maybeSingle();
         if (error) throw new Error(error.message);
-        await charger();
+        if (await charger() === false) return PANNE(); /* séjours jamais lus : on ne sait pas s'il est fini */
         if (!b) return page(404, 'Booking not found', '<p>Reply to the email you received and we will sort it out.</p>');
         if (!du(b)) return page(200, b.payment_status === 'paid' ? 'You’re all paid up' : 'This booking is not active', b.payment_status === 'paid' ? '<p>There is nothing left to pay for this trip. See you soon.</p>' : '<p>Reply to the email you received if you think this is a mistake.</p>');
         const sejour = configDe(b), montant = restant(b);

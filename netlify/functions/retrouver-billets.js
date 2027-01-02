@@ -3,7 +3,7 @@
 // L'e-mail part seulement à l'adresse des billets, donc un tiers ne peut rien lire.
 const { getSupabase } = require('./lib/supabase');
 const { fichesSoirees, photoSoiree } = require('./lib/soiree-mail');
-const { champTropLong } = require('./lib/champs');
+const { champTropLong, motifExact } = require('./lib/champs');
 const { tropDEnvois, REPONSE_429 } = require('./lib/limite');
 const { delai } = require('./lib/delais');
 const { getBaseUrl } = require('./lib/url-site');
@@ -21,8 +21,15 @@ const REPONSE = { ok: true };
 
 const json = (statusCode, body) => ({ statusCode, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
 const hier = () => new Date(Date.now() - 864e5).toISOString().slice(0, 10);
-/* ilike : % et _ tapés sont des lettres, pas des jokers */
-const motif = email => email.replace(/[\\%_]/g, c => '\\' + c);
+/** Jours (AAAA-MM-JJ) d'une date de billet : « June 5, 2027 », « June 5 - June 13, 2027 » (pass) ou déjà ISO. null si illisible : le billet reste montré. */
+function joursDe(date) {
+    const d = String(date || '').trim();
+    if (/^\d{4}-\d{2}-\d{2}/.test(d)) return { debut: d.slice(0, 10), fin: d.slice(0, 10) };
+    const [a, b = a] = d.split(/\s+[-–]\s+/), annee = /\b\d{4}\b/.exec(d)?.[0];
+    const jour = x => { const t = annee && Date.parse(`${/\d{4}/.test(x) ? x : x + ', ' + annee} UTC`); return Number.isFinite(t) ? new Date(t).toISOString().slice(0, 10) : null; };
+    const debut = jour(a), fin = jour(b);
+    return debut && fin ? { debut, fin } : null;
+}
 
 function message(billets, base) {
     const m = mails.emails().retrouver;
@@ -67,15 +74,17 @@ exports.handler = async function (event) {
 
     const { data, error } = await supabase.from('event_tickets')
         .select('ticket_code, ticket_id, event_name, event_date, event_time, ticket_tier_id, ticket_tier_name, holder_email, status')
-        .ilike('holder_email', motif(email)).eq('status', 'valid').limit(MAX_BILLETS);
+        .ilike('holder_email', motifExact(email)).eq('status', 'valid').order('created_at', { ascending: false }).limit(1000);
     if (error) {
         console.error('retrouver-billets : lecture impossible', error.message);
         return json(500, { error: 'We could not send the email. Please try again.' });
     }
     const depuis = hier();
     const billets = (data || [])
-        .filter(b => !b.event_date || String(b.event_date) >= depuis)
-        .sort((a, b) => String(a.event_date || '').localeCompare(String(b.event_date || '')));
+        .map(b => ({ b, j: joursDe(b.event_date) }))
+        .filter(({ j }) => !j || j.fin >= depuis)
+        .sort((x, y) => (x.j?.debut || '9').localeCompare(y.j?.debut || '9'))
+        .slice(0, MAX_BILLETS).map(({ b }) => b);
     if (!billets.length) return json(200, REPONSE);
 
     try {

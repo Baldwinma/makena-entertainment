@@ -6,7 +6,8 @@
 // unique : chaque soirée choisie a son propre billet, rappelé à sa date.
 const { getSupabase } = require('./lib/supabase');
 const { toutesLignes } = require('./lib/lignes');
-const { envoyerResend } = require('./lib/echeances');
+const { envoyerEtNoter, envoyerParLots, BUDGET_MS } = require('./lib/envoi-lots');
+const { chargerBilletsSite } = require('./lib/site-tickets');
 const { getBaseUrl } = require('./lib/url-site');
 const { listTicketDefinitions } = require('./lib/ticket-catalog');
 const { nomsSoirees, liensSoirees } = require('./lib/noms-soirees');
@@ -44,19 +45,22 @@ function corps(m, v, lien, etoiles, { photo = '', fiche = null } = {}) {
 }
 
 async function traiterRappels(supabase, {
-    envoyer = envoyerResend,
-    definitions = listTicketDefinitions,
+    envoyer = envoyerParLots,
+    /* billets ajoutés dans l'Admin : lus d'abord, sinon leurs acheteurs ne reçoivent rien */
+    definitions = async () => { await chargerBilletsSite(); return listTicketDefinitions(); },
     liens = () => liensSoirees(),
     noms = () => nomsSoirees(),
     fiches = () => fichesSoirees(),
     lireImage = undefined,
     charger = () => mails.chargerEmails(),
+    budget = BUDGET_MS,
     maintenant = new Date()
 } = {}) {
+    const fin = Date.now() + budget;
     const r = { envoyes: 0, erreurs: 0 };
     const aujourdhui = Math.floor(maintenant.getTime() / JOUR);
     const etapeDe = new Map();
-    for (const d of definitions()) {
+    for (const d of await definitions()) {
         const j = jourDe(d.date);
         if (j === null) continue;
         const type = ETAPES[j - aujourdhui];
@@ -90,8 +94,7 @@ async function traiterRappels(supabase, {
     const [carteLiens, carteNoms, carteFiches] = await Promise.all([liens(), noms(), fiches()]);
     const photos = new Map(await Promise.all(ids.map(async id => [id, await photoSoiree(carteFiches.get(id), lireImage)])));
     const base = getBaseUrl(null).replace(/\/$/, '');
-    for (const e of envois.values()) {
-        if (deja.has(e.cle)) continue;
+    const rediger = e => {
         const { def } = etapeDe.get(e.billet);
         const chemin = carteLiens.get(e.billet) || '/';
         const v = { event: carteNoms.get(e.billet) || def.name || 'your night', name: e.nom || 'there', date: def.date || '', time: def.time || '', venue: def.location || '' };
@@ -104,18 +107,16 @@ async function traiterRappels(supabase, {
         } else {
             m = corps(modeles[e.type], v, base + chemin, null, { photo: photos.get(e.billet), fiche: carteFiches.get(e.billet) });
         }
-        try {
-            await envoyer({ to: e.email, ...m, cle: e.cle.slice(MARQUE.length).replace(/:/g, '-') });
-        } catch (err) {
-            r.erreurs++;
-            console.error('rappels-soirees: not sent', e.billet, err && err.message);
-            continue;
-        }
-        const { error } = await supabase.from('app_settings').upsert({ key: e.cle, value: JSON.stringify({ envoye: maintenant.toISOString() }) }, { onConflict: 'key' });
-        if (error) console.error('rappels-soirees: not marked', e.cle, error.message);
-        r.envoyes++;
-    }
-    return r;
+        return { from: process.env.TICKET_FROM_EMAIL, to: e.email, ...m };
+    };
+    const noter = async partis => {
+        const { error } = await supabase.from('app_settings').upsert(partis.map(e => ({ key: e.cle, value: JSON.stringify({ envoye: maintenant.toISOString() }) })), { onConflict: 'key' });
+        if (error) console.error('rappels-soirees: not marked', error.message);
+    };
+    /* identifiant du jour : le même lot rejoué après une coupure ne part pas deux fois */
+    const { envoyes, erreurs, reste } = await envoyerEtNoter([...envois.values()].filter(e => !deja.has(e.cle)), { rediger, noter, envoyer, fin, idempotence: 'soirees-' + maintenant.toISOString().slice(0, 10) });
+    if (reste) console.log('rappels-soirees: left for the next run', reste);
+    return { envoyes, erreurs };
 }
 
 exports.handler = async function () {

@@ -44,6 +44,15 @@ export function baseSupabase(env = process.env, f = fetch) {
       if (!lignes.length) return { conflit: await lire(cle) };
       return { version: lignes[0].updated_at };
     },
+    /** Ce billet a-t-il déjà été vendu ? Billets émis (par identifiant), puis commandes (par nom : pass). Lève si illisible. */
+    async vendu({ id, nom }) {
+      for (const q of [`event_tickets?select=ticket_code&ticket_id=${egal(id)}`, `event_orders?select=id&event_name=${egal(nom)}`]) {
+        const r = await appel(`${url}/rest/v1/${q}&limit=1`);
+        if (!r.ok) throw new Error('ventes ' + r.status);
+        if ((await r.json()).length) return true;
+      }
+      return false;
+    },
     async supprimer(cle) {
       const r = await appel(`${t}?key=${egal(cle)}`, { method: 'DELETE' });
       if (!r.ok) throw new Error('suppression ' + r.status);

@@ -7,6 +7,7 @@ const { getSupabase } = require('./lib/supabase');
 const { champTropLong } = require('./lib/champs');
 const { tropDEnvois, REPONSE_429 } = require('./lib/limite');
 const { getTicketDefinition } = require('./lib/ticket-catalog');
+const { chargerBilletsSite } = require('./lib/site-tickets');
 const push = require('./lib/push');
 const dire = require('./lib/push-messages');
 
@@ -70,6 +71,7 @@ exports.handler = async function (event) {
     if (!EMAIL.test(email)) return json(400, { error: 'Enter a valid email address.' });
     const m = LISTE.exec(liste);
     if (!m) return json(400, { error: 'Unknown list.' });
+    if (m[1] === 'attente') await chargerBilletsSite(); /* soirée ajoutée dans l'Admin */
     if (m[1] === 'attente' && !getTicketDefinition(m[2])) return json(400, { error: 'Unknown list.' });
     if (m[1] === 'membres' && m[2] !== 'site') return json(400, { error: 'Unknown list.' });
     const extra = {};

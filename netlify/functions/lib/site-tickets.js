@@ -146,12 +146,18 @@ function destinationsDesPages(lignes, pages) {
 async function chargerGroupes(lire) {
     try {
         const index = JSON.parse((await lire(['site:index']))[0]?.value || 'null');
-        const ids = (Array.isArray(index) ? index : []).filter(p => p && (p.modele === 'festival' || p.modele === 'evenement') && p.statut === 'publie' && /^[a-z0-9_-]{1,80}$/.test(p.id)).map(p => p.id);
+        const vues = (Array.isArray(index) ? index : []).filter(p => p && (p.modele === 'festival' || p.modele === 'evenement') && (p.statut === 'publie' || p.statut === 'archive') && /^[a-z0-9_-]{1,80}$/.test(p.id));
+        const archives = new Set(vues.filter(p => p.statut === 'archive').map(p => `site:page:en:${p.id}`)), ids = vues.map(p => p.id);
         if (!ids.length) { setVentePages([]); fins.definirDestinations(null); return setGroupesPass({}); }
-        const lignes = await lire(ids.map(id => `site:page:en:${id}`));
-        const pages = lignes.map(l => { try { return JSON.parse(l.value); } catch { return null; } });
+        const toutes = await lire(ids.map(id => `site:page:en:${id}`)), lireDe = l => { try { return JSON.parse(l.value); } catch { return null; } };
+        const lignes = toutes.filter(l => !archives.has(l.key)), pages = lignes.map(lireDe);
         setGroupesPass(groupesDesPages(pages.filter(d => d && Array.isArray(d.evenements))));
-        setVentePages(venteDesPages(pages));
+        /* page archivée : ses billets ne se vendent plus, sauf par une page en ligne */
+        const fermees = venteDesPages(toutes.filter(l => archives.has(l.key)).map(lireDe));
+        /* page du dépôt jamais republiée dans l'Admin : en ligne elle aussi, ses billets restent comme avant */
+        const defauts = fermees.length ? (await import('./site/defauts.gen.mjs')).DEFAUTS : {}, lues = new Set(toutes.map(l => l.key));
+        const ailleurs = new Set(venteDesPages(Object.entries(defauts).filter(([id]) => !archives.has(`site:page:en:${id}`) && !lues.has(`site:page:en:${id}`)).map(([, d]) => d)).flatMap(p => p.billets.map(b => b.id)));
+        setVentePages([...venteDesPages(pages), ...fermees.map(p => ({ ...p, archive: true, billets: p.billets.filter(b => !ailleurs.has(b.id)) }))]);
         fins.definirDestinations(destinationsDesPages(lignes, pages));
     } catch (error) {
         console.error('programme des destinations non chargé :', error.message);

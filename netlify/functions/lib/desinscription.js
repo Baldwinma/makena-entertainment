@@ -46,6 +46,12 @@ function entetes(email, env = process.env) {
     return l ? { 'List-Unsubscribe': `<${l}>`, 'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click' } : null;
 }
 
+/** Lien à mettre au bout du pied d'un e-mail ; vide si UNSUBSCRIBE_SECRET manque. */
+function lienPied(email, env = process.env) {
+    const l = lien(email, env);
+    return l ? ` <a href="${l.replace(/&/g, '&amp;')}" style="color:inherit">Unsubscribe</a>` : '';
+}
+
 const connexion = env => ({ url: env.SUPABASE_URL, k: env.SUPABASE_SERVICE_ROLE_KEY });
 
 /** Production : valeur JSON de app_settings[cle] (null si absente). Lève si la base est injoignable : jamais de repli silencieux. */
@@ -123,4 +129,4 @@ async function apresPaiement(session, { ecrire = ecrireProd, lire = lireProd } =
     } catch (e) { console.error('consentement : date non écrite pour', session && session.id, e && e.message); }
 }
 
-module.exports = { normaliser, versMetaNews, apresPaiement, CLE_CONSENTEMENT, jeton, jetonValide, cle, lien, entetes, estDesinscrit, desinscrire, ensembleDesinscrits, PREFIXE, lireProd, ecrireProd, lireToutProd, PAGE };
+module.exports = { normaliser, versMetaNews, apresPaiement, CLE_CONSENTEMENT, jeton, jetonValide, cle, lien, entetes, lienPied, estDesinscrit, desinscrire, ensembleDesinscrits, PREFIXE, lireProd, ecrireProd, lireToutProd, PAGE };

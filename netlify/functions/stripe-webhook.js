@@ -53,6 +53,10 @@ exports.handler = async function(event) {
             try { await suivi.noterRendu(supabase, charge); }
             catch (err) { console.error('stripe-webhook: refunded amount not recorded:', err && err.message); return { statusCode: 500, body: 'Refund not recorded' }; }
         }
+        if (supabase && pi && charge.amount_refunded > 0) {
+            try { if (await require('./lib/rendus-sejour').noter(supabase, charge, pi)) cas = 'autre'; }
+            catch (err) { console.error('stripe-webhook: trip refund not recorded:', err && err.message); return { statusCode: 500, body: 'Refund not recorded' }; }
+        }
         const prevenirRemboursement = () => push.prevenir('remboursement', dire.remboursement(charge, cas), { id: `${charge.id}-${charge.amount_refunded}` });
         if (!charge.refunded || !pi) { if (charge.amount_refunded > 0) await prevenirRemboursement(); return { statusCode: 200, body: JSON.stringify({ received: true }) }; }
         if (!supabase) { console.error('stripe-webhook: Supabase not configured, refunded tickets not cancelled'); return { statusCode: 500, body: 'Storage unavailable' }; }
@@ -130,6 +134,9 @@ exports.handler = async function(event) {
     const piId = typeof session.payment_intent === 'object' ? session.payment_intent?.id : session.payment_intent;
     const nonRapproche = quoi => console.error(`stripe-webhook: PAID BUT UNMATCHED ${quoi} — session ${session.id}, booking ${session.metadata?.booking_id || '?'}, ref ${session.metadata?.booking_ref || '?'}, ${(session.amount_total || 0) / 100}`);
 
+    /* confirmation de séjour pas partie : l'argent est noté, le propriétaire est prévenu et la renvoie depuis l'Admin */
+    const mailPerdu = (quoi, s) => require('./lib/incidents').noterDoucement('sejour', `${s.metadata.booking_ref || s.metadata.booking_id} (${quoi})`);
+
     // Handle trip balance payments
     if (session.metadata && session.metadata.booking_type === 'trip_balance') {
         const supabase = require('./lib/supabase').getSupabase();
@@ -169,7 +176,7 @@ exports.handler = async function(event) {
         await prevenirVente(session, lineItems);
         if (isFullyPaid) {
             try { await sendBalanceConfirmationEmail(supabase, session.metadata.booking_id); }
-            catch (err) { console.error('stripe-webhook: balance confirmation email error:', err); }
+            catch (err) { console.error('stripe-webhook: balance confirmation email error:', err); await mailPerdu('solde', session); }
         }
         await pousserVente(session, lineItems);
         return { statusCode: 200, body: JSON.stringify({ received: true }) };
@@ -189,7 +196,7 @@ exports.handler = async function(event) {
         if (lectureResa) { console.error('stripe-webhook: trip booking read error:', lectureResa); return { statusCode: 500, body: 'Failed to read booking' }; }
         if (!resa) { nonRapproche('trip'); return { statusCode: 200, body: JSON.stringify({ received: true }) }; }
         // Événement renvoyé par Stripe : paiement déjà enregistré, ni réécriture ni second e-mail (les billets en option sont revérifiés).
-        const dejaPaye = resa.payment_status === 'paid' && piId && resa.stripe_payment_intent_id === piId;
+        const dejaPaye = ['paid', 'refunded'].includes(resa.payment_status) && piId && resa.stripe_payment_intent_id === piId;
         if (!dejaPaye) {
             const updatePayload = {
                 payment_status: 'paid',
@@ -217,7 +224,7 @@ exports.handler = async function(event) {
             if (!lignes || !lignes.length) { nonRapproche('trip'); return { statusCode: 200, body: JSON.stringify({ received: true }) }; }
             console.log('stripe-webhook: trip booking confirmed:', session.metadata.booking_ref);
             try { await sendTripConfirmationEmail(supabase, session.metadata.booking_id, { amount_total: session.amount_total, currency: session.currency }); }
-            catch (err) { console.error('stripe-webhook: trip confirmation email error:', err); }
+            catch (err) { console.error('stripe-webhook: trip confirmation email error:', err); await mailPerdu('acompte', session); }
             await prevenirVente(session, lineItems);
         }
         // Billets payés avec le séjour (forfait ski) : émis comme une commande de billets, écritures sans doublon.

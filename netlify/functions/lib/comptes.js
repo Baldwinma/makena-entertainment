@@ -119,4 +119,7 @@ function compteValable(l, p) {
     return !c.depuis || Math.floor(Date.parse(c.depuis) / 1000) <= (p.conn || p.iat || 0);
 }
 
-module.exports = { CLE, ROLES, PERMISSIONS, FORMAT_NOM, MDP_MIN, MDP_MAX, autorise, hacher, verifierMdp, comptesEnv, lireSupabase, analyser, lireComptes, authentifier, jetonToujoursValable, viderCache, memeNom };
+/** Ligne de la double vérification d'un compte (lib/deux-facteurs.js). Ici pour rester lisible sans ouvrir la base. */
+const cle2fa = nom => 'site:2fa:' + String(nom || '').trim().toLowerCase();
+
+module.exports = { cle2fa, CLE, ROLES, PERMISSIONS, FORMAT_NOM, MDP_MIN, MDP_MAX, autorise, hacher, verifierMdp, comptesEnv, lireSupabase, analyser, lireComptes, authentifier, jetonToujoursValable, viderCache, memeNom };

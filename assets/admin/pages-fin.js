@@ -18,7 +18,7 @@ etendre({
 const FIXES = ['accueil', '404', 'commun'];
 
 /** o : { ctx, page, nom, index, versions, recharger, live, surAdresse }. Rend { section, historique }. */
-export function derniereSection({ ctx, page, nom, index, versions, recharger, live, surAdresse }) {
+export function derniereSection({ ctx, page, nom, index, versions, recharger, live, surAdresse, retablissable = true }) {
   const { api, annoncer, signaler, heure, saisie } = ctx, id = page.id;
   const historique = blocHistorique(id, { api, signaler, heure, restaurer: async (n, quand, le) => {
     if (!await confirmer({ titre: t('pf_remettre_t', { d: quand }), texte: t(saisie.sale ? 'pf_remettre_sale' : 'pf_remettre_x', { n: nom }), oui: t('pf_remettre') })) return;
@@ -28,7 +28,8 @@ export function derniereSection({ ctx, page, nom, index, versions, recharger, li
     }
   } });
   const rouge = (cle, texte, faire) => el('button', { type: 'button', class: 'vz-bt vz-bt--mal', 'data-ad-action': cle, texte, onclick: faire });
-  const retablir = rouge('retablir', t('retablir'), async () => {
+  /* page jamais publiée : son brouillon est la seule copie, rien à rétablir (elle s'archive) */
+  const retablir = !retablissable ? null : rouge('retablir', t('retablir'), async () => {
     if (!await confirmer({ titre: t('pf_retablir_t', { n: nom }), texte: t('pf_retablir_x'), oui: t('pf_retablir') })) return;
     try { await api('', { action: 'retablir', id, versionBrouillon: versions.brouillon ?? null }); saisie.sale = false; await recharger(); annoncer(t('ok_retabli'), { ton: 'ok' }); } catch (e) { signaler(e, recharger); }
   });

@@ -2,6 +2,17 @@ const { requireRole } = require('./lib/admin-auth');
 const { getSupabase } = require('./lib/supabase');
 const { messageRelance } = require('./lib/trip-emails');
 const { envoyerParLots, idEnvoi } = require('./lib/envoi-lots');
+const { ensembleDesinscrits } = require('./lib/desinscription');
+const { toutesLignes } = require('./lib/lignes');
+const { chargerSejours } = require('./lib/trips');
+const { lirePayees, aRelancer } = require('./lib/relances-sejour');
+
+const AGE_MIN = 60 * 60 * 1000;
+/** Réservations à relancer en une fois. Lève si une lecture échoue : dans le doute, aucun envoi. */
+async function choisir(supabase, enAttente) {
+    const [payees, desinscrits] = await Promise.all([lirePayees(supabase), ensembleDesinscrits(), chargerSejours()]);
+    return aRelancer(enAttente, { payees, desinscrits, ageMin: AGE_MIN, maintenant: Date.now() });
+}
 
 function json(statusCode, body) {
     return {
@@ -31,15 +42,15 @@ exports.handler = async function(event) {
             return json(500, { error: 'Unable to load pending bookings.' });
         }
 
-        return json(200, { bookings: bookings || [] });
+        /* relance : ce que le bouton « à tous » enverrait ; illisible : aucune */
+        const choisies = new Set((await choisir(supabase, bookings || []).catch(e => { console.error('admin-send-reminder: eligible bookings not read:', e.message); return []; })).map(b => b.id));
+        return json(200, { bookings: (bookings || []).map(b => ({ ...b, relance: choisies.has(b.id) })) });
     }
 
     // POST — send reminders
     if (event.httpMethod === 'POST') {
         let payload;
         try { payload = JSON.parse(event.body || '{}'); } catch { return json(400, { error: 'Invalid JSON.' }); }
-
-        const oneHourAgo = new Date(Date.now() - 60 * 60 * 1000).toISOString();
 
         let bookingsToSend;
 
@@ -57,20 +68,14 @@ exports.handler = async function(event) {
             }
             bookingsToSend = data || [];
         } else {
-            // Send to all eligible: pending, older than 1 hour, reminder not yet sent
-            const { data, error } = await supabase
-                .from('trip_bookings')
-                .select('*')
-                .eq('payment_status', 'pending')
-                .lt('created_at', oneHourAgo)
-                .is('reminder_sent_at', null)
-                .order('created_at', { ascending: false });
-
-            if (error) {
-                console.error('admin-send-reminder: fetch error:', error);
+            // À tous : les seules réservations que l'envoi automatique relancerait aussi
+            try {
+                const enAttente = await toutesLignes(() => supabase.from('trip_bookings').select('*').eq('payment_status', 'pending').order('id'));
+                bookingsToSend = await choisir(supabase, enAttente);
+            } catch (error) {
+                console.error('admin-send-reminder: fetch error:', error.message);
                 return json(500, { error: 'Unable to load eligible bookings.' });
             }
-            bookingsToSend = data || [];
         }
 
         // E-mails préparés un par un (une réservation mal formée n'arrête pas les autres), puis envoyés par lots de 100.

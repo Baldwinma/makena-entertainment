@@ -36,7 +36,7 @@ function billetsDePage(p) {
     return { soirees: id(p) ? [id(p), ...soirees] : soirees, pass };
 }
 
-function normaliser({ definitions = [], pages = [], commandes = [], billets = [], ventesAmb = [], ambassadeurs = [], reservations = [], sejours = {}, promoUsages = [], codesPromo = [], sources = [], noms = new Map() } = {}) {
+function normaliser({ definitions = [], pages = [], commandes = [], billets = [], ventesAmb = [], ambassadeurs = [], reservations = [], sejours = {}, promoUsages = [], codesPromo = [], sources = [], rendusSejours = new Map(), noms = new Map() } = {}) {
     /* nom actuel (soirée ou pass renommés dans l'admin) ; le nom du catalogue reste la clé des commandes */
     const nomDe = d => (d && noms.get(d.id)) || (d && d.name) || '';
     const destinations = [], destDe = new Map(), passIds = new Set(), parVille = new Map();
@@ -162,14 +162,15 @@ function normaliser({ definitions = [], pages = [], commandes = [], billets = []
 
     const voyages = reservations.map(b => {
         const total = (Number(b.price_per_person) || 0) * (Number(b.guest_count) || 0);
-        const acompte = b.payment_status === 'paid' && b.payment_type !== 'full' ? Number(b.deposit_total) || 0 : 0;
-        const solde = b.balance_payment_status === 'paid' ? Number(b.balance_paid_total || b.balance_total) || 0 : Number(b.balance_paid_total) || 0;
-        const paye = acompte + solde;
+        /* payé en une fois : tout est payé (balance_paid_total ne contient que le prix moins l'acompte) */
+        const rendue = b.payment_status === 'refunded', payee = b.payment_status === 'paid' || rendue, solde = Number(b.balance_paid_total) || (b.balance_payment_status === 'paid' ? Number(b.balance_total) || 0 : 0);
+        const verse = !payee ? solde : b.payment_type === 'full' ? Math.max(total, solde) : (Number(b.deposit_total) || 0) + solde;
+        const paye = Math.max(0, verse - (rendusSejours.get(String(b.id)) || 0)), reste = rendue ? 0 : Math.max(0, total - verse);
         return {
             id: b.id, ref: b.booking_ref || '', sejour: b.trip_id || '', nomSejour: sejours[b.trip_id] || b.trip_id || '',
             nom: b.payment_status === 'paid' || paye ? [b.primary_first_name, b.primary_last_name].filter(Boolean).join(' ') : '',
             email: b.primary_email || '', date: b.paid_at || b.created_at, personnes: Number(b.guest_count) || 0,
-            total, paye, devise: 'usd', statut: paye > 0 || b.payment_status === 'paid' ? 'paye' : 'attente',
+            total, paye, reste, devise: 'usd', statut: rendue ? 'rendu' : paye > 0 || payee ? 'paye' : 'attente',
         };
     });
     return { destinations, evenements, commandes: lignes, voyages, codes };

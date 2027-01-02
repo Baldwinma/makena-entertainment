@@ -1233,10 +1233,10 @@ function venteFermee(ticketId, auj = new Date().toISOString().slice(0, 10)) {
     if (!ventePages) return false;
     const futur = o => ISO_JOUR.test(o || '') && o > auj;
     const ouverte = p => p.statut === 'en_vente' || ((p.statut === 'annonce' || p.statut === 'annonce_cache') && ISO_JOUR.test(p.ouverture || '') && !futur(p.ouverture));
-    const avec = ventePages.filter(p => p.billets.some(b => b.id === ticketId));
+    const connues = ventePages.filter(p => p.billets.some(b => b.id === ticketId)), avec = connues.filter(p => !p.archive);
     const groupes = avec.filter(p => p.groupe);
     const pages = groupes.length ? groupes : avec;
-    if (!pages.length) return false;
+    if (!pages.length) return connues.length > 0; /* seulement sur des pages archivées : fermé */
     return !pages.some(p => ouverte(p) && p.billets.some(b => b.id === ticketId && !futur(b.ouverture || p.ouverture)));
 }
 

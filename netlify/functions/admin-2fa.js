@@ -4,6 +4,9 @@ const QRCode = require('qrcode');
 const { requireAdmin, aLeDroit } = require('./lib/admin-auth');
 const comptes = require('./lib/comptes');
 const df = require('./lib/deux-facteurs');
+const { limiteEchecs, REPONSE_429 } = require('./lib/limite');
+
+const essais = limiteEchecs('admin-2fa', 10); /* codes faux : un jeton volé ne permet pas de deviner */
 
 const json = (statusCode, body) => ({ statusCode, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }, body: JSON.stringify(body) });
 
@@ -18,6 +21,11 @@ exports.handler = async function(event) {
         if (event.httpMethod !== 'POST') return json(405, { error: 'Method not allowed' });
         let b; try { b = JSON.parse(event.body || '{}'); } catch { return json(400, { error: 'Invalid request body.' }); }
 
+        const codeFaux = () => { essais.echec(event); return json(400, { erreur: 'code' }); };
+        if (['activer', 'desactiver', 'secours'].includes(b.action) && essais.bloque(event)) return REPONSE_429;
+        /* déjà active : la remplacer demande d'abord un code (Couper), sinon une session laissée ouverte suffirait */
+        if (['preparer', 'activer'].includes(b.action) && await df.lire(nom)) return json(409, { erreur: 'deja' });
+
         if (b.action === 'preparer') {
             const secret = df.nouveauSecret();
             const uri = df.uri(nom, secret);
@@ -27,7 +35,7 @@ exports.handler = async function(event) {
             const secret = df.lireAttente(nom, b.attente);
             if (!secret) return json(400, { erreur: 'expire' });
             const v = df.verifier(secret, b.code);
-            if (!v.ok) return json(400, { erreur: 'code' });
+            if (!v.ok) return codeFaux();
             const secours = df.nouveauxSecours();
             await df.ecrire(nom, secret, v.pas, secours.map(df.empreinteSecours));
             return json(200, { actif: true, secours });
@@ -35,14 +43,14 @@ exports.handler = async function(event) {
         if (b.action === 'desactiver') {
             const r = await df.lire(nom);
             if (!r) return json(200, { actif: false });
-            if (!(await df.controler(nom, r, b.code))) return json(400, { erreur: 'code' });
+            if (!(await df.controlerConnexion(nom, r, b.code))) return codeFaux();
             await df.effacer(nom);
             return json(200, { actif: false });
         }
         if (b.action === 'secours') {
             const r = await df.lire(nom);
             if (!r) return json(400, { erreur: 'inactif' });
-            if (!(await df.controler(nom, r, b.code))) return json(400, { erreur: 'code' });
+            if (!(await df.controlerConnexion(nom, r, b.code))) return codeFaux();
             const frais = await df.lire(nom);
             const secours = df.nouveauxSecours();
             await df.ecrire(nom, frais.secret, frais.dernier, secours.map(df.empreinteSecours));

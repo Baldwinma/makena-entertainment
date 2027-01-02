@@ -4,6 +4,7 @@ const { getSupabase } = require('./lib/supabase');
 const { toutesLignes } = require('./lib/lignes');
 const { getBaseUrl } = require('./lib/url-site');
 const { cle, normaliser } = require('./lib/desinscription');
+const { envoyerEtNoter } = require('./lib/envoi-lots');
 const mails = require('./lib/emails-site');
 const { outils, lireInscrits, enAttente, unBilletLibre, permis, rediger, visuelDe, verifierEnvoi, marquer } = require('./ouverture-alerte');
 
@@ -27,7 +28,7 @@ async function achats(supabase) {
 }
 
 async function traiterRappels(supabase, o) {
-    const { env, envoyer, lireDesinscrits, ouvertes, fiches, dispo, fermee, charger, maintenant } = outils(supabase, o);
+    const { env, envoyer, lireDesinscrits, ouvertes, fiches, dispo, fermee, charger, maintenant, budget } = outils(supabase, o), fin = Date.now() + budget;
     const r = { envoyes: 0, erreurs: 0, acheteurs: 0 };
     const prevenus = enAttente(await lireInscrits(supabase), v => v.alerte && !v.rappel);
     if (!prevenus.size) return r;
@@ -49,20 +50,23 @@ async function traiterRappels(supabase, o) {
     /* destinations d'abord ; une personne inscrite à plusieurs pages reçoit un seul e-mail par passage */
     prets.sort((a, b) => (a[1].genre === 'evenement') - (b[1].genre === 'evenement'));
     const servis = new Set();
-    for (const [slug, d] of prets) {
+    for (const [n, [slug, d]] of prets.entries()) {
+        if (n && Date.now() >= fin) break; /* la suite au passage suivant */
         const abonnes = par.get(slug).filter(x => !desinscrits.has(cle(x.v.email)));
         r.acheteurs += abonnes.filter(x => aAchete(x.v)).length;
-        const restants = abonnes.filter(x => !aAchete(x.v)), noter = l => marquer(supabase, l, { rappel: maintenant.toISOString() }, 'rappel-ouverture: ' + slug);
-        await noter(restants.filter(x => servis.has(normaliser(x.v.email))));
+        const restants = abonnes.filter(x => !aAchete(x.v));
+        /* noté pour toutes les pages de la personne : pas de second e-mail si le temps manque */
+        const noter = async partis => {
+            const recus = new Set(partis.map(x => normaliser(x.v.email)));
+            recus.forEach(m => servis.add(m));
+            for (const [s] of prets) await marquer(supabase, par.get(s).filter(x => recus.has(normaliser(x.v.email))), { rappel: maintenant.toISOString() }, 'rappel-ouverture: ' + s);
+        };
         const cibles = restants.filter(x => !servis.has(normaliser(x.v.email)));
         if (!cibles.length) continue;
         const campagne = slug + '-rappel', visuel = await visuelDe(TYPE, slug, { fiches, dispo, base: contexte.base, campagne });
-        const resultats = await envoyer(cibles.map(x => rediger(TYPE, x.v, d, slug, { ...contexte, campagne, visuel })), { idempotence: `rappel-${slug}-${d.debut}` });
-        const partis = cibles.filter((_, i) => resultats[i] && resultats[i].ok);
-        r.envoyes += partis.length;
-        r.erreurs += cibles.length - partis.length;
-        partis.forEach(x => servis.add(normaliser(x.v.email)));
-        await noter(partis);
+        const e = await envoyerEtNoter(cibles, { rediger: x => rediger(TYPE, x.v, d, slug, { ...contexte, campagne, visuel }), noter, envoyer, fin, idempotence: `rappel-${slug}-${d.debut}` });
+        r.envoyes += e.envoyes;
+        r.erreurs += e.erreurs;
     }
     return r;
 }

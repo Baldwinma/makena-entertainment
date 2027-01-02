@@ -8,6 +8,8 @@ const { envoyerResend } = require('./echeances');
 const { getBaseUrl } = require('./url-site');
 const { motifExact } = require('./champs');
 const { cle, entetes, lienPied } = require('./desinscription');
+const { chargerBilletsSite } = require('./site-tickets');
+const { soireeFinie } = require('./tier-availability');
 
 const PREFIXE = 'site:relance-panier:', PAUSE_MS = 7 * 864e5; /* un e-mail par personne et par semaine */
 const date = v => { try { return Date.parse(JSON.parse(v).t) || 0; } catch { return 0; } };
@@ -32,6 +34,10 @@ async function relancerPanier(supabase, s, envoyer = envoyerResend, maintenant =
     const notes = await supabase.from('app_settings').select('key, value').in('key', [desinscrit, marque]);
     if (notes.error) throw new Error('app_settings: ' + notes.error.message);
     if ((notes.data || []).some(l => l.key === desinscrit || maintenant - date(l.value) < PAUSE_MS)) return false;
+    const places = await supabase.from('event_ticket_reservations').select('ticket_id').eq('stripe_session_id', s.id);
+    if (places.error) throw new Error('event_ticket_reservations: ' + places.error.message);
+    await chargerBilletsSite();
+    if ((places.data || []).length && places.data.every(p => soireeFinie(p.ticket_id, new Date(maintenant)))) return false; /* tout est déjà passé */
     await mails.chargerEmails();
     const m = mails.emails().panier;
     if (m.actif === false) return false; /* coupé dans l'Admin */

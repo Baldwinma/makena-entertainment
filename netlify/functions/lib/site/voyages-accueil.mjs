@@ -1,6 +1,7 @@
 // Accueil, bloc « Group trips » : affiché seulement si l'admin l'allume. Chaque voyage publié à venir y a sa carte,
 // reprise de sa page voyage (une seule saisie). Une ligne saisie dont le bouton mène à une page garde ses textes.
 import { normaliser } from './contenu.mjs';
+import { dernierJour } from './dates-passees.mjs';
 
 const SITE = /^https?:\/\/(www\.)?makenaevents\.com(?=\/|$)/i;
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
@@ -27,5 +28,5 @@ export function voyagesAccueil(contenu, pages, auj = new Date().toISOString().sl
   });
   const ajouts = [...parChemin.entries()].filter(([k]) => !vus.has(k)).map(([, p]) => carte(p))
     .sort((a, b) => a.debut.localeCompare(b.debut));
-  return { ...contenu, voyages: [...lies, ...ajouts] };
+  return { ...contenu, voyages: [...lies, ...ajouts].filter(l => (dernierJour(l) || auj) >= auj) };
 }

@@ -2,6 +2,7 @@
    Ville, dates, photo, étiquette, vente et fiche Google viennent de la page destination (une seule saisie).
    La liste de l'accueil ne garde que les annonces : destinations sans page (Berlin, Londres…). */
 import { normaliser, venteLiee } from './contenu.mjs';
+import { dernierJour } from './dates-passees.mjs';
 
 const SITE = /^https?:\/\/(www\.)?makenaevents\.com(\/|$)/i;
 const chemin = h => normaliser(String(h || '').replace(SITE, '/'));
@@ -32,7 +33,7 @@ export function accueilAuto(contenu, destinations, auj = new Date().toISOString(
   const parChemin = new Map(toutes.flatMap(d => [d._chemin, ...(d._anciens || [])].filter(Boolean).map(c => [normaliser(c), d._chemin])));
   const parId = new Map(toutes.map(d => [d._id, d._chemin]));
   const destination = e => parChemin.get(chemin(e?.bouton?.href)) || parId.get(e?.id);
-  const annonces = liste.filter(e => !destination(e));
+  const annonces = liste.filter(e => !destination(e) && (dernierJour(e) || auj) >= auj); /* une annonce passée s'efface seule */
   const anciennes = new Map(liste.filter(e => destination(e)).map(e => [destination(e), e]));
   const avenir = pages.filter(d => (d.fin || d.debut) >= auj && d.statut !== 'passe').map(d => carte(d, anciennes.get(d._chemin), auj));
   const evenements = [...annonces, ...avenir].sort((x, y) => String(x.debut || '').localeCompare(String(y.debut || '')));

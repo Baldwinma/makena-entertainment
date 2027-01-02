@@ -46,15 +46,17 @@ function haut(d, b, vente, attr) {
   const annee = String(d.date || '').slice(0, 4);
   const f = [[tt('evenement.ld_date'), dateCourte(d.date)], [tt('evenement.ld_portes'), d.debut ? heure(d.debut) : ''], [tt('evenement.ld_ville'), d.ville], [tt('evenement.ld_entree'), d.age_affiche ? `${d.age_min}+` : '']]
     .filter(([, v]) => v).map(([k, v]) => `<div><small>${e(k)}</small>${e(v)}</div>`).join('');
-  const src = imageSure(d.photo) || '/images/accueil/boat.webp', fomo = phraseFomo(d);
+  const src = imageSure(d.photo) || '/images/accueil/boat.webp', fomo = phraseFomo(d), finie = d.statut === 'passe';
+  const prix = finie ? `<p class="ld-fini">${th('evenement.r_termine')}</p>`
+    : b ? `<p class="ld-from"><small>${th('evenement.ld_des')}</small><b class="ev-tp">${e(montant(b.amount, cur))}</b><span class="ld-fee">${th('evenement.ld_frais')}</span></p>` : '';
   return `<section class="ld-hero" id="top"><div class="ld-tk">
  <div class="ld-ph"><img src="${e(src)}"${tailles(src, TAILLES_HAUT)} alt="${e(d.photo_alt)}" width="900" height="300" fetchpriority="high" decoding="async"></div>
  <div class="ld-in"><div class="ld-a"><p class="ld-k">${e(tt('evenement.ld_kicker', { city: d.ville, year: annee }))}</p><h1>${e(d.nom)}</h1><p class="ld-hk">${e(d.accroche)}</p></div>
  <div class="ld-cut" aria-hidden="true"></div>
  <div class="ld-f">${f}</div>
- <div class="ld-c">${fomo ? `<p class="ld-fomo"><i aria-hidden="true"></i><span>${e(fomo)}</span></p>` : ''}${b ? `<p class="ld-from"><small>${th('evenement.ld_des')}</small><b class="ev-tp">${e(montant(b.amount, cur))}</b><span class="ld-fee">${th('evenement.ld_frais')}</span></p>` : ''}
+ <div class="ld-c">${fomo ? `<p class="ld-fomo"><i aria-hidden="true"></i><span>${e(fomo)}</span></p>` : ''}${prix}
   <a class="mk-btn ld-cta" href="${vente ? '#tickets' : e(d._notif || lienSur(d.inscription) || '/sign-up')}"${attr && !vente ? ` ${attr}` : ''} data-mk-ev="${vente ? 'event_tickets' : 'event_notify'}" data-s="${e(d.slug)}">${vente ? `${th('evenement.billets')}${IC.bas}` : th('partage.inscrire')}</a>
-  <p class="ld-trust">${confiance()}</p></div>
+  ${finie ? '' : `<p class="ld-trust">${confiance()}</p>`}</div>
  </div></div></section>`;
 }
 
@@ -151,7 +153,9 @@ function amis(d, vente) {
 /** Corps de la landing et sa bande du bas. b = billet du catalogue (ou null), vente = achat sur la page. */
 export function landing(d, { vente, attr = '' }) {
   const b = d.billet_id ? fins.billetCourant(d.billet_id) || null : null;
-  const corps = `<article class="ld">${[haut(d, b, vente, attr), soiree(d), vibe(d), releases(d, b, vente), qui(d), infos(d), semaine(d), amis(d, vente)].filter(Boolean).join('\n')}</article>`;
+  /* soirée finie : ni releases, ni semaine, ni invitation d'amis ; le souvenir et « Get notified » restent */
+  const aVenir = d.statut === 'passe' ? [qui(d), infos(d)] : [releases(d, b, vente), qui(d), infos(d), semaine(d), amis(d, vente)];
+  const corps = `<article class="ld">${[haut(d, b, vente, attr), soiree(d), vibe(d), ...aVenir].filter(Boolean).join('\n')}</article>`;
   const cur = b ? b.currency || 'eur' : 'eur', nom = d.billet_nom || tt('evenement.entree');
   const barre = vente
     ? `<div class="mk-sb ld-sb"><ul class="ld-sbl" hidden></ul>${on(d, 'ld_offre') ? `<div class="ld-of" hidden><p></p><button class="ld-ofb" type="button" data-mk-ev="event_switch" data-s="${e(d.slug)}"></button></div>` : ''}<span class="mk-sb-l"><span class="mk-mono ld-sbn"><span class="ld-sbr">${e(court((b.tiers || []).find(t => t.amount === b.amount)?.name || nom))} · <span class="ev-tp">${e(montant(b.amount, cur))}</span></span><span class="ld-sbc"></span></span><b class="ld-sbt"><span class="ld-sbv">${th('evenement.ld_des')} ${e(montant(b.amount, cur))}</span> <span class="ld-fee">${th('evenement.ld_frais')}</span></b></span>${stepper(nom)}<button class="mk-btn ld-go" type="button" disabled>${th('evenement.payer')}</button></div>`

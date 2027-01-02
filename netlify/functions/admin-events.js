@@ -95,7 +95,10 @@ exports.handler = async function(event) {
             validTickets: 0,
             checkedInTickets: 0
         };
-        current.totalTickets += 1;
+        /* remboursé ou annulé : plus attendu à la porte (sauf s'il est déjà entré) */
+        if (ticket.checked_in || !['refunded', 'cancelled'].includes(ticket.status)) {
+            current.totalTickets += 1;
+        }
         if (ticket.status === 'valid') {
             current.validTickets += 1;
         }

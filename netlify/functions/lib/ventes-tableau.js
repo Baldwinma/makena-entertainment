@@ -36,6 +36,20 @@ function billetsDePage(p) {
     return { soirees: id(p) ? [id(p), ...soirees] : soirees, pass };
 }
 
+/** (nom, date d'achat) → identifiant du billet de ce nom. Plusieurs soirées du même nom (éditions 2026 et 2027, deux
+ *  brunchs) : la première encore à venir le jour de l'achat, sinon la dernière jouée. */
+function billetParNom(definitions) {
+    const parNom = new Map();
+    for (const d of definitions) parNom.set(d.name, [...(parNom.get(d.name) || []), d]);
+    for (const l of parNom.values()) l.sort((a, b) => dateIso(a.date).localeCompare(dateIso(b.date)));
+    return (nom, achat) => {
+        const l = parNom.get(nom);
+        if (!l) return undefined;
+        const jour = String(achat || '').slice(0, 10);
+        return (l.find(d => dateIso(d.date) >= jour) || l[l.length - 1]).id;
+    };
+}
+
 function normaliser({ definitions = [], pages = [], commandes = [], billets = [], ventesAmb = [], ambassadeurs = [], reservations = [], sejours = {}, promoUsages = [], codesPromo = [], sources = [], rendusSejours = new Map(), noms = new Map() } = {}) {
     /* nom actuel (soirée ou pass renommés dans l'admin) ; le nom du catalogue reste la clé des commandes */
     const nomDe = d => (d && noms.get(d.id)) || (d && d.name) || '';
@@ -75,7 +89,7 @@ function normaliser({ definitions = [], pages = [], commandes = [], billets = []
         if (v) destDe.set(d.id, v[1]);
     }
     const defs = new Map(definitions.map(d => [d.id, d]));
-    const parNom = new Map(definitions.map(d => [d.name, d.id]));
+    const idParNom = billetParNom(definitions);
     const evenements = definitions.map(d => ({
         id: d.id, nom: nomDe(d), date: dateIso(d.date), annee: (/\b(20\d\d)\b/.exec(String(d.date || '')) || [])[1] || '', devise: d.currency || 'usd',
         destination: destDe.get(d.id) || 'autres',
@@ -99,11 +113,12 @@ function normaliser({ definitions = [], pages = [], commandes = [], billets = []
     };
     const emis = new Map();
     for (const b of billets) {
-        const e = emis.get(b.order_id) || { n: 0, ticket: b.ticket_id, releases: new Map(), soirees: new Map(), scannes: 0, annules: 0, rembourse: 0 };
+        const e = emis.get(b.order_id) || { n: 0, ticket: b.ticket_id, releases: new Map(), rendues: new Map(), soirees: new Map(), scannes: 0, annules: 0, rembourse: 0 };
         e.n += 1;
         /* release renommée dans Billets et prix : son nom actuel (par identifiant), sinon le nom gardé sur le billet */
         const rel = (b.ticket_tier_id && (defs.get(b.ticket_id)?.tiers || []).find(t => t.id === b.ticket_tier_id)?.name) || b.ticket_tier_name;
         if (rel) e.releases.set(rel, (e.releases.get(rel) || 0) + 1);
+        if (rel && ANNULE.has(b.status)) e.rendues.set(rel, (e.rendues.get(rel) || 0) + 1);
         if (b.checked_in) e.scannes += 1;
         if (b.ticket_id) {
             const so = e.soirees.get(b.ticket_id) || { n: 0, scannes: 0 };
@@ -129,7 +144,9 @@ function normaliser({ definitions = [], pages = [], commandes = [], billets = []
     };
     const srcs = parSession(sources);
     const lignes = commandes.map(o => {
-        const evenement = parNom.get(o.event_name) || emis.get(o.id)?.ticket || '';
+        /* le billet émis dit quelle soirée, quand plusieurs portent ce nom ; un pass garde son propre identifiant */
+        const emise = emis.get(o.id)?.ticket, connu = idParNom(o.event_name, o.purchased_at);
+        const evenement = (emise && defs.get(emise)?.name === o.event_name ? emise : connu) || emise || '';
         const def = defs.get(evenement);
         const q = Number(o.quantity) || 0;
         const vente = remises.get(o.stripe_session_id);
@@ -137,10 +154,10 @@ function normaliser({ definitions = [], pages = [], commandes = [], billets = []
             id: o.id, date: o.purchased_at, nom: o.customer_name || '', email: o.customer_email || '',
             montant: Number(o.amount_total) || 0, devise: String(o.currency || 'usd').toLowerCase(), quantite: q,
             reelle: emis.get(o.id)?.n || q * (def?.includedEventIds?.length || 1),
-            evenement, soiree: (parNom.has(o.event_name) ? nomDe(def) : o.event_name) || def?.name || '',
+            evenement, soiree: (connu ? nomDe(def) : o.event_name) || def?.name || '',
             code: vente?.discount_code ? String(vente.discount_code).toUpperCase() : '',
             remise: Number(vente?.discount_amount_cents) || 0,
-            releases: [...(emis.get(o.id)?.releases || [])].map(([nom, n]) => ({ nom, n })),
+            releases: [...(emis.get(o.id)?.releases || [])].map(([nom, n]) => { const rendus = emis.get(o.id).rendues.get(nom); return { nom, n, ...(rendus ? { rendus } : {}) }; }),
             scannes: emis.get(o.id)?.scannes || 0, annules: emis.get(o.id)?.annules || 0,
             rembourse: rendu(o),
             ...(o.fois ? { fois: { etat: o.fois.etat, payes: o.fois.payes, fois: o.fois.fois }, reste: o.fois.reste } : {}),
@@ -176,4 +193,4 @@ function normaliser({ definitions = [], pages = [], commandes = [], billets = []
     return { destinations, evenements, commandes: lignes, voyages, codes };
 }
 
-module.exports = { fusionnerPages, normaliser, dateIso, billetsDePage };
+module.exports = { fusionnerPages, normaliser, dateIso, billetsDePage, billetParNom };

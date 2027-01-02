@@ -10,9 +10,9 @@ import { recapSoirees } from './ventes-recap.js';
 
 etendre({
   vs_reste: ['{r}, reste {n}', '{r}, {n} left'], vs_phase_prix: ['{r} à {p}', '{r} at {p}'], vs_complet: ['Complet', 'Sold out'],
-  vs_vendus: ['{n} vendus', '{n} sold'], vs_rempli: ['rempli', 'full'], vs_encaisses: ['encaissés', 'collected'], vs_billets: ['billets', 'tickets'],
+  vs_vendus: ['{n} vendus', '{n} sold'], vs_vendus_1: ['1 vendu', '1 sold'], vs_rempli: ['rempli', 'full'], vs_encaisses: ['encaissés', 'collected'], vs_billets: ['billets', 'tickets'], vs_billets_1: ['billet', 'ticket'],
   vs_phases: ['Phases de prix', 'Price phases'], vs_epuisee: ['Épuisée', 'Sold out'], vs_en_vente: ['En vente', 'On sale'], vs_a_venir: ['À venir', 'Upcoming'],
-  vs_rythme: ['Rythme', 'Pace'], vs_7j: ['Billets par jour, sur 7 jours', 'Tickets a day, over 7 days'], vs_fin: ['« {r} » finie dans', '“{r}” ends in'], vs_jours: ['{j} jours', '{j} days'],
+  vs_rythme: ['Rythme', 'Pace'], vs_7j: ['Billets par jour, sur 7 jours', 'Tickets a day, over 7 days'], vs_fin: ['« {r} » finie dans', '“{r}” ends in'], vs_jours: ['{j} jours', '{j} days'], vs_jours_1: ['1 jour', '1 day'],
   vs_commandes: ['Commandes et remboursements', 'Orders and refunds'], vs_ecrire: ['Écrire aux acheteurs', 'Email the buyers'],
   vs_filtrer: ['Voir seulement ses ventes', 'See only its sales'],
   vs_vide: ['Aucune soirée pour ces filtres. Effacez un filtre pour les revoir.', 'No event for these filters. Clear a filter to see them again.'],
@@ -22,9 +22,9 @@ etendre({
   vs_ecart: ['À {j} jours du début : {n} billets, contre {m} l’an dernier ({e}).', '{j} days before the start: {n} tickets, versus {m} last year ({e}).'],
   vs_sans_prec: ['À {j} jours du début : {n} billets. Pas d’édition {a} à comparer.', '{j} days before the start: {n} tickets. No {a} edition to compare.'],
   vs_prevision: ['Au rythme des 14 derniers jours : environ {n} billets au premier jour.', 'At the pace of the last 14 days: about {n} tickets by day one.'],
-  vs_capacite: ['Capacité : {n} billets.', 'Capacity: {n} tickets.'], vs_final: ['L’an dernier, {n} billets au total.', 'Last year, {n} tickets in total.'], vs_commencee: ['Édition commencée : {n} billets vendus.', 'Edition started: {n} tickets sold.'],
+  vs_capacite: ['Capacité : {n} billets.', 'Capacity: {n} tickets.'], vs_final: ['L’an dernier, {n} billets au total.', 'Last year, {n} tickets in total.'], vs_commencee: ['Édition commencée : {n} billets vendus.', 'Edition started: {n} tickets sold.'], vs_commencee_1: ['Édition commencée : 1 billet vendu.', 'Edition started: 1 ticket sold.'],
   vs_l_prev: ['Prévision', 'Forecast'], vs_l_cap: ['Capacité', 'Capacity'],
-  vs_voyages: ['Voyages', 'Trips'], vs_resas: ['{n} réservations, {p} pers.', '{n} bookings, {p} ppl'], vs_a_encaisser: ['reste {m}', '{m} left to pay'],
+  vs_voyages: ['Voyages', 'Trips'], vs_resas: ['{n} réservations, {p} pers.', '{n} bookings, {p} ppl'], vs_resas_1: ['1 réservation, {p} pers.', '1 booking, {p} ppl'], vs_a_encaisser: ['reste {m}', '{m} left to pay'],
   vs_resas_t: ['Réservations des voyages', 'Trip bookings'], vs_afriskii: ['Ventes Afriskii', 'Afriskii sales'],
 });
 
@@ -57,7 +57,7 @@ export function panneauSoiree(ctx, id, { email = '' } = {}) {
   const trio = [[argentRond(s.encaisse, devise), 'vs_encaisses'], [nombre(s.vendus), 'vs_billets'], s.rempli == null ? null : [pct(Math.round(s.rempli * 100)), 'vs_rempli']].filter(Boolean);
   const couleur = ctx.couleur(s.destination);
   ouvrirPanneau({ titre: s.nom, sous: lieuDate(ctx, s) || cat?.date, cle: 'soiree:' + id },
-    el('dl', { class: 'vz-trio' }, ...trio.map(([v, k]) => el('div', {}, el('dt', { texte: t(k) }), el('dd', { texte: v })))),
+    el('dl', { class: 'vz-trio' }, ...trio.map(([v, k]) => el('div', {}, el('dt', { texte: t(k, { n: v }) }), el('dd', { texte: v })))),
     s.releases.length ? el('section', {}, el('h3', { texte: t('vs_phases') }), ...s.releases.map(r => rang({ nom: `${r.nom}, ${argent(r.prix, devise)}`, valeur: r.capacite == null ? nombre(r.vendus) : `${nombre(r.vendus)} / ${nombre(r.capacite)}`,
       sous: t('vs_' + r.etat), bas: r.capacite ? barre(r.vendus, r.capacite, couleur) : null, attrs: { 'data-vz-phase': r.nom } }))) : null,
     s.enCours ? el('section', {}, el('h3', { texte: t('vs_rythme') }), rang({ nom: t('vs_7j'), valeur: nombre(s.enCours.parJour) }),

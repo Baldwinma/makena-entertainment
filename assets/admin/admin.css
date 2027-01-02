@@ -1182,6 +1182,7 @@ body.vz-fige{overflow:hidden}
 :is(h1,h2):has(>.tt){font-family:Unbounded,'DM Sans',sans-serif;font-weight:600;letter-spacing:-.035em;line-height:1.12}
 .tt{text-transform:uppercase}.tt em{font-style:normal;color:var(--vz-lien)}
 :is(.vz-tete h1,.vz-sec-t h2):has(>.tt){flex:1;container-type:inline-size}
+.vz-sec-t h2:has(>.vz-pt+.tt){display:flex;align-items:center}.vz-pt{flex:none}.vz-sec-t h2>.vz-pt+.tt{flex:1;min-width:0}
 :is(.vz-tete h1,.vz-sec-t h2)>.tt{display:block;font-size:min(1em,calc(100cqw/(var(--w)*1.05)))}
 /* Réglages › Taille du texte : la bulle glisse d'une taille à l'autre */
 .ta{position:relative;isolation:isolate;display:grid;grid-template-columns:repeat(3,1fr);margin-top:12px;padding:4px;border-radius:22px;background:var(--vz-haut);max-width:440px}

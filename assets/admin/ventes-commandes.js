@@ -16,12 +16,12 @@ etendre({
   vc_st_paye: ['Payée', 'Paid'], vc_st_partiel: ['Remboursée en partie', 'Partly refunded'], vc_st_rembourse: ['Remboursée', 'Refunded'], vc_st_acompte: ['Acompte payé', 'Deposit paid'],
   vc_st_fois: ['Payée en partie', 'Partly paid'], vc_st_reste_1: ['{s}, reste 1 paiement', '{s}, 1 payment left'], vc_st_reste: ['{s}, reste {n} paiements', '{s}, {n} payments left'], vc_st_refus: ['Carte refusée', 'Card declined'], vc_st_echec: ['Arrêtée, non payée', 'Stopped, unpaid'], vc_d_fois: ['Paiements', 'Payments'], vc_d_fois_n: ['{p} sur {n} payés', '{p} of {n} paid'], vc_voir_plan: ['Voir les dates de paiement', 'See the payment dates'],
   vc_sc_tous: ['Tout scanné', 'All scanned'], vc_sc_partiel: ['Scan partiel', 'Partly scanned'], vc_sc_aucun: ['Pas scanné', 'Not scanned'],
-  vc_n_commandes: ['commandes', 'orders'], vc_n_encaisse: ['encaissés', 'collected'], vc_n_rembourse: ['remboursés', 'refunded'],
+  vc_n_commandes: ['commandes', 'orders'], vc_n_commandes_1: ['commande', 'order'], vc_n_encaisse: ['encaissés', 'collected'], vc_n_rembourse: ['remboursés', 'refunded'],
   vc_csv: ['Exporter en CSV', 'Export CSV'], vc_effacer: ['Effacer la recherche et les filtres', 'Clear search and filters'],
   vc_vide: ['Aucune commande ne correspond.', 'No order matches.'],
   vc_pages: ['{a} à {b} sur {n}', '{a} to {b} of {n}'], vc_prec: ['Précédentes', 'Previous'], vc_pagination: ['Pages des commandes', 'Order pages'], vc_suiv: ['Suivantes', 'Next'],
   vc_offert: ['Offert', 'Free'], vc_commande: ['Commande {n}, {d}', 'Order {n}, {d}'],
-  vc_d_paye: ['payés', 'paid'], vc_d_billets: ['billets', 'tickets'], vc_d_personnes: ['personnes', 'people'], vc_d_source: ['provenance', 'came from'], vc_direct: ['Direct', 'Direct'],
+  vc_d_paye: ['payés', 'paid'], vc_d_billets: ['billets', 'tickets'], vc_d_billets_1: ['billet', 'ticket'], vc_d_personnes: ['personnes', 'people'], vc_d_personnes_1: ['personne', 'person'], vc_d_source: ['provenance', 'came from'], vc_direct: ['Direct', 'Direct'],
   vc_d_soiree: ['Billet', 'Ticket'], vc_d_ou: ['Destination', 'Destination'], vc_d_phase: ['Phase', 'Phase'], vc_d_code: ['Code promo', 'Promo code'], vc_d_remise: ['{c}, remise de {m}', '{c}, {m} off'],
   vc_d_entree: ['Entrée', 'Entry'], vc_d_scan: ['{f} sur {n} scannés', '{f} of {n} scanned'], vc_d_scan_1: ['Scanné', 'Scanned'], vc_d_rembourse: ['Remboursé', 'Refunded'], vc_d_reste: ['Reste à payer', 'Left to pay'], vc_d_paiement: ['Paiement Stripe', 'Stripe payment'], vc_d_client: ['E-mail', 'Email'],
   vc_d_soirees: ['Soirées choisies', 'Chosen parties'],
@@ -50,7 +50,7 @@ export function panneauCommande(ctx, c) {
   const sc = scanDe(c), st = statutDe(c), voyage = c.type === 'voyage', soirees = soireesDe(c);
   const ligne = (l, v) => (v ? rang({ nom: t(l), valeur: v }) : null);
   ouvrirPanneau({ titre: c.nom || c.email || '—', sous: t('vc_commande', { n: numero(c), d: jourHeure(c.date) }), cle: 'commande:' + c.id },
-    el('dl', { class: 'vz-trio' }, ...[[payeDe(c), 'vc_d_paye'], [nombre(c.quantite), voyage ? 'vc_d_personnes' : 'vc_d_billets'], [c.source || t('vc_direct'), 'vc_d_source']].map(([v, k]) => el('div', {}, el('dt', { texte: t(k) }), el('dd', { texte: v })))),
+    el('dl', { class: 'vz-trio' }, ...[[payeDe(c), 'vc_d_paye'], [nombre(c.quantite), voyage ? 'vc_d_personnes' : 'vc_d_billets'], [c.source || t('vc_direct'), 'vc_d_source']].map(([v, k]) => el('div', {}, el('dt', { texte: t(k, { n: v }) }), el('dd', { texte: v })))),
     el('section', { 'data-vc-detail': c.id },
       ligne('vc_d_soiree', c.soiree), ligne('vc_d_ou', ctx.destinationDe(c)), ligne('vc_d_phase', (c.releases || []).map(r => (r.n > 1 ? `${r.n} × ${r.nom}` : r.nom)).join(', ')),
       rang({ nom: t('vc_statut'), valeur: el('span', { class: 'vz-st vz-st--' + st, texte: direStatut(c, st) }) }),
@@ -100,7 +100,7 @@ export function vueCommandes(ctx) {
     const l = filtrerCommandes(r.commandes, e).filter(c => contient(c, e.q.toLowerCase()));
     const n = ['release', 'code', 'statut', 'scan'].filter(k => e[k]).length, somme = champ => l.reduce((s, c) => s + (Number(c[champ]) || 0), 0);
     resume.textContent = n ? t('vc_filtres_n', { n }) : t('vc_filtres');
-    remplir(trio, ...[[nombre(l.length), 'vc_n_commandes'], [argentRond(somme('montant'), r.devise), 'vc_n_encaisse'], [argentRond(somme('rembourse'), r.devise), 'vc_n_rembourse']].map(([v, k]) => el('div', {}, el('dt', { texte: t(k) }), el('dd', { texte: v }))));
+    remplir(trio, ...[[nombre(l.length), 'vc_n_commandes'], [argentRond(somme('montant'), r.devise), 'vc_n_encaisse'], [argentRond(somme('rembourse'), r.devise), 'vc_n_rembourse']].map(([v, k]) => el('div', {}, el('dt', { texte: t(k, { n: v }) }), el('dd', { texte: v }))));
     const nPages = Math.max(1, Math.ceil(l.length / PAR_PAGE));
     e.page = Math.min(e.page, nPages - 1);
     const a = e.page * PAR_PAGE;

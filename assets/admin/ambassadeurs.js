@@ -11,7 +11,7 @@ import { ouvrirFiche, confirmerRefus } from './ambassadeurs-fiche.js';
 
 etendre({
   am_titre: ['Ambassadeurs', 'Ambassadors'], am_gagnees: ['Commissions gagnées', 'Commissions earned'],
-  am_total: ['{n} ambassadeurs, {b} billets, {v} de ventes.', '{n} ambassadors, {b} tickets, {v} in sales.'], am_total_1: ['1 ambassadeur, {b} billets, {v} de ventes.', '1 ambassador, {b} tickets, {v} in sales.'],
+  am_total: ['{n} ambassadeurs, {b}, {v} de ventes.', '{n} ambassadors, {b}, {v} in sales.'], am_total_1: ['1 ambassadeur, {b}, {v} de ventes.', '1 ambassador, {b}, {v} in sales.'], am_vendus: ['{n} billets', '{n} tickets'], am_vendus_1: ['1 billet', '1 ticket'],
   am_candidatures: ['Candidatures', 'Applications'], am_cand_vide: ['Aucune candidature en attente.', 'No application waiting.'], am_refuses: ['Refusés', 'Rejected'],
   am_attente_1: ['1 candidature à lire', '1 application to read'], am_attente_n: ['{n} candidatures à lire', '{n} applications to read'],
   am_ok_code: ['Nouveau code {c} pour {n} ; l’ancien code {a} est désactivé.', 'New code {c} for {n}; the old code {a} is disabled.'],
@@ -65,7 +65,7 @@ export async function afficherAmbassadeurs(main, ctx) {
   function dessiner() {
     const par = s => liste.filter(a => a.status === s), somme = k => liste.reduce((s, a) => s + (Number(a[k]) || 0), 0), attente = par('pending'), non = par('rejected'), ok = par('approved');
     compter(gros, somme('commission_earned_cents'), { format: dollars, cle: 'am:commission' });
-    phrase.textContent = t(ok.length === 1 ? 'am_total_1' : 'am_total', { n: nombre(ok.length), b: nombre(liste.reduce((s, a) => s + billetsDe(a), 0)), v: dollars(somme('total_revenue_cents')) });
+    phrase.textContent = t('am_total', { n: nombre(ok.length), b: t('am_vendus', { n: nombre(liste.reduce((s, a) => s + billetsDe(a), 0)) }), v: dollars(somme('total_revenue_cents')) });
     alerte.hidden = !attente.length; alerte.textContent = attente.length === 1 ? t('am_attente_1') : t('am_attente_n', { n: nombre(attente.length) });
     for (const a of attente) if (!cartes.has(a.id)) cartes.set(a.id, candidature(a));
     for (const id of cartes.keys()) if (!attente.some(a => a.id === id)) cartes.delete(id);

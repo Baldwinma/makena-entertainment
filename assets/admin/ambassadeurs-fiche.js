@@ -14,7 +14,7 @@ etendre({
   am_confirmer_refus: ['Refuser la candidature de {n} ?', 'Reject {n}’s application?'], am_confirmer_retrait: ['Retirer {n} ? Son code {c} ne marchera plus. Ses ventes restent comptées.', 'Remove {n}? Their code {c} will stop working. Their sales stay counted.'],
   am_confirmer_code: ['Remplacer {a} par {c} pour {n} ? L’ancien code ne marchera plus.', 'Replace {a} with {c} for {n}? The old code will stop working.'],
   am_ventes: ['Ses ventes', 'Their sales'], am_ventes_vide: ['Aucune vente pour l’instant.', 'No sales yet.'], am_n_billets: ['{n} billets', '{n} tickets'], am_n_billet: ['1 billet', '1 ticket'],
-  am_t_billets: ['billets', 'tickets'], am_t_ventes: ['de ventes', 'in sales'], am_t_com: ['gagnés', 'earned'], am_t_com_p: ['gagnés, {p} %', 'earned, {p}%'],
+  am_t_billets: ['billets', 'tickets'], am_t_billets_1: ['billet', 'ticket'], am_t_ventes: ['de ventes', 'in sales'], am_t_com: ['gagnés', 'earned'], am_t_com_p: ['gagnés, {p} %', 'earned, {p}%'],
   am_encore: ['Encore {n} billets avant la commission Elite.', '{n} more tickets to the Elite commission.'], am_encore_1: ['Encore 1 billet avant la commission Elite.', '1 more ticket to the Elite commission.'],
   am_vente: ['Ajouter une vente hors ligne', 'Add an offline sale'], am_soiree: ['Soirée', 'Event'], am_nb: ['Billets', 'Tickets'], am_montant: ['Montant payé ($)', 'Amount paid ($)'], am_ajouter: ['Ajouter la vente', 'Add sale'],
   am_err_vente: ['Indiquez la soirée, au moins 1 billet et un montant.', 'Enter the event, at least 1 ticket and an amount.'],
@@ -56,7 +56,7 @@ export function ouvrirFiche(a, { agir, regle, saisie = {} }) {
   };
 
   const manque = regle && a.tier !== 'elite' ? regle.seuil - billetsDe(a) : 0;
-  const chiffres = ok ? el('div', {}, el('dl', { class: 'vz-trio' }, ...[['n', billetsDe(a), nombre, t('am_t_billets')], ['v', a.total_revenue_cents || 0, dollars, t('am_t_ventes')], ['c', a.commission_earned_cents || 0, dollars, regle ? t('am_t_com_p', { p: a.tier === 'elite' ? regle.elite : regle.scout }) : t('am_t_com')]]
+  const chiffres = ok ? el('div', {}, el('dl', { class: 'vz-trio' }, ...[['n', billetsDe(a), nombre, t('am_t_billets', { n: billetsDe(a) })], ['v', a.total_revenue_cents || 0, dollars, t('am_t_ventes')], ['c', a.commission_earned_cents || 0, dollars, regle ? t('am_t_com_p', { p: a.tier === 'elite' ? regle.elite : regle.scout }) : t('am_t_com')]]
     .map(([k, v, format, n]) => el('div', {}, el('dt', { texte: n }), compter(el('dd'), v, { format, cle: `am:f${k}${a.id}` })))), manque > 0 ? el('p', { class: 'vz-s am-manque', texte: t(manque === 1 ? 'am_encore_1' : 'am_encore', { n: nombre(manque) }) }) : null) : null;
 
   const ventes = a.sales || [];

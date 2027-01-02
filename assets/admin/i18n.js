@@ -339,9 +339,9 @@ const T = {
 export let langue = (() => { try { return localStorage.getItem(CLE) === 'en' ? 'en' : 'fr'; } catch { return 'fr'; } })();
 const i = () => (langue === 'en' ? 1 : 0);
 
-/** Texte de l'interface ; `{x}` remplacés par `v.x`. */
+/** Texte de l'interface ; `{x}` remplacés par `v.x`. Un seul élément (n ou j vaut 1) : le texte au singulier `cle_1` s'il existe. */
 export function t(cle, v = {}) {
-  const e = cle.split('.').reduce((o, k) => o?.[k], T);
+  const e = (String(v.n ?? v.j) === '1' && !cle.includes('.') && T[cle + '_1']) || cle.split('.').reduce((o, k) => o?.[k], T);
   const s = Array.isArray(e) ? e[i()] : cle;
   return s.replace(/\{(\w+)\}/g, (m, k) => (k in v ? v[k] ?? '' : m));
 }

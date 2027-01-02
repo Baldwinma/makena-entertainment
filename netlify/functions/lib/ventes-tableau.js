@@ -1,5 +1,7 @@
 // Tableau de bord des ventes : met en forme les lignes de la base pour assets/admin/ventes-calc.js.
 const { parSession } = require('./source-pub');
+const { repartir } = require('./agent-ventes');
+const { decouper, passDuBillet, valeurDuBillet, nomsDe } = require('./commande-multiple');
 // Destination d'une soirée = page destination publiée qui la vend (billet, autres billets, packages) ; sinon « autres ».
 const ANNULE = new Set(['refunded', 'cancelled']); /* un remboursement marque ses billets « refunded » (lib/remboursement.js) */
 const MOIS = ['january', 'february', 'march', 'april', 'may', 'june', 'july', 'august', 'september', 'october', 'november', 'december'];
@@ -99,24 +101,17 @@ function normaliser({ definitions = [], pages = [], commandes = [], billets = []
     if (evenements.some(e => e.destination === 'autres')) destinations.push({ id: 'autres', nom: 'Autres' });
 
     /* Billet émis par un pass (même soirée, prix du pass) : il vaut sa part du pass, pas le prix entier. */
-    const nomsCommande = new Map(commandes.map(o => [o.id, new Set(String(o.event_name || '').split(', '))]));
-    const partDuBillet = b => {
-        const montant = Number(b.ticket_tier_amount) || 0;
-        const noms = nomsCommande.get(b.order_id);
-        const pass = noms && definitions.find(d => noms.has(d.name)
-            && ((d.choix && d.choix.soirees.includes(b.ticket_id)) || (Array.isArray(d.includedEventIds) && d.includedEventIds.includes(b.ticket_id)))
-            && (d.tiers || []).some(t => Number(t.amount) === montant || t.name === b.ticket_tier_name));
-        /* même release et même prix qu'un billet simple de la soirée : c'est un billet simple */
-        const simple = (defs.get(b.ticket_id)?.tiers || []).some(t => Number(t.amount) === montant && t.name === b.ticket_tier_name);
-        const parts = pass && !simple ? (pass.choix ? pass.choix.nombre : pass.includedEventIds.length) : 1;
-        return Math.round(montant / Math.max(parts, 1));
-    };
+    const nomsCommande = new Map(commandes.map(o => [o.id, nomsDe(o)]));
+    const partDuBillet = b => valeurDuBillet(b, nomsCommande.has(b.order_id) ? passDuBillet(b, nomsCommande.get(b.order_id), definitions) : null);
+    const nomActuelDe = (b) => (b.ticket_tier_id && (defs.get(b.ticket_id)?.tiers || []).find(t => t.id === b.ticket_tier_id)?.name) || b.ticket_tier_name;
+    const billetsDe = new Map();
+    for (const b of billets) billetsDe.set(b.order_id, [...(billetsDe.get(b.order_id) || []), b]);
     const emis = new Map();
     for (const b of billets) {
         const e = emis.get(b.order_id) || { n: 0, ticket: b.ticket_id, releases: new Map(), rendues: new Map(), soirees: new Map(), scannes: 0, annules: 0, rembourse: 0 };
         e.n += 1;
         /* release renommée dans Billets et prix : son nom actuel (par identifiant), sinon le nom gardé sur le billet */
-        const rel = (b.ticket_tier_id && (defs.get(b.ticket_id)?.tiers || []).find(t => t.id === b.ticket_tier_id)?.name) || b.ticket_tier_name;
+        const rel = nomActuelDe(b);
         if (rel) e.releases.set(rel, (e.releases.get(rel) || 0) + 1);
         if (rel && ANNULE.has(b.status)) e.rendues.set(rel, (e.rendues.get(rel) || 0) + 1);
         if (b.checked_in) e.scannes += 1;
@@ -142,6 +137,19 @@ function normaliser({ definitions = [], pages = [], commandes = [], billets = []
         if (Number.isFinite(o.fois.rendu)) return o.fois.rendu;
         return o.fois.etat === 'echoue' ? 0 : Math.min(billets, Math.max(0, (Number(o.amount_total) || 0) - (Number(o.fois.suite) || 0)));
     };
+    /** Panier de plusieurs soirées : la part de chacune (billets, argent, remboursé), sinon rien. */
+    const partsDe = (o, remise) => {
+        const parts = decouper(o, billetsDe.get(o.id), definitions);
+        if (!parts || parts.length < 2) return null;
+        const annules = parts.map(p => p.billets.filter(b => ANNULE.has(b.status))), perdu = annules.map(l => l.reduce((a, b) => a + b.valeur, 0));
+        const rembourses = repartir(rendu(o), perdu.some(Boolean) ? perdu : parts.map(p => p.montant)), remises = repartir(remise, parts.map(p => p.montant));
+        return parts.map((p, i) => {
+            const rel = new Map();
+            for (const b of p.billets) { const nom = nomActuelDe(b); if (!nom) continue; const r = rel.get(nom) || { nom, n: 0 }; r.n += 1; if (ANNULE.has(b.status)) r.rendus = (r.rendus || 0) + 1; rel.set(nom, r); }
+            return { evenement: p.evenement, quantite: p.quantite, reelle: p.billets.length, montant: p.montant, remise: remises[i], rembourse: rembourses[i], annules: annules[i].length,
+                scannes: p.billets.filter(b => b.checked_in).length, releases: [...rel.values()] };
+        });
+    };
     const srcs = parSession(sources);
     const lignes = commandes.map(o => {
         /* le billet émis dit quelle soirée, quand plusieurs portent ce nom ; un pass garde son propre identifiant */
@@ -149,14 +157,14 @@ function normaliser({ definitions = [], pages = [], commandes = [], billets = []
         const evenement = (emise && defs.get(emise)?.name === o.event_name ? emise : connu) || emise || '';
         const def = defs.get(evenement);
         const q = Number(o.quantity) || 0;
-        const vente = remises.get(o.stripe_session_id);
+        const vente = remises.get(o.stripe_session_id), remise = Number(vente?.discount_amount_cents) || 0, parts = partsDe(o, remise);
         return {
             id: o.id, date: o.purchased_at, nom: o.customer_name || '', email: o.customer_email || '',
             montant: Number(o.amount_total) || 0, devise: String(o.currency || 'usd').toLowerCase(), quantite: q,
             reelle: emis.get(o.id)?.n || q * (def?.includedEventIds?.length || 1),
             evenement, soiree: (connu ? nomDe(def) : o.event_name) || def?.name || '',
             code: vente?.discount_code ? String(vente.discount_code).toUpperCase() : '',
-            remise: Number(vente?.discount_amount_cents) || 0,
+            remise, ...(parts ? { parts } : {}),
             releases: [...(emis.get(o.id)?.releases || [])].map(([nom, n]) => { const rendus = emis.get(o.id).rendues.get(nom); return { nom, n, ...(rendus ? { rendus } : {}) }; }),
             scannes: emis.get(o.id)?.scannes || 0, annules: emis.get(o.id)?.annules || 0,
             rembourse: rendu(o),

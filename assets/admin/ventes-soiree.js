@@ -3,6 +3,7 @@
 // Appelle sans les changer admin-event-orders, admin-issue-refund et admin-event-blast.
 import { t, etendre, nomme, langue } from './i18n.js';
 import { champEssai } from './essai.js';
+import { resteSoiree } from './ventes-dash-calc.js';
 import { el, dollars, telechargerCsv, remplir, squelette } from './dom.js';
 
 etendre({
@@ -11,8 +12,8 @@ etendre({
   ve_ok_alerte: ['{m} remboursés à {n}, mais attention : {a}', '{m} refunded to {n}, but note: {a}'],
   ve_chargement: ['Chargement des commandes (lecture des remboursements chez Stripe)…', 'Loading orders (reading refunds from Stripe)…'],
   ve_commandes: ['Commandes payées', 'Paid orders'],
-  ve_partielles: ['Pass complets : remboursement partiel', 'Full passes: partial refund'],
-  ve_partielles_aide: ['Acheteurs d’un pass qui inclut cette soirée : le remboursement prévu est une partie du prix.', 'Buyers of a pass that includes this event: the planned refund is part of the price.'],
+  ve_partielles: ['Pass et paniers de plusieurs soirées : remboursement partiel', 'Passes and multi-event orders: partial refund'],
+  ve_partielles_aide: ['Ils ont payé cette soirée avec d’autres : le montant prévu est seulement sa part du prix.', 'They paid for this event along with others: the planned refund is only its share of the price.'],
   ve_col_acheteur: ['Acheteur', 'Buyer'],
   ve_chercher: ['Chercher un acheteur', 'Find a buyer'],
   ve_aucun_resultat: ['Aucun acheteur ne correspond.', 'No buyer matches.'],
@@ -47,7 +48,6 @@ etendre({
 });
 
 const remboursable = o => Math.max(0, (o.amount_total || 0) - (o.amountRefunded || 0));
-const prevu = o => Math.max(0, Math.min(remboursable(o), (o.refundAmount ?? o.amount_total ?? 0) - (o.amountRefunded || 0)));
 const jour = iso => (iso ? new Date(iso).toLocaleDateString(document.documentElement.lang === 'en' ? 'en-US' : 'fr-FR', { day: 'numeric', month: 'short', year: 'numeric' }) : '');
 /* montant dans la monnaie payée (dollar par défaut) */
 const montant2 = (c, devise) => (String(devise || 'usd').toLowerCase() === 'eur' ? (Number(c || 0) / 100).toLocaleString(langue === 'en' ? 'en-US' : 'fr-FR', { style: 'currency', currency: 'EUR' }) : dollars(c));
@@ -136,13 +136,13 @@ export function detailSoiree({ fonction, annoncer, signaler, surChangement = () 
       const bascule = el('button', { type: 'button', class: 'mka-bt mka-bt--petit', 'data-ve-ouvrir': o.id, 'aria-expanded': String(ouvert), 'aria-controls': id + '-p', texte: t('ve_rembourser'),
         onclick: () => { ouvert = !ouvert; bascule.setAttribute('aria-expanded', String(ouvert)); panneau.hidden = !ouvert; if (ouvert) panneau.querySelector('input')?.focus(); } });
       remplir(action, bascule);
-      const montant = el('input', { id: id + '-m', type: 'number', min: 0.01, step: '0.01', inputmode: 'decimal', max: (remboursable(o) / 100).toFixed(2), value: (prevu(o) / 100).toFixed(2), 'aria-describedby': id + '-err' });
+      const montant = el('input', { id: id + '-m', type: 'number', min: 0.01, step: '0.01', inputmode: 'decimal', max: (remboursable(o) / 100).toFixed(2), value: (resteSoiree(o, id_soiree) / 100).toFixed(2), 'aria-describedby': id + '-err' });
       montant.addEventListener('input', () => { err.textContent = ''; });
       const bt = el('button', { type: 'button', class: 'mka-bt mka-bt--petit mka-bt--danger', 'data-ve-rembourser': o.id, texte: t('ve_rembourser_m'), onclick: async () => {
         const c = Math.round(Number(montant.value) * 100);
         if (!Number.isInteger(c) || c < 1 || c > remboursable(o)) { err.textContent = t('ve_err_montant', { m: prix(remboursable(o)) }); montant.focus(); return; }
         const nom = o.customer_name || o.customer_email || t('ve_col_acheteur');
-        const annule = c >= prevu(o); // montant prévu rendu en entier : les billets de la soirée sont annulés
+        const annule = c >= resteSoiree(o, id_soiree); // montant prévu rendu en entier : les billets de la soirée sont annulés
         if (!window.confirm(t('ve_confirmer_remb', { m: prix(c), n: nom }) + (annule ? t('ve_confirmer_billets') : ''))) return;
         bt.disabled = true;
         try {

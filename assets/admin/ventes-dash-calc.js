@@ -2,6 +2,8 @@
 // Les commandes sont celles de ventes-calc.js tableau() : une seule devise, filtres déjà appliqués,
 // chacune avec releases [{ nom, n }], scannes, annules, rembourse (lib/ventes-tableau.js).
 
+import { parSoiree } from './ventes-calc.js';
+
 const JOUR = 86400000;
 const jourDe = d => String(d || '').slice(0, 10);
 const temps = j => new Date(`${j}T00:00:00Z`).getTime();
@@ -51,6 +53,7 @@ export function ouvertures(commandes) {
  * Gardés : events avec des ventes, ou pas encore passés. Ordre : date croissante.
  */
 export function remplissage(evenements, commandes, { auj }) {
+  commandes = parSoiree(commandes);
   const debut7 = isoDe(temps(auj) - 6 * JOUR);
   const lignes = [];
   for (const e of evenements) {
@@ -105,7 +108,7 @@ export function anneaux(commandes, evenements, destinations) {
     if (!parent.enfants.has(id)) parent.enfants.set(id, { id, nom, valeur: 0, enfants: new Map() });
     return parent.enfants.get(id);
   };
-  for (const c of commandes) {
+  for (const c of parSoiree(commandes)) {
     const m = Number(c.montant) || 0;
     const voyage = c.type === 'voyage';
     const e = evs.get(c.evenement);
@@ -124,7 +127,7 @@ export function anneaux(commandes, evenements, destinations) {
 /** Édition à comparer : la destination filtrée, sinon celle qui a vendu le plus de billets l'année la plus récente. */
 export function choisirEdition(evenements, commandes, { destination } = {}) {
   const evs = new Map(evenements.map(e => [e.id, e]));
-  const ventes = commandes.map(c => ({ c, e: evs.get(c.evenement) })).filter(x => x.e && x.e.annee && (!destination || x.e.destination === destination));
+  const ventes = parSoiree(commandes).map(c => ({ c, e: evs.get(c.evenement) })).filter(x => x.e && x.e.annee && (!destination || x.e.destination === destination));
   if (!ventes.length) return null;
   const annee = ventes.map(x => x.e.annee).sort().at(-1);
   if (destination) return { destination, annee };
@@ -140,7 +143,7 @@ function courbe(evenements, commandes, destination, annee, jusqua) {
   const reference = dates[0];
   const parJ = new Map();
   let jMax = 0;
-  for (const c of commandes) {
+  for (const c of parSoiree(commandes)) {
     if (!ids.has(c.evenement) || !jourDe(c.date)) continue;
     const j = Math.max(0, ecartJours(reference, jourDe(c.date)));
     parJ.set(j, (parJ.get(j) || 0) + (Number(c.quantite) || 0));
@@ -232,6 +235,14 @@ export function codesPromo(commandes, codes, { auj }) {
   const liste = [...lignes.values()].map(l => ({ ...l, etat: etatCode(defs.get(l.code) || {}, l.commandes, auj) }))
     .sort((a, b) => b.encaisse - a.encaisse || b.commandes - a.commandes || a.code.localeCompare(b.code));
   return { lignes: liste, parType, total: parType.pass + parType.soiree };
+}
+
+/** Ce qu'il reste à rendre pour cette soirée : ce qui a été rendu pour une autre soirée de la même commande ne compte pas.
+ *  Rendu sans savoir pour quoi (fait dans Stripe) : déduit, pour ne jamais rembourser deux fois. */
+export function resteSoiree(o, soiree) {
+  const total = o.amount_total || 0, rendu = o.amountRefunded || 0;
+  const ailleurs = o.refundType === 'partial' ? (o.remboursements || []).filter(r => r.soiree && r.soiree !== soiree).reduce((a, r) => a + (Number(r.montant) || 0), 0) : 0;
+  return Math.max(0, Math.min(total - rendu, (o.refundAmount ?? total) - Math.max(0, rendu - ailleurs)));
 }
 
 /** Statut d'une commande : payée, remboursée en partie, remboursée ; voyage : acompte tant qu'il reste à payer ;

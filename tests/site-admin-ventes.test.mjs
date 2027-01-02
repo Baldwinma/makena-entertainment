@@ -145,6 +145,35 @@ test('remboursement : montant prévu, confirmation qui nomme l’acheteur, requ�
   }
 });
 
+test('e-mail aux acheteurs : recliquer après une coupure garde le même identifiant (personne ne le reçoit deux fois) ; une fois tout parti, un nouvel envoi en a un autre', async () => {
+  const envois = [];
+  const suite = ['coupe', { sent: 1, failed: [{ email: 'x@x.com', error: 'x' }], total: 2 }, { sent: 2, failed: [], total: 2 }, { sent: 2, failed: [], total: 2 }];
+  const p = await ouvrirAdmin(b, srv, { routes: {
+    '**/.netlify/functions/admin-event-content': r => r.fulfill(json(200, { events: [{ id: 'dc_all_white_boat_party', name: 'DC - Boat Party', date: 'September 5, 2026' }] })),
+    '**/.netlify/functions/admin-sales-summary': r => r.fulfill(json(200, RESUME)),
+    '**/.netlify/functions/admin-event-orders*': r => r.fulfill(json(200, { fullRefundOrders: [], partialRefundOrders: [] })),
+    '**/.netlify/functions/admin-event-blast*': r => {
+    if (r.request().method() === 'GET') return r.fulfill(json(200, { buyers: [{ name: 'Ama', email: 'ama@x.com' }, { name: 'Kofi', email: 'kofi@x.com' }] }));
+    const c = JSON.parse(r.request().postData());
+    if (c.test) return r.fulfill(json(200, { sent: 1, failed: [], total: 1, test: true }));
+    envois.push(c.envoi); const rep = suite[envois.length - 1];
+    return rep === 'coupe' ? r.abort() : r.fulfill(json(200, rep));
+  } } });
+  p.on('dialog', d => d.accept());
+  await p.goto(srv.url + '/admin#/ventes');
+  await p.waitForSelector('#ve-soiree option[value="dc_all_white_boat_party"]', { state: 'attached' });
+  await p.selectOption('#ve-soiree', 'dc_all_white_boat_party'); await p.waitForSelector('[data-ve-envoyer]');
+  await p.fill('#ve-objet', 'Change'); await p.fill('#ve-message', 'Hi {name}'); await p.fill('#ve-essai', 'moi@makenaevents.com');
+  await p.click('[data-ve-essai]'); await p.waitForSelector('[data-ve-resultat] .mka-note');
+  for (let n = 1; n <= 4; n++) {
+    await p.click('[data-ve-envoyer]');
+    await p.waitForFunction(() => !document.querySelector('[data-ve-envoyer]').disabled);
+    assert.equal(envois.length, n);
+  }
+  assert.equal(envois[0], envois[1], 'coupure'); assert.equal(envois[1], envois[2], 'une partie en échec'); assert.notEqual(envois[2], envois[3], 'tout parti : envoi neuf');
+  await p.context().close();
+});
+
 test('refus de confirmation : aucun remboursement envoyé', async () => {
   const remb = [];
   const p = await ouvrirAdmin(b, srv, { routes: {

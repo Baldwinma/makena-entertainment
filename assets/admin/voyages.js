@@ -192,10 +192,13 @@ function blocInteret(ctx, contacts) {
   /* une personne inscrite plusieurs fois ne reçoit qu'un e-mail : le nombre annoncé compte les adresses */
   const adresses = new Set(contacts.map(x => String(x.email || '').toLowerCase().trim()).filter(Boolean)).size;
   const resultat = el('div', { role: 'status', class: 'vz-actes' });
+  /* gardé si l'envoi n'a pas répondu : recliquer après une coupure n'écrit pas deux fois à la même personne */
+  let envoi = crypto.randomUUID();
   async function envoyer(emails) {
     if (!window.confirm(t('vo_confirmer_interet', { n: emails ? emails.length : adresses }))) return;
     try {
-      const r = await fonction('admin-trip-blast', { methode: 'POST', corps: { ...(emails ? { emails } : {}), envoi: crypto.randomUUID() } }), echecs = (r.failed || []).map(f => f.email);
+      const r = await fonction('admin-trip-blast', { methode: 'POST', corps: { ...(emails ? { emails } : {}), envoi } }), echecs = (r.failed || []).map(f => f.email);
+      envoi = crypto.randomUUID();
       remplir(resultat, el('p', { class: 'mka-note', texte: r.message || t('ve_envoye', { s: r.sent, t: r.total }) }), echecs.length ? bouton(t('vo_reessayer', { n: echecs.length }), () => envoyer(echecs)) : null);
     } catch (e) { signaler(e); }
   }

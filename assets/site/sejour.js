@@ -224,7 +224,8 @@
       etape(4); stripe(d.publishableKey, d.clientSecret);
     }).catch(function (e) {
       b.disabled = false; b.textContent = T('reservation.payer', 'Proceed to payment'); fin(false);
-      erreur3(e && e.message ? e.message : T('reservation.erreur_connexion', 'Connection error. Try again.'));
+      /* réseau coupé (TypeError : « Load failed », « Failed to fetch ») : phrase claire ; sinon le message du serveur */
+      erreur3(e && e.message && !(e instanceof TypeError) ? e.message : T('reservation.erreur_connexion', 'Connection error. Try again.'));
     });
   });
 
@@ -236,7 +237,7 @@
       if (paiement) { paiement.destroy(); paiement = null; }
       window.Stripe(cle).initEmbeddedCheckout({ clientSecret: secret }).then(function (co) {
         paiement = co; boite.replaceChildren(); co.mount(boite);
-      }).catch(function (e) { $('#sj-err-4').textContent = (e && e.message) || T('reservation.stripe_erreur', 'The payment form did not load. Try again.'); boite.replaceChildren(); });
+      }).catch(function (e) { console.error('formulaire de paiement', e); $('#sj-err-4').textContent = T('reservation.stripe_erreur', 'The payment form did not load. Try again.'); boite.replaceChildren(); });
     }
     if (window.Stripe) return monter();
     var s = document.createElement('script'); s.src = 'https://js.stripe.com/v3/'; s.onload = monter;

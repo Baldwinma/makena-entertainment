@@ -122,10 +122,16 @@ function sejourTermine(config, maintenant = Date.now()) {
     return new Date(maintenant - 12 * 60 * 60 * 1000).toISOString().slice(0, 10) > config.endsOn;
 }
 
+/** Instant où le séjour cesse d'être réservable (voir sejourTermine) ; Infinity sans date de fin. Borne le cache des pages. */
+const finDesReservations = config => (config && config.endsOn ? Date.parse(config.endsOn + 'T12:00:00Z') + 24 * 60 * 60 * 1000 : Infinity);
+
+/** Vrai si le paiement accepterait une réservation : séjour connu, ni masqué dans l'admin, ni fini. */
+const reservable = (config, maintenant = Date.now()) => !!config && !config.masque && !sejourTermine(config, maintenant);
+
 /** Nom affiché de chaque séjour (Réglages › Séjours), par code. */
 const nomsSejours = () => Object.fromEntries(Object.entries(TRIP_CONFIGS).map(([code, c]) => [code, c.nom]));
 
 function configEmail(code) { return EMAILS[code] || null; }
 function oublierSejours() { oublierReglages(CLE); appliquerSejours(null); sejoursLus = false; }
 
-module.exports = { TRIP_CONFIGS, DEFAUTS_SEJOURS, CLE, appliquerSejours, chargerSejours, configEmail, convertir, nomsSejours, oublierSejours, sejourTermine };
+module.exports = { TRIP_CONFIGS, DEFAUTS_SEJOURS, CLE, appliquerSejours, chargerSejours, configEmail, convertir, finDesReservations, nomsSejours, oublierSejours, reservable, sejourTermine };

@@ -5,6 +5,8 @@
  if (!racine) return;
  const TX = (() => { try { return JSON.parse(document.getElementById('mk-textes').textContent); } catch (e) { return {}; } })();
  const T = (k, d, v) => String(TX[k] || d).replace(/\{([a-z]+)\}/g, (m, x) => (v && Object.hasOwn(v, x) ? v[x] : m));
+ /* réseau coupé (TypeError : « Load failed », « Failed to fetch ») : phrase claire ; sinon le message du serveur */
+ const mot = (e, k, d) => (e instanceof TypeError ? T(k, d) : e.message);
  const type = racine.dataset.commande;
  const $ = s => racine.querySelector(s);
  const titre = $('[data-cmd-titre]'), sous = $('[data-cmd-sous]'), msg = $('[data-cmd-message]'), grille = $('[data-cmd-billets]');
@@ -66,7 +68,7 @@
    suite.then(([offres, dispo]) => apres(o, offres, dispo, ecrire)).catch(() => apres(o, null, null, ecrire));
   } catch (e) {
    titre.textContent = T('commande.probleme', 'Something went wrong'); sous.textContent = '';
-   msg.textContent = `${T('commande.bientot', '{error} — if you completed payment, your tickets will arrive by email shortly.', { error: e.message })} ${AIDE}`;
+   msg.textContent = `${T('commande.bientot', '{error} — if you completed payment, your tickets will arrive by email shortly.', { error: mot(e, 'commande.coupure', 'Connection lost. Reload this page') })} ${AIDE}`;
   } finally { sq.remove(); }
  }
 
@@ -428,7 +430,7 @@
    const d = await r.json().catch(() => ({}));
    if (!r.ok) throw new Error(d.error || T('commande.erreur_billet', 'Unable to load ticket.'));
    grille.innerHTML = carte(d.ticket, d.ticket.qrImageUrl, null);
-  } catch (e) { msg.textContent = e.message; }
+  } catch (e) { msg.textContent = mot(e, 'commande.reseau', 'Check your connection and try again.'); }
  }
 
  /* Find my tickets : /ticket sans code → formulaire e-mail ; la réponse ne dit jamais si l'e-mail a des billets. */
@@ -457,7 +459,7 @@
     if (!r.ok) throw new Error(T('commande.rt_erreur', 'We could not send the email. Try again.'));
     msg.textContent = T('commande.rt_ok', 'If tickets match {email}, they are in your inbox in a minute. Check your spam folder too.', { email: champ.value.trim() });
     ok = true;
-   } catch (e) { msg.textContent = e.message; } finally { btn.disabled = false; fin(ok); }
+   } catch (e) { msg.textContent = mot(e, 'commande.reseau', 'Check your connection and try again.'); } finally { btn.disabled = false; fin(ok); }
   });
  }
 

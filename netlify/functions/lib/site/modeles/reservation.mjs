@@ -66,14 +66,14 @@ export function chambres(d) {
   });
 }
 
-function haut(d) {
+function haut(d, ouvert) {
   return `<section class="fs-hero vo-hero sj-hero" id="top"><div class="fs-hg">
  <div class="fs-ph" style="background-image:url(${e(moyenne(imageSure(d.photo) || '/images/accueil/boat.webp'))})" role="img" aria-label="${e(d.photo_alt)}"><div class="fs-chp"><span class="fs-chip"><span class="fs-dt" aria-hidden="true"></span>${d.age_affiche ? `${e(d.age_min)}+</span><span class="fs-chip">` : ''}${th('partage.en_vente')}</span></div></div>
  <div class="fs-ht mk-wrap">
   <p class="mk-mono fs-k">${e(d.etiquette)}</p>
   <h1>${e(d.titre)}${d.titre_accent ? ` <em>${e(d.titre_accent)}</em>` : ''}</h1>
   <p class="fs-accroche">${e(d.accroche)}</p>
-  <div class="fs-bt"><a class="mk-btn mk-btn--org" href="#reserver">${th('reservation.choisir')}</a>${d.retour && d.retour.href ? `<a class="mk-btn mk-btn--line" href="${href(d.retour.href)}">${e(d.retour.texte)}</a>` : ''}</div>
+  <div class="fs-bt">${ouvert ? `<a class="mk-btn mk-btn--org" href="#reserver">${th('reservation.choisir')}</a>` : ''}${d.retour && d.retour.href ? `<a class="mk-btn mk-btn--line" href="${href(d.retour.href)}">${e(d.retour.texte)}</a>` : ''}</div>
  </div></div></section>`;
 }
 
@@ -117,6 +117,13 @@ function choix(d, ch, ski) {
 </div></section>`;
 }
 
+/** Séjour masqué ou fini : plus de choix (le paiement serait refusé), un mot clair et les autres voyages.
+ *  Le bouton éteint reste pour le script, qui montre encore la confirmation au retour d'un paiement. */
+const complet = () => `<section class="vo-tf sj-res" id="reserver"><div class="mk-wrap">
+ <h2 class="fs-h2 fs-rv">${th('reservation.ferme_titre')}</h2><p data-sj-ferme>${th('reservation.ferme_texte')}</p>
+ <div class="sj-go"><a class="mk-btn mk-btn--org" href="/trips">${th('reservation.ferme_bouton')}</a><button type="button" data-sj-reserver disabled hidden></button></div>
+</div></section>`;
+
 function dialogue(d) {
   const ch = (i, n, lib, type, o = '') => `<div class="vo-ch"><label for="sj-${i}-${n}">${lib}</label><input id="sj-${i}-${n}" data-champ="${n}" type="${type}" ${o}></div>`;
   return `<dialog class="sj-dlg mk-glisse" data-sj-dialogue aria-labelledby="sj-dlg-t">
@@ -154,7 +161,7 @@ const montantsChambres = ch => Object.fromEntries(ch.map(c => [c.type, { label: 
 /** Sous les forfaits de la page d'un séjour : mêmes étapes, « Reserve » mène à la page de réservation avec les choix faits. */
 export function blocSejour(r, liste) {
   const t = r && trips.TRIP_CONFIGS[r.sejour], vers = r && lienSur(r.page);
-  if (!t || t.masque || !vers) return '';
+  if (!trips.reservable(t) || !vers) return '';
   const forfaits = (liste || []).filter(c => t.rooms[c.valeur]);
   const ch = chambres({ sejour: r.sejour, chambres: forfaits.map(c => ({ type: c.valeur, nom: c.nom, personnes_max: 2 })) });
   if (!ch.length) return '';
@@ -169,8 +176,9 @@ export function blocSejour(r, liste) {
 }
 
 export function rendre(d, ctx) {
+  const t = trips.TRIP_CONFIGS[d.sejour], ouvert = trips.reservable(t);
   const ch = chambres(d);
-  const ski = optionSki(trips.TRIP_CONFIGS[d.sejour]);
+  const ski = optionSki(t);
   const config = { trip: d.sejour, ski, lieu: d.lieu, dates: d.dates, age: d.age_affiche ? d.age_min : 0, solde: d.solde_avant, chambres: montantsChambres(ch) };
   const json = enJson(config);
   const titre = `${d.titre}${d.titre_accent ? ' ' + d.titre_accent : ''}`;
@@ -180,7 +188,7 @@ export function rendre(d, ctx) {
     image: imageSure(d.photo), image_alt: d.photo_alt,
     tete: `<link rel="stylesheet" href="/assets/festival/festival.css">\n<link rel="stylesheet" href="/assets/site/evenement.css">\n<link rel="stylesheet" href="/assets/site/voyage.css">\n<link rel="stylesheet" href="/assets/site/achat.css">\n<link rel="stylesheet" href="/assets/site/sejour.css">\n<script src="/assets/festival/festival.js" defer></script>\n<script src="/assets/site/sejour.js" defer></script>`,
     classe: 'fs ev vo sj',
-    corps: `<div data-sejour='${json}'></div>\n${haut(d)}\n${choix(d, ch, ski)}\n${dialogue(d)}`,
-    barre: `<div class="mk-sb"><span class="mk-sb-l"><span class="mk-mono">${e(d.dates)}</span><b>${e(titre)}</b></span><a class="mk-btn mk-btn--org" href="#reserver">${th('partage.reserver')}</a></div>`,
+    corps: `<div data-sejour='${json}'></div>\n${haut(d, ouvert)}\n${ouvert ? choix(d, ch, ski) : complet()}\n${dialogue(d)}`,
+    barre: `<div class="mk-sb"><span class="mk-sb-l"><span class="mk-mono">${e(d.dates)}</span><b>${e(titre)}</b></span><a class="mk-btn mk-btn--org" href="${ouvert ? '#reserver' : '/trips'}">${th(ouvert ? 'partage.reserver' : 'reservation.ferme_bouton')}</a></div>`,
   };
 }

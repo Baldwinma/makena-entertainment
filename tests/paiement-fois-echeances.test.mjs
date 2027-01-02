@@ -181,6 +181,17 @@ test('fonction paiement-carte : lien signé → page Stripe d’enregistrement d
   assert.equal(cree[0].metadata.fp_parent, 'pi_c');
   const r2 = await f.traiter({ pi: 'pi_c', s: 'faux' }, stripe);
   assert.equal(r2.statusCode, 403);
+  /* retour de Stripe : le client lit que sa carte est gardée, ou peut recommencer ; rien n'est créé une seconde fois */
+  const lire = u => { const q = new URL(u).searchParams; return f.traiter({ pi: q.get('pi'), s: q.get('s'), carte: q.get('card') }, stripe); };
+  const fait = await lire(cree[0].success_url), quitte = await lire(cree[0].cancel_url);
+  assert.equal(fait.statusCode, 200); assert.match(fait.body, /card is saved/);
+  assert.match(quitte.body, /not changed/); assert.match(quitte.body, /href="[^"]*paiement-carte\?pi=pi_c&amp;s=/);
+  assert.equal(cree.length, 1);
+  /* Stripe injoignable : jamais « plan introuvable » */
+  const muetStripe = { paymentIntents: { retrieve: async () => { throw new Error('timeout'); } } };
+  await assert.rejects(f.traiter({ pi: 'pi_c', s: ok.searchParams.get('s') }, muetStripe));
+  const absent = await f.traiter({ pi: 'pi_c', s: ok.searchParams.get('s') }, { paymentIntents: { retrieve: async () => { throw Object.assign(new Error('x'), { statusCode: 404 }); } } });
+  assert.equal(absent.statusCode, 404);
   delete process.env.ADMIN_SESSION_SECRET;
 });
 

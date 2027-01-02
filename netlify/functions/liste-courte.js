@@ -17,6 +17,7 @@ const LISTE = /^(notif|attente|membres):([a-z0-9_-]{1,60})$/;
 const VILLE = /^[a-z0-9_-]{1,60}$/;
 const VILLES_MAX = 6;
 const TEL = /^\+[0-9]{7,19}$/;
+const { nomSuspect } = require('./lib/noms');
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 const json = (statusCode, body) => ({ statusCode, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
@@ -26,7 +27,7 @@ const empreinte = email => crypto.createHash('sha256').update(email).digest('hex
 function extrasNotif({ prenom, tel, choix }) {
     const r = {};
     const p = String(prenom || '').trim(), n = String(tel || '').replace(/[\s().-]/g, '').replace(/^00/, '+');
-    if (p.length > 80 || (n && !TEL.test(n))) return null;
+    if (p.length > 80 || nomSuspect(p) || (n && !TEL.test(n))) return null;
     if (p) r.prenom = p;
     if (n) r.tel = n;
     if (choix !== undefined) {
@@ -56,7 +57,7 @@ async function ligneNotif(supabase, liste, email, extra) {
     const { alerte, rappel, t, ...reste } = await dejaInscrit(supabase, key);
     /* déjà prévenu d'une ouverture passée et de nouveau inscrit : il attend la prochaine */
     const attend = alerte && Date.now() - Date.parse(alerte) > REINSCRIPTION_MS;
-    return { key, value: JSON.stringify({ ...reste, ...(alerte && !attend ? { alerte, ...(rappel ? { rappel } : {}) } : {}), email, liste, ...extra, t: (!attend && t) || new Date().toISOString() }) };
+    return { key, value: JSON.stringify({ ...reste, ...(alerte && !attend ? { alerte, ...(rappel ? { rappel } : {}) } : {}), email, liste, ...extra, voulu: new Date().toISOString(), /* dernière demande : compte plus qu'une désinscription antérieure, pour cette alerte seulement */ t: (!attend && t) || new Date().toISOString() }) };
 }
 
 exports.handler = async function (event) {
@@ -76,6 +77,7 @@ exports.handler = async function (event) {
     if (m[1] === 'membres' && m[2] !== 'site') return json(400, { error: 'Unknown list.' });
     const extra = {};
     if (m[1] === 'membres') {
+        if (nomSuspect(payload.firstName) || nomSuspect(payload.lastName)) return json(400, { error: 'Use your name only, without links or symbols.' });
         const prenom = String(payload.firstName || '').trim(), nom = String(payload.lastName || '').trim(), tel = String(payload.phone || '').trim();
         if (!prenom || !nom || champTropLong({ prenom, nom }, { prenom: 80, nom: 80 })) return json(400, { error: 'Enter your first and last name.' });
         if (!TEL.test(tel)) return json(400, { error: 'Enter a valid phone number.' });

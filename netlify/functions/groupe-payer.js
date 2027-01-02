@@ -5,6 +5,7 @@ const { chargerBilletsSite } = require('./lib/site-tickets');
 const { creerStripe } = require('./lib/stripe');
 const { getTicketDefinition, venteFermee } = require('./lib/ticket-catalog');
 const { getSupabase } = require('./lib/supabase');
+const { premiereFin } = require('./lib/places-pass');
 const { fraisCarte } = require('./lib/paiement-fois');
 const { metaPacks } = require('./create-checkout-session');
 const { tropDEnvois, REPONSE_429 } = require('./lib/limite');
@@ -35,8 +36,11 @@ async function repondre(event) {
         await chargerBilletsSite();
         const ticket = getTicketDefinition(g.ticketId);
         if (!ticket || venteFermee(g.ticketId)) return json(410, { error: 'This ticket is no longer on sale.' });
+        /* pass dont la première soirée est finie : plus vendu à la caisse, plus payable ici non plus */
+        const fin = premiereFin(g.ticketId, g.packageEvents);
+        if (fin && fin <= new Date()) return json(410, { error: 'One of the parties in this pass is over, so it can’t be paid anymore.' });
         if (!(await prendreVerrou(supabase, g.id, k))) return json(409, { error: 'Your payment page is already opening. Try again in a moment.' });
-        try { return await ouvrir(event, supabase, g, k, ticket, p.meta); }
+        try { return await ouvrir(event, supabase, g, k, ticket, p.meta, p.retour === g.parts[0].t ? p.retour : g.parts[k].t); }
         finally { await rendreVerrou(supabase, g.id, k); }
     } catch (e) {
         console.error('groupe-payer:', e && e.message);
@@ -69,7 +73,8 @@ async function rendreVerrou(supabase, id, k) {
     if (error) console.error('groupe-payer: lock not released', id, k, error.message);
 }
 
-async function ouvrir(event, supabase, g, k, ticket, accordMeta) {
+/* retour : lien de la personne qui paie (l'organisateur peut payer la part d'un ami et garde sa propre page) */
+async function ouvrir(event, supabase, g, k, ticket, accordMeta, retour) {
         const stripe = creerStripe();
 
         /* Une session encore ouverte pour cette part est fermée ; déjà payée → on attend la confirmation de Stripe. */
@@ -97,7 +102,7 @@ async function ouvrir(event, supabase, g, k, ticket, accordMeta) {
             ],
             billing_address_collection: 'auto',
             success_url: `${base}/checkout-success?session_id={CHECKOUT_SESSION_ID}`,
-            cancel_url: `${base}/groupe?g=${g.id}&t=${g.parts[k].t}`,
+            cancel_url: `${base}/groupe?g=${g.id}&t=${retour}`,
             expires_at: fin,
             metadata: meta,
         });

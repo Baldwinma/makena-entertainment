@@ -91,7 +91,7 @@ for (const largeur of [375, 1280]) {
     assert.equal(await p.textContent('[data-grp-msg]'), 'Link copied');
     assert.equal(await p.evaluate(() => navigator.clipboard.readText()), `${srv.url}/groupe?g=a1b2c3d4e5f6&t=jetonBrunoAAAAAAAAAA`);
     await Promise.all([p.waitForURL('**/fin-test'), p.click('[data-pour]')]);
-    assert.deepEqual(appels.find(a => a.nom === 'groupe-payer').corps, { g: 'a1b2c3d4e5f6', t: 'jetonBrunoAAAAAAAAAA' });
+    assert.deepEqual(appels.find(a => a.nom === 'groupe-payer').corps, { g: 'a1b2c3d4e5f6', t: 'jetonBrunoAAAAAAAAAA', retour: 'jetonOrgaAAAAAAAAAAAA' });
     await ctx.close();
   });
 }
@@ -121,7 +121,7 @@ test('pixel Meta accepté : la part payée part avec l’accord (le serveur enve
   assert.equal(corps.t, 'jetonBrunoAAAAAAAAAA');
   assert.equal(corps.meta.accord, true);
   assert.equal(corps.meta.fbp, 'fb.1.123.456');
-  assert.match(corps.meta.page, /\/groupe\?g=/);
+  assert.match(corps.meta.page, /\/groupe$/);
   await ctx.close();
 });
 

@@ -84,13 +84,14 @@
  const quand = iso => new Date(iso).toLocaleString('en-US', { weekday: 'short', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
  const lienDe = (g, t) => `${location.origin}/groupe?g=${encodeURIComponent(g)}&t=${encodeURIComponent(t)}`;
 
- async function payer(g, t, bouton) {
+ /* retour : lien de cette page, si la personne renonce au paiement (l'organisateur qui paie pour un ami garde le sien) */
+ async function payer(g, t, bouton, retour = t) {
   bouton.disabled = true; dire(T('ouvre', 'Opening payment…'));
   const fin = window.mkCharge ? window.mkCharge(bouton) : () => {};
   try {
    /* pixel Meta accepté : le serveur enverra l'achat de cette part à Meta */
    let meta = null; try { meta = window.mkMetaCorps ? window.mkMetaCorps() : null; } catch (e) { meta = null; }
-   const { ok, d } = await poster('groupe-payer', meta ? { g, t, meta } : { g, t });
+   const { ok, d } = await poster('groupe-payer', { g, t, ...(retour !== t ? { retour } : {}), ...(meta ? { meta } : {}) });
    if (!ok || !d.url) throw new Error(d.error || T('erreur', 'Something went wrong. Please try again.'));
    try { if (window.mkMesure) window.mkMesure('group_checkout_start', {}); } catch (e) { /* la mesure ne bloque jamais le paiement */ }
    fin(true); location.href = d.url;
@@ -240,7 +241,7 @@
    const b = ev.target.closest('button');
    if (!b || b.disabled) return;
    if (b.hasAttribute('data-payer')) return payer(v.groupe, t, b);
-   if (b.dataset.pour) return payer(v.groupe, v.parts[+b.dataset.pour].t, b);
+   if (b.dataset.pour) return payer(v.groupe, v.parts[+b.dataset.pour].t, b, t);
    if (b.dataset.lien) {
     const p = v.parts[+b.dataset.lien], url = lienDe(v.groupe, p.t);
     if (partage()) { try { await navigator.share({ title: v.nomSoiree, url }); } catch (e) { /* partage annulé */ } return; }

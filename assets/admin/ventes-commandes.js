@@ -63,7 +63,7 @@ export function panneauCommande(ctx, c) {
       c.fois && ctx.voirPlan ? el('button', { type: 'button', class: 'vz-bt', 'data-vc-plan': c.paiement, texte: t('vc_voir_plan'), onclick: async e => { const b = e.currentTarget; b.disabled = true; b.setAttribute('aria-busy', 'true'); await ctx.voirPlan(c.paiement); b.disabled = false; b.removeAttribute('aria-busy'); } }) : null,
       !voyage && ctx.connue(c.evenement) ? el('button', { type: 'button', class: 'vz-bt', 'data-vc-soiree': c.evenement, texte: t('vc_voir_soiree'), onclick: () => ctx.ouvrirSoiree(c.evenement) }) : null,
       voyage ? el('button', { type: 'button', class: 'vz-bt', 'data-vc-resas': true, texte: t('vc_voir_resas'), onclick: () => { fermerPanneau(); ctx.ouvrirVoyages(); } }) : null,
-      c.email ? el('a', { class: 'vz-bt', href: 'mailto:' + c.email, texte: t('vc_ecrire') }) : null,
+      c.email ? el('a', { class: 'vz-bt', href: 'mailto:' + encodeURIComponent(c.email).replace('%40', '@'), texte: t('vc_ecrire') }) : null,
       c.email ? el('button', { type: 'button', class: 'vz-bt', 'data-vc-client': c.email, texte: t('vc_voir_client'), onclick: () => { fermerPanneau(); ctx.voirCommandes({ q: c.email }); } }) : null,
       !voyage && c.paiement && st !== 'rembourse' && ctx.connue(c.evenement) ? el('button', { type: 'button', class: 'vz-bt vz-bt--mal', 'data-vc-rembourser': c.id, texte: t('vc_rembourser'), onclick: () => ctx.ouvrirSoiree(c.evenement, { email: c.email }) }) : null));
 }

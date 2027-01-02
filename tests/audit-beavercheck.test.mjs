@@ -76,7 +76,7 @@ test('thème : script du <head> écrit dans la page et autorisé par son emprein
 test('Plausible servi depuis notre domaine (plus de script tiers)', async () => {
   const html = await rendu('/');
   assert.doesNotMatch(html, /src="https:\/\/plausible\.io/);
-  assert.match(html, /<script defer data-domain="makenaevents\.com" data-api="\/stats\/api\/event" src="\/stats\/js\/script\.js"><\/script>/);
+  assert.match(lire('assets/socle/mesure.js'), /src = '\/stats\/js\/script\.js'/); /* chargé par mesure.js, jamais sur un lien personnel */
   const red = lire('_redirects');
   assert.match(red, /^\/stats\/js\/script\.js\s+https:\/\/plausible\.io\/js\/script\.js\s+200$/m);
   assert.match(red, /^\/stats\/api\/event\s+https:\/\/plausible\.io\/api\/event\s+200$/m);

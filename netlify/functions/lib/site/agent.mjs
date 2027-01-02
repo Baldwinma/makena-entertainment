@@ -12,7 +12,7 @@ const MODELES_PAGE = new Set(['accueil', 'festival', 'voyage', 'voyages', 'guide
 /* champs de fiche de soirée autorisés → champ du modèle « evenement » */
 const CHAMPS_SOIREE = { description: { cle: 'texte', max: 5000 }, titre_affiche: { cle: 'titre_section', max: 80 } };
 /* clés touchant à la vente ou au déroulé : un agent ne les change jamais, à aucun niveau du contenu */
-const SENSIBLE = /^(prix.*|.*_prix|paliers?|tiers?|capacite|capacity|date|dates|debut|fin|ouverture|lieu|lieu_ref|adresse|ville|pays|code_pays|billets?|billet_.*|ticket.*|amount|price.*|statut|status|age_min|landing|chemin|slug|nom)$/i;
+const SENSIBLE = /^(sejour|reservation|prix.*|.*_prix|paliers?|tiers?|capacite|capacity|date|dates|debut|fin|ouverture|lieu|lieu_ref|adresse|ville|pays|code_pays|billets?|billet_.*|ticket.*|amount|price.*|statut|status|age_min|landing|chemin|slug|nom)$/i;
 
 const json = (statut, corps) => new Response(JSON.stringify(corps), { status: statut, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' } });
 const memeJeton = (a, b) => { const h = x => crypto.createHash('sha256').update(String(x)).digest(); return crypto.timingSafeEqual(h(a), h(b)); };
@@ -29,6 +29,18 @@ function sensibles(v, chemin = '', out = new Map()) {
     }
   }
   return out;
+}
+
+/* hôtes vers lesquels un agent peut ajouter un lien ; les photos viennent du stockage Supabase */
+const HOTES = /^(?:www\.)?(?:makenaevents\.com|instagram\.com|tiktok\.com)$|^(?:wa\.me|chat\.whatsapp\.com|youtu\.be|(?:www\.)?youtube\.com|maps\.app\.goo\.gl)$|^[a-z0-9]+\.supabase\.co$/i;
+const ADRESSE = /(?:[a-z][a-z0-9+.-]*:)?\/(?:\/|\\\\)[^\s"'<>)\]\\]+|\b(?:mailto|tel|sms|javascript|data):[^\s"'<>\\]+/gi;
+/** Liens vers un autre site, ajoutés par l'agent : un jeton volé ne doit pas pouvoir envoyer un acheteur ailleurs. */
+export function liensAjoutes(avant, apres) {
+  const connus = new Set(JSON.stringify(avant ?? null).match(ADRESSE) || []);
+  return [...new Set(JSON.stringify(apres ?? null).match(ADRESSE) || [])].filter(l => {
+    if (connus.has(l)) return false;
+    try { const u = new URL(l.replace(/\\/g, '/').replace(/[.,;:!?*_]+$/, ''), 'https://makenaevents.com'); return u.protocol !== 'https:' || !HOTES.test(u.hostname); } catch { return true; }
+  });
 }
 
 /** Chemins sensibles dont la valeur diffère entre l'avant et l'après. */
@@ -72,6 +84,8 @@ async function preparer(base, b, langue) {
   if (!('version' in b)) return { erreur: json(400, { erreur: 'version' }) };
   const changes = champsSensiblesChanges(actuel.contenu, { ...actuel.contenu, ...b.contenu });
   if (changes.length) return { erreur: json(400, { erreur: 'champ_interdit', champs: changes.slice(0, 20) }) };
+  const liens = liensAjoutes(actuel.contenu, { ...actuel.contenu, ...b.contenu });
+  if (liens.length) return { erreur: json(400, { erreur: 'lien_interdit', liens: liens.slice(0, 20) }) };
   return { contenu: { ...actuel.contenu, ...b.contenu }, version: b.version ?? null };
 }
 

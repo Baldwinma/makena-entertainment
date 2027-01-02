@@ -181,7 +181,8 @@ test('adresse masquée, en-têtes de sécurité', async () => {
     assert.ok(!r.body.includes('pat@mail.com'));
     assert.equal(r.headers['Cache-Control'], 'no-store');
     assert.equal(r.headers['X-Robots-Tag'], 'noindex');
-    assert.equal(r.headers['Content-Security-Policy'], "default-src 'none'; style-src 'unsafe-inline'; form-action 'self'");
+    assert.equal(r.headers['Content-Security-Policy'], "default-src 'none'; style-src 'unsafe-inline'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'");
+    assert.equal(r.headers['Referrer-Policy'], 'no-referrer');
 });
 test('échec d\'écriture : 500, pas de succès affiché', async () => {
     const r = await F.traiterDesinscription(req('POST', 'pat@mail.com', D.jeton('pat@mail.com', S)), { env: ENV, ecrire: async () => { throw new Error('x'); } });

@@ -13,6 +13,7 @@ const push = require('./lib/push');
 const dire = require('./lib/push-messages');
 const { chargerBilletsSite } = require('./lib/site-tickets');
 const { venteFermee } = require('./lib/ticket-catalog');
+const { premiereFin } = require('./lib/places-pass');
 
 const RECENT_MS = 6 * 3600e3;    /* groupe créé la veille de la soirée : pas de rappel juste après l'invitation */
 const ABANDON_MS = 72 * 3600e3;  /* bilan toujours refusé après ce temps : on arrête d'essayer */
@@ -26,7 +27,8 @@ async function noter(supabase, g, plus) {
 async function rappeler(supabase, g, etats, { envoyer, maintenant, base, r }) {
     const t = maintenant.getTime();
     if (g.rappel || mails.emails().groupe_rappel.actif === false || t < Date.parse(g.expire) - G.RAPPEL_H * 3600e3 || t < Date.parse(g.cree) + RECENT_MS) return;
-    if (venteFermee(g.ticketId)) return; /* soirée retirée de la vente : elle ne se paie plus */
+    const fin = premiereFin(g.ticketId, g.packageEvents);
+    if (venteFermee(g.ticketId) || (fin && fin <= maintenant)) return; /* soirée retirée de la vente ou finie : elle ne se paie plus */
     const deja = new Set(g.rappeles || []), ks = g.parts.map((_, k) => k).filter(k => etats[k] === 'pending' && !deja.has(k));
     const visuel = ks.length ? await soireeMail(g.ticketId) : {};
     let rates = 0;

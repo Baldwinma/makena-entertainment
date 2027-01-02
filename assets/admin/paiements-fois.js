@@ -54,7 +54,7 @@ function panneauPlan(p) {
     p.rendu ? rang({ nom: t('pf_rendu'), valeur: argent(p.rendu, p.devise) }) : null,
     el('section', { 'data-pf-dates': p.id }, el('h3', { texte: t('pf_dates') }), el('ul', { class: 'vz-liste', role: 'list' }, ...p.echeances.map((e, i) => ligneDate(p, e, i)))),
     el('div', { class: 'vz-actes' },
-      p.email ? el('a', { class: 'vz-bt', href: 'mailto:' + p.email, texte: t('pf_ecrire') }) : null,
+      p.email ? el('a', { class: 'vz-bt', href: 'mailto:' + encodeURIComponent(p.email).replace('%40', '@'), texte: t('pf_ecrire') }) : null,
       el('a', { class: 'vz-bt', href: 'https://dashboard.stripe.com/payments/' + encodeURIComponent(p.id), target: '_blank', rel: 'noopener', 'data-pf-stripe': true, texte: t('pf_stripe') })));
 }
 

@@ -9,7 +9,7 @@ const gab = require('./gabarit-mail');
 const { soireeMail } = require('./soiree-mail');
 const { envoyerResend } = require('./echeances');
 const { nomsSoirees, nomAffiche } = require('./noms-soirees');
-const { LIEN } = require('./avis');
+const { nomSuspect } = require('./noms');
 const { parPaquets } = require('./commande-multiple');
 
 const PREFIXE = 'site:groupe:';
@@ -21,8 +21,6 @@ const MAX_LIGNES = 30; /* amis retirés compris : pas d'ajouts et de retraits sa
 const ID = /^[a-f0-9]{12}$/;
 const JETON = /^[A-Za-z0-9_-]{16,40}$/;
 
-/* le prénom part dans l'objet d'un e-mail signé MAKENA, vers des adresses choisies par l'organisateur : ni lien ni caractère caché */
-const nomSuspect = nom => /[\p{Cc}\p{Cf}@/\\]/u.test(String(nom || '')) || LIEN.test(String(nom || ''));
 const PART_MAX = 0.5; /* places de groupe non payées : la moitié de la soirée au plus, l'autre moitié se vend toujours */
 
 /** Ce qui empêche un nouveau groupe de `n` places : 'deja' (cet organisateur a un groupe dont il n'a pas payé sa part),
@@ -170,11 +168,11 @@ async function relier(supabase, src, g) {
     }
 }
 
-/** Nouveau délai (+ 24 h), ou null : 7 jours au plus après la création, et jamais après le jour de la soirée. */
+/** Nouveau délai (+ 24 h), ou null : 7 jours au plus après la création, et jamais après le jour de la soirée (pass : après la fin de sa première soirée). */
 function delaiProlonge(g, jourSoiree) {
     const n = Date.parse(g.expire) + PROLONGE_H * 3600e3, cree = Date.parse(g.cree);
     if (!Number.isFinite(n) || (Number.isFinite(cree) && n > cree + PROLONGE_MAX_H * 3600e3)) return null;
-    const soiree = Date.parse(jourSoiree || '');
+    const soiree = +(require('./places-pass').premiereFin(g.ticketId, g.packageEvents) || Date.parse(jourSoiree || ''));
     return Number.isFinite(soiree) && n > soiree ? null : new Date(n).toISOString();
 }
 

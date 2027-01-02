@@ -109,6 +109,17 @@ async function ensembleDesinscrits({ lireTout = lireToutProd } = {}) {
     return new Set(lignes.map(l => (typeof l === 'string' ? l : l.key)));
 }
 
+/** Inscrits à « Get notified » à prévenir de l'ouverture : pas désinscrits, ou inscrits de nouveau après leur désinscription (voulu).
+ *  Seulement pour l'alerte demandée et son rappel : les campagnes restent coupées. Marque illisible : pas d'envoi. */
+async function joignables(lignes, desinscrits, { lire = lireProd } = {}) {
+    const garde = await Promise.all(lignes.map(async ({ v }) => {
+        if (!desinscrits.has(cle(v.email))) return true;
+        if (!v.voulu) return false;
+        try { const marque = await lire(cle(v.email)); return !!(marque && marque.t && marque.t < v.voulu); } catch { return false; }
+    }));
+    return lignes.filter((_, i) => garde[i]);
+}
+
 const CLE_CONSENTEMENT = 'site:consentement:depuis';
 
 /** Métadonnée Stripe de la case « pas d'actus » : mk_news '0' seulement si sansActus === true (booléen strict), absente sinon. */
@@ -129,4 +140,4 @@ async function apresPaiement(session, { ecrire = ecrireProd, lire = lireProd } =
     } catch (e) { console.error('consentement : date non écrite pour', session && session.id, e && e.message); }
 }
 
-module.exports = { normaliser, versMetaNews, apresPaiement, CLE_CONSENTEMENT, jeton, jetonValide, cle, lien, entetes, lienPied, estDesinscrit, desinscrire, ensembleDesinscrits, PREFIXE, lireProd, ecrireProd, lireToutProd, PAGE };
+module.exports = { normaliser, versMetaNews, apresPaiement, CLE_CONSENTEMENT, jeton, jetonValide, cle, lien, entetes, lienPied, estDesinscrit, desinscrire, ensembleDesinscrits, joignables, PREFIXE, lireProd, ecrireProd, lireToutProd, PAGE };

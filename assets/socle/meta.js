@@ -17,7 +17,7 @@
  window.mkMetaCorps = () => {
   if (choix !== 'oui') return null;
   const ck = n => { const m = document.cookie.match(new RegExp('(?:^|; )' + n + '=([^;]{1,200})')); return m ? decodeURIComponent(m[1]) : ''; };
-  return { accord: true, fbp: ck('_fbp'), fbc: ck('_fbc'), page: location.href.split('#')[0].slice(0, 300) };
+  return { accord: true, fbp: ck('_fbp'), fbc: ck('_fbc'), page: (location.origin + location.pathname).slice(0, 300) };
  };
 
  const devise = c => String(c || 'eur').toUpperCase().slice(0, 3);
@@ -43,7 +43,7 @@
  });
 
  function charger() {
-  if (pret) return;
+  if (pret || window.mkPrive) return; /* adresse avec un lien personnel : Meta n'est pas chargé */
   try {
    /* code de base de Meta (fbevents.js), sans <noscript> : rien ne part sans accord */
    !function (f, b, e, v, n, t, x) { if (f.fbq) return; n = f.fbq = function () { n.callMethod ? n.callMethod.apply(n, arguments) : n.queue.push(arguments); }; if (!f._fbq) f._fbq = n; n.push = n; n.loaded = !0; n.version = '2.0'; n.queue = []; t = b.createElement(e); t.async = !0; t.src = v; x = b.getElementsByTagName(e)[0]; x.parentNode.insertBefore(t, x); }(window, document, 'script', 'https://connect.facebook.net/en_US/fbevents.js');

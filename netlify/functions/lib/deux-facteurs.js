@@ -112,12 +112,20 @@ async function lire(nom) {
     if (!data || !data.value) return null;
     let v; try { v = JSON.parse(data.value); } catch { return null; }
     const secret = dechiffrer(v.s);
-    return secret ? { secret, dernier: Number(v.d) || -1, secours: Array.isArray(v.r) ? v.r.filter(x => typeof x === 'string') : [] } : null;
+    return secret ? { brut: data.value, secret, dernier: Number(v.d) || -1, secours: Array.isArray(v.r) ? v.r.filter(x => typeof x === 'string') : [] } : null;
 }
 
 async function ecrire(nom, secret, dernier = -1, secours = []) {
     const { error } = await getSupabase().from('app_settings').upsert({ key: cle(nom), value: JSON.stringify({ s: chiffrer(secret), d: dernier, r: secours, depuis: new Date().toISOString() }), updated_at: new Date().toISOString() }, { onConflict: 'key' });
     if (error) throw new Error('écriture 2fa : ' + error.message);
+}
+
+/** Un code ne sert qu'une fois, même envoyé plusieurs fois au même instant : n'écrit que si la ligne n'a pas bougé depuis sa lecture. */
+async function consommer(nom, reglage, dernier, secours) {
+    const { data, error } = await getSupabase().from('app_settings').update({ value: JSON.stringify({ s: chiffrer(reglage.secret), d: dernier, r: secours, depuis: new Date().toISOString() }), updated_at: new Date().toISOString() })
+        .eq('key', cle(nom)).eq('value', reglage.brut).select('key');
+    if (error) throw new Error('écriture 2fa : ' + error.message);
+    return (data || []).length > 0;
 }
 
 async function effacer(nom) {
@@ -129,8 +137,7 @@ async function effacer(nom) {
 async function controler(nom, reglage, code) {
     const secours = reglage.secours || [];
     const v = verifier(reglage.secret, code, { dernier: reglage.dernier });
-    if (v.ok) { await ecrire(nom, reglage.secret, v.pas, secours); return true; }
-    return false;
+    return v.ok ? consommer(nom, reglage, v.pas, secours) : false;
 }
 
 /** Connexion : code de l'appli, ou code de secours (consommé : il ne resservira pas). */
@@ -142,8 +149,7 @@ async function controlerConnexion(nom, reglage, code) {
     const secours = reglage.secours || [];
     const i = secours.findIndex(x => x.length === e.length && crypto.timingSafeEqual(Buffer.from(x), Buffer.from(e)));
     if (i < 0) return false;
-    await ecrire(nom, reglage.secret, reglage.dernier, secours.filter((_, j) => j !== i));
-    return true;
+    return consommer(nom, reglage, reglage.dernier, secours.filter((_, j) => j !== i));
 }
 
 function uri(nom, secret) {

@@ -9,7 +9,9 @@ const ENTETES = {
     'Content-Type': 'text/html; charset=utf-8',
     'Cache-Control': 'no-store',
     'X-Robots-Tag': 'noindex',
-    'Content-Security-Policy': "default-src 'none'; style-src 'unsafe-inline'; form-action 'self'"
+    'Content-Security-Policy': "default-src 'none'; style-src 'unsafe-inline'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'",
+    'Referrer-Policy': 'no-referrer',
+    'X-Content-Type-Options': 'nosniff'
 };
 const CSS = 'body{font:16px/1.5 system-ui,sans-serif;margin:0;padding:24px;background:#111;color:#f5f5f5}'
     + 'main{max-width:420px;margin:12vh auto 0}h1{font-size:1.3rem;margin:0 0 12px}'

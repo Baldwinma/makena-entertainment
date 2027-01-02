@@ -5,7 +5,7 @@ const { chargerBilletsSite } = require('./lib/site-tickets');
 const { getTicketDefinition, venteFermee } = require('./lib/ticket-catalog');
 const { getSupabase } = require('./lib/supabase');
 const { getAvailabilityForTicket, getEventEndDatetime } = require('./lib/tier-availability');
-const { choixManquant, placesParSoiree, soireeManquante } = require('./lib/places-pass');
+const { choixManquant, placesParSoiree, premiereFin, soireeManquante } = require('./lib/places-pass');
 const { nomsSoirees, nomAffiche } = require('./lib/noms-soirees');
 const { tropDEnvois, REPONSE_429 } = require('./lib/limite');
 const { getBaseUrl } = require('./lib/url-site');
@@ -66,7 +66,7 @@ exports.handler = async function (event) {
         const dispo = await getAvailabilityForTicket(supabase, ticketId);
         const palier = dispo && dispo.activeTier;
         if (!palier) return json(409, { error: `${ticket.name} is sold out.` });
-        if (palier.remaining !== null && palier.remaining < n) return json(409, { error: `Only ${palier.remaining} ${palier.remaining === 1 ? 'spot is' : 'spots are'} left at this price. Make the group smaller.` });
+        if (palier.remaining !== null && palier.remaining < n) return json(409, { error: 'Not enough spots left at this price. Make the group smaller.' });
         const sansChoix = choixManquant([{ ticketId }], { packageEvents: { [ticketId]: choix } });
         if (sansChoix) return json(400, { error: `Pick your ${sansChoix.nombre} parties first.` });
         const manque = await soireeManquante(supabase, placesParSoiree([{ ticketId, quantity: n }], { packageEvents: { [ticketId]: choix } }));
@@ -79,7 +79,7 @@ exports.handler = async function (event) {
 
         const maintenant = new Date();
         /* soirée proche : le délai s'arrête avec elle, personne ne paie une soirée finie */
-        const fin = getEventEndDatetime(ticket.date, ticket.time, ticket.location);
+        const fin = premiereFin(ticketId, choix) || getEventEndDatetime(ticket.date, ticket.time, ticket.location); /* pass : sa première soirée */
         if (fin && fin <= maintenant) return json(409, { error: 'This party is over.' });
         const expire = new Date(Math.min(maintenant.getTime() + G.DELAI_H * 3600e3, fin ? fin.getTime() : Infinity)).toISOString();
         const g = {

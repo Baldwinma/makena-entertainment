@@ -26,7 +26,7 @@ function versMeta(meta, headers = {}) {
     if (/^[0-9a-fA-F:.]{3,45}$/.test(ip)) m.mk_ip = ip;
     const ua = texte(h('user-agent'), 400);
     if (ua) m.mk_ua = ua;
-    const page = texte(String(meta.page || '').split('#')[0], 300);
+    const page = texte(String(meta.page || '').split(/[?#]/)[0], 300);
     if (/^https:\/\/[^\s"<>]+$/.test(page)) m.mk_url = page;
     return m;
 }

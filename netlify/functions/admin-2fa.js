@@ -59,6 +59,8 @@ exports.handler = async function(event) {
         if (b.action === 'reinitialiser') {
             if (!(await aLeDroit(admin, 'comptes'))) return json(403, { error: 'Forbidden' });
             if (!comptes.FORMAT_NOM.test(String(b.nom || ''))) return json(400, { erreur: 'nom' });
+            /* sa propre double vérification se coupe avec un code : une session volée ne suffit pas */
+            if (comptes.memeNom(b.nom, nom)) return json(400, { erreur: 'soi_2fa' });
             await df.effacer(b.nom);
             return json(200, { ok: true });
         }

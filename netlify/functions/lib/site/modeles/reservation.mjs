@@ -7,7 +7,7 @@ import { echappe as e, lienSur, imageSure } from '../echappe.mjs';
 import { moyenne } from '../reduite.mjs';
 import { tt, th, compte } from '../textes.mjs';
 import { PAYS } from './voyage.mjs';
-import catalogue from '../../ticket-catalog.js';
+import fins from '../../fin-releases.js';
 
 const L = (fr, en) => ({ fr, en });
 const T = (cle, fr, en, o = {}) => ({ cle, type: 'texte', libelle: L(fr, en), ...o });
@@ -154,7 +154,8 @@ function dialogue(d) {
 </dialog>`;
 }
 
-const optionSki = t => { const b = t && t.addOnTicket ? catalogue.getTicketDefinition(t.addOnTicket) : null; return b && b.amount > 0 ? { prix: b.amount, frais: currency.processingFee(b.amount, 'USD') } : null; };
+/* prix de la Billetterie, le même qu'au paiement ; fermé à la main (0 place) : plus proposé */
+const optionSki = t => { const b = t && t.addOnTicket ? fins.billetCourant(t.addOnTicket) : null; return b && b.amount > 0 && fins.paliersOuverts(b).some(x => x.capacity !== 0) ? { prix: b.amount, frais: currency.processingFee(b.amount, 'USD') } : null; };
 const enJson = o => JSON.stringify(o).replace(/</g, '\\u003c').replace(/'/g, '\\u0027');
 const montantsChambres = ch => Object.fromEntries(ch.map(c => [c.type, { label: c.label, prix: c.prix, acompte: c.acompte, solde: c.solde, fraisAcompte: c.fraisAcompte, fraisComplet: c.fraisComplet, fixe: c.fixe, max: c.max, equipe: c.equipe }]));
 

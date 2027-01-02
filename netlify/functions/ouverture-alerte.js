@@ -10,7 +10,7 @@ const { visuelPage, lienSuivi } = require('./lib/annonce-mail');
 const { chargerBilletsSite } = require('./lib/site-tickets');
 const { venteFermee } = require('./lib/ticket-catalog');
 const { envoyerParLots, envoyerEtNoter, BUDGET_MS } = require('./lib/envoi-lots');
-const { ensembleDesinscrits, cle, lien, entetes } = require('./lib/desinscription');
+const { ensembleDesinscrits, joignables, lireProd, lien, entetes } = require('./lib/desinscription');
 const mails = require('./lib/emails-site');
 const { message } = require('./lib/groupes');
 const { heureParis } = require('./lib/heure-paris');
@@ -72,7 +72,7 @@ async function visuelDe(type, slug, { fiches, dispo, base, campagne = slug }) {
 const outils = (supabase, o = {}) => ({
     env: process.env,
     envoyer: envoyerParLots,
-    lireDesinscrits: ensembleDesinscrits,
+    lireDesinscrits: ensembleDesinscrits, lireMarque: lireProd,
     ouvertes: pagesEnVente,
     fiches: o.ouvertes ? async () => [] : slugs => pagesMail({ slugs }),
     dispo: id => getAvailabilityForTicket(supabase, id),
@@ -96,7 +96,7 @@ async function marquer(supabase, lignes, plus, quoi) {
 }
 
 async function traiterOuvertures(supabase, o) {
-    const { env, envoyer, lireDesinscrits, ouvertes, fiches, dispo, fermee, charger, maintenant, budget } = outils(supabase, o), fin = Date.now() + budget;
+    const { env, envoyer, lireDesinscrits, lireMarque, ouvertes, fiches, dispo, fermee, charger, maintenant, budget } = outils(supabase, o), fin = Date.now() + budget;
     const r = { envoyes: 0, erreurs: 0, exclus: 0 };
     const par = enAttente(await lireInscrits(supabase));
     if (!par.size) return r;
@@ -117,7 +117,7 @@ async function traiterOuvertures(supabase, o) {
     for (const [n, [slug, d]] of prets.entries()) {
         if (n && Date.now() >= fin) break; /* la suite au passage suivant */
         const deja = prevenus.get(d.parent) || new Set();
-        const abonnes = par.get(slug).filter(x => !desinscrits.has(cle(x.v.email)));
+        const abonnes = await joignables(par.get(slug), desinscrits, { lire: lireMarque });
         r.exclus += par.get(slug).length - abonnes.length;
         const cibles = abonnes.filter(x => !deja.has(x.v.email));
         if (!cibles.length) continue;

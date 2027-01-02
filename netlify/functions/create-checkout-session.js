@@ -26,6 +26,7 @@ const metaCapi = require('./lib/meta-capi');
 const invitations = require('./lib/invitations');
 
 const fenetre = require('./lib/fenetre-paiement');
+const { tropDEnvois, limiteEchecs, REPONSE_429 } = require('./lib/limite');
 const { REFUS_CODE, FORMAT_STRIPE, codeAdmin, promoStripe, parrainConnu } = require('./lib/verifier-code');
 
 /** Soirées choisies pour un pass « au choix » → métadonnées Stripe (500 caractères par valeur).
@@ -64,6 +65,11 @@ async function repondre(event) {
     } catch (error) {
         return json(400, { error: 'Invalid request body.' });
     }
+    if (!payload || typeof payload !== 'object' || (Array.isArray(payload.items) && payload.items.some(i => !i || typeof i !== 'object'))) {
+        return json(400, { error: 'Invalid request body.' });
+    }
+    /* codes promo essayés au hasard : même frein que le bouton Apply du panier */
+    if (payload.codeSaisi === true && codesFaux.bloque(event)) return REPONSE_429;
 
     const stripe = creerStripe();
     const baseUrl = getBaseUrl(event);
@@ -101,9 +107,8 @@ async function repondre(event) {
         const activeTier = availability.activeTier;
         if (activeTier.remaining !== null && quantity > activeTier.remaining) {
             return {
-                error: activeTier.remaining === 1
-                    ? `Only 1 ticket remains for ${ticket.name} ${activeTier.name}.`
-                    : `Only ${activeTier.remaining} tickets remain for ${ticket.name} ${activeTier.name}.`
+                /* jamais le nombre de places restantes (règle du propriétaire) */
+                error: `Not enough ${ticket.name} tickets left at this price. Choose fewer and try again.`
             };
         }
 
@@ -241,7 +246,7 @@ async function repondre(event) {
         const entier = validatedItems.find(x => !choixDuPass(x.ticketId) && (soireesIncluses(x.ticketId) || []).includes(manque.id));
         if (entier && manque.reste === 0) return json(409, { error: `${entier.ticket.name} is no longer on sale: ${nom} ${etat}.` });
         return json(409, { error: manque.reste > 0
-            ? `Only ${manque.reste} ${manque.reste === 1 ? 'place' : 'places'} left for ${nom}. Lower the quantity or pick another party.`
+            ? `Not enough places left for ${nom}. Choose fewer or pick another party.`
             : `${nom} ${etat}. Pick another party for your pass.` });
     }
 
@@ -511,6 +516,16 @@ async function fermerPrecedent(supabase, stripe, id) {
 }
 
 /* une panne ici empêche de payer : le propriétaire est prévenu (surveillance) */
-exports.handler = require('./lib/incidents').suivre('caisse', repondre);
+/* Chaque paiement ouvert garde des places 30 minutes : un même visiteur ne peut pas en ouvrir sans fin (large : réseaux mobiles partagés). */
+const OUVERTURES_MAX = 60;
+const codesFaux = limiteEchecs('code-caisse', 15);
+async function freiner(event) {
+    if (event.httpMethod === 'POST' && tropDEnvois(event, 'caisse', OUVERTURES_MAX)) return REPONSE_429;
+    const r = await repondre(event);
+    if (r && r.statusCode === 400 && /"champ":"promo"/.test(r.body || '')) codesFaux.echec(event);
+    return r;
+}
+
+exports.handler = require('./lib/incidents').suivre('caisse', freiner);
 
 exports.metaPacks = metaPacks;

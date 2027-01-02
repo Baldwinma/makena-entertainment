@@ -2,7 +2,7 @@
 // (mêmes règles que lib/process-checkout-session : soirées choisies, mode groupe, soirées incluses du VIP).
 // Sert à refuser un paiement de pass dont une soirée n'a plus assez de places.
 const { choixDuPass, getTicketDefinition, soireesIncluses } = require('./ticket-catalog');
-const { getAvailabilityForTicket, listAvailability } = require('./tier-availability');
+const { getAvailabilityForTicket, getEventEndDatetime, listAvailability } = require('./tier-availability');
 
 const BEAUCOUP = 4; /* au-delà, tout le catalogue en 6 lectures coûte moins que soirée par soirée */
 
@@ -76,4 +76,12 @@ async function soireeManquante(supabase, besoins, lireDispo = null) {
     return null;
 }
 
-module.exports = { choixManquant, placesParSoiree, placesRestantes, soireeManquante };
+/** Pass : première fin parmi ses soirées (choisies ou incluses) ; null pour une soirée seule ou sans date connue. */
+function premiereFin(ticketId, packageEvents = []) {
+    const besoins = placesParSoiree([{ ticketId, quantity: 1 }], { packageEvents: { [ticketId]: packageEvents || [] } });
+    if (besoins.has(ticketId)) return null;
+    const fins = [...besoins.keys()].map(getTicketDefinition).filter(Boolean).map(d => getEventEndDatetime(d.date, d.time, d.location)).filter(Boolean);
+    return fins.length ? new Date(Math.min(...fins)) : null;
+}
+
+module.exports = { premiereFin, choixManquant, placesParSoiree, placesRestantes, soireeManquante };

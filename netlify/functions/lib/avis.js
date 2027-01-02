@@ -30,9 +30,11 @@ const propre = (v, max) => String(v ?? '').replace(/[\u0000-\u001f\u007f]+/g, ' 
 
 /** Jeton du lien d'avis : billet + e-mail chiffrés (AES-256-GCM). */
 function jeton(billet, email) {
-    const iv = crypto.randomBytes(12);
+    const clair = JSON.stringify({ b: String(billet), e: String(email).trim().toLowerCase() });
+    /* toujours le même jeton pour la même personne : le même e-mail rejoué est reconnu, il ne part pas deux fois */
+    const iv = crypto.createHmac('sha256', cleChiffrement()).update(clair).digest().subarray(0, 12);
     const c = crypto.createCipheriv('aes-256-gcm', cleChiffrement(), iv);
-    const corps = Buffer.concat([c.update(JSON.stringify({ b: String(billet), e: String(email).trim().toLowerCase() }), 'utf8'), c.final()]);
+    const corps = Buffer.concat([c.update(clair, 'utf8'), c.final()]);
     return [iv, c.getAuthTag(), corps].map(x => x.toString('base64url')).join('.');
 }
 

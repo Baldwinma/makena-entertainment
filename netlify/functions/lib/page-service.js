@@ -3,7 +3,7 @@
 const { echapper } = require('./html');
 
 const ENTETES = { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex', 'Referrer-Policy': 'no-referrer',
-    'Content-Security-Policy': "default-src 'none'; style-src 'unsafe-inline'; form-action 'self' https://checkout.stripe.com; frame-ancestors 'none'" };
+    'Content-Security-Policy': "default-src 'none'; style-src 'unsafe-inline'; form-action 'self' https://checkout.stripe.com; frame-ancestors 'none'; base-uri 'none'", 'X-Content-Type-Options': 'nosniff' };
 const CSS = 'body{font:17px/1.5 system-ui,sans-serif;margin:0;padding:24px;background:#0C0A08;color:#F7F1E8}main{max-width:420px;margin:10vh auto 0}h1{font-size:1.6rem;line-height:1.15;margin:0 0 12px}'
     + 'p{margin:0 0 20px;color:#D5C8B8}b{color:#F7F1E8}button{font:inherit;font-weight:700;width:100%;min-height:56px;padding:14px 22px;border:0;border-radius:999px;background:#FF7A3D;color:#1A1410;cursor:pointer}a{color:#2FD0E3}';
 /** (statut, titre, corps HTML déjà échappé) → réponse. */

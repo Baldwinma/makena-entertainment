@@ -1,5 +1,6 @@
 const { getSupabase } = require('./lib/supabase');
 const { toutesLignes } = require('./lib/lignes');
+const comptes = require('./lib/comptes');
 const { chargerBilletsSite } = require('./lib/site-tickets');
 const { requireRole } = require('./lib/admin-auth');
 const { listTicketDefinitions, isPackageTicket } = require('./lib/ticket-catalog');
@@ -39,6 +40,7 @@ exports.handler = async function(event) {
         return json(401, { error: 'Admin login required.' });
     }
 
+    const montants = comptes.autorise(admin.role, 'gestion');
     const supabase = getSupabase();
     if (!supabase) {
         return json(500, { error: 'Supabase is not configured.' });
@@ -175,7 +177,7 @@ exports.handler = async function(event) {
                 holderName: ticket.holder_name || 'Guest',
                 holderEmail: ticket.holder_email || '',
                 tierName: nomRelease(ticket.ticket_id, ticket.ticket_tier_id, ticket.ticket_tier_name) || 'General Admission',
-                tierAmount: ticket.ticket_tier_amount,
+                tierAmount: montants ? ticket.ticket_tier_amount : null, /* l'accueil scanne, il ne voit pas les prix payés */
                 quantity: 1,
                 status: ticket.status,
                 checkedIn: Boolean(ticket.checked_in),

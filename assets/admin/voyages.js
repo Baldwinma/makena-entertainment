@@ -30,7 +30,7 @@ etendre({
   vo_confirmer_renvoi: ['Renvoyer la confirmation à {e} et aux voyageurs ?', 'Resend the confirmation to {e} and the travellers?'],
   vo_ok_renvoi: ['Confirmation renvoyée à {e}.', 'Confirmation resent to {e}.'],
   vo_lien_titre: ['Demander le solde', 'Request the balance'], vo_montant: ['Montant ($)', 'Amount ($)'],
-  vo_lien: ['Créer le lien de paiement', 'Create payment link'], vo_lien_aide: ['Le lien n’est pas envoyé : copiez-le et envoyez-le au client.', 'The link is not sent: copy it and send it to the customer.'],
+  vo_lien: ['Créer le lien de paiement', 'Create payment link'], vo_lien_aide: ['Le lien n’est pas envoyé : copiez-le et envoyez-le au client. Il marche 24 heures.', 'The link is not sent: copy it and send it to the customer. It works for 24 hours.'],
   vo_copier: ['Copier le lien', 'Copy link'], vo_copie: ['Lien copié.', 'Link copied.'], vo_err_montant: ['Montant refusé : plus de 0 $.', 'Amount refused: more than $0.'],
   vo_relancer: ['Envoyer une relance', 'Send a reminder'], vo_confirmer_relance: ['Envoyer un e-mail de relance à {e} ?', 'Send a reminder email to {e}?'],
   vo_ok_relance: ['Relance envoyée à {e}.', 'Reminder sent to {e}.'],
@@ -118,7 +118,7 @@ function panneauResa(ctx, b) {
       const r = await fonction('admin-send-reminder', { methode: 'POST', corps: { bookingIds: [b.id] } });
       if (r.failed?.length) err.textContent = r.failed[0].error || t('err_reseau'); else annoncer(t('vo_ok_relance', { e }), { ton: 'ok' });
     }),
-    e ? el('a', { class: 'vz-bt', href: 'mailto:' + e, texte: t('vo_ecrire') }) : null,
+    e ? el('a', { class: 'vz-bt', href: 'mailto:' + encodeURIComponent(e).replace('%40', '@'), texte: t('vo_ecrire') }) : null,
     !attend ? null : agir(t('vo_supprimer'), t('vo_confirmer_supprimer', { r: b.booking_ref, n: nomDe(b) }), async () => {
       await fonction('admin-delete-trip-booking', { methode: 'DELETE', corps: { bookingId: b.id } });
       fermerPanneau(); await ctx.recharger(); annoncer(t('vo_ok_supprime', { r: b.booking_ref }), { ton: 'ok' });

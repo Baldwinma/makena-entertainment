@@ -23,7 +23,7 @@ const memeJeton = (a, b) => {
 function verifierHtml(html) {
     const s = String(html || '');
     if (/<\s*(script|iframe|object|embed|form|meta|link|base)\b/i.test(s)) return false;
-    if (/\son[a-z]+\s*=/i.test(s) || /javascript\s*:/i.test(s)) return false;
+    if (/[\s/"']on[a-z]+\s*=/i.test(s) || /\bsrcset\s*=|url\s*\(/i.test(s) || /javascript\s*:/i.test(s)) return false;
     for (const m of s.matchAll(/\b(?:href|src)\s*=\s*["']?([^"'\s>]+)/gi)) {
         let u;
         try { u = new URL(m[1]); } catch { return false; }

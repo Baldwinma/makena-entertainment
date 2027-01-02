@@ -3,7 +3,7 @@
 const { getSupabase } = require('./lib/supabase');
 const { toutesLignes } = require('./lib/lignes');
 const { getBaseUrl } = require('./lib/url-site');
-const { cle, normaliser } = require('./lib/desinscription');
+const { joignables, normaliser } = require('./lib/desinscription');
 const { envoyerEtNoter } = require('./lib/envoi-lots');
 const mails = require('./lib/emails-site');
 const { outils, lireInscrits, enAttente, unBilletLibre, permis, rediger, visuelDe, verifierEnvoi, marquer } = require('./ouverture-alerte');
@@ -28,7 +28,7 @@ async function achats(supabase) {
 }
 
 async function traiterRappels(supabase, o) {
-    const { env, envoyer, lireDesinscrits, ouvertes, fiches, dispo, fermee, charger, maintenant, budget } = outils(supabase, o), fin = Date.now() + budget;
+    const { env, envoyer, lireDesinscrits, lireMarque, ouvertes, fiches, dispo, fermee, charger, maintenant, budget } = outils(supabase, o), fin = Date.now() + budget;
     const r = { envoyes: 0, erreurs: 0, acheteurs: 0 };
     const prevenus = enAttente(await lireInscrits(supabase), v => v.alerte && !v.rappel);
     if (!prevenus.size) return r;
@@ -52,7 +52,7 @@ async function traiterRappels(supabase, o) {
     const servis = new Set();
     for (const [n, [slug, d]] of prets.entries()) {
         if (n && Date.now() >= fin) break; /* la suite au passage suivant */
-        const abonnes = par.get(slug).filter(x => !desinscrits.has(cle(x.v.email)));
+        const abonnes = await joignables(par.get(slug), desinscrits, { lire: lireMarque });
         r.acheteurs += abonnes.filter(x => aAchete(x.v)).length;
         const restants = abonnes.filter(x => !aAchete(x.v));
         /* noté pour toutes les pages de la personne : pas de second e-mail si le temps manque */

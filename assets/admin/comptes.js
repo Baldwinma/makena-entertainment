@@ -15,7 +15,7 @@ etendre({
   co_connexion: ['Votre connexion', 'Your login'], co_2fa_s: ['Un code du téléphone, en plus du mot de passe', 'A code from your phone, on top of the password'],
   co_env_note: ['Le compte principal se change dans les réglages Netlify, pas ici.', 'The main account is changed in the Netlify settings, not here.'],
 });
-const ERREURS = { nom: 'co_err_nom', role: 'co_err_role', mdp: 'co_err_mdp', pris: 'co_err_pris', soi: 'co_err_soi' };
+const ERREURS = { nom: 'co_err_nom', role: 'co_err_role', mdp: 'co_err_mdp', pris: 'co_err_pris', soi: 'co_err_soi', soi_2fa: 'co_err_soi_2fa' };
 
 /** Initiales d'un identifiant : « ama.k » → AK, « lea » → LE. */
 const initiales = nom => { const m = nom.split(/[._-]+/).filter(Boolean); return (m.length > 1 ? m[0][0] + m[1][0] : nom.slice(0, 2)).toUpperCase(); };

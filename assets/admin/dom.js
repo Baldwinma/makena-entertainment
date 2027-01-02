@@ -30,8 +30,8 @@ export const pourChercher = v => String(v ?? '').normalize('NFD').replace(/[\u03
 /** Montant en centimes → « $1,234.50 ». */
 export const dollars = c => '$' + (Number(c || 0) / 100).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
-/** Cellule CSV sûre : guillemets doublés, et une apostrophe devant = + - @ pour qu'un tableur ne lance pas de formule. */
-export const celluleCsv = v => { let s = String(v ?? ''); if (/^[=+\-@\t\r]/.test(s)) s = "'" + s; return `"${s.replace(/"/g, '""')}"`; };
+/** Cellule CSV sûre : guillemets doublés, et une apostrophe devant = + - @ pour qu'un tableur ne lance pas de formule (Excel français coupe aussi sur « ; »). */
+export const celluleCsv = v => { let s = String(v ?? ''); if (/^[=+\-@\t\r]/.test(s)) s = "'" + s; s = s.replace(/([;\t\r\n]\s*)(?=[=+\-@])/g, "$1'"); return `"${s.replace(/"/g, '""')}"`; };
 
 /** Télécharge des lignes en CSV. */
 export function telechargerCsv(nom, lignes) {

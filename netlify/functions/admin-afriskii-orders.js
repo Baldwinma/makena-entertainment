@@ -61,7 +61,7 @@ exports.handler = async function(event) {
                 .select('id, customer_name, customer_email, amount_total, currency, payment_status, event_name, quantity, ticket_tier_summary, purchased_at')
                 .or(FILTRE).eq('payment_status', 'paid').order('purchased_at', { ascending: false }).order('id')),
             toutesLignes(() => supabase.from('event_tickets')
-                .select('ticket_code, event_name, ticket_tier_name, ticket_tier_amount, holder_name, holder_email, status, checked_in, checked_in_at, created_at')
+                .select('event_name, ticket_tier_name, ticket_tier_amount, holder_name, holder_email, status, checked_in, checked_in_at, created_at')
                 .or(FILTRE).order('created_at', { ascending: false }).order('ticket_code')),
             toutesLignes(() => supabase.from('trip_bookings')
                 .select('id, booking_ref, primary_first_name, primary_last_name, primary_email, primary_phone, room_type, price_per_person, guest_count, deposit_total, balance_total, balance_paid_total, payment_status, balance_payment_status, payment_type, paid_at, created_at')

@@ -256,6 +256,7 @@ const T = {
   co_err_mdp: ['Mot de passe trop court : 12 caractères minimum.', 'Password too short: at least 12 characters.'],
   co_err_pris: ['Identifiant déjà utilisé. Choisissez-en un autre.', 'Username already used. Choose another one.'],
   co_err_role: ['Rôle inconnu. Choisissez un rôle dans la liste.', 'Unknown role. Choose a role from the list.'],
+  co_err_soi_2fa: ['Pour votre propre compte, coupez la double vérification avec un code de votre téléphone ou un code de secours.', 'For your own account, turn off two-step verification with a code from your phone or a backup code.'],
   co_err_soi: ['Vous ne pouvez pas retirer vos propres droits. Demandez à un autre propriétaire.', 'You cannot remove your own rights. Ask another owner.'],
   co_ok_cree: ['Compte « {n} » créé.', 'Account “{n}” created.'], co_ok_role: ['Rôle de « {n} » changé. Ses sessions ouvertes sont fermées.', 'Role of “{n}” changed. Their open sessions are closed.'],
   co_ok_mdp: ['Mot de passe de « {n} » changé. Ses sessions ouvertes sont fermées.', 'Password of “{n}” changed. Their open sessions are closed.'],

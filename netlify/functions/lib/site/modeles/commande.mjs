@@ -28,7 +28,7 @@ export function rendre(d, ctx) {
     titre: `${d.titre} | ${ctx.marque.nom}`,
     description: d.sous_titre || d.titre,
     noindex: true,
-    tete: '<link rel="stylesheet" href="/assets/site/commande.css"><script src="/assets/site/carte-story.js" defer></script><script src="/assets/site/commande.js" defer></script>',
+    tete: '<meta name="referrer" content="origin"><link rel="stylesheet" href="/assets/site/commande.css"><script src="/assets/site/carte-story.js" defer></script><script src="/assets/site/commande.js" defer></script>',
     classe: 'cmd',
     corps: d.type === 'merci' ? `<section class="cmd-c" data-commande="merci"><div class="mk-wrap">
  <div class="cmd-gauche">${d.etiquette ? `<p class="mk-mono cmd-k">${e(d.etiquette)}</p>` : ''}<h1 data-cmd-titre>${e(d.titre)}</h1>

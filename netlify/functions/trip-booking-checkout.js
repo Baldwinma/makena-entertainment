@@ -1,5 +1,6 @@
 const crypto = require('crypto');
 const { champTropLong } = require('./lib/champs');
+const { nomSuspect } = require('./lib/noms');
 const { tropDEnvois, REPONSE_429 } = require('./lib/limite');
 const { creerStripe } = require('./lib/stripe');
 const { getSupabase } = require('./lib/supabase');
@@ -15,8 +16,11 @@ function json(statusCode, body) {
 
 const { getBaseUrl } = require('./lib/url-site');
 
+/* ni espace ni « ? » ou « & » : l'adresse sert aussi de lien mailto: dans l'Admin */
+const EMAIL = /^[^\s@?&]+@[^\s@?&]+\.[^\s@?&]+$/;
 const { TRIP_CONFIGS, chargerSejours, sejourTermine } = require('./lib/trips');
 const { getTicketDefinition } = require('./lib/ticket-catalog');
+const { getAvailabilityForTicket } = require('./lib/tier-availability');
 const metaCapi = require('./lib/meta-capi');
 const fenetre = require('./lib/fenetre-paiement');
 
@@ -84,7 +88,8 @@ async function handleBooking(event, supabase, payload) {
 
     for (const [i, g] of guests.entries()) {
         if (!String(g.firstName || '').trim()) return json(400, { error: `Guest ${i + 1}: first name is required.` });
-        if (!String(g.email || '').trim().includes('@')) return json(400, { error: `Guest ${i + 1}: valid email is required.` });
+        if (!EMAIL.test(String(g.email || '').trim())) return json(400, { error: `Guest ${i + 1}: valid email is required.` });
+        if (nomSuspect(g.firstName) || nomSuspect(g.lastName)) return json(400, { error: `Guest ${i + 1}: use a name only, without links or symbols.` });
     }
 
     for (const [i, g] of guests.entries()) {
@@ -102,9 +107,15 @@ async function handleBooking(event, supabase, payload) {
         return json(400, { error: 'Ski passes: choose a number between 0 and the number of guests.' });
     }
     const addOn = addOnCount > 0 && tripConfig.addOnTicket ? getTicketDefinition(tripConfig.addOnTicket) : null;
-    const addOnTier = addOn && Array.isArray(addOn.tiers) && addOn.tiers[0] ? addOn.tiers[0] : null;
-    if (addOnCount > 0 && !(addOn && Number.isInteger(addOn.amount) && addOn.amount > 0)) {
-        return json(400, { error: 'Ski passes are not available with this trip.' });
+    if (addOnCount > 0 && !addOn) return json(400, { error: 'Ski passes are not available with this trip.' });
+    /* prix et places de l'option : ceux de l'Admin (Billets et prix), comme à la caisse */
+    let addOnTier = null;
+    if (addOn) {
+        try { addOnTier = ((await getAvailabilityForTicket(supabase, tripConfig.addOnTicket)) || {}).activeTier; }
+        catch (e) { console.error('Ski pass availability error:', e && e.message); return json(503, { error: 'Unable to check ski passes. Please try again.' }); }
+        if (!addOnTier || !(addOnTier.amount > 0) || (addOnTier.remaining !== null && addOnTier.remaining < addOnCount)) {
+            return json(409, { error: 'Not enough ski passes left. Choose fewer, or book without them.' });
+        }
     }
 
     const depositAmountPerPerson = tripConfig.depositPerPerson;
@@ -229,7 +240,7 @@ async function handleBooking(event, supabase, payload) {
 
         if (addOn) {
             // Prix du catalogue, payé en entier ; les métadonnées du produit servent au webhook pour émettre les billets.
-            const addOnCents = convertCents(addOn.amount, currency, fxRates);
+            const addOnCents = convertCents(addOnTier.amount, currency, fxRates);
             lineItems.push({
                 price_data: {
                     currency: currencyLower,
@@ -238,9 +249,9 @@ async function handleBooking(event, supabase, payload) {
                         description: 'Paid in full with your booking.',
                         metadata: {
                             ticket_id: tripConfig.addOnTicket,
-                            tier_id: addOnTier ? addOnTier.id : '',
-                            tier_name: addOnTier ? addOnTier.name : '',
-                            tier_amount: String(addOn.amount)
+                            tier_id: addOnTier.id,
+                            tier_name: addOnTier.name,
+                            tier_amount: String(addOnTier.amount)
                         }
                     },
                     unit_amount: addOnCents

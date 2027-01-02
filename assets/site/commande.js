@@ -11,6 +11,8 @@
  const $ = s => racine.querySelector(s);
  const titre = $('[data-cmd-titre]'), sous = $('[data-cmd-sous]'), msg = $('[data-cmd-message]'), grille = $('[data-cmd-billets]');
  const params = new URLSearchParams(location.search);
+ /* numéro de commande retiré de l'adresse dès le chargement (rendu.mjs) : gardé dans l'onglet */
+ try { if (type === 'merci' && !params.has('session_id') && sessionStorage.getItem('mk-commande')) params.set('session_id', sessionStorage.getItem('mk-commande')); } catch (e) { /* stockage bloqué : l'adresse est restée entière */ }
  const AIDE = T('commande.aide', 'If you do not receive the QR code, write us a message: {contact}.', { contact: location.origin + '/contact' });
  const x = v => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
  const ligne = (k, v) => (v ? `<p><span class="mk-mono">${x(k)}</span>${x(v)}</p>` : '');

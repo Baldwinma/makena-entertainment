@@ -100,7 +100,7 @@ exports.handler = async function(event) {
     if (tropLong) return json(400, { error: `The ${tropLong} field is too long.` });
     if (!firstName)                     return json(400, { error: 'First name is required.' });
     if (!lastName)                      return json(400, { error: 'Last name is required.' });
-    if (!email || !email.includes('@')) return json(400, { error: 'A valid email address is required.' });
+    if (!email || !/^[^\s@?&]+@[^\s@?&]+\.[^\s@?&]+$/.test(email)) return json(400, { error: 'A valid email address is required.' });
     if (!city)                          return json(400, { error: 'City is required.' });
     if (!why || why.length < 20)        return json(400, { error: 'Please tell us a bit more about why you want to be an ambassador (at least 20 characters).' });
 
@@ -111,9 +111,8 @@ exports.handler = async function(event) {
         .maybeSingle();
 
     if (existing) {
-        if (existing.status === 'pending')  return json(409, { error: 'You have already applied. We will be in touch within 2–3 business days.' });
-        if (existing.status === 'approved') return json(409, { error: 'You are already an approved Makena Ambassador!' });
-        return json(409, { error: 'An application with this email already exists.' });
+        /* même réponse pour tous : personne ne peut savoir si une adresse est celle d'un ambassadeur */
+        return json(409, { error: 'We already have an application with this email. We reply within 2–3 business days; check your inbox.' });
     }
 
     const referralCode = generateReferralCode(firstName, lastName);

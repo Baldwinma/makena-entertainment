@@ -64,7 +64,10 @@ async function completerTousLesVip(supabase) {
     const par = new Map();
     for (const l of lignes) { const c = codeVip(l.ticket_code); if (c) (par.get(c) || par.set(c, []).get(c)).push(l); }
     let ajoutees = 0;
-    for (const [code, ls] of par) ajoutees += await ajouter(supabase, manquantes(code, ls));
+    for (const [code, ls] of par) {
+        try { ajoutees += await ajouter(supabase, manquantes(code, ls)); }
+        catch (e) { console.error('vip-soirees: not completed', code, e && e.message); } /* un VIP en erreur n'arrête pas les autres ; repris au passage suivant */
+    }
     return { vip: par.size, ajoutees };
 }
 

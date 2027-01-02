@@ -134,7 +134,7 @@ async function sendTripConfirmationEmail(supabase, bookingId, paiement = null) {
 
     await envoyerATous(allEmails, subject, html);
 
-    console.log('trip-emails: trip confirmation email sent to', allEmails.join(', '));
+    console.log('trip-emails: trip confirmation email sent to', allEmails.length, 'people');
 }
 
 /** E-mail de relance d'une réservation en attente, prêt à envoyer : { from, to, subject, html }. */
@@ -167,7 +167,7 @@ async function messageRelance(booking) {
 async function sendAbandonedBookingEmail(booking) {
     const m = await messageRelance(booking);
     await envoyerUn(m.to, m.subject, m.html);
-    console.log('trip-emails: abandoned booking reminder sent to', m.to);
+    console.log('trip-emails: abandoned booking reminder sent');
 }
 
 async function sendBalanceConfirmationEmail(supabase, bookingId) {
@@ -215,7 +215,7 @@ async function sendBalanceConfirmationEmail(supabase, bookingId) {
 
     await envoyerATous(allEmails, subject, html);
 
-    console.log('trip-emails: balance confirmation email sent to', allEmails.join(', '));
+    console.log('trip-emails: balance confirmation email sent to', allEmails.length, 'people');
 }
 
 module.exports = {

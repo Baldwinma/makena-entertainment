@@ -100,7 +100,7 @@ exports.handler = async function (event) {
         const maintenant = new Date().toISOString();
         const groupes = await Promise.all(liste.map(async g => {
             const etats = await G.statuts(supabase, g, maintenant);
-            const parts = g.parts.map((p, k) => ({ nom: p.nom, email: p.email, statut: STATUT[etats[k]], ...(g.relances?.[k] ? { relance: g.relances[k] } : {}) }));
+            const parts = g.parts.map((p, k) => ({ nom: p.nom, email: p.email, statut: STATUT[etats[k]], ...(p.retire ? { retire: true } : {}), ...(g.relances?.[k] ? { relance: g.relances[k] } : {}) }));
             return { id: g.id, ticketId: g.ticketId, nomSoiree: g.nomSoiree, tierName: g.tierName, montant: g.montant, devise: g.devise,
                 cree: g.cree, expire: g.expire, clos: !!g.clos, ...(g.annule ? { annule: g.annule } : {}), payees: parts.filter(p => p.statut === 'paye').length, parts };
         }));

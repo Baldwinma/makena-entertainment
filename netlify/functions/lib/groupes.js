@@ -15,6 +15,7 @@ const DELAI_H = 48;
 const RAPPEL_H = 24;
 const PROLONGE_H = 24, PROLONGE_MAX_H = 168; // « + 24 h » de l'équipe, 7 jours au plus après la création
 const MAX_PERSONNES = 10;
+const MAX_LIGNES = 30; /* amis retirés compris : pas d'ajouts et de retraits sans fin */
 const ID = /^[a-f0-9]{12}$/;
 const JETON = /^[A-Za-z0-9_-]{16,40}$/;
 
@@ -66,7 +67,7 @@ function vuePublique(g, t, etats) {
     return {
         groupe: g.id, ticketId: g.ticketId, nomSoiree: g.nomSoiree, montant: g.montant, devise: g.devise, expire: g.expire, moi, organisateur,
         ...(g.annule ? { annule: g.annule } : {}),
-        parts: g.parts.map((p, k) => ({ nom: p.nom, statut: STATUT[etats[k]] || 'libere', ...(organisateur && k ? { t: p.t } : {}) })),
+        parts: g.parts.map((p, k) => ({ nom: p.nom, statut: STATUT[etats[k]] || 'libere', ...(p.retire ? { retire: true } : {}), ...(organisateur && k ? { t: p.t } : {}) })),
     };
 }
 
@@ -150,7 +151,7 @@ async function prolonger(supabase, g, expire, maintenant = new Date().toISOStrin
     const { error } = await supabase.from('event_ticket_reservations').update({ expires_at: expire, updated_at: maintenant })
         .in('stripe_session_id', g.parts.map((_, k) => resaId(g.id, k))).eq('status', 'pending').gt('expires_at', maintenant);
     if (error) throw new Error('event_ticket_reservations: ' + error.message);
-    const n = { ...g, expire, rappel: false };
+    const n = { ...g, expire, rappel: false, rappeles: [] };
     await ecrire(supabase, n);
     return n;
 }
@@ -172,7 +173,9 @@ function message(type, v, lien, extra = '', pied = '', visuel = {}) {
     return { subject: mails.texte(m.sujet, v), html };
 }
 
-const valeurs = (g, k) => ({ name: g.parts[k].nom, organizer: g.parts[0].nom, event: g.nomSoiree, amount: prix(g.montant, g.devise), deadline: dateLimite(g.expire), count: String(g.parts.length) });
+/** Personnes du groupe, sans les amis retirés. */
+const actives = g => g.parts.filter(p => !p.retire);
+const valeurs = (g, k) => ({ name: g.parts[k].nom, organizer: g.parts[0].nom, event: g.nomSoiree, amount: prix(g.montant, g.devise), deadline: dateLimite(g.expire), count: String(actives(g).length) });
 
 /** Invitations : chaque ami reçoit son lien, l'organisateur le sien. Rend le nombre d'e-mails refusés (jamais d'exception). */
 async function inviter(g, base, envoyer = envoyerResend) {
@@ -187,4 +190,4 @@ async function inviter(g, base, envoyer = envoyerResend) {
     return rates;
 }
 
-module.exports = { cleSession, fermerPaiements, liberer, delaiProlonge, prolonger, PREFIXE, DELAI_H, RAPPEL_H, MAX_PERSONNES, ID, JETON, nouvelId, nouveauJeton, resaId, lienPart, lire, avecNomActuel, ecrire, equipe, relier, statuts, vuePublique, message, valeurs, inviter, prix, dateLimite };
+module.exports = { actives, cleSession, fermerPaiements, liberer, delaiProlonge, prolonger, PREFIXE, DELAI_H, RAPPEL_H, MAX_PERSONNES, MAX_LIGNES, ID, JETON, nouvelId, nouveauJeton, resaId, lienPart, lire, avecNomActuel, ecrire, equipe, relier, statuts, vuePublique, message, valeurs, inviter, prix, dateLimite };

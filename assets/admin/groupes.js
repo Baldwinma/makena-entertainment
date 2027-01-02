@@ -5,7 +5,7 @@ import { el, remplir, squelette } from './dom.js';
 import { feuille } from './mouvement.js';
 import { ouvrirPanneau, fermerPanneau } from './ventes-panneau.js';
 import { argent, nombre, rang, sommes, vide } from './ventes-pieces.js';
-import { etatGroupe, groupesPresses, rangerGroupes, resteEncaisser, tempsRestant } from './listes-calc.js';
+import { sansRetires, etatGroupe, groupesPresses, rangerGroupes, resteEncaisser, tempsRestant } from './listes-calc.js';
 import { bouton, dateCourte, dateHeure, erreur, puces, recherche, trio } from './listes-pieces.js';
 
 etendre({
@@ -82,10 +82,10 @@ async function agir(b, g, corps, dire, outils) {
 }
 const agirSur = (texte, attrs, g, corps, dire, outils) => { const b = bouton(texte, () => agir(b, g, corps, dire, outils), attrs); return b; };
 
-function lignePart(p, k, g, cours, outils) {
+function lignePart(p, g, cours, outils) {
   const qui = p.nom || p.email;
   return el('li', { 'data-gr-statut': p.statut }, rang({ nom: qui, valeur: el('span', { class: 'lg-st', texte: t(statut(p)) }), sous: [p.email, p.relance ? t('gr_relance_le', { d: dateHeure(p.relance) }) : ''].filter(Boolean).join(', ') }),
-    cours && p.statut === 'attente' ? agirSur(t('gr_lien'), { 'data-gr-lien': k, 'aria-label': `${t('gr_lien')} : ${qui}` }, g, { action: 'relancer', k }, () => t('gr_relance_ok', { q: qui }), outils) : null);
+    cours && p.statut === 'attente' ? agirSur(t('gr_lien'), { 'data-gr-lien': p.k, 'aria-label': `${t('gr_lien')} : ${qui}` }, g, { action: 'relancer', k: p.k }, () => t('gr_relance_ok', { q: qui }), outils) : null);
 }
 
 function panneauGroupe(g, outils) {
@@ -96,7 +96,7 @@ function panneauGroupe(g, outils) {
   ouvrirPanneau({ titre: g.nomSoiree, sous: [g.tierName, t('gr_de', { n: g.parts[0]?.nom || '', d: dateCourte(g.cree) })].filter(Boolean).join(', '), cle: 'groupe:' + g.id },
     trio([[argent(g.montant, g.devise), t('gr_part')], [argent(g.montant * g.payees, g.devise), t('gr_encaisse')], [dateHeure(g.expire) || '—', t('gr_delai')]]),
     el('div', { class: 'lg' }, cases(g)),
-    el('section', { 'data-gr-parts': g.id }, el('h3', { texte: t('gr_personnes') }), el('ul', { class: 'vz-liste lg-gens', role: 'list' }, ...g.parts.map((p, k) => lignePart(p, k, g, cours, outils)))),
+    el('section', { 'data-gr-parts': g.id }, el('h3', { texte: t('gr_personnes') }), el('ul', { class: 'vz-liste lg-gens', role: 'list' }, ...g.parts.map(p => lignePart(p, g, cours, outils)))),
     cours ? el('div', { class: 'vz-actes' }, tous, plus, boutonAnnuler(g, outils)) : null);
 }
 
@@ -128,7 +128,7 @@ export async function afficherGroupes(zone, outils) {
   let r;
   try { [r] = await Promise.all([fonction('admin-groupes'), feuille('listes')]); } catch (e) { zone.removeAttribute('aria-busy'); erreur(zone, recharger); return signaler(e, recharger); }
   zone.removeAttribute('aria-busy');
-  const groupes = r.groupes || [];
+  const groupes = (r.groupes || []).map(sansRetires);
   zone.dispatchEvent(new CustomEvent('lg-presses', { detail: groupesPresses(groupes), bubbles: true }));
   remplir(zone, el('div', { class: 'vz lg' }, ...(groupes.length ? ecran(groupes, { ...outils, recharger }) : [vide(t('gr_vide'))])));
   return groupes;

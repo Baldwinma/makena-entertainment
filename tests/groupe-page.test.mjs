@@ -278,3 +278,15 @@ test('création maquette C : avatars du groupe suivent les prénoms, compte de p
   assert.equal(await debordement(p), false);
   await ctx.close();
 });
+
+test('ami retiré puis les autres ont payé : il n’est plus listé ni compté, et « tout le monde a payé » s’affiche', async () => {
+  const vue = { ...VUE, parts: [{ nom: 'Lionel', statut: 'paye' }, { nom: 'Bruno', statut: 'libere', retire: true, t: 'jetonBrunoAAAAAAAAAA' }, { nom: 'Ana', statut: 'paye' }] };
+  const { p, ctx } = await page(375, { 'groupe-etat': { body: vue } });
+  await p.goto(`${srv.url}/groupe?g=a1b2c3d4e5f6&t=jetonOrgaAAAAAAAAAAAA`);
+  await p.waitForSelector('.grp-ls');
+  assert.deepEqual(await p.$$eval('.grp-l .grp-nom', l => l.map(e => e.textContent.replace(/\s*\(.*/, '').trim())), ['Lionel', 'Ana']);
+  assert.equal(await p.textContent('.grp-suivi-h b'), '2 of 2 paid');
+  assert.equal(await p.locator('.grp-barre span').count(), 2);
+  assert.match(await p.textContent('[data-grp-msg]'), /^Everyone has paid\./);
+  await ctx.close();
+});

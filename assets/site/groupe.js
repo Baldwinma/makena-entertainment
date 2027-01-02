@@ -122,7 +122,9 @@
   const annule = !!v.annule;
   const attente = !annule && v.parts.some(p => p.statut === 'attente');
   const fini = !attente && new Date(v.expire) <= new Date();
-  const payes = v.parts.filter(p => p.statut === 'paye').length;
+  /* un ami retiré ne compte plus et ne s'affiche plus, sauf pour lui-même ; les numéros de part ne changent pas */
+  const actives = v.parts.filter(p => !p.retire);
+  const payes = actives.filter(p => p.statut === 'paye').length;
    const moi = v.parts[v.moi] || {};
   titre.textContent = T('titre', 'Your group');
   intro.textContent = '';
@@ -136,14 +138,15 @@
   const tag = (equipe
    ? `<nav class="grp-equipe" aria-label="${x(T('equipe', 'This crew’s parties'))}">${equipe.map(onglet).join('')}</nav>`
    : `<span class="grp-tag">${x(v.nomSoiree)}</span>`) + (annule ? ` <span class="grp-pil" data-s="libere"><i></i>${x(T('annule_tag', 'Cancelled'))}</span>` : '');
-  const barre = v.parts.map(p => `<span data-s="${x(p.statut)}"></span>`).join('');
-  const suivi = `<div class="grp-carte grp-suivi"><div class="grp-suivi-h"><b>${x(T('payes', '{paid} of {count} paid', { paid: payes, count: v.parts.length }))}</b>${attente ? `<span class="grp-mono">${x(T('tient', 'Spots held'))} <span data-grp-reste>${reste(v.expire)}</span></span>` : ''}</div>
+  const barre = actives.map(p => `<span data-s="${x(p.statut)}"></span>`).join('');
+  const suivi = `<div class="grp-carte grp-suivi"><div class="grp-suivi-h"><b>${x(T('payes', '{paid} of {count} paid', { paid: payes, count: actives.length }))}</b>${attente ? `<span class="grp-mono">${x(T('tient', 'Spots held'))} <span data-grp-reste>${reste(v.expire)}</span></span>` : ''}</div>
    <div class="grp-barre" aria-hidden="true">${barre}</div>
    ${attente ? `<p class="grp-cap">${x(T('delai', 'Unpaid spots go back on sale on {deadline}.', { deadline: quand(v.expire) }))}</p>` : ''}</div>`;
   const part = !annule && moi.statut === 'attente'
    ? `<div class="grp-carte grp-part"><div><span class="grp-mono">${x(T('ta_part', 'Your share'))}</span><span class="grp-prix">${x(prix(v.montant, v.devise))}</span> <span class="grp-cap">${x(T('frais', '+ card fee'))}</span></div><button class="mk-btn mk-btn--org grp-b" type="button" data-payer>${x(T('payer', 'Pay my share'))}</button></div>` : '';
   const STATUT = { paye: T('paye', 'Paid'), attente: T('attente', 'Waiting'), libere: T('libere', 'Back on sale') };
   const lignes = v.parts.map((p, k) => {
+   if (p.retire && k !== v.moi) return '';
    const st = STATUT[p.statut] ? p.statut : 'libere';
    const actions = !annule && v.organisateur && k && st === 'attente' && p.t
     ? `<div class="grp-ac"><button class="mk-btn mk-btn--line grp-b" type="button" data-pour="${k}">${x(T('payer_pour', 'Pay for {name}', { name: p.nom }))}</button><button class="grp-lien" type="button" data-lien="${k}" aria-label="${x(T(partage() ? 'partager' : 'copier', partage() ? 'Share {name}’s link' : 'Copy {name}’s link', { name: p.nom }))}">${x(T(partage() ? 'lien_court' : 'copier_court', partage() ? 'Share link' : 'Copy link'))}</button><button class="grp-lien grp-lien--rouge" type="button" data-retirer="${k}">${x(T('retirer', 'Remove'))}</button></div>` : '';
@@ -154,7 +157,7 @@
   let tete = racine.querySelector('.grp-tete');
   if (!tete) { tete = document.createElement('div'); tete.className = 'grp-tete'; racine.insertBefore(tete, titre); }
   tete.innerHTML = tag;
-  const plus = !annule && attente && v.organisateur && v.parts.length < 10
+  const plus = !annule && attente && v.organisateur && actives.length < 10
    ? `<div class="grp-plus"><button class="grp-bt grp-bt--ligne" type="button" data-ouvrir="ami" aria-expanded="false">+ ${x(T('ajouter', 'Add a friend'))}</button><button class="grp-bt grp-bt--ligne" type="button" data-ouvrir="soiree" aria-expanded="false">+ ${x(T('autre', 'Add another party'))}</button></div>
    <form class="grp-carte grp-f grp-ajout" data-volet="ami" hidden novalidate><div class="grp-ch"><label for="ga-n">${x(T('prenom', 'First name'))}</label><input id="ga-n" name="nom" autocomplete="off" maxlength="60" required aria-describedby="ga-n-e"><p class="grp-err" id="ga-n-e"></p></div>
     <div class="grp-ch"><label for="ga-e">${x(T('email', 'Email'))}</label><input id="ga-e" name="email" type="email" inputmode="email" autocomplete="off" maxlength="254" required aria-describedby="ga-e-e"><p class="grp-err" id="ga-e-e"></p></div>
@@ -162,7 +165,7 @@
    <div class="grp-carte grp-autre" data-volet="soiree" hidden><p class="grp-cap">${x(T('autre_p', 'Same people, a new link each for the party you pick.'))}</p><div class="grp-autre-l" data-autres></div></div>` : '';
   zone.innerHTML = `${suivi}${part}<ul class="grp-ls grp-carte">${lignes}</ul>${plus}${annuler}`;
   dire(annule ? T('annule', 'This group was cancelled. Unpaid spots are back on sale; paid tickets stay valid.')
-   : attente ? '' : v.parts.every(p => p.statut === 'paye') ? T('tout_paye', 'Everyone has paid.') : (fini ? T('fini', 'The payment window is closed.') : ''));
+   : attente ? '' : actives.every(p => p.statut === 'paye') ? T('tout_paye', 'Everyone has paid.') : (fini ? T('fini', 'The payment window is closed.') : ''));
   const r = zone.querySelector('[data-grp-reste]');
   if (r) minuterie = setInterval(() => { r.textContent = reste(v.expire); }, 1000);
  }

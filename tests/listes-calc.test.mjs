@@ -1,7 +1,7 @@
 // Admin Ventes › Clients › Listes et groupes : calculs (personnes sans doublon, jours, état et ordre des groupes).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { personnes, chercher, quand, nomListe, etatGroupe, rangerGroupes, resteEncaisser, tempsRestant } from '../assets/admin/listes-calc.js';
+import { personnes, chercher, quand, nomListe, etatGroupe, sansRetires, rangerGroupes, resteEncaisser, tempsRestant } from '../assets/admin/listes-calc.js';
 
 const LISTES = [
   { liste: 'notif:paris', type: 'notif', id: 'paris', nom: 'paris', inscrits: [{ email: 'Ana@x.io', t: '2026-12-02T10:00:00Z', choix: ['Afrobeats'], tel: '+33612345678' }, { email: 'bo@x.io', t: '2026-12-01T10:00:00Z' }] },
@@ -68,4 +68,10 @@ test('rendement : par liste, ceux qui ont acheté après leur inscription ; acha
   assert.equal(rendement(LISTES, null), null);
   const m = new Date('2026-12-20T10:00:00Z');
   assert.equal(groupesPresses([g('a', '2026-12-20T18:00:00Z', ['attente']), g('b', '2026-12-22T18:00:00Z', ['attente']), g('c', '2026-12-20T18:00:00Z', ['paye'])], m), 1);
+});
+
+test('groupe : un ami retiré ne compte plus (tout payé sans lui), et les numéros des parts restent ceux du serveur', () => {
+  const g = { parts: [{ nom: 'Léa', statut: 'paye' }, { nom: 'Sam', statut: 'libere', retire: true }, { nom: 'Ines', statut: 'paye' }] };
+  assert.equal(etatGroupe(g), 'complet');
+  assert.deepEqual(sansRetires(g).parts.map(p => [p.nom, p.k]), [['Léa', 0], ['Ines', 2]]);
 });

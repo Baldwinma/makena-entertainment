@@ -47,10 +47,14 @@ export function nomListe(l, destinations = []) {
   return n.charAt(0).toUpperCase() + n.slice(1);
 }
 
+/** Le groupe sans ses amis retirés : ils ne comptent plus. Chaque part garde son numéro `k`, celui que le serveur attend. */
+export const sansRetires = g => ({ ...g, parts: g.parts.map((p, k) => ({ ...p, k })).filter(p => !p.retire) });
+
 /** « annule », « complet » (tout payé), « cours » (une part encore attendue) ou « fini ». */
 export function etatGroupe(g) {
   if (g.annule) return 'annule';
-  if (g.parts.length && g.parts.every(p => p.statut === 'paye')) return 'complet';
+  const actives = g.parts.filter(p => !p.retire);
+  if (actives.length && actives.every(p => p.statut === 'paye')) return 'complet';
   return !g.clos && g.parts.some(p => p.statut === 'attente') ? 'cours' : 'fini';
 }
 

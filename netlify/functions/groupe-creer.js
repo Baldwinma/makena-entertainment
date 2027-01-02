@@ -4,7 +4,7 @@
 const { chargerBilletsSite } = require('./lib/site-tickets');
 const { getTicketDefinition, venteFermee } = require('./lib/ticket-catalog');
 const { getSupabase } = require('./lib/supabase');
-const { getAvailabilityForTicket } = require('./lib/tier-availability');
+const { getAvailabilityForTicket, getEventEndDatetime } = require('./lib/tier-availability');
 const { placesParSoiree, soireeManquante } = require('./lib/places-pass');
 const { nomsSoirees, nomAffiche } = require('./lib/noms-soirees');
 const { tropDEnvois, REPONSE_429 } = require('./lib/limite');
@@ -69,7 +69,10 @@ exports.handler = async function (event) {
         if (manque) return json(409, { error: 'One of the parties you picked doesn’t have enough spots left for the group.' });
 
         const maintenant = new Date();
-        const expire = new Date(maintenant.getTime() + G.DELAI_H * 3600e3).toISOString();
+        /* soirée proche : le délai s'arrête avec elle, personne ne paie une soirée finie */
+        const fin = getEventEndDatetime(ticket.date, ticket.time, ticket.location);
+        if (fin && fin <= maintenant) return json(409, { error: 'This party is over.' });
+        const expire = new Date(Math.min(maintenant.getTime() + G.DELAI_H * 3600e3, fin ? fin.getTime() : Infinity)).toISOString();
         const g = {
             id: G.nouvelId(), ticketId, tierId: palier.id, tierName: palier.name, montant: palier.amount, devise: palier.currency || ticket.currency || 'usd',
             nomSoiree: nomAffiche(await nomsSoirees(), ticketId, ticket.name), packageEvents: choix, cree: maintenant.toISOString(), expire,

@@ -360,6 +360,7 @@ async function listAvailability(supabase) {
 
 module.exports = {
     buildAvailability,
+    getEventEndDatetime,
     getAvailabilityForTicket,
     listAvailability
 };

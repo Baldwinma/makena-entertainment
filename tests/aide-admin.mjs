@@ -19,6 +19,7 @@ export function baseMemoire() {
       if ((m.get(k)?.updated_at ?? null) !== (version ?? null)) return { conflit: { key: k, ...m.get(k) } };
       const l = { value, updated_at: `2026-12-10T10:0${++n}:00+00:00`, updated_by: qui }; m.set(k, l); return { version: l.updated_at };
     },
+    async vendu() { return false; }, /* aucun billet vendu ; un test remplace cette fonction */
     async supprimer(k) { m.delete(k); },
   };
 }

@@ -27,7 +27,7 @@ const DEFAUTS_SEJOURS = [
     {
         code: 'AS2027', nom: 'Stay & Slay 2027 · Afriskii x Makena', produit: 'Makena Snow Escape 2027',
         destination: 'Tannersville, PA', hebergement: 'Private Airbnb', dates: 'Feb 4–8, 2027 · 5 Days', fin: '2027-02-08',
-        acompte: 200, page_retour: 'afriskii-snow-escape.html', colocation: false, nombre_choisi: true, personnes_max: 4,
+        acompte: 200, page_retour: 'afriskii-snow-escape.html', colocation: true, nombre_choisi: true, personnes_max: 4,
         chambres: [
             { id: 'shared', libelle: 'Stay Slay — Shared King Room', libelle_email: 'Stay & Slay — Shared King Room', libelle_colocation: '', personnes: null, prix: 850 },
             { id: 'private', libelle: 'Makena Snow Escape — Private Room', libelle_email: 'Stay & Slay Solo — Private Room', libelle_colocation: '', personnes: 1, prix: 1200 }

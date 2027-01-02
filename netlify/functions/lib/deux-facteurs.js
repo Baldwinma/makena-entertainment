@@ -10,7 +10,7 @@ const B32 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
 const ATTENTE_MS = 15 * 60 * 1000;
 const SECOURS_N = 8;
 const SECOURS_ALPHA = '23456789abcdefghjkmnpqrstvwxyz';
-const cle = nom => 'site:2fa:' + String(nom || '').trim().toLowerCase();
+const { cle2fa: cle } = require('./comptes');
 
 function base32(octets) {
     let bits = 0, val = 0, out = '';

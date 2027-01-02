@@ -75,6 +75,9 @@ async function handleBooking(event, supabase, payload) {
         ? Math.max(1, Math.min(tripConfig.maxGuests, parseInt(explicitGuestCount) || 1))
         : (wantsRoommate ? 1 : (roomConfig.guestCount || 1));
 
+    // Seul dans une chambre partagée : Makena cherche le colocataire, que la page l'ait demandé ou non.
+    const chercheColocataire = !!tripConfig.roommate && effectiveGuestCount === 1 && roomConfig.guestCount !== 1;
+
     if (!Array.isArray(guests) || guests.length !== effectiveGuestCount) {
         return json(400, { error: `${effectiveGuestCount} guest(s) required for this booking.` });
     }
@@ -124,7 +127,7 @@ async function handleBooking(event, supabase, payload) {
             deposit_per_person: depositAmountPerPerson,
             deposit_total: depositTotal,
             balance_total: isFullPayment ? 0 : balanceTotal,
-            needs_roommate: wantsRoommate,
+            needs_roommate: chercheColocataire,
             payment_type: isFullPayment ? 'full' : 'deposit',
             payment_status: 'pending',
             primary_first_name: String(primaryGuest.firstName).trim(),

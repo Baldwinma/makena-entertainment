@@ -148,7 +148,7 @@ async function page(base, id, langue) {
   for (const m of ['festival', 'voyage', 'evenement']) references['pages_' + m] = index.filter(x => x.modele === m && x.statut !== 'archive').map(x => ({ id: x.id, nom: x.titre || x.id, info: x.chemin }));
   const schema = MODELES[p.modele].schema;
   return json(200, {
-    page: p, schema, source, contenu: completer(schema, avecNotif(p, b || pub || DEFAUTS[id] || {})),
+    page: p, schema, source, retablissable: !!(pub || DEFAUTS[id]), contenu: completer(schema, avecNotif(p, b || pub || DEFAUTS[id] || {})),
     versions: { brouillon: brouillon?.updated_at ?? null, publie: publie?.updated_at ?? null }, versionIndex: ligneIndex?.updated_at ?? null, liens, references,
   });
 }
@@ -203,7 +203,8 @@ async function enregistrer(base, purger, qui, corps) {
   if (enLigne || titre || renomme) chemin = (await majIndex(base, qui, id, titre, renomme)) || chemin;
   /* page reprise ailleurs (destination, voyage, soirée, commun) ou nouvelle page : tout le site ; sinon la page seule */
   const purge = await purgerSansEchec(purger, [id === 'commun' || enLigne || ['festival', 'voyage', 'evenement'].includes(p.modele) ? 'site' : `page-${id}`]);
-  return json(200, { ok: true, version: r.version, purge, chemin });
+  /* version de l'index après publication : l'archivage ou le changement d'adresse qui suit n'est pas pris pour un conflit */
+  return json(200, { ok: true, version: r.version, purge, chemin, versionIndex: (await base.lire(cle.index))?.updated_at ?? null });
 }
 
 async function publierReservation(base, purger, qui, p, contenu, langue) {
@@ -417,11 +418,22 @@ function erreursPass(billets) {
   });
 }
 
+/** Billet déjà vendu : le supprimer ou changer son nom perdrait ses ventes (places, liste des acheteurs, scan). Il se désactive. */
+async function erreursVendus(base, avant, billets) {
+  const nomDe = b => String(b?.nom || '').trim();
+  const touches = avant.filter(b => b && b.id).map(b => ({ b, i: billets.findIndex(x => x.id === b.id) })).filter(({ b, i }) => i < 0 || nomDe(billets[i]) !== nomDe(b));
+  const vendus = await Promise.all(touches.map(({ b }) => base.vendu({ id: b.id, nom: nomDe(b) })));
+  return touches.filter((_, n) => vendus[n]).map(({ b, i }) => (i < 0
+    ? { champ: 'billets', code: 'vendu', message: { fr: `« ${nomDe(b)} » a déjà été vendu : il ne se supprime pas. Remettez-le, puis éteignez « actif » pour arrêter la vente`, en: `“${nomDe(b)}” has been sold: it can’t be deleted. Put it back, then turn off “active” to stop selling` } }
+    : { champ: `billets[${i}].nom`, code: 'vendu', message: { fr: `déjà vendu sous le nom « ${nomDe(b)} » : gardez ce nom ici, le nom montré au public se change sur la page`, en: `already sold as “${nomDe(b)}”: keep this name here, the public name is changed on the page` } }));
+}
+
 async function enregistrerBillets(base, qui, { contenu, version }) {
   const c = contenu && typeof contenu === 'object' ? contenu : {};
   const v = valider(SCHEMA_BILLETS, c);
   const erreurs = [...v.erreurs];
-  const billets = v.ok ? numeroterPaliers(c.billets || [], valeur(await base.lire(CLE_BILLETS))) : null;
+  const avant = v.ok ? valeur(await base.lire(CLE_BILLETS)) : null;
+  const billets = v.ok ? numeroterPaliers(c.billets || [], avant) : null;
   if (v.ok && !billets) erreurs.push({ champ: 'billets', code: 'palier', message: { fr: 'code de palier en double', en: 'duplicate tier code' } });
   if (billets) billets.forEach((b, i) => {
     if (!billetsSite.versCatalogue(b)) erreurs.push({ champ: `billets[${i}].paliers`, code: 'palier', message: { fr: 'prix positif et places en nombre entier', en: 'positive price and whole number of seats' } });
@@ -431,6 +443,7 @@ async function enregistrerBillets(base, qui, { contenu, version }) {
     if (nomsCode.has(String(b?.nom || '').trim().toLowerCase())) erreurs.push({ champ: `billets[${i}].nom`, code: 'nom', message: { fr: 'nom déjà utilisé par un billet existant', en: 'name already used by an existing ticket' } });
   });
   erreurs.push(...erreursPass(c.billets || []));
+  if (!erreurs.length) erreurs.push(...await erreursVendus(base, Array.isArray(avant) ? avant : [], billets));
   if (erreurs.length) return json(400, { erreur: 'validation', erreurs });
   const r = await base.ecrire(garde(CLE_BILLETS), JSON.stringify(billets), { version: version ?? null, qui });
   if (r.conflit) return conflit(r.conflit);
@@ -576,6 +589,8 @@ async function ecrireCompte(base, admin, corps, supprimer = false) {
   const r = await base.ecrire(garde(comptes.CLE), JSON.stringify(nouvelle), { version: corps.version ?? null, qui: admin.username });
   comptes.viderCache();
   if (r.conflit) return conflit(r.conflit);
+  /* compte parti ou tout neuf : aucune double vérification d'un ancien compte du même nom */
+  if (supprimer || i < 0) await base.supprimer(garde(comptes.cle2fa(nom)));
   return json(200, { ok: true, version: r.version });
 }
 
@@ -751,6 +766,8 @@ export async function traiter(req, { base, purger }) {
     if (corps.action === 'brouillon' || corps.action === 'publier') return await enregistrer(base, purger, admin.username, args);
     if (corps.action === 'retablir') {
       if (!(await trouver(base, corps.id))) return json(404, { erreur: 'introuvable' });
+      /* jamais publiée : le brouillon est la seule copie de la page */
+      if (!DEFAUTS[corps.id] && !(await base.lire(cle.page(langue, corps.id)))) return json(400, { erreur: 'jamais_publie' });
       const autre = await brouillonChange(base, langue, corps.id, corps);
       if (autre) return conflit(autre);
       await base.supprimer(garde(cle.brouillon(langue, corps.id)));

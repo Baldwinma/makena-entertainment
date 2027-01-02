@@ -9,7 +9,7 @@ const { pagesEnVente, pagesMail } = require('./lib/noms-soirees');
 const { visuelPage, lienSuivi } = require('./lib/annonce-mail');
 const { chargerBilletsSite } = require('./lib/site-tickets');
 const { venteFermee } = require('./lib/ticket-catalog');
-const { envoyerParLots } = require('./lib/envoi-lots');
+const { envoyerParLots, envoyerEtNoter, BUDGET_MS } = require('./lib/envoi-lots');
 const { ensembleDesinscrits, cle, lien, entetes } = require('./lib/desinscription');
 const mails = require('./lib/emails-site');
 const { message } = require('./lib/groupes');
@@ -79,6 +79,7 @@ const outils = (supabase, o = {}) => ({
     fermee: venteFermee,
     charger: async () => { await chargerBilletsSite(); if (!await mails.chargerEmails()) throw new Error('emails settings unavailable'); },
     maintenant: new Date(),
+    budget: BUDGET_MS,
     ...o
 });
 const lireInscrits = supabase => toutesLignes(() => supabase.from('app_settings').select('key, value').like('key', PREFIXE + '%').order('key'));
@@ -95,7 +96,7 @@ async function marquer(supabase, lignes, plus, quoi) {
 }
 
 async function traiterOuvertures(supabase, o) {
-    const { env, envoyer, lireDesinscrits, ouvertes, fiches, dispo, fermee, charger, maintenant } = outils(supabase, o);
+    const { env, envoyer, lireDesinscrits, ouvertes, fiches, dispo, fermee, charger, maintenant, budget } = outils(supabase, o), fin = Date.now() + budget;
     const r = { envoyes: 0, erreurs: 0, exclus: 0 };
     const par = enAttente(await lireInscrits(supabase));
     if (!par.size) return r;
@@ -113,21 +114,25 @@ async function traiterOuvertures(supabase, o) {
     /* destinations d'abord : inscrit à la ville et à une de ses soirées, on reçoit un seul e-mail, celui de la ville */
     prets.sort((a, b) => (a[1].genre === 'evenement') - (b[1].genre === 'evenement'));
     const prevenus = new Map();
-    for (const [slug, d] of prets) {
+    for (const [n, [slug, d]] of prets.entries()) {
+        if (n && Date.now() >= fin) break; /* la suite au passage suivant */
         const deja = prevenus.get(d.parent) || new Set();
         const abonnes = par.get(slug).filter(x => !desinscrits.has(cle(x.v.email)));
         r.exclus += par.get(slug).length - abonnes.length;
-        await prevenir(slug, abonnes.filter(x => deja.has(x.v.email)));
         const cibles = abonnes.filter(x => !deja.has(x.v.email));
         if (!cibles.length) continue;
         /* identifiant fixe : le même lot rejoué après une coupure ne part pas deux fois */
         const visuel = await visuelDe(typeDe(d), slug, { fiches, dispo, base });
-        const resultats = await envoyer(cibles.map(x => rediger(typeDe(d), x.v, d, slug, { base, env, periode, visuel })), { idempotence: `ouverture-${slug}-${d.debut}` });
-        const partis = cibles.filter((_, i) => resultats[i] && resultats[i].ok);
-        r.envoyes += partis.length;
-        r.erreurs += cibles.length - partis.length;
-        prevenus.set(d.chemin, new Set(partis.map(x => x.v.email)));
-        await prevenir(slug, partis);
+        const recus = new Set(); prevenus.set(d.chemin, recus);
+        const noter = async partis => {
+            partis.forEach(x => recus.add(x.v.email));
+            await prevenir(slug, partis);
+            /* les soirées de cette ville : mêmes personnes marquées tout de suite, pas de second e-mail si le temps manque */
+            for (const [s, x] of prets) if (x.parent === d.chemin) await prevenir(s, par.get(s).filter(l => partis.some(p => p.v.email === l.v.email)));
+        };
+        const e = await envoyerEtNoter(cibles, { rediger: x => rediger(typeDe(d), x.v, d, slug, { base, env, periode, visuel }), noter, envoyer, fin, idempotence: `ouverture-${slug}-${d.debut}` });
+        r.envoyes += e.envoyes;
+        r.erreurs += e.erreurs;
     }
     return r;
 }

@@ -34,23 +34,28 @@ export async function afficherSecurite(main, { jeton, annoncer, signaler }) {
   if (!cadre.isConnected) return;
 
   const err = el('p', { class: 'mka-err', id: 'mka-2fa-err', role: 'alert' });
+  /* téléphone perdu : un code de secours sert aussi à couper ou à créer de nouveaux codes */
+  const secours = () => el('button', { type: 'button', class: 'vz-bt', 'data-2fa-avec-secours': true, texte: t('connexion_secours'), onclick: ev => {
+    const i = main.querySelector('#mka-2fa-code'); i.dataset.secours = '1'; i.setAttribute('inputmode', 'text'); i.removeAttribute('pattern'); i.setAttribute('autocomplete', 'off'); i.maxLength = 11; i.value = '';
+    main.querySelector('label[for=mka-2fa-code]').textContent = t('se_code_secours'); err.textContent = ''; ev.currentTarget.remove(); i.focus();
+  } });
   const champCode = () => el('div', { class: 'mka-champ' }, el('label', { for: 'mka-2fa-code', texte: t('se_code') }),
     el('input', { id: 'mka-2fa-code', inputmode: 'numeric', autocomplete: 'one-time-code', pattern: '[0-9 ]*', maxlength: 7, 'aria-describedby': 'mka-2fa-err', required: true, oninput: () => { err.textContent = ''; } }));
   /** Envoie le code ; erreur « code » montrée sous le champ, le reste par signaler(). */
   const confirmer = (corps, ok) => async ev => {
     ev.preventDefault();
-    const champ = main.querySelector('#mka-2fa-code'), code = champ.value.replace(/\s+/g, '');
-    if (!/^\d{6}$/.test(code)) { err.textContent = t('se_err_code'); champ.focus(); return; }
+    const champ = main.querySelector('#mka-2fa-code'), deSecours = !!champ.dataset.secours, code = deSecours ? champ.value.trim() : champ.value.replace(/\s+/g, ''), faux = deSecours ? 'se_err_secours' : 'se_err_code';
+    if (!(deSecours ? /^[a-z0-9]{4}[\s-]?[a-z0-9]{4}$/i : /^\d{6}$/).test(code)) { err.textContent = t(faux); champ.focus(); return; }
     const bt = ev.currentTarget.querySelector('[type=submit]'); bt.disabled = true;
     try {
       const d = await appel({ ...corps, code }); annoncer(t(ok), { ton: 'ok' });
       if (Array.isArray(d.secours) && d.secours.length) montrerSecours(d.secours); else await recharger();
     } catch (e) {
-      if (e.statut === 400) { err.textContent = t(e.corps?.erreur === 'expire' ? 'se_err_expire' : 'se_err_code'); champ.select(); }
+      if (e.statut === 400) { err.textContent = t(e.corps?.erreur === 'expire' ? 'se_err_expire' : faux); champ.select(); }
       else signaler(e, recharger);
     } finally { bt.disabled = false; }
   };
-  const formCode = (aide, bouton, corps, ok, mal) => el('form', { class: 'se-form', novalidate: true, onsubmit: confirmer(corps, ok) }, aide ? el('p', { class: 'vz-s', texte: aide }) : null, champCode(), err,
+  const formCode = (aide, bouton, corps, ok, mal) => el('form', { class: 'se-form', novalidate: true, onsubmit: confirmer(corps, ok) }, aide ? el('p', { class: 'vz-s', texte: aide }) : null, champCode(), err, corps.action === 'activer' ? null : secours(),
     el('button', { type: 'submit', class: 'vz-bt ' + (mal ? 'vz-bt--mal' : 'vz-bt--plein'), 'data-2fa-confirmer': true, texte: bouton }));
 
   /** Codes de secours : montrés une seule fois, à copier, puis « C'est noté » recharge l'écran. */

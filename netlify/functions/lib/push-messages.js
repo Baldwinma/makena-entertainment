@@ -50,7 +50,8 @@ const groupeFini = (nom, payes, n) => message('ventes', 'groupe', [`Groupe termi
 const avis = (nom, note, attend) => message('avis', 'avis', [`Nouvel avis : ${note} sur 5`, attend ? `${nom}. Il attend votre accord.` : nom], [`New review: ${note} out of 5`, attend ? `${nom}. Waiting for your approval.` : nom]);
 const PROBLEMES = {
     page: ['Une page du site ne s’ouvre plus', 'A page of the site does not open'], paiement: ['Un client a payé, sa commande manque', 'A customer paid, the order is missing'], billet: ['Un billet n’est pas parti par e-mail', 'A ticket email was not sent'],
-    caisse: ['Des clients n’arrivent pas à payer', 'Customers cannot pay'], stripe: ['Stripe ne répond pas au site', 'Stripe does not answer the site'], annonce: ['Une annonce programmée n’est pas partie', 'A scheduled announcement was not sent']
+    caisse: ['Des clients n’arrivent pas à payer', 'Customers cannot pay'], stripe: ['Stripe ne répond pas au site', 'Stripe does not answer the site'], annonce: ['Une annonce programmée n’est pas partie', 'A scheduled announcement was not sent'],
+    sejour: ['Une confirmation de séjour n’est pas partie', 'A trip confirmation was not sent']
 };
 const probleme = type => { const t = PROBLEMES[type] || ['Le site a un problème', 'The site has a problem']; return message('reglages', 'probleme-' + type, [t[0], 'Ouvrez Réglages, Règles pour voir quoi faire.'], [t[1], 'Open Settings, Rules to see what to do.']); };
 const essai = () => message('reglages', 'essai', ['Essai réussi', 'Ce téléphone recevra vos notifications Makena.'], ['Test worked', 'This phone will receive your Makena notifications.']);

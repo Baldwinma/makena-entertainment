@@ -19,7 +19,7 @@ etendre({
   vo_cherche: ['Rechercher', 'Search'], vo_cherche_aide: ['Référence, nom, e-mail, téléphone', 'Reference, name, email, phone'],
   vo_aucune: ['Aucune réservation ne correspond.', 'No booking matches.'],
   vo_csv: ['Exporter en CSV', 'Export CSV'],
-  vo_reste: ['Reste {m}', '{m} left'], vo_solde_ok: ['Tout payé', 'Fully paid'], vo_non_payee: ['Non payée', 'Unpaid'],
+  vo_reste: ['Reste {m}', '{m} left'], vo_solde_ok: ['Tout payé', 'Fully paid'], vo_non_payee: ['Non payée', 'Unpaid'], vo_rembourse: ['Remboursée', 'Refunded'], vo_d_rendu: ['Somme rendue', 'Amount refunded'],
   vo_d_tel: ['Téléphone', 'Phone'], vo_d_pays: ['Pays', 'Country'], vo_d_prix: ['Prix / personne', 'Price / person'],
   vo_d_acompte: ['Acompte payé', 'Deposit paid'], vo_d_solde: ['Solde payé', 'Balance paid'], vo_d_paye_le: ['Acompte payé le', 'Deposit paid on'],
   vo_chambre: ['Chambre', 'Room'], vo_d_coloc: ['Cherche un·e colocataire', 'Looking for a roommate'], vo_d_demandes: ['Demandes', 'Requests'],
@@ -38,7 +38,7 @@ etendre({
   vo_confirmer_supprimer: ['Supprimer la réservation non payée {r} de {n} ? Impossible d’annuler.', 'Delete the unpaid booking {r} for {n}? This cannot be undone.'],
   vo_ok_supprime: ['Réservation {r} supprimée.', 'Booking {r} deleted.'],
   vo_relances: ['Relancer les réservations non payées', 'Remind unpaid bookings'],
-  vo_relances_aide: ['Réservations commencées il y a plus d’une heure et jamais relancées : {n}.', 'Bookings started over an hour ago and never reminded: {n}.'],
+  vo_relances_aide: ['Personnes à relancer : {n}. Réservation non payée depuis plus d’une heure, jamais relancée, séjour encore ouvert.', 'People to remind: {n}. Booking unpaid for over an hour, never reminded, trip still open.'],
   vo_relancer_tout: ['Envoyer les relances ({n})', 'Send the reminders ({n})'], vo_confirmer_relances: ['Envoyer un e-mail de relance à chaque réservation non payée ({n}) ?', 'Send a reminder email to each unpaid booking ({n})?'],
   vo_ok_relances: ['Relances envoyées : {s} sur {t}.', 'Reminders sent: {s} of {t}.'],
   vo_colocs: ['Colocations à organiser', 'Roommates to match'], vo_colocs_vide: ['Personne ne cherche de colocataire.', 'Nobody is looking for a roommate.'],
@@ -51,17 +51,18 @@ etendre({
 const CHAMBRES = { triple: 'Triple', double: 'Double', single: 'Single', shared: 'Shared', private: 'Private' };
 const jour = iso => (iso ? new Date(iso).toLocaleDateString(enAnglais() ? 'en-US' : 'fr-FR', { day: 'numeric', month: 'short', year: 'numeric' }) : '—');
 
-/** Montants d'une réservation (centimes). */
+/** Montants d'une réservation (centimes) : même calcul que Ventes (lib/ventes-tableau.js). */
 export function comptes(b) {
-  const total = (b.price_per_person || 0) * (b.guest_count || 0);
-  // Paiement complet : balance_paid_total contient déjà tout (acompte compris), pas d'acompte séparé.
-  const acompte = b.payment_status === 'paid' && b.payment_type !== 'full' ? b.deposit_total || 0 : 0;
-  const solde = b.balance_payment_status === 'paid' ? b.balance_paid_total || b.balance_total || 0 : b.balance_paid_total || 0;
-  return { total, acompte, solde, paye: acompte + solde, reste: Math.max(0, total - acompte - solde) };
+  const total = (b.price_per_person || 0) * (b.guest_count || 0), rendue = b.payment_status === 'refunded', entier = b.payment_type === 'full', rendu = b.rendu || 0;
+  const acompte = (b.payment_status === 'paid' || rendue) && !entier ? b.deposit_total || 0 : 0;
+  const note = b.balance_paid_total || (b.balance_payment_status === 'paid' ? b.balance_total || 0 : 0);
+  /* payé en une fois : tout est payé (balance_paid_total ne contient que le prix moins l'acompte) */
+  const solde = entier && (b.payment_status === 'paid' || rendue) ? Math.max(total, note) : note, verse = acompte + solde;
+  return { total, acompte, solde, paye: Math.max(0, verse - rendu), reste: rendue ? 0 : Math.max(0, total - verse) };
 }
 
 const PAR_PAGE = 25;
-const statutDe = b => (b.payment_status !== 'paid' ? 'attente' : comptes(b).reste === 0 ? 'solde' : 'paye');
+const statutDe = b => (b.payment_status === 'refunded' ? 'rembourse' : b.payment_status !== 'paid' ? 'attente' : comptes(b).reste === 0 ? 'solde' : 'paye');
 const nomDe = b => [b.primary_first_name, b.primary_last_name].filter(Boolean).join(' ') || b.primary_email || '—';
 /** Nom du séjour, tel qu'il est écrit dans Réglages › Séjours ; son code s'il n'y est plus. */
 const sejourDe = (ctx, b) => ctx.sejours[b.trip_id] || b.trip_id || '';
@@ -75,7 +76,7 @@ const bloc = (titre, attrs, ...corps) => el('section', { class: 'vz-sec vo-bloc'
 const bouton = (texte, faire, classe = '') => el('button', { type: 'button', class: 'vz-bt ' + classe, texte, onclick: async ev => { const b = ev.currentTarget; b.disabled = true; try { await faire(b); } finally { b.disabled = false; } } });
 
 function etiquette(b) {
-  const s = statutDe(b), texte = s === 'attente' ? t('vo_non_payee') : s === 'solde' ? t('vo_solde_ok') : t('vo_reste', { m: dollars(comptes(b).reste) });
+  const s = statutDe(b), texte = s === 'rembourse' ? t('vo_rembourse') : s === 'attente' ? t('vo_non_payee') : s === 'solde' ? t('vo_solde_ok') : t('vo_reste', { m: dollars(comptes(b).reste) });
   return el('span', { class: 'vz-st vz-st--' + (s === 'paye' ? 'acompte' : s), texte });
 }
 const ligneResa = (ctx, b) => rang({ nom: nomDe(b), valeur: dollars(comptes(b).paye), sous: quoi(ctx, b), sousDroite: etiquette(b), faire: () => panneauResa(ctx, b), attrs: { 'data-resa': b.booking_ref } });
@@ -100,7 +101,7 @@ function blocLien(ctx, b, err) {
 }
 
 function panneauResa(ctx, b) {
-  const { fonction, annoncer } = ctx, c = comptes(b), paye = b.payment_status === 'paid', e = b.primary_email;
+  const { fonction, annoncer } = ctx, c = comptes(b), paye = b.payment_status === 'paid', attend = statutDe(b) === 'attente', e = b.primary_email;
   const err = el('p', { class: 'mka-err', role: 'alert' });
   const info = (k, v) => (v ? rang({ nom: t(k), valeur: v }) : null);
   /* demande confirmée, puis envoyée ; un refus se lit dans le panneau */
@@ -112,13 +113,13 @@ function panneauResa(ctx, b) {
   const renvoyer = (cle, nom) => agir(t(cle), t('vo_confirmer_renvoi', { e }), async () => { await fonction(nom, { methode: 'POST', corps: { bookingId: b.id } }); annoncer(t('vo_ok_renvoi', { e }), { ton: 'ok' }); });
   const actions = [
     paye ? renvoyer('vo_renvoyer_acompte', 'admin-resend-confirmation') : null,
-    b.balance_payment_status === 'paid' ? renvoyer('vo_renvoyer_solde', 'admin-resend-balance-confirmation') : null,
-    paye ? null : agir(t('vo_relancer'), t('vo_confirmer_relance', { e }), async () => {
+    paye && b.balance_payment_status === 'paid' ? renvoyer('vo_renvoyer_solde', 'admin-resend-balance-confirmation') : null,
+    !attend ? null : agir(t('vo_relancer'), t('vo_confirmer_relance', { e }), async () => {
       const r = await fonction('admin-send-reminder', { methode: 'POST', corps: { bookingIds: [b.id] } });
       if (r.failed?.length) err.textContent = r.failed[0].error || t('err_reseau'); else annoncer(t('vo_ok_relance', { e }), { ton: 'ok' });
     }),
     e ? el('a', { class: 'vz-bt', href: 'mailto:' + e, texte: t('vo_ecrire') }) : null,
-    paye ? null : agir(t('vo_supprimer'), t('vo_confirmer_supprimer', { r: b.booking_ref, n: nomDe(b) }), async () => {
+    !attend ? null : agir(t('vo_supprimer'), t('vo_confirmer_supprimer', { r: b.booking_ref, n: nomDe(b) }), async () => {
       await fonction('admin-delete-trip-booking', { methode: 'DELETE', corps: { bookingId: b.id } });
       fermerPanneau(); await ctx.recharger(); annoncer(t('vo_ok_supprime', { r: b.booking_ref }), { ton: 'ok' });
     }, 'vz-bt--mal'),
@@ -128,7 +129,7 @@ function panneauResa(ctx, b) {
     trio([[rond(c.total), 'vo_p_total'], [rond(c.paye), 'vo_p_paye'], [rond(c.reste), 'vo_p_reste']]),
     el('section', { 'data-resa-fiche': b.booking_ref },
       rang({ nom: t('vo_statut'), valeur: etiquette(b) }), info('vo_sejour', sejourDe(ctx, b)), info('vo_chambre', CHAMBRES[b.room_type] || b.room_type), info('vo_d_prix', dollars(b.price_per_person)),
-      c.acompte ? info('vo_d_acompte', dollars(c.acompte)) : null, c.solde ? info('vo_d_solde', dollars(c.solde)) : null, info('vo_d_paye_le', b.paid_at && jour(b.paid_at)),
+      c.acompte ? info('vo_d_acompte', dollars(c.acompte)) : null, c.solde ? info('vo_d_solde', dollars(c.solde)) : null, b.rendu ? info('vo_d_rendu', dollars(b.rendu)) : null, info('vo_d_paye_le', b.paid_at && jour(b.paid_at)),
       info('vo_col_email', e), info('vo_d_tel', b.primary_phone), info('vo_d_pays', b.primary_country), info('vo_d_coloc', b.needs_roommate && t('vo_oui')),
       info('vo_relancee', b.reminder_sent_at && jour(b.reminder_sent_at)), info('vo_d_demandes', b.special_requests)),
     voyageurs.length ? el('section', {}, el('h3', { texte: t('vo_voyageurs') }), el('ul', { class: 'vz-liste', role: 'list' }, ...voyageurs.map(g => el('li', {}, rang({ nom: [g.first_name, g.last_name].filter(Boolean).join(' ') || '—', valeur: g.country || '', sous: g.email || '', sousDroite: g.phone || '' }))))) : null,
@@ -148,7 +149,7 @@ function vueResas(ctx, resas) {
   const sejours = [...new Set(resas.map(b => b.trip_id).filter(Boolean))].sort();
   const resume = el('span'), pli = el('details', { class: 'vz-pli', 'data-vo-filtres': true, open: !!(e.sejour || e.statut) }, el('summary', {}, resume),
     el('div', { class: 'vz-pli-corps' }, el('div', { class: 'mka-filtres vz-champs', role: 'group', 'aria-label': t('vo_filtrer') },
-      choix('statut', [['paye', t('vo_f_paye')], ['solde', t('vo_f_solde')], ['attente', t('vo_f_attente')]]), sejours.length > 1 ? choix('sejour', sejours.map(x => [x, ctx.sejours[x] || x])) : null)));
+      choix('statut', [['paye', t('vo_f_paye')], ['solde', t('vo_f_solde')], ['attente', t('vo_f_attente')], ['rembourse', t('vo_rembourse')]]), sejours.length > 1 ? choix('sejour', sejours.map(x => [x, ctx.sejours[x] || x])) : null)));
   const chiffres = el('div', { 'aria-live': 'polite' }), liste = el('div', { 'data-vo-liste': true });
   const csv = bouton(t('vo_csv'), () => exporter(resas)); csv.disabled = !resas.length;
   function dessiner() {
@@ -173,8 +174,8 @@ function exporter(resas) {
 
 /** Réservations commencées il y a plus d'une heure, jamais payées ni relancées : un e-mail à toutes. */
 function blocRelances(ctx, attente) {
-  const { fonction, annoncer, signaler, recharger } = ctx, uneHeure = Date.now() - 3600 * 1000;
-  const n = attente.filter(b => !b.reminder_sent_at && Date.parse(b.created_at) < uneHeure).length;
+  /* relance : choisies par le serveur (une par personne, jamais quelqu'un qui a payé, séjour encore ouvert) */
+  const { fonction, annoncer, signaler, recharger } = ctx, n = attente.filter(b => b.relance).length;
   if (!n) return null;
   return bloc(t('vo_relances'), {}, el('p', { class: 'vz-s', texte: t('vo_relances_aide', { n }) }), bouton(t('vo_relancer_tout', { n }), async () => {
     if (!window.confirm(t('vo_confirmer_relances', { n }))) return;

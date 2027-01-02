@@ -74,11 +74,7 @@ exports.handler = async function(event) {
         return json(404, { error: 'Ticket not found.' });
     }
 
-    const { data: contentOverride } = await supabase
-        .from('event_content_overrides')
-        .select('location, description')
-        .eq('event_name', ticket.event_name)
-        .maybeSingle();
+    const contentOverride = await require('./lib/contenu-soiree').lire(supabase, ticket);
 
     const baseUrl = getBaseUrl(event);
 

@@ -28,8 +28,10 @@ const base = () => fausseBase({ app_settings: [], event_tickets: [
   billet('D1', 'pt27_closing', 'dan@x.co'),
   billet('E1', 'pt27_pass', 'eve@x.co'),
 ] }, { reel: true });
+/** Envoi par lots, e-mail par e-mail dans les tests : `un` lève si l'adresse est refusée. */
+const parLots = un => async lot => Promise.all(lot.map(async m => { try { await un(m); return { email: m.to, ok: true }; } catch (e) { return { email: m.to, ok: false, error: e.message }; } }));
 const opts = (envois, extra = {}) => ({
-  envoyer: async m => { envois.push(m); }, definitions: () => DEFS, maintenant: new Date('2027-06-05T10:07:00Z'),
+  envoyer: parLots(async m => { envois.push(m); }), definitions: () => DEFS, maintenant: new Date('2027-06-05T10:07:00Z'),
   liens: async () => new Map([['pt27_welcome_party', '/portimao#soiree-welcome-party'], ['pt27_beach_day', '/portimao#soiree-beach-day'], ['pt27_closing', '/portimao#soiree-closing']]),
   noms: async () => new Map(), charger: async () => {}, ...extra,
 });
@@ -61,7 +63,7 @@ test('e-mail coupé dans l’admin (Réglages › E-mails) : pas envoyé ; éche
   emails.oublierEmails();
   const b2 = base();
   let n = 0;
-  const r = await traiterRappels(b2, opts([], { envoyer: async m => { if (m.to === 'dan@x.co' && !n++) throw new Error('panne'); } }));
+  const r = await traiterRappels(b2, opts([], { envoyer: parLots(async m => { if (m.to === 'dan@x.co' && !n++) throw new Error('panne'); }) }));
   assert.equal(r.erreurs, 1);
   const apres = [];
   await traiterRappels(b2, opts(apres));

@@ -23,6 +23,18 @@ function lienValide(ref, s, env = process.env) {
     return a.length === b.length && crypto.timingSafeEqual(a, b);
 }
 
+/** Session déjà ouverte pour cette réservation : la même somme est reprise, une autre est fermée. 'paye' : payée, pas encore comptée. */
+async function dejaOuverte(stripe, b, montant) {
+    if (!b.balance_stripe_session_id) return null;
+    const s = await stripe.checkout.sessions.retrieve(b.balance_stripe_session_id).catch(e => { if (e && e.statusCode === 404) return null; throw e; });
+    if (!s) return null;
+    if (s.status === 'complete') return s.payment_status === 'paid' && !String(b.balance_stripe_payment_intent_id || '').split(',').includes(String(s.payment_intent?.id || s.payment_intent || '')) ? 'paye' : null;
+    if (s.status !== 'open') return null;
+    if (s.amount_total === montant && s.url) return s;
+    await stripe.checkout.sessions.expire(s.id); /* refusé si le client vient de payer : l'erreur arrête tout, aucun second paiement */
+    return null;
+}
+
 /** Session Stripe du solde, notée sur la réservation. Lève si Stripe refuse. */
 async function creerSession({ stripe, supabase, booking, montant, base }) {
     const sejour = configDe(booking), chambre = sejour?.rooms[booking.room_type]?.label || booking.room_type, page = sejour?.balancePage || 'trips.html';
@@ -41,4 +53,4 @@ async function creerSession({ stripe, supabase, booking, montant, base }) {
     return session;
 }
 
-module.exports = { restant, du, configDe, lienSolde, lienValide, creerSession };
+module.exports = { restant, du, configDe, lienSolde, lienValide, dejaOuverte, creerSession };

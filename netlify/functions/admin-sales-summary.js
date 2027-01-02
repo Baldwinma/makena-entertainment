@@ -11,6 +11,7 @@ const { normaliser, fusionnerPages } = require('./lib/ventes-tableau');
 const promo = require('./lib/codes-promo');
 const sourcePub = require('./lib/source-pub');
 const { chargerSejours, nomsSejours } = require('./lib/trips');
+const rendusSejour = require('./lib/rendus-sejour');
 const { fetchRates } = require('./lib/currency');
 const { emailsDeTest } = require('./lib/agent-ventes');
 const suivi = require('./lib/suivi-fois');
@@ -90,14 +91,15 @@ async function lireTableau(supabase) {
             toutesLignes(() => supabase.from('app_settings').select('key, value').like('key', `${promo.PREFIXE_USAGE}%`).order('key', { ascending: true })),
             promo.lireCodes(supabase),
             toutesLignes(() => supabase.from('app_settings').select('key, value').like('key', `${sourcePub.PREFIXE}%`).order('key', { ascending: true })),
+            rendusSejour.lire(supabase),
             chargerSejours().catch(() => {}),
         ]),
         /* taux du jour (repli fixe si le service ne répond pas) : l'écran affiche tout dans une seule devise */
         fetchRates(),
         /* liens d'invitation (Réglages › Invitations) : jamais bloquant pour le tableau */
         require('./lib/invitations').bilan(supabase).catch(err => { console.error('admin-sales-summary: liens d’invitation non lus', err.message); return []; })]);
-        const [pages, billets, ventesAmb, ambassadeurs, reservations, promoUsages, codesPromo, sources] = lus;
-        return { pages, billets, ventesAmb, ambassadeurs, reservations, promoUsages, codesPromo, sources, taux: { usd: 1, eur: Number(r.EUR) || 0.92 }, invitations };
+        const [pages, billets, ventesAmb, ambassadeurs, reservations, promoUsages, codesPromo, sources, rendusSejours] = lus;
+        return { pages, billets, ventesAmb, ambassadeurs, reservations, promoUsages, codesPromo, sources, rendusSejours, taux: { usd: 1, eur: Number(r.EUR) || 0.92 }, invitations };
     } catch (err) {
         console.error('admin-sales-summary: tableau de bord incomplet', err.message);
         return null;

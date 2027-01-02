@@ -13,7 +13,7 @@ function json(statusCode, body) {
 const { getBaseUrl } = require('./lib/url-site');
 
 const { chargerSejours } = require('./lib/trips');
-const { restant, creerSession } = require('./lib/solde-sejour');
+const { restant, dejaOuverte, creerSession } = require('./lib/solde-sejour');
 
 exports.handler = async function (event) {
     if (event.httpMethod !== 'POST') return json(405, { error: 'Method not allowed' });
@@ -64,7 +64,9 @@ exports.handler = async function (event) {
 
     let session;
     try {
-        session = await creerSession({ stripe, supabase, booking, montant: balanceTotal, base: baseUrl });
+        const ouverte = await dejaOuverte(stripe, booking, balanceTotal);
+        if (ouverte === 'paye') return json(409, { error: 'The customer just paid. Refresh in a minute to see the new balance.' });
+        session = ouverte || await creerSession({ stripe, supabase, booking, montant: balanceTotal, base: baseUrl });
     } catch (err) {
         console.error('admin-trip-balance-request: Stripe error:', err);
         return json(500, { error: 'Unable to create payment link. Please try again.' });

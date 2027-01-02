@@ -12,6 +12,8 @@ const ajouter = (sommes, devise, montant) => {
 };
 const total = (sommes) => Object.values(sommes).reduce((a, b) => a + b, 0);
 const paye = (v) => v.statut === 'paye' || Number(v.paye) > 0;
+/** Ce qu'il reste à payer : une somme rendue n'est pas redemandée (calculé par le serveur). */
+const resteDe = (v) => (Number.isFinite(v.reste) ? v.reste : Math.max(0, (Number(v.total) || 0) - (Number(v.paye) || 0)));
 
 /** Période en cours jusqu'à aujourd'hui : semaine (dès lundi), mois, trimestre, année ; « tout » sinon. */
 export function periode(code, auj) {
@@ -53,7 +55,7 @@ function enDevise(donnees, vers) {
     ...donnees,
     evenements: (donnees.evenements || []).map(e => ({ ...e, devise: vers, prix: (e.prix || []).map(p => ({ ...p, montant: c(p.montant, e.devise) })) })),
     commandes: (donnees.commandes || []).map(x => ({ ...x, devise: vers, montant: c(x.montant, x.devise), remise: c(x.remise, x.devise), ...(x.reste ? { reste: c(x.reste, x.devise) } : {}) })),
-    voyages: (donnees.voyages || []).map(v => ({ ...v, devise: vers, paye: c(v.paye, v.devise), total: c(v.total, v.devise) })),
+    voyages: (donnees.voyages || []).map(v => ({ ...v, devise: vers, paye: c(v.paye, v.devise), total: c(v.total, v.devise), reste: c(resteDe(v), v.devise) })),
   };
 }
 
@@ -155,8 +157,8 @@ export function tableau(donnees, filtres = {}) {
     for (const v of reservations) {
       if (!sejours.has(v.sejour)) sejours.set(v.sejour, { id: v.sejour, nom: v.nomSejour || v.sejour, commandes: 0, personnes: 0, encaisse: {}, reste: 0 });
       const s = sejours.get(v.sejour);
-      s.reste += Math.max(0, (Number(v.total) || 0) - (Number(v.paye) || 0));
       if (paye(v)) {
+        s.reste += resteDe(v);
         s.commandes += 1;
         s.personnes += Number(v.personnes) || 0;
         ajouter(s.encaisse, v.devise, v.paye);
@@ -212,7 +214,7 @@ export function tableau(donnees, filtres = {}) {
   // Commandes (les plus récentes d'abord)
   const liste = [
     ...commandes.map(c => ({ ...c, type: infos(c).type })),
-    ...reservationsPayees.map(v => ({ id: v.id, ref: v.ref, date: v.date, nom: v.nom, email: v.email, montant: v.paye, devise: v.devise, quantite: v.personnes, reelle: v.personnes, soiree: v.nomSejour, type: 'voyage', reste: Math.max(0, v.total - v.paye) })),
+    ...reservationsPayees.map(v => ({ id: v.id, ref: v.ref, date: v.date, nom: v.nom, email: v.email, montant: v.paye, devise: v.devise, quantite: v.personnes, reelle: v.personnes, soiree: v.nomSejour, type: 'voyage', reste: resteDe(v) })),
   ].sort((a, b) => String(b.date).localeCompare(String(a.date)));
 
   // Encaissé dans le temps : par jour jusqu'à 92 jours, par semaine jusqu'à un an, par mois au-delà

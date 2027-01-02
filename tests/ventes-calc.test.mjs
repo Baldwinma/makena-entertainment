@@ -36,7 +36,7 @@ test('arbre : destinations puis leurs soirées, et Group trips avec ses séjours
   assert.deepEqual(r.arbre.map(n => [n.id, n.commandes]), [['portimao', 2], ['dc', 1], ['voyages', 1]]);
   const pt = r.arbre[0];
   assert.deepEqual(pt.enfants.map(e => [e.id, e.billets, e.reelle, e.encaisse.eur]), [['pt_vip', 1, 13, 30000], ['pt_welcome', 2, 2, 3000]], 'triées par encaissé');
-  assert.deepEqual(r.arbre[2].enfants.map(e => [e.id, e.commandes, e.personnes, e.encaisse.usd, e.reste]), [['AS2027', 1, 3, 30000, 120000]]);
+  assert.deepEqual(r.arbre[2].enfants.map(e => [e.id, e.commandes, e.personnes, e.encaisse.usd, e.reste]), [['AS2027', 1, 3, 30000, 60000]], 'reste : réservations payées seulement, jamais une réservation abandonnée');
 });
 
 test('tableau des soirées : prix (du moins cher au plus cher), capacité, ventes, rangé par destination', () => {

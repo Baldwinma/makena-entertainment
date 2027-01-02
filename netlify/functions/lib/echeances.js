@@ -31,13 +31,13 @@ function montant(cents, devise) {
 const dateLisible = iso => new Date(iso + 'T12:00:00Z').toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
 
 /** Envoi Resend avec clé anti-doublon (le même e-mail n'est pas envoyé deux fois en 24 h). Lève si Resend refuse. */
-async function envoyerResend({ to, subject, html, cle }) {
+async function envoyerResend({ to, subject, html, cle, headers }) {
     if (!process.env.RESEND_API_KEY || !process.env.TICKET_FROM_EMAIL) throw new Error('Email sending is not configured (RESEND_API_KEY / TICKET_FROM_EMAIL).');
     const r = await fetch('https://api.resend.com/emails', {
         signal: delai(),
         method: 'POST',
         headers: { Authorization: `Bearer ${process.env.RESEND_API_KEY}`, 'Content-Type': 'application/json', ...(cle ? { 'Idempotency-Key': cle } : {}) },
-        body: JSON.stringify({ from: process.env.TICKET_FROM_EMAIL, to, subject, html })
+        body: JSON.stringify({ from: process.env.TICKET_FROM_EMAIL, to, subject, html, ...(headers ? { headers } : {}) })
     });
     if (!r.ok) throw new Error(`Resend API error ${r.status}: ${await r.text().catch(() => '')}`);
 }

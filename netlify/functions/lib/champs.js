@@ -9,4 +9,7 @@ function champTropLong(valeurs, limites) {
     return null;
 }
 
-module.exports = { champTropLong };
+/** ilike : %, _ et \ tapés sont des lettres, pas des jokers. */
+const motifExact = v => String(v).replace(/[\\%_]/g, c => '\\' + c);
+
+module.exports = { champTropLong, motifExact };

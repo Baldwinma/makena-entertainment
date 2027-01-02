@@ -316,6 +316,8 @@ const T = {
   se_couper: ['Couper la double vérification', 'Turn off two-step verification'],
   se_couper_aide: ['Pour couper, saisissez le code affiché maintenant par votre appli.', 'To turn it off, enter the code your app shows now.'],
   se_couper_ok: ['Couper', 'Turn off'],
+  se_code_secours: ['Code de secours', 'Backup code'],
+  se_err_secours: ['Code de secours incorrect ou déjà utilisé. Il a 8 caractères.', 'Wrong or already used backup code. It has 8 characters.'],
   se_err_code: ['Code incorrect. Saisissez les 6 chiffres affichés maintenant.', 'Wrong code. Enter the 6 digits shown now.'],
   se_err_expire: ['Délai dépassé. Rechargez la page et recommencez.', 'Time ran out. Reload the page and start again.'],
   se_ok_active: ['Double vérification activée.', 'Two-step verification is on.'],

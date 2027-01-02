@@ -11,6 +11,7 @@ const { rediger, empreinte, lienSuivi } = require('./annonce-mail');
 const { lireLigne, ecrireLigne, envoyerPersonnes } = require('./campagne');
 const { heureParis, texteParis } = require('./heure-paris');
 const { TRIP_CONFIGS, sejourTermine } = require('./trips');
+const { lirePayees, aRelancer } = require('./relances-sejour');
 const { restant, du, lienSolde } = require('./solde-sejour');
 
 const CLE_ACTIFS = 'site:auto:actifs', CLE_JOURNAL = 'site:auto:journal', CLE_RELEASES = 'site:auto:releases', PREFIXE_SOLDE = 'site:auto:solde:';
@@ -123,22 +124,21 @@ async function annoncesPages(supabase, types, d) {
 }
 
 /* ---- séjours ---- */
-const cleResa = b => normaliser(b.primary_email) + '|' + b.trip_id;
+/** Parti, ou adresse refusée seule (pas un lot entier en panne). */
+const traite = res => (_, i) => !!res[i] && !res[i].lot;
 /** Réservations commencées, jamais payées : la dernière de chaque personne, une seule fois. */
 async function relancer(supabase, { env, maintenant, envoyer, lireDesinscrits, messageRelance }) {
     const min = nombreSur(reglage('relance').heures, 2, 120, 24) * HEURE, depuis = new Date(maintenant - RESA_MAX).toISOString();
     const recentes = await toutesLignes(() => supabase.from('trip_bookings').select('*').eq('payment_status', 'pending').gte('created_at', depuis).order('created_at'));
     if (!recentes.length) return null;
-    const derniere = new Map(recentes.map(b => [cleResa(b), b])), dejaRelance = new Set(recentes.filter(b => b.reminder_sent_at).map(cleResa));
-    const payees = new Set((await toutesLignes(() => supabase.from('trip_bookings').select('id, primary_email, trip_id').eq('payment_status', 'paid').order('id'))).map(cleResa));
-    const desinscrits = await lireDesinscrits();
-    const cibles = [...derniere].filter(([k, b]) => { const c = TRIP_CONFIGS[b.trip_id]; return !dejaRelance.has(k) && !payees.has(k) && maintenant - Date.parse(b.created_at) >= min && c && !c.masque && !sejourTermine(c, maintenant.getTime()) && adresseValide(normaliser(b.primary_email)) && !desinscrits.has(cle(b.primary_email)); }).map(([, b]) => b);
+    const [payees, desinscrits] = await Promise.all([lirePayees(supabase), lireDesinscrits()]);
+    const cibles = aRelancer(recentes, { payees, desinscrits, ageMin: min, maintenant: maintenant.getTime() });
     if (!cibles.length) return null;
     const res = await envoyer(await Promise.all(cibles.map(async b => ({ ...await messageRelance(b), from: env.TICKET_FROM_EMAIL }))), { idempotence: 'relance-' + cibles.map(b => b.id).join('-') });
     const partis = cibles.filter((_, i) => res[i]?.ok);
-    /* une adresse refusée n'est pas réessayée ; tout refusé : panne, le prochain passage réessaie */
+    /* une adresse refusée n'est pas réessayée ; un lot entier en panne repart au prochain passage */
     if (partis.length) {
-        const { error } = await supabase.from('trip_bookings').update({ reminder_sent_at: maintenant.toISOString() }).in('id', cibles.map(b => b.id));
+        const { error } = await supabase.from('trip_bookings').update({ reminder_sent_at: maintenant.toISOString() }).in('id', cibles.filter(traite(res)).map(b => b.id));
         if (error) throw new Error('reminders sent but not recorded: ' + error.message);
     }
     return { envoyes: partis.length, refuses: cibles.length - partis.length };
@@ -158,15 +158,16 @@ async function rappelerSoldes(supabase, { env, maintenant, envoyer }) {
     const resas = (await toutesLignes(() => supabase.from('trip_bookings').select('*').eq('payment_status', 'paid').in('trip_id', [...etapes.keys()]).order('id')))
         .filter(b => du(b) && adresseValide(normaliser(b.primary_email)) && maintenant - (Date.parse(b.paid_at || b.created_at) || 0) > ACOMPTE_FRAIS);
     if (!resas.length) return null;
+    const rendus = await require('./rendus-sejour').lire(supabase); /* un paiement rendu : plus aucun rappel automatique */
     const faits = new Set((await toutesLignes(() => supabase.from('app_settings').select('key').like('key', PREFIXE_SOLDE + '%').order('key'))).map(l => l.key));
     const cleFait = b => `${PREFIXE_SOLDE}${b.booking_ref}:${TRIP_CONFIGS[b.trip_id].balanceDue}:${etapes.get(b.trip_id)}`;
-    const cibles = resas.filter(b => !faits.has(cleFait(b)));
+    const cibles = resas.filter(b => !faits.has(cleFait(b)) && !rendus.get(String(b.id)));
     if (!cibles.length) return null;
     const base = getBaseUrl(null).replace(/\/$/, '');
     const res = await envoyer(cibles.map(b => ({ from: env.TICKET_FROM_EMAIL, to: b.primary_email, ...messageSolde(b, TRIP_CONFIGS[b.trip_id], base, env) })), { idempotence: 'solde-' + texteParis(maintenant).slice(0, 10) });
     const partis = cibles.filter((_, i) => res[i]?.ok);
     if (partis.length) {
-        const { error } = await supabase.from('app_settings').upsert(cibles.map(b => ({ key: cleFait(b), value: JSON.stringify({ t: maintenant.toISOString() }) })), { onConflict: 'key' });
+        const { error } = await supabase.from('app_settings').upsert(cibles.filter(traite(res)).map(b => ({ key: cleFait(b), value: JSON.stringify({ t: maintenant.toISOString() }) })), { onConflict: 'key' });
         if (error) throw new Error('balance reminders sent but not recorded: ' + error.message);
     }
     return { envoyes: partis.length, refuses: cibles.length - partis.length };

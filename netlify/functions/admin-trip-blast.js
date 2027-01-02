@@ -51,6 +51,9 @@ async function visuelAnnonce(lirePages, base) {
     return f ? { ...(await visuelPage(f, { theme: a.theme, prix: false, base })), offres: [] } : {};
 }
 
+/** Toute la liste des intéressés (formulaire d'un séjour), par pages. Lève si la lecture échoue. */
+const interesses = (supabase, colonnes) => toutesLignes(() => supabase.from('trip_interests').select(colonnes).order('submitted_at', { ascending: false }).order('id'));
+
 /** Inscrits par le billet Get notified d'un séjour (« notif:<séjour> »), au format de trip_interests. Lève si la lecture échoue. */
 async function inscritsBillet(supabase, lireSejours) {
     const PREFIXE = 'site:liste:notif:';
@@ -79,15 +82,9 @@ async function traiter(event, {
 
     // GET — return interest list
     if (event.httpMethod === 'GET') {
-        const { data, error } = await supabase
-            .from('trip_interests')
-            .select('id, first_name, last_name, email, phone, country, guests, submitted_at')
-            .order('submitted_at', { ascending: false });
-
-        if (error) return json(500, { error: 'Unable to load interest list.' });
-        let billets;
-        try { billets = await inscritsBillet(supabase, lireSejours); } catch (e) { console.error('admin-trip-blast, inscrits :', e.message); return json(500, { error: 'Unable to load interest list.' }); }
-        return json(200, { contacts: [...(data || []), ...billets].sort(recentsDabord) });
+        let data, billets;
+        try { data = await interesses(supabase, 'id, first_name, last_name, email, phone, country, guests, submitted_at'); billets = await inscritsBillet(supabase, lireSejours); } catch (e) { console.error('admin-trip-blast, inscrits :', e.message); return json(500, { error: 'Unable to load interest list.' }); }
+        return json(200, { contacts: [...data, ...billets].sort(recentsDabord) });
     }
 
     // POST — send blast
@@ -103,7 +100,7 @@ async function traiter(event, {
         try {
             const body = event.body ? JSON.parse(event.body) : {};
             if (Array.isArray(body.emails) && body.emails.length > 0) {
-                targetEmails = body.emails.map(e => e.toLowerCase().trim());
+                targetEmails = [...new Set(body.emails.map(e => String(e || '').toLowerCase().trim()).filter(Boolean))]; /* une adresse, un e-mail */
             }
             if (typeof body.test === 'string') essai = body.test.trim();
             envoi = idEnvoi(body.envoi);
@@ -115,14 +112,8 @@ async function traiter(event, {
         /* e-mail marketing : jamais sans lien de désinscription */
         if (!lien('probe@makena.test', env)) return json(424, { error: 'unsubscribe_not_configured' });
 
-        const { data: formulaire, error } = await supabase
-            .from('trip_interests')
-            .select('first_name, last_name, email, submitted_at')
-            .order('submitted_at', { ascending: false });
-
-        if (error) return json(500, { error: 'Unable to load contacts.' });
         let allContacts;
-        try { allContacts = [...(formulaire || []), ...await inscritsBillet(supabase, lireSejours)].sort(recentsDabord); } catch (e) { console.error('admin-trip-blast, inscrits :', e.message); return json(500, { error: 'Unable to load contacts.' }); }
+        try { allContacts = [...await interesses(supabase, 'id, first_name, last_name, email, submitted_at'), ...await inscritsBillet(supabase, lireSejours)].sort(recentsDabord); } catch (e) { console.error('admin-trip-blast, inscrits :', e.message); return json(500, { error: 'Unable to load contacts.' }); }
         if (allContacts.length === 0) return json(200, { sent: 0, message: 'No contacts found.' });
 
         let contacts;
@@ -132,7 +123,7 @@ async function traiter(event, {
         } else if (targetEmails) {
             // Match from DB where possible, fall back to bare email for any not in the list
             const dbMap = {};
-            allContacts.forEach(c => { dbMap[c.email.toLowerCase().trim()] = c; });
+            allContacts.forEach(c => { const k = String(c.email || '').toLowerCase().trim(); if (k && !dbMap[k]) dbMap[k] = c; }); /* la fiche la plus récente */
             contacts = targetEmails.map(e => dbMap[e.toLowerCase().trim()] || { first_name: null, last_name: null, email: e });
         } else {
             /* une personne inscrite plusieurs fois ne reçoit qu'un e-mail (le plus récent d'abord) */

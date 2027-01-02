@@ -8,6 +8,7 @@ const { delai } = require('./lib/delais');
 const { envoyerResend } = require('./lib/echeances');
 const mails = require('./lib/emails-site');
 const gab = require('./lib/gabarit-mail');
+const { parPaquets } = require('./lib/commande-multiple');
 const incidents = require('./lib/incidents');
 const push = require('./lib/push');
 const dire = require('./lib/push-messages');
@@ -53,12 +54,11 @@ async function pagesCassees({ lirePage, chemins, pause }, base) {
 async function paiementsPerdus(supabase, liste, base, maintenant) {
     const ici = s => String(s.return_url || s.success_url || '').startsWith(base + '/');
     const payes = liste.filter(s => s.mode !== 'setup' && ['paid', 'no_payment_required'].includes(s.payment_status) && ici(s) && maintenant - s.created * 1000 >= PAIEMENT_A);
-    const lus = async (table, champs, cle, ids) => {
-        if (!ids.length) return [];
-        const { data, error } = await supabase.from(table).select(champs).in(cle, ids);
+    const lus = (table, champs, cle, ids) => parPaquets(ids, async lot => {
+        const { data, error } = await supabase.from(table).select(champs).in(cle, lot);
         if (error) throw new Error(`${table}: ${error.message}`);
         return data || [];
-    };
+    });
     const sejour = s => ['trip', 'trip_balance'].includes(s.metadata?.booking_type);
     const [commandes, resas] = await Promise.all([
         lus('event_orders', 'stripe_session_id', 'stripe_session_id', payes.filter(s => !sejour(s)).map(s => s.id)),

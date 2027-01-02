@@ -1,4 +1,5 @@
 const { toutesLignes } = require('./lignes');
+const { billetsVendus } = require('./billets-vendus');
 const { getTicketDefinition, getTicketTiers, listTicketDefinitions, isSiteTicketActive, memeSoiree } = require('./ticket-catalog');
 const { fuseauDuLieu, getEasternOffsetMinutes } = require('./fuseau');
 const fins = require('./fin-releases');
@@ -268,12 +269,7 @@ async function getAvailabilityForTicket(supabase, ticketId, preloadedOverrides =
                 .eq('status', 'paid')
                 .order('id'))
                 .then(l => l.flatMap(x => Array.from({ length: Math.max(0, Number(x.quantity) || 0) }, () => ({ ticket_tier_id: x.tier_id }))))
-            : toutesLignes(() => supabase
-                .from('event_tickets')
-                .select('ticket_tier_id, ticket_id, event_date')
-                .eq('event_name', ticket.name)
-                .eq('status', 'valid')
-                .order('id'))
+            : billetsVendus(supabase, { colonnes: 'ticket_tier_id, ticket_id, event_name, event_date', ids: [ticketId], noms: [ticket.name] })
                 /* même nom ≠ même soirée (2026/2027, deux brunchs) : seuls les billets de cette soirée comptent */
                 .then(l => l.filter(x => memeSoiree(x, ticketId))),
         toutesLignes(() => supabase
@@ -293,7 +289,7 @@ async function getAvailabilityForTicket(supabase, ticketId, preloadedOverrides =
 const parCle = (lignes, cle) => lignes.reduce((m, l) => m.set(l[cle], [...(m.get(l[cle]) || []), l]), new Map());
 
 /**
- * Tout le catalogue en 5 requêtes groupées (au lieu de 2 à 3 par billet).
+ * Tout le catalogue en 6 requêtes groupées (au lieu de 2 à 3 par billet).
  * Les soirées fermées ou passées ne lisent rien : buildAvailability les rend épuisées sans données.
  */
 async function listAvailability(supabase) {
@@ -331,8 +327,7 @@ async function listAvailability(supabase) {
 
     const [vendus, payees, enAttente] = await Promise.all([
         noms.length
-            ? toutesLignes(() => supabase.from('event_tickets').select('ticket_tier_id, ticket_id, event_name, event_date')
-                .in('event_name', noms).eq('status', 'valid').order('id'))
+            ? billetsVendus(supabase, { colonnes: 'ticket_tier_id, ticket_id, event_name, event_date', ids: parBillets.map(t => t.id), noms })
             : [],
         parReservations.length
             ? toutesLignes(() => supabase.from('event_ticket_reservations').select('ticket_id, tier_id, quantity')
@@ -344,7 +339,8 @@ async function listAvailability(supabase) {
             : []
     ]);
 
-    const vendusParNom = parCle(vendus, 'event_name');
+    const vendusParId = parCle(vendus.filter(l => l.ticket_id), 'ticket_id');
+    const vendusParNom = parCle(vendus.filter(l => !l.ticket_id), 'event_name'); /* anciens billets sans identifiant */
     const payeesParBillet = parCle(payees, 'ticket_id');
     const attenteParBillet = parCle(enAttente, 'ticket_id');
     const estOuvert = new Set(ouverts.map(t => t.id));
@@ -353,7 +349,7 @@ async function listAvailability(supabase) {
         if (!estOuvert.has(t.id)) return buildAvailability(t.id, t, [], [], overridesByTicket.get(t.id) || new Map(), soldOutDelayHours);
         const sold = t.compteParReservations
             ? (payeesParBillet.get(t.id) || []).flatMap(x => Array.from({ length: Math.max(0, Number(x.quantity) || 0) }, () => ({ ticket_tier_id: x.tier_id })))
-            : (vendusParNom.get(t.name) || []).filter(l => memeSoiree(l, t.id));
+            : [...(vendusParId.get(t.id) || []), ...(vendusParNom.get(t.name) || []).filter(l => memeSoiree(l, t.id))];
         return buildAvailability(t.id, t, sold, attenteParBillet.get(t.id) || [], overridesByTicket.get(t.id) || new Map(), soldOutDelayHours);
     });
 }

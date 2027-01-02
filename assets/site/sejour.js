@@ -128,9 +128,9 @@
   function invites() {
     var n = compte(), boite = $('[data-sj-invites]'), modele = $('template[data-sj-invite]');
     if (boite.children.length === n) return;
-    boite.replaceChildren();
+    while (boite.children.length > n) boite.lastElementChild.remove(); /* les noms déjà saisis restent */
     $('[data-sj-invites-sous]').textContent = n === 1 ? T('reservation.invites_un', '{n} person: fill in details for each guest', { n: n }) : T('reservation.invites_plus', '{n} people: fill in details for each guest', { n: n });
-    for (var i = 0; i < n; i++) {
+    for (var i = boite.children.length; i < n; i++) {
       var html = modele.innerHTML.replace(/\{i\}/g, String(i));
       var tmp = document.createElement('template'); tmp.innerHTML = html;
       var f = tmp.content.firstElementChild;

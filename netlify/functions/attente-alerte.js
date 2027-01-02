@@ -4,6 +4,7 @@
 const { getSupabase } = require('./lib/supabase');
 const { toutesLignes } = require('./lib/lignes');
 const { envoyerResend } = require('./lib/echeances');
+const { BUDGET_MS } = require('./lib/envoi-lots');
 const { getBaseUrl } = require('./lib/url-site');
 const { getAvailabilityForTicket } = require('./lib/tier-availability');
 const { nomsSoirees, liensSoirees, pagesMail } = require('./lib/noms-soirees');
@@ -44,9 +45,10 @@ async function traiterAttente(supabase, {
     noms = () => nomsSoirees(),
     fiches = () => pagesMail(),
     charger = () => chargerBilletsSite(), /* soirées de l'admin et dates limites des releases, avant de juger les places */
-    maintenant = new Date()
+    maintenant = new Date(),
+    budget = BUDGET_MS /* la fonction a 30 s au plus : la suite part au passage suivant */
 } = {}) {
-    const r = { envoyes: 0, erreurs: 0 };
+    const r = { envoyes: 0, erreurs: 0 }, fin = Date.now() + budget;
     const lignes = await toutesLignes(() => supabase.from('app_settings').select('key, value').like('key', PREFIXE + '%').order('key'));
     const par = enAttente(lignes);
     if (!par.size) return r;
@@ -72,6 +74,7 @@ async function traiterAttente(supabase, {
         const soiree = f ? null : pages.flatMap(p => p.soirees).find(x => x.billet === billet);
         const visuel = await visuelPage(f || { nom: event, genre: 'evenement', dates: soiree?.date || '', lieu: '', photos: [soiree?.photo], soirees: [], vend: true, billets: [billet] }, { theme: mails.emails().attente.theme, dispo, base });
         for (const { key, v } of par.get(billet)) {
+            if (r.envoyes + r.erreurs && Date.now() >= fin) { r.reste = (r.reste || 0) + 1; continue; }
             try {
                 await envoyer({ to: v.email, ...message('attente', { event }, lien, '', '', visuel), cle: `attente-${billet}-${key.split(':').pop()}` });
             } catch (e) {

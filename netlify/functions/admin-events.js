@@ -58,9 +58,12 @@ exports.handler = async function(event) {
             .eq('checked_in', true)
             .order('checked_in_at', { ascending: false })
             .limit(25),
-        supabase
+        /* triés sur toutes les colonnes lues : deux lignes égales sont interchangeables d'une page à l'autre */
+        toutesLignes(() => supabase
             .from('eventbrite_imports')
             .select('holder_name, holder_email, event_name, event_id, quantity, order_date')
+            .order('event_id').order('holder_email').order('holder_name').order('order_date').order('event_name').order('quantity'))
+            .then(data => ({ data, error: null }), error => ({ data: null, error }))
     ]);
     const { data: tickets, error } = lus;
 

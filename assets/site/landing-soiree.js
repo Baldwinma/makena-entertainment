@@ -178,7 +178,11 @@
     /* prix des pass à la release en cours, pour l'offre */
     (j && j.events || []).forEach(x => { const t = (x.tiers || []).find(y => y.active); if (t) vif.set(x.ticketId, t.amount); });
     /* soirée de la semaine complète : plus proposée */
-    document.querySelectorAll('#semaine li[data-ticket-id]').forEach(li => { const w = j && (j.events || []).find(x => x.ticketId === li.dataset.ticketId); if (w && w.soldOut) { choix.delete(li.dataset.ticketId); li.remove(); } });
+    document.querySelectorAll('#semaine li[data-ticket-id]').forEach(li => { const w = j && (j.events || []).find(x => x.ticketId === li.dataset.ticketId); if (w && (w.soldOut || w.ferme)) { choix.delete(li.dataset.ticketId); li.remove(); return; }
+      /* release en cours : son prix, pas celui de départ */
+      const r = w && w.activeTier; if (!r || !Number.isFinite(r.amount) || r.amount === +li.dataset.prix) return;
+      li.dataset.prix = r.amount; const b = li.querySelector('.ld-add'), l = choix.get(li.dataset.ticketId); if (l) l.price = r.amount;
+      b.dataset.lib = T('ld_ajout', 'Add · {price}', { price: fmt(r.amount) }); if (!l) b.textContent = b.dataset.lib; });
     maj();
   }).catch(() => { /* hors ligne : prix de départ affichés par la page */ });
 })();

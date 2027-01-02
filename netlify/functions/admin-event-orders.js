@@ -70,12 +70,27 @@ const lireBillets = (supabase, commandes) => parPaquets(commandes.map(o => o.id)
     .in('order_id', ids)
     .order('ticket_code')));
 
+/** Commandes qui ont un billet de cette soirée, quel que soit son nom le jour de l'achat (soirée renommée depuis). */
+async function commandesParBillet(supabase, ticketId) {
+    const lignes = await toutesLignes(() => supabase.from('event_tickets').select('ticket_code, order_id').eq('ticket_id', ticketId).order('ticket_code'));
+    return parPaquets([...new Set(lignes.map(l => l.order_id).filter(Boolean))], ids => lireCommandes(supabase, q => q.in('id', ids)));
+}
+
+/** Achat simple de la soirée sous son ancien nom : la commande porte le même nom que ses billets (celle d'un pass porte le nom du pass). */
+async function directesRenommees(supabase, commandes, ticketId) {
+    const connus = new Set(listTicketDefinitions().map(d => d.name));
+    const candidates = commandes.filter(o => !connus.has(o.event_name));
+    const par = new Map();
+    for (const b of await lireBillets(supabase, candidates)) par.set(b.order_id, [...(par.get(b.order_id) || []), b]);
+    return candidates.filter(o => par.has(o.id) && par.get(o.id).every(b => b.ticket_id === ticketId && b.event_name === o.event_name));
+}
+
 /** Commandes de plusieurs articles qui contiennent cette soirée (seule ou par un pass), avec sa part du prix payé. */
-async function commandesDuPanier(supabase, ticketDef, passes) {
+async function commandesDuPanier(supabase, ticketDef, passes, parBillet) {
     const noms = [ticketDef, ...passes].map(d => d.name);
     const lots = await Promise.all(noms.map(nom => lireCommandes(supabase, q => q.like('event_name', `%${nom.replace(/[\\%_]/g, '\\$&')}%`))));
     const definitions = listTicketDefinitions();
-    const commandes = [...new Map(lots.flat().map(o => [o.id, o])).values()].filter(o => String(o.event_name).includes(', ') && !definitions.some(d => d.name === o.event_name));
+    const commandes = [...new Map([...lots.flat(), ...parBillet].map(o => [o.id, o])).values()].filter(o => String(o.event_name).includes(', ') && !definitions.some(d => d.name === o.event_name));
     const parCommande = new Map();
     for (const b of await lireBillets(supabase, commandes)) parCommande.set(b.order_id, [...(parCommande.get(b.order_id) || []), b]);
     return commandes.map(o => {
@@ -130,6 +145,17 @@ exports.handler = async function(event) {
         commandesDirectes = commandesDirectes.filter(o => bonnes.has(o.id));
     }
 
+    /* soirée renommée depuis : ses ventes d'avant portent l'ancien nom */
+    let parBillet;
+    try {
+        parBillet = await commandesParBillet(supabase, ticketId);
+        const vues = new Set(commandesDirectes.map(o => o.id));
+        commandesDirectes = commandesDirectes.concat((await directesRenommees(supabase, parBillet, ticketId)).filter(o => !vues.has(o.id)));
+    } catch (errRenommees) {
+        console.error('admin-event-orders renamed event error:', errRenommees);
+        return json(500, { error: 'Failed to load orders.' });
+    }
+
     // Partial refund orders — bought a package that includes this event
     const passes = listTicketDefinitions().filter(t => (soireesIncluses(t.id) || []).includes(ticketId));
     const packageNames = passes.map(p => p.name);
@@ -162,7 +188,7 @@ exports.handler = async function(event) {
 
     /* Panier de plusieurs soirées : une seule commande, aux noms séparés par « , ». Chaque soirée n'en rembourse que sa part. */
     let rawPanier;
-    try { rawPanier = await commandesDuPanier(supabase, ticketDef, [...passes, ...auChoix]); } catch (err) {
+    try { rawPanier = await commandesDuPanier(supabase, ticketDef, [...passes, ...auChoix], parBillet); } catch (err) {
         console.error('admin-event-orders cart error:', err);
         return json(500, { error: 'Failed to load orders.' });
     }

@@ -2,6 +2,7 @@
 const { parSession } = require('./source-pub');
 const { repartir } = require('./agent-ventes');
 const { decouper, passDuBillet, valeurDuBillet, nomsDe } = require('./commande-multiple');
+const { recuSejour } = require('./recu-sejour');
 // Destination d'une soirée = page destination publiée qui la vend (billet, autres billets, packages) ; sinon « autres ».
 const ANNULE = new Set(['refunded', 'cancelled']); /* un remboursement marque ses billets « refunded » (lib/remboursement.js) */
 const MOIS = ['january', 'february', 'march', 'april', 'may', 'june', 'july', 'august', 'september', 'october', 'november', 'december'];
@@ -186,11 +187,7 @@ function normaliser({ definitions = [], pages = [], commandes = [], billets = []
     }
 
     const voyages = reservations.map(b => {
-        const total = (Number(b.price_per_person) || 0) * (Number(b.guest_count) || 0);
-        /* payé en une fois : tout est payé (balance_paid_total ne contient que le prix moins l'acompte) */
-        const rendue = b.payment_status === 'refunded', payee = b.payment_status === 'paid' || rendue, solde = Number(b.balance_paid_total) || (b.balance_payment_status === 'paid' ? Number(b.balance_total) || 0 : 0);
-        const verse = !payee ? solde : b.payment_type === 'full' ? Math.max(total, solde) : (Number(b.deposit_total) || 0) + solde;
-        const paye = Math.max(0, verse - (rendusSejours.get(String(b.id)) || 0)), reste = rendue ? 0 : Math.max(0, total - verse);
+        const { total, paye, reste, rendue, payee } = recuSejour(b, rendusSejours.get(String(b.id)) || 0);
         return {
             id: b.id, ref: b.booking_ref || '', sejour: b.trip_id || '', nomSejour: sejours[b.trip_id] || b.trip_id || '',
             nom: b.payment_status === 'paid' || paye ? [b.primary_first_name, b.primary_last_name].filter(Boolean).join(' ') : '',
